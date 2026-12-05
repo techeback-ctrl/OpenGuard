@@ -1,0 +1,31 @@
+# Data Model (logical draft)
+
+Các tên trường dưới đây là đề xuất logic trừ schema ActivityEvent được đề bài quy định. Quyền và thời hạn cuối cùng theo PRIVACY.md và Q4. Không lưu dữ liệu ngoài mục đích được duyệt.
+
+| Entity | Logical attributes | Constraints |
+|---|---|---|
+| Parent | id, login identifier, password hash, role, lock-until | unique login, no raw passwords |
+| Child | id, parent_id, display alias, age band, timezone | thuộc parent; chỉ dùng danh tính giả trong lab |
+| Device | device_id, child_id, fingerprint digest, status, last_seen, policy_version | child 1:n; revoked devices rejected |
+| Enrollment | pairing code digest, parent_id, expires_at, consumed_at, consent receipt | 8 ký tự, 10 phút, single-use đề xuất |
+| Session | session_id digest, parent/child-view identity, expires_at, revoked_at | 12h session, server-side revocation |
+| DeviceCredential | device_id, refresh digest, expiry, revoked_at | access 15 phút; không lưu token thô |
+| PolicyVersion | policy_id, device/child scope, version, quota, schedule 7x48, rules, safety constraints, integrity marker | version monotonic, scope checked, immutable revision |
+| ActivityEvent | ts, device_id, child_id, type, subject, duration_sec, policy_id | đúng 7 trường; subject không URL; xem allowlist |
+| EventBatchReceipt | device_id, idempotency key/digest, deletion generation, receipt status | transport metadata tách khỏi ActivityEvent; unique per device/key |
+| ChildRequest | id, child_id, device_id, request kind, safe subject, status, response, timestamps | structured reason, không tự thu nội dung; scope checked |
+| RemoteCommand | command_id, device_id, kind, approved payload, issued/expiry, status/ack | authorization, replay safe, expiration; no arbitrary execution |
+| AuditEntry | audit_id, actor, target scope, timestamp, IP, old/new policy values | audit riêng; child-view chỉ thuộc trẻ; không lưu secrets |
+| DeletionReceipt | scope identifier, generation, server status, agent ack, timestamps | tối thiểu, không activity; TTL pending Q4 |
+
+## ActivityEvent types (exact list from F3)
+`app_start`, `app_stop`, `domain_query`, `blocked_app`, `blocked_domain`, `quota_warning`, `locked`, `unlock_request`, `override_granted`.
+
+Không thêm event type clock rollback vào danh sách này: ghi nhật ký kỹ thuật tối thiểu tách riêng, không nội dung nhạy cảm; review retention Q4. DNS query không tự suy ra duration. Audit/operational metadata không được dùng để mở rộng thu thập hoạt động.
+
+## Lifecycle & integrity
+- Enrollment: issued -> consumed / expired; device active -> revoked. Parent ownership xác minh tại query, không tin child_id do client tự gửi.
+- Policy: draft -> approved/issued -> acknowledged; từ chối bản không toàn vẹn hoặc không hợp lệ. Bản cache hợp lệ cuối có TTL theo Q2.
+- Request: pending -> granted / denied; trẻ xem phản hồi. Command: queued -> applied / rejected / expired; không tự báo thành công khi chưa có ack.
+- Batch: pending -> accepted -> acked; gửi lại không tạo hoạt động trùng. Deletion: requested -> server_deleted -> agent_pending -> confirmed; reject old generation.
+- Retention activity: 90 ngày. Các trường audit/consent/tombstone có mục đích riêng và thời hạn chờ duyệt Q4.

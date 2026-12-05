@@ -1,0 +1,13 @@
+# Quickstart — implementation and acceptance plan
+
+**Chưa có ứng dụng chạy được.** Chỉ sử dụng VM Windows 10/11 x64 có snapshot và sự đồng ý; tài khoản giả và người trưởng thành đóng vai. Không chạy chức năng hạn chế khi Q1 hoặc safety gate còn mở. Không dùng trẻ em thật, thiết bị của người khác chưa đồng ý, nội dung người lớn hay gọi dịch vụ khẩn cấp thật.
+
+1. Cài Spec Kit chính thức theo README, chép overlay tài liệu sau khi init, kiểm tra branch và feature path. Review Q1–Q5 và checklist.
+2. Chuẩn bị Python 3.11+, dependencies theo pyproject.toml sẽ được tạo, VM Windows 10/11, server lab có chứng chỉ TLS hợp lệ. Dùng snapshot và có quyền gỡ cài đặt/khôi phục.
+3. Sau setup/foundation, chạy unit và contract tests bằng `python -m pytest tests/unit tests/contract` (đường dẫn dự kiến). Chạy integration tests khi fixture và server local sẵn sàng. Lệnh chưa chạy trong gói này.
+4. Demo US1: tài khoản giả, mã ghép, UI luôn hiện, logout/revoke, wrong ownership. Gate: không chạy ẩn.
+5. Demo D1/US2: quota 3 phút, bộ test cảnh báo đủ dài 10/5/1 phút, lịch 7x48, idle và lock, lùi đồng hồ 3 giờ trong VM; đo sai số, ân hạn và NT6 theo Q1.
+6. Demo US3: ứng dụng lab và các miền neutral, lý do chặn; >=48/50, 0/20 giáo dục, 200 mục, SafeSearch. Không dùng miền người lớn thật.
+7. Demo US4: update policy <=60s, command <5s online, request/reply, ngắt mạng, đồng bộ lô không trùng, reject policy altered; expiry Q2.
+8. Demo US5: đối chiếu parent/child-view, report/audit, retention 90 ngày, xóa online/offline và không hồi sinh; kiểm tra quyền chéo.
+9. Chạy Windows regression riêng trên 10 và 11, review privacy/ACL/transport, ghi evidence theo AC. Chỉ PASS khi có kết quả, commit, môi trường, ngày và log đã lọc. Chạy $speckit-converge sau implement; bổ sung việc còn thiếu và lặp.

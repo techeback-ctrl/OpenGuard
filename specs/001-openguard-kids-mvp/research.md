@@ -1,0 +1,17 @@
+# Research / design decisions (draft)
+
+Nguồn: đề bài tr.3–7; chưa thực nghiệm SDK hoặc benchmark. Đây là lựa chọn thiết kế cần spike/kiểm chứng, không phải kết luận research thực nghiệm.
+
+| Decision | Proposed rationale | Alternatives / verification |
+|---|---|---|
+| Windows service + user tray | Giữ kiến trúc đề bài; UI rõ ràng và tách quyền | IPC cần authenticated/authorized; kiểm tra session và dừng quản lý nếu UI không thể hiển thị |
+| FastAPI, SQLite WAL | Phù hợp đồ án 3 người; theo đề | Không thêm DB phân tán; kiểm tra concurrent writes, migration và backup lab |
+| Jinja2 + HTMX | Ít công cụ build, đề bài cho phép | React nhẹ nếu có lý do; kiểm thử điện thoại |
+| Monotonic elapsed + wall date | Tách thời gian thực dùng và ngày lịch | Kiểm thử rollback, sleep, restart, timezone và quota nhiều thiết bị; Q5 |
+| Chính sách version + integrity | Đề bài yêu cầu HMAC hoặc chữ ký | Chốt thuật toán/key lifecycle sau review; reject altered/replay fixtures |
+| Heartbeat + WS online update | Giảm độ trễ cập nhật, không đợi đủ 60s | Đo end-to-end, ghi online/offline; không bỏ heartbeat |
+| Offline outbox idempotent | Tránh ghi hai lần; ACK sau commit | Retry, dedup, deletion receipt; Q2/Q4 |
+| DNS proxy + danh mục neutral | Theo đề bài; ưu tiên safety | Đo bằng safe fixtures; không claim bao phủ toàn bộ DoH/bypass; ghi giới hạn lab |
+| Safety-first restriction | NT6 cao hơn hạn chế | Không bật khóa OS thật cho đến khi có phương án an toàn được duyệt Q1 |
+
+Open issues: [clarifications.md](clarifications.md). Không thực hiện kỹ thuật ẩn, chống gỡ, hoặc thu nội dung.

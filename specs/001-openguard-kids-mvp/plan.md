@@ -1,0 +1,70 @@
+# Implementation Plan: OpenGuard Kids MVP
+
+**Branch**: `001-openguard-kids-mvp` (proposed) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
+
+**Status**: Design draft, chưa chạy `speckit-plan`; các Q1–Q5 chưa chốt. Không phải kết quả build.
+
+## Summary
+Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm service, Tray UI, server và dashboard. Thực hiện tuần tự các increment độc lập; an toàn/riêng tư là gate không được miễn trừ. Agent chỉ được kích hoạt trong lab đã đồng ý.
+
+## Technical Context
+- Language: Python 3.11+, Windows 10/11 x64; FastAPI/Uvicorn; SQLAlchemy/SQLite WAL; pywin32/psutil (đề bài).
+- UI: Jinja2 + HTMX (đề xuất chọn phương án nhẹ trong đề); Tray UI chạy quyền user. Chọn toolkit tray sau spike lab.
+- Network: HTTPS TLS 1.2+, WS lệnh khẩn, heartbeat 60s, IPC nội bộ có xác thực và phân quyền; không gửi dữ liệu hoạt động đến bên thứ ba.
+- Storage: SQLite server và cache trong ProgramData, ACL; secret ngoài source, bảo vệ trường nhạy cảm. Migration có thể dùng Alembic (đề xuất).
+- Testing: pytest, HTTP contract, test clock, integration server/agent giả, Windows lab thực tế x64; kiểm thử responsive với trình duyệt; không coi mock là PASS native.
+- Goals: F1 sai số <=30s/giờ; lịch <=5s; policy online <=60s, lệnh khẩn <5s; DNS >=95% và 0 FP/20 giáo dục; giữ 90 ngày (Q4).
+- Scope: 3 người, 7 tuần, 5 nhóm chức năng; không mở rộng nền tảng, không deploy production, không thử trẻ thật.
+
+## Constitution Check
+| Gate | Design assessment |
+|---|---|
+| NT1/NT3/NT4/NT5 | Đã có yêu cầu và task; chưa có bằng chứng thực thi |
+| NT2/minimization | Schema strict và PRIVACY.md nháp; Q4 cần duyệt |
+| NT6/emergency | BLOCKED Q1: chưa chứng minh an toàn khóa OS; không kích hoạt |
+| Security/lab | Đã có test plan; môi trường Windows chưa xác minh |
+| TDD/traceability | Ma trận FR-AC-task có sẵn; mọi test chưa chạy |
+
+Gate trước nghiên cứu và sau thiết kế: **CONDITIONAL / NEEDS REVIEW**. Không đánh dấu đạt khi câu hỏi chưa chốt.
+
+## Project Structure
+```text
+.specify/memory/constitution.md
+specs/001-openguard-kids-mvp/
+  spec.md  clarifications.md  plan.md  research.md  data-model.md
+  contracts/  checklists/  tasks.md  quickstart.md  traceability.md
+agent/
+  service/  tray/  time/  policy/  dns/  sync/  storage/
+server/
+  templates/  (auth, sessions, ownership, policy, events, reports, audit)
+shared/
+fixtures/
+tests/
+  unit/  contract/  integration/  lab/
+docs/
+PRIVACY.md
+```
+**Structure Decision**: một monorepo Python cho nhóm nhỏ, shared domain contracts, adapter OS tách khỏi logic; không tạo các thư mục code rỗng để giả là đã hiện thực.
+
+## Design sequence
+1. Foundation: schema, auth, quyền sở hữu, transport, consent, lab isolation. Mock interfaces trước, Windows visibility gate trước active enforcement.
+2. US1 enrollment + tray visible; US2 quota/idle/schedule/clock; US3 domain/app rules and reason; US4 policy/commands/offline/requests; US5 reports/privacy/audit.
+3. Online policy notification đề xuất dùng WS với fetch ngay; heartbeat 60s là fallback, không cam kết 60s nếu chỉ polling và có độ trễ; ghi nhận offline/pending.
+4. Domain reports phân biệt số truy vấn và duration; source schema giữ nguyên. Audit và receipt vận hành tách khỏi ActivityEvent. Không log payload nhạy cảm.
+5. Đo tiêu chí bằng lab, lưu receipt từng AC; regression, review privacy và nghiệm thu theo vai trò. Không thêm quyền hoặc cơ chế cưỡng chế ngoài phạm vi tài liệu.
+
+## Complexity Tracking
+Chưa có ngoại lệ constitution được phê duyệt. Q1–Q5 mở; nếu có thay đổi phải cập nhật spec, plan, tasks, tests và evidence.
+
+## 7-week delivery (proposal)
+| Week | A — Windows agent | B — Server/security | C — Web/tray/QA | Exit gate |
+|---|---|---|---|---|
+| 1 | VM, OS interfaces | Schema/auth spike | SDD, UX, test design | Q1–Q5 duyệt; lab có đồng ý |
+| 2 | Service/tray visibility, IPC | Enrollment, session, RBAC | Enrollment UI, test US1 | US1 demo và safety gate |
+| 3 | F1 timing, warnings | Quota/schedule policy | Lịch tuần, test quota | US2 demo native |
+| 4 | F2 app/domain rules | Policy integrity, catalog | Giải thích, DNS fixtures | US3 demo, 48/50 và 0/20 |
+| 5 | Sync, offline, commands | WS, idempotency, requests | Yêu cầu, điều khiển từ xa | US4 demo |
+| 6 | Child report/cache deletion | Reports/audit/retention | Dashboard responsive, privacy | US5 demo |
+| 7 | Windows 10/11 regression | Security/regression | Báo cáo, vấn đáp, demo | MUST evidence + converge |
+
+Cả nhóm review chéo. SHOULD/BONUS chỉ khi MUST và an toàn đạt đủ.

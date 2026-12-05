@@ -1,0 +1,13 @@
+# Clarifications — open decisions
+
+**Status**: OPEN. Đây là các phương án đề xuất để nhóm/giảng viên xác nhận trước hiện thực. Không tự phê duyệt.
+
+| ID | Điểm cần chốt | Đề xuất ban đầu | Gate |
+|---|---|---|---|
+| Q1 | Quota 3 phút, ân hạn 60 giây và khóa máy vs NT6 | Tách thời điểm hết quota và hết ân hạn; lịch ngoài giờ theo tiêu chí 5 giây. Thử UI hạn chế có đường an toàn trong VM. Chỉ dùng khóa OS nếu chứng minh được tiếp cận khẩn cấp, nếu không xin giảng viên duyệt cách demo tương đương. | US2/US4 lock blocked |
+| Q2 | Policy cache hết hạn sau N ngày | N=3 ngày (72h), fail-open có thông báo, không tiếp tục thu sự kiện hoạt động mới trong trạng thái hết hạn; quyền truy cập khẩn cấp luôn có ưu tiên. Đồng bộ lại sau xác thực. | Offline expiry blocked |
+| Q3 | Mẫu DNS 50 miền + 20 giáo dục vs phụ lục | 50 miền thử chặn an toàn có đáp án trước, 20 miền giáo dục riêng để đo FP; phụ lục 60 mục là bộ gợi ý, không đánh đồng mẫu. Toàn bộ nhóm nội dung không phù hợp dùng miền trung tính giả lập. | Chốt denominator và fixture |
+| Q4 | Xóa toàn bộ dữ liệu và retention audit/consent | Xóa hoạt động, báo cáo, hàng đợi và yêu cầu thuộc trẻ; giữ tombstone tối thiểu không chứa hoạt động để chống hồi sinh trong hạn đã duyệt. Chốt thời hạn audit, consent, receipt và dữ liệu khi thiết bị offline; không nói xóa hoàn tất trước ack. | Data lifecycle blocked |
+| Q5 | Nhiều thiết bị, múi giờ và cách tính báo cáo | Múi giờ theo cấu hình của trẻ (mặc định Asia/Ho_Chi_Minh); quota riêng mỗi thiết bị cho MVP, không cộng DNS query thành thời lượng web; top miền theo số truy vấn, ngày/tuần từ thời gian sử dụng ứng dụng. Chốt với giảng viên nếu yêu cầu quota tổng. | Reporting/time semantics |
+
+**Các quyết định triển khai có thể review trong Plan**: Jinja2 + HTMX; IPC được xác thực; đơn điệu cho đo elapsed; SQLAlchemy migration; HMAC/chữ ký theo thiết kế duyệt; cơ chế thông báo policy online để đáp ứng <=60s.

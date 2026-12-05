@@ -1,0 +1,15 @@
+# Requirements quality checklist
+
+Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review chất lượng yêu cầu, không đồng nghĩa test pass.
+
+- [ ] CHK001 NT1–NT6, danh mục cấm và F1–F5 được bảo toàn.
+- [ ] CHK002 Mỗi MUST có acceptance, test target và task; SHOULD/BONUS tách riêng.
+- [ ] CHK003 Q1: thời điểm khóa, ân hạn và NT6 được giải quyết bằng phương án an toàn có thể đo.
+- [ ] CHK004 Q2: N ngày và fail-open/closed được chốt, không chạy ẩn.
+- [ ] CHK005 Q3: bộ miền an toàn, mẫu 50/20 và 200 mục được chốt.
+- [ ] CHK006 Q4: schema và PRIVACY.md, retention, deletion offline, audit/consent có mục đích và thời hạn.
+- [ ] CHK007 Q5: quota nhiều thiết bị, timezone, DNS query vs duration được chốt.
+- [ ] CHK008 Auth, role/ownership, CSRF, TLS, token, encryption, ACL có tiêu chí test.
+- [ ] CHK009 Heartbeat/WS, offline, versioning, idempotency, latency đều đo được.
+- [ ] CHK010 Có môi trường Windows 10/11 lab được phép và bằng chứng không thu dữ liệu cấm.
+- [ ] CHK011 Review consistency bằng speckit-analyze chính thức; không còn blocker.
