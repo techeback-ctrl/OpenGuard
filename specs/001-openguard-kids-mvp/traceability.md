@@ -46,3 +46,8 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-042 | F5 local privilege | MUST | US1 | AC-042 | `tests/lab/test_runtime.py` | T009, T020 | NOT RUN |
 | FR-043 | 2.2 dashboard | MUST | US4 | AC-043 | `tests/lab/test_dashboard_mobile.py` | T061, T069 | NOT RUN |
 | FR-044 | 2.2 server/cache | MUST | US1 | AC-044 | `tests/integration/test_persistence.py` | T017, T028 | NOT RUN |
+
+## I-01
+- FR-001 / AC-001 / T007, T018: Status UI minh bạch, Dashboard độc lập; mất biểu tượng thì dừng quản lý và tự dừng nếu không thể hiển thị theo F5.
+- FR-008 / AC-008 / T009, T020: Core Service + Status UI + Child Dashboard; đúng quyền, phiên và recovery. FR-007/042 giữ nguyên an toàn, ACL, gỡ bình thường.
+- 44 FR/AC và 90 task giữ nguyên ID; mọi runtime acceptance NOT RUN.

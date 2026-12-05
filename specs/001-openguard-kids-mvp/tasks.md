@@ -26,11 +26,11 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US1 — Ghép đôi có đồng ý và nền tảng an toàn
 
-- [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001. (Refs: FR-001)
+- [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001: kiểm tra biểu tượng/khởi động, đóng/lỗi Child Dashboard, mất Status UI, phục hồi công khai và Agent tự dừng theo F5 nếu không thể hiển thị. (Refs: FR-001)
 
 - [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007. (Refs: FR-007)
 
-- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042. (Refs: FR-008, FR-042)
+- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042)
 
 - [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009)
 
@@ -48,11 +48,11 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T017 [US1] Viết test RED tại `tests/integration/test_persistence.py`: AC-044 FR-044. (Refs: FR-044)
 
-- [ ] T018 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py` để đạt AC-001; chạy lại `tests/lab/test_visibility.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-001)
+- [ ] T018 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py, agent/tray/status/` để đạt AC-001; gate hiển thị và tự dừng theo I-01; chạy lại `tests/lab/test_visibility.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-001)
 
 - [ ] T019 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py, docs/lab-safety.md` để đạt AC-007; chạy lại `tests/lab/test_safety_scope.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-007)
 
-- [ ] T020 [US1] Hiện thực/hoàn thiện `agent/service/runtime.py, agent/tray/main.py, docs/lab-safety.md` để đạt AC-008, AC-042; chạy lại `tests/lab/test_runtime.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-008, FR-042)
+- [ ] T020 [US1] Hiện thực/hoàn thiện `agent/service/runtime.py, agent/tray/main.py, agent/tray/status/, agent/tray/dashboard/, docs/lab-safety.md` để đạt AC-008, AC-042; phân rã tiến trình theo I-01; chạy lại `tests/lab/test_runtime.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-008, FR-042)
 
 - [ ] T021 [US1] Hiện thực/hoàn thiện `server/enrollment.py` để đạt AC-009; chạy lại `tests/integration/test_enrollment.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-009)
 

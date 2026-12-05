@@ -5,7 +5,7 @@
 1. Cài Spec Kit chính thức theo README, chép overlay tài liệu sau khi init, kiểm tra branch và feature path. Review Q1–Q5 và checklist.
 2. Chuẩn bị Python 3.11+, dependencies theo pyproject.toml sẽ được tạo, VM Windows 10/11, server lab có chứng chỉ TLS hợp lệ. Dùng snapshot và có quyền gỡ cài đặt/khôi phục.
 3. Sau setup/foundation, chạy unit và contract tests bằng `python -m pytest tests/unit tests/contract` (đường dẫn dự kiến). Chạy integration tests khi fixture và server local sẵn sàng. Lệnh chưa chạy trong gói này.
-4. Demo US1: tài khoản giả, mã ghép, UI luôn hiện, logout/revoke, wrong ownership. Gate: không chạy ẩn.
+4. Demo US1: tài khoản giả, mã ghép, Status UI luôn hiện; ba tiến trình và quyền, đóng/lỗi Child Dashboard, lỗi Status UI/Service, phục hồi công khai có giới hạn, tự dừng theo F5 khi không thể hiển thị; logout/revoke, wrong ownership. Gate: không chạy ẩn; không vô hiệu hóa công cụ quản trị.
 5. Demo D1/US2: quota 3 phút, bộ test cảnh báo đủ dài 10/5/1 phút, lịch 7x48, idle và lock, lùi đồng hồ 3 giờ trong VM; đo sai số, ân hạn và NT6 theo Q1.
 6. Demo US3: ứng dụng lab và các miền neutral, lý do chặn; >=48/50, 0/20 giáo dục, 200 mục, SafeSearch. Không dùng miền người lớn thật.
 7. Demo US4: update policy <=60s, command <5s online, request/reply, ngắt mạng, đồng bộ lô không trùng, reject policy altered; expiry Q2.

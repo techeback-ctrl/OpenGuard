@@ -1,11 +1,13 @@
 # OpenGuard Kids Constitution
 
-**Version**: 0.1.0 (Draft) | **Ratified**: Chưa phê duyệt | **Last Amended**: 2026-12-05
+**Version**: 0.1.1 (Draft — I approved) | **Ratified**: Chưa duyệt toàn bộ; I đã duyệt, II–V chờ review | **Last Amended**: 2026-12-05
 
 ## Core Principles
 
 ### I. Minh bạch và quyền tham gia (NON-NEGOTIABLE)
 NT1, NT3, NT4, NT5: Agent luôn hiển thị và thông báo; không chạy quản lý ẩn. Trẻ có thể xin thêm giờ, báo chặn nhầm, nhận phản hồi, xem lý do và người đặt luật, xem cùng báo cáo và lịch sử thay đổi luật. Nếu không thể hiển thị UI, dừng chức năng quản lý an toàn. Không đánh đổi minh bạch để đạt KPI.
+
+**I-01 — Owner phê duyệt 2026-12-05** ([biên bản](../../docs/decisions.md)): giữ nguyên kiến trúc tổng thể theo đề bài; phân rã nội bộ OGK-Agent thành Core Service (LocalSystem), Status UI và Child Dashboard (hai tiến trình Standard User trong phiên người dùng, thuộc Tray UI Subsystem). Đóng/lỗi Child Dashboard không gián đoạn quản lý khi Status UI vẫn hiển thị và gate an toàn đạt. Khi mất khả năng hiển thị biểu tượng, dừng thu thập hoạt động và hạn chế; phục hồi UI công khai có giới hạn; nếu không thể hiển thị thì Agent tự dừng an toàn theo F5. Chỉ tiếp tục quản lý khi biểu tượng và trạng thái minh bạch được xác nhận trở lại. Không vô hiệu hóa công cụ quản trị, không chống gỡ kiểu mã độc; Administrator được gỡ bình thường. Phê duyệt thiết kế, chưa nghiệm thu Windows.
 
 ### II. Tối thiểu dữ liệu và quyền riêng tư (NON-NEGOTIABLE)
 NT2: chỉ siêu dữ liệu được đề bài cho phép; tuyệt đối không đọc nội dung tin nhắn/email/tài liệu, URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím, ảnh màn hình. Không truyền dữ liệu hoạt động cho bên thứ ba. PRIVACY.md phải đối chiếu mọi trường; retention 90 ngày cho dữ liệu hoạt động; xóa server/agent và không hồi sinh khi đồng bộ.
@@ -23,4 +25,4 @@ Giữ Python 3.11+, Windows 10/11 x64, FastAPI, SQLite/SQLAlchemy và kiến tr�
 Constitution -> Specify -> Clarify -> Plan -> Checklist -> Tasks -> Analyze -> Implement -> Converge -> review nghiệm thu. Mọi gate an toàn/riêng tư là bắt buộc. MUST trước SHOULD/BONUS. Không OpenAI API key. Không tự kích hoạt CI/deploy hoặc bật cơ chế hạn chế trên máy thật ngoài lab. Nhánh riêng và review trước merge.
 
 ## Governance
-Đề bài gốc là nguồn sự thật. Mọi quyết định chưa có trong đề bài phải được gắn đề xuất và duyệt bởi nhóm/giảng viên nếu ảnh hưởng nghiệm thu. Khi thay đổi scope, cập nhật spec, plan, tasks, test và ma trận truy xuất cùng nhau. Không tự đánh dấu checklist reviewer. Phiên bản này là bản nháp chờ nhóm phê duyệt.
+Đề bài gốc là nguồn sự thật. Mọi quyết định chưa có trong đề bài phải được gắn đề xuất và duyệt bởi nhóm/giảng viên nếu ảnh hưởng nghiệm thu. Khi thay đổi scope, cập nhật spec, plan, tasks, test và ma trận truy xuất cùng nhau. Không tự đánh dấu checklist reviewer. Nguyên tắc I đã được Owner duyệt; II–V và toàn bộ Constitution còn chờ phê duyệt. Không thay thế quyết định của giảng viên nếu có thay đổi yêu cầu nghiệm thu.

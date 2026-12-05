@@ -1,6 +1,6 @@
 # Implementation Plan: OpenGuard Kids MVP
 
-**Branch**: `001-openguard-kids-mvp` (proposed) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
+**Branch**: `001-openguard-kids-mvp` (đã tạo) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 **Status**: Design draft, chưa chạy `speckit-plan`; các Q1–Q5 chưa chốt. Không phải kết quả build.
 
@@ -9,7 +9,7 @@ Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm 
 
 ## Technical Context
 - Language: Python 3.11+, Windows 10/11 x64; FastAPI/Uvicorn; SQLAlchemy/SQLite WAL; pywin32/psutil (đề bài).
-- UI: Jinja2 + HTMX (đề xuất chọn phương án nhẹ trong đề); Tray UI chạy quyền user. Chọn toolkit tray sau spike lab.
+- UI: Jinja2 + HTMX (đề xuất chọn phương án nhẹ trong đề); Tray UI Subsystem gồm Status UI và Child Dashboard là hai tiến trình Standard User độc lập trong phiên người dùng (I-01 đã duyệt). Chọn toolkit tray sau spike lab.
 - Network: HTTPS TLS 1.2+, WS lệnh khẩn, heartbeat 60s, IPC nội bộ có xác thực và phân quyền; không gửi dữ liệu hoạt động đến bên thứ ba.
 - Storage: SQLite server và cache trong ProgramData, ACL; secret ngoài source, bảo vệ trường nhạy cảm. Migration có thể dùng Alembic (đề xuất).
 - Testing: pytest, HTTP contract, test clock, integration server/agent giả, Windows lab thực tế x64; kiểm thử responsive với trình duyệt; không coi mock là PASS native.
@@ -19,7 +19,7 @@ Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm 
 ## Constitution Check
 | Gate | Design assessment |
 |---|---|
-| NT1/NT3/NT4/NT5 | Đã có yêu cầu và task; chưa có bằng chứng thực thi |
+| NT1/NT3/NT4/NT5 | I-01 đã duyệt thiết kế, chưa có bằng chứng thực thi |
 | NT2/minimization | Schema strict và PRIVACY.md nháp; Q4 cần duyệt |
 | NT6/emergency | BLOCKED Q1: chưa chứng minh an toàn khóa OS; không kích hoạt |
 | Security/lab | Đã có test plan; môi trường Windows chưa xác minh |
@@ -35,6 +35,7 @@ specs/001-openguard-kids-mvp/
   contracts/  checklists/  tasks.md  quickstart.md  traceability.md
 agent/
   service/  tray/  time/  policy/  dns/  sync/  storage/
+  tray/status/  tray/dashboard/
 server/
   templates/  (auth, sessions, ownership, policy, events, reports, audit)
 shared/
@@ -45,6 +46,15 @@ docs/
 PRIVACY.md
 ```
 **Structure Decision**: một monorepo Python cho nhóm nhỏ, shared domain contracts, adapter OS tách khỏi logic; không tạo các thư mục code rỗng để giả là đã hiện thực.
+
+## Agent decomposition (I-01 — approved design)
+| Process dự kiến | Quyền | Trách nhiệm |
+|---|---|---|
+| OGKService.exe | LocalSystem | Service theo đề: policy, screen-time, app control, DNS, cache/offline; pywin32 (win32serviceutil), psutil; SCM Recovery Options. |
+| OGKTray.exe | Standard User | Status UI phiên người dùng: biểu tượng, trạng thái, cảnh báo, giải thích lý do, mở Child Dashboard. |
+| OGKChildDashboard.exe | Standard User | Thời gian, báo cáo, lịch sử, xin thêm giờ, phản hồi; tiến trình độc lập Status UI. |
+
+Giữ 5 thành phần cấp đề bài, không thay stack. IPC named pipe hoặc HTTP 127.0.0.1 có token cục bộ, xác thực và phân quyền; SQLite ProgramData chỉ SYSTEM/Administrators được ghi. OGK-Server FastAPI/Uvicorn/TLS, SQLite WAL, phân trang và rate limit; Dashboard phụ huynh responsive giữ nguyên. Đóng/lỗi Dashboard không làm gián đoạn nếu Status UI còn hiển thị và gate an toàn đạt. Mất hiển thị: dừng thu thập và hạn chế ngay khi phát hiện; phục hồi công khai có giới hạn; nếu không thể hiển thị thì Agent tự dừng theo F5. SCM recovery không được biến tự dừng an toàn thành chạy ẩn. Không vô hiệu hóa công cụ quản trị hay chống gỡ kiểu mã độc. Kiểm chứng Windows 10/11 x64 trong lab có đồng ý; chưa có build.
 
 ## Design sequence
 1. Foundation: schema, auth, quyền sở hữu, transport, consent, lab isolation. Mock interfaces trước, Windows visibility gate trước active enforcement.

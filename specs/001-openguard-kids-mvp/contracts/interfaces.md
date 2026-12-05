@@ -28,3 +28,6 @@
 - No general remote shell or arbitrary process command. Only enumerated policy functions in authorized lab.
 - No endpoint to capture content, keystrokes, screenshots or messages. Events cannot contain full URLs or titles. Local IPC is scoped to approved UI/service messages; threat model/review before enabling active restriction.
 - Stable idempotency envelope is transport metadata, not additional ActivityEvent fields. Exact JSON schema and OpenAPI generated/validated during implementation; not claimed complete here.
+
+## Local IPC boundary — I-01
+Status UI và Child Dashboard là hai client Standard User trong phiên người dùng; Core Service LocalSystem. IPC cục bộ có xác thực/phân quyền, chỉ cung cấp trạng thái, quota, lý do, báo cáo/nhật ký đúng scope và yêu cầu có cấu trúc; không lệnh tùy ý/nâng quyền. Khi không thể hiển thị, không tiếp tục thu thập hoặc hạn chế. Trạng thái vận hành dùng heartbeat hiện có; không bổ sung ActivityEvent fields/types ngoài F3. Chi tiết schema IPC chờ thiết kế/kiểm thử lab.

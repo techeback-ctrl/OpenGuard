@@ -1,9 +1,9 @@
 # Feature Specification: OpenGuard Kids MVP
 
-**Feature Branch**: `001-openguard-kids-mvp` (đề xuất, chưa tạo)  
+**Feature Branch**: `001-openguard-kids-mvp` (đã tạo)  
 **Created**: 2026-12-05  
-**Status**: Draft — chưa phê duyệt; Q1–Q5 mở.  
-**Input**: `docs/source/MoTa_Doan_QLyViecSuDungPCCuaTre.docx` (8 trang).
+**Status**: Draft — I-01 đã duyệt; Specification chưa duyệt toàn bộ; Q1–Q5 mở.  
+**Input**: Đề bài DOCX 8 trang; [bản trích xuất trong repo](../../docs/source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md), [provenance](../../docs/source/README.md). DOCX nhị phân chưa có trong repo.
 
 ## User Scenarios & Testing
 
@@ -19,11 +19,11 @@ Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
 
 **Acceptance Scenarios (Given / When / Then)**:
 
-- **AC-001 (FR-001)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Quan sát tray và thông báo; giả lập mất UI trong lab, xác nhận dừng quản lý, không chạy ẩn.
+- **AC-001 (FR-001)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Quan sát Status UI và thông báo khởi động; đóng/lỗi Child Dashboard, xác nhận quản lý tiếp tục chỉ khi Status UI vẫn hiển thị và gate an toàn đạt; giả lập mất Status UI, xác nhận dừng thu thập và hạn chế, phục hồi UI công khai có giới hạn; nếu không thể hiển thị, xác nhận Agent tự dừng theo F5. Chỉ tiếp tục khi trạng thái minh bạch được xác nhận trở lại.
 
 - **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM.
 
-- **AC-008 (FR-008)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dừng thành phần lab; kiểm tra phục hồi có UI hoặc dừng quản lý an toàn; IPC từ phiên không được phép bị từ chối.
+- **AC-008 (FR-008)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra ba tiến trình và quyền/phiên; giả lập lỗi Dashboard, Status UI, Service trong VM; kiểm tra SCM Recovery Options và không hoạt động ẩn khi phục hồi; IPC từ phiên không được phép bị từ chối.
 
 - **AC-009 (FR-009)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Mã đúng dùng được trong hạn; mã hết hạn, đã dùng, sai hoặc không thuộc phụ huynh bị từ chối; có biên nhận đồng ý.
 
@@ -153,7 +153,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 ### Functional Requirements
 
-- **FR-001 [MUST]** (NT1, F5; US1): Agent hoạt động chỉ khi có Tray UI hiển thị trong phiên người dùng, thông báo lúc khởi động; nếu mất khả năng hiển thị, tự dừng chức năng quản lý và hiển thị lại trạng thái khi có thể.
+- **FR-001 [MUST]** (NT1, F5; US1): Agent chỉ thu thập hoạt động và thực thi quản lý khi Status UI hiển thị biểu tượng trong phiên người dùng, thông báo lúc khởi động. Đóng/lỗi Child Dashboard không làm gián đoạn nếu Status UI còn hiển thị và gate an toàn đạt. Mất hiển thị thì dừng thu thập và hạn chế; phục hồi công khai có giới hạn; nếu không thể hiển thị, Agent tự dừng an toàn theo F5. Chỉ tiếp tục sau khi trạng thái minh bạch được xác nhận trở lại.
 
 - **FR-002 [MUST]** (NT2, F3; US5): Chỉ ghi siêu dữ liệu được đề bài cho phép; không thu thập URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím hoặc ảnh màn hình.
 
@@ -167,7 +167,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
 
-- **FR-008 [MUST]** (2.2; US1): Agent tách thành phần thực thi hệ thống và UI phiên người dùng; có cache cục bộ, tự phục hồi lỗi theo cơ chế hệ điều hành hợp lệ, không phục hồi thành chế độ ẩn.
+- **FR-008 [MUST]** (2.2; US1): Agent giữ Service và Tray UI theo đề bài; phân rã nội bộ Core Service (LocalSystem; pywin32/psutil, SCM Recovery Options), Status UI và Child Dashboard (hai tiến trình Standard User thuộc Tray UI Subsystem). IPC cục bộ có xác thực, phân quyền; cache giữ nguyên; phục hồi hợp lệ không chạy ẩn. Tuân FR-001 và FR-007.
 
 - **FR-009 [MUST]** (2.3 enrollment; US1): Phụ huynh tạo mã ghép đôi 8 ký tự hiệu lực 10 phút; thiết bị gửi mã và định danh thiết bị; hệ thống ghi nhận sự đồng ý và cấp device_id, access/refresh token.
 
@@ -257,3 +257,9 @@ Parent, Child, Device, Enrollment, Session, DeviceCredential, PolicyVersion, Act
 ## Assumptions & Clarifications
 
 Mọi phương án chưa nêu trong đề bài là đề xuất, không phải yêu cầu được duyệt. Xem `clarifications.md` (Q1–Q5). Không bật cơ chế khóa OS thật khi Q1 chưa chốt. Không coi tài liệu này là chứng nhận tuân thủ pháp luật.
+
+## Optional acceptance scenarios (sau khi toàn bộ MUST đạt)
+- **AC-019 (FR-019)**: Với fixture nhóm ứng dụng, hai bộ đếm hạn mức hoạt động độc lập (T088).
+- **AC-020 (FR-020)**: Với fixture nhiệm vụ hoàn thành đã được phụ huynh duyệt, thưởng giờ được cộng đúng một lần (T089).
+- **AC-036 (FR-036)**: Kiểm tra đăng nhập TOTP với mã đúng/sai, không ghi seed vào log (T090).
+Ba AC trên ghi lại tiêu chí đã có trong traceability/tasks; không mở rộng phạm vi hoặc tăng ưu tiên.

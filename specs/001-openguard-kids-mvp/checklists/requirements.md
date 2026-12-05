@@ -13,3 +13,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK009 Heartbeat/WS, offline, versioning, idempotency, latency đều đo được.
 - [ ] CHK010 Có môi trường Windows 10/11 lab được phép và bằng chứng không thu dữ liệu cấm.
 - [ ] CHK011 Review consistency bằng speckit-analyze chính thức; không còn blocker.
+
+- [ ] CHK012 I-01: ba tiến trình nội bộ bảo toàn 5 thành phần đề bài; FR-001/008 và AC/task đủ rõ; không nới lỏng F5. Owner đã duyệt thiết kế, checklist reviewer và test chưa hoàn tất.

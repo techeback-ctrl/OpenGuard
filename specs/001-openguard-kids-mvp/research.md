@@ -4,7 +4,7 @@ Nguồn: đề bài tr.3–7; chưa thực nghiệm SDK hoặc benchmark. Đây 
 
 | Decision | Proposed rationale | Alternatives / verification |
 |---|---|---|
-| Windows service + user tray | Giữ kiến trúc đề bài; UI rõ ràng và tách quyền | IPC cần authenticated/authorized; kiểm tra session và dừng quản lý nếu UI không thể hiển thị |
+| Windows Service + Tray UI Subsystem (I-01 approved) | Giữ kiến trúc đề bài; Core Service, Status UI và Child Dashboard độc lập, tách quyền LocalSystem/Standard User | IPC authenticated/authorized; kiểm tra phiên, SCM recovery và tự dừng theo F5 nếu không thể hiển thị; chưa kiểm chứng native |
 | FastAPI, SQLite WAL | Phù hợp đồ án 3 người; theo đề | Không thêm DB phân tán; kiểm tra concurrent writes, migration và backup lab |
 | Jinja2 + HTMX | Ít công cụ build, đề bài cho phép | React nhẹ nếu có lý do; kiểm thử điện thoại |
 | Monotonic elapsed + wall date | Tách thời gian thực dùng và ngày lịch | Kiểm thử rollback, sleep, restart, timezone và quota nhiều thiết bị; Q5 |

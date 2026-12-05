@@ -8,3 +8,6 @@ Status: structural check only, NOT official speckit-analyze or application test.
 - Every FR present in spec.md and traceability.md; source SHA recorded.
 - 5 open clarifications. Windows lab, Specify CLI installation, official agent skills, implementation, security review, CI/deployment and runtime acceptance NOT RUN.
 - This check verifies document linkage, not semantic completeness or software correctness. Human review and official analyze remain required.
+
+## I-01 — update (2026-12-05)
+Owner đã duyệt Nguyên tắc I và phân rã ba tiến trình. FR-001/008, AC và task tương ứng được làm rõ. Rà soát phát hiện AC-019/020/036 đã có ID trong traceability và tiêu chí trong T088–090 nhưng chưa có câu AC trong spec; bổ sung nguyên tiêu chí đã có, không thêm phạm vi. Kiểm tra ID/link cấu trúc: 44 FR, 44 AC, 90 task; không có task đã chạy. Không phải speckit-analyze chính thức hoặc runtime acceptance. Q1–Q5 và II–V vẫn mở.
