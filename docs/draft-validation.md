@@ -11,3 +11,6 @@ Status: structural check only, NOT official speckit-analyze or application test.
 
 ## I-01 — update (2026-12-05)
 Owner đã duyệt Nguyên tắc I và phân rã ba tiến trình. FR-001/008, AC và task tương ứng được làm rõ. Rà soát phát hiện AC-019/020/036 đã có ID trong traceability và tiêu chí trong T088–090 nhưng chưa có câu AC trong spec; bổ sung nguyên tiêu chí đã có, không thêm phạm vi. Kiểm tra ID/link cấu trúc: 44 FR, 44 AC, 90 task; không có task đã chạy. Không phải speckit-analyze chính thức hoặc runtime acceptance. Q1–Q5 và II–V vẫn mở.
+
+## II-07 — partial approval (2026-12-05)
+Chỉ II.7 được Owner phê duyệt. Cập nhật retention transparency và AC-029/T075/T082; giữ nguyên 44 FR, 44 AC, 90 task, không tick checklist hoặc test. II.8 và II.10 đang thảo luận; Q4/Q5 chưa đóng, toàn bộ Nguyên tắc II chưa phê duyệt. Không phải speckit-analyze chính thức hoặc runtime acceptance.

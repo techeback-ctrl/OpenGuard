@@ -51,3 +51,6 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 - FR-001 / AC-001 / T007, T018: Status UI minh bạch, Dashboard độc lập; mất biểu tượng thì dừng quản lý và tự dừng nếu không thể hiển thị theo F5.
 - FR-008 / AC-008 / T009, T020: Core Service + Status UI + Child Dashboard; đúng quyền, phiên và recovery. FR-007/042 giữ nguyên an toàn, ACL, gỡ bình thường.
 - 44 FR/AC và 90 task giữ nguyên ID; mọi runtime acceptance NOT RUN.
+
+## II-07 — partial approval
+- F3 / FR-029 / AC-029 / T075, T082: II.7 được Owner duyệt (90 ngày tính từ ts; hiển thị expiry/countdown; parent xóa chủ động; auto-retention server/agent, offline/startup). II.8/Q4 và II.10/Q5 vẫn đang thảo luận, không ratify phương án generation hoặc metric tên miền. ID giữ nguyên; mọi acceptance NOT RUN.

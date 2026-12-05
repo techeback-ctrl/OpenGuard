@@ -11,3 +11,8 @@
 | Q5 | Nhiều thiết bị, múi giờ và cách tính báo cáo | Múi giờ theo cấu hình của trẻ (mặc định Asia/Ho_Chi_Minh); quota riêng mỗi thiết bị cho MVP, không cộng DNS query thành thời lượng web; top miền theo số truy vấn, ngày/tuần từ thời gian sử dụng ứng dụng. Chốt với giảng viên nếu yêu cầu quota tổng. | Reporting/time semantics |
 
 **Các quyết định triển khai có thể review trong Plan**: Jinja2 + HTMX; IPC được xác thực; đơn điệu cho đo elapsed; SQLAlchemy migration; HMAC/chữ ký theo thiết kế duyệt; cơ chế thông báo policy online để đáp ứng <=60s.
+
+## Partial review II-07 (2026-12-05)
+- II.7 approved: retention 90 ngày từ ts, minh bạch countdown/expiry cho parent và child-view, parent xóa chủ động, kiểm tra tự dọn Server/Agent. Không tự đóng Q4.
+- II.8 discussion: generation là số thế hệ hiện hành, không phải bản sao dữ liệu; cần cân nhắc ACK, race, backup và mất hoạt động mới khi Agent offline. Chưa chọn phương án.
+- II.10 discussion: F2 yêu cầu DNS proxy; F3 top 10 tên miền nhưng không định nghĩa metric. Đề xuất xếp hạng theo số truy vấn và không suy diễn duration từ DNS đang chờ Owner/giảng viên làm rõ Q5. Không đóng Q5.

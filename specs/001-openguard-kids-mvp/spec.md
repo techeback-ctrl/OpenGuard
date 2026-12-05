@@ -135,7 +135,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab.
 
-- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày; xóa online và offline; không báo hoàn tất khi agent chưa xác nhận; thử gửi lại lô cũ. Q4 xác nhận phạm vi.
+- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày: kiểm tra countdown và ngày giờ hết hạn từ ts, parent/child-view cùng thông tin; kiểm tra retention cả server/agent, offline/startup, sync trễ không gia hạn, không báo cáo/gửi sự kiện hết hạn; parent được yêu cầu xóa đúng scope và child-view không có quyền xóa dành cho parent (II.7 đã duyệt). Xóa online/offline, không báo hoàn tất khi agent chưa xác nhận, thử gửi lại lô cũ là yêu cầu/tiêu chí dự kiến còn review tại II.8/Q4; không chốt giao thức.
 
 - **AC-030 (FR-030)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review PRIVACY.md đối chiếu schema thực tế, không có trường vô mục đích.
 
@@ -209,7 +209,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-028 [MUST]** (F3 child UI; US5): Màn hình Hôm nay em đã dùng gì diễn đạt dữ liệu chung bằng ngôn ngữ đơn giản và hình minh họa.
 
-- **FR-029 [MUST]** (F3 retention/deletion; US5): Xóa tự động dữ liệu hết hạn 90 ngày và cho phép phụ huynh xóa toàn bộ dữ liệu hoạt động của con trên server và cache agent; không hồi sinh dữ liệu từ lô cũ.
+- **FR-029 [MUST]** (F3 retention/deletion; US5): Xóa tự động dữ liệu hoạt động hết hạn 90 ngày trên server và cache agent; cho phép phụ huynh xóa toàn bộ dữ liệu hoạt động của con trên cả hai nơi, không hồi sinh dữ liệu từ lô cũ. II.7 đã duyệt: tính hạn từ ts phát sinh, không gia hạn khi sync trễ; parent và child-view thấy thời gian còn lại và ngày giờ hết hạn; parent có thao tác xóa đúng scope; Agent kiểm tra hết hạn cả offline và khi khởi động lại, loại dữ liệu hết hạn khỏi báo cáo và đồng bộ. Cơ chế xóa theo yêu cầu/chống hồi sinh (II.8, Q4) chưa duyệt.
 
 - **FR-030 [MUST]** (F3 PRIVACY.md; US5): Mỗi trường dữ liệu phải có mục đích, thời hạn lưu và đối tượng được xem; trường không giải thích được phải loại.
 

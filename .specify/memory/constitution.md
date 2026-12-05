@@ -1,6 +1,6 @@
 # OpenGuard Kids Constitution
 
-**Version**: 0.1.1 (Draft — I approved) | **Ratified**: Chưa duyệt toàn bộ; I đã duyệt, II–V chờ review | **Last Amended**: 2026-12-05
+**Version**: 0.1.2 (Draft — I approved, II.7 approved) | **Ratified**: Chưa duyệt toàn bộ; I đã duyệt, II duyệt một phần (II.7), III–V chờ review | **Last Amended**: 2026-12-05
 
 ## Core Principles
 
@@ -11,6 +11,8 @@ NT1, NT3, NT4, NT5: Agent luôn hiển thị và thông báo; không chạy qu�
 
 ### II. Tối thiểu dữ liệu và quyền riêng tư (NON-NEGOTIABLE)
 NT2: chỉ siêu dữ liệu được đề bài cho phép; tuyệt đối không đọc nội dung tin nhắn/email/tài liệu, URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím, ảnh màn hình. Không truyền dữ liệu hoạt động cho bên thứ ba. PRIVACY.md phải đối chiếu mọi trường; retention 90 ngày cho dữ liệu hoạt động; xóa server/agent và không hồi sinh khi đồng bộ.
+
+**II-07 — Owner phê duyệt II.7 ngày 2026-12-05** ([biên bản](../../docs/decisions.md)): thời hạn dữ liệu hoạt động tối đa 90 ngày tính từ `ts` phát sinh, không gia hạn khi đồng bộ trễ. Parent và child-view thấy thời gian còn lại và ngày giờ hết hạn; phụ huynh có quyền chủ động xóa dữ liệu hoạt động của trẻ thuộc phạm vi quản lý. Server và Agent tự dọn dữ liệu hết hạn, Agent kiểm tra khi offline và khi khởi động lại; dữ liệu hết hạn không được đưa vào báo cáo hay gửi lên server. Không thêm trường hết hạn vào ActivityEvent; tính từ `ts`. Đây chỉ là phê duyệt II.7. II.8 (giao thức xóa đồng bộ/chống hồi sinh, Deletion Generation) và II.10 (cách thống kê tên miền) đang thảo luận; các nội dung II khác chưa được Owner phê duyệt. Yêu cầu F3 vẫn bắt buộc, các lựa chọn kỹ thuật chưa được chốt.
 
 ### III. An toàn, đồng ý, quyền hạn tối thiểu (NON-NEGOTIABLE)
 NT6: tài nguyên giáo dục được miễn chặn, 111 và dịch vụ khẩn cấp phải luôn tiếp cận được. Không ẩn dịch vụ/tiến trình, rootkit, chống gỡ kiểu mã độc, hoặc thử trên trẻ thật. Thực nghiệm chỉ trên lab có sự đồng ý, tài khoản chuẩn và dữ liệu giả. Người quản trị lab được gỡ bình thường. Mọi tính năng hạn chế phải vượt qua kiểm tra an toàn trước khi chạy thực tế. Nếu chưa xác định được cách bảo toàn tiếp cận khẩn cấp, không bật chức năng khóa hệ điều hành.
@@ -25,4 +27,4 @@ Giữ Python 3.11+, Windows 10/11 x64, FastAPI, SQLite/SQLAlchemy và kiến tr�
 Constitution -> Specify -> Clarify -> Plan -> Checklist -> Tasks -> Analyze -> Implement -> Converge -> review nghiệm thu. Mọi gate an toàn/riêng tư là bắt buộc. MUST trước SHOULD/BONUS. Không OpenAI API key. Không tự kích hoạt CI/deploy hoặc bật cơ chế hạn chế trên máy thật ngoài lab. Nhánh riêng và review trước merge.
 
 ## Governance
-Đề bài gốc là nguồn sự thật. Mọi quyết định chưa có trong đề bài phải được gắn đề xuất và duyệt bởi nhóm/giảng viên nếu ảnh hưởng nghiệm thu. Khi thay đổi scope, cập nhật spec, plan, tasks, test và ma trận truy xuất cùng nhau. Không tự đánh dấu checklist reviewer. Nguyên tắc I đã được Owner duyệt; II–V và toàn bộ Constitution còn chờ phê duyệt. Không thay thế quyết định của giảng viên nếu có thay đổi yêu cầu nghiệm thu.
+Đề bài gốc là nguồn sự thật. Mọi quyết định chưa có trong đề bài phải được gắn đề xuất và duyệt bởi nhóm/giảng viên nếu ảnh hưởng nghiệm thu. Khi thay đổi scope, cập nhật spec, plan, tasks, test và ma trận truy xuất cùng nhau. Không tự đánh dấu checklist reviewer. Nguyên tắc I đã được Owner duyệt; Nguyên tắc II chỉ duyệt II.7; các nội dung còn lại của II, III–V và toàn bộ Constitution còn chờ phê duyệt. Không thay thế quyết định của giảng viên nếu có thay đổi yêu cầu nghiệm thu.

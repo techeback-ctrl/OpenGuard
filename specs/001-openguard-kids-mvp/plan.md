@@ -20,7 +20,7 @@ Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm 
 | Gate | Design assessment |
 |---|---|
 | NT1/NT3/NT4/NT5 | I-01 đã duyệt thiết kế, chưa có bằng chứng thực thi |
-| NT2/minimization | Schema strict và PRIVACY.md nháp; Q4 cần duyệt |
+| NT2/minimization | II.7 retention/hiển thị expiry đã duyệt; schema strict và PRIVACY.md nháp; II.8/Q4, II.10/Q5 và phần còn lại của II chưa duyệt |
 | NT6/emergency | BLOCKED Q1: chưa chứng minh an toàn khóa OS; không kích hoạt |
 | Security/lab | Đã có test plan; môi trường Windows chưa xác minh |
 | TDD/traceability | Ma trận FR-AC-task có sẵn; mọi test chưa chạy |
@@ -78,3 +78,6 @@ Chưa có ngoại lệ constitution được phê duyệt. Q1–Q5 mở; nếu c
 | 7 | Windows 10/11 regression | Security/regression | Báo cáo, vấn đáp, demo | MUST evidence + converge |
 
 Cả nhóm review chéo. SHOULD/BONUS chỉ khi MUST và an toàn đạt đủ.
+
+## Retention transparency (II.7 approved)
+Tính expiry từ ts + 90 ngày; cùng countdown/ngày giờ hết hạn cho parent và child-view; parent chủ động xóa đúng scope. Auto-clean ở server và Agent; Agent offline/startup loại dữ liệu hết hạn, sync không gia hạn. Không đổi schema 7 trường. Chưa chọn giao thức xóa đồng bộ/chống hồi sinh (II.8/Q4), metric DNS (II.10/Q5) hoặc TTL khác.

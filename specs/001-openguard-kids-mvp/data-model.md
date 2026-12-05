@@ -28,4 +28,4 @@ Không thêm event type clock rollback vào danh sách này: ghi nhật ký kỹ
 - Policy: draft -> approved/issued -> acknowledged; từ chối bản không toàn vẹn hoặc không hợp lệ. Bản cache hợp lệ cuối có TTL theo Q2.
 - Request: pending -> granted / denied; trẻ xem phản hồi. Command: queued -> applied / rejected / expired; không tự báo thành công khi chưa có ack.
 - Batch: pending -> accepted -> acked; gửi lại không tạo hoạt động trùng. Deletion: requested -> server_deleted -> agent_pending -> confirmed; reject old generation.
-- Retention activity: 90 ngày. Các trường audit/consent/tombstone có mục đích riêng và thời hạn chờ duyệt Q4.
+- Retention activity (II.7 approved): tối đa 90 ngày từ ts, tính expiry/countdown để hai vai trò xem, không thêm trường; không gia hạn sync trễ; server/agent tự dọn, kiểm tra offline/startup, loại khỏi báo cáo/upload; parent có quyền yêu cầu xóa đúng scope. Deletion generation/receipt và giao thức đồng bộ ở trên chỉ là thiết kế nháp (II.8/Q4); audit/consent/tombstone TTL còn chờ duyệt. Metric tên miền ở trên là đề xuất II.10/Q5 chưa duyệt.

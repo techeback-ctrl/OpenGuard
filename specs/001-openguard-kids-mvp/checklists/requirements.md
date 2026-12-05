@@ -15,3 +15,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK011 Review consistency bằng speckit-analyze chính thức; không còn blocker.
 
 - [ ] CHK012 I-01: ba tiến trình nội bộ bảo toàn 5 thành phần đề bài; FR-001/008 và AC/task đủ rõ; không nới lỏng F5. Owner đã duyệt thiết kế, checklist reviewer và test chưa hoàn tất.
+
+- [ ] CHK013 II.7: minh bạch thời hạn 90 ngày từ ts, countdown/expiry hai vai trò, tự dọn server/agent, offline/startup, quyền parent xóa, sync trễ không gia hạn. Owner duyệt II.7; checklist reviewer và test chưa hoàn tất. II.8/Q4 và II.10/Q5 không được đánh dấu đã duyệt.

@@ -15,7 +15,18 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PENDING |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.8/II.10 DISCUSSION; còn lại PENDING |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
+
+## II-07 — II.7: Minh bạch thời hạn lưu trữ
+- Date: 2026-12-05 (Asia/Ho_Chi_Minh).
+- Status: APPROVED BY OWNER — chỉ II.7, không duyệt toàn bộ Nguyên tắc II.
+- Quyết định nguyên văn: “Review Nguyên tắc II: II.7 — Duyệt; II.8 — Tiếp tục thảo luận; II.10 — Tiếp tục thảo luận. Ý kiến: sử dụng Deletion Genểnation để ngăn dữ liệu xuất hiện trở lại thì nó phát sinh nhiều phiên bản dữ liệu đúng ko, làm rõ ưu điểm và nhược điểm? Đề bài yêu cầu DNS chỗ nào mà dẫn đến phân tochs như vậy? Chỉ ghi nhận các nội dung được duyệt, chưa tự phê duyệt toàn bộ Nguyên tắc II.”
+- Baseline: `27ab529c1b9a42515135af695e09c7f5cca63ace`.
+- Phạm vi II.7: retention tối đa 90 ngày từ ts; hiển thị thời gian còn lại và ngày giờ hết hạn cho parent/child-view; parent được chủ động xóa dữ liệu hoạt động thuộc scope; tự dọn Server/Agent, kiểm tra offline/startup, không sử dụng hoặc gửi sự kiện hết hạn, không gia hạn do đồng bộ trễ. Tính expiry từ ts, giữ schema F3 đúng 7 trường. 
+- Trace: F3, FR-029/AC-029/T075/T082; không thêm ID hoặc đánh dấu test PASS.
+- II.8 — DISCUSSION: yêu cầu F3 xóa Server/Agent vẫn giữ; Deletion Generation hiện chỉ là ứng viên, không được coi là đã duyệt. Q4 còn mở về đồng bộ, ACK, mất dữ liệu mới offline, backup, quota, audit/consent/receipt.
+- II.10 — DISCUSSION: F2 bắt buộc DNS proxy; F3 yêu cầu biểu đồ thời lượng ngày/tuần và top 10 miền, không chỉ định metric xếp hạng miền. Phương án đếm truy vấn DNS, không suy diễn duration từ DNS, là đề xuất kỹ thuật trong Q5, chưa duyệt.
+- II.1–II.6, II.9 chưa có quyết định phê duyệt riêng. III–V, Q1–Q5, full Constitution/Specification/Plan, CLI và native acceptance vẫn mở. Không code, CI/deploy.

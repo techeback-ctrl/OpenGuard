@@ -27,3 +27,6 @@ Chỉ dữ liệu giả lập trong môi trường lab có đồng ý. Không tr
 | Operational log: timestamp, component, error code, scope tối thiểu | lỗi, rollback clock, security review | Q4, thời hạn tối thiểu | admin được cấp quyền, không nội dung hoạt động |
 
 Không lưu token thô, password thô, private keys trong log hoặc source. Mọi trường bổ sung phải cập nhật inventory, threat model và test. Xóa offline hiển thị pending, không nói xóa hoàn tất khi chưa ack. Phạm vi xóa audit/consent/tombstone cần Q4 được duyệt. Không liên hệ thật 111 hay dịch vụ khẩn cấp trong test.
+
+## II.7 — approved retention transparency (2026-12-05)
+Toàn bộ 7 trường ActivityEvent hết hạn tối đa sau 90 ngày kể từ `ts` phát sinh. Tính thời điểm hết hạn và thời gian còn lại để parent/child-view xem đúng scope, không thêm trường sự kiện. Sync trễ không gia hạn. Server và Agent tự dọn, Agent kiểm tra offline/startup; dữ liệu hết hạn không được báo cáo hoặc gửi lên server. Parent có quyền xóa chủ động dữ liệu hoạt động của trẻ đúng scope. Giao thức xóa đồng bộ, metadata chống hồi sinh, thời hạn lưu receipt/audit/consent và xử lý backup còn review II.8/Q4; generation trong inventory chỉ là đề xuất. II.10/Q5 còn review metric DNS. Không phê duyệt thời hạn khác.
