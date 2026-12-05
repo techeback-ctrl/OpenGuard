@@ -1,0 +1,214 @@
+# Tasks: OpenGuard Kids MVP
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/interfaces.md.
+
+**Status**: Draft. Tất cả task chưa thực hiện. Test-first bắt buộc; checklist là reviewer-owned. Không chạy implementation trước khi Q1–Q5 và safety gates được duyệt.
+
+## Execution order
+
+Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract và fixture) → Polish. US1 cung cấp identity/security/visibility gate cho active restriction. US4 sync phụ thuộc shared contract và server; US5 có thể làm trước với fixture sau foundation. Không có `[P]` tự động vì nhiều file dùng chung; nhóm phân công file ownership trước khi chạy song song.
+
+## SETUP
+
+- [ ] T001 [SETUP] Khởi tạo Spec Kit chính thức, review constitution và Q1–Q5; ghi quyết định trong docs/decisions.md. Không bật hạn chế khi gate mở.
+
+- [ ] T002 [SETUP] Tạo pyproject.toml, cấu trúc Python agent/server/shared và test runner; kiểm tra Python 3.11+, dependencies và môi trường Windows VM được đồng ý.
+
+- [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
+
+## FOUNDATION
+
+- [ ] T004 [FOUNDATION] Định nghĩa interface thuần Python cho OS/clock/transport trong shared/interfaces.py, mock trong tests/conftest.py; review threat model.
+
+- [ ] T005 [FOUNDATION] Tạo migration và schema strict theo data-model.md trong server/db.py; tests/contract/test_schema.py chạy trước code.
+
+- [ ] T006 [FOUNDATION] Thiết kế môi trường lab, TLS test certificate và cách rollback/gỡ cài đặt bình thường; docs/lab-safety.md. Chưa kích hoạt hạn chế.
+
+## US1 — Ghép đôi có đồng ý và nền tảng an toàn
+
+- [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001. (Refs: FR-001)
+
+- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007. (Refs: FR-007)
+
+- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042. (Refs: FR-008, FR-042)
+
+- [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009)
+
+- [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041)
+
+- [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035)
+
+- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037)
+
+- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038)
+
+- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039)
+
+- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040)
+
+- [ ] T017 [US1] Viết test RED tại `tests/integration/test_persistence.py`: AC-044 FR-044. (Refs: FR-044)
+
+- [ ] T018 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py` để đạt AC-001; chạy lại `tests/lab/test_visibility.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-001)
+
+- [ ] T019 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py, docs/lab-safety.md` để đạt AC-007; chạy lại `tests/lab/test_safety_scope.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-007)
+
+- [ ] T020 [US1] Hiện thực/hoàn thiện `agent/service/runtime.py, agent/tray/main.py, docs/lab-safety.md` để đạt AC-008, AC-042; chạy lại `tests/lab/test_runtime.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-008, FR-042)
+
+- [ ] T021 [US1] Hiện thực/hoàn thiện `server/enrollment.py` để đạt AC-009; chạy lại `tests/integration/test_enrollment.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-009)
+
+- [ ] T022 [US1] Hiện thực/hoàn thiện `server/models.py, server/ownership.py` để đạt AC-031, AC-041; chạy lại `tests/integration/test_ownership.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-031, FR-041)
+
+- [ ] T023 [US1] Hiện thực/hoàn thiện `server/auth.py` để đạt AC-035; chạy lại `tests/integration/test_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-035)
+
+- [ ] T024 [US1] Hiện thực/hoàn thiện `server/session.py` để đạt AC-037; chạy lại `tests/integration/test_session.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-037)
+
+- [ ] T025 [US1] Hiện thực/hoàn thiện `agent/sync/transport.py, server/tls.py` để đạt AC-038; chạy lại `tests/lab/test_tls.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-038)
+
+- [ ] T026 [US1] Hiện thực/hoàn thiện `server/device_auth.py` để đạt AC-039; chạy lại `tests/integration/test_device_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-039)
+
+- [ ] T027 [US1] Hiện thực/hoàn thiện `agent/storage/crypto.py, server/crypto.py` để đạt AC-040; chạy lại `tests/unit/test_crypto.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-040)
+
+- [ ] T028 [US1] Hiện thực/hoàn thiện `agent/storage/cache.py, server/db.py` để đạt AC-044; chạy lại `tests/integration/test_persistence.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-044)
+
+- [ ] T029 [US1] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
+
+## US2 — Quản lý thời gian có giải thích và ngoại lệ an toàn
+
+- [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006)
+
+- [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014)
+
+- [ ] T032 [US2] Viết test RED tại `tests/lab/test_schedule.py`: AC-015 FR-015. (Refs: FR-015)
+
+- [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016. (Refs: FR-016)
+
+- [ ] T034 [US2] Viết test RED tại `tests/lab/test_warnings.py`: AC-017 FR-017. (Refs: FR-017)
+
+- [ ] T035 [US2] Viết test RED tại `tests/lab/test_clock.py`: AC-018 FR-018. (Refs: FR-018)
+
+- [ ] T036 [US2] Hiện thực/hoàn thiện `agent/policy/safety.py, shared/safety.py` để đạt AC-006; chạy lại `tests/lab/test_safety.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-006)
+
+- [ ] T037 [US2] Hiện thực/hoàn thiện `agent/time/quota.py, server/policy.py` để đạt AC-014; chạy lại `tests/lab/test_quota.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-014)
+
+- [ ] T038 [US2] Hiện thực/hoàn thiện `agent/time/schedule.py` để đạt AC-015; chạy lại `tests/lab/test_schedule.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-015)
+
+- [ ] T039 [US2] Hiện thực/hoàn thiện `agent/time/usage.py` để đạt AC-016; chạy lại `tests/lab/test_usage.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-016)
+
+- [ ] T040 [US2] Hiện thực/hoàn thiện `agent/time/warnings.py, agent/tray/warnings.py` để đạt AC-017; chạy lại `tests/lab/test_warnings.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-017)
+
+- [ ] T041 [US2] Hiện thực/hoàn thiện `agent/time/clock.py` để đạt AC-018; chạy lại `tests/lab/test_clock.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-018)
+
+- [ ] T042 [US2] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
+
+## US3 — Lọc ứng dụng và tên miền minh bạch
+
+- [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004)
+
+- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022. (Refs: FR-021, FR-022)
+
+- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023)
+
+- [ ] T046 [US3] Viết test RED tại `tests/unit/test_categories.py`: AC-024 FR-024. (Refs: FR-024)
+
+- [ ] T047 [US3] Viết test RED tại `tests/lab/test_safesearch.py`: AC-025 FR-025. (Refs: FR-025)
+
+- [ ] T048 [US3] Hiện thực/hoàn thiện `agent/tray/explanations.py` để đạt AC-004; chạy lại `tests/lab/test_explanations.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-004)
+
+- [ ] T049 [US3] Hiện thực/hoàn thiện `agent/policy/app_controller.py, agent/policy/app_rules.py` để đạt AC-021, AC-022; chạy lại `tests/lab/test_app_rules.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-021, FR-022)
+
+- [ ] T050 [US3] Hiện thực/hoàn thiện `agent/dns/proxy.py, agent/policy/domain_rules.py` để đạt AC-023; chạy lại `tests/lab/test_dns.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-023)
+
+- [ ] T051 [US3] Hiện thực/hoàn thiện `fixtures/domain_categories.csv, shared/domain_categories.py` để đạt AC-024; chạy lại `tests/unit/test_categories.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-024)
+
+- [ ] T052 [US3] Hiện thực/hoàn thiện `agent/dns/safesearch.py` để đạt AC-025; chạy lại `tests/lab/test_safesearch.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-025)
+
+- [ ] T053 [US3] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
+
+## US4 — Điều khiển từ xa, yêu cầu của trẻ và đồng bộ
+
+- [ ] T054 [US4] Viết test RED tại `tests/integration/test_requests.py`: AC-003 FR-003. (Refs: FR-003)
+
+- [ ] T055 [US4] Viết test RED tại `tests/integration/test_heartbeat.py`: AC-010 FR-010. (Refs: FR-010)
+
+- [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011)
+
+- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012)
+
+- [ ] T058 [US4] Viết test RED tại `tests/unit/test_expiry.py`: AC-013 FR-013. (Refs: FR-013)
+
+- [ ] T059 [US4] Viết test RED tại `tests/integration/test_propagation.py`: AC-032 FR-032. (Refs: FR-032)
+
+- [ ] T060 [US4] Viết test RED tại `tests/contract/test_policy_integrity.py`: AC-033 FR-033. (Refs: FR-033)
+
+- [ ] T061 [US4] Viết test RED tại `tests/lab/test_dashboard_mobile.py`: AC-043 FR-043. (Refs: FR-043)
+
+- [ ] T062 [US4] Hiện thực/hoàn thiện `agent/tray/requests.py, server/requests.py` để đạt AC-003; chạy lại `tests/integration/test_requests.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-003)
+
+- [ ] T063 [US4] Hiện thực/hoàn thiện `agent/sync/heartbeat.py, server/devices.py` để đạt AC-010; chạy lại `tests/integration/test_heartbeat.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-010)
+
+- [ ] T064 [US4] Hiện thực/hoàn thiện `agent/sync/commands.py, server/commands.py` để đạt AC-011; chạy lại `tests/integration/test_commands.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-011)
+
+- [ ] T065 [US4] Hiện thực/hoàn thiện `agent/sync/outbox.py, server/events.py` để đạt AC-012; chạy lại `tests/integration/test_offline_sync.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-012)
+
+- [ ] T066 [US4] Hiện thực/hoàn thiện `agent/policy/expiry.py` để đạt AC-013; chạy lại `tests/unit/test_expiry.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-013)
+
+- [ ] T067 [US4] Hiện thực/hoàn thiện `agent/sync/heartbeat.py, server/policy.py` để đạt AC-032; chạy lại `tests/integration/test_propagation.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-032)
+
+- [ ] T068 [US4] Hiện thực/hoàn thiện `agent/policy/verify.py, shared/policy.py` để đạt AC-033; chạy lại `tests/contract/test_policy_integrity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-033)
+
+- [ ] T069 [US4] Hiện thực/hoàn thiện `server/templates/policy.html, server/templates/requests.html` để đạt AC-043; chạy lại `tests/lab/test_dashboard_mobile.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-043)
+
+- [ ] T070 [US4] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
+
+## US5 — Báo cáo hai chiều và vòng đời dữ liệu
+
+- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026. (Refs: FR-002, FR-026)
+
+- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005)
+
+- [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027. (Refs: FR-027)
+
+- [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028)
+
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029. (Refs: FR-029)
+
+- [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030)
+
+- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034)
+
+- [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
+
+- [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py` để đạt AC-005; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
+
+- [ ] T080 [US5] Hiện thực/hoàn thiện `server/reports.py, server/templates/reports.html` để đạt AC-027; chạy lại `tests/integration/test_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-027)
+
+- [ ] T081 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py` để đạt AC-028; chạy lại `tests/lab/test_child_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-028)
+
+- [ ] T082 [US5] Hiện thực/hoàn thiện `agent/sync/deletion.py, server/retention.py` để đạt AC-029; chạy lại `tests/integration/test_deletion.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-029)
+
+- [ ] T083 [US5] Hiện thực/hoàn thiện `PRIVACY.md` để đạt AC-030; chạy lại `tests/contract/test_privacy_inventory.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-030)
+
+- [ ] T084 [US5] Hiện thực/hoàn thiện `server/audit.py, server/templates/audit.html` để đạt AC-034; chạy lại `tests/integration/test_audit.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-034)
+
+- [ ] T085 [US5] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
+
+## POLISH
+
+- [ ] T086 [POLISH] Chạy full regression, kiểm tra Windows 10/11 x64 lab, responsive và review bảo mật/PRIVACY.md; lưu commit/môi trường/test result trong docs/evidence/.
+
+- [ ] T087 [POLISH] Thực hiện speckit-analyze/converge chính thức, xử lý findings; hoàn thiện báo cáo và demo theo đề bài trong docs/report.md; không tự approve.
+
+## OPTIONAL
+
+- [ ] T088 [OPTIONAL] [SHOULD] Sau khi MUST pass: viết test `tests/unit/test_category_quota.py` rồi hiện thực `agent/time/categories.py`; Hai bộ đếm độc lập; chỉ làm sau mọi MUST đạt. (Refs: FR-019)
+
+- [ ] T089 [OPTIONAL] [BONUS] Sau khi MUST pass: viết test `tests/integration/test_rewards.py` rồi hiện thực `server/rewards.py`; Nhiệm vụ hoàn thành được duyệt và cộng giờ một lần. (Refs: FR-020)
+
+- [ ] T090 [OPTIONAL] [BONUS] Sau khi MUST pass: viết test `tests/integration/test_totp.py` rồi hiện thực `server/totp.py`; Kiểm tra đăng nhập bằng mã đúng/sai, không ghi seed vào log. (Refs: FR-036)
+
+## Exit gates
+
+- Viết test RED trước code; GREEN bằng chứng thật; không gỡ bỏ test để đạt.
+- Chạy Windows lab với người trưởng thành đóng vai và thiết bị có đồng ý; không gọi dịch vụ khẩn cấp thật.
+- Scope MUST: tất cả AC tương ứng phải có PASS. Optional là điểm cộng, không thay MUST.
+- Sau implementation chạy converge; chưa có Converged trong gói này.

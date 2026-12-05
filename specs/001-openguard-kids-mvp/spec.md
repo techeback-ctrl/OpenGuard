@@ -1,0 +1,259 @@
+# Feature Specification: OpenGuard Kids MVP
+
+**Feature Branch**: `001-openguard-kids-mvp` (đề xuất, chưa tạo)  
+**Created**: 2026-12-05  
+**Status**: Draft — chưa phê duyệt; Q1–Q5 mở.  
+**Input**: `docs/source/MoTa_Doan_QLyViecSuDungPCCuaTre.docx` (8 trang).
+
+## User Scenarios & Testing
+
+Tất cả 5 user story thuộc phạm vi bắt buộc; P1 không có nghĩa thực hiện song song không cần nền tảng chung. Mỗi story có fixture/contract độc lập để demo sau nền tảng. SHOULD/BONUS không được thay thế MUST.
+
+### US1 — Ghép đôi có đồng ý và nền tảng an toàn (Priority: P1)
+
+Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
+
+**Why this priority**: thuộc yêu cầu bắt buộc hoặc nguyên tắc NT trong đề.
+
+**Independent Test**: Tạo tài khoản giả, ghép thiết bị VM, kiểm tra UI, phiên, quyền sở hữu và thu hồi.
+
+**Acceptance Scenarios (Given / When / Then)**:
+
+- **AC-001 (FR-001)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Quan sát tray và thông báo; giả lập mất UI trong lab, xác nhận dừng quản lý, không chạy ẩn.
+
+- **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM.
+
+- **AC-008 (FR-008)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dừng thành phần lab; kiểm tra phục hồi có UI hoặc dừng quản lý an toàn; IPC từ phiên không được phép bị từ chối.
+
+- **AC-009 (FR-009)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Mã đúng dùng được trong hạn; mã hết hạn, đã dùng, sai hoặc không thuộc phụ huynh bị từ chối; có biên nhận đồng ý.
+
+- **AC-031 (FR-031)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hai phụ huynh và nhiều trẻ/thiết bị; truy vấn chéo bị từ chối.
+
+- **AC-035 (FR-035)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử độ dài, 5 lần sai, hạn khóa 15 phút bằng clock giả, rate limit; không lưu mật khẩu thô.
+
+- **AC-037 (FR-037)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra thuộc tính cookie, phiên hết hạn, logout, yêu cầu ghi thiếu CSRF bị từ chối.
+
+- **AC-038 (FR-038)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra TLS tối thiểu và kết nối pin đúng/sai trong lab; không có fallback kết nối không an toàn.
+
+- **AC-039 (FR-039)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hết hạn access, làm mới token, từ chối token sai device_id và thiết bị đã thu hồi.
+
+- **AC-040 (FR-040)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review dữ liệu lưu và config, test mã hóa/giải mã và thiếu khóa fail an toàn.
+
+- **AC-041 (FR-041)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ma trận vai trò, người dùng chéo, device/report/audit IDs chéo đều bị từ chối.
+
+- **AC-042 (FR-042)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm chứng ACL trong VM bằng tài khoản chuẩn; người quản trị được phép gỡ và khôi phục cấu hình.
+
+- **AC-044 (FR-044)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Khởi động lại lab với fixture; chính sách/queue còn hợp lệ; truy vấn phân trang và vượt rate limit được xử lý.
+
+### US2 — Quản lý thời gian có giải thích và ngoại lệ an toàn (Priority: P1)
+
+Phụ huynh đặt hạn mức/lịch; trẻ thấy thời gian còn lại và cảnh báo.
+
+**Why this priority**: thuộc yêu cầu bắt buộc hoặc nguyên tắc NT trong đề.
+
+**Independent Test**: Dùng luật fixture độc lập, quota 3 phút, lịch và thời gian giả; đo trên VM đã cho phép.
+
+**Acceptance Scenarios (Given / When / Then)**:
+
+- **AC-006 (FR-006)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử chính sách mâu thuẫn và trạng thái hết quota; tài nguyên an toàn luôn tiếp cận được; chỉ dùng mô phỏng, không gọi thật.
+
+- **AC-014 (FR-014)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đặt quota 3 phút, xác nhận cảnh báo, ân hạn và hạn chế theo quy tắc Q1 đã duyệt.
+
+- **AC-015 (FR-015)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử ranh giới ô và ngày; đo thời gian từ ranh giới đến áp dụng, tối đa 5 giây, tuân NT6.
+
+- **AC-016 (FR-016)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Phiên 60 phút đối chiếu đồng hồ bấm tay, sai số tuyệt đối không quá 30 giây; gồm khóa và idle.
+
+- **AC-017 (FR-017)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo D1 với quota đủ dài cho cả ba mốc; đo ân hạn 60 giây; quota ngắn không phát cảnh báo đã qua. Q1 cần xác nhận.
+
+- **AC-018 (FR-018)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Lùi đồng hồ 3 giờ trong VM; quota không tăng, có nhật ký kỹ thuật tối thiểu, không thêm type ngoài F3.
+
+### US3 — Lọc ứng dụng và tên miền minh bạch (Priority: P1)
+
+Trẻ hiểu vì sao tài nguyên bị hạn chế và vẫn vào được tài nguyên an toàn.
+
+**Why this priority**: thuộc yêu cầu bắt buộc hoặc nguyên tắc NT trong đề.
+
+**Independent Test**: Dùng luật fixture và ứng dụng/miền thử an toàn; đối chiếu tiêu chí F2.
+
+**Acceptance Scenarios (Given / When / Then)**:
+
+- **AC-004 (FR-004)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo cả hai trường hợp chặn, kiểm tra lý do, người đặt luật, đường gửi phản hồi.
+
+- **AC-021 (FR-021)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đổi tên tệp ứng dụng lab, ví dụ notepad.exe thành game.exe, vẫn nhận diện theo hash; không dùng tiến trình hệ thống quan trọng để thử.
+
+- **AC-022 (FR-022)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo trên ứng dụng thử nghiệm được phép, xác minh thông báo; không ảnh hưởng tài nguyên khẩn cấp hoặc tiến trình hệ thống.
+
+- **AC-023 (FR-023)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Chặn ít nhất 48/50 miền trong bộ kiểm thử chặn (>=95%); 0/20 miền giáo dục bị chặn nhầm. Q3 xác nhận mẫu.
+
+- **AC-024 (FR-024)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra số mục duy nhất, đủ 6 nhóm và mặc định; nhóm không phù hợp chỉ dùng miền mô phỏng trung tính.
+
+- **AC-025 (FR-025)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm chứng bản ghi qua nslookup và trình duyệt trong lab an toàn; không tuyên bố lọc được mọi DoH/ứng dụng.
+
+### US4 — Điều khiển từ xa, yêu cầu của trẻ và đồng bộ (Priority: P1)
+
+Phụ huynh thay luật, xử lý yêu cầu, gửi lệnh; trẻ nhận phản hồi và thấy trạng thái offline.
+
+**Why this priority**: thuộc yêu cầu bắt buộc hoặc nguyên tắc NT trong đề.
+
+**Independent Test**: Dùng agent giả có hợp đồng và server lab; thử offline, gửi lại, phiên bản, độ trễ.
+
+**Acceptance Scenarios (Given / When / Then)**:
+
+- **AC-003 (FR-003)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Gửi cả hai loại yêu cầu, xem trạng thái, duyệt/từ chối, phản hồi hiển thị.
+
+- **AC-010 (FR-010)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Heartbeat có đủ trường, phiên bản cũ nhận tín hiệu cập nhật và tải luật mới.
+
+- **AC-011 (FR-011)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đo thời gian từ hành động được chấp nhận đến xác nhận áp dụng cho từng lệnh; dưới 5 giây; lệnh trái quyền bị từ chối.
+
+- **AC-012 (FR-012)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ngắt mạng, phát sinh sự kiện giả, gửi lại lô hai lần, tổng không tăng trùng; kết nối lại đồng bộ.
+
+- **AC-013 (FR-013)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đồng hồ giả vượt N ngày; kết quả đúng quyết định được duyệt và có thông báo. BLOCKED: Q2.
+
+- **AC-032 (FR-032)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đo end-to-end theo đồng hồ đơn điệu, kiểm tra phiên bản đã áp dụng; offline hiển thị pending.
+
+- **AC-033 (FR-033)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thay một trường trong luật fixture và thử phát lại phiên bản cũ; luật bị từ chối và không thay cache hợp lệ.
+
+- **AC-043 (FR-043)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra thao tác trên viewport điện thoại với dữ liệu giả, không có thao tác bắt buộc bị khuất.
+
+### US5 — Báo cáo hai chiều và vòng đời dữ liệu (Priority: P1)
+
+Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý việc xóa dữ liệu.
+
+**Why this priority**: thuộc yêu cầu bắt buộc hoặc nguyên tắc NT trong đề.
+
+**Independent Test**: Nạp fixture tổng hợp, đối chiếu hai vai trò, audit, retention và xóa offline.
+
+**Acceptance Scenarios (Given / When / Then)**:
+
+- **AC-002 (FR-002)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Payload có trường ngoài allowlist hoặc subject chứa URL đầy đủ bị từ chối; kiểm tra log không chứa dữ liệu cấm.
+
+- **AC-005 (FR-005)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh cùng dữ liệu tổng hợp và audit giữa hai vai trò trên cùng trẻ.
+
+- **AC-026 (FR-026)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra schema strict, đủ allowlist type, từ chối trường lạ và URL đầy đủ.
+
+- **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại.
+
+- **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab.
+
+- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày; xóa online và offline; không báo hoàn tất khi agent chưa xác nhận; thử gửi lại lô cũ. Q4 xác nhận phạm vi.
+
+- **AC-030 (FR-030)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review PRIVACY.md đối chiếu schema thực tế, không có trường vô mục đích.
+
+- **AC-034 (FR-034)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thay quota/lịch, kiểm tra audit đủ trường và không truy cập được audit trẻ khác.
+
+## Edge Cases
+
+- Agent không có phiên người dùng / UI lỗi: không thực thi quản lý ẩn; trạng thái và phục hồi minh bạch.
+- Mất mạng, đồng hồ lùi, đổi ngày, sleep/resume, khóa/idle, nhiều thiết bị, policy cũ/sai toàn vẹn, lệnh trùng, DNS lỗi, xung đột luật an toàn.
+- Yêu cầu xóa trong khi thiết bị offline; báo pending và ngăn đồng bộ lại dữ liệu đã xóa.
+- Trẻ yêu cầu ngoại lệ; phụ huynh từ chối; luôn phản hồi.
+- Không tạo dữ liệu thử nghiệm từ trẻ thật, không truy cập nội dung người lớn.
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001 [MUST]** (NT1, F5; US1): Agent hoạt động chỉ khi có Tray UI hiển thị trong phiên người dùng, thông báo lúc khởi động; nếu mất khả năng hiển thị, tự dừng chức năng quản lý và hiển thị lại trạng thái khi có thể.
+
+- **FR-002 [MUST]** (NT2, F3; US5): Chỉ ghi siêu dữ liệu được đề bài cho phép; không thu thập URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím hoặc ảnh màn hình.
+
+- **FR-003 [MUST]** (NT3; US4): Trẻ gửi yêu cầu xin thêm giờ và báo chặn nhầm; mỗi yêu cầu được ghi nhận và có phản hồi mà trẻ xem được.
+
+- **FR-004 [MUST]** (NT4; US3): Khi chặn ứng dụng hoặc website, trẻ nhìn thấy lý do và người đặt luật, không giả lỗi mạng.
+
+- **FR-005 [MUST]** (NT5; US5): Trẻ xem cùng dữ liệu báo cáo với phụ huynh, theo quyền của chính mình, và lịch sử thay đổi luật.
+
+- **FR-006 [MUST]** (NT6; US2): Danh sách miễn chặn vĩnh viễn gồm cổng trường học, dịch vụ bảo vệ trẻ em 111, dịch vụ khẩn cấp; mọi hạn chế phải bảo toàn đường tiếp cận khẩn cấp của hệ điều hành.
+
+- **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
+
+- **FR-008 [MUST]** (2.2; US1): Agent tách thành phần thực thi hệ thống và UI phiên người dùng; có cache cục bộ, tự phục hồi lỗi theo cơ chế hệ điều hành hợp lệ, không phục hồi thành chế độ ẩn.
+
+- **FR-009 [MUST]** (2.3 enrollment; US1): Phụ huynh tạo mã ghép đôi 8 ký tự hiệu lực 10 phút; thiết bị gửi mã và định danh thiết bị; hệ thống ghi nhận sự đồng ý và cấp device_id, access/refresh token.
+
+- **FR-010 [MUST]** (2.3 heartbeat; US4): Thiết bị gửi trạng thái, quota đã dùng và policy_version theo chu kỳ 60 giây; nhận phiên bản mới và lệnh chờ, đồng bộ khi lệch phiên bản.
+
+- **FR-011 [MUST]** (2.3 WebSocket, F4; US4): Phụ huynh có thể yêu cầu khóa ngay, mở khóa, cộng 15 phút qua kênh lệnh khẩn; lệnh có xác thực và trạng thái kết quả, hiệu lực dưới 5 giây khi online.
+
+- **FR-012 [MUST]** (2.3 offline; US4): Mất mạng vẫn áp dụng chính sách cache hợp lệ, đếm giờ và đệm sự kiện; khi có mạng đồng bộ theo lô có idempotency, không đếm trùng.
+
+- **FR-013 [MUST]** (2.3 policy expiry; US4): Nhóm quyết định và ghi rõ hành vi sau N ngày mất kết nối; không được làm mất quyền tiếp cận an toàn, phải thông báo trạng thái.
+
+- **FR-014 [MUST]** (F1 quota; US2): Phụ huynh thiết lập hạn mức hằng ngày riêng cho ngày thường và cuối tuần.
+
+- **FR-015 [MUST]** (F1 schedule; US2): Lịch tuần có 7 x 48 ô 30 phút; ngoài khung được phép, hạn chế có hiệu lực trong 5 giây.
+
+- **FR-016 [MUST]** (F1 active time; US2): Đếm thời gian sử dụng thực, không tính khi máy khóa hoặc không thao tác quá 5 phút.
+
+- **FR-017 [MUST]** (F1 warnings; US2): Cảnh báo trước 10, 5, 1 phút; ân hạn 60 giây để lưu bài.
+
+- **FR-018 [MUST]** (F1 clock rollback; US2): Việc lùi đồng hồ hệ thống không làm tăng quota; sự kiện bất thường được ghi nhận.
+
+- **FR-019 [SHOULD]** (F1 nhóm ứng dụng; US2): Hạn mức độc lập theo nhóm ứng dụng, ví dụ học tập không giới hạn, game 45 phút.
+
+- **FR-020 [BONUS]** (F1 thưởng giờ; US4): Phụ huynh thưởng thêm giờ theo nhiệm vụ hoàn thành.
+
+- **FR-021 [MUST]** (F2 app rules; US3): Kiểm soát ứng dụng theo danh sách cho phép/chặn, dựa trên tên tiến trình và mã băm SHA-256 của tệp thực thi.
+
+- **FR-022 [MUST]** (F2 blocked app; US3): Hành động chặn ứng dụng lab bị áp dụng theo luật, có kết thúc tiến trình khi thích hợp và hiển thị cửa sổ giải thích.
+
+- **FR-023 [MUST]** (F2 DNS; US3): Lọc tên miền và tên miền con qua DNS proxy cục bộ theo cấu hình đề bài; dùng danh sách miền an toàn để thử.
+
+- **FR-024 [MUST]** (F2 categories; US3): Có ít nhất 200 mục phân vào 6 nhóm: giáo dục, giải trí, mạng xã hội, trò chơi, không phù hợp lứa tuổi, chưa phân loại; có chính sách mặc định cho 6-11 tuổi.
+
+- **FR-025 [MUST]** (F2 SafeSearch; US3): Áp dụng chế độ SafeSearch cho công cụ tìm kiếm hỗ trợ bằng cấu hình DNS; không truy cập nội dung người lớn để kiểm thử.
+
+- **FR-026 [MUST]** (F3 schema; US5): Sự kiện hoạt động chỉ gồm ts, device_id, child_id, type, subject, duration_sec, policy_id; type chỉ thuộc 9 giá trị đề bài; subject chỉ tên ứng dụng hoặc tên miền cấp hai.
+
+- **FR-027 [MUST]** (F3 dashboard; US5): Dashboard phụ huynh có biểu đồ ngày/tuần, top 10 ứng dụng, top 10 miền, số lần chặn, danh sách yêu cầu trẻ.
+
+- **FR-028 [MUST]** (F3 child UI; US5): Màn hình Hôm nay em đã dùng gì diễn đạt dữ liệu chung bằng ngôn ngữ đơn giản và hình minh họa.
+
+- **FR-029 [MUST]** (F3 retention/deletion; US5): Xóa tự động dữ liệu hết hạn 90 ngày và cho phép phụ huynh xóa toàn bộ dữ liệu hoạt động của con trên server và cache agent; không hồi sinh dữ liệu từ lô cũ.
+
+- **FR-030 [MUST]** (F3 PRIVACY.md; US5): Mỗi trường dữ liệu phải có mục đích, thời hạn lưu và đối tượng được xem; trường không giải thích được phải loại.
+
+- **FR-031 [MUST]** (F4 data model; US1): Một phụ huynh quản lý nhiều trẻ; một trẻ có nhiều thiết bị; quyền chỉ giới hạn trong quan hệ đã cấp.
+
+- **FR-032 [MUST]** (F4 propagation; US4): Luật đổi trên dashboard có hiệu lực trong 60 giây khi online; lệnh khẩn dưới 5 giây.
+
+- **FR-033 [MUST]** (F4 integrity; US4): Chính sách có phiên bản và xác thực toàn vẹn; agent từ chối luật bị sửa hoặc phiên bản cũ không hợp lệ.
+
+- **FR-034 [MUST]** (F4 audit; US5): Mọi thay đổi luật được ghi ai, khi nào, IP nguồn, giá trị cũ/mới; trẻ có quyền xem audit thuộc mình.
+
+- **FR-035 [MUST]** (F5 parent auth; US1): Mật khẩu >=10 ký tự, băm Argon2id hoặc scrypt; khóa tạm 15 phút sau 5 lần sai, rate limit theo IP.
+
+- **FR-036 [BONUS]** (F5 TOTP; US1): Hỗ trợ xác thực hai yếu tố TOTP cho phụ huynh.
+
+- **FR-037 [MUST]** (F5 session; US1): Cookie HttpOnly, Secure, SameSite=Lax; phiên 12 giờ; logout hủy phía server; chống CSRF mọi thao tác ghi dùng session.
+
+- **FR-038 [MUST]** (F5 TLS; US1): Dùng TLS 1.2+; agent kiểm tra ghim chứng chỉ, từ chối chứng chỉ không khớp; CA lab tự ký được phép.
+
+- **FR-039 [MUST]** (F5 device identity; US1): Access token thiết bị hạn 15 phút, refresh token, liên kết device_id; có thu hồi khi gỡ thiết bị.
+
+- **FR-040 [MUST]** (F5 storage; US1): Mã hóa trường nhạy cảm bằng AES-GCM; khóa từ môi trường hoặc DPAPI, không hardcode; bí mật thiết bị được băm.
+
+- **FR-041 [MUST]** (F5 RBAC/IDOR; US1): Ba vai trò parent, child-view, admin; kiểm tra quyền sở hữu tại tầng truy vấn, không chỉ tại UI.
+
+- **FR-042 [MUST]** (F5 local privilege; US1): Tài khoản trẻ không phải Administrator; cấu hình/cache trong ProgramData chỉ SYSTEM và Administrators được ghi; không chống gỡ kiểu mã độc.
+
+- **FR-043 [MUST]** (2.2 dashboard; US4): Dashboard phụ huynh dùng được trên trình duyệt điện thoại, cấu hình quota, lịch, ứng dụng/miền và duyệt yêu cầu; báo cáo thuộc US5.
+
+- **FR-044 [MUST]** (2.2 server/cache; US1): Server lưu dữ liệu có cấu trúc, hỗ trợ phân trang và rate limit; cache giữ chính sách mới nhất hợp lệ và hàng đợi sự kiện; có thể phục hồi sau restart.
+
+### Key Entities
+
+Parent, Child, Device, Enrollment, Session, DeviceCredential, PolicyVersion, ActivityEvent, ChildRequest, RemoteCommand, AuditEntry, DeletionReceipt. Xem `data-model.md`.
+
+## Success Criteria
+
+- **SC-001**: Mọi MUST đạt bằng chứng tương ứng; không thiếu NT1–NT6 hoặc F5.
+- **SC-002**: Quota 3 phút đúng quy tắc đã duyệt; lịch <=5 giây; đo 60 phút sai số <=30 giây; cảnh báo 10/5/1 và ân hạn 60 giây; lùi đồng hồ không tăng quota.
+- **SC-003**: >=95% (tối thiểu 48/50) miền thử chặn, 0/20 miền giáo dục chặn nhầm; >=200 mục an toàn, đủ 6 nhóm; SafeSearch được chứng minh trên trình duyệt/NSLOOKUP.
+- **SC-004**: Policy online <=60 giây; lệnh khẩn <5 giây; không đếm sự kiện trùng, kiểm tra offline và toàn vẹn.
+- **SC-005**: Báo cáo hai chiều khớp; xóa 90 ngày và xóa theo yêu cầu có biên nhận, không hồi sinh; security/ACL/TLS/IDOR pass; bằng chứng Windows 10 và 11 x64 riêng.
+- **SC-006**: Không thu dữ liệu cấm, không chạy ẩn, không thử trên trẻ thật, không làm mất tiếp cận khẩn cấp.
+
+## Assumptions & Clarifications
+
+Mọi phương án chưa nêu trong đề bài là đề xuất, không phải yêu cầu được duyệt. Xem `clarifications.md` (Q1–Q5). Không bật cơ chế khóa OS thật khi Q1 chưa chốt. Không coi tài liệu này là chứng nhận tuân thủ pháp luật.
