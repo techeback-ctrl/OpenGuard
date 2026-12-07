@@ -615,3 +615,6 @@ Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C 
 
 
 Q1-C / SS03: Owner-selected Safe Lock design; see Plan and Constitution v0.1.28. FR/AC unchanged; runtime NOT RUN.
+
+
+Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance OPEN. See Constitution v0.1.29 and Plan Q1-D–H. Existing FR/AC/task mappings, blockers and gates unchanged; runtime NOT RUN.

@@ -323,3 +323,6 @@ Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C 
 
 ## Shared verification (SC10–SC11)
 Use the existing requirements checklist and Traceability as the common gate/test index; PRIVACY.md defines PQG criteria and Constitution defines Safety/Architecture criteria. A single execution may satisfy multiple mapped assertions only when each assertion, scope and evidence is explicitly recorded. Keep all task and case IDs, independent reviewer, native QA and hard gates. G1 CONDITIONAL/BLOCKED; G2/G3 NOT RUN. No test is marked passed by consolidation.
+
+
+Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance OPEN. See Constitution v0.1.29 and Plan Q1-D–H. Existing FR/AC/task mappings, blockers and gates unchanged; runtime NOT RUN.
