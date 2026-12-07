@@ -6,20 +6,21 @@
 |---|---|
 | Project | OpenGuard Kids |
 | Document status | Canonical inventory organization approved; design draft, not implemented |
-| Constitution | v0.1.15 draft |
+| Constitution | v0.1.16 draft |
 | Baseline | [9633709](https://github.com/techeback-ctrl/OpenGuard/blob/9633709624d5c015c162795d69133cc96e7507b9/PRIVACY.md) |
-| Owner approval | CP01–CP08; prior approved subreviews preserved; final II.9 NOT APPROVED |
+| Owner approval | CP01–CP08 and PQG01–PQG12 design; prior approved subreviews preserved; final II.9 NOT APPROVED |
 | Clarifications | Q1–Q5 OPEN — [clarifications.md](specs/001-openguard-kids-mvp/clarifications.md) |
 | II.4 | Instructor confirmation pending |
 | Cloud Backup | Outside MVP |
 | Railway Logs | Provider management/retention OUT OF SCOPE; OGK log/audit remain |
+| Quality Gate | PQG01–PQG12 design approved; actual G1 overall not accepted, G2/G3 NOT RUN |
 | Runtime acceptance | NOT RUN |
 | Decisions | [docs/decisions.md](docs/decisions.md) |
 | Source | [Assignment](docs/source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md), [Constitution](.specify/memory/constitution.md) |
 
 CP01–CP08 APPROVED BY OWNER — document organization and preservation only. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 design directions remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; Principle II and III–V not fully ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE, OGK-owned log sanitation and F4 audit unchanged. No implementation, runtime tests, CI/deploy or official speckit-analyze.
 
-Chỉ dữ liệu giả lập trong môi trường lab có đồng ý. Không thu nội dung, URL đầy đủ, tiêu đề cửa sổ, phím gõ hoặc ảnh màn hình. Giữ nguyên Danh mục cấm của đề bài về gửi dữ liệu tới bên thứ ba. II.4/II-2B chỉ ghi nhận cách diễn giải của Owner cho hạ tầng cần thiết, giới hạn mục đích và dữ liệu theo inventory INF-01–11; Railway Cloud Lab/PaaS và DNS Resolver vẫn phải được giảng viên xác nhận phạm vi trước triển khai. Không phát tán dữ liệu ngoài phạm vi được phép; không quảng cáo, analytics, AI API hoặc telemetry khai thác dữ liệu trẻ. GitHub/Actions/package registry chỉ phục vụ source/build/test giả lập, CA chỉ metadata chứng chỉ; không gửi ActivityEvent đến các dịch vụ đó. Không thay đổi yêu cầu gốc hoặc tự coi hạ tầng đã được giảng viên duyệt. Retention ActivityEvent tối đa 90 ngày tính từ `ts` phát sinh đã được Owner duyệt tại II.7, không gia hạn khi đồng bộ. Q4 chỉ còn mở về retention/vòng đời các dữ liệu khác và chi tiết cơ chế xóa/metadata; thời hạn hiệu lực credential/session/code/lock đã quy định không đồng nghĩa TTL lưu bản ghi. Không chốt thêm TTL. Bảng dưới đây là inventory logic, không phải cam kết tuân thủ pháp lý hoặc bằng chứng xóa đã chạy. Trạng thái hiện hành theo [docs/decisions.md](docs/decisions.md): II.9 tổng thể chưa phê duyệt; C01–C06, DM01–DM08, định hướng M01–M13 và CP01–CP08 đã duyệt; chi tiết Q1–Q5/Plan còn mở. Railway Logs/retention nội bộ ngoài phạm vi; bảo vệ log do OGK tạo và AuditEntry giữ nguyên.
+Chỉ dữ liệu giả lập trong môi trường lab có đồng ý. Không thu nội dung, URL đầy đủ, tiêu đề cửa sổ, phím gõ hoặc ảnh màn hình. Giữ nguyên Danh mục cấm của đề bài về gửi dữ liệu tới bên thứ ba. II.4/II-2B chỉ ghi nhận cách diễn giải của Owner cho hạ tầng cần thiết, giới hạn mục đích và dữ liệu theo inventory INF-01–11; Railway Cloud Lab/PaaS và DNS Resolver vẫn phải được giảng viên xác nhận phạm vi trước triển khai. Không phát tán dữ liệu ngoài phạm vi được phép; không quảng cáo, analytics, AI API hoặc telemetry khai thác dữ liệu trẻ. GitHub/Actions/package registry chỉ phục vụ source/build/test giả lập, CA chỉ metadata chứng chỉ; không gửi ActivityEvent đến các dịch vụ đó. Không thay đổi yêu cầu gốc hoặc tự coi hạ tầng đã được giảng viên duyệt. Retention ActivityEvent tối đa 90 ngày tính từ `ts` phát sinh đã được Owner duyệt tại II.7, không gia hạn khi đồng bộ. Q4 chỉ còn mở về retention/vòng đời các dữ liệu khác và chi tiết cơ chế xóa/metadata; thời hạn hiệu lực credential/session/code/lock đã quy định không đồng nghĩa TTL lưu bản ghi. Không chốt thêm TTL. Bảng dưới đây là inventory logic, không phải cam kết tuân thủ pháp lý hoặc bằng chứng xóa đã chạy. Trạng thái hiện hành theo [docs/decisions.md](docs/decisions.md): II.9 tổng thể chưa phê duyệt; C01–C06, DM01–DM08, định hướng M01–M13, CP01–CP08 và thiết kế PQG01–PQG12 đã duyệt; chi tiết Q1–Q5/Plan còn mở. Railway Logs/retention nội bộ ngoài phạm vi; bảo vệ log do OGK tạo và AuditEntry giữ nguyên.
 
 ### Contents
 1. [Document Control and Scope](#1-document-control-and-scope)
@@ -1042,7 +1043,131 @@ See [clarifications.md](specs/001-openguard-kids-mvp/clarifications.md) for orig
 ## 10. Quality Gate and Traceability
 
 ### Privacy Quality Gate and existing traceability
-FR-030/AC-030/T076/T083 require actual field-by-field review of purpose, location/flow, protection, retention/deletion and access. Inventory/threat model/test required before new fields; reject X by default and unjustified/unapproved C/new fields; M preserves mandatory functions/evidence; K applies at permitted boundary. Review nested fields, models/migrations, config/files, SQLite/WAL/SHM, browser, RAM, IPC, API, network and OGK-controlled logs. Provider scope/egress and operator copies remain per approved decisions; no provider log retention test. Final Quality Gate review pending; not runtime PASS.
+FR-030/AC-030/T076/T083 require actual field-by-field review of purpose, location/flow, protection, retention/deletion and access. Inventory/threat model/test required before new fields; reject X by default and unjustified/unapproved C/new fields; M preserves mandatory functions/evidence; K applies at permitted boundary. Review nested fields, models/migrations, config/files, SQLite/WAL/SHM, browser, RAM, IPC, API, network and OGK-controlled logs. Provider scope/egress and operator copies remain per approved decisions; no provider log retention test. Privacy Quality Gate design approved (PQG01–PQG12); actual gate evaluation and final II.9 approval pending; not runtime PASS.
+
+### Approved Privacy Quality Gate — PQG01–PQG12
+
+PQG01–PQG12 APPROVED BY OWNER — quality gate design only; NOT a PASS of G1/G2/G3, AC-030, T076/T083 or any product test. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 directions and CP01–CP08 remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; whole Principle II and III–V not ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism, migration framework or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit unchanged. No implementation, runtime test, CI/deploy, release or official speckit-analyze authorized or performed in this review.
+
+| ID | Approved topic | Approved direction |
+|---|---|---|
+| PQG01 | Kiến trúc ba cấp kiểm soát | G1 Design before dependent implementation; G2 Implementation checks actual code/storage/transport; G3 Acceptance on authorized lab and candidate build before release. Gate PASS is scoped, evidence-bound and not an authorization to run CI/deploy/release; separate Owner authorization required. |
+| PQG02 | Design Gate và Q1–Q5 | DG01–DG10; map every intended datum to inventory, justify necessity, lifecycle, scope, protection, flow, threat model, NT1–NT6/I-01, existing traceability and resolve applicable open gates. Independent research/design may continue; do not implement unresolved dependent behavior. |
+| PQG03 | Implementation Gate | IG01–IG12; bidirectional semantic mapping between actual data and approved inventory, including nested fields, models, migrations, actual SQLite schema, files, HTTP/WSS/IPC, config, browser, secrets, dependencies and egress. Preserve mandatory information and safe derived/merged representation; no physical schema freeze. |
+| PQG04 | Kiểm tra tự động và canary | Use proposed pytest suites and local checks; synthetic forbidden-content/title/secret markers; inspect actual allowed processing and forbidden persistence/egress, including SQLite/WAL/SHM, files, payloads, browser and OGK logs. Combine static review and runtime checks; not proof of absolute absence of leakage. |
+| PQG05 | Auth, quyền truy cập, mã hóa, TLS, ACL | Verify approved Argon2id, password/lock/rate limit, session/CSRF, enrollment, device rotation/revoke, query-level ownership, Admin minimum rights, AES-256-GCM, DPAPI/ACL, authenticated IPC and actual endpoint TLS 1.2+ pinning before sensitive transmission. Native Windows evidence required for native protections. |
+| PQG06 | Retention và Hybrid Deletion | 90 days from ts, derived expiry/countdown, no prolongation on upload. Server and Agent expiry and deletion, cache/outbox invalidation, generation/cutoff, trusted time, independent Server checks, retry and per-device ACK after local commit. No stale resurrection or false completion; operator stale snapshot fixture only. Other TTLs and details Q4 open. |
+| PQG07 | Quota chung và ngoại lệ offline | Shared child quota; each offline device may use its valid cached balance minus unaccounted local usage; aggregate multi-device offline overrun accepted. No budget reset on restart/reconnect/rollback; no default reservation. No algorithm for concurrency/reset/reconcile/grants/deletion chosen; Q1/Q2/Q4/Q5 remain open. |
+| PQG08 | Minh bạch, an toàn và Lab | NT1–NT6/I-01, three Agent processes as approved; no hidden monitoring or anti-removal. Status UI loss stops collection/restriction, bounded public recovery, self-stop if visibility cannot be restored. Child parity and requests/explanations; synthetic consented fixtures, no actual emergency calls or real child testing. OS lock blocked until Q1 safety proven. |
+| PQG09 | Infrastructure Gate | INF-01–INF-11, instructor confirmation for Railway/DNS, primary volume, keys/edge/CA/egress, GitHub/Actions/registry scope, operator copies/restore fence. INF-05 provider log retention excluded, 2D.4-17 OUT OF SCOPE—not PASS. No Cloud Backup/Restore feature or provider log gate; OGK outputs and F4 audit in scope. |
+| PQG10 | Kiểm tra thủ công và bằng chứng | Manual review of purpose, threat model, access semantics, visibility/NT6, provider scope, deletion and lab consent; evidence bound to commit/build, inventory, FR/AC/task/case, environment, scope, expected/actual, sanitized artifacts, status and actual reviewer decision; self-review not independent review. |
+| PQG11 | Hard Gate và chặn release | 100% actual applicable data mapped and applicable mandatory checks executed/passed; zero unapproved/X fields, detected privacy violations, failed mandatory tests or unresolved applicable blockers. FAIL/BLOCKED/NOT RUN prevent promotion of affected scope; OUT OF SCOPE only if explicitly approved, never PASS. No score averaging or skipping a required test to obtain release approval. |
+| PQG12 | Change Control, TDD và Regression | Propose privacy impact before implementation; inventory/threat model/test and scope approval before adding fields; align Data Model/contracts/spec/tasks/traceability; T076 RED shows violation, T083 GREEN re-runs actual implementation; regression on affected changes, migration/dependency/provider; stop and remediate violations. Local checks first; CI/deploy separately authorized. |
+
+### PQG01/PQG11 — Gate sequence and status semantics
+
+G1 Design → G2 Implementation → G3 Acceptance → separate Owner acceptance/authorization. PASS requires evidence at the actual stage and approved scope, not Owner approval of the gate design. FAIL = observed violation or failed check; BLOCKED = unresolved applicable decision, missing environment or missing prerequisite; NOT RUN = not executed; OUT OF SCOPE = explicitly approved exclusion, not PASS. Do not advance affected implementation/release if any mandatory applicable check is FAIL, BLOCKED or NOT RUN. No aggregate score can compensate for a privacy failure. Scope, applicability and evidence must be explicit; an empty or incomplete check set is not PASS. Current: framework approved; G1 not accepted overall, G2/G3 NOT RUN; Q1–Q5 and final II.9 remain open.
+
+### PQG02 — G1 Design Gate
+
+| Control | Topic | PASS criterion | Evidence |
+|---|---|---|---|
+| DG01 | Inventory Coverage | Map every intended datum and processing location to a documented ID; include technical/nested candidates. | Inventory mapping + reviewed scope |
+| DG02 | Data Minimization | K semantics retained; C justified and approved after dependencies; M safe merge/derive; X absent from default MVP; K/C split required/conditional semantics. | DM disposition and justification |
+| DG03 | Data Lifecycle | Retention, deletion, cache/receipt and validity defined for the affected feature; no unsupported TTL. | Lifecycle map + Q4/Q5 approval as applicable |
+| DG04 | Authorization | Identity, allowed operations, ownership and least privilege defined for each flow. | Role/scope matrix |
+| DG05 | Security Design | Approved crypto, credential, TLS/IPC and ACL requirements mapped; applicable details resolved. | Security design and threat controls |
+| DG06 | Data Flow | Every recipient and destination scoped; no forbidden third-party egress; instructor conditions resolved for Cloud Lab. | Data-flow map + provider decision |
+| DG07 | Threat Model | Abuse/leakage/replay/stale data risks addressed by reviewed mitigations and tests. | Threat model + negative test plan |
+| DG08 | Safety & Transparency | I-01/NT1–NT6 and consented synthetic lab preserved; unsafe locking not authorized. | Safety/visibility review |
+| DG09 | Traceability | Existing FR/AC/task and case links, expected results and environment specified. | Traceability + test plan |
+| DG10 | Open Gates | Applicable Q1–Q5 and Plan decisions resolved; unrelated independent research/design may continue. | Approval records or BLOCKED dependency list |
+
+Examples: window_title/full_url or eighth ActivityEvent field FAIL; any of L01.enrolled_at/L06.allocation_id/L06.allocated_sec/L06.allocation_expires_at in default MVP FAIL; unapproved conditional durable ReportCache BLOCKED before implementation and FAIL if actually deployed without approval. Necessary crypto/technical metadata must be justified and inventoried; no physical representation chosen. K is required semantic information at the permitted location, not every proposed column; C not needed may be omitted with documented reason; M must retain function, scope, evidence and invariants. No need to instantiate all 426 occurrences. Evidence matrix: inventory ID, purpose, location/flow, access, protection, retention/deletion, Owner decision, applicable FR/AC/case/task and gate state. Missing purpose, forbidden collection, unapproved scope or unresolved dependencies block dependent implementation.
+
+### PQG03/PQG04 — G2 Implementation Gate
+
+| Control | Topic | Proposed verification |
+|---|---|---|
+| IG01 | Source code | Static analysis and manual review of collection, sinks and forbidden APIs/data; negative fixtures. |
+| IG02 | SQLAlchemy Models | Extract actual model fields and types, map semantic and technical fields to inventory. |
+| IG03 | SQLite Schema | Inspect actual new and migrated databases; compare schema and stored values, including local cache and sidecars. |
+| IG04 | Nested data | Validate typed allowlists, unknown properties rejected; no arbitrary nested data. |
+| IG05 | HTTP API | Contract and observed request/response tests, scope, unexpected keys and sanitized errors. |
+| IG06 | IPC and WebSocket | Message allowlist, authenticated session/device binding, rights, replay/expiry, no secret to UI. |
+| IG07 | Credential | Secret scanning, Argon2id/digest, protected storage and rotation/revocation tests; no raw secret persistence. |
+| IG08 | Encryption | Sensitive field encryption, tamper/wrong or missing key rejection, nonce non-reuse requirements, no plaintext fallback. |
+| IG09 | Logs | Canary checks on OGK-controlled application/error/stdout/stderr/build output; no sensitive raw data; F4 audit unchanged. |
+| IG10 | Dependency | Review versions, source/dependencies and telemetry behavior; no unapproved external sinks. |
+| IG11 | Browser storage | Verify session/cookie/CSRF, cache/no-store, logout, Web Storage/IndexedDB/service-worker boundaries. |
+| IG12 | Provider/Egress | Review actual allowed endpoints/data flows, TLS/pin, DNS forward rules, provider scope and synthetic network checks. |
+
+PASS requires actual implemented fields/flows mapped bidirectionally to approved semantic inventory and approved physical/wire representation; no extra/unapproved fields and no lost mandatory K or M semantics. An unapproved C actually implemented is FAIL; unresolved condition before implementation is BLOCKED. Inventory ID is a document key, not schema. Check fresh and upgraded DB, encryption migrations, failure/recovery, retry/ref stability, deletion and absence of stale resurrection. Q4/Plan must approve exact mechanisms before dependent implementation. Compare real SQLite tables/columns and technical metadata, not merely ORM declarations; inspect Server and Agent storage, including WAL/SHM/temp/config/logs, approved transient locations, API/IPC and nested properties.
+
+Synthetic canaries: OGK_TEST_PRIVATE_CONTENT_001, OGK_TEST_FORBIDDEN_TITLE_002, OGK_TEST_SECRET_TOKEN_003; test only with consented lab fixtures, not real content/credentials. Verify unexpected fields rejected without echo, markers not persisted/transmitted outside approved scope, no forbidden data even through errors, caches and retries. Scan SQLite/WAL/SHM, files, request/response, IPC/WSS, browser and OGK logs as appropriate; distinguish allowed ephemeral handling from forbidden collection/persistence/egress. Static checks, canary search and runtime inspection complement one another, not an absolute proof against every leak. Reuse pytest and existing test paths; no external analytics/inspection service, no new framework selected.
+
+### PQG05–PQG09 — G3 Acceptance Gate (actual lab)
+
+| Coverage | Required verification and PASS behavior |
+|---|---|
+| Activity schema/minimization | Exactly seven logical/wire fields and nine types; strict field/type/subject/duration validation; reject full URL/path/unknown attributes. PID/path/hash/idle/lock and raw DNS QNAME only approved transient purpose; no activity history from them. No heartbeat history or duplicate report history; actual data and metadata match inventory. |
+| Authentication and access | Argon2id salted password hash, minimum 10 characters, 5 failures lock 15 min; approved IP rate limits after Q4/Plan, restart/concurrency. Session 12h HttpOnly/Secure/SameSite=Lax, server logout and CSRF writes. Access 15 min, strict refresh rotation/revoke, loss-response recovery authorized; pairing 8 chars/10 min/single use and correct Parent–Child consent. Two parents/multiple children and devices, query-level IDOR, Child-view correct binding and rights, Admin only task-scoped; no raw secret in UI. |
+| TLS/crypto/Windows ACL | Actual HTTPS/WSS endpoint TLS >=1.2, trust chain/hostname/expiry and pin validated before credential or payload; mismatch reject without downgrade. AES-256-GCM sensitive fields, nonce unique per key, no raw Server secret/DB or plaintext fallback; Agent independent DPAPI+ACL. Test tamper/failed decryption, Windows Service identity, Standard User cannot directly access private data or write config/cache, ProgramData DB/WAL/SHM/secret/temp, IPC verified session/binding. Windows 10/11 x64 supported lab as applicable; Linux/mock not native PASS. |
+| Retention | 89/90/91-day boundary from ts, delayed upload no extension; expired data excluded from reports/sync and auto-cleanup Server/Agent including offline/startup; countdown for both roles; cache invalidated. Other TTLs Q4; credential validity is not retention. |
+| Hybrid deletion | Authenticated Server generation/cutoff in deletion transaction; Agent reconcile before upload, only provable fully post-cutoff events, Server independently validates generation/cutoff/retention/scope/idempotency. Test stale batch, before/at/after cutoff, cross-cutoff, rollback/reboot/lost anchor, cache/outbox deletion, retry/crash, lost ACK after commit, multiple generations, offline/revoked devices. Per-device ACK after commit, no false completion until all relevant devices and Server confirmed. Operator stale synthetic snapshot restore fence with independent current generation/cutoff; no Cloud Backup/Restore implementation or absolute physical erasure claim. Exact protocol/metadata/lifecycle Q4. |
+| Shared quota/offline | Shared Child budget, no full reset when switching online devices. Valid cached remaining minus unaccounted local usage; accept aggregate overrun across offline devices, no repeated allowance on restart/reconnect error/rollback. Last sync/offline disclosure, reconcile without double count or hiding real usage; Q1/Q2/Q4/Q5 must resolve simultaneous use, counting, reset, grants, overrun handling, deletion and report semantics. Do not treat accepted offline overrun as FAIL or select reservation by default. |
+| Transparency/safety | NT1 visible Status UI/start notice; I-01 loss stops collection/restriction, bounded public recovery and self-stop if cannot display; close dashboard alone does not stop safe visible service. NT2 no forbidden data; NT3 two structured requests and responses; NT4 reasons and rule actor; NT5 same valid synchronized data/period/timezone and scoped audit, offline last sync/pending separate; NT6 permanent school/emergency exceptions. DNS local filter before forward, no unauthorized fallback; SafeSearch/category/50 safe fixture + separate 20 education requirements remain per F2 and Q3; no actual emergency calls or real child tests. Ordinary uninstall; no stealth/rootkit/anti-removal. |
+| Infrastructure | INF-01 compute/INF-02 primary volume/INF-03 env secrets/INF-04 edge TLS/pin/INF-06 operator copies/INF-07 resolver/INF-08 CA/INF-09 GitHub/INF-10 Actions/INF-11 registry; scoped provider flow, persistence, allowed egress, no unapproved telemetry or child data to source/build tools. INF-05 internal Railway logs and retention excluded; inspect only OGK-controlled outputs. II.4 instructor confirmation for Railway PaaS/DNS pending; use Local/LAN/safe fixtures for permitted checks; unverified provider or native behavior remains BLOCKED or NOT RUN. |
+
+Acceptance is against a specific authorized candidate and actual environment. Preserve 112 original 2D cases (111 applicable NOT RUN, 2D.4-17 OUT OF SCOPE), 13 M mappings and all other applicable FR/AC (including pre-existing 2A/2B/2C cases); the coverage groups above are not replacement case IDs. 2D.4-15/-16 and 2B-08 only OGK-controlled data; 2D.4-22 retains AC-023/T045 and AC-006/T030. Native verification and live provider configuration are not assumed. No production deploy.
+
+### PQG10 — Manual review and evidence
+
+Manually review necessity, threat model, actual access semantics, Status UI/Child Dashboard, NT6 safety, provider scope/operator responsibility, pending vs complete deletion and synthetic lab permission. Record actual reviewer, version, environment, method, expected vs observed result and limitations. Developer self-review is not independent review; do not claim independence without evidence.
+
+| Evidence item | Required content |
+|---|---|
+| Build identity | Commit SHA, candidate/version; link evidence to actual build under review. |
+| Inventory identity | PRIVACY.md version/hash; exact approved decisions and affected inventory IDs. |
+| Test identity | FR/AC/task/case/control mapping, stage and scope/applicability. |
+| Environment | OS/runtime, conditions online/offline, sanitized configuration, native vs mock, limitations. |
+| Expected / actual | Concrete expected result, observed result, status and any blockers. |
+| Artifacts | Sanitized test report, log or synthetic UI capture, storage/network verification summaries; no real child data, tokens, keys, plaintext DB/dumps or memory dumps in QA artifacts. |
+| Approval | Actual reviewer and decision; independent review only when done; affected scope and remaining open gates. |
+
+Evidence retention and storage of sensitive metadata remain Q4; do not set a TTL or upload raw secrets. No fabricated screenshots, test results or PASS; mark missing evidence BLOCKED/NOT RUN. CP-QA PASS—DOC ONLY is not AC-030/runtime PASS.
+
+### PQG11 — Hard Gate
+
+| Measure | Required threshold in applicable verified scope |
+|---|---|
+| Actual data mapped to approved inventory | 100% |
+| Unapproved fields and default MVP X fields | 0 |
+| Detected prohibited collection, disclosure, access or lifecycle violations | 0 |
+| Applicable mandatory checks executed and passed | 100% |
+| Failed mandatory tests and unresolved applicable release blockers | 0 |
+
+FAIL/BLOCKED/NOT RUN prevent promotion of affected scope. Approved OUT OF SCOPE is never PASS or counted as executed; do not silently exclude mandatory requirements. 111/111 applicable 2D cases would not alone establish release readiness: all other applicable acceptance requirements, evidence and separate Owner authorization still required. Scope-specific G1 is possible only after its applicable decisions; overall current design remains conditional. No threshold changes to assignment or guarantee outside tested scope.
+
+### PQG02 — Open decision dependencies
+
+| Gate | Blocked dependent scope |
+|---|---|
+| Q1 | Safe OS restriction/lock, grace and NT6; no activation without approved proof. |
+| Q2 | Policy cache expiry and offline behavior/revoke. |
+| Q3 | DNS resolver/attribution/safe fixture and safe subject handling. |
+| Q4 | Non-activity retention, consent, credential, metadata, cache, ACK/retry, time proof, crypto lifecycle and restore details. |
+| Q5 | Shared quota concurrency/reconcile/reset/grants, deletion interaction and report semantics/timezone. |
+| Plan | Exact physical/nested/wire schema, IPC, migration and selected mechanisms. |
+| Instructor / environment | II.4 PaaS/DNS scope and actual Windows/provider lab evidence. |
+
+All original Q1–Q5 rows unchanged. Independent research/design may continue; no unresolved dependent behavior implementation, release or CI/deploy authorization in this review.
+
+### PQG12 — Change control, TDD and regression
+
+Before new data: propose purpose/location/flow, privacy impact and threat model; justify K/C/M/X, access, protection, retention/deletion, provider scope and affected tests; obtain applicable Owner/other approvals before implementation. Align PRIVACY.md, model, contracts, spec/plan/tasks and traceability; no post hoc legitimization of an unapproved field. T076 `tests/contract/test_privacy_inventory.py` RED must detect actual violation, not harness error. T083 updates implementation/inventory and re-runs GREEN plus affected functional tests; no weakening tests to hide failure. Local checks first; CI separately authorized. Regression for field/schema/migration/API/IPC/collection/dependency/provider and lifecycle changes; block, record and remediate detected violations before promotion. Use existing 44 FR/44 AC/90 tasks; no new requirement/task/case IDs. DG/IG/PQG are document controls only.
+
+Current acceptance: G1 overall CONDITIONAL / BLOCKED for dependent scope; no scope-specific execution claimed. G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE. Only PQG design approval recorded.
 
 ### Traceability references
 - [Specification](specs/001-openguard-kids-mvp/spec.md): 44 FR, 44 AC.

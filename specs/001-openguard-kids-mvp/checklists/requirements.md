@@ -42,3 +42,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK025 M01–M13 approved at design-direction level; all detailed Q1–Q5/Plan dependencies and existing AC/task verification remain open/NOT RUN. No schema, payload, algorithm, new TTL or full II.9 approval. Verify retained DM classifications and privacy boundaries before implementation.
 
 - [ ] CHK026 CP01–CP08 canonical inventory document organization approved; CP-QA01–16 static evidence in docs/draft-validation.md; actual FR-030/AC-030/T076/T083 and final Quality Gate remain NOT RUN/pending. Q1–Q5 OPEN, final II.9 not approved.
+
+- [ ] CHK027 PQG01–PQG12 approved at framework-design level; G1 DG01–DG10, G2 IG01–IG12, G3 lab checks, manual/automatic evidence, hard gate and change control in PRIVACY.md section 10. Actual gate execution, AC-030/T076/T083, 111 applicable 2D cases NOT RUN; Q1–Q5/Plan/instructor/environment dependencies unresolved; final II.9 not approved.
