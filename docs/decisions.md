@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4, II.9 PENDING |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 DISCUSSION (not approved), II.9 PENDING |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -74,3 +74,12 @@ II.5.1–II.5.9: chọn Argon2id với salt riêng, mật khẩu tối thiểu 1
 II.6.1–II.6.6: Shared Report Engine/hợp đồng báo cáo chung cho parent và child-view đúng scope, cùng dữ liệu đã đồng bộ, kỳ báo cáo và múi giờ; khác cách trình bày và quyền thao tác. Child UI thân thiện, xem ngày/tuần, top 10 ứng dụng, top 10 miền theo số truy vấn DNS (II.10, tiêu chí Q5), số lần/lý do chặn, yêu cầu/phản hồi, chính sách và audit gồm actor, ts, IP nguồn thay đổi luật, giá trị cũ/mới. Không thu thập thêm dữ liệu. Khi offline hiển thị rõ last sync và tách dữ liệu cục bộ chưa đồng bộ khỏi snapshot đồng bộ gần nhất; không hứa bằng nhau tức thời; so sánh parity trên cùng dữ liệu hợp lệ đã đồng bộ, hội tụ sau sync thành công. Áp dụng retention II.7 và Hybrid Deletion II.8 trước khi hiển thị/đồng bộ; invalidate/recompute aggregate/cache để không hồi sinh dữ liệu; không giữ plaintext history phục vụ báo cáo. Chi tiết cache, offline scope/xác thực và timezone/multi-device/Top 10 chờ Q4/Q5/Plan.
 
 - 30 case 2C mapped vào AC/task hiện có; không thêm FR/AC/task ID. II.4 và II.9 pending; I và các phần II đã duyệt trước giữ nguyên; III–V, Q1–Q5 vẫn mở. Chưa hiện thực, CI, deploy hoặc native acceptance; không thay thế xác nhận giảng viên.
+
+## II-2B — Discussion update (2026-12-07)
+- Status: DISCUSSION ONLY — II.4 chưa được Owner phê duyệt; không thay đổi Constitution v0.1.6 hoặc yêu cầu/AC/task.
+- Ý kiến nguyên văn: “gửi dữ liệu đến bên thứ 3 ở đây là một tổ chức khác, còn các điểm cần thiết để triển khai thì bắt buôc phải có như deploy BE lên cloud, lưu database lên các service lưu trữ, phân giải DNS ....”
+- Owner yêu cầu tiếp tục thảo luận, chỉ ghi nhận phê duyệt đã có; không ratify toàn bộ II. Baseline: `25e55b3b6344dbd3d6203621b501ad17e30bd12e`.
+- Cách hiểu đang thảo luận: phân biệt nhà cung cấp hạ tầng xử lý theo mục đích vận hành OGK với bên nhận dữ liệu để sử dụng cho mục đích độc lập (quảng cáo, analytics hành vi, bán/chia sẻ, huấn luyện AI). Không mặc định cấm cloud hosting/database/storage hoặc phân giải DNS; cũng không mặc định cấp quyền cho mọi nhà cung cấp hay coi họ không phải bên thứ ba.
+- Căn cứ đề bài: trang 2 danh mục cấm gửi dữ liệu tới dịch vụ bên thứ ba; trang 3 cho phép LAN hoặc VPS lab, yêu cầu SQLite/WAL + SQLAlchemy; F2 trang 6 yêu cầu DNS proxy. Không có ngoại lệ rõ ràng cho xử lý thuê ngoài, managed DB hoặc public DNS. Cần xác nhận cách hiểu với giảng viên trước khi chọn nhà cung cấp có xử lý dữ liệu và trước nghiệm thu Internet; không tự đổi stack DB.
+- Phương án cần review tiếp (chưa duyệt): cloud BE và SQLite trên persistent storage do nhóm kiểm soát; managed DB/storage nếu tương thích stack và phạm vi được xác nhận; DNS upstream cấu hình rõ chỉ phục vụ phân giải, không đính kèm định danh hoặc event history, không fallback ngoài cấu hình; hạn chế telemetry, kiểm soát egress của OGK, mã hóa/phân quyền/retention/hybrid deletion và backup; không làm ảnh hưởng NT6. Lab cô lập dùng cho test, không mặc định là chế độ vận hành duy nhất. Nhà cung cấp, lưu log, retention và xóa bản sao cần review II.9/Q4/Plan; DNS nghiệm thu Q3.
+- Giữ nguyên II.1–II.3, II.5–II.8, II.10 MVP đã duyệt (8/10); II.4 và II.9 chưa duyệt, Q1–Q5 mở. Không triển khai, CI hoặc deploy.
