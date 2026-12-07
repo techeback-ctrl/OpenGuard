@@ -27,3 +27,6 @@ Review 2D.1-01–22 against PRIVACY.md, actual migration, SQLite files and API i
 
 ## 2D.2 acceptance guidance (design only)
 Review 2D.2-01–30 on consented Windows 10/11 lab VMs; test local DB/config/DPAPI/ACL, scope/IPC, policy cache, outbox crash/retry, deletion/ACK and report freshness. Offline quota example 90 min shared, confirmed used 70, two devices cache remaining 20 each; sequential offline use up to 20 each yields 110 total; accepted overrun. Do not reset cached allowance on restart/clock rollback; verify reconcile/reset/expiry and simultaneous usage after Q5/Q2/Q1/Q4 design approval. No claim of strict global cap while offline. No deployment or tests run.
+
+## 2D.3 acceptance guidance (design only)
+Run 2D.3-01–30 on consented synthetic Windows lab and scoped Server only after relevant approvals. Inspect RAM collection boundaries, IPC scope, DNS attribution and egress, actual pinned HTTPS/WSS connections, token rotation/expiry, heartbeat, command replay, event envelope, deletion ordering, browser storage/logout and sanitized logs. Keep cached remaining offline allowance and accepted aggregate overrun; Q4/Q5 protocol/TTL unresolved. Review provider behavior separately at 2D.4. No tests or deployment run.

@@ -35,3 +35,6 @@ A–J approved for Server inventory only; Q5 B shared child quota selected, prev
 
 ## II-2D.2 partial review approval (2026-12-07)
 A–J approved for Agent inventory only; 12 logical groups, candidate fields not frozen. Q5 B refined by cached remaining quota offline, aggregate offline overrun accepted. Q4/Q5 OPEN. 30 cases mapped to existing 44 FR/44 AC/90 unchecked tasks; 2D.3–2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or physical schema verification.
+
+## II-2D.3 partial review approval (2026-12-07)
+A–J approved for transient/transport inventory only, candidate fields documented, no physical API/IPC schema frozen. 30 cases mapped to existing 44 FR/44 AC/90 unchecked tasks. Q4/Q5 OPEN; 2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or runtime contract verification.

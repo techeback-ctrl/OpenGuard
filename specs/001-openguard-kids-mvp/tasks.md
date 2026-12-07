@@ -26,23 +26,23 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US1 — Ghép đôi có đồng ý và nền tảng an toàn
 
-- [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001: kiểm tra biểu tượng/khởi động, đóng/lỗi Child Dashboard, mất Status UI, phục hồi công khai và Agent tự dừng theo F5 nếu không thể hiển thị. (Refs: FR-001) Review 2D.2: 2D.2-15 (see spec/traceability).
+- [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001: kiểm tra biểu tượng/khởi động, đóng/lỗi Child Dashboard, mất Status UI, phục hồi công khai và Agent tự dừng theo F5 nếu không thể hiển thị. (Refs: FR-001) Review 2D.2: 2D.2-15 (see spec/traceability). Review 2D.3: 2D.3-06 (see spec/traceability).
 
-- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007) Review 2B cases: 2B-07, 2B-08, 2B-11 (see spec/traceability). Review 2D.2: 2D.2-14 (see spec/traceability).
+- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007) Review 2B cases: 2B-07, 2B-08, 2B-11 (see spec/traceability). Review 2D.2: 2D.2-14 (see spec/traceability). Review 2D.3: 2D.3-29 (see spec/traceability).
 
-- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability). Review 2D.2: 2D.2-01, 2D.2-02, 2D.2-03, 2D.2-04, 2D.2-05, 2D.2-29 (see spec/traceability).
+- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability). Review 2D.2: 2D.2-01, 2D.2-02, 2D.2-03, 2D.2-04, 2D.2-05, 2D.2-29 (see spec/traceability). Review 2D.3: 2D.3-04, 2D.3-05, 2D.3-07 (see spec/traceability).
 
-- [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009) Review 2D.1: 2D.1-05, 2D.1-06 (see spec/traceability).
+- [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009) Review 2D.1: 2D.1-05, 2D.1-06 (see spec/traceability). Review 2D.3: 2D.3-14 (see spec/traceability).
 
 - [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041) Review 2C cases: 2C-13, 2C-14, 2C-15, 2C-30 (see spec/traceability). Review 2D.1: 2D.1-13 (see spec/traceability).
 
 - [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035) Review 2C cases: 2C-01, 2C-02, 2C-03, 2C-04 (see spec/traceability). Review 2D.1: 2D.1-04 (see spec/traceability).
 
-- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability). Review 2D.1: 2D.1-07 (see spec/traceability).
+- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability). Review 2D.1: 2D.1-07 (see spec/traceability). Review 2D.3: 2D.3-27, 2D.3-28 (see spec/traceability).
 
-- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability). Review 2B cases: 2B-01, 2B-03 (see spec/traceability).
+- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability). Review 2B cases: 2B-01, 2B-03 (see spec/traceability). Review 2D.3: 2D.3-13 (see spec/traceability).
 
-- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability). Review 2D.1: 2D.1-08 (see spec/traceability). Review 2D.2: 2D.2-08 (see spec/traceability).
+- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability). Review 2D.1: 2D.1-08 (see spec/traceability). Review 2D.2: 2D.2-08 (see spec/traceability). Review 2D.3: 2D.3-15, 2D.3-16, 2D.3-21 (see spec/traceability).
 
 - [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability). Review 2B cases: 2B-09 (see spec/traceability). Review 2D.1: 2D.1-11, 2D.1-12 (see spec/traceability). Review 2D.2: 2D.2-06, 2D.2-07, 2D.2-09, 2D.2-28 (see spec/traceability).
 
@@ -76,11 +76,11 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006) Review 2B cases: 2B-12 (see spec/traceability).
 
-- [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-19, 2D.2-21, 2D.2-22 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-19, 2D.2-21, 2D.2-22 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-18, 2D.3-19 (see spec/traceability).
 
 - [ ] T032 [US2] Viết test RED tại `tests/lab/test_schedule.py`: AC-015 FR-015. (Refs: FR-015)
 
-- [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016; 2A-02/12 foreground, lock/idle, no background usage or double count. (Refs: FR-016)
+- [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016; 2A-02/12 foreground, lock/idle, no background usage or double count. (Refs: FR-016) Review 2D.3: 2D.3-03 (see spec/traceability).
 
 - [ ] T034 [US2] Viết test RED tại `tests/lab/test_warnings.py`: AC-017 FR-017. (Refs: FR-017)
 
@@ -104,13 +104,13 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004)
 
-- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022)
+- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022) Review 2D.3: 2D.3-02 (see spec/traceability).
 
-- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability).
+- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability). Review 2D.3: 2D.3-08, 2D.3-09, 2D.3-10, 2D.3-11 (see spec/traceability).
 
 - [ ] T046 [US3] Viết test RED tại `tests/unit/test_categories.py`: AC-024 FR-024. (Refs: FR-024)
 
-- [ ] T047 [US3] Viết test RED tại `tests/lab/test_safesearch.py`: AC-025 FR-025. (Refs: FR-025)
+- [ ] T047 [US3] Viết test RED tại `tests/lab/test_safesearch.py`: AC-025 FR-025. (Refs: FR-025) Review 2D.3: 2D.3-12 (see spec/traceability).
 
 - [ ] T048 [US3] Hiện thực/hoàn thiện `agent/tray/explanations.py` để đạt AC-004; chạy lại `tests/lab/test_explanations.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-004)
 
@@ -128,17 +128,17 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T054 [US4] Viết test RED tại `tests/integration/test_requests.py`: AC-003 FR-003. (Refs: FR-003)
 
-- [ ] T055 [US4] Viết test RED tại `tests/integration/test_heartbeat.py`: AC-010 FR-010. (Refs: FR-010) Review 2D.1: 2D.1-09 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T055 [US4] Viết test RED tại `tests/integration/test_heartbeat.py`: AC-010 FR-010. (Refs: FR-010) Review 2D.1: 2D.1-09 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-17 (see spec/traceability).
 
-- [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011) Review 2D.2: 2D.2-23 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011) Review 2D.2: 2D.2-23 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-22 (see spec/traceability).
 
-- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012) Review 2B cases: 2B-02 (see spec/traceability). Review 2D.1: 2D.1-14, 2D.1-21 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-16, 2D.2-17, 2D.2-18 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012) Review 2B cases: 2B-02 (see spec/traceability). Review 2D.1: 2D.1-14, 2D.1-21 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-16, 2D.2-17, 2D.2-18 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-24 (see spec/traceability).
 
 - [ ] T058 [US4] Viết test RED tại `tests/unit/test_expiry.py`: AC-013 FR-013. (Refs: FR-013) Review 2D.2: 2D.2-12 (see spec/traceability).
 
 - [ ] T059 [US4] Viết test RED tại `tests/integration/test_propagation.py`: AC-032 FR-032. (Refs: FR-032)
 
-- [ ] T060 [US4] Viết test RED tại `tests/contract/test_policy_integrity.py`: AC-033 FR-033. (Refs: FR-033) Review 2D.1: 2D.1-10 (see spec/traceability). Review 2D.2: 2D.2-10, 2D.2-11 (see spec/traceability).
+- [ ] T060 [US4] Viết test RED tại `tests/contract/test_policy_integrity.py`: AC-033 FR-033. (Refs: FR-033) Review 2D.1: 2D.1-10 (see spec/traceability). Review 2D.2: 2D.2-10, 2D.2-11 (see spec/traceability). Review 2D.3: 2D.3-20 (see spec/traceability).
 
 - [ ] T061 [US4] Viết test RED tại `tests/lab/test_dashboard_mobile.py`: AC-043 FR-043. (Refs: FR-043)
 
@@ -162,19 +162,19 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US5 — Báo cáo hai chiều và vòng đời dữ liệu
 
-- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026) Review 2D.1: 2D.1-03 (see spec/traceability). Review 2D.2: 2D.2-13 (see spec/traceability).
+- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026) Review 2D.1: 2D.1-03 (see spec/traceability). Review 2D.2: 2D.2-13 (see spec/traceability). Review 2D.3: 2D.3-01, 2D.3-23 (see spec/traceability).
 
-- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005) Review 2C cases: 2C-19, 2C-20, 2C-23, 2C-27 (see spec/traceability). Review 2D.2: 2D.2-27 (see spec/traceability).
+- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005) Review 2C cases: 2C-19, 2C-20, 2C-23, 2C-27 (see spec/traceability). Review 2D.2: 2D.2-27 (see spec/traceability). Review 2D.3: 2D.3-26 (see spec/traceability).
 
 - [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027: kiểm tra số truy vấn DNS theo tên miền, nhãn đơn vị, không suy diễn duration/lượt truy cập/số trang; tiêu chí Top 10 chờ Q5. (Refs: FR-027) Review 2C cases: 2C-21, 2C-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm.
 
 - [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028) Review 2C cases: 2C-24, 2C-26 (see spec/traceability).
 
-- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, stale snapshot fixture/restore gate (operator backup, no MVP backup feature), ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability). Review 2B cases: 2B-10 (see spec/traceability). Review 2D.1: 2D.1-16, 2D.1-17, 2D.1-18, 2D.1-19, 2D.1-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-24, 2D.2-25, 2D.2-26 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, stale snapshot fixture/restore gate (operator backup, no MVP backup feature), ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability). Review 2B cases: 2B-10 (see spec/traceability). Review 2D.1: 2D.1-16, 2D.1-17, 2D.1-18, 2D.1-19, 2D.1-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-24, 2D.2-25, 2D.2-26 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-25 (see spec/traceability).
 
-- [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030) Review 2D.1: 2D.1-01, 2D.1-02, 2D.1-20 (see spec/traceability). Review 2D.2: 2D.2-30 (see spec/traceability).
+- [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030) Review 2D.1: 2D.1-01, 2D.1-02, 2D.1-20 (see spec/traceability). Review 2D.2: 2D.2-30 (see spec/traceability). Review 2D.3: 2D.3-30 (see spec/traceability).
 
-- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034) Review 2C cases: 2C-25 (see spec/traceability). Review 2D.1: 2D.1-15 (see spec/traceability).
+- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034) Review 2C cases: 2C-25 (see spec/traceability). Review 2D.1: 2D.1-15 (see spec/traceability). Review 2D.3: 2D.3-26 audit scope (see spec/traceability).
 
 - [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; shared strict Pydantic, privacy boundary Agent/Server, safe errors theo II-2A; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
 
@@ -229,3 +229,10 @@ Review 2D.2 A–J được Owner duyệt ở mức thiết kế inventory Agent:
 Q5 B — OFFLINE CACHED REMAINING QUOTA (Owner selected 2026-12-07, 2D.2): online vẫn quota chung theo Child, không cấp một hạn mức ngày độc lập cho mỗi Device. Khi device offline, cho phép dùng tối đa thời gian quota còn lại hợp lệ đã lưu từ lần xác nhận Server gần nhất cho kỳ quota tương ứng; trừ phần đã dùng cục bộ chưa được tính trong snapshot, không cộng lại cùng phần ngân sách do restart/reconnect lỗi/chuyển offline nhiều lần hoặc clock rollback. Đây là giới hạn sử dụng cục bộ dựa trên snapshot, không phải phần quota được Server giữ chỗ độc quyền. Owner CHẤP NHẬN tổng thời gian nhiều máy offline có thể vượt quota chung do cùng snapshot hoặc snapshot khác thời điểm; không yêu cầu reservation/lease chỉ để ngăn overrun trong trạng thái offline. Ví dụ minh họa: 90 phút/ngày, Server đã xác nhận dùng 70, hai máy cùng lưu còn 20; mỗi máy có thể dùng tối đa 20 offline, nếu sử dụng lần lượt thì tổng 110 phút, vượt 20. Phải hiển thị offline/last sync và không coi snapshot là số dư chung live. Khi kết nối lại phải xác thực Server, đối soát quota và dữ liệu hợp lệ, phản ánh thời gian thực đã dùng theo semantics Q5, không ghi trùng hoặc tự cấp lại quota; không âm thầm bỏ thời gian vượt để làm đẹp số liệu. Không tự chốt xử lý phần vượt, khấu trừ sang ngày sau, cách khóa/cảnh báo khi hết quota, reset qua ngày, trường hợp không có snapshot hợp lệ, đồng thời device-seconds vs union, đồng bộ/đối soát/atomicity, thay đổi luật/cộng giờ hay tương tác xóa lịch sử. Các mục này Q5/Q1/Q2/Q4 OPEN. Ngoại lệ offline không nới lỏng policy expiry Q2, NT6, I-01, TTL 90 ngày, Hybrid Deletion hoặc quyền scope. Không thêm trường ActivityEvent. Đây là lựa chọn sản phẩm của Owner, không phải yêu cầu nguyên văn đề bài; xác nhận với giảng viên nếu ảnh hưởng nghiệm thu.
 
 CURRENT STATUS: II.9 PARTIAL — 2D.1 và 2D.2 A–J đã được Owner duyệt; 2D.3 Transient/Transport và 2D.4 Infrastructure Provider còn pending. Không phê duyệt toàn bộ II.9, Nguyên tắc II, III–V, Constitution/Spec/Plan. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab được phép. Không thực hiện implementation, CI, deploy, test hoặc speckit-analyze.
+
+## II-2D.3 scope constraints
+Review 2D.3 A–J được Owner duyệt ở mức nguyên tắc và inventory giao tiếp: (A) dữ liệu RAM tối thiểu theo mục đích, không tạo lịch sử từ PID/path/hash/idle/session/full DNS qname hoặc debug dump; (B) IPC xác thực theo danh tính/phiên Windows, đúng binding, allowlist thao tác, không tiết lộ bí mật, không tin scope tự khai; ưu tiên đánh giá Named Pipe có ACL nhưng chưa chọn giao thức; giữ visibility gate I-01; (C) DNS proxy cục bộ, lọc trước khi forward, resolver đã cấu hình, không đính kèm định danh OGK hoặc metadata không cần thiết, không fallback trái phạm vi, chỉ ghi nhận ActivityEvent DNS khi có căn cứ phạm vi trẻ; quy kết DNS theo phiên và upstream còn cần nghiệm thu Q3/Plan/2D.4; không đọc nội dung tìm kiếm hay giải mã HTTPS để giám sát; (D) TLS >=1.2, CA/hostname/hạn chứng chỉ và pinning trên chính HTTPS/WSS connection trước khi gửi credential/payload, reject mismatch, không downgrade/tự học pin mới; (E) auth/enrollment/refresh theo yêu cầu F5 và II.5, code 8 ký tự/10 phút, consent, fingerprint tối thiểu, token riêng Agent, rotation, no raw secrets in logs/Server DB; (F) heartbeat 60 giây và quota chung theo trẻ, giữ ngoại lệ offline cached remaining đã duyệt, chỉ trạng thái hiện hành, không lưu lịch sử heartbeat; (G) policy version/scope/integrity, remote command allowlist lock/unlock/add15, ACK thực tế, chống replay/expiry, kiểm tra hết hạn/thu hồi credential trên WSS, không cộng giờ trùng; (H) ActivityEvent đúng 7 field/9 type, batch envelope riêng, retry idempotent, Hybrid Deletion đối soát trước upload và ACK sau local commit; (I) request/report/audit đúng scope, structured request, minh bạch hai chiều, browser session/CSRF, không lưu secret/activity trong Web Storage/IndexedDB/service worker cache, no-store phản hồi nhạy cảm, dọn UI khi logout, log/error sanitize; (J) Privacy Quality Gate cho RAM/IPC/API/transport/browser/logs và field lồng nhau, 30 case 2D.3 theo review, Q4/Q5 OPEN.
+
+Phê duyệt inventory/ngữ nghĩa, KHÔNG đóng băng JSON/OpenAPI/IPC message schema, tên trường vật lý, loại token, endpoint mới, HTTP error cụ thể, Named Pipe vs localhost, fingerprint, policy signing key/rotation, WSS re-auth protocol, DNS attribution/upstream, batch ACK semantics, clock proof, retry window, cache/log TTL, quota checkpoint/reconcile/đồng thời/reset hoặc cách xử lý phần vượt. Mọi ứng viên metadata chỉ triển khai nếu cần thiết và kiểm kê purpose/location/recipient/access/protection/retention/deletion; không thêm trường/type ActivityEvent. 2D.2 cached remaining quota giữ nguyên: mỗi thiết bị offline chỉ dùng số dư hợp lệ đã lưu trừ usage local chưa tính, chấp nhận tổng vượt do nhiều máy offline, không tái cấp số dư do restart/lùi đồng hồ; Q1/Q2/NT6/visibility/retention/Hybrid không bị nới lỏng. Không cam kết RAM không bao giờ xuất hiện trong pagefile/crash dump hoặc xóa tuyệt đối dữ liệu do trình duyệt/OS/người dùng tự lưu. Phạm vi hạ tầng và xác nhận giảng viên tại II.4 vẫn là điều kiện; provider thực tế review 2D.4. Không mở rộng phạm vi thu thập, theo dõi ẩn hoặc thực thi lệnh tùy ý.
+
+CURRENT STATUS: II.9 PARTIAL — 2D.1–2D.3 A–J đã được Owner duyệt; chỉ 2D.4 Infrastructure Provider còn pending trong các nhóm review. II.9 và toàn bộ Nguyên tắc II chưa được phê duyệt; III–V/Constitution/Spec/Plan chưa ratify toàn bộ. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab có đồng ý. Không implementation, CI, deploy, test hoặc speckit-analyze.

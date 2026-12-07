@@ -68,3 +68,312 @@ Review 2D.2 A–J được Owner duyệt ở mức thiết kế inventory Agent:
 Q5 B — OFFLINE CACHED REMAINING QUOTA (Owner selected 2026-12-07, 2D.2): online vẫn quota chung theo Child, không cấp một hạn mức ngày độc lập cho mỗi Device. Khi device offline, cho phép dùng tối đa thời gian quota còn lại hợp lệ đã lưu từ lần xác nhận Server gần nhất cho kỳ quota tương ứng; trừ phần đã dùng cục bộ chưa được tính trong snapshot, không cộng lại cùng phần ngân sách do restart/reconnect lỗi/chuyển offline nhiều lần hoặc clock rollback. Đây là giới hạn sử dụng cục bộ dựa trên snapshot, không phải phần quota được Server giữ chỗ độc quyền. Owner CHẤP NHẬN tổng thời gian nhiều máy offline có thể vượt quota chung do cùng snapshot hoặc snapshot khác thời điểm; không yêu cầu reservation/lease chỉ để ngăn overrun trong trạng thái offline. Ví dụ minh họa: 90 phút/ngày, Server đã xác nhận dùng 70, hai máy cùng lưu còn 20; mỗi máy có thể dùng tối đa 20 offline, nếu sử dụng lần lượt thì tổng 110 phút, vượt 20. Phải hiển thị offline/last sync và không coi snapshot là số dư chung live. Khi kết nối lại phải xác thực Server, đối soát quota và dữ liệu hợp lệ, phản ánh thời gian thực đã dùng theo semantics Q5, không ghi trùng hoặc tự cấp lại quota; không âm thầm bỏ thời gian vượt để làm đẹp số liệu. Không tự chốt xử lý phần vượt, khấu trừ sang ngày sau, cách khóa/cảnh báo khi hết quota, reset qua ngày, trường hợp không có snapshot hợp lệ, đồng thời device-seconds vs union, đồng bộ/đối soát/atomicity, thay đổi luật/cộng giờ hay tương tác xóa lịch sử. Các mục này Q5/Q1/Q2/Q4 OPEN. Ngoại lệ offline không nới lỏng policy expiry Q2, NT6, I-01, TTL 90 ngày, Hybrid Deletion hoặc quyền scope. Không thêm trường ActivityEvent. Đây là lựa chọn sản phẩm của Owner, không phải yêu cầu nguyên văn đề bài; xác nhận với giảng viên nếu ảnh hưởng nghiệm thu.
 
 Existing /heartbeat, /policy, /commands, /events and IPC contracts remain to refine after Q5/Q4. Outbox refs and receipt metadata separate from ActivityEvent; only scoped views via IPC; no frozen new API payload.
+
+## II-2D.3 — approved semantic transport boundary (2026-12-07)
+Review 2D.3 A–J được Owner duyệt ở mức nguyên tắc và inventory giao tiếp: (A) dữ liệu RAM tối thiểu theo mục đích, không tạo lịch sử từ PID/path/hash/idle/session/full DNS qname hoặc debug dump; (B) IPC xác thực theo danh tính/phiên Windows, đúng binding, allowlist thao tác, không tiết lộ bí mật, không tin scope tự khai; ưu tiên đánh giá Named Pipe có ACL nhưng chưa chọn giao thức; giữ visibility gate I-01; (C) DNS proxy cục bộ, lọc trước khi forward, resolver đã cấu hình, không đính kèm định danh OGK hoặc metadata không cần thiết, không fallback trái phạm vi, chỉ ghi nhận ActivityEvent DNS khi có căn cứ phạm vi trẻ; quy kết DNS theo phiên và upstream còn cần nghiệm thu Q3/Plan/2D.4; không đọc nội dung tìm kiếm hay giải mã HTTPS để giám sát; (D) TLS >=1.2, CA/hostname/hạn chứng chỉ và pinning trên chính HTTPS/WSS connection trước khi gửi credential/payload, reject mismatch, không downgrade/tự học pin mới; (E) auth/enrollment/refresh theo yêu cầu F5 và II.5, code 8 ký tự/10 phút, consent, fingerprint tối thiểu, token riêng Agent, rotation, no raw secrets in logs/Server DB; (F) heartbeat 60 giây và quota chung theo trẻ, giữ ngoại lệ offline cached remaining đã duyệt, chỉ trạng thái hiện hành, không lưu lịch sử heartbeat; (G) policy version/scope/integrity, remote command allowlist lock/unlock/add15, ACK thực tế, chống replay/expiry, kiểm tra hết hạn/thu hồi credential trên WSS, không cộng giờ trùng; (H) ActivityEvent đúng 7 field/9 type, batch envelope riêng, retry idempotent, Hybrid Deletion đối soát trước upload và ACK sau local commit; (I) request/report/audit đúng scope, structured request, minh bạch hai chiều, browser session/CSRF, không lưu secret/activity trong Web Storage/IndexedDB/service worker cache, no-store phản hồi nhạy cảm, dọn UI khi logout, log/error sanitize; (J) Privacy Quality Gate cho RAM/IPC/API/transport/browser/logs và field lồng nhau, 30 case 2D.3 theo review, Q4/Q5 OPEN.
+
+Phê duyệt inventory/ngữ nghĩa, KHÔNG đóng băng JSON/OpenAPI/IPC message schema, tên trường vật lý, loại token, endpoint mới, HTTP error cụ thể, Named Pipe vs localhost, fingerprint, policy signing key/rotation, WSS re-auth protocol, DNS attribution/upstream, batch ACK semantics, clock proof, retry window, cache/log TTL, quota checkpoint/reconcile/đồng thời/reset hoặc cách xử lý phần vượt. Mọi ứng viên metadata chỉ triển khai nếu cần thiết và kiểm kê purpose/location/recipient/access/protection/retention/deletion; không thêm trường/type ActivityEvent. 2D.2 cached remaining quota giữ nguyên: mỗi thiết bị offline chỉ dùng số dư hợp lệ đã lưu trừ usage local chưa tính, chấp nhận tổng vượt do nhiều máy offline, không tái cấp số dư do restart/lùi đồng hồ; Q1/Q2/NT6/visibility/retention/Hybrid không bị nới lỏng. Không cam kết RAM không bao giờ xuất hiện trong pagefile/crash dump hoặc xóa tuyệt đối dữ liệu do trình duyệt/OS/người dùng tự lưu. Phạm vi hạ tầng và xác nhận giảng viên tại II.4 vẫn là điều kiện; provider thực tế review 2D.4. Không mở rộng phạm vi thu thập, theo dõi ẩn hoặc thực thi lệnh tùy ý.
+
+### Reviewed API and transport field candidates
+All routes below refine existing interface design, not new/frozen APIs. Server derives authentication and authorization from credentials/ownership, not client claims. Sensitive payloads transient except approved scoped persistence in 2D.1/2D.2; field TTL and nested structures subject to Q4/Plan. No token/password/body echo in URL/log/error. Browser writes CSRF protected, Agent HTTPS/WSS pinned. Optional fields must be justified or removed.
+
+#### POST /auth/login
+Parent browser → Server; temporary password/TOTP; Argon2id; server session digest; response cookie; 12h validity, cleanup Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `login_identifier` | account lookup |
+| request | `password` | authenticate; RAM only |
+| request | `CSRF token` | protect login via appropriate pre-auth/session flow |
+| request | `TOTP code (optional BONUS)` | 2FA |
+| response | `Session ID cookie` | authenticate subsequent browser requests |
+| response | `expires_at (if needed)` | show expiry |
+
+#### POST /auth/logout
+Parent/child-view → Server; CSRF; revoke session then clear UI/cookie; cleanup Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `Session cookie` | identify current session |
+| request | `CSRF token` | protect write |
+| response | `status` | revocation result |
+| response | `expired cookie` | clear session |
+
+#### POST /enroll/code
+Authorized parent → Server; code 8 characters/10 min; consent retention Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `child_id` | selected owned child |
+| request | `consent_confirmation` | record consent |
+| request | `notice_version (if needed)` | consent context |
+| request | `CSRF token` | protect write |
+| response | `pairing_code` | temporary enrollment code |
+| response | `expires_at` | code validity |
+
+#### POST /enroll
+Agent → pinned Server; fingerprint minimum; no raw code persistence; token storage per 2D.1/2D.2.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `pairing_code` | verify one-time code |
+| request | `device_fingerprint` | pair device; exact components pending |
+| response | `device_id` | binding |
+| response | `child_id (if needed)` | child scope |
+| response | `access_token` | authenticate; RAM |
+| response | `refresh_token` | renew; Agent DPAPI |
+| response | `expires_in` | 15 min access validity |
+
+#### POST /auth/device/refresh
+Agent ↔ pinned Server; server digest only; rotate refresh token, reject old; lost-response recovery Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `refresh_token` | renew session |
+| request | `device_id (if needed)` | check token binding |
+| response | `access_token` | new access |
+| response | `refresh_token` | rotated refresh |
+| response | `expires_in` | access lifetime |
+
+#### POST /heartbeat
+Agent ↔ Server each 60s online; only current state; quota scope Child; Q5 exact checkpoints pending, no history.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `device_id (if needed)` | check identity against credential |
+| request | `status` | current Agent state |
+| request | `policy_version` | applied revision |
+| request | `quota_period` | current period |
+| request | `quota_used_sec` | usage to reconcile |
+| request | `usage_checkpoint (if needed)` | unaccounted usage boundary |
+| request | `heartbeat_id (if needed)` | detect duplicate/stale state |
+| response | `server_time_utc` | authenticated time anchor |
+| response | `latest_policy_version` | policy update notification |
+| response | `pending_commands` | scoped command summaries |
+| response | `quota_period` | confirmed period |
+| response | `remaining_sec` | confirmed shared balance |
+| response | `acknowledged_usage_checkpoint (if needed)` | identify accounted usage |
+| response | `current_generation` | deletion generation |
+| response | `deleted_through` | deletion cutoff |
+
+#### GET /policy
+Authenticated Agent ↔ Server; verified version/scope/integrity; cache only authorized policy; expiry Q2/cleanup Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `device credential / version (if needed)` | derive scope and retrieve policy |
+| response | `policy_id` | policy identity |
+| response | `version` | revision |
+| response | `scope` | child/device binding |
+| response | `quota.weekday_sec` | weekday shared limit |
+| response | `quota.weekend_sec` | weekend shared limit |
+| response | `schedule` | 7x48 schedule |
+| response | `app_rules[].name` | app identity |
+| response | `app_rules[].sha256` | rule executable hash |
+| response | `app_rules[].action` | allow/block |
+| response | `domain_rules[].domain` | domain rule |
+| response | `domain_rules[].include_subdomains` | subdomain scope |
+| response | `domain_rules[].action` | allow/block |
+| response | `category_rules` | categories; nested inventory pending |
+| response | `safesearch` | SafeSearch; nested inventory pending |
+| response | `safety_constraints` | NT6; nested inventory pending |
+| response | `integrity_marker` | HMAC/signature |
+| response | `key_id (if needed)` | verification key reference |
+
+#### PUT /policy/{device_id}
+Parent browser → Server; CSRF and ownership; revision-bound change; audit transaction; Q5 quota Child scope.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `device_id (route)` | authorized policy target; cannot create independent quota |
+| request | `expected_version` | optimistic revision check |
+| request | `allowed policy configuration` | same scoped policy fields; only editable properties |
+| request | `CSRF token` | protect write |
+| response | `new version/result` | confirm accepted revision |
+
+#### POST /commands
+Parent browser → Server; CSRF, authorization, fixed commands; actual ACK separate; Q1/Q5 semantics.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `device_id or approved scope` | authorized command target |
+| request | `kind` | lock/unlock/add15 only |
+| request | `allowed parameters (if needed)` | bounded command inputs |
+| request | `CSRF token` | protect write |
+| response | `command_id` | track command |
+| response | `status` | acceptance, not execution |
+
+#### WS /commands
+Pinned TLS; authenticated Agent; revoke/expire access on long-lived connection; replay/expiry checks; ACK scoped, not arbitrary commands.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| Server→Agent | `message_type` | command/notification kind |
+| Server→Agent | `command_id` | dedup |
+| Server→Agent | `device_id (if needed)` | verify scope |
+| Server→Agent | `kind` | allowlisted command |
+| Server→Agent | `issued_at` | issuance |
+| Server→Agent | `expires_at` | reject stale |
+| Server→Agent | `approved_payload` | bounded inputs |
+| Server→Agent | `policy_version (if needed)` | revision context |
+| Agent→Server | `command_id` | match ACK |
+| Agent→Server | `status` | applied/rejected/expired |
+| Agent→Server | `applied_at` | actual execution time |
+| Agent→Server | `error_code (if needed)` | sanitized error |
+
+#### POST /events
+Agent → pinned Server; strict 7-field/9-type ActivityEvent; scope derived from credential; retention 90d; Hybrid; batch metadata Q4.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| envelope | `idempotency_key` | stable batch retry identity |
+| envelope | `deletion_generation` | current generation check |
+| envelope | `reconciliation_context (if needed)` | minimal trusted-time proof Q4; nested inventory pending |
+| event | `ts` | UTC event time |
+| event | `device_id` | match authenticated device |
+| event | `child_id` | match bound child |
+| event | `type` | nine approved event types |
+| event | `subject` | allowed normalized app/domain or null |
+| event | `duration_sec` | measured nonnegative seconds or null |
+| event | `policy_id` | applied policy |
+| response | `receipt_status` | ingest result |
+| response | `idempotency_key or receipt reference` | batch correspondence |
+| response | `accepted_count (if needed)` | accepted count; ACK semantics pending |
+| response | `error_code (if any)` | sanitized rejection |
+| response | `current_generation (if needed)` | reconcile stale state |
+
+#### POST /children/{id}/delete-data
+Parent browser → Server; CSRF/ownership; explicit confirmation; no false completion.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `child_id (route)` | deletion scope |
+| request | `confirmation` | explicit delete action |
+| request | `CSRF token` | protect write |
+| request | `idempotency key (if needed)` | avoid duplicate request |
+| response | `receipt/status` | server deletion and pending Agent ACK |
+
+#### Hybrid deletion synchronization (route pending)
+Server ↔ pinned Agent; get authenticated generation/cutoff before upload; ACK after commit; Q4 exact protocol.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| Server→Agent | `child_id` | scope |
+| Server→Agent | `current_generation` | current generation |
+| Server→Agent | `deleted_through` | UTC cutoff |
+| Server→Agent | `receipt_ref (if needed)` | receipt linkage |
+| Agent→Server | `generation` | applied generation |
+| Agent→Server | `deleted_through` | applied cutoff |
+| Agent→Server | `device_id (if needed)` | ACK device |
+| Agent→Server | `local_commit_status` | actual deletion commit result |
+| Agent→Server | `receipt_ref (if needed)` | match receipt |
+| Agent→Server | `completed_at` | completion time |
+
+#### GET /deletions/{id}
+Parent browser → Server; scoped status, no deleted activity.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `id (route)` | authorized receipt |
+| response | `scope` | deletion target |
+| response | `generation` | deletion generation |
+| response | `deleted_through` | cutoff |
+| response | `server_status` | server result |
+| response | `per-device ACK` | confirmed/pending devices; nested fields pending |
+
+#### POST /requests
+Authorized child-view/device → Server; structured inputs; CSRF for browser writes; Q4 retention.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `request_kind` | extra time/mistaken block |
+| request | `safe_subject (if needed)` | related app/domain |
+| request | `reason_code (if needed)` | structured reason |
+| request | `requested_minutes (if needed)` | requested time |
+| request | `client_request_id (if needed)` | offline retry dedup |
+| response | `request ID/status` | actual server acceptance |
+
+#### GET /requests
+Scoped parent/child-view; pagination/status filter; no unneeded free-text collection; Q4 retention.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `own scope/page/status filter` | bounded query |
+| response | `request_id` | request identity |
+| response | `kind` | type |
+| response | `safe_subject` | related app/domain |
+| response | `reason_code (if any)` | structured reason |
+| response | `status` | pending/granted/denied |
+| response | `response` | parent reply |
+| response | `created_at` | submission time |
+| response | `decided_at` | decision time |
+
+#### POST /requests/{id}/decision
+Parent only; CSRF and ownership; prevent repeated grant; shared quota Q5.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `id (route)` | authorized request |
+| request | `decision` | grant/deny |
+| request | `structured response` | explain decision |
+| request | `approved_minutes (if applicable)` | bounded extra time |
+| response | `status` | actual decision |
+
+#### GET /reports
+Parent/child-view own scope; filter expiry/deletion before compute; no plaintext durable history; browser no-store; Q5 aggregation.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `child scope/range/page if needed` | authorized period query |
+| response | `period_start` | start |
+| response | `period_end` | end |
+| response | `timezone` | calendar context |
+| response | `daily_usage[].date` | day |
+| response | `daily_usage[].duration_sec` | valid measured time |
+| response | `weekly_usage` | weekly totals; nested schema pending |
+| response | `top_apps[].subject` | app |
+| response | `top_apps[].duration_sec` | app usage |
+| response | `top_domains[].subject` | normalized domain |
+| response | `top_domains[].query_count` | DNS queries, not time/visits |
+| response | `blocked_app_count` | block count |
+| response | `blocked_domain_count` | block count |
+| response | `requests` | scoped request summaries |
+| response | `last_sync_at` | freshness |
+| response | `deletion_generation (if needed)` | cache invalidation |
+| response | `earliest_source_expiry (if needed)` | aggregate expiry gate |
+
+#### GET /audit
+Parent/child-view own scope; audit from Server, no credentials; retention Q4; no-store.
+
+| Direction | Field/candidate | Purpose |
+|---|---|---|
+| request | `authorized scope/range/page` | bounded query |
+| response | `audit_id (if needed)` | audit reference |
+| response | `actor` | who changed policy |
+| response | `timestamp` | when |
+| response | `source_ip` | trusted source IP of change |
+| response | `target_scope` | affected child/device |
+| response | `old_values` | previous policy; no secret/activity copies |
+| response | `new_values` | new policy; no secret/activity copies |
+
+### Browser and log inventory
+| Data | Processing/storage | Purpose and lifecycle | Protection/authorized access |
+|---|---|---|---|
+| Session ID | browser cookie; server digest | 12h validity, revoke logout; cleanup Q4 | HttpOnly, Secure, SameSite=Lax, scoped session |
+| CSRF token | form/header/session mechanism | protect writes; session lifecycle | no log, server validation |
+| password | login DOM/RAM | authenticate temporarily | TLS, no OGK durable plaintext |
+| child profile view | DOM/RAM | scoped view | no-store, clear on logout |
+| policy edit state | DOM/RAM | edit authorized policy | no default durable drafts |
+| report / audit | DOM/RAM | authorized view | no-store; no duplicate durable history |
+| pairing code | DOM/RAM | short-lived enrollment | 10 min validity, no history |
+| UI filters | RAM | view filtering | minimum non-sensitive state |
+| timestamp | protected app log | technical issue time; Q4 TTL | scoped operator |
+| component | protected app log | origin; Q4 TTL | scoped operator |
+| error_code | protected app log | classify error; Q4 TTL | sanitized |
+| HTTP status | protected app log if necessary | technical outcome; Q4 TTL | sanitized |
+| random request ID | protected app log if necessary | correlation; Q4 TTL | non-identifying |
+| latency | protected app log if necessary | measure service performance; Q4 TTL | no activity content |
+
+No credential/activity in localStorage/sessionStorage/IndexedDB or Service Worker cache; sensitive responses no-store. Revoke Server session, clear view on logout and test Back/tab restore. No guarantees for user-controlled screenshots/prints/OS caches. No reading other websites' cookies/history/storage. No raw request body, Authorization/Cookie, password/token, full DNS qname, ActivityEvent/report/audit in operational logs. AuditEntry remains separate F4 authorized history. Provider-generated metadata review 2D.4. RAM-only excludes deliberate persistence, not an absolute OS guarantee.
+
+CURRENT STATUS: II.9 PARTIAL — 2D.1–2D.3 A–J đã được Owner duyệt; chỉ 2D.4 Infrastructure Provider còn pending trong các nhóm review. II.9 và toàn bộ Nguyên tắc II chưa được phê duyệt; III–V/Constitution/Spec/Plan chưa ratify toàn bộ. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab có đồng ý. Không implementation, CI, deploy, test hoặc speckit-analyze.

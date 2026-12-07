@@ -182,3 +182,39 @@ Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks 
 | 2D.2-30 | Privacy Quality Gate kiểm kê field/tệp/metadata, reject mục chưa duyệt | AC-030 | T076 |
 
 2D.2-22 updated per Owner: cached remaining quota per offline device; aggregate overrun accepted. Q5 algorithm/semantics open. No new FR/AC/task IDs. II.9 partial.
+
+## II-2D.3 — reviewed transient/transport cases (NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2D.3-01 | PID/path chỉ xử lý tạm thời, không lịch sử/truyền Railway | AC-002 | T071 |
+| 2D.3-02 | Hash executable đang kiểm tra chỉ phục vụ so khớp policy, không lịch sử hash | AC-021 | T044 |
+| 2D.3-03 | Idle/lock không đọc nội dung người dùng | AC-016 | T033 |
+| 2D.3-04 | IPC từ phiên Windows không được phép bị từ chối | AC-008 | T009 |
+| 2D.3-05 | IPC vượt quyền/scope bị từ chối | AC-008 | T009 |
+| 2D.3-06 | Mất Status UI dừng thu thập và hạn chế theo I-01 | AC-001 | T007 |
+| 2D.3-07 | IPC không lộ token/key/raw DB | AC-008 | T009 |
+| 2D.3-08 | DNS bị chặn không forward | AC-023 | T045 |
+| 2D.3-09 | DNS được phép phân giải qua resolver đã cấu hình | AC-023 | T045 |
+| 2D.3-10 | DNS không đính kèm định danh OGK hoặc metadata dư thừa | AC-023 | T045 |
+| 2D.3-11 | Không gán DNS ngoài scope/không xác định cho trẻ; attribution cần Windows lab | AC-023 | T045 |
+| 2D.3-12 | SafeSearch DNS hoạt động không đọc từ khóa tìm kiếm | AC-025 | T047 |
+| 2D.3-13 | HTTPS/WSS kiểm tra TLS/CA/hostname/expiry/pin trước credential, reject sai | AC-038 | T014 |
+| 2D.3-14 | Enrollment đúng/sai/hết hạn/dùng lại/sai scope | AC-009 | T010 |
+| 2D.3-15 | Credential không trong URL/log/request error | AC-039 | T015 |
+| 2D.3-16 | Refresh rotation: token cũ không dùng lại; recovery Q4 | AC-039 | T015 |
+| 2D.3-17 | Heartbeat 60s đúng metadata cần thiết; không lịch sử heartbeat | AC-010 | T055 |
+| 2D.3-18 | Offline cap = cached valid remaining trừ usage local chưa tính; không cấp lại snapshot | AC-014 | T031 |
+| 2D.3-19 | Nhiều máy offline tổng vượt quota được chấp nhận nếu từng máy tuân cap | AC-014 | T031 |
+| 2D.3-20 | Policy sai integrity/version/scope bị từ chối | AC-033 | T060 |
+| 2D.3-21 | WSS credential hết hạn/thu hồi không tiếp tục quyền trái phép | AC-039 | T015 |
+| 2D.3-22 | Command replay/expired không thực thi lại; add15 không cấp trùng | AC-011 | T056 |
+| 2D.3-23 | ActivityEvent đúng 7 fields/9 types; strict scope/schema | AC-026 | T071 |
+| 2D.3-24 | Retry cùng lô idempotent, không tạo sự kiện trùng | AC-012 | T057 |
+| 2D.3-25 | Hybrid deletion không upload dữ liệu đã xóa, ACK sau commit | AC-029 | T075 |
+| 2D.3-26 | Report parity/audit đúng scope và minh bạch hai chiều; audit AC-034/T077 | AC-005 | T072 |
+| 2D.3-27 | Browser session/CSRF/revoke đúng quyền | AC-037 | T013 |
+| 2D.3-28 | Browser no-store và không chủ động lưu secret/history nhạy cảm | AC-037 | T013 |
+| 2D.3-29 | Log/error không lộ bí mật/dữ liệu cấm | AC-007 | T008 |
+| 2D.3-30 | Privacy Quality Gate reject IPC/API/payload/metadata chưa kiểm kê hoặc chưa duyệt | AC-030 | T076 |
+
+2D.3-26 additionally covers AC-034/T077. Q4/Q5/Plan and 2D.4 remain pending. All 30 cases refine existing AC/tasks; no new FR/AC/task IDs.
