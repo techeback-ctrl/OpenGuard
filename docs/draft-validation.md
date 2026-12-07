@@ -14,3 +14,6 @@ Owner đã duyệt Nguyên tắc I và phân rã ba tiến trình. FR-001/008, A
 
 ## II-07 — partial approval (2026-12-05)
 Chỉ II.7 được Owner phê duyệt. Cập nhật retention transparency và AC-029/T075/T082; giữ nguyên 44 FR, 44 AC, 90 task, không tick checklist hoặc test. II.8 và II.10 đang thảo luận; Q4/Q5 chưa đóng, toàn bộ Nguyên tắc II chưa phê duyệt. Không phải speckit-analyze chính thức hoặc runtime acceptance.
+
+## II-10 — partial approval (2026-12-07)
+Owner duyệt II.10 thống kê số truy vấn DNS cho MVP; tiêu chí Top 10 xác nhận tại Q5. Đồng bộ FR-027/AC-027/T073/T080, giữ 44 FR, 44 AC, 90 task. II.7 giữ nguyên; II.8 chưa duyệt; Q4/Q5 mở. Không tick checklist, không test, không chạy speckit-analyze.

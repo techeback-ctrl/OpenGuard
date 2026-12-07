@@ -166,7 +166,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005)
 
-- [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027. (Refs: FR-027)
+- [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027: kiểm tra số truy vấn DNS theo tên miền, nhãn đơn vị, không suy diễn duration/lượt truy cập/số trang; tiêu chí Top 10 chờ Q5. (Refs: FR-027)
 
 - [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028)
 
@@ -180,7 +180,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py` để đạt AC-005; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
 
-- [ ] T080 [US5] Hiện thực/hoàn thiện `server/reports.py, server/templates/reports.html` để đạt AC-027; chạy lại `tests/integration/test_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-027)
+- [ ] T080 [US5] Hiện thực/hoàn thiện `server/reports.py, server/templates/reports.html` để đạt AC-027; thống kê DNS theo II.10 MVP, tiêu chí Top 10 chờ Q5; chạy lại `tests/integration/test_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-027)
 
 - [ ] T081 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py` để đạt AC-028; chạy lại `tests/lab/test_child_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-028)
 

@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.8/II.10 DISCUSSION; còn lại PENDING |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 DISCUSSION; còn lại PENDING |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -30,3 +30,13 @@
 - II.8 — DISCUSSION: yêu cầu F3 xóa Server/Agent vẫn giữ; Deletion Generation hiện chỉ là ứng viên, không được coi là đã duyệt. Q4 còn mở về đồng bộ, ACK, mất dữ liệu mới offline, backup, quota, audit/consent/receipt.
 - II.10 — DISCUSSION: F2 bắt buộc DNS proxy; F3 yêu cầu biểu đồ thời lượng ngày/tuần và top 10 miền, không chỉ định metric xếp hạng miền. Phương án đếm truy vấn DNS, không suy diễn duration từ DNS, là đề xuất kỹ thuật trong Q5, chưa duyệt.
 - II.1–II.6, II.9 chưa có quyết định phê duyệt riêng. III–V, Q1–Q5, full Constitution/Specification/Plan, CLI và native acceptance vẫn mở. Không code, CI/deploy.
+
+## II-10 — II.10: Thống kê DNS cho MVP
+- Date: 2026-12-07 (Asia/Ho_Chi_Minh).
+- Status: APPROVED BY OWNER — thống kê theo số truy vấn DNS cho MVP; xác nhận tiêu chí Top 10 tại Q5, chưa đóng Q5.
+- Quyết định nguyên văn: “Review Nguyên tắc II: II.8 — Tiếp tục thảo luận; II.10 — Duyệt thống kê theo số truy vấn DNS cho MVP, xác nhận tiêu chí Top 10 tại Q5. Chỉ ghi nhận các nội dung được duyệt.”
+- Baseline: `7e42c44467b7d37dbcbe44a755021cdf82a7bfe6`.
+- Thống kê số truy vấn DNS quan sát được theo tên miền, phân biệt với thời lượng sử dụng ứng dụng; không suy diễn thời lượng website, lượt truy cập hoặc số trang xem. Giữ schema F3, không bổ sung Browser Extension hay thu thập dữ liệu ngoài phạm vi.
+- F2 bắt buộc DNS proxy; F3 yêu cầu Top 10 tên miền nhưng không quy định metric. Xác nhận tiêu chí Top 10 tại Q5; không khẳng định giảng viên đã duyệt.
+- Trace: FR-027/AC-027/T073/T080; không thêm ID hoặc test PASS.
+- II.7 giữ nguyên; II.8/Deletion Generation chưa duyệt, Q4 mở; II.1–II.6, II.9 và III–V chờ duyệt. Không phê duyệt toàn bộ Constitution/Specification/Plan; không code, CI/deploy.

@@ -131,7 +131,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **AC-026 (FR-026)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra schema strict, đủ allowlist type, từ chối trường lạ và URL đầy đủ.
 
-- **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại.
+- **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại. Kiểm tra số truy vấn DNS theo tên miền và nhãn đơn vị riêng, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 xác nhận tại Q5 (II.10 MVP đã duyệt).
 
 - **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab.
 
@@ -205,7 +205,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-026 [MUST]** (F3 schema; US5): Sự kiện hoạt động chỉ gồm ts, device_id, child_id, type, subject, duration_sec, policy_id; type chỉ thuộc 9 giá trị đề bài; subject chỉ tên ứng dụng hoặc tên miền cấp hai.
 
-- **FR-027 [MUST]** (F3 dashboard; US5): Dashboard phụ huynh có biểu đồ ngày/tuần, top 10 ứng dụng, top 10 miền, số lần chặn, danh sách yêu cầu trẻ.
+- **FR-027 [MUST]** (F3 dashboard; US5): Dashboard phụ huynh có biểu đồ ngày/tuần, top 10 ứng dụng, top 10 miền, số lần chặn, danh sách yêu cầu trẻ. II.10 đã duyệt cho MVP: thống kê tên miền theo số truy vấn DNS quan sát được, tách khỏi thời lượng ứng dụng; không suy diễn thời lượng website, lượt truy cập hoặc số trang xem. Tiêu chí Top 10 cần xác nhận tại Q5.
 
 - **FR-028 [MUST]** (F3 child UI; US5): Màn hình Hôm nay em đã dùng gì diễn đạt dữ liệu chung bằng ngôn ngữ đơn giản và hình minh họa.
 

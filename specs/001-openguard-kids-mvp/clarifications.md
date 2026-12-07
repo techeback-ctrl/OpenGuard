@@ -16,3 +16,7 @@
 - II.7 approved: retention 90 ngày từ ts, minh bạch countdown/expiry cho parent và child-view, parent xóa chủ động, kiểm tra tự dọn Server/Agent. Không tự đóng Q4.
 - II.8 discussion: generation là số thế hệ hiện hành, không phải bản sao dữ liệu; cần cân nhắc ACK, race, backup và mất hoạt động mới khi Agent offline. Chưa chọn phương án.
 - II.10 discussion: F2 yêu cầu DNS proxy; F3 top 10 tên miền nhưng không định nghĩa metric. Đề xuất xếp hạng theo số truy vấn và không suy diễn duration từ DNS đang chờ Owner/giảng viên làm rõ Q5. Không đóng Q5.
+
+## Partial review II-10 (2026-12-07)
+- II.10 APPROVED cho MVP: thống kê số truy vấn DNS quan sát được, không suy diễn thời lượng website/lượt truy cập/số trang xem. Xác nhận tiêu chí Top 10 tại Q5; Q5 vẫn OPEN, các nội dung khác của Q5 chưa duyệt.
+- II.8 vẫn DISCUSSION, Q4 OPEN. II.7 giữ nguyên.

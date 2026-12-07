@@ -54,3 +54,6 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 
 ## II-07 — partial approval
 - F3 / FR-029 / AC-029 / T075, T082: II.7 được Owner duyệt (90 ngày tính từ ts; hiển thị expiry/countdown; parent xóa chủ động; auto-retention server/agent, offline/startup). II.8/Q4 và II.10/Q5 vẫn đang thảo luận, không ratify phương án generation hoặc metric tên miền. ID giữ nguyên; mọi acceptance NOT RUN.
+
+## II-10 — MVP approval
+- F2/F3 / FR-027 / AC-027 / T073, T080: thống kê số truy vấn DNS theo tên miền; tách thời lượng ứng dụng, không suy diễn thời lượng website/lượt truy cập/số trang xem. Owner duyệt MVP; tiêu chí Top 10 chờ Q5. NOT RUN. II.8/Q4 vẫn mở.
