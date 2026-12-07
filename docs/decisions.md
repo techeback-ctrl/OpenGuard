@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); còn lại PENDING |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.4–II.6, II.9 PENDING |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -48,3 +48,17 @@
 - Baseline: `b0376b9dba0541e4901c0b51218efc67967e7792`.
 - Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
 - Trace: F3, FR-029/AC-029/T075/T082 và offline sync FR-012. II.7, II.10 giữ nguyên, Q5 mở. II.1–II.6, II.9 và III–V chưa duyệt; không phê duyệt toàn bộ Constitution. Chưa triển khai hoặc kiểm thử.
+
+## II-2A — Phạm vi thu thập và cấu trúc dữ liệu
+- Date: 2026-12-07 (Asia/Ho_Chi_Minh).
+- Status: APPROVED BY OWNER — II.1, toàn bộ đề xuất II.2, II.3.
+- Quyết định nguyên văn: “Review 2A — II.1: Duyệt; II.2: Duyệt toàn bộ phương án đề xuất; II.3: Duyệt. Chỉ ghi nhận các nội dung được duyệt, đồng bộ tài liệu GitHub, chưa phê duyệt toàn bộ Nguyên tắc II.”
+- Baseline: `a225d4368f9fdafd3777bb0ffb2da4cd0d13caf3`.
+
+II.1: phân loại A (ActivityEvent, tối đa 90 ngày), B (xử lý tức thời: PID, đường dẫn executable chỉ để hash, SHA-256 ứng dụng kiểm tra, trạng thái lock/idle, DNS name đầy đủ chỉ để phân giải/đối chiếu F2; không lưu lịch sử các trường này), C (quản trị: tài khoản, thiết bị, fingerprint digest, policy gồm hash danh sách, audit IP thay đổi luật, metadata đồng bộ/xóa tối thiểu; inventory riêng, TTL chờ Q4). Thu thập tối thiểu ngay tại nguồn, kiểm tra trước lưu cục bộ, upload và ghi server; không dùng bảng phụ để mở rộng theo dõi.
+
+II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/Server, reject trường lạ, sai kiểu, type lạ, subject URL/path, duration âm. UTC datetime, ID chuỗi/UUID, subject/duration_sec nullable khi không áp dụng nhưng đủ 7 keys. app_start/app_stop là phiên sử dụng foreground, không phải vòng đời process; app_stop chứa duration giây thực đo bằng monotonic clock, loại lock/idle >5 phút, không tính process nền; đo quota hoạt động thiết bị riêng, không cộng thời lượng trùng. Xác định foreground PID và idle trong phiên người dùng (không đọc title, phím hoặc nội dung); Core Service xử lý qua IPC đã xác thực, gate hiển thị I-01. DNS proxy xử lý tên miền con cho policy, báo cáo chỉ lưu registrable domain theo Public Suffix List cục bộ (không gửi dữ liệu ra ngoài để chuẩn hóa); domain_query không có duration, giữ II.10. Cách diễn giải tên miền cấp hai cần đối chiếu giảng viên nếu khác. Hybrid metadata ngoài ActivityEvent; không thêm field/type.
+
+II.3: không triển khai đọc nội dung tài liệu/tin nhắn/email, title, full URL, keystroke, screenshot, lịch sử trình duyệt, clipboard, microphone/webcam hoặc giải mã HTTPS để giám sát. Kiểm soát nhiều lớp từ source, privacy boundary, cache, transport, server đến audit; lỗi chỉ log mã lỗi, thời điểm, component và scope tối thiểu; không log nguyên payload, debug/crash dump hoặc backup chứa nội dung bị cấm. Test bằng fixture giả lập và review source/dependencies, DB/cache/log/traffic/backup, không thử trẻ thật.
+
+- Trace: FR-002/007/016/021/026, AC tương ứng và T008/019/033/039/044/049/071/078. 22 case 2A là case thiết kế dưới AC hiện có, không thêm FR/task. Giữ II.7/8/10; II.4–II.6, II.9, III–V, Q1–Q5 chưa duyệt. Không khẳng định giảng viên đã duyệt các diễn giải kỹ thuật; không triển khai hoặc test.

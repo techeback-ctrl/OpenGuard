@@ -20,3 +20,6 @@ Owner duyệt II.10 thống kê số truy vấn DNS cho MVP; tiêu chí Top 10 x
 
 ## II-08 — partial approval (2026-12-07)
 Owner chọn Hybrid Deletion Generation; đồng bộ FR-029/AC-029/T075/T082, offline sync và inventory metadata. 44 FR, 44 AC, 90 task giữ ID; chưa tick checklist, chưa chạy test hay speckit-analyze. II.7/II.10 giữ nguyên; Q4/Q5 vẫn mở; chưa duyệt toàn bộ II.
+
+## II-2A — partial approval (2026-12-07)
+Owner approved II.1, II.2 (all proposed technical details), II.3. Refined existing FR/AC/task tests, schema and inventory; 44 FR, 44 AC, 90 tasks remain, all unchecked. No implementation, CI or official analyze. II.4–II.6 and II.9 pending; Q1–Q5 open.

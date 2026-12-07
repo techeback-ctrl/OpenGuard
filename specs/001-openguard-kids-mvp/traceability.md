@@ -60,3 +60,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 
 ## II-08 — Hybrid approval
 - F3 / FR-029 / AC-029 / T075, T082; FR-012 offline sync: Hybrid generation + cutoff; bảo toàn dữ liệu mới đáng tin, reject dữ liệu cũ/không xác minh, test race/clock/backup/ACK. Q4 chi tiết OPEN. NOT RUN.
+
+## II-2A — approved
+- FR-002/026 / AC-002/026 / T071,T078: cases 2A-01–14, strict schema and source minimization; FR-016/AC-016/T033,T039 (foreground, lock/idle), FR-021/AC-021/T044,T049 (hash), FR-023/AC-023 (DNS normalization cross-check).
+- FR-007 / AC-007 / T008,T019: 2A-15–22 privacy audit and safe errors. Cases refine existing ACs, all NOT RUN.

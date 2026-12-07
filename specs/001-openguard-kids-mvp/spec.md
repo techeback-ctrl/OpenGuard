@@ -21,7 +21,7 @@ Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
 
 - **AC-001 (FR-001)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Quan sát Status UI và thông báo khởi động; đóng/lỗi Child Dashboard, xác nhận quản lý tiếp tục chỉ khi Status UI vẫn hiển thị và gate an toàn đạt; giả lập mất Status UI, xác nhận dừng thu thập và hạn chế, phục hồi UI công khai có giới hạn; nếu không thể hiển thị, xác nhận Agent tự dừng theo F5. Chỉ tiếp tục khi trạng thái minh bạch được xác nhận trở lại.
 
-- **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM.
+- **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM. 2A-15–22: fixture tài liệu/keystroke/URL có canary giả; reject payload và không echo log; review source/dependencies; traffic lab; lỗi collector; cache/backup không chứa dữ liệu cấm.
 
 - **AC-008 (FR-008)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra ba tiến trình và quyền/phiên; giả lập lỗi Dashboard, Status UI, Service trong VM; kiểm tra SCM Recovery Options và không hoạt động ẩn khi phục hồi; IPC từ phiên không được phép bị từ chối.
 
@@ -61,7 +61,7 @@ Phụ huynh đặt hạn mức/lịch; trẻ thấy thời gian còn lại và c
 
 - **AC-015 (FR-015)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử ranh giới ô và ngày; đo thời gian từ ranh giới đến áp dụng, tối đa 5 giây, tuân NT6.
 
-- **AC-016 (FR-016)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Phiên 60 phút đối chiếu đồng hồ bấm tay, sai số tuyệt đối không quá 30 giây; gồm khóa và idle.
+- **AC-016 (FR-016)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Phiên 60 phút đối chiếu đồng hồ bấm tay, sai số tuyệt đối không quá 30 giây; gồm khóa và idle. 2A-12: process nền không tính thời gian app; foreground, lock/idle, không cộng trùng, đối chiếu stopwatch.
 
 - **AC-017 (FR-017)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo D1 với quota đủ dài cho cả ba mốc; đo ân hạn 60 giây; quota ngắn không phát cảnh báo đã qua. Q1 cần xác nhận.
 
@@ -79,7 +79,7 @@ Trẻ hiểu vì sao tài nguyên bị hạn chế và vẫn vào được tài 
 
 - **AC-004 (FR-004)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo cả hai trường hợp chặn, kiểm tra lý do, người đặt luật, đường gửi phản hồi.
 
-- **AC-021 (FR-021)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đổi tên tệp ứng dụng lab, ví dụ notepad.exe thành game.exe, vẫn nhận diện theo hash; không dùng tiến trình hệ thống quan trọng để thử.
+- **AC-021 (FR-021)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đổi tên tệp ứng dụng lab, ví dụ notepad.exe thành game.exe, vẫn nhận diện theo hash; không dùng tiến trình hệ thống quan trọng để thử. 2A-03: hash executable cục bộ, không lưu nội dung hoặc đường dẫn lịch sử.
 
 - **AC-022 (FR-022)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo trên ứng dụng thử nghiệm được phép, xác minh thông báo; không ảnh hưởng tài nguyên khẩn cấp hoặc tiến trình hệ thống.
 
@@ -125,11 +125,11 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 **Acceptance Scenarios (Given / When / Then)**:
 
-- **AC-002 (FR-002)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Payload có trường ngoài allowlist hoặc subject chứa URL đầy đủ bị từ chối; kiểm tra log không chứa dữ liệu cấm.
+- **AC-002 (FR-002)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Payload có trường ngoài allowlist hoặc subject chứa URL đầy đủ bị từ chối; kiểm tra log không chứa dữ liệu cấm. 2A-01–05: app metadata, idle/lock không nội dung phím, hash executable không lưu nội dung, DNS domain chuẩn hóa, SQLite/API chỉ 7 field; kiểm tra raw payload không lọt log.
 
 - **AC-005 (FR-005)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh cùng dữ liệu tổng hợp và audit giữa hai vai trò trên cùng trẻ.
 
-- **AC-026 (FR-026)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra schema strict, đủ allowlist type, từ chối trường lạ và URL đầy đủ.
+- **AC-026 (FR-026)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra schema strict, đủ allowlist type, từ chối trường lạ và URL đầy đủ. 2A-06–14: 7 keys, 9 types, reject extra/unknown/negative/wrong type, domain PSL multi-level, foreground, DNS duration null, hybrid metadata ngoài schema.
 
 - **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại. Kiểm tra số truy vấn DNS theo tên miền và nhãn đơn vị riêng, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 xác nhận tại Q5 (II.10 MVP đã duyệt).
 
@@ -155,7 +155,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-001 [MUST]** (NT1, F5; US1): Agent chỉ thu thập hoạt động và thực thi quản lý khi Status UI hiển thị biểu tượng trong phiên người dùng, thông báo lúc khởi động. Đóng/lỗi Child Dashboard không làm gián đoạn nếu Status UI còn hiển thị và gate an toàn đạt. Mất hiển thị thì dừng thu thập và hạn chế; phục hồi công khai có giới hạn; nếu không thể hiển thị, Agent tự dừng an toàn theo F5. Chỉ tiếp tục sau khi trạng thái minh bạch được xác nhận trở lại.
 
-- **FR-002 [MUST]** (NT2, F3; US5): Chỉ ghi siêu dữ liệu được đề bài cho phép; không thu thập URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím hoặc ảnh màn hình.
+- **FR-002 [MUST]** (NT2, F3; US5): Chỉ ghi siêu dữ liệu được đề bài cho phép. II.1: phân loại A (ActivityEvent, tối đa 90 ngày), B (xử lý tức thời: PID, đường dẫn executable chỉ để hash, SHA-256 ứng dụng kiểm tra, trạng thái lock/idle, DNS name đầy đủ chỉ để phân giải/đối chiếu F2; không lưu lịch sử các trường này), C (quản trị: tài khoản, thiết bị, fingerprint digest, policy gồm hash danh sách, audit IP thay đổi luật, metadata đồng bộ/xóa tối thiểu; inventory riêng, TTL chờ Q4). Thu thập tối thiểu ngay tại nguồn, kiểm tra trước lưu cục bộ, upload và ghi server; không dùng bảng phụ để mở rộng theo dõi.
 
 - **FR-003 [MUST]** (NT3; US4): Trẻ gửi yêu cầu xin thêm giờ và báo chặn nhầm; mỗi yêu cầu được ghi nhận và có phản hồi mà trẻ xem được.
 
@@ -165,7 +165,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-006 [MUST]** (NT6; US2): Danh sách miễn chặn vĩnh viễn gồm cổng trường học, dịch vụ bảo vệ trẻ em 111, dịch vụ khẩn cấp; mọi hạn chế phải bảo toàn đường tiếp cận khẩn cấp của hệ điều hành.
 
-- **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
+- **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): II.3: II.3: không triển khai đọc nội dung tài liệu/tin nhắn/email, title, full URL, keystroke, screenshot, lịch sử trình duyệt, clipboard, microphone/webcam hoặc giải mã HTTPS để giám sát. Kiểm soát nhiều lớp từ source, privacy boundary, cache, transport, server đến audit; lỗi chỉ log mã lỗi, thời điểm, component và scope tối thiểu; không log nguyên payload, debug/crash dump hoặc backup chứa nội dung bị cấm. Test bằng fixture giả lập và review source/dependencies, DB/cache/log/traffic/backup, không thử trẻ thật. Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
 
 - **FR-008 [MUST]** (2.2; US1): Agent giữ Service và Tray UI theo đề bài; phân rã nội bộ Core Service (LocalSystem; pywin32/psutil, SCM Recovery Options), Status UI và Child Dashboard (hai tiến trình Standard User thuộc Tray UI Subsystem). IPC cục bộ có xác thực, phân quyền; cache giữ nguyên; phục hồi hợp lệ không chạy ẩn. Tuân FR-001 và FR-007.
 
@@ -183,7 +183,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-015 [MUST]** (F1 schedule; US2): Lịch tuần có 7 x 48 ô 30 phút; ngoài khung được phép, hạn chế có hiệu lực trong 5 giây.
 
-- **FR-016 [MUST]** (F1 active time; US2): Đếm thời gian sử dụng thực, không tính khi máy khóa hoặc không thao tác quá 5 phút.
+- **FR-016 [MUST]** (F1 active time; US2): Đếm thời gian sử dụng thực, không tính khi máy khóa hoặc không thao tác quá 5 phút. Đo phiên sử dụng ứng dụng foreground, monotonic clock, không tính process nền hoặc đọc tiêu đề cửa sổ (II.2).
 
 - **FR-017 [MUST]** (F1 warnings; US2): Cảnh báo trước 10, 5, 1 phút; ân hạn 60 giây để lưu bài.
 
@@ -203,7 +203,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-025 [MUST]** (F2 SafeSearch; US3): Áp dụng chế độ SafeSearch cho công cụ tìm kiếm hỗ trợ bằng cấu hình DNS; không truy cập nội dung người lớn để kiểm thử.
 
-- **FR-026 [MUST]** (F3 schema; US5): Sự kiện hoạt động chỉ gồm ts, device_id, child_id, type, subject, duration_sec, policy_id; type chỉ thuộc 9 giá trị đề bài; subject chỉ tên ứng dụng hoặc tên miền cấp hai.
+- **FR-026 [MUST]** (F3 schema; US5): Sự kiện hoạt động chỉ gồm ts, device_id, child_id, type, subject, duration_sec, policy_id; type chỉ thuộc 9 giá trị đề bài; subject chỉ tên ứng dụng hoặc tên miền cấp hai khi áp dụng. II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/Server, reject trường lạ, sai kiểu, type lạ, subject URL/path, duration âm. UTC datetime, ID chuỗi/UUID, subject/duration_sec nullable khi không áp dụng nhưng đủ 7 keys. app_start/app_stop là phiên sử dụng foreground, không phải vòng đời process; app_stop chứa duration giây thực đo bằng monotonic clock, loại lock/idle >5 phút, không tính process nền; đo quota hoạt động thiết bị riêng, không cộng thời lượng trùng. Xác định foreground PID và idle trong phiên người dùng (không đọc title, phím hoặc nội dung); Core Service xử lý qua IPC đã xác thực, gate hiển thị I-01. DNS proxy xử lý tên miền con cho policy, báo cáo chỉ lưu registrable domain theo Public Suffix List cục bộ (không gửi dữ liệu ra ngoài để chuẩn hóa); domain_query không có duration, giữ II.10. Cách diễn giải tên miền cấp hai cần đối chiếu giảng viên nếu khác. Hybrid metadata ngoài ActivityEvent; không thêm field/type.
 
 - **FR-027 [MUST]** (F3 dashboard; US5): Dashboard phụ huynh có biểu đồ ngày/tuần, top 10 ứng dụng, top 10 miền, số lần chặn, danh sách yêu cầu trẻ. II.10 đã duyệt cho MVP: thống kê tên miền theo số truy vấn DNS quan sát được, tách khỏi thời lượng ứng dụng; không suy diễn thời lượng website, lượt truy cập hoặc số trang xem. Tiêu chí Top 10 cần xác nhận tại Q5.
 
@@ -263,3 +263,20 @@ Mọi phương án chưa nêu trong đề bài là đề xuất, không phải y
 - **AC-020 (FR-020)**: Với fixture nhiệm vụ hoàn thành đã được phụ huynh duyệt, thưởng giờ được cộng đúng một lần (T089).
 - **AC-036 (FR-036)**: Kiểm tra đăng nhập TOTP với mã đúng/sai, không ghi seed vào log (T090).
 Ba AC trên ghi lại tiêu chí đã có trong traceability/tasks; không mở rộng phạm vi hoặc tăng ưu tiên.
+
+## Review 2A — event semantics (approved design)
+II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/Server, reject trường lạ, sai kiểu, type lạ, subject URL/path, duration âm. UTC datetime, ID chuỗi/UUID, subject/duration_sec nullable khi không áp dụng nhưng đủ 7 keys. app_start/app_stop là phiên sử dụng foreground, không phải vòng đời process; app_stop chứa duration giây thực đo bằng monotonic clock, loại lock/idle >5 phút, không tính process nền; đo quota hoạt động thiết bị riêng, không cộng thời lượng trùng. Xác định foreground PID và idle trong phiên người dùng (không đọc title, phím hoặc nội dung); Core Service xử lý qua IPC đã xác thực, gate hiển thị I-01. DNS proxy xử lý tên miền con cho policy, báo cáo chỉ lưu registrable domain theo Public Suffix List cục bộ (không gửi dữ liệu ra ngoài để chuẩn hóa); domain_query không có duration, giữ II.10. Cách diễn giải tên miền cấp hai cần đối chiếu giảng viên nếu khác. Hybrid metadata ngoài ActivityEvent; không thêm field/type.
+
+| type | subject | duration_sec |
+|---|---|---|
+| app_start | application name | null |
+| app_stop | application name | nonnegative integer seconds of actual use |
+| domain_query | normalized domain | null |
+| blocked_app | application name | null |
+| blocked_domain | normalized domain | null |
+| quota_warning | null | null |
+| locked | null | null |
+| unlock_request | null | null |
+| override_granted | application/domain or null | null |
+
+`policy_id`, `device_id`, `child_id` identify authorized scope; validate both Agent and Server. Null semantics and registrable domain interpretation are Owner-approved design, not explicit instructor schema details.

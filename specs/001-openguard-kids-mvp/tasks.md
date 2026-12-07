@@ -28,7 +28,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001: kiểm tra biểu tượng/khởi động, đóng/lỗi Child Dashboard, mất Status UI, phục hồi công khai và Agent tự dừng theo F5 nếu không thể hiển thị. (Refs: FR-001)
 
-- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007. (Refs: FR-007)
+- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007)
 
 - [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042)
 
@@ -80,7 +80,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T032 [US2] Viết test RED tại `tests/lab/test_schedule.py`: AC-015 FR-015. (Refs: FR-015)
 
-- [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016. (Refs: FR-016)
+- [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016; 2A-02/12 foreground, lock/idle, no background usage or double count. (Refs: FR-016)
 
 - [ ] T034 [US2] Viết test RED tại `tests/lab/test_warnings.py`: AC-017 FR-017. (Refs: FR-017)
 
@@ -104,7 +104,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004)
 
-- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022. (Refs: FR-021, FR-022)
+- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022)
 
 - [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023)
 
@@ -162,7 +162,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US5 — Báo cáo hai chiều và vòng đời dữ liệu
 
-- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026. (Refs: FR-002, FR-026)
+- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026)
 
 - [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005)
 
@@ -176,7 +176,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034)
 
-- [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
+- [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; shared strict Pydantic, privacy boundary Agent/Server, safe errors theo II-2A; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
 
 - [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py` để đạt AC-005; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
 

@@ -11,3 +11,5 @@
 7. Demo US4: update policy <=60s, command <5s online, request/reply, ngắt mạng, đồng bộ lô không trùng, reject policy altered; expiry Q2.
 8. Demo US5: đối chiếu parent/child-view, report/audit, retention 90 ngày từ ts, countdown/expiry hai vai trò, sync trễ/offline/startup, không báo cáo/gửi dữ liệu hết hạn, quyền parent chủ động xóa (II.7); xóa online/offline bằng Hybrid (II.8), test cutoff trước/tại/sau, dữ liệu mới đáng tin, clock rollback/reboot/mất anchor, concurrent sync/delete, backup và ACK; Q4 chi tiết còn mở; kiểm tra quyền chéo. Demo thống kê số truy vấn DNS riêng với thời lượng ứng dụng (II.10 MVP), không suy diễn lượt truy cập/số trang/thời lượng website; tiêu chí Top 10 chờ Q5.
 9. Chạy Windows regression riêng trên 10 và 11, review privacy/ACL/transport, ghi evidence theo AC. Chỉ PASS khi có kết quả, commit, môi trường, ngày và log đã lọc. Chạy $speckit-converge sau implement; bổ sung việc còn thiếu và lặp.
+
+Review 2A lab: cases 2A-01–22 per spec; use synthetic canaries, test foreground/lock/idle, hash/PSL, schema, reject forbidden payload without log, inspect cache/traffic/backup. No real child data. Native validation pending.

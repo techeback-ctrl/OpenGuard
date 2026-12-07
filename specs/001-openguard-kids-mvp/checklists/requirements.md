@@ -21,3 +21,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK014 II.10: thống kê số truy vấn DNS theo tên miền, nhãn đơn vị rõ, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 chờ Q5. Owner duyệt MVP, reviewer/test chưa hoàn tất.
 
 - [ ] CHK015 II.8: Hybrid generation/cutoff, trusted time, giữ dữ liệu mới xác minh được, reject dữ liệu cũ/không chắc chắn, race/retry/backup, ACK từng thiết bị, không thêm field ActivityEvent; Q4 chi tiết còn mở. Owner duyệt phương án; reviewer/test chưa hoàn tất.
+
+- [ ] CHK016 II-2A: source allowlist, 3 groups, strict 7 keys/9 types, nullable semantics, foreground/lock/idle, local PSL, privacy canary and safe log/backup tests; reviewer/test pending. Owner approved design, not runtime PASS.

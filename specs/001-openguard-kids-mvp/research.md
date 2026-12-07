@@ -18,3 +18,6 @@ Open issues: [clarifications.md](clarifications.md). Không thực hiện kỹ t
 
 ## II.8 — decision
 Hybrid generation + server cutoff được Owner chọn thay cho generation thuần, nhằm giữ dữ liệu mới đáng tin khi offline. Tradeoff: độ phức tạp clock/transaction/backup tăng; dữ liệu không xác minh phải loại, không cam kết bảo toàn tuyệt đối. Q4 chi tiết mở, chưa benchmark.
+
+## Review 2A — decisions
+Owner approved source minimization, strict schema, foreground+lock/idle (user session, authenticated IPC), local Public Suffix List, nullable subject/duration semantics, no raw payload logs. These are design decisions, not benchmarks or proof of instructor approval; domain interpretation and timing edges remain subject to lab/clarification.
