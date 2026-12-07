@@ -24,3 +24,6 @@ Owner approved source minimization, strict schema, foreground+lock/idle (user se
 
 ## Review 2C — decisions
 Argon2id, AES-256-GCM (Server env key, Agent DPAPI/ACL), refresh rotation, scoped RBAC and Shared Report Engine approved by Owner. Tradeoffs: encrypted fields require scoped in-memory aggregation, key lifecycle/recovery and certificate rotation need design, refresh lost-response needs recovery, offline freshness differs. No benchmark or native verification; Q4/Q5/Plan details open.
+
+## Railway Cloud Lab selection (2026-12-07)
+Railway selected by Owner as Cloud Lab infrastructure, not approval of all II.4. Retain LAN deployment compatibility and mandated stack. PaaS interpretation, certificate pin rotation and provider access/backup/deletion semantics remain open; see decisions and clarifications.
