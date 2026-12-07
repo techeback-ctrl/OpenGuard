@@ -755,3 +755,7 @@ SC08–09: Standard auth/crypto libraries, existing F5/II.5 controls, simple cre
 SC10–11: Shared checklist and equivalent test evidence with full assertions and mapping; retain every privacy/safety/architecture criterion, hard gates, TDD and independent native QA.
 SC12–16: Constitution normative rules; Decision Log history; Spec/Plan requirements/design; Data Model/Contracts/PRIVACY authoritative respective domains; Tasks/Traceability/Evidence retain IDs and mappings. Reduce duplicate prose only after semantic equivalence check.
 SS03 unresolved; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07, A01–A10 unresolved; R11/QA01/QA02/QA08 corrections preserved. G1 CONDITIONAL/BLOCKED; G2/G3 NOT RUN. All MUST/SHOULD/BONUS, NT1–NT6, I-01, 500/40, UI modularity, II.4 boundaries retained. Spec/Plan NOT APPROVED. No schema, TTL, provider, lock, IPC or protocol freeze. No code/CI/deploy. Earlier conflicting shared-quota and staffing constraints superseded; dependent draft rows require reconciliation, not acceptance.
+
+
+## Semantic reconciliation — SC01–SC16
+SC02 current behavior: independent device quota, selected-device ADD15, valid local offline balance, no regrant. Historical Q5 B retained for audit only. Q1–Q5 OPEN, SS03 unresolved, blockers and gates unchanged. Structural checks preserve 88 FR/AC definitions, 90 task IDs and table row counts in edited inventory/traceability. Full semantic equivalence and deduplication not yet demonstrated; no runtime acceptance.

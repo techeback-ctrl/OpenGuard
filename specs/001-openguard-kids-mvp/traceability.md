@@ -181,7 +181,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2D.2-20 | Clock rollback không tăng quota | AC-018 | T035 |
 | 2D.2-21 | Đổi máy online không nhận lại quota độc lập | AC-014 | T031 |
 | 2D.2-22 | Nhiều máy offline: mỗi máy dùng tối đa số dư hợp lệ đã lưu trừ phần dùng local chưa tính; chấp nhận tổng vượt; kiểm tra reconnect/idempotency, đồng thời/reset/expiry theo Q5/Q2 sau duyệt | AC-014 | T031 |
-| 2D.2-23 | Retry add15 không cộng trùng, scope shared quota theo Q5 | AC-011 | T056 |
+| 2D.2-23 | Retry add15 không cộng trùng, scope thiết bị được chọn theo SC02/Q5 | AC-011 | T056 |
 | 2D.2-24 | Activity quá 90 ngày tự dọn offline/startup | AC-029 | T075 |
 | 2D.2-25 | Hybrid generation/cutoff mới: xóa scope và vô hiệu lô cũ/cache | AC-029 | T075 |
 | 2D.2-26 | Mất mạng sau commit xóa trước ACK: retry ACK không hồi sinh | AC-029 | T075 |
@@ -190,7 +190,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2D.2-29 | Gỡ Agent được ủy quyền bình thường, xử lý dữ liệu theo phạm vi đã duyệt | AC-042 | T009 |
 | 2D.2-30 | Privacy Quality Gate kiểm kê field/tệp/metadata, reject mục chưa duyệt | AC-030 | T076 |
 
-**Historical review snapshot — superseded as to II.9/Principle II approval:** 2D.2-22 updated per Owner: cached remaining quota per offline device; aggregate overrun accepted. Q5 algorithm/semantics open. No new FR/AC/task IDs. II.9 partial.
+**Historical review snapshot — superseded as to II.9/Principle II approval:** 2D.2-22 updated per Owner: cached remaining quota per offline device; independent device budgets under SC02. Q5 algorithm/semantics open. No new FR/AC/task IDs. II.9 partial.
 
 ## II-2D.3 — reviewed transient/transport cases (NOT RUN)
 | Case | Acceptance expected | AC | Test task |
@@ -274,7 +274,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | M01 | Trạng thái xác thực và Rate Limit tối thiểu | AC-035/T012/T023 | Lần sai thứ năm, khóa 15 phút, restart, request đồng thời, rate-limit theo IP. | NOT RUN |
 | M02 | Child-view qua Agent, Admin riêng | AC-031/T011/T022; AC-037/T013/T024; AC-041/T011/T022; AC-008/T009/T020; AC-042/T009/T020 | Truy cập chéo trẻ, giả vai trò, token sai chức năng, IPC sai phiên. | NOT RUN |
 | M03 | Enrollment ràng buộc Parent–Child | AC-009/T010/T021 | Mã sai/hết hạn/đã dùng/sai trẻ, hai device dùng cùng mã, consent đúng scope. | NOT RUN |
-| M04 | Trạng thái quota chung, chưa chọn thuật toán Q5 | AC-010/T055/T063; AC-014/T031/T037; AC-018/T035/T041 | Đổi máy, đồng thời, restart, offline cap/overrun, reconnect/retry, clock rollback theo tiêu chí Q5 chưa chốt. | NOT RUN |
+| M04 | Trạng thái quota theo thiết bị, chưa chọn thuật toán Q5 | AC-010/T055/T063; AC-014/T031/T037; AC-018/T035/T041 | Quota độc lập khi đổi máy, đồng thời, restart, offline cap, reconnect/retry, clock rollback theo tiêu chí Q5 chưa chốt. | NOT RUN |
 | M05 | Rotation nghiêm ngặt và phục hồi xác thực | AC-039/T015/T026 | Mất phản hồi rotation, từ chối token cũ, recovery đúng scope, revoke, không hồi sinh. | NOT RUN |
 | M06 | Outbox dùng tham chiếu ổn định | AC-012/T057/T065; AC-026/T071/T078; AC-029/T075/T082 | Retry/crash, event giống nhau, xóa ref, migration/VACUUM, strict schema. | NOT RUN |
 | M07 | Mốc thời gian tin cậy và loại bỏ bảo thủ | AC-018/T035/T041; AC-029/T075/T082 | Trước/tại/sau cutoff, vắt cutoff, rollback/reboot, mất anchor; không hồi sinh. | NOT RUN |
@@ -300,7 +300,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | PQG04 | Forbidden-data canaries and automated comparison | AC-030/T076/T083; AC-002/T071/T078; AC-007/T008/T019; AC-026/T071/T078 | NOT RUN |
 | PQG05 | Authentication/authorization/crypto/TLS/ACL | AC-009/T010/T021; AC-031/T011/T022; AC-035/T012/T023; AC-037/T013/T024; AC-038/T014/T025; AC-039/T015/T026; AC-040/T016/T027; AC-041/T011/T022; AC-042/T009/T020; AC-008/T009/T020 | NOT RUN |
 | PQG06 | Retention/deletion/retry | AC-029/T075/T082; AC-005/T072/T079; AC-012/T057/T065; AC-018/T035/T041; AC-030/T076/T083 | NOT RUN |
-| PQG07 | Shared quota and offline | AC-010/T055/T063; AC-011/T056/T064; AC-012/T057/T065; AC-013/T058/T066; AC-014/T031/T037; AC-016/T033/T039; AC-018/T035/T041 | NOT RUN |
+| PQG07 | Per-device quota and offline | AC-010/T055/T063; AC-011/T056/T064; AC-012/T057/T065; AC-013/T058/T066; AC-014/T031/T037; AC-016/T033/T039; AC-018/T035/T041 | NOT RUN |
 | PQG08 | NT1–NT6/I-01 and authorized lab | AC-001/T007/T018; AC-002/T071/T078; AC-003/T054/T062; AC-004/T043/T048; AC-005/T072/T079; AC-006/T030/T036; AC-007/T008/T019; AC-008/T009/T020; AC-023/T045/T050; AC-025/T047/T052; AC-028/T074/T081; AC-034/T077/T084; AC-042/T009/T020 | NOT RUN |
 | PQG09 | Infrastructure/egress/operator copies | AC-007/T008/T019; AC-023/T045/T050; AC-029/T075/T082; AC-030/T076/T083; AC-038/T014/T025; AC-040/T016/T027; AC-041/T011/T022; AC-044/T017/T028; AC-006/T030/T036 | NOT RUN |
 | PQG10 | Manual and sanitized evidence | AC-030/T076/T083; AC-007/T008/T019; AC-001/T007/T018; AC-005/T072/T079; AC-006/T030/T036; AC-029/T075/T082 | NOT RUN |
@@ -455,7 +455,7 @@ All six review items approved at design/acceptance-criteria level only; no exclu
 
 - Q1-B01 Active Session Accounting: managed Windows session, foreground application and elapsed time since last input; no separate background process time or duplicate device time; no keystroke content, screenshots or window titles.
 - Q1-B02 Idle Threshold: count first 300 seconds since last input while otherwise eligible; stop at 300 seconds, no retrospective refund; resume on input only when policy permits.
-- Q1-B03 Time Source: monotonic elapsed time plus trusted-time cross-check; calendar time for schedule/day classification; clock rollback must not increase quota, renew grace or improperly reset period. Trusted-time protocol, reboot persistence/checkpoint and shared quota algorithm remain Q4/Q5/Plan dependencies. Record minimal technical anomaly, no new ActivityEvent type or field.
+- Q1-B03 Time Source: monotonic elapsed time plus trusted-time cross-check; calendar time for schedule/day classification; clock rollback must not increase quota, renew grace or improperly reset period. Trusted-time protocol, reboot persistence/checkpoint and per-device quota persistence remain Q4/Q5/Plan dependencies. Record minimal technical anomaly, no new ActivityEvent type or field.
 - Q1-B04 Warning System: remaining quota thresholds 10/5/1 minutes; omit thresholds already passed at initial short quota, no repeated unchanged warnings; if sync crosses multiple thresholds show current relevant warning only; valid extra time re-arms applicable thresholds. Fixed 60-second grace per Q1-A; no third-party personal activity notifications.
 - Q1-B05 Windows Lifecycle: no quota accrual while locked, sleeping, hibernating, shut down, idle at threshold or outside managed account scope; no separate background process accrual. Grace countdown separate, no extra quota deduction; restricted time not counted as locked usage. NT6 exempt resource accounting remains Q1-D; grace behavior during sleep/recovery remains Q1-G and must not renew grace.
 - Q1-B06 Acceptance Criteria: 60-minute stopwatch comparison absolute error <=30 seconds including lock/idle; idle 10 minutes counts first five only if otherwise eligible; lock 10 minutes and sleep 30 minutes excluded; rollback three hours does not increase quota; restart preserves accrued usage; no duplicate process accounting on one device; 15-minute quota warns at 10/5/1, 3-minute quota at 1; grace 60 seconds. Existing FR-016/017/018, AC-016/017/018 and T033/T039, T034/T040, T035/T041 preserved; all tests NOT RUN. No new normative IDs.
