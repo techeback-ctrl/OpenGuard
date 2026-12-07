@@ -719,3 +719,9 @@ Baseline: `611e3cbab5a91605b725049854978d07037c28a6` (v0.1.25). v0.1.26 records 
 Owner decision (verbatim):
 
 > Tôi xác nhận giảng viên đã đồng ý cả hai phương án. Gỡ điều kiện II.4, đồng bộ hồ sơ, tăng phiên bản Constitution và commit GitHub. Giữ nguyên Q1–Q5 và các blocker khác.
+
+## Q1-A — Owner decision (2026-12-07)
+
+Owner selected option C: quota exhaustion starts a fixed 60-second grace period for saving work; safe restriction follows expiry. For a 180-second quota, grace begins at 180 seconds and restriction at 240 seconds. Grace does not increase granted quota; restart, reconnect or clock rollback must not renew it. NT6 always takes precedence. No configurable or 300-second grace approved. Instructor confirmation of the interpretation of 'lock on time' remains pending; schedule and immediate remote command grace semantics remain Q1-E/F review items. Q1-A design direction approved conditionally; Q1–Q5 remain OPEN, all R/S/QA/A blockers and quality gates unchanged. No OS lock mechanism, quota algorithm or technical schema selected; no implementation, CI/deploy or runtime PASS. Constitution v0.1.26 unchanged. Existing FR-006/014/017, AC-006/014/017 and T030/T036/T031/T037/T034/T040 remain unchanged and NOT RUN.
+
+Owner final clarification: “giữ 60s bám sát đê”.
