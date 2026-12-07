@@ -186,3 +186,13 @@ Cloud Backup vẫn không thuộc MVP. Persistent Volume là lưu trữ chính. 
 CURRENT STATUS: II.9 PARTIAL — 2D.1–2D.4 đã hoàn tất review từng nhóm và Owner duyệt phạm vi A–J (2D.4 E ngoài phạm vi theo Owner); chờ vòng tổng kết/phê duyệt II.9 riêng. KHÔNG tự phê duyệt toàn bộ II.9, Nguyên tắc II, III–V hoặc Constitution/Spec/Plan. Q1–Q5 OPEN, II.4 vẫn có điều kiện xác nhận giảng viên (PaaS/DNS và phạm vi hạ tầng). Chỉ dữ liệu giả lập trong lab có đồng ý. Chưa xác minh Railway Project/gói/vùng/domain/backup/permissions hoặc DNS provider thực tế; GitHub private đã xác minh, Actions permissions/cache chưa xác minh. Không implementation, CI, deploy, test hoặc speckit-analyze.
 
 - 30 case IDs retained: 29 applicable NOT RUN, 2D.4-17 OUT OF SCOPE. 2D.4-15/-16 restricted to OGK-controlled data. No runtime PASS. No final II.9 ratification.
+
+
+## II-2D-FINAL — Owner tiếp tục thảo luận (2026-12-07)
+- Status: DISCUSSION OPEN — FINAL II.9 NOT APPROVED. Không phê duyệt toàn bộ Nguyên tắc II.
+- Quyết định nguyên văn của Owner: “Final Privacy Inventory Review — II.9: Tiếp tục thảo luận, chưa duyệt. Giữ Q1–Q5 OPEN, không chốt schema vật lý, không Cloud Backup, Railway Logs ngoài phạm vi. Chỉ ghi nhận nội dung được duyệt, đồng bộ GitHub, chưa tự phê duyệt toàn bộ Nguyên tắc II.”
+- Baseline review: `65a09bd98e3d0068e1f948e50d920dfe17243f4f`; Constitution v0.1.11 giữ nguyên.
+- Giữ phê duyệt trước đây của bốn nhóm 2D.1–2D.4; mục 2D.4 E (Railway Logs và retention của provider) OUT OF SCOPE, không thay đổi bảo vệ log do OGK kiểm soát. II.4 vẫn có điều kiện xác nhận giảng viên. Quota chung theo trẻ và ngoại lệ offline đã duyệt tại 2D.1/2D.2 giữ nguyên. Retention ActivityEvent tối đa 90 ngày từ ts và Hybrid Deletion giữ nguyên; không Cloud Backup/Restore.
+- Final review ghi nhận 44 FR, 44 AC, 90 task chưa hoàn thành; 112 case ID 2D.1–2D.4, 111 áp dụng NOT RUN và 1 OUT OF SCOPE (2D.4-17). Đây là kiểm tra liên kết tài liệu, không phải speckit-analyze hoặc runtime PASS.
+- Các điều khoản II.9.1–II.9.10 tổng hợp, đề xuất chuẩn hóa PRIVACY.md, xử lý C01–C06 (mâu thuẫn câu chữ/phạm vi/traceability), tối giản trường ứng viên và các khoảng trống M01–M13 trong Final Review vẫn là nội dung thảo luận, chưa được Owner phê duyệt; không áp dụng các thay đổi thiết kế/tài liệu đó trong commit này.
+- Q1–Q5 OPEN; không chốt schema vật lý, payload, thuật toán quota, TTL mới hay lựa chọn provider mới. Chỉ bổ sung biên bản quyết định chưa duyệt; không sửa Constitution, PRIVACY.md, Spec, Plan, Data Model, API Contracts, Tasks hoặc Traceability. Không triển khai, chạy test, CI, deploy hay thay đổi main.
