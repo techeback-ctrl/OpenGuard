@@ -34,3 +34,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK021 II-2D.2 A–J Owner-approved partial Agent inventory; L01–L12 candidates, DPAPI/ACL/IPC, 7 fields, outbox, Hybrid Deletion/ACK, offline reports and Quality Gate, 30 cases NOT RUN. Cached remaining quota offline and aggregate overrun accepted; Q5 algorithm and Q4 retention OPEN; 2D.3–2D.4 pending. No full II.9 approval.
 
 - [ ] CHK022 II-2D.3 A–J Owner-approved partial transient/transport inventory; RAM, IPC, DNS, HTTPS/WSS, auth/enrollment/rotation, heartbeat, policy/command/ACK, events/Hybrid, requests/reports/audit/browser/logs and payload Quality Gate; 30 cases NOT RUN. No frozen payload schema or new retention/algorithm; Q4/Q5 OPEN; 2D.4 pending; no full II.9 approval.
+
+- [ ] CHK023 II-2D.4 A–J approved with E OUT OF SCOPE; provider inventory INF-01–11, scoped Cloud Lab, primary volume, keys, TLS/pinning, DNS, CA, Git/CI/registry, operator copies and Quality Gate; 29 applicable cases NOT RUN; 2D.4-17 excluded, not PASS; no provider-log-retention requirement. Q4/Q5 OPEN, instructor confirmation pending, final II.9 approval pending.

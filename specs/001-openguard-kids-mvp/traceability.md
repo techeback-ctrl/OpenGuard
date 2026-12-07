@@ -218,3 +218,39 @@ Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks 
 | 2D.3-30 | Privacy Quality Gate reject IPC/API/payload/metadata chưa kiểm kê hoặc chưa duyệt | AC-030 | T076 |
 
 2D.3-26 additionally covers AC-034/T077. Q4/Q5/Plan and 2D.4 remain pending. All 30 cases refine existing AC/tasks; no new FR/AC/task IDs.
+
+## II-2D.4 — final reviewed provider cases
+| Case | Acceptance expected | AC | Task | State |
+|---|---|---|---|---|
+| 2D.4-01 | Xác nhận phạm vi Railway PaaS/DNS với giảng viên | AC-007 | T008 | NOT RUN |
+| 2D.4-02 | Inventory provider/luồng dữ liệu, mục đích và trách nhiệm đầy đủ trong scope | AC-030 | T076 | NOT RUN |
+| 2D.4-03 | Railway Compute chỉ xử lý fixture lab được phép | AC-007 | T008 | NOT RUN |
+| 2D.4-04 | Build image không chứa DB hoạt động hoặc secret | AC-007 | T008 | NOT RUN |
+| 2D.4-05 | SQLite/WAL đúng Persistent Volume | AC-012 | T057 | NOT RUN |
+| 2D.4-06 | Redeploy giữ dữ liệu hợp lệ | AC-012 | T057 | NOT RUN |
+| 2D.4-07 | Không public DB; chỉ scoped API | AC-041 | T011 | NOT RUN |
+| 2D.4-08 | DB/WAL/SHM không có plaintext nhạy cảm trái quy định | AC-040 | T016 | NOT RUN |
+| 2D.4-09 | Variables không hardcode key/secret | AC-040 | T016 | NOT RUN |
+| 2D.4-10 | Đánh giá Sealed Variables/quyền build/runtime theo Plan | AC-040 | T016 | NOT RUN |
+| 2D.4-11 | Rotation và thu hồi credential cũ theo Q4/Plan | AC-039 | T015 | NOT RUN |
+| 2D.4-12 | HTTPS/WSS TLS và pin đúng trên connection thực tế | AC-038 | T014 | NOT RUN |
+| 2D.4-13 | Pin mismatch bị từ chối, cập nhật pin được xác thực theo Plan | AC-038 | T014 | NOT RUN |
+| 2D.4-14 | Audit IP không tin header client giả mạo | AC-034 | T077 | NOT RUN |
+| 2D.4-15 | OGK log/error và dữ liệu gửi qua URL/header không lộ secret/activity; không audit log nội bộ Railway | AC-007 | T008 | NOT RUN |
+| 2D.4-16 | Lookup do OGK Backend thực hiện không phát tán lịch sử hoạt động trái mục đích; không kiểm tra DNS log nội bộ Railway | AC-007 | T008 | NOT RUN |
+| 2D.4-17 | OUT OF SCOPE theo Owner E — không kiểm thử/cấu hình/đo retention log nội bộ Railway | — | — | OUT OF SCOPE — NOT PASS |
+| 2D.4-18 | Không có Cloud Backup UI/API/job | AC-029 | T075 | NOT RUN |
+| 2D.4-19 | Stale synthetic snapshot restore gate không hồi sinh dữ liệu đã xóa | AC-029 | T075 | NOT RUN |
+| 2D.4-20 | Resolver được kiểm kê theo policy và luồng dữ liệu; chưa chọn provider | AC-030 | T076 | NOT RUN |
+| 2D.4-21 | DNS không forward truy vấn bị chặn, không gửi định danh OGK | AC-023 | T045 | NOT RUN |
+| 2D.4-22 | Resolver lỗi không fallback trái phạm vi; giữ NT6 | AC-023 | T045 | NOT RUN |
+| 2D.4-23 | Tên miền cấp chứng chỉ không có định danh trẻ/thiết bị | AC-038 | T014 | NOT RUN |
+| 2D.4-24 | Private GitHub và quyền truy cập tối thiểu; review config | AC-007 | T008 | NOT RUN |
+| 2D.4-25 | Git history không có secret/dữ liệu trẻ thật | AC-007 | T008 | NOT RUN |
+| 2D.4-26 | CI artifact/cache/log chỉ build/test fixture hợp lệ | AC-007 | T008 | NOT RUN |
+| 2D.4-27 | CI permission tối thiểu; không chạy ngoài authorization | AC-007 | T008 | NOT RUN |
+| 2D.4-28 | Registry/dependency được kiểm soát, không telemetry trái phạm vi | AC-007 | T008 | NOT RUN |
+| 2D.4-29 | Trách nhiệm người triển khai và thu hồi quyền được ghi rõ | AC-030 | T076 | NOT RUN |
+| 2D.4-30 | Quality Gate reject provider/data flow mới chưa kiểm kê/duyệt | AC-030 | T076 | NOT RUN |
+
+2D.4-22 also applies AC-006/NT6. 29 applicable cases NOT RUN; case 17 excluded, not a pass. Existing 44 FR/44 AC/90 tasks unchanged. Earlier 2B-08 and app-log controls apply only to OGK-controlled data; no provider log-retention gate. Final II.9 approval pending.

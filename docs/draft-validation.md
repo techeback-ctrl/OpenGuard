@@ -38,3 +38,6 @@ A–J approved for Agent inventory only; 12 logical groups, candidate fields not
 
 ## II-2D.3 partial review approval (2026-12-07)
 A–J approved for transient/transport inventory only, candidate fields documented, no physical API/IPC schema frozen. 30 cases mapped to existing 44 FR/44 AC/90 unchecked tasks. Q4/Q5 OPEN; 2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or runtime contract verification.
+
+## II-2D.4 subreview approval (2026-12-07)
+All four II.9 subreviews completed at design level. Owner approved 2D.4 with E outside scope; 30 case IDs retained, 29 applicable NOT RUN, case 17 OUT OF SCOPE; 15/16 restricted to OGK. No new FR/AC/task IDs; 44/44/90 unchecked. Final II.9/whole II approval pending, Q1–Q5 OPEN. No implementation, CI, deploy, tests, official analyze, provider account config validation or runtime evidence.

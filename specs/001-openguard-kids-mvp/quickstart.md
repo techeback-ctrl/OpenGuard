@@ -30,3 +30,6 @@ Review 2D.2-01–30 on consented Windows 10/11 lab VMs; test local DB/config/DPA
 
 ## 2D.3 acceptance guidance (design only)
 Run 2D.3-01–30 on consented synthetic Windows lab and scoped Server only after relevant approvals. Inspect RAM collection boundaries, IPC scope, DNS attribution and egress, actual pinned HTTPS/WSS connections, token rotation/expiry, heartbeat, command replay, event envelope, deletion ordering, browser storage/logout and sanitized logs. Keep cached remaining offline allowance and accepted aggregate overrun; Q4/Q5 protocol/TTL unresolved. Review provider behavior separately at 2D.4. No tests or deployment run.
+
+## 2D.4 acceptance guidance (design only)
+Review applicable 2D.4 cases with synthetic lab fixtures and explicit authorization. No standalone Railway provider-log retention test; 2D.4-17 excluded; 15/16 only OGK-controlled output/egress. Preserve app privacy, F4 audit, retention/Hybrid, no Cloud Backup. Verify provider settings needed for in-scope deployment, no provider log TTL gate. 29 applicable cases NOT RUN; Q4/Q5 and final II.9 approval pending.
