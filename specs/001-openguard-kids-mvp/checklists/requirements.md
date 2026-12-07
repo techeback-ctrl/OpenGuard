@@ -16,6 +16,8 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 
 - [ ] CHK012 I-01: ba tiến trình nội bộ bảo toàn 5 thành phần đề bài; FR-001/008 và AC/task đủ rõ; không nới lỏng F5. Owner đã duyệt thiết kế, checklist reviewer và test chưa hoàn tất.
 
-- [ ] CHK013 II.7: minh bạch thời hạn 90 ngày từ ts, countdown/expiry hai vai trò, tự dọn server/agent, offline/startup, quyền parent xóa, sync trễ không gia hạn. Owner duyệt II.7; checklist reviewer và test chưa hoàn tất. II.8/Q4 và II.10/Q5 không được đánh dấu đã duyệt.
+- [ ] CHK013 II.7: minh bạch thời hạn 90 ngày từ ts, countdown/expiry hai vai trò, tự dọn server/agent, offline/startup, quyền parent xóa, sync trễ không gia hạn. Owner duyệt II.7; checklist reviewer và test chưa hoàn tất. II.8 Hybrid và II.10 MVP có quyết định riêng; Q4/Q5 chưa đóng.
 
 - [ ] CHK014 II.10: thống kê số truy vấn DNS theo tên miền, nhãn đơn vị rõ, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 chờ Q5. Owner duyệt MVP, reviewer/test chưa hoàn tất.
+
+- [ ] CHK015 II.8: Hybrid generation/cutoff, trusted time, giữ dữ liệu mới xác minh được, reject dữ liệu cũ/không chắc chắn, race/retry/backup, ACK từng thiết bị, không thêm field ActivityEvent; Q4 chi tiết còn mở. Owner duyệt phương án; reviewer/test chưa hoàn tất.

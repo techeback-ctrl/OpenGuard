@@ -57,3 +57,6 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 
 ## II-10 — MVP approval
 - F2/F3 / FR-027 / AC-027 / T073, T080: thống kê số truy vấn DNS theo tên miền; tách thời lượng ứng dụng, không suy diễn thời lượng website/lượt truy cập/số trang xem. Owner duyệt MVP; tiêu chí Top 10 chờ Q5. NOT RUN. II.8/Q4 vẫn mở.
+
+## II-08 — Hybrid approval
+- F3 / FR-029 / AC-029 / T075, T082; FR-012 offline sync: Hybrid generation + cutoff; bảo toàn dữ liệu mới đáng tin, reject dữ liệu cũ/không xác minh, test race/clock/backup/ACK. Q4 chi tiết OPEN. NOT RUN.

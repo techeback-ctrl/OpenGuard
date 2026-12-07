@@ -20,3 +20,7 @@
 ## Partial review II-10 (2026-12-07)
 - II.10 APPROVED cho MVP: thống kê số truy vấn DNS quan sát được, không suy diễn thời lượng website/lượt truy cập/số trang xem. Xác nhận tiêu chí Top 10 tại Q5; Q5 vẫn OPEN, các nội dung khác của Q5 chưa duyệt.
 - II.8 vẫn DISCUSSION, Q4 OPEN. II.7 giữ nguyên.
+
+## Partial review II-08 (2026-12-07)
+- APPROVED: Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
+- Q4 vẫn OPEN; không đóng Q5 hoặc phê duyệt các nội dung II khác.

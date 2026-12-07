@@ -170,7 +170,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028)
 
-- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8/Q4 giao thức xóa đồng bộ và chống hồi sinh còn review. (Refs: FR-029)
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, backup, ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029)
 
 - [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030)
 
@@ -184,7 +184,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T081 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py` để đạt AC-028; chạy lại `tests/lab/test_child_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-028)
 
-- [ ] T082 [US5] Hiện thực/hoàn thiện `agent/sync/deletion.py, server/retention.py, agent/tray/reports.py, server/templates/reports.html` để đạt AC-029; II.7 hiển thị expiry/countdown, tự dọn cả hai nơi, kiểm tra quyền xóa; II.8/Q4 chưa duyệt giao thức; chạy lại `tests/integration/test_deletion.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-029)
+- [ ] T082 [US5] Hiện thực/hoàn thiện `agent/sync/deletion.py, server/retention.py, agent/tray/reports.py, server/templates/reports.html` để đạt AC-029; II.7 hiển thị expiry/countdown, tự dọn cả hai nơi, kiểm tra quyền xóa; II.8 hiện thực Hybrid theo plan, không mở rộng schema F3; chi tiết Q4 phải chốt trước hiện thực; chạy lại `tests/integration/test_deletion.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-029)
 
 - [ ] T083 [US5] Hiện thực/hoàn thiện `PRIVACY.md` để đạt AC-030; chạy lại `tests/contract/test_privacy_inventory.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-030)
 

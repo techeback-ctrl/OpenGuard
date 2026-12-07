@@ -17,3 +17,6 @@ Chỉ II.7 được Owner phê duyệt. Cập nhật retention transparency và 
 
 ## II-10 — partial approval (2026-12-07)
 Owner duyệt II.10 thống kê số truy vấn DNS cho MVP; tiêu chí Top 10 xác nhận tại Q5. Đồng bộ FR-027/AC-027/T073/T080, giữ 44 FR, 44 AC, 90 task. II.7 giữ nguyên; II.8 chưa duyệt; Q4/Q5 mở. Không tick checklist, không test, không chạy speckit-analyze.
+
+## II-08 — partial approval (2026-12-07)
+Owner chọn Hybrid Deletion Generation; đồng bộ FR-029/AC-029/T075/T082, offline sync và inventory metadata. 44 FR, 44 AC, 90 task giữ ID; chưa tick checklist, chưa chạy test hay speckit-analyze. II.7/II.10 giữ nguyên; Q4/Q5 vẫn mở; chưa duyệt toàn bộ II.

@@ -15,3 +15,6 @@ Nguồn: đề bài tr.3–7; chưa thực nghiệm SDK hoặc benchmark. Đây 
 | Safety-first restriction | NT6 cao hơn hạn chế | Không bật khóa OS thật cho đến khi có phương án an toàn được duyệt Q1 |
 
 Open issues: [clarifications.md](clarifications.md). Không thực hiện kỹ thuật ẩn, chống gỡ, hoặc thu nội dung.
+
+## II.8 — decision
+Hybrid generation + server cutoff được Owner chọn thay cho generation thuần, nhằm giữ dữ liệu mới đáng tin khi offline. Tradeoff: độ phức tạp clock/transaction/backup tăng; dữ liệu không xác minh phải loại, không cam kết bảo toàn tuyệt đối. Q4 chi tiết mở, chưa benchmark.

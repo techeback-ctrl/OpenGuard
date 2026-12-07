@@ -20,7 +20,7 @@ Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm 
 | Gate | Design assessment |
 |---|---|
 | NT1/NT3/NT4/NT5 | I-01 đã duyệt thiết kế, chưa có bằng chứng thực thi |
-| NT2/minimization | II.7 retention/hiển thị expiry đã duyệt; schema strict và PRIVACY.md nháp; II.10 thống kê DNS cho MVP đã duyệt, tiêu chí Top 10 chờ Q5; II.8/Q4 và phần còn lại của II chưa duyệt |
+| NT2/minimization | II.7 retention/hiển thị expiry đã duyệt; schema strict và PRIVACY.md nháp; II.10 thống kê DNS cho MVP đã duyệt, tiêu chí Top 10 chờ Q5; II.8 Hybrid đã duyệt, chi tiết Q4 và phần còn lại của II chưa duyệt |
 | NT6/emergency | BLOCKED Q1: chưa chứng minh an toàn khóa OS; không kích hoạt |
 | Security/lab | Đã có test plan; môi trường Windows chưa xác minh |
 | TDD/traceability | Ma trận FR-AC-task có sẵn; mọi test chưa chạy |
@@ -80,7 +80,11 @@ Chưa có ngoại lệ constitution được phê duyệt. Q1–Q5 mở; nếu c
 Cả nhóm review chéo. SHOULD/BONUS chỉ khi MUST và an toàn đạt đủ.
 
 ## Retention transparency (II.7 approved)
-Tính expiry từ ts + 90 ngày; cùng countdown/ngày giờ hết hạn cho parent và child-view; parent chủ động xóa đúng scope. Auto-clean ở server và Agent; Agent offline/startup loại dữ liệu hết hạn, sync không gia hạn. Không đổi schema 7 trường. Chưa chọn giao thức xóa đồng bộ/chống hồi sinh (II.8/Q4), TTL khác. II.10 MVP đã duyệt thống kê số truy vấn DNS; tiêu chí Top 10 chờ Q5.
+Tính expiry từ ts + 90 ngày; cùng countdown/ngày giờ hết hạn cho parent và child-view; parent chủ động xóa đúng scope. Auto-clean ở server và Agent; Agent offline/startup loại dữ liệu hết hạn, sync không gia hạn. Không đổi schema 7 trường. II.8 chọn Hybrid Deletion Generation; protocol chi tiết và TTL khác chờ Q4. II.10 MVP đã duyệt thống kê số truy vấn DNS; tiêu chí Top 10 chờ Q5.
 
 ## DNS reporting (II.10 MVP approved)
 Thống kê theo số truy vấn DNS quan sát được, tách khỏi thời lượng sử dụng ứng dụng; không suy diễn thời lượng website, lượt truy cập hoặc số trang xem; giữ schema F3. Tiêu chí Top 10 xác nhận tại Q5.
+
+## Hybrid deletion (II.8 approved)
+Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
+Test-first: cutoff inclusive, new reliable events, ambiguous time, concurrent ingest/delete, repeated deletion, idempotency, offline/startup, backup restore gate, per-device ACK. Các trường kỹ thuật phải tối thiểu và được đối chiếu PRIVACY.md.

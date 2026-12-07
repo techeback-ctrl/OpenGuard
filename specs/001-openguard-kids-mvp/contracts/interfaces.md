@@ -14,7 +14,7 @@
 | PUT /policy/{device_id} | parent | revision-bound policy -> new version | 403/409; audit transaction |
 | WS /commands | device | scoped command messages + ACKs, version notifications | no arbitrary commands; authenticated; replay/expiry |
 | POST /commands | parent | lock/unlock/add15 (fixed allowlist) -> command_id/status | Q1 safety gate; under 5s online measured |
-| POST /events | device | strict 7-field activity events + batch idempotency envelope | 400/409/429; dedup and deletion generation |
+| POST /events | device | strict 7-field activity events + batch idempotency envelope | 400/409/429; dedup, current generation and trusted cutoff |
 | POST /requests | child-view/device | structured request type and safe subject -> request ID | scoped; no raw free-text collection by default |
 | GET /requests | parent/child-view | page, own scope -> pending and decided items | 403 on cross-scope |
 | POST /requests/{id}/decision | parent | granted/denied + response -> status | no duplicate grant |
@@ -31,3 +31,7 @@
 
 ## Local IPC boundary — I-01
 Status UI và Child Dashboard là hai client Standard User trong phiên người dùng; Core Service LocalSystem. IPC cục bộ có xác thực/phân quyền, chỉ cung cấp trạng thái, quota, lý do, báo cáo/nhật ký đúng scope và yêu cầu có cấu trúc; không lệnh tùy ý/nâng quyền. Khi không thể hiển thị, không tiếp tục thu thập hoặc hạn chế. Trạng thái vận hành dùng heartbeat hiện có; không bổ sung ActivityEvent fields/types ngoài F3. Chi tiết schema IPC chờ thiết kế/kiểm thử lab.
+
+## Hybrid deletion contract (II.8 approved; detailed protocol Q4 OPEN)
+Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
+Reconciliation metadata thuộc envelope/state, không thêm trường ActivityEvent; không tin timestamp do client tự khai nếu thiếu căn cứ. ACK chỉ sau local commit; server kiểm tra độc lập và giao dịch nguyên tử với ingest; schema chi tiết, anchor trust/uncertainty và restore fence chờ Q4.

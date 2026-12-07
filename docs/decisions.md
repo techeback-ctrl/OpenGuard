@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 DISCUSSION; còn lại PENDING |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); còn lại PENDING |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -40,3 +40,11 @@
 - F2 bắt buộc DNS proxy; F3 yêu cầu Top 10 tên miền nhưng không quy định metric. Xác nhận tiêu chí Top 10 tại Q5; không khẳng định giảng viên đã duyệt.
 - Trace: FR-027/AC-027/T073/T080; không thêm ID hoặc test PASS.
 - II.7 giữ nguyên; II.8/Deletion Generation chưa duyệt, Q4 mở; II.1–II.6, II.9 và III–V chờ duyệt. Không phê duyệt toàn bộ Constitution/Specification/Plan; không code, CI/deploy.
+
+## II-08 — Hybrid Deletion Generation
+- Date: 2026-12-07 (Asia/Ho_Chi_Minh).
+- Status: APPROVED BY OWNER — phương án II.8; Q4 OPEN.
+- Quyết định nguyên văn: “chốt. Hybrid Deletion Generation”.
+- Baseline: `b0376b9dba0541e4901c0b51218efc67967e7792`.
+- Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
+- Trace: F3, FR-029/AC-029/T075/T082 và offline sync FR-012. II.7, II.10 giữ nguyên, Q5 mở. II.1–II.6, II.9 và III–V chưa duyệt; không phê duyệt toàn bộ Constitution. Chưa triển khai hoặc kiểm thử.
