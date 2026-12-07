@@ -14,7 +14,7 @@ Earlier dated review/approval snapshots and verbatim decisions are historical. P
 | ID | Điểm cần chốt | Đề xuất ban đầu | Gate |
 |---|---|---|---|
 | Q1 | Quota 3 phút, ân hạn 60 giây và khóa máy vs NT6 | Tách thời điểm hết quota và hết ân hạn; lịch ngoài giờ theo tiêu chí 5 giây. Owner đã duyệt thiết kế Q1-A–H; xác minh NT6, điều kiện phụ thuộc và xin giảng viên xác nhận tương đương. | US2/US4 lock blocked |
-| Q2 | Policy cache hết hạn sau N ngày | N=3 ngày (72h), fail-open có thông báo, không tiếp tục thu sự kiện hoạt động mới trong trạng thái hết hạn; quyền truy cập khẩn cấp luôn có ưu tiên. Đồng bộ lại sau xác thực. | Offline expiry blocked |
+| Q2 | Policy cache hết hạn sau N ngày | Owner duyệt N=3 ngày (72h), fail-open có thông báo, không tiếp tục thu sự kiện hoạt động mới trong trạng thái hết hạn; quyền truy cập khẩn cấp luôn có ưu tiên. Đồng bộ lại sau xác thực. | Offline expiry blocked |
 | Q3 | Mẫu DNS 50 miền + 20 giáo dục vs phụ lục | 50 miền thử chặn an toàn có đáp án trước, 20 miền giáo dục riêng để đo FP; phụ lục 60 mục là bộ gợi ý, không đánh đồng mẫu. Toàn bộ nhóm nội dung không phù hợp dùng miền trung tính giả lập. | Chốt denominator và fixture |
 | Q4 | Xóa toàn bộ dữ liệu và retention audit/consent | Xóa hoạt động, báo cáo, hàng đợi và yêu cầu thuộc trẻ; giữ tombstone tối thiểu không chứa hoạt động để chống hồi sinh trong hạn đã duyệt. Chốt thời hạn audit, consent, receipt và dữ liệu khi thiết bị offline; không nói xóa hoàn tất trước ack. | Data lifecycle blocked |
 | Q5 | Nhiều thiết bị, múi giờ và cách tính báo cáo | SC02: quota độc lập theo thiết bị; số dư offline hợp lệ, không regrant. Reset/múi giờ, persistence, cộng giờ, deletion interaction, Top 10 DNS và báo cáo nhiều máy chưa chốt; Asia/Ho_Chi_Minh chỉ đề xuất. | OPEN |
@@ -123,7 +123,7 @@ Dependencies of PQG02/DG10 only, not new clarification rows: Q1 safe restriction
 
 III.1–III.13 (Review 3A–3D) APPROVED BY OWNER — principle and design directions only; whole Principle III NOT RATIFIED, pending separate Final Ratification; IV–V and whole Constitution NOT RATIFIED.
 
-III directions do not close or modify the five Q rows: Q1 lock/NT6/grace remains open; Q2 offline expiry/consent revocation; Q3 DNS attribution and protected domain fixtures; Q4 consent/credential/IPC/revocation/deletion/uninstall lifecycle; Q5 per-device quota/command/report semantics. Preserve Q2 72h/fail-open as proposal only; Named Pipe preference is not a selected IPC implementation. II.4 instructor confirmation pending.
+III directions do not close or modify the five Q rows: Q1 lock/NT6/grace remains open; Q2 offline expiry/consent revocation; Q3 DNS attribution and protected domain fixtures; Q4 consent/credential/IPC/revocation/deletion/uninstall lifecycle; Q5 per-device quota/command/report semantics. Preserve Q2 72h/fail-open as approved design, acceptance OPEN; Named Pipe preference is not a selected IPC implementation. II.4 instructor confirmation pending.
 
 I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q1–Q5 OPEN; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, IPC mechanism, DNS provider, lock implementation or quota algorithm selected. No activation, runtime PASS, implementation, CI/deploy/release or official speckit-analyze authorized. All safety and privacy gates remain applicable; dependent scope BLOCKED until resolved.
 
@@ -208,3 +208,7 @@ LOCK restricts ordinary applications and Internet; UNLOCK removes only Safe Lock
 
 
 Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance OPEN. See Constitution v0.1.29 and Plan Q1-D–H. Existing FR/AC/task mappings, blockers and gates unchanged; runtime NOT RUN.
+
+
+## Q2-A–G — Owner approved design (2026-12-07)
+All groups approved without amendments. Cache expires 72h after authenticated policy confirmation; fail-open removes only OGK restrictions, stops new activity collection and notifies. Reboot/rollback never renews expiry; uncertain validity safe stop. Valid offline cache enforces quota/schedule/Safe Lock/NT6, buffers events and requests, shows cached/local reports. Urgent LOCK/UNLOCK/ADD15 pending commands expire after 5 minutes, ordered and deduplicated; no false applied status, reconcile lost ACK. Reconnect authenticates TLS/pin/token, checks consent/revocation/deletion before upload, validates latest policy, reevaluates restrictions and valid commands, syncs eligible batches, resumes WSS/60s heartbeat. SQLite outbox, durable commit before ACK, delete queue only after valid ACK, 90-day retention and 7 fields/9 types unchanged. Reject tampered policy and unsafe TLS fallback; offline token expiry subject to valid authorized cache; I-01/F5 and NT6 preserved. Existing AC-010/012/013 and linked gates cover expiry, restart, offline quota, duplicate batch, stale command, reconnect, revocation and NT6. All NOT RUN. Q2 design complete, acceptance OPEN; Q1–Q5 OPEN, all R/S/QA/A blockers retained; Q4/Q5 time/revocation/deletion details pending. No physical schema freeze, code/CI/deploy or Spec/Plan approval.
