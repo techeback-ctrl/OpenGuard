@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 APPROVED BY OWNER (II-2B, instructor confirmation pending; no Cloud Backup feature), II.9 PARTIAL (2D.1–2D.4 SUBREVIEWS APPROVED WITH 2D.4 E OUT OF SCOPE; C01–C06 APPROVED AND DOCUMENTS ALIGNED; DM01–DM08 APPROVED; M01–M13 DESIGN DIRECTIONS APPROVED, DETAIL GATES OPEN; FINAL II.9 DISCUSSION OPEN, NOT APPROVED) |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 APPROVED BY OWNER (II-2B, instructor confirmation pending; no Cloud Backup feature), II.9 PARTIAL (2D.1–2D.4 SUBREVIEWS APPROVED WITH 2D.4 E OUT OF SCOPE; C01–C06 APPROVED AND DOCUMENTS ALIGNED; DM01–DM08 APPROVED; M01–M13 DESIGN DIRECTIONS APPROVED, DETAIL GATES OPEN; CP01–CP08 CANONICAL INVENTORY APPROVED AND ALIGNED; FINAL II.9 DISCUSSION OPEN, NOT APPROVED) |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -265,3 +265,25 @@ II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINA
 M01–M13 APPROVED BY OWNER at design-direction level only; detailed resolution remains gated by Q1–Q5/Plan. II.9 remains DISCUSSION OPEN / NOT APPROVED, whole Principle II not ratified; canonical PRIVACY.md restructuring and final Privacy Quality Gate review remain pending. All Q1–Q5 rows unchanged. No physical schema, payload/endpoint freeze, quota algorithm, new retention, DNS provider, rotation format, IPC mechanism or migration framework selected. C01–C06 and DM01–DM08 unchanged, four X excluded from default MVP. Preserve 7 ActivityEvent fields/9 types, II.7 90 days from ts, II.8 Hybrid, approved shared quota/offline exception, NT6/I-01, least privilege and synthetic consented lab. II.4 instructor confirmation pending; no Cloud Backup/Restore; Railway provider Logs/retention OUT OF SCOPE, preserve OGK-owned log sanitation and F4 audit. No implementation, runtime test, CI/deploy or official speckit-analyze.
 
 - 13 direction-to-existing-AC/task mappings; no new FR/AC/task or 2D case IDs. Verification NOT RUN.
+
+## II-2D-FINAL-CP — Canonical PRIVACY.md approval (2026-12-07)
+- Status: CP01–CP08 APPROVED BY OWNER — canonical document organization only.
+- Quyết định nguyên văn: “Final Review II.9 — Canonical PRIVACY.md: Duyệt các mục: CP01 — Cấu trúc 10 phần; CP02 — Bảo toàn 426 dòng và 11 nhóm hạ tầng; CP03 — Chuẩn hóa bảng và định danh inventory; CP04 — Hợp nhất nội dung trùng lặp; CP05 — Tích hợp các quyết định đã duyệt; CP06 — Tập trung Security, Access và Lifecycle; CP07 — Nguồn tài liệu chính thức và traceability; CP08 — Kiểm tra bảo toàn trước–sau. Thực hiện chuẩn hóa nội dung đã duyệt, kiểm tra bảo toàn trước–sau và đồng bộ GitHub. Giữ đủ 426 dòng inventory, 11 nhóm hạ tầng, 15 nhóm metadata ứng viên, các quyết định C01–C06, DM01–DM08 và M01–M13. Giữ Q1–Q5 OPEN, không chốt schema vật lý, không Cloud Backup, Railway Logs ngoài phạm vi, chưa tự phê duyệt toàn bộ II.9 hoặc Nguyên tắc II.”
+- Baseline: `9633709624d5c015c162795d69133cc96e7507b9`; Constitution v0.1.15.
+
+| ID | Approved scope |
+|---|---|
+| CP01 | 10-section canonical structure |
+| CP02 | 426 rows, 11 INF, 15 DM07 groups, 13 M directions preserved |
+| CP03 | Stable document-only IDs and inherited context |
+| CP04 | Consolidation with history/legacy crosswalk |
+| CP05 | Integrate prior approved C/DM/M decisions |
+| CP06 | Security/access/lifecycle centralized |
+| CP07 | Authority and existing traceability |
+| CP08 | 16 static before/after preservation checks |
+
+Arithmetic correction (CP-QA03): the earlier summary stated C=78, but original row-by-row counts are C=80 (6+28+6+6+30+4); K297+C80+M37+X4+K/C8=426. This corrects the reported aggregate only. No field classification changed.
+
+CP01–CP08 APPROVED BY OWNER — document organization and preservation only. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 design directions remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; Principle II and III–V not fully ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE, OGK-owned log sanitation and F4 audit unchanged. No implementation, runtime tests, CI/deploy or official speckit-analyze.
+
+See [PRIVACY.md](../PRIVACY.md) and [draft-validation.md](draft-validation.md).

@@ -50,3 +50,110 @@ Constitution v0.1.13; Owner approved DM01–DM08 only. Field annotation coverage
 
 ## II-2D-FINAL-M — M01–M13 approved design directions (2026-12-07)
 Constitution v0.1.14; 13 design directions approved only. 426 inventory occurrences and four X unchanged. 44 FR/44 AC/90 unchecked tasks; 112 original 2D case IDs unchanged (111 applicable NOT RUN, 1 excluded); 13 mappings to existing AC/tasks. Q1–Q5 unchanged. No runtime testing, CI/deploy, official analyze, schema change or full II.9/Principle II ratification.
+
+## II-2D-FINAL-CP — Canonical PRIVACY.md approval (2026-12-07)
+Baseline: [9633709](https://github.com/techeback-ctrl/OpenGuard/blob/9633709624d5c015c162795d69133cc96e7507b9/PRIVACY.md). Before 969 lines; after 1055 lines; size not acceptance. 426 source rows byte-for-byte equal after stripping new IDs; 11 INF, 15 candidate and 13 M rows exact. 55 group/route context lines retained (line 487 updated only for approved status). All nonblank baseline lines accounted for. Static preservation/semantic document review, not runtime evidence or speckit-analyze.
+
+Arithmetic correction (CP-QA03): the earlier summary stated C=78, but original row-by-row counts are C=80 (6+28+6+6+30+4); K297+C80+M37+X4+K/C8=426. This corrects the reported aggregate only. No field classification changed.
+
+| Check | Result | Evidence |
+|---|---|---|
+| CP-QA01 | PASS — DOC ONLY | 426 exact original rows after stripping document IDs; 426 unique IDs |
+| CP-QA02 | PASS — DOC ONLY | 11 INF rows exact, INF-05/06 retained |
+| CP-QA03 | PASS — DOC ONLY | Exact source distribution K297/C80/M37/X4/K-C8; arithmetic correction only |
+| CP-QA04 | PASS — DOC ONLY | Four X retained, excluded default MVP |
+| CP-QA05 | PASS — DOC ONLY | Exact purpose cells and all retained route/group context; legacy crosswalk |
+| CP-QA06 | PASS — DOC ONLY | Exact access cells, scoped context and RBAC matrix |
+| CP-QA07 | PASS — DOC ONLY | Exact retention cells, 90 days from ts, validity vs retention and old proposal Q4 |
+| CP-QA08 | PASS — DOC ONLY | Protection cells, security and transport controls preserved |
+| CP-QA09 | PASS — DOC ONLY | Hybrid, operator restore fence, M07/M08/M11 retained |
+| CP-QA10 | PASS — DOC ONLY | 15 DM07 candidate rows exact; candidate notes retained, reservation X clarified |
+| CP-QA11 | PASS — DOC ONLY | C/DM index, 13 exact M rows, CP scope and decisions history |
+| CP-QA12 | PASS — DOC ONLY | 7 fields/9 types explicit from source and Data Model; original rows unchanged |
+| CP-QA13 | PASS — DOC ONLY | 44 FR, 44 AC, 90 unchecked tasks and primary mappings exact |
+| CP-QA14 | PASS — DOC ONLY | 112 exact 2D cases, 111 applicable NOT RUN/1 excluded; 13 M mappings exact |
+| CP-QA15 | PASS — DOC ONLY | Five original Q rows unchanged, OPEN |
+| CP-QA16 | PASS — DOC ONLY | No ratification, source assignment unchanged, no implementation/deploy |
+
+### Legacy inventory crosswalk (history, not active rules)
+- ActivityEvent seven rows → Server/Agent/API groups, sections 2/8 (purpose/scope/90 days).
+- Parent/Child/Device/Enrollment/Session/DeviceCredential → corresponding Server entities, Agent binding, security/lifecycle/candidates.
+- PolicyVersion/Batch/ChildRequest/RemoteCommand/Audit/DeletionReceipt/DeletionState → corresponding entities and M/retention/ACK rules; old request TTL proposal not approved.
+- LocalTimeAnchor → L07/M07; operational log → outside SQLite and Browser/log; four transient rows → RAM/DNS.
+
+Original grouped table (historical proposals):
+
+| Field | Purpose | Retention | Who can view |
+|---|---|---|---|
+| ActivityEvent.ts | thời điểm hoạt động/tổng hợp | 90 ngày | parent và child-view thuộc trẻ |
+| ActivityEvent.device_id | phân biệt thiết bị | 90 ngày | cùng scope |
+| ActivityEvent.child_id | liên kết báo cáo đúng trẻ | 90 ngày | cùng scope |
+| ActivityEvent.type | phân loại sự kiện được phép | 90 ngày | cùng scope |
+| ActivityEvent.subject | tên ứng dụng/miền cấp hai, không URL | 90 ngày | cùng scope |
+| ActivityEvent.duration_sec | thời lượng sử dụng nếu có | 90 ngày | cùng scope |
+| ActivityEvent.policy_id | giải thích luật áp dụng | 90 ngày | cùng scope |
+| Parent.id/login identifier/role | xác thực và phân quyền | vòng đời tài khoản, đề xuất | chủ tài khoản; admin chỉ quyền tối thiểu theo nhiệm vụ được cấp (không mặc định truy cập dữ liệu trẻ) |
+| Parent.password_hash/lock-until | auth, chống đăng nhập sai | vòng đời tài khoản / 15 phút lock, đề xuất | hệ thống auth, không hiển thị hash |
+| Child.id/parent_id/display alias/age band/timezone | scope, chính sách và báo cáo | vòng đời hồ sơ, Q4 | parent và child-view thuộc trẻ |
+| Device.device_id/child_id/fingerprint digest/status/last_seen/policy_version | ghép, thu hồi, sync | vòng đời thiết bị, Q4 | parent, child-view xem trạng thái cần thiết; server |
+| Enrollment.code digest/parent_id/expires_at/consumed_at/consent receipt | ghép, hết hạn, chứng minh đồng ý | code 10 phút, receipt Q4 | auth server; parent xem biên nhận |
+| Session.session_id digest/identity/expires_at/revoked_at | session và logout | phiên 12h; revoked cleanup Q4 | auth server |
+| DeviceCredential.device_id/refresh digest/expiry/revoked_at | xác thực thiết bị | access 15 phút; refresh TTL Q4 | auth server |
+| PolicyVersion.policy_id/scope/version/quota/schedule/rules/safety/integrity marker | thi hành và giải thích luật | bản hiện hành + lịch sử Q4 | parent và child-view theo scope; agent đã ghép |
+| EventBatchReceipt.device_id/key digest/deletion generation/status | chống trùng, xóa không hồi sinh | Q4 | server/agent sync |
+| ChildRequest.id/child_id/device_id/kind/safe subject/status/response/timestamps | trẻ xin giờ/báo chặn nhầm và nhận phản hồi | đề xuất 90 ngày, Q4 | parent và child-view thuộc trẻ |
+| RemoteCommand.command_id/device_id/kind/approved payload/issued/expiry/status/ack | lệnh hợp lệ và trạng thái | Q4 | parent/child-view có liên quan; server/agent |
+| AuditEntry.audit_id/actor/target scope/timestamp/IP/old/new | giải thích thay đổi luật | Q4 | parent và child-view đúng scope; admin không mặc định xem, chỉ theo nhiệm vụ hợp lệ được cấp quyền |
+| DeletionReceipt.scope/generation/deleted_through/status/ack/timestamps | xác minh xóa, chống hồi sinh | Q4 | parent xem trạng thái; server/agent sync |
+| DeletionState.child scope/current generation/deleted_through | ranh giới xóa hiện hành, chống hồi sinh | lifecycle Q4 | server/agent sync; parent xem trạng thái |
+| LocalTimeAnchor.server time/monotonic reference/validity context | xác minh thời điểm khi offline | tối thiểu, Q4 | Agent sync; không hiển thị nội dung hoạt động |
+| Operational log: timestamp, component, error code, scope tối thiểu | lỗi, rollback clock, security review | Q4, thời hạn tối thiểu | admin được cấp quyền, không nội dung hoạt động |
+
+Original transient summary (historical):
+
+| Transient data (not ActivityEvent) | Purpose | Retention | Who can access |
+|---|---|---|---|
+| PID/foreground process identity | app recognition | transient memory only | authorized Agent component |
+| executable path/hash under inspection | F2 compare | transient memory only; approved rule hash in PolicyVersion | Agent |
+| lock/idle state | F1 measurement | transient state | Agent |
+| DNS query name including subdomain | F2 resolution/filter | transient processing; only normalized domain in ActivityEvent | Agent DNS proxy |
+
+### Retired/edited ledger
+All original wording retrievable at pinned baseline; no active row deleted.
+
+| Original lines | Disposition |
+|---|---|
+| 1 | Canonical title |
+| 5–29 | 23 legacy summary rows replaced by detailed inventory; exact table retained in validation; request 90-day proposal remains Q4 |
+| 33 | C05 section 7 |
+| 45 | II.7 section 8 |
+| 48 | II.8 section 8 |
+| 51 | 2A section 2 |
+| 58–63 | 4 legacy transient summaries replaced by RAM/DNS details; archived in validation |
+| 65 | Superseded status |
+| 67 | 2C security/reporting moved |
+| 74 | 2B moved to sections 6/8 |
+| 81 | Superseded provider pending; caveats retained in 6/8; E excluded |
+| 83 | DM section 2 |
+| 91 | Unified current status |
+| 95 | Server section 3 |
+| 266 | Candidates section 9 |
+| 296 | Historical 2D.1 status |
+| 298 | Agent section 4 |
+| 489 | Historical 2D.2 status |
+| 491 | Transport section 5 |
+| 496 | Historical 2D.3 status |
+| 905 | Exact duplicate 496 |
+| 907 | Provider section 6 |
+| 912 | Restore duplicate; 77 and erasure caveat retained in 8 |
+| 914 | Historical 2D.4 status; config caveats retained in 6 |
+| 941 | Duplicate DM section |
+| 942 | Exact duplicate 87 |
+| 944 | Exact duplicate 89 |
+| 946 | Exact duplicate 91 |
+| 948 | M section 9 |
+| 950 | Superseded pre-CP status; section 1 and M rows retain constraints |
+
+Edited original lines: 487, 3, 79, 98, 292. Status corrections at 3/79/487; later-approved offline rule at 98; reservation X at 292. No technical approval beyond CP.
+
+CP01–CP08 APPROVED BY OWNER — document organization and preservation only. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 design directions remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; Principle II and III–V not fully ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE, OGK-owned log sanitation and F4 audit unchanged. No implementation, runtime tests, CI/deploy or official speckit-analyze.

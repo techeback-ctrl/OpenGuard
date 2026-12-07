@@ -40,3 +40,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK024 DM01–DM08 design disposition approved: 426 inventory occurrences, K/C/M/X, four X excluded from default MVP, conditional and derived fields preserve approved functionality, AC-030/T076/T083 verification pending. Q1–Q5 OPEN; final II.9 not approved; no physical schema or runtime PASS.
 
 - [ ] CHK025 M01–M13 approved at design-direction level; all detailed Q1–Q5/Plan dependencies and existing AC/task verification remain open/NOT RUN. No schema, payload, algorithm, new TTL or full II.9 approval. Verify retained DM classifications and privacy boundaries before implementation.
+
+- [ ] CHK026 CP01–CP08 canonical inventory document organization approved; CP-QA01–16 static evidence in docs/draft-validation.md; actual FR-030/AC-030/T076/T083 and final Quality Gate remain NOT RUN/pending. Q1–Q5 OPEN, final II.9 not approved.
