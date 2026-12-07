@@ -30,21 +30,21 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007) Review 2B cases: 2B-07, 2B-08, 2B-11 (see spec/traceability). C02/2D.4 E: 2B-08 chỉ kiểm tra log/lỗi/dữ liệu truyền do OGK kiểm soát; không kiểm tra hoặc quản lý log/retention nội bộ Railway. Review 2D.2: 2D.2-14 (see spec/traceability). Review 2D.3: 2D.3-29 (see spec/traceability). Review 2D.4: 2D.4-01, 2D.4-03, 2D.4-04, 2D.4-15, 2D.4-16, 2D.4-24, 2D.4-25, 2D.4-26, 2D.4-27, 2D.4-28 (see spec/traceability; provider log retention excluded).
 
-- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability). Review 2D.2: 2D.2-01, 2D.2-02, 2D.2-03, 2D.2-04, 2D.2-05, 2D.2-29 (see spec/traceability). Review 2D.3: 2D.3-04, 2D.3-05, 2D.3-07 (see spec/traceability).
+- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability). Review 2D.2: 2D.2-01, 2D.2-02, 2D.2-03, 2D.2-04, 2D.2-05, 2D.2-29 (see spec/traceability). Review 2D.3: 2D.3-04, 2D.3-05, 2D.3-07 (see spec/traceability). M review: M02 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009) Review 2D.1: 2D.1-05, 2D.1-06 (see spec/traceability). Review 2D.3: 2D.3-14 (see spec/traceability).
+- [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009) Review 2D.1: 2D.1-05, 2D.1-06 (see spec/traceability). Review 2D.3: 2D.3-14 (see spec/traceability). M review: M03, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041) Review 2C cases: 2C-13, 2C-14, 2C-15, 2C-30 (see spec/traceability). Review 2D.1: 2D.1-13 (see spec/traceability). C05/AC-041: kiểm tra admin mặc định không đọc activity/report/audit, sửa policy hoặc xóa activity, chỉ quyền nhiệm vụ được cấp. Review 2D.4: 2D.4-07 (see spec/traceability; provider log retention excluded).
+- [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041) Review 2C cases: 2C-13, 2C-14, 2C-15, 2C-30 (see spec/traceability). Review 2D.1: 2D.1-13 (see spec/traceability). C05/AC-041: kiểm tra admin mặc định không đọc activity/report/audit, sửa policy hoặc xóa activity, chỉ quyền nhiệm vụ được cấp. Review 2D.4: 2D.4-07 (see spec/traceability; provider log retention excluded). M review: M02, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035) Review 2C cases: 2C-01, 2C-02, 2C-03, 2C-04 (see spec/traceability). Review 2D.1: 2D.1-04 (see spec/traceability).
+- [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035) Review 2C cases: 2C-01, 2C-02, 2C-03, 2C-04 (see spec/traceability). Review 2D.1: 2D.1-04 (see spec/traceability). M review: M01 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability). Review 2D.1: 2D.1-07 (see spec/traceability). Review 2D.3: 2D.3-27, 2D.3-28 (see spec/traceability).
+- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability). Review 2D.1: 2D.1-07 (see spec/traceability). Review 2D.3: 2D.3-27, 2D.3-28 (see spec/traceability). M review: M02 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability). Review 2B cases: 2B-01, 2B-03 (see spec/traceability). Review 2D.3: 2D.3-13 (see spec/traceability). Review 2D.4: 2D.4-12, 2D.4-13, 2D.4-23 (see spec/traceability; provider log retention excluded).
 
-- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability). Review 2D.1: 2D.1-08 (see spec/traceability). Review 2D.2: 2D.2-08 (see spec/traceability). Review 2D.3: 2D.3-15, 2D.3-16, 2D.3-21 (see spec/traceability). Review 2D.4: 2D.4-11 (see spec/traceability; provider log retention excluded).
+- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability). Review 2D.1: 2D.1-08 (see spec/traceability). Review 2D.2: 2D.2-08 (see spec/traceability). Review 2D.3: 2D.3-15, 2D.3-16, 2D.3-21 (see spec/traceability). Review 2D.4: 2D.4-11 (see spec/traceability; provider log retention excluded). M review: M05, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability). Review 2B cases: 2B-09 (see spec/traceability). Review 2D.1: 2D.1-11, 2D.1-12 (see spec/traceability). Review 2D.2: 2D.2-06, 2D.2-07, 2D.2-09, 2D.2-28 (see spec/traceability). Review 2D.4: 2D.4-08, 2D.4-09, 2D.4-10 (see spec/traceability; provider log retention excluded).
+- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability). Review 2B cases: 2B-09 (see spec/traceability). Review 2D.1: 2D.1-11, 2D.1-12 (see spec/traceability). Review 2D.2: 2D.2-06, 2D.2-07, 2D.2-09, 2D.2-28 (see spec/traceability). Review 2D.4: 2D.4-08, 2D.4-09, 2D.4-10 (see spec/traceability; provider log retention excluded). M review: M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T017 [US1] Viết test RED tại `tests/integration/test_persistence.py`: AC-044 FR-044. (Refs: FR-044)
 
@@ -52,21 +52,21 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T019 [US1] Hiện thực/hoàn thiện `agent/tray/visibility.py, docs/lab-safety.md` để đạt AC-007; chạy lại `tests/lab/test_safety_scope.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-007)
 
-- [ ] T020 [US1] Hiện thực/hoàn thiện `agent/service/runtime.py, agent/tray/main.py, agent/tray/status/, agent/tray/dashboard/, docs/lab-safety.md` để đạt AC-008, AC-042; phân rã tiến trình theo I-01; chạy lại `tests/lab/test_runtime.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-008, FR-042)
+- [ ] T020 [US1] Hiện thực/hoàn thiện `agent/service/runtime.py, agent/tray/main.py, agent/tray/status/, agent/tray/dashboard/, docs/lab-safety.md` để đạt AC-008, AC-042; phân rã tiến trình theo I-01; chạy lại `tests/lab/test_runtime.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-008, FR-042) M review: M02 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T021 [US1] Hiện thực/hoàn thiện `server/enrollment.py` để đạt AC-009; chạy lại `tests/integration/test_enrollment.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-009)
+- [ ] T021 [US1] Hiện thực/hoàn thiện `server/enrollment.py` để đạt AC-009; chạy lại `tests/integration/test_enrollment.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-009) M review: M03, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T022 [US1] Hiện thực/hoàn thiện `server/models.py, server/ownership.py` để đạt AC-031, AC-041; chạy lại `tests/integration/test_ownership.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-031, FR-041)
+- [ ] T022 [US1] Hiện thực/hoàn thiện `server/models.py, server/ownership.py` để đạt AC-031, AC-041; chạy lại `tests/integration/test_ownership.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-031, FR-041) M review: M02, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T023 [US1] Hiện thực/hoàn thiện `server/auth.py` để đạt AC-035; chạy lại `tests/integration/test_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-035)
+- [ ] T023 [US1] Hiện thực/hoàn thiện `server/auth.py` để đạt AC-035; chạy lại `tests/integration/test_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-035) M review: M01 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T024 [US1] Hiện thực/hoàn thiện `server/session.py` để đạt AC-037; chạy lại `tests/integration/test_session.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-037)
+- [ ] T024 [US1] Hiện thực/hoàn thiện `server/session.py` để đạt AC-037; chạy lại `tests/integration/test_session.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-037) M review: M02 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T025 [US1] Hiện thực/hoàn thiện `agent/sync/transport.py, server/tls.py` để đạt AC-038; chạy lại `tests/lab/test_tls.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-038)
 
-- [ ] T026 [US1] Hiện thực/hoàn thiện `server/device_auth.py` để đạt AC-039; refresh rotation/recovery theo II.5/Q4; chạy lại `tests/integration/test_device_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-039)
+- [ ] T026 [US1] Hiện thực/hoàn thiện `server/device_auth.py` để đạt AC-039; refresh rotation/recovery theo II.5/Q4; chạy lại `tests/integration/test_device_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-039) M review: M05, M12 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T027 [US1] Hiện thực/hoàn thiện `agent/storage/crypto.py, server/crypto.py` để đạt AC-040; AES-256-GCM, key lifecycle/DPAPI/ACL và fail-safe II.5; chạy lại `tests/unit/test_crypto.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-040)
+- [ ] T027 [US1] Hiện thực/hoàn thiện `agent/storage/crypto.py, server/crypto.py` để đạt AC-040; AES-256-GCM, key lifecycle/DPAPI/ACL và fail-safe II.5; chạy lại `tests/unit/test_crypto.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-040) M review: M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T028 [US1] Hiện thực/hoàn thiện `agent/storage/cache.py, server/db.py` để đạt AC-044; chạy lại `tests/integration/test_persistence.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-044)
 
@@ -74,87 +74,87 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US2 — Quản lý thời gian có giải thích và ngoại lệ an toàn
 
-- [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006) Review 2B cases: 2B-12 (see spec/traceability). C06: 2D.4-22 — kiểm thử khi DNS resolver lỗi, giữ ngoại lệ NT6, không fallback trái phạm vi; phối hợp T045/AC-023, chỉ mô phỏng, không gọi thật 111/dịch vụ khẩn cấp.
+- [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006) Review 2B cases: 2B-12 (see spec/traceability). C06: 2D.4-22 — kiểm thử khi DNS resolver lỗi, giữ ngoại lệ NT6, không fallback trái phạm vi; phối hợp T045/AC-023, chỉ mô phỏng, không gọi thật 111/dịch vụ khẩn cấp. M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-19, 2D.2-21, 2D.2-22 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-18, 2D.3-19 (see spec/traceability).
+- [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-19, 2D.2-21, 2D.2-22 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-18, 2D.3-19 (see spec/traceability). M review: M04 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T032 [US2] Viết test RED tại `tests/lab/test_schedule.py`: AC-015 FR-015. (Refs: FR-015)
+- [ ] T032 [US2] Viết test RED tại `tests/lab/test_schedule.py`: AC-015 FR-015. (Refs: FR-015) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T033 [US2] Viết test RED tại `tests/lab/test_usage.py`: AC-016 FR-016; 2A-02/12 foreground, lock/idle, no background usage or double count. (Refs: FR-016) Review 2D.3: 2D.3-03 (see spec/traceability).
 
 - [ ] T034 [US2] Viết test RED tại `tests/lab/test_warnings.py`: AC-017 FR-017. (Refs: FR-017)
 
-- [ ] T035 [US2] Viết test RED tại `tests/lab/test_clock.py`: AC-018 FR-018. (Refs: FR-018) Review 2D.2: 2D.2-20 (see spec/traceability).
+- [ ] T035 [US2] Viết test RED tại `tests/lab/test_clock.py`: AC-018 FR-018. (Refs: FR-018) Review 2D.2: 2D.2-20 (see spec/traceability). M review: M04, M07 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T036 [US2] Hiện thực/hoàn thiện `agent/policy/safety.py, shared/safety.py` để đạt AC-006; chạy lại `tests/lab/test_safety.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-006)
+- [ ] T036 [US2] Hiện thực/hoàn thiện `agent/policy/safety.py, shared/safety.py` để đạt AC-006; chạy lại `tests/lab/test_safety.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-006) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T037 [US2] Hiện thực/hoàn thiện `agent/time/quota.py, server/policy.py` để đạt AC-014; chạy lại `tests/lab/test_quota.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T037 [US2] Hiện thực/hoàn thiện `agent/time/quota.py, server/policy.py` để đạt AC-014; chạy lại `tests/lab/test_quota.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-014) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. M review: M04 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T038 [US2] Hiện thực/hoàn thiện `agent/time/schedule.py` để đạt AC-015; chạy lại `tests/lab/test_schedule.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-015)
+- [ ] T038 [US2] Hiện thực/hoàn thiện `agent/time/schedule.py` để đạt AC-015; chạy lại `tests/lab/test_schedule.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-015) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T039 [US2] Hiện thực/hoàn thiện `agent/time/usage.py` để đạt AC-016; chạy lại `tests/lab/test_usage.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-016)
 
 - [ ] T040 [US2] Hiện thực/hoàn thiện `agent/time/warnings.py, agent/tray/warnings.py` để đạt AC-017; chạy lại `tests/lab/test_warnings.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-017)
 
-- [ ] T041 [US2] Hiện thực/hoàn thiện `agent/time/clock.py` để đạt AC-018; chạy lại `tests/lab/test_clock.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-018)
+- [ ] T041 [US2] Hiện thực/hoàn thiện `agent/time/clock.py` để đạt AC-018; chạy lại `tests/lab/test_clock.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-018) M review: M04, M07 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T042 [US2] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
 
 ## US3 — Lọc ứng dụng và tên miền minh bạch
 
-- [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004)
+- [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022) Review 2D.3: 2D.3-02 (see spec/traceability).
+- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022) Review 2D.3: 2D.3-02 (see spec/traceability). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability). Review 2D.3: 2D.3-08, 2D.3-09, 2D.3-10, 2D.3-11 (see spec/traceability). Review 2D.4: 2D.4-21, 2D.4-22 (see spec/traceability; provider log retention excluded).
+- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability). Review 2D.3: 2D.3-08, 2D.3-09, 2D.3-10, 2D.3-11 (see spec/traceability). Review 2D.4: 2D.4-21, 2D.4-22 (see spec/traceability; provider log retention excluded). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T046 [US3] Viết test RED tại `tests/unit/test_categories.py`: AC-024 FR-024. (Refs: FR-024)
+- [ ] T046 [US3] Viết test RED tại `tests/unit/test_categories.py`: AC-024 FR-024. (Refs: FR-024) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T047 [US3] Viết test RED tại `tests/lab/test_safesearch.py`: AC-025 FR-025. (Refs: FR-025) Review 2D.3: 2D.3-12 (see spec/traceability).
+- [ ] T047 [US3] Viết test RED tại `tests/lab/test_safesearch.py`: AC-025 FR-025. (Refs: FR-025) Review 2D.3: 2D.3-12 (see spec/traceability). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T048 [US3] Hiện thực/hoàn thiện `agent/tray/explanations.py` để đạt AC-004; chạy lại `tests/lab/test_explanations.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-004)
+- [ ] T048 [US3] Hiện thực/hoàn thiện `agent/tray/explanations.py` để đạt AC-004; chạy lại `tests/lab/test_explanations.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-004) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T049 [US3] Hiện thực/hoàn thiện `agent/policy/app_controller.py, agent/policy/app_rules.py` để đạt AC-021, AC-022; chạy lại `tests/lab/test_app_rules.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-021, FR-022)
+- [ ] T049 [US3] Hiện thực/hoàn thiện `agent/policy/app_controller.py, agent/policy/app_rules.py` để đạt AC-021, AC-022; chạy lại `tests/lab/test_app_rules.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-021, FR-022) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T050 [US3] Hiện thực/hoàn thiện `agent/dns/proxy.py, agent/policy/domain_rules.py` để đạt AC-023; chạy lại `tests/lab/test_dns.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-023)
+- [ ] T050 [US3] Hiện thực/hoàn thiện `agent/dns/proxy.py, agent/policy/domain_rules.py` để đạt AC-023; chạy lại `tests/lab/test_dns.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-023) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T051 [US3] Hiện thực/hoàn thiện `fixtures/domain_categories.csv, shared/domain_categories.py` để đạt AC-024; chạy lại `tests/unit/test_categories.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-024)
+- [ ] T051 [US3] Hiện thực/hoàn thiện `fixtures/domain_categories.csv, shared/domain_categories.py` để đạt AC-024; chạy lại `tests/unit/test_categories.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-024) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T052 [US3] Hiện thực/hoàn thiện `agent/dns/safesearch.py` để đạt AC-025; chạy lại `tests/lab/test_safesearch.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-025)
+- [ ] T052 [US3] Hiện thực/hoàn thiện `agent/dns/safesearch.py` để đạt AC-025; chạy lại `tests/lab/test_safesearch.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-025) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T053 [US3] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
 
 ## US4 — Điều khiển từ xa, yêu cầu của trẻ và đồng bộ
 
-- [ ] T054 [US4] Viết test RED tại `tests/integration/test_requests.py`: AC-003 FR-003. (Refs: FR-003)
+- [ ] T054 [US4] Viết test RED tại `tests/integration/test_requests.py`: AC-003 FR-003. (Refs: FR-003) M review: M10 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T055 [US4] Viết test RED tại `tests/integration/test_heartbeat.py`: AC-010 FR-010. (Refs: FR-010) Review 2D.1: 2D.1-09 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-17 (see spec/traceability).
+- [ ] T055 [US4] Viết test RED tại `tests/integration/test_heartbeat.py`: AC-010 FR-010. (Refs: FR-010) Review 2D.1: 2D.1-09 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-17 (see spec/traceability). M review: M04 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011) Review 2D.2: 2D.2-23 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-22 (see spec/traceability).
+- [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011) Review 2D.2: 2D.2-23 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-22 (see spec/traceability). M review: M10 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012) Review 2B cases: 2B-02 (see spec/traceability). Review 2D.1: 2D.1-14, 2D.1-21 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-16, 2D.2-17, 2D.2-18 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-24 (see spec/traceability). Review 2D.4: 2D.4-05, 2D.4-06 (see spec/traceability; provider log retention excluded).
+- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012) Review 2B cases: 2B-02 (see spec/traceability). Review 2D.1: 2D.1-14, 2D.1-21 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-16, 2D.2-17, 2D.2-18 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-24 (see spec/traceability). Review 2D.4: 2D.4-05, 2D.4-06 (see spec/traceability; provider log retention excluded). M review: M06 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T058 [US4] Viết test RED tại `tests/unit/test_expiry.py`: AC-013 FR-013. (Refs: FR-013) Review 2D.2: 2D.2-12 (see spec/traceability).
 
 - [ ] T059 [US4] Viết test RED tại `tests/integration/test_propagation.py`: AC-032 FR-032. (Refs: FR-032)
 
-- [ ] T060 [US4] Viết test RED tại `tests/contract/test_policy_integrity.py`: AC-033 FR-033. (Refs: FR-033) Review 2D.1: 2D.1-10 (see spec/traceability). Review 2D.2: 2D.2-10, 2D.2-11 (see spec/traceability). Review 2D.3: 2D.3-20 (see spec/traceability).
+- [ ] T060 [US4] Viết test RED tại `tests/contract/test_policy_integrity.py`: AC-033 FR-033. (Refs: FR-033) Review 2D.1: 2D.1-10 (see spec/traceability). Review 2D.2: 2D.2-10, 2D.2-11 (see spec/traceability). Review 2D.3: 2D.3-20 (see spec/traceability). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T061 [US4] Viết test RED tại `tests/lab/test_dashboard_mobile.py`: AC-043 FR-043. (Refs: FR-043)
 
-- [ ] T062 [US4] Hiện thực/hoàn thiện `agent/tray/requests.py, server/requests.py` để đạt AC-003; chạy lại `tests/integration/test_requests.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-003)
+- [ ] T062 [US4] Hiện thực/hoàn thiện `agent/tray/requests.py, server/requests.py` để đạt AC-003; chạy lại `tests/integration/test_requests.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-003) M review: M10 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T063 [US4] Hiện thực/hoàn thiện `agent/sync/heartbeat.py, server/devices.py` để đạt AC-010; chạy lại `tests/integration/test_heartbeat.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-010) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T063 [US4] Hiện thực/hoàn thiện `agent/sync/heartbeat.py, server/devices.py` để đạt AC-010; chạy lại `tests/integration/test_heartbeat.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-010) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. M review: M04 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T064 [US4] Hiện thực/hoàn thiện `agent/sync/commands.py, server/commands.py` để đạt AC-011; chạy lại `tests/integration/test_commands.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-011) Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T064 [US4] Hiện thực/hoàn thiện `agent/sync/commands.py, server/commands.py` để đạt AC-011; chạy lại `tests/integration/test_commands.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-011) Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. M review: M10 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T065 [US4] Hiện thực/hoàn thiện `agent/sync/outbox.py, server/events.py` để đạt AC-012; chạy lại `tests/integration/test_offline_sync.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-012) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T065 [US4] Hiện thực/hoàn thiện `agent/sync/outbox.py, server/events.py` để đạt AC-012; chạy lại `tests/integration/test_offline_sync.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-012) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. M review: M06 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T066 [US4] Hiện thực/hoàn thiện `agent/policy/expiry.py` để đạt AC-013; chạy lại `tests/unit/test_expiry.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-013)
 
 - [ ] T067 [US4] Hiện thực/hoàn thiện `agent/sync/heartbeat.py, server/policy.py` để đạt AC-032; chạy lại `tests/integration/test_propagation.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-032)
 
-- [ ] T068 [US4] Hiện thực/hoàn thiện `agent/policy/verify.py, shared/policy.py` để đạt AC-033; chạy lại `tests/contract/test_policy_integrity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-033)
+- [ ] T068 [US4] Hiện thực/hoàn thiện `agent/policy/verify.py, shared/policy.py` để đạt AC-033; chạy lại `tests/contract/test_policy_integrity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-033) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T069 [US4] Hiện thực/hoàn thiện `server/templates/policy.html, server/templates/requests.html` để đạt AC-043; chạy lại `tests/lab/test_dashboard_mobile.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-043)
 
@@ -162,33 +162,33 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US5 — Báo cáo hai chiều và vòng đời dữ liệu
 
-- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026) Review 2D.1: 2D.1-03 (see spec/traceability). Review 2D.2: 2D.2-13 (see spec/traceability). Review 2D.3: 2D.3-01, 2D.3-23 (see spec/traceability).
+- [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026) Review 2D.1: 2D.1-03 (see spec/traceability). Review 2D.2: 2D.2-13 (see spec/traceability). Review 2D.3: 2D.3-01, 2D.3-23 (see spec/traceability). M review: M06 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005) Review 2C cases: 2C-19, 2C-20, 2C-23, 2C-27 (see spec/traceability). Review 2D.2: 2D.2-27 (see spec/traceability). Review 2D.3: 2D.3-26 (see spec/traceability).
+- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005) Review 2C cases: 2C-19, 2C-20, 2C-23, 2C-27 (see spec/traceability). Review 2D.2: 2D.2-27 (see spec/traceability). Review 2D.3: 2D.3-26 (see spec/traceability). M review: M11 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027: kiểm tra số truy vấn DNS theo tên miền, nhãn đơn vị, không suy diễn duration/lượt truy cập/số trang; tiêu chí Top 10 chờ Q5. (Refs: FR-027) Review 2C cases: 2C-21, 2C-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm.
 
 - [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028) Review 2C cases: 2C-24, 2C-26 (see spec/traceability).
 
-- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, stale snapshot fixture/restore gate (operator backup, no MVP backup feature), ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability). Review 2B cases: 2B-10 (see spec/traceability). Review 2D.1: 2D.1-16, 2D.1-17, 2D.1-18, 2D.1-19, 2D.1-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-24, 2D.2-25, 2D.2-26 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-25 (see spec/traceability). Review 2D.4: 2D.4-18, 2D.4-19 (see spec/traceability; provider log retention excluded).
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, stale snapshot fixture/restore gate (operator backup, no MVP backup feature), ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability). Review 2B cases: 2B-10 (see spec/traceability). Review 2D.1: 2D.1-16, 2D.1-17, 2D.1-18, 2D.1-19, 2D.1-22 (see spec/traceability). Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Review 2D.2: 2D.2-24, 2D.2-25, 2D.2-26 (see spec/traceability). Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. Review 2D.3: 2D.3-25 (see spec/traceability). Review 2D.4: 2D.4-18, 2D.4-19 (see spec/traceability; provider log retention excluded). M review: M06, M07, M08, M11, M12, M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030) Review 2D.1: 2D.1-01, 2D.1-02, 2D.1-20 (see spec/traceability). Review 2D.2: 2D.2-30 (see spec/traceability). Review 2D.3: 2D.3-30 (see spec/traceability). Review 2D.4: 2D.4-02, 2D.4-20, 2D.4-29, 2D.4-30 (see spec/traceability; provider log retention excluded). DM01–DM08: use PRIVACY.md K/C/M/X classification; exclude four X from default MVP; validate necessity, scope, retention and safety of conditional/merged/derived fields against approved design, no runtime PASS. Q4/Q5/Plan remain gates.
+- [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030) Review 2D.1: 2D.1-01, 2D.1-02, 2D.1-20 (see spec/traceability). Review 2D.2: 2D.2-30 (see spec/traceability). Review 2D.3: 2D.3-30 (see spec/traceability). Review 2D.4: 2D.4-02, 2D.4-20, 2D.4-29, 2D.4-30 (see spec/traceability; provider log retention excluded). DM01–DM08: use PRIVACY.md K/C/M/X classification; exclude four X from default MVP; validate necessity, scope, retention and safety of conditional/merged/derived fields against approved design, no runtime PASS. Q4/Q5/Plan remain gates. M review: M09, M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034) Review 2C cases: 2C-25 (see spec/traceability). Review 2D.1: 2D.1-15 (see spec/traceability). Review 2D.3: 2D.3-26 audit scope (see spec/traceability). Review 2D.4: 2D.4-14 (see spec/traceability; provider log retention excluded).
+- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034) Review 2C cases: 2C-25 (see spec/traceability). Review 2D.1: 2D.1-15 (see spec/traceability). Review 2D.3: 2D.3-26 audit scope (see spec/traceability). Review 2D.4: 2D.4-14 (see spec/traceability; provider log retention excluded). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; shared strict Pydantic, privacy boundary Agent/Server, safe errors theo II-2A; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
+- [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; shared strict Pydantic, privacy boundary Agent/Server, safe errors theo II-2A; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026) M review: M06 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py, shared/reporting.py` để đạt AC-005; shared report logic, parity và trạng thái offline II.6; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
+- [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py, shared/reporting.py` để đạt AC-005; shared report logic, parity và trạng thái offline II.6; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005) M review: M11 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T080 [US5] Hiện thực/hoàn thiện `server/reports.py, server/templates/reports.html` để đạt AC-027; thống kê DNS theo II.10 MVP, tiêu chí Top 10 chờ Q5; chạy lại `tests/integration/test_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-027) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm.
 
 - [ ] T081 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py` để đạt AC-028; chạy lại `tests/lab/test_child_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-028)
 
-- [ ] T082 [US5] Hiện thực/hoàn thiện `agent/sync/deletion.py, server/retention.py, agent/tray/reports.py, server/templates/reports.html` để đạt AC-029; II.7 hiển thị expiry/countdown, tự dọn cả hai nơi, kiểm tra quyền xóa; II.8 hiện thực Hybrid theo plan, không mở rộng schema F3; chi tiết Q4 phải chốt trước hiện thực; chạy lại `tests/integration/test_deletion.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-029) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1.
+- [ ] T082 [US5] Hiện thực/hoàn thiện `agent/sync/deletion.py, server/retention.py, agent/tray/reports.py, server/templates/reports.html` để đạt AC-029; II.7 hiển thị expiry/countdown, tự dọn cả hai nơi, kiểm tra quyền xóa; II.8 hiện thực Hybrid theo plan, không mở rộng schema F3; chi tiết Q4 phải chốt trước hiện thực; chạy lại `tests/integration/test_deletion.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-029) Q5 B shared per-child quota; relevant multi-device/offline/report/deletion interaction to be specified and reviewed before implementation, not a selected algorithm. Q5 offline cached remaining selected: no renewed allowance on restart, aggregate offline overrun accepted; reconcile/reset/deletion/commands semantics pending Q5/Q4/Q2/Q1. M review: M06, M07, M08, M11, M12, M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T083 [US5] Hiện thực/hoàn thiện `PRIVACY.md` để đạt AC-030; chạy lại `tests/contract/test_privacy_inventory.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-030) DM01–DM08: use PRIVACY.md K/C/M/X classification; exclude four X from default MVP; validate necessity, scope, retention and safety of conditional/merged/derived fields against approved design, no runtime PASS. Q4/Q5/Plan remain gates.
+- [ ] T083 [US5] Hiện thực/hoàn thiện `PRIVACY.md` để đạt AC-030; chạy lại `tests/contract/test_privacy_inventory.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-030) DM01–DM08: use PRIVACY.md K/C/M/X classification; exclude four X from default MVP; validate necessity, scope, retention and safety of conditional/merged/derived fields against approved design, no runtime PASS. Q4/Q5/Plan remain gates. M review: M09, M13 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T084 [US5] Hiện thực/hoàn thiện `server/audit.py, server/templates/audit.html` để đạt AC-034; chạy lại `tests/integration/test_audit.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-034)
+- [ ] T084 [US5] Hiện thực/hoàn thiện `server/audit.py, server/templates/audit.html` để đạt AC-034; chạy lại `tests/integration/test_audit.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-034) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T085 [US5] Chạy demo độc lập, ghi bằng chứng theo từng AC vào `docs/evidence/`; không ghi PASS nếu chưa có kết quả thật.
 

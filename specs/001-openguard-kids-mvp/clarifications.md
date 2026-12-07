@@ -84,3 +84,17 @@ Q4/Q5 rows remain OPEN and unchanged; Q3 DNS provider and Plan details pending. 
 
 ## II-2D-FINAL-DM — partial design decision (2026-12-07)
 DM01–DM08 approved; four X excluded from default MVP (L01.enrolled_at, L06.allocation_id, L06.allocated_sec, L06.allocation_expires_at). M01–M13 and physical representation open. See PRIVACY.md. All Q1–Q5 rows unchanged; retention, quota algorithm/semantics, snapshot validity, cache lifecycle, token rotation and schema not decided. Final II.9 not approved.
+
+## II-2D-FINAL-M — M01–M13 approved design directions (2026-12-07)
+
+M01–M13 APPROVED BY OWNER at design-direction level only; detailed resolution remains gated by Q1–Q5/Plan. II.9 remains DISCUSSION OPEN / NOT APPROVED, whole Principle II not ratified; canonical PRIVACY.md restructuring and final Privacy Quality Gate review remain pending. All Q1–Q5 rows unchanged. No physical schema, payload/endpoint freeze, quota algorithm, new retention, DNS provider, rotation format, IPC mechanism or migration framework selected. C01–C06 and DM01–DM08 unchanged, four X excluded from default MVP. Preserve 7 ActivityEvent fields/9 types, II.7 90 days from ts, II.8 Hybrid, approved shared quota/offline exception, NT6/I-01, least privilege and synthetic consented lab. II.4 instructor confirmation pending; no Cloud Backup/Restore; Railway provider Logs/retention OUT OF SCOPE, preserve OGK-owned log sanitation and F4 audit. No implementation, runtime test, CI/deploy or official speckit-analyze.
+
+**Dependencies only (not new clarification rows):**
+- Q1: M04 quota enforcement/grace/NT6.
+- Q2: M04/M12 snapshot/cache validity, offline expiry/revoke.
+- Q3: M10 safe subject and DNS scope/fixtures.
+- Q4: M01–M13 where applicable, metadata retention, identity, consent, refresh, retry/time proof/ACK, nested lifecycle, requests/cache/revoke, crypto/migration.
+- Q5: M04/M09/M10/M11 quota/usage, concurrency/reconcile/reset, policy quota representation, grants, report/timezone.
+- Plan: physical schemas, typed contracts, mechanisms and evidence.
+
+Original Q1–Q5 rows unchanged.

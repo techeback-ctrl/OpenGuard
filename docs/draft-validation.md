@@ -47,3 +47,6 @@ C01–C06 approved and applied only to document wording, historical status label
 
 ## II-2D-FINAL-DM — approved data minimization (2026-12-07)
 Constitution v0.1.13; Owner approved DM01–DM08 only. Field annotation coverage: Server 80, Agent 88, outside SQLite 18, common 61, API 165, browser/log 14 = 426 occurrences. Server K69/C6/M5/X0, Agent K47/C28/M9/X4. Four X excluded from default MVP, not deleted from review records. Exact 7-field/9-type ActivityEvent unchanged, 44 FR/44 AC/90 unchecked tasks, 112 case IDs (111 applicable NOT RUN + 1 excluded). No runtime tests, official analyze, CI/deploy or schema change; final II.9 and whole II not approved.
+
+## II-2D-FINAL-M — M01–M13 approved design directions (2026-12-07)
+Constitution v0.1.14; 13 design directions approved only. 426 inventory occurrences and four X unchanged. 44 FR/44 AC/90 unchecked tasks; 112 original 2D case IDs unchanged (111 applicable NOT RUN, 1 excluded); 13 mappings to existing AC/tasks. Q1–Q5 unchanged. No runtime testing, CI/deploy, official analyze, schema change or full II.9/Principle II ratification.

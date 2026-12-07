@@ -1,6 +1,6 @@
 # OpenGuard Kids Constitution
 
-**Version**: 0.1.13 (Draft — I approved; II.1–II.8, II.10 MVP approved; II.4 conditional; II.9 subreviews 2D.1–2D.4 completed; final II.9 approval pending) | **Ratified**: Chưa duyệt toàn bộ; I đã duyệt, II duyệt một phần (II.1–II.8, II.10 MVP; II.4 có điều kiện; II.9 đã duyệt các nhóm 2D.1–2D.4 với E ngoài phạm vi; chờ phê duyệt tổng thể II.9), III–V chờ review | **Last Amended**: 2026-12-07
+**Version**: 0.1.14 (Draft — I approved; II.1–II.8, II.10 MVP approved; II.4 conditional; II.9 subreviews 2D.1–2D.4 completed; final II.9 approval pending) | **Ratified**: Chưa duyệt toàn bộ; I đã duyệt, II duyệt một phần (II.1–II.8, II.10 MVP; II.4 có điều kiện; II.9 đã duyệt các nhóm 2D.1–2D.4 với E ngoài phạm vi; chờ phê duyệt tổng thể II.9), III–V chờ review | **Last Amended**: 2026-12-07
 
 ## Core Principles
 
@@ -94,9 +94,29 @@ Exclude L01.enrolled_at, L06.allocation_id, L06.allocated_sec and L06.allocation
 
 DM06: Shared Report Engine computes required report fields from valid source in RAM when needed; no separate parent/child report histories or heartbeat history. Compute expiry/countdown from ts+90 days; report aggregations still use Q5 semantics, not DNS visit/time. L12 durable ReportCache conditional on justified offline restart need and expiry/generation validation; L09 request cache conditional on offline use, preserve pending requests and actual ACK. PolicyCache current valid policy only; local re-verification must not extend last authenticated sync/offline validity. Outbox references preferred over duplicate JSON only with stable refs, immutable retry content, transactional deletion and crash consistency. Keep current quota separate from activity history as a design concern, Q4/Q5 interaction unresolved. Cached remaining offline behavior unchanged: each device uses at most valid cached balance minus locally used unaccounted time, accept total multi-device offline overrun, no repeated allowance after restart or rollback. Warning/grace still satisfy F1/Q1; not frozen. Current time anchor only, no historical anchors. Keep F4 source IP, actor, time, old/new values; no activity/secret copy in operational logs.
 
-II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINAL II.9 remains DISCUSSION OPEN / NOT APPROVED. M01–M13, canonical restructuring of PRIVACY.md, final Quality Gate review and overall II.9/Principle II ratification pending. Q1–Q5 OPEN; no physical schema, JSON/OpenAPI/IPC, TTL, resolver, key/pin rotation or quota algorithm selected. II.4 instructor confirmation conditional; synthetic consented lab only. No Cloud Backup/Restore; 2D.4 E Railway Logs/provider retention OUT OF SCOPE, preserve OGK-generated log sanitation, F4 audit and 90 days from ts. No implementation, test, CI, deployment or official speckit-analyze.
+II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINAL II.9 remains DISCUSSION OPEN / NOT APPROVED. M01–M13 design directions approved at the subsequent M review; detailed Q1–Q5/Plan gates still open. Canonical restructuring of PRIVACY.md, final Quality Gate review and overall II.9/Principle II ratification pending. Q1–Q5 OPEN; no physical schema, JSON/OpenAPI/IPC, TTL, resolver, key/pin rotation or quota algorithm selected. II.4 instructor confirmation conditional; synthetic consented lab only. No Cloud Backup/Restore; 2D.4 E Railway Logs/provider retention OUT OF SCOPE, preserve OGK-generated log sanitation, F4 audit and 90 days from ts. No implementation, test, CI, deployment or official speckit-analyze.
 
 X fields and field-level classification: [PRIVACY.md](../../PRIVACY.md); Owner decision and active status: [docs/decisions.md](../../docs/decisions.md).
+
+## II-2D-FINAL-M — M01–M13 approved design directions (2026-12-07)
+
+M01–M13 APPROVED BY OWNER at design-direction level only; detailed resolution remains gated by Q1–Q5/Plan. II.9 remains DISCUSSION OPEN / NOT APPROVED, whole Principle II not ratified; canonical PRIVACY.md restructuring and final Privacy Quality Gate review remain pending. All Q1–Q5 rows unchanged. No physical schema, payload/endpoint freeze, quota algorithm, new retention, DNS provider, rotation format, IPC mechanism or migration framework selected. C01–C06 and DM01–DM08 unchanged, four X excluded from default MVP. Preserve 7 ActivityEvent fields/9 types, II.7 90 days from ts, II.8 Hybrid, approved shared quota/offline exception, NT6/I-01, least privilege and synthetic consented lab. II.4 instructor confirmation pending; no Cloud Backup/Restore; Railway provider Logs/retention OUT OF SCOPE, preserve OGK-owned log sanitation and F4 audit. No implementation, runtime test, CI/deploy or official speckit-analyze.
+
+- **M01**: Trạng thái xác thực và Rate Limit tối thiểu.
+- **M02**: Child-view qua Agent, Admin riêng.
+- **M03**: Enrollment ràng buộc Parent–Child.
+- **M04**: Trạng thái quota chung, chưa chọn thuật toán Q5.
+- **M05**: Rotation nghiêm ngặt và phục hồi xác thực.
+- **M06**: Outbox dùng tham chiếu ổn định.
+- **M07**: Mốc thời gian tin cậy và loại bỏ bảo thủ.
+- **M08**: Deletion ACK từng thiết bị.
+- **M09**: Cấu trúc lồng nhau có kiểu và allowlist.
+- **M10**: ChildRequest có cấu trúc.
+- **M11**: Tính expiry và countdown từ ts.
+- **M12**: API quản lý trẻ, thiết bị tối thiểu.
+- **M13**: Encrypted Value và Migration Metadata.
+
+Chi tiết: [PRIVACY.md](../../PRIVACY.md); biên bản Owner: [docs/decisions.md](../../docs/decisions.md).
 
 ## Governance
 Đề bài gốc là nguồn sự thật. Mọi quyết định chưa có trong đề bài phải được gắn đề xuất và duyệt bởi nhóm/giảng viên nếu ảnh hưởng nghiệm thu. Khi thay đổi scope, cập nhật spec, plan, tasks, test và ma trận truy xuất cùng nhau. Không tự đánh dấu checklist reviewer. Nguyên tắc I đã được Owner duyệt; Nguyên tắc II chỉ duyệt II.1–II.8 và II.10 cho MVP (II.4 có điều kiện xác nhận giảng viên; Q1–Q5 còn mở). Các nhóm II.9 và C01–C06 đã được duyệt riêng nhưng II.9 tổng thể và Nguyên tắc II chưa phê duyệt; III–V và toàn bộ Constitution còn chờ phê duyệt. Trạng thái hiện hành chính thức theo docs/decisions.md; các trạng thái gắn thời điểm ở trên là lịch sử. Không thay thế quyết định của giảng viên nếu có thay đổi yêu cầu nghiệm thu.
