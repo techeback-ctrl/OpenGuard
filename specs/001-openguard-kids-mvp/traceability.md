@@ -154,7 +154,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2D.1-21 | Redeploy Railway giữ dữ liệu hợp lệ trên volume sau gate giảng viên | AC-012 | T057 |
 | 2D.1-22 | Không có feature Cloud Backup/Restore; operator restore gate | AC-029 | T075 |
 
-**Historical review snapshot — superseded as to II.9/Principle II approval:** Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks remain blocked for algorithm/semantics and Q4/Q1/Q2 as applicable. No new FR/AC/task IDs. II.9 partial.
+**Historical review snapshot — superseded as to II.9/Principle II approval:** Historical Q5 B quota scope (superseded by SC02), AC-014/T031,T037 and AC-010/012/027/029 cross-checks remain blocked for algorithm/semantics and Q4/Q1/Q2 as applicable. No new FR/AC/task IDs. II.9 partial.
 
 ## II-2D.2 — reviewed Agent cases (NOT RUN)
 | Case | Acceptance expected | AC | Test task |
@@ -180,7 +180,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2D.2-19 | Restart không tự reset quota hoặc cấp lại snapshot | AC-014 | T031 |
 | 2D.2-20 | Clock rollback không tăng quota | AC-018 | T035 |
 | 2D.2-21 | Đổi máy online không nhận lại quota độc lập | AC-014 | T031 |
-| 2D.2-22 | Nhiều máy offline: mỗi máy dùng tối đa số dư hợp lệ đã lưu trừ phần dùng local chưa tính; chấp nhận tổng vượt; kiểm tra reconnect/idempotency, đồng thời/reset/expiry theo Q5/Q2 sau duyệt | AC-014 | T031 |
+| 2D.2-22 | Nhiều máy offline: mỗi máy dùng số dư cục bộ hợp lệ của chính nó, không cấp lại; kiểm tra reconnect/idempotency, reset/expiry theo Q5/Q2 | AC-014 | T031 |
 | 2D.2-23 | Retry add15 không cộng trùng, scope thiết bị được chọn theo SC02/Q5 | AC-011 | T056 |
 | 2D.2-24 | Activity quá 90 ngày tự dọn offline/startup | AC-029 | T075 |
 | 2D.2-25 | Hybrid generation/cutoff mới: xóa scope và vô hiệu lô cũ/cache | AC-029 | T075 |
@@ -213,7 +213,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2D.3-16 | Refresh rotation: token cũ không dùng lại; recovery Q4 | AC-039 | T015 |
 | 2D.3-17 | Heartbeat 60s đúng metadata cần thiết; không lịch sử heartbeat | AC-010 | T055 |
 | 2D.3-18 | Offline cap = cached valid remaining trừ usage local chưa tính; không cấp lại snapshot | AC-014 | T031 |
-| 2D.3-19 | Nhiều máy offline tổng vượt quota được chấp nhận nếu từng máy tuân cap | AC-014 | T031 |
+| 2D.3-19 | Hai máy offline có quota độc lập; mỗi máy tuân cap riêng, không cấp lại hoặc đếm trùng | AC-014 | T031 |
 | 2D.3-20 | Policy sai integrity/version/scope bị từ chối | AC-033 | T060 |
 | 2D.3-21 | WSS credential hết hạn/thu hồi không tiếp tục quyền trái phép | AC-039 | T015 |
 | 2D.3-22 | Command replay/expired không thực thi lại; add15 không cấp trùng | AC-011 | T056 |
