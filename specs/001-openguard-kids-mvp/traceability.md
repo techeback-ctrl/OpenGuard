@@ -1,8 +1,8 @@
 # Traceability & Acceptance Matrix
 
-**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; III–V and whole Constitution NOT RATIFIED; Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; III.1–III.13 (Review 3A–3D) APPROVED BY OWNER — principle and design directions only; whole Principle III NOT RATIFIED, pending separate Final Ratification; IV–V and whole Constitution NOT RATIFIED.  Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
 
-Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. Earlier statements about pending individual III clauses are superseded by III-3A–3D; whole III remains NOT RATIFIED. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa triển khai/chưa nghiệm thu. MUST/SHOULD/BONUS là mức gốc; các quyết định kỹ thuật đề xuất trong Plan.
 | Requirement | Đề bài | Mức | Story | Acceptance | Planned test | Tasks | Result |
 |---|---|---|---|---|---|---|---|
@@ -310,3 +310,27 @@ II-2D-FINAL-RATIFICATION: Existing FR-030/AC-030/T076/T083 and prior FR/AC/task/
 ## II-FINAL-RATIFICATION — Principle II (2026-12-07)
 
 PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. Q1–Q5 OPEN; 44 FR/44 AC/90 unchecked tasks, 112 2D cases (111 applicable NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS), M01–M13 and PQG01–PQG12 mappings unchanged. Existing mappings and mandatory criteria remain authoritative; no new ID or execution status. R01–R12 recorded in [Decision Log](../../docs/decisions.md#ii-final-ratification--principle-ii-2026-12-07). No G1/G2/G3 or runtime acceptance granted.
+
+## III-3A–3D — Owner approval of III.1–III.13 (2026-12-07)
+
+III.1–III.13 (Review 3A–3D) APPROVED BY OWNER — principle and design directions only; whole Principle III NOT RATIFIED, pending separate Final Ratification; IV–V and whole Constitution NOT RATIFIED.
+
+The 13 clause-level links below refine review coverage of existing AC/tasks only; not new requirement/acceptance/task/test-case IDs. No original mapping changed.
+
+| Clause | Existing FR | Existing AC | Existing tasks | Planned design verification | Runtime status |
+|---|---|---|---|---|---|
+| III.1 | FR-007, FR-009, FR-001 | AC-007, AC-009, AC-001 | T008, T019, T010, T021, T007, T018 | Xác nhận lab consent, chưa enrollment hoặc sai session/scope không thu thập/hạn chế; người ngoài phạm vi không bị quản lý. | NOT RUN |
+| III.2 | FR-009, FR-041 | AC-009, AC-041 | T010, T021, T011, T022 | Mã hợp lệ/hết hạn/đã dùng/sai ownership; consent receipt đúng scope; không có dữ liệu định danh vượt inventory. | NOT RUN |
+| III.3 | FR-009, FR-029, FR-039 | AC-009, AC-029, AC-039 | T010, T021, T075, T082, T015, T026 | Thu hồi online/offline, trạng thái pending trung thực, không tái enrollment, không nhầm revoke/uninstall với ACK xóa. | NOT RUN |
+| III.4 | FR-006, FR-004, FR-011, FR-023 | AC-006, AC-004, AC-011, AC-023 | T030, T036, T043, T048, T056, T064, T045, T050 | Policy mâu thuẫn, hết quota, lệnh khẩn và DNS không ghi đè ngoại lệ NT6; chỉ dùng fixture an toàn. | NOT RUN |
+| III.5 | FR-006, FR-011, FR-014, FR-015, FR-017 | AC-006, AC-011, AC-014, AC-015, AC-017 | T030, T036, T056, T064, T031, T037, T032, T038, T034, T040 | Đo quota, warning, grace, schedule, lệnh và đường an toàn; khóa OS chỉ sau bằng chứng NT6; các mâu thuẫn Q1 chưa giải quyết. | NOT RUN |
+| III.6 | FR-006, FR-021, FR-022, FR-023, FR-025 | AC-006, AC-021, AC-022, AC-023, AC-025 | T030, T036, T044, T049, T045, T050, T047, T052 | Ứng dụng lab đổi tên/hash, thông báo, tiến trình/scope an toàn; DNS/education/SafeSearch fixture, không hạ KPI. | NOT RUN |
+| III.7 | FR-012, FR-013, FR-033, FR-038 | AC-012, AC-013, AC-033, AC-038 | T057, T065, T058, T066, T060, T068, T014, T025 | Mất mạng, expiry, policy bị sửa, pin sai, scope không xác minh và lỗi visibility; không mất NT6 hoặc cấp lại quota. | NOT RUN |
+| III.8 | FR-008, FR-042 | AC-008, AC-042 | T009, T020 | Kiểm tra 3 tiến trình, quyền và session, ACL; Standard User không ghi cache/config, quản trị viên gỡ bình thường. | NOT RUN |
+| III.9 | FR-008, FR-041 | AC-008, AC-041 | T009, T020, T011, T022 | Yêu cầu sai session, identity, scope hoặc operation bị từ chối; không thực thi thao tác tùy ý/tiết lộ bí mật. | NOT RUN |
+| III.10 | FR-011, FR-033, FR-039, FR-041 | AC-011, AC-033, AC-039, AC-041 | T056, T064, T060, T068, T015, T026, T011, T022 | Lệnh sai quyền/phạm vi, lặp, sai policy bị từ chối; không remote shell; ACK đúng kết quả; NT6 ưu tiên. | NOT RUN |
+| III.11 | FR-001, FR-008 | AC-001, AC-008 | T007, T018, T009, T020 | Đóng Dashboard, crash/mất icon, phục hồi thất bại và thành công; không có quản lý ẩn. | NOT RUN |
+| III.12 | FR-007, FR-039, FR-042 | AC-007, AC-039, AC-042 | T008, T019, T015, T026, T009, T020 | Dừng/gỡ hợp lệ, rollback cấu hình không làm mất mạng hoặc ghi đè cấu hình admin; không tái cài, không ACK xóa giả. | NOT RUN |
+| III.13 | FR-001, FR-006, FR-008 | AC-001, AC-006, AC-008 | T007, T018, T030, T036, T009, T020 | Crash/reboot/safe stop/admin stop/revoke; chỉ kích hoạt lại sau gate thật, không chạy ẩn; fixture không thay native lab. | NOT RUN |
+
+I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q1–Q5 OPEN; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, IPC mechanism, DNS provider, lock implementation or quota algorithm selected. No activation, runtime PASS, implementation, CI/deploy/release or official speckit-analyze authorized. All safety and privacy gates remain applicable; dependent scope BLOCKED until resolved.

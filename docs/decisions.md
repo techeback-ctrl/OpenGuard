@@ -12,12 +12,12 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of II-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Current as of III-3A–3D (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
 | II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
-| III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
+| III. An toàn, đồng ý, quyền hạn tối thiểu | III.1–III.13 / 3A–3D APPROVED BY OWNER — PRINCIPLE AND DESIGN DIRECTIONS ONLY; whole III NOT RATIFIED; pending Final Ratification; dependent technical gates OPEN, runtime NOT RUN |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
 
@@ -396,3 +396,59 @@ Owner decision (verbatim):
 | R12 | PQG10/G3 | Reviewer độc lập và bằng chứng runtime chưa có. |
 
 R11: current-status wording aligned and historical snapshots distinguished. R01–R10/R12 remain unresolved and block affected scope. Q1–Q5 OPEN, II.4 conditional; no full G1 PASS or implementation/acceptance. Preserve 426 inventory rows, 11 INF, four X exclusions, 15 DM07 groups, 13 M and 12 PQG mappings, 44 FR/44 AC/90 unchecked tasks/112 2D cases. No Cloud Backup/Restore; Railway internal log management/retention excluded; OGK log and F4 audit mandatory. Whole Constitution/III–V/Specification/Plan not ratified. No CI/deploy or OpenAI API key.
+
+## III-3A–3D — Owner approval of III.1–III.13 (2026-12-07)
+
+III.1–III.13 (Review 3A–3D) APPROVED BY OWNER — principle and design directions only; whole Principle III NOT RATIFIED, pending separate Final Ratification; IV–V and whole Constitution NOT RATIFIED.
+
+Baseline `ad19941af07de5ada052e3f07fd01f6fa9a8bb65`; Constitution v0.1.19 draft.
+
+Owner decision (verbatim):
+
+> Review Nguyên tắc III: Tôi phê duyệt ở cấp nguyên tắc và định hướng thiết kế các mục:
+> III.1 — Phạm vi sử dụng được phép
+> III.2 — Enrollment & Consent
+> III.3 — Thu hồi sự đồng ý và kết thúc quản lý
+> III.4 — Safety Override — NT6
+> III.5 — Khóa máy và giới hạn thời gian an toàn
+> III.6 — Chặn ứng dụng và DNS an toàn
+> III.7 — Hành vi an toàn khi offline hoặc gặp lỗi
+> III.8 — Phân quyền Windows Service và UI
+> III.9 — IPC và ranh giới người dùng
+> III.10 — Giới hạn quyền điều khiển từ xa
+> III.11 — Kiểm soát vòng đời Status UI
+> III.12 — Stop & Uninstall
+> III.13 — Safe Recovery & Safety Gate
+> Các mục chưa chọn tiếp tục thảo luận.
+> Ý kiến bổ sung: Không
+> Giữ nguyên I–II, II.4 có điều kiện, Q1–Q5 OPEN, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi. Chỉ ghi nhận nội dung đã duyệt và đồng bộ GitHub; chưa phê duyệt tổng thể Nguyên tắc III, chưa chốt kỹ thuật phụ thuộc, không triển khai hoặc CI/deploy.
+
+**III.1 — Phạm vi sử dụng được phép (3A).** Chỉ lab Windows 10/11 x64 được đồng ý, dữ liệu/tài khoản giả và người trưởng thành đóng vai; không thử trẻ thật, thiết bị chưa được phép hoặc triển khai cho người dùng cuối trong đồ án. Agent chưa enrollment không thu thập/áp hạn chế; chỉ hoạt động đúng thiết bị, Windows identity/session được cấp quyền, sau khi consent, visibility, policy và safety gate hợp lệ; không mặc định quản lý mọi tài khoản.
+
+**III.2 — Enrollment & Consent (3A).** Giữ M03: parent xác thực, chọn child thuộc ownership; thông báo mục đích, dữ liệu, quyền, retention và phạm vi. Mã 8 ký tự, 10 phút, một lần, ràng buộc parent/child, chống dùng đồng thời; fingerprint tối thiểu. Ghi consent actor/target/scope/timestamp cần thiết, notice_version có điều kiện; không CCCD, ảnh giấy tờ, địa chỉ nhà; không chốt schema hoặc TTL mới. Enrollment là bằng chứng kỹ thuật, không tự khẳng định tuân thủ pháp lý. Q4/Plan còn mở.
+
+**III.3 — Thu hồi sự đồng ý và kết thúc quản lý (3A).** Phân biệt xóa activity (II.7/II.8), revoke device, rút consent và gỡ Agent. Khi nhận quyết định hợp lệ chấm dứt quyền quản lý, dừng thu thập/hạn chế và giải phóng cấu hình do OGK quản lý an toàn; không tự tái enrollment. Offline không tuyên bố đã dừng mọi máy trước xác nhận hợp lệ. Hiệu lực offline/expiry thuộc Q2; consent, dữ liệu còn lại, ACK và lifecycle Q4; không đóng Q2/Q4.
+
+**III.4 — Safety Override — NT6 (3B).** NT6 ưu tiên tuyệt đối: cổng trường học/tài nguyên giáo dục thuộc phạm vi miễn chặn, 111 và dịch vụ khẩn cấp; không hạn chế đường tiếp cận khẩn cấp của OS. Thứ tự: an toàn NT6, điều kiện vận hành hợp lệ, lệnh xác thực đúng scope, quota/lịch/app/DNS theo policy. Từ chối hoặc bỏ qua phần policy vi phạm và giải thích; parent không được tắt ngoại lệ bắt buộc. Không gọi thật dịch vụ khẩn cấp khi test.
+
+**III.5 — Khóa máy và giới hạn thời gian an toàn (3B).** Duyệt định hướng C: chỉ sử dụng cơ chế hạn chế/khóa đã chứng minh bảo toàn NT6; nếu không đạt đồng thời F1/NT6 thì BLOCKED, xin giảng viên xác nhận cách demo tương đương nếu cần. Không chọn OS lock, UI restriction hay cơ chế kết hợp cụ thể. Giữ quota demo 3 phút, 10/5/1 phút, ân hạn 60 giây, lịch 7×48 và <=5 giây ngoài lịch; command <5 giây online. Q1/Q5 mở; không đánh dấu KPI đạt.
+
+**III.6 — Chặn ứng dụng và DNS an toàn (3B).** Chỉ đối tượng ứng dụng thuộc phạm vi được quản lý; loại tiến trình hệ thống quan trọng, công cụ quản trị và session khác khỏi phạm vi hạn chế. F2 tên + SHA-256, kết thúc tiến trình bị chặn trong tập hợp hợp lệ và thông báo lý do; không âm thầm hạ MUST bằng câu 'khi thích hợp', chi tiết cần review trước hiện thực. DNS 127.0.0.1:53, SafeSearch, ngoại lệ NT6, >=48/50 miền an toàn và 0/20 giáo dục; không dùng nội dung người lớn, không giải mã HTTPS. Q3/Plan: attribution và phạm vi DNS; II.4 conditional.
+
+**III.7 — Hành vi an toàn khi offline hoặc gặp lỗi (3B).** Cache hợp lệ tiếp tục theo offline đã duyệt; hết hạn theo Q2 OPEN (72h/fail-open là đề xuất, chưa chốt). Từ chối policy sai toàn vẹn hoặc TLS/pin sai, không fallback không an toàn; scope không xác minh được thì không thu thập/hạn chế ngoài phạm vi. Nếu không bảo toàn NT6 thì không áp dụng hạn chế gây mất an toàn; mất hiển thị theo I-01. Không reset/cấp lại quota offline; Q2/Q5 giữ nguyên.
+
+**III.8 — Phân quyền Windows Service và UI (3C).** Giữ I-01 và đề bài: Core Service LocalSystem, Status UI và Child Dashboard Standard User độc lập trong session; chỉ chức năng cần đặc quyền đặt trong Core Service; không cấp quyền admin cho UI/trẻ. ProgramData ACL SYSTEM/Administrators ghi; không làm suy yếu quyền quản trị hợp lệ; không tuyên bố chống OS Administrator.
+
+**III.9 — IPC và ranh giới người dùng (3C).** IPC cục bộ có xác thực, đúng identity/session/scope và operation allowlist. Không tin localhost mặc định, không đọc file/DB tùy ý hoặc thực thi lệnh OS qua IPC, không log token. Named Pipe là hướng ưu tiên đánh giá, chưa chốt so với HTTP 127.0.0.1 + local token; protocol, identity và schema chờ Q4/Plan.
+
+**III.10 — Giới hạn quyền điều khiển từ xa (3C).** Chỉ lệnh nghiệp vụ lock (Q1/safety), unlock, add15 (Q5), policy đúng scope/version/integrity; không arbitrary shell, remote screen, file read hoặc cài phần mềm từ xa. Xác thực/authorize, chống replay/duplicate, xác nhận áp dụng thực tế trước báo thành công; lệnh hợp lệ không ghi đè NT6.
+
+**III.11 — Kiểm soát vòng đời Status UI (3D).** Giữ I-01: đóng/crash Dashboard không gián đoạn khi Status UI hiển thị và gate đạt. Mất hiển thị dừng thu thập/hạn chế; phục hồi UI công khai có giới hạn; nếu không thể hiển thị, Agent tự dừng an toàn theo F5. Chỉ resume sau xác nhận hiển thị và gate; tồn tại process không chứng minh icon hiển thị. Chưa chốt cơ chế Windows thực tế.
+
+**III.12 — Stop & Uninstall (3D).** Administrator hợp lệ được dừng Service/gỡ Agent và khôi phục bình thường; Standard User xem trạng thái, đóng Dashboard, gửi yêu cầu; parent chỉ đúng quyền. Không rootkit, ẩn service, vô hiệu hóa Task Manager, chống gỡ kiểu mã độc hoặc tự cài/kích hoạt lại sau gỡ. Khôi phục thay đổi do OGK tạo (ví dụ DNS) an toàn, không ghi đè tùy tiện thay đổi hợp lệ của admin. Cache/consent/credential lifecycle II.7/II.8/Q4; không coi uninstall là ACK xóa.
+
+**III.13 — Safe Recovery & Safety Gate (3D).** SCM Recovery chỉ phục hồi công khai khi hợp lệ; startup/recovery kiểm tra lại gate; không biến safe stop F5 hay admin stop thành quản lý ẩn, không tự enrollment lại. Điều kiện bắt buộc áp dụng cho chức năng sắp bật: consent/scope, device/Windows binding, icon thực sự hiển thị, policy/credential hợp lệ theo offline đã duyệt, NT6, quyền/IPC và đường dừng/khôi phục an toàn. Không thay thế PQG II.9; Safety Gate và PQG cùng phải đạt. Chưa nghiệm thu native; fail/blocked/not run chặn scope phụ thuộc.
+
+All 13 selected; no additional comments. Preserve I-01, II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION verbatim. No new FR/AC/task/case IDs or inventory rows. The existing AC/tasks are linked to design checks in Traceability. The F2 wording issue, lock/NT6 and timing, offline consent, DNS scope, IPC/Windows and recovery details remain for Q1–Q5/Plan/Final Review. No full Principle III approval.
+
+I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q1–Q5 OPEN; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, IPC mechanism, DNS provider, lock implementation or quota algorithm selected. No activation, runtime PASS, implementation, CI/deploy/release or official speckit-analyze authorized. All safety and privacy gates remain applicable; dependent scope BLOCKED until resolved.
