@@ -12,14 +12,14 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of V-5A–5D (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending wording about II.9 and whole Principles II–IV is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-FINAL-RATIFICATION and IV-FINAL-RATIFICATION. Earlier IV-4A–4D receipt claiming valid references did not detect empty/misplaced references; QA01 corrects this specific document defect without rewriting historical decisions. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Current as of V-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending wording about II.9 and whole Principles II–IV is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-FINAL-RATIFICATION and IV-FINAL-RATIFICATION. Earlier IV-4A–4D receipt claiming valid references did not detect empty/misplaced references; QA01 corrects this specific document defect without rewriting historical decisions. Earlier V-5A–5D individual-approval and prior whole V pending wording are historical, superseded only by V-FINAL-RATIFICATION for principle/design approval. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md. Whole Constitution remains NOT RATIFIED pending separate Full Constitution Final Ratification.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
 | II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (III.1–III.13 and 3A–3D; III-FINAL-RATIFICATION); technical gates OPEN; runtime NOT RUN; whole Constitution NOT RATIFIED |
-| IV. Kiểm thử trước và bằng chứng trung thực | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (IV.1–IV.16 and 4A–4D; IV-FINAL-RATIFICATION); runtime NOT RUN; V and whole Constitution NOT RATIFIED |
-| V. Kiến trúc đơn giản, module rõ ràng | V.1–V.16 / 5A–5D APPROVED BY OWNER — PRINCIPLE AND DESIGN DIRECTIONS ONLY; V.8 source <=500 lines/file and <=40 lines/function; whole V NOT RATIFIED; pending Final Ratification; runtime NOT RUN |
+| IV. Kiểm thử trước và bằng chứng trung thực | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (IV.1–IV.16 and 4A–4D; IV-FINAL-RATIFICATION); runtime NOT RUN; whole Constitution NOT RATIFIED |
+| V. Kiến trúc đơn giản, module rõ ràng | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (V.1–V.16 and 5A–5D; V-FINAL-RATIFICATION); V.8/V.16 source <=500 lines/file and <=40 lines/function, small clear functions and reusable UI components; runtime NOT RUN; whole Constitution NOT RATIFIED |
 
 ## II-07 — II.7: Minh bạch thời hạn lưu trữ
 - Date: 2026-12-05 (Asia/Ho_Chi_Minh).
@@ -666,3 +666,30 @@ All 16 selected; additional mandatory code organization constraints in V.8/V.16.
 | A10 | Q4/Q5 | Shared report format/cache/multi-device aggregation. | OPEN — affected scope pending |
 
 I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, lint tool or measurement protocol selected. Safety Gate and PQG mandatory; architecture review integrates with existing G1/G2/G3, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole V, Constitution, Specification and Plan not approved as a whole.
+
+## V-FINAL-RATIFICATION — Principle V (2026-12-07)
+
+PRINCIPLE V (V.1–V.16 and Review 5A–5D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; V-FINAL-RATIFICATION); whole Constitution NOT RATIFIED, pending separate Full Constitution Final Ratification.
+
+Baseline `20f12c5f3211e2164655c0064aa41bc972abc679`; Constitution v0.1.24 draft.
+
+Owner decision (verbatim):
+
+> Final Ratification — Principle V: Tôi phê duyệt chính thức toàn bộ Nguyên tắc V (V.1–V.16 và Review 5A–5D) ở cấp nguyên tắc và thiết kế, bao gồm quy chuẩn bắt buộc file mã nguồn không quá 500 dòng, hàm/method không quá 40 dòng, tách hàm nhỏ clear logic, UI widget/component nhỏ dễ quan sát và tái sử dụng.
+> Ý kiến bổ sung: Không
+> Giữ nguyên I–IV, I-01, II.4 có điều kiện xác nhận giảng viên, Q1–Q5 OPEN, các blocker R/S/QA/A, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi. Ghi nhận các phát hiện tổng duyệt và mapping bổ sung dưới dạng follow-up thiết kế, chưa chốt kỹ thuật phụ thuộc hoặc công cụ đếm dòng. Không tạo FR/AC/task/case ID mới, không runtime PASS, không triển khai hoặc CI/deploy, chưa phê duyệt Specification/Plan hoặc toàn bộ Constitution. Ghi nhận quyết định, chuẩn hóa trạng thái tài liệu và đồng bộ GitHub sau khi kiểm tra bảo toàn và tính đầy đủ ngữ nghĩa mapping.
+
+All V.1–V.16 and reviews 5A–5D ratified as a whole at principle/design level only. All 16 clause texts unchanged. Mandatory V.8/V.16: authored/maintained source file <=500 lines; function/method <=40 lines; split large functions into small, clear responsibilities; small reusable, inspectable and testable UI widget/component/template partials. No mechanical evasion, behavior change, bypass or self-waiver. Preserve V.8 scope interpretation (application, test/helper and UI source; not Markdown/inventory, data fixture or generated/vendor artifact); A09/Plan must settle exact counting/exclusion recognition and verification tooling before implementation; no method or tool chosen and no code measurements performed.
+
+Final design review follow-ups: (1) preserve five lecturer components and three Agent processes, not extra services; A01/A02 native/UI/IPC decisions pending. (2) SQLite WAL does not resolve concurrency/deletion races; A04/A05/Q4/Q5 open. (3) `PUT /policy/{device_id}` is a draft operation, not a device-independent quota authority: later define Child-wide versus Device-specific scope, version/fanout, authorization, Q5 shared quota, no new endpoint/payload selected. Child-view and M12 details A03/Q4/Contracts open. (4) Heartbeat 60s is not an absolute online quota guarantee; preserve selected Q5 B offline exception, no reset/regrant on deletion or restart, no reservation/lease choice. (5) Shared report parity only for same valid synchronized data/scope/period/timezone; local pending/freshness separate; Top10 DNS query count and multi-device aggregation unresolved A10/Q4/Q5. (6) V.8/V.16 coding constraints mandatory, never trade away validation/safety/transaction to meet limits; examples of UI widget decomposition and physical line counting are non-normative, A09 pending. (7) AQ01–AQ10 remain integrated with existing G1/G2/G3/PQG/Safety Gate, all NOT RUN, not a new gate or runtime result. No independent human reviewer signoff.
+
+Supplemental design traceability links (existing IDs only; four rows enriched, all NOT RUN):
+
+- V.5: AC-006, AC-013, AC-024 — NT6 safety, policy cache expiry Q2, DNS category coverage Q3; map existing requirements, no mechanism selected. NOT RUN.
+- V.9: AC-037, AC-038, AC-039 — Session/CSRF, TLS/pin and scoped device credential/rotation contracts; A02/A03/A08 remain OPEN. NOT RUN.
+- V.11: AC-011, AC-013 — Command acceptance/ACK and policy expiry behavior, Q1/Q2/Q5; do not choose offline or reconciliation algorithm. NOT RUN.
+- V.12: T073, T074, T075, T080, T081, T082 — Existing RED/GREEN pairs for AC-027 Top 10/DNS metrics, AC-028 child report freshness, AC-029 retention/deletion filtering and parity; Q4/Q5 still OPEN. NOT RUN.
+
+A01–A10, R/S/QA rows retained exactly. No new FR/AC/task/case ID or authority to implement. Separate Full Constitution Final Ratification is still required.
+
+I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing gates, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole Constitution, Specification and Plan remain NOT RATIFIED/NOT APPROVED.

@@ -4,7 +4,7 @@ Tất cả acceptance hiện **NOT RUN**. Không có log test hoặc chứng nh�
 
 Mỗi receipt: AC-ID, FR-ID, commit SHA, timestamp, OS/build/VM, fixture version, test command/steps, expected, actual, PASS/FAIL/BLOCKED, reviewer, link tới log đã loại bí mật. Phân biệt mocked/unit/integration và Windows native. Không lưu dữ liệu trẻ thật, URL đầy đủ, nội dung cá nhân hoặc token. Snapshot/restore trước thử nghiệm. Bằng chứng emergency chỉ mô phỏng, không gọi thật.
 
-**Current approval:** PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V.1–V.16 (Review 5A–5D) APPROVED BY OWNER — principle and design directions only; whole Principle V NOT RATIFIED, pending separate Final Ratification; whole Constitution NOT RATIFIED.
+**Current approval:** PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); PRINCIPLE V (V.1–V.16 and Review 5A–5D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; V-FINAL-RATIFICATION); whole Constitution NOT RATIFIED, pending separate Full Constitution Final Ratification.
 
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
 
@@ -45,8 +45,18 @@ I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q
 
 ## V-5A–5D — Owner approval of V.1–V.16 (2026-12-07)
 
+**Historical approval snapshot:** whole V subsequently ratified at V-FINAL-RATIFICATION; evidence remains empty and all execution states remain unchanged.
+
 V.1–V.16 (Review 5A–5D) APPROVED BY OWNER — principle and design directions only; whole Principle V NOT RATIFIED, pending separate Final Ratification; whole Constitution NOT RATIFIED.
 
 V.8/V.16 architecture and source coding-standard checks are future document/code-review evidence within existing G1/G2/G3, not executed receipts. No actual receipt or reviewer assignment created. Blank receipt and acceptance states preserved.
 
 I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, lint tool or measurement protocol selected. Safety Gate and PQG mandatory; architecture review integrates with existing G1/G2/G3, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole V, Constitution, Specification and Plan not approved as a whole.
+
+## V-FINAL-RATIFICATION — Principle V (2026-12-07)
+
+PRINCIPLE V (V.1–V.16 and Review 5A–5D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; V-FINAL-RATIFICATION); whole Constitution NOT RATIFIED, pending separate Full Constitution Final Ratification.
+
+Architecture and V.8/V.16 checks are future evidence obligations, not actual receipts. Mandatory V.8/V.16: authored/maintained source file <=500 lines; function/method <=40 lines; split large functions into small, clear responsibilities; small reusable, inspectable and testable UI widget/component/template partials. No mechanical evasion, behavior change, bypass or self-waiver. Preserve V.8 scope interpretation (application, test/helper and UI source; not Markdown/inventory, data fixture or generated/vendor artifact); A09/Plan must settle exact counting/exclusion recognition and verification tooling before implementation; no method or tool chosen and no code measurements performed. Existing receipt template and reviewer requirements preserved; no actual run, reviewer assignment or signature.
+
+I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing gates, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole Constitution, Specification and Plan remain NOT RATIFIED/NOT APPROVED.
