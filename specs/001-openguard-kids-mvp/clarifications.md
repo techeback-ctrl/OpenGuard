@@ -33,3 +33,6 @@ II.5 and II.6 approved. Q4 remains OPEN for refresh lifetime/rotation recovery, 
 
 ## II-2B — discussion only (2026-12-07)
 Owner phân biệt hạ tầng cần thiết (cloud BE, DB/storage, DNS) với tổ chức nhận dữ liệu cho mục đích riêng. Chưa phê duyệt II.4. Xem docs/decisions.md, II-2B. Cần xác nhận với giảng viên ranh giới xử lý dữ liệu thuê ngoài, VPS/managed DB và DNS upstream; giữ SQLite/SQLAlchemy khi chưa duyệt đổi stack. Q3 nghiệm thu DNS và Q4/II.9 provider data inventory, retention/backup còn mở; lựa chọn provider/egress/secret management trong Plan. Không chốt chế độ DNS, nhà cung cấp hoặc phê duyệt thêm yêu cầu; không đóng Q1–Q5.
+
+## II-2B — Railway candidate (2026-12-07; discussion only)
+Railway deploy BE + SQLite/SQLAlchemy on persistent volume is a technically compatible candidate, not approved. See docs/decisions.md, Railway deployment review. Confirm PaaS/provider processing interpretation with instructor; retain required pinning despite edge TLS/cert renewal; Q4/II.9 retention, backup restore fence, provider access/logs, key/secret inventory; Q3 upstream DNS scope remains open. Plan must validate persistence, SQLite concurrency, downtime/reconnect and latency; no provider deployment or approval, Q1–Q5 OPEN.
