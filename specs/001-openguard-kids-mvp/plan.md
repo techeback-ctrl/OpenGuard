@@ -75,7 +75,7 @@ Giữ 5 thành phần cấp đề bài, không thay stack. IPC named pipe hoặc
 ## Complexity Tracking
 Chưa có ngoại lệ constitution được phê duyệt. Q1–Q5 mở; nếu có thay đổi phải cập nhật spec, plan, tasks, tests và evidence.
 
-## 7-week delivery (proposal)
+## Historical delivery proposal (not a design constraint under SC01)
 | Week | A — Windows agent | B — Server/security | C — Web/tray/QA | Exit gate |
 |---|---|---|---|---|
 | 1 | VM, OS interfaces | Schema/auth spike | SDD, UX, test design | Q1–Q5 duyệt; lab có đồng ý |
@@ -218,11 +218,7 @@ I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q
 
 ## III-FINAL-RATIFICATION — Principle III (2026-12-07)
 
-PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); IV–V and whole Constitution NOT RATIFIED.
-
-III.1–III.13 ratified as a whole at design level only; all safety dependencies remain OPEN: S01–S12 / R01–R10,R12. No OS lock or IPC implementation selected; no Q closure, safety gate pass, native spike or Plan approval. See Decision Log.
-
-I–II approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope, R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC implementation, DNS provider, mechanism or quota algorithm freeze. Safety Gate and Privacy Quality Gate both mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083, 111 applicable 2D cases and 13 III mapping rows NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No activation, implementation, official speckit-analyze, runtime PASS, CI/deploy/release authorized. IV–V, whole Constitution, Specification and Plan not approved as a whole.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
 
@@ -236,11 +232,7 @@ I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q
 
 ## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
 
-PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
-
-Whole IV design approved; no execution plan, tool, framework, measurement protocol or native mechanism selected. QA03–QA07 and all R/S dependencies remain open; no Plan approval.
-
-I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## V-5A–5D — Owner approval of V.1–V.16 (2026-12-07)
 
@@ -254,19 +246,11 @@ I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 
 
 ## V-FINAL-RATIFICATION — Principle V (2026-12-07)
 
-PRINCIPLE V (V.1–V.16 and Review 5A–5D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; V-FINAL-RATIFICATION); whole Constitution NOT RATIFIED, pending separate Full Constitution Final Ratification.
-
-Mandatory V.8/V.16: authored/maintained source file <=500 lines; function/method <=40 lines; split large functions into small, clear responsibilities; small reusable, inspectable and testable UI widget/component/template partials. No mechanical evasion, behavior change, bypass or self-waiver. Preserve V.8 scope interpretation (application, test/helper and UI source; not Markdown/inventory, data fixture or generated/vendor artifact); A09/Plan must settle exact counting/exclusion recognition and verification tooling before implementation; no method or tool chosen and no code measurements performed. Keep five components, I-01 three processes, Python monorepo, Server modular monolith, logical module boundaries, domain/adapter and contract-first. A01–A10 retain all dependent technical decisions. `PUT /policy/{device_id}` draft requires Child-wide/Device-specific scope, version/fanout and quota consistency design at A04/Q5. No new service/tool or whole Plan approval.
-
-I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing gates, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole Constitution, Specification and Plan remain NOT RATIFIED/NOT APPROVED.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## FULL-CONSTITUTION-FINAL-RATIFICATION — Whole Constitution (2026-12-07)
 
-FULL CONSTITUTION (I–V and I-01) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; FULL-CONSTITUTION-FINAL-RATIFICATION; v0.1.25).
-
-Approved baseline: `9707cdc549b1a8576e7abd81fdd73edded5e0fa6` (Constitution v0.1.24). Version v0.1.25 records the Owner approval and document status alignment only; no principle or technical requirement is changed. Preserve I-01, II.1–II.10 (II.4 conditional), II.9.1–II.9.10, III.1–III.13, IV.1–IV.16, V.1–V.16 and their prior approvals. Mandatory V.8/V.16 source <=500 lines/file, <=40 lines/function or method, small clear functions and small reusable UI components; A09/Plan counting and verification tooling still OPEN.
-
-II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. Specification and Plan remain NOT APPROVED as a whole. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing G1/G2/G3, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings, AC-030 and T076/T083 NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## II-4-INSTRUCTOR-CONFIRMATION (2026-12-07)
 

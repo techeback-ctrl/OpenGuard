@@ -344,11 +344,7 @@ I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q
 
 ## III-FINAL-RATIFICATION — Principle III (2026-12-07)
 
-PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); IV–V and whole Constitution NOT RATIFIED.
-
-Whole III ratified; preserve all 246 pre-existing table lines including the 13 III links (all NOT RUN), 44 primary FR/AC, 112 2D cases and prior mappings. No new FR/AC/task/case ID. Final review notes — not new normative IDs or tests: SG01–SG07 are proposed audit labels for the existing seven III.13 conditions (consent/scope; device/Windows binding; visibility; policy/credential; NT6; rights/IPC; safe stop/recovery). SG05/OS lock is BLOCKED Q1; all other labels NOT RUN. Suggested additional existing-AC links for later review: III.3→AC-013; III.6→AC-024; III.7→AC-001/006/014/018; III.10→AC-032; III.12→AC-029; III.13→AC-009/041/042. These are review follow-ups, not newly approved case IDs, not changes to existing 13 mapping rows. No final mechanism or test result approved. See [Decision Log](../../docs/decisions.md#iii-final-ratification--principle-iii-2026-12-07) for S01–S12.
-
-I–II approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope, R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC implementation, DNS provider, mechanism or quota algorithm freeze. Safety Gate and Privacy Quality Gate both mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083, 111 applicable 2D cases and 13 III mapping rows NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No activation, implementation, official speckit-analyze, runtime PASS, CI/deploy/release authorized. IV–V, whole Constitution, Specification and Plan not approved as a whole.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
 
@@ -381,11 +377,7 @@ I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q
 
 ## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
 
-PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
-
-QA01 corrected 16 malformed IV rows from baseline `08e2976f9929c723ee8b5ff17de50e9d8c48eafd`: restored references in reference column and original verification text in verification column; all 16 remain NOT RUN. Earlier tables and mappings unchanged. Validation checks include exact expected clause set, four nonempty columns, no undefined/null placeholder, nonempty and existing references, preservation of approved verification text and expected semantic link for each clause, and no change to FR/AC/tasks/status. QA02/QA08 corrections are document-only.
-
-I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## V-5A–5D — Owner approval of V.1–V.16 (2026-12-07)
 
@@ -418,26 +410,11 @@ I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 
 
 ## V-FINAL-RATIFICATION — Principle V (2026-12-07)
 
-PRINCIPLE V (V.1–V.16 and Review 5A–5D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; V-FINAL-RATIFICATION); whole Constitution NOT RATIFIED, pending separate Full Constitution Final Ratification.
-
-Retain 16 V rows with all original references/check phrases, enrich only V.5, V.9, V.11 and V.12 with these explicit existing design follow-up references:
-
-- V.5: AC-006, AC-013, AC-024 — NT6 safety, policy cache expiry Q2, DNS category coverage Q3; map existing requirements, no mechanism selected. NOT RUN.
-- V.9: AC-037, AC-038, AC-039 — Session/CSRF, TLS/pin and scoped device credential/rotation contracts; A02/A03/A08 remain OPEN. NOT RUN.
-- V.11: AC-011, AC-013 — Command acceptance/ACK and policy expiry behavior, Q1/Q2/Q5; do not choose offline or reconciliation algorithm. NOT RUN.
-- V.12: T073, T074, T075, T080, T081, T082 — Existing RED/GREEN pairs for AC-027 Top 10/DNS metrics, AC-028 child report freshness, AC-029 retention/deletion filtering and parity; Q4/Q5 still OPEN. NOT RUN.
-
-All V rows remain NOT RUN; no new FR/AC/task/case ID. All other table rows exact. Follow-ups do not change AC thresholds or mark blockers closed.
-
-I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing gates, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole Constitution, Specification and Plan remain NOT RATIFIED/NOT APPROVED.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## FULL-CONSTITUTION-FINAL-RATIFICATION — Whole Constitution (2026-12-07)
 
-FULL CONSTITUTION (I–V and I-01) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; FULL-CONSTITUTION-FINAL-RATIFICATION; v0.1.25).
-
-Approved baseline: `9707cdc549b1a8576e7abd81fdd73edded5e0fa6` (Constitution v0.1.24). Version v0.1.25 records the Owner approval and document status alignment only; no principle or technical requirement is changed. Preserve I-01, II.1–II.10 (II.4 conditional), II.9.1–II.9.10, III.1–III.13, IV.1–IV.16, V.1–V.16 and their prior approvals. Mandatory V.8/V.16 source <=500 lines/file, <=40 lines/function or method, small clear functions and small reusable UI components; A09/Plan counting and verification tooling still OPEN.
-
-II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. Specification and Plan remain NOT APPROVED as a whole. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, line-count protocol, lint tool or measurement protocol selected. PQG and Safety Gate mandatory; AQ01–AQ10 integrated into existing G1/G2/G3, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned mappings, AC-030 and T076/T083 NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized.
+Historical approval: see [Decision Log](../../docs/decisions.md) and Constitution v0.1.27. Original snapshot preserved at commit 62a56ce; no change to approved scope or gate status.
 
 ## II-4-INSTRUCTOR-CONFIRMATION (2026-12-07)
 
