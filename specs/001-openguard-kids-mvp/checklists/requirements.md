@@ -23,3 +23,6 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK015 II.8: Hybrid generation/cutoff, trusted time, giữ dữ liệu mới xác minh được, reject dữ liệu cũ/không chắc chắn, race/retry/backup, ACK từng thiết bị, không thêm field ActivityEvent; Q4 chi tiết còn mở. Owner duyệt phương án; reviewer/test chưa hoàn tất.
 
 - [ ] CHK016 II-2A: source allowlist, 3 groups, strict 7 keys/9 types, nullable semantics, foreground/lock/idle, local PSL, privacy canary and safe log/backup tests; reviewer/test pending. Owner approved design, not runtime PASS.
+
+- [ ] CHK017 II.5: Argon2id, lock/rate limit, session/CSRF, TLS pin, device token/rotation, AES-256-GCM/DPAPI/ACL, scoped RBAC/IDOR; cases 2C-01–18; Owner design approved, reviewer/test pending.
+- [ ] CHK018 II.6: shared report engine, same scoped synchronized dataset, audit, offline freshness/pending, retention/hybrid cache invalidation; cases 2C-19–30; Owner design approved, reviewer/test pending.

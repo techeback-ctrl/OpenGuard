@@ -27,3 +27,6 @@
 
 ## Partial review II-2A (2026-12-07)
 II.1–II.3 approved. Foreground/lock/idle, local PSL registrable domain and nullable fields approved by Owner; confirm terminology with instructor if different, Q5 timing/multi-device/Top 10 still open. Q4 TTL and hybrid protocol still open; II.4–II.6/II.9 not approved.
+
+## Partial review II-2C (2026-12-07)
+II.5 and II.6 approved. Q4 remains OPEN for refresh lifetime/rotation recovery, key lifecycle, precise encrypted-field inventory, child-view auth, offline/cache and hybrid retention details; technical pin rotation in Plan. Q5 remains OPEN for timezone/multi-device/Top 10. II.4 and II.9 not approved. No new TTL or external DNS decision.

@@ -21,3 +21,6 @@ Hybrid generation + server cutoff được Owner chọn thay cho generation thu�
 
 ## Review 2A — decisions
 Owner approved source minimization, strict schema, foreground+lock/idle (user session, authenticated IPC), local Public Suffix List, nullable subject/duration semantics, no raw payload logs. These are design decisions, not benchmarks or proof of instructor approval; domain interpretation and timing edges remain subject to lab/clarification.
+
+## Review 2C — decisions
+Argon2id, AES-256-GCM (Server env key, Agent DPAPI/ACL), refresh rotation, scoped RBAC and Shared Report Engine approved by Owner. Tradeoffs: encrypted fields require scoped in-memory aggregation, key lifecycle/recovery and certificate rotation need design, refresh lost-response needs recovery, offline freshness differs. No benchmark or native verification; Q4/Q5/Plan details open.

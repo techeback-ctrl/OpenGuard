@@ -30,21 +30,21 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007)
 
-- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042)
+- [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability).
 
 - [ ] T010 [US1] Viết test RED tại `tests/integration/test_enrollment.py`: AC-009 FR-009. (Refs: FR-009)
 
-- [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041)
+- [ ] T011 [US1] Viết test RED tại `tests/integration/test_ownership.py`: AC-031 FR-031; AC-041 FR-041. (Refs: FR-031, FR-041) Review 2C cases: 2C-13, 2C-14, 2C-15, 2C-30 (see spec/traceability).
 
-- [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035)
+- [ ] T012 [US1] Viết test RED tại `tests/integration/test_auth.py`: AC-035 FR-035. (Refs: FR-035) Review 2C cases: 2C-01, 2C-02, 2C-03, 2C-04 (see spec/traceability).
 
-- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037)
+- [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability).
 
-- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038)
+- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability).
 
-- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039)
+- [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability).
 
-- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040)
+- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability).
 
 - [ ] T017 [US1] Viết test RED tại `tests/integration/test_persistence.py`: AC-044 FR-044. (Refs: FR-044)
 
@@ -64,9 +64,9 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T025 [US1] Hiện thực/hoàn thiện `agent/sync/transport.py, server/tls.py` để đạt AC-038; chạy lại `tests/lab/test_tls.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-038)
 
-- [ ] T026 [US1] Hiện thực/hoàn thiện `server/device_auth.py` để đạt AC-039; chạy lại `tests/integration/test_device_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-039)
+- [ ] T026 [US1] Hiện thực/hoàn thiện `server/device_auth.py` để đạt AC-039; refresh rotation/recovery theo II.5/Q4; chạy lại `tests/integration/test_device_auth.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-039)
 
-- [ ] T027 [US1] Hiện thực/hoàn thiện `agent/storage/crypto.py, server/crypto.py` để đạt AC-040; chạy lại `tests/unit/test_crypto.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-040)
+- [ ] T027 [US1] Hiện thực/hoàn thiện `agent/storage/crypto.py, server/crypto.py` để đạt AC-040; AES-256-GCM, key lifecycle/DPAPI/ACL và fail-safe II.5; chạy lại `tests/unit/test_crypto.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-040)
 
 - [ ] T028 [US1] Hiện thực/hoàn thiện `agent/storage/cache.py, server/db.py` để đạt AC-044; chạy lại `tests/integration/test_persistence.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-044)
 
@@ -164,21 +164,21 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T071 [US5] Viết test RED tại `tests/contract/test_events.py`: AC-002 FR-002; AC-026 FR-026; 2A-01–14 strict schema/type/nullable, PSL, metadata separation, forbidden payload; cross-reference lab tests for usage/hash/DNS. (Refs: FR-002, FR-026)
 
-- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005)
+- [ ] T072 [US5] Viết test RED tại `tests/integration/test_report_parity.py`: AC-005 FR-005. (Refs: FR-005) Review 2C cases: 2C-19, 2C-20, 2C-23, 2C-27 (see spec/traceability).
 
-- [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027: kiểm tra số truy vấn DNS theo tên miền, nhãn đơn vị, không suy diễn duration/lượt truy cập/số trang; tiêu chí Top 10 chờ Q5. (Refs: FR-027)
+- [ ] T073 [US5] Viết test RED tại `tests/integration/test_reports.py`: AC-027 FR-027: kiểm tra số truy vấn DNS theo tên miền, nhãn đơn vị, không suy diễn duration/lượt truy cập/số trang; tiêu chí Top 10 chờ Q5. (Refs: FR-027) Review 2C cases: 2C-21, 2C-22 (see spec/traceability).
 
-- [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028)
+- [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028) Review 2C cases: 2C-24, 2C-26 (see spec/traceability).
 
-- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, backup, ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029)
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, backup, ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability).
 
 - [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030)
 
-- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034)
+- [ ] T077 [US5] Viết test RED tại `tests/integration/test_audit.py`: AC-034 FR-034. (Refs: FR-034) Review 2C cases: 2C-25 (see spec/traceability).
 
 - [ ] T078 [US5] Hiện thực/hoàn thiện `server/events.py, shared/events.py` để đạt AC-002, AC-026; shared strict Pydantic, privacy boundary Agent/Server, safe errors theo II-2A; chạy lại `tests/contract/test_events.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-002, FR-026)
 
-- [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py` để đạt AC-005; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
+- [ ] T079 [US5] Hiện thực/hoàn thiện `agent/tray/reports.py, server/reports.py, shared/reporting.py` để đạt AC-005; shared report logic, parity và trạng thái offline II.6; chạy lại `tests/integration/test_report_parity.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-005)
 
 - [ ] T080 [US5] Hiện thực/hoàn thiện `server/reports.py, server/templates/reports.html` để đạt AC-027; thống kê DNS theo II.10 MVP, tiêu chí Top 10 chờ Q5; chạy lại `tests/integration/test_reports.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-027)
 

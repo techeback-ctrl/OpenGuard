@@ -13,3 +13,5 @@
 9. Chạy Windows regression riêng trên 10 và 11, review privacy/ACL/transport, ghi evidence theo AC. Chỉ PASS khi có kết quả, commit, môi trường, ngày và log đã lọc. Chạy $speckit-converge sau implement; bổ sung việc còn thiếu và lặp.
 
 Review 2A lab: cases 2A-01–22 per spec; use synthetic canaries, test foreground/lock/idle, hash/PSL, schema, reject forbidden payload without log, inspect cache/traffic/backup. No real child data. Native validation pending.
+
+Review 2C: execute cases 2C-01–30 per spec and traceability, including crypto tampering/missing key, expired/revoked session/token, rotation, invalid pin, cross-scope/ACL, parent/child parity, offline/reconnect, expiry/deletion cache. Use synthetic data in consented lab only. No real credentials or activity in evidence.

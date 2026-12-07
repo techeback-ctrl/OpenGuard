@@ -23,3 +23,6 @@ Owner chọn Hybrid Deletion Generation; đồng bộ FR-029/AC-029/T075/T082, o
 
 ## II-2A — partial approval (2026-12-07)
 Owner approved II.1, II.2 (all proposed technical details), II.3. Refined existing FR/AC/task tests, schema and inventory; 44 FR, 44 AC, 90 tasks remain, all unchecked. No implementation, CI or official analyze. II.4–II.6 and II.9 pending; Q1–Q5 open.
+
+## II-2C — partial approval (2026-12-07)
+Owner approved entire II.5/II.6 proposed design. Mapped 30 cases into existing AC/task IDs; 44 FR, 44 AC, 90 tasks unchanged. II.4/II.9 pending; Q1–Q5 OPEN. No checklist/test marked PASS, no implementation/CI/deploy or official speckit-analyze.

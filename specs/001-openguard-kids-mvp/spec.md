@@ -29,19 +29,19 @@ Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
 
 - **AC-031 (FR-031)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hai phụ huynh và nhiều trẻ/thiết bị; truy vấn chéo bị từ chối.
 
-- **AC-035 (FR-035)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử độ dài, 5 lần sai, hạn khóa 15 phút bằng clock giả, rate limit; không lưu mật khẩu thô.
+- **AC-035 (FR-035)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử độ dài, 5 lần sai, hạn khóa 15 phút bằng clock giả, rate limit; không lưu mật khẩu thô. Review 2C: 2C-01 Mật khẩu dưới 10 ký tự bị từ chối; 2C-02 DB chỉ giữ Argon2id hash mật khẩu, không raw; 2C-03 5 lần đăng nhập sai khóa 15 phút; 2C-04 Rate limit theo IP hoạt động.
 
-- **AC-037 (FR-037)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra thuộc tính cookie, phiên hết hạn, logout, yêu cầu ghi thiếu CSRF bị từ chối.
+- **AC-037 (FR-037)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra thuộc tính cookie, phiên hết hạn, logout, yêu cầu ghi thiếu CSRF bị từ chối. Review 2C: 2C-05 Session hết hạn 12h bị từ chối; 2C-06 Logout thu hồi session server-side; 2C-07 Thao tác ghi thiếu CSRF bị từ chối.
 
-- **AC-038 (FR-038)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra TLS tối thiểu và kết nối pin đúng/sai trong lab; không có fallback kết nối không an toàn.
+- **AC-038 (FR-038)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra TLS tối thiểu và kết nối pin đúng/sai trong lab; không có fallback kết nối không an toàn. Review 2C: 2C-08 TLS pin sai bị từ chối, không downgrade.
 
-- **AC-039 (FR-039)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hết hạn access, làm mới token, từ chối token sai device_id và thiết bị đã thu hồi.
+- **AC-039 (FR-039)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hết hạn access, làm mới token, từ chối token sai device_id và thiết bị đã thu hồi. Review 2C: 2C-09 Access token quá 15 phút bị từ chối; 2C-10 Refresh token đã thu hồi bị từ chối; 2C-18 Refresh token cũ sau rotation không dùng lại.
 
-- **AC-040 (FR-040)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review dữ liệu lưu và config, test mã hóa/giải mã và thiếu khóa fail an toàn.
+- **AC-040 (FR-040)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review dữ liệu lưu và config, test mã hóa/giải mã và thiếu khóa fail an toàn. Review 2C: 2C-11 DB copy thiếu khóa không đọc được field đã mã hóa; 2C-12 Ciphertext bị sửa không giải mã thành công; 2C-17 Thiếu khóa không fallback plaintext.
 
-- **AC-041 (FR-041)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ma trận vai trò, người dùng chéo, device/report/audit IDs chéo đều bị từ chối.
+- **AC-041 (FR-041)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ma trận vai trò, người dùng chéo, device/report/audit IDs chéo đều bị từ chối. Review 2C: 2C-13 Parent A không truy cập Child B; 2C-14 Child-view không sửa policy; 2C-15 Child-view không xóa activity; 2C-30 Truy cập dữ liệu trẻ khác bị từ chối.
 
-- **AC-042 (FR-042)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm chứng ACL trong VM bằng tài khoản chuẩn; người quản trị được phép gỡ và khôi phục cấu hình.
+- **AC-042 (FR-042)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm chứng ACL trong VM bằng tài khoản chuẩn; người quản trị được phép gỡ và khôi phục cấu hình. Review 2C: 2C-16 Standard User không ghi config/cache.
 
 - **AC-044 (FR-044)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Khởi động lại lab với fixture; chính sách/queue còn hợp lệ; truy vấn phân trang và vượt rate limit được xử lý.
 
@@ -127,19 +127,19 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **AC-002 (FR-002)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Payload có trường ngoài allowlist hoặc subject chứa URL đầy đủ bị từ chối; kiểm tra log không chứa dữ liệu cấm. 2A-01–05: app metadata, idle/lock không nội dung phím, hash executable không lưu nội dung, DNS domain chuẩn hóa, SQLite/API chỉ 7 field; kiểm tra raw payload không lọt log.
 
-- **AC-005 (FR-005)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh cùng dữ liệu tổng hợp và audit giữa hai vai trò trên cùng trẻ.
+- **AC-005 (FR-005)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh cùng dữ liệu tổng hợp và audit giữa hai vai trò trên cùng trẻ. Review 2C: 2C-19 Parity báo cáo ngày cùng dữ liệu đã đồng bộ; 2C-20 Parity báo cáo tuần; 2C-23 Cùng số liệu/lý do chặn; 2C-27 Báo cáo hội tụ sau sync thành công.
 
 - **AC-026 (FR-026)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra schema strict, đủ allowlist type, từ chối trường lạ và URL đầy đủ. 2A-06–14: 7 keys, 9 types, reject extra/unknown/negative/wrong type, domain PSL multi-level, foreground, DNS duration null, hybrid metadata ngoài schema.
 
-- **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại. Kiểm tra số truy vấn DNS theo tên miền và nhãn đơn vị riêng, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 xác nhận tại Q5 (II.10 MVP đã duyệt).
+- **AC-027 (FR-027)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Dữ liệu fixture có kết quả tính tay; kiểm tra biểu đồ, thứ hạng và danh sách; dashboard dùng trên điện thoại. Kiểm tra số truy vấn DNS theo tên miền và nhãn đơn vị riêng, không suy diễn thời lượng website/lượt truy cập/số trang xem; tiêu chí Top 10 xác nhận tại Q5 (II.10 MVP đã duyệt). Review 2C: 2C-21 Parity Top 10 app; 2C-22 Parity Top 10 DNS query, tiêu chí Q5.
 
-- **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab.
+- **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab. Review 2C: 2C-24 Trẻ xem yêu cầu và phản hồi; 2C-26 Offline hiện trạng thái và last sync, local pending riêng.
 
-- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày: kiểm tra countdown và ngày giờ hết hạn từ ts, parent/child-view cùng thông tin; kiểm tra retention cả server/agent, offline/startup, sync trễ không gia hạn, không báo cáo/gửi sự kiện hết hạn; parent được yêu cầu xóa đúng scope và child-view không có quyền xóa dành cho parent (II.7 đã duyệt). II.8: kiểm thử xóa online/offline nhiều Agent, trước/tại/sau cutoff, dữ liệu mới đáng tin được bảo toàn, lô cũ/retry bị từ chối, nhiều lần xóa, race upload/delete, clock rollback/reboot/mất anchor, khoảng thời lượng vắt qua cutoff, phục hồi backup không hồi sinh, ACK từng thiết bị; không báo hoàn tất trước mọi ACK liên quan. Chi tiết Q4 chưa chốt.
+- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày: kiểm tra countdown và ngày giờ hết hạn từ ts, parent/child-view cùng thông tin; kiểm tra retention cả server/agent, offline/startup, sync trễ không gia hạn, không báo cáo/gửi sự kiện hết hạn; parent được yêu cầu xóa đúng scope và child-view không có quyền xóa dành cho parent (II.7 đã duyệt). II.8: kiểm thử xóa online/offline nhiều Agent, trước/tại/sau cutoff, dữ liệu mới đáng tin được bảo toàn, lô cũ/retry bị từ chối, nhiều lần xóa, race upload/delete, clock rollback/reboot/mất anchor, khoảng thời lượng vắt qua cutoff, phục hồi backup không hồi sinh, ACK từng thiết bị; không báo hoàn tất trước mọi ACK liên quan. Chi tiết Q4 chưa chốt. Review 2C: 2C-28 Dữ liệu quá 90 ngày không xuất hiện hai bên; 2C-29 Hybrid Deletion không hồi sinh dữ liệu/report cache.
 
 - **AC-030 (FR-030)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review PRIVACY.md đối chiếu schema thực tế, không có trường vô mục đích.
 
-- **AC-034 (FR-034)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thay quota/lịch, kiểm tra audit đủ trường và không truy cập được audit trẻ khác.
+- **AC-034 (FR-034)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thay quota/lịch, kiểm tra audit đủ trường và không truy cập được audit trẻ khác. Review 2C: 2C-25 Cả hai xem audit đúng scope, đủ F4 fields.
 
 ## Edge Cases
 
@@ -161,7 +161,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-004 [MUST]** (NT4; US3): Khi chặn ứng dụng hoặc website, trẻ nhìn thấy lý do và người đặt luật, không giả lỗi mạng.
 
-- **FR-005 [MUST]** (NT5; US5): Trẻ xem cùng dữ liệu báo cáo với phụ huynh, theo quyền của chính mình, và lịch sử thay đổi luật.
+- **FR-005 [MUST]** (NT5; US5): Trẻ xem cùng dữ liệu báo cáo với phụ huynh, theo quyền của chính mình, và lịch sử thay đổi luật. Shared Report Engine dùng chung logic và contract; parity cùng tập dữ liệu hợp lệ đã đồng bộ, cùng kỳ/múi giờ; offline hiển thị last sync, tách local pending; invalidate/recompute cache theo II.7/II.8 (II.6).
 
 - **FR-006 [MUST]** (NT6; US2): Danh sách miễn chặn vĩnh viễn gồm cổng trường học, dịch vụ bảo vệ trẻ em 111, dịch vụ khẩn cấp; mọi hạn chế phải bảo toàn đường tiếp cận khẩn cấp của hệ điều hành.
 
@@ -207,7 +207,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-027 [MUST]** (F3 dashboard; US5): Dashboard phụ huynh có biểu đồ ngày/tuần, top 10 ứng dụng, top 10 miền, số lần chặn, danh sách yêu cầu trẻ. II.10 đã duyệt cho MVP: thống kê tên miền theo số truy vấn DNS quan sát được, tách khỏi thời lượng ứng dụng; không suy diễn thời lượng website, lượt truy cập hoặc số trang xem. Tiêu chí Top 10 cần xác nhận tại Q5.
 
-- **FR-028 [MUST]** (F3 child UI; US5): Màn hình Hôm nay em đã dùng gì diễn đạt dữ liệu chung bằng ngôn ngữ đơn giản và hình minh họa.
+- **FR-028 [MUST]** (F3 child UI; US5): Màn hình Hôm nay em đã dùng gì diễn đạt dữ liệu chung bằng ngôn ngữ đơn giản và hình minh họa; báo cáo ngày/tuần, top app/domain, chặn, yêu cầu/phản hồi, lịch sử luật; chỉ khác trình bày/quyền thao tác, trạng thái đồng bộ rõ ràng (II.6).
 
 - **FR-029 [MUST]** (F3 retention/deletion; US5): Xóa tự động dữ liệu hoạt động hết hạn 90 ngày trên server và cache agent; cho phép phụ huynh xóa toàn bộ dữ liệu hoạt động của con trên cả hai nơi, không hồi sinh dữ liệu từ lô cũ. II.7 đã duyệt: tính hạn từ ts phát sinh, không gia hạn khi sync trễ; parent và child-view thấy thời gian còn lại và ngày giờ hết hạn; parent có thao tác xóa đúng scope; Agent kiểm tra hết hạn cả offline và khi khởi động lại, loại dữ liệu hết hạn khỏi báo cáo và đồng bộ. II.8 đã duyệt phương án Hybrid Deletion Generation: Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_through (mốc xóa UTC do Server xác định); không lưu nhiều phiên bản lịch sử, không thêm trường vào ActivityEvent. Server tăng generation và cập nhật mốc xóa không lùi trong giao dịch xóa. Agent nhận trạng thái mới trước upload, loại dữ liệu trước hoặc tại mốc xóa, chỉ chuyển sự kiện mới được xác minh đáng tin cậy sang lô thế hệ hiện hành. Server kiểm tra độc lập generation, cutoff, thời hạn 90 ngày, scope và idempotency. Dùng mốc giờ Server đã xác thực kết hợp monotonic clock và kiểm tra sai lệch; không chuyển sự kiện nếu không chứng minh được nằm hoàn toàn sau mốc xóa (kể cả khoảng thời lượng vắt qua mốc, reboot, mất anchor hoặc clock rollback). Không cam kết giữ mọi dữ liệu mới khi thời gian không đáng tin. Hiển thị ACK từng thiết bị; chỉ xác nhận hoàn tất khi Server và tất cả Agent liên quan đã xác nhận. Không cho backup/retry làm hồi sinh dữ liệu; chi tiết backup, TTL metadata, audit/consent, quota, phạm vi xóa và protocol/clock tolerance chờ Q4. Không lưu nội dung hoạt động trong metadata chống hồi sinh.
 
@@ -221,7 +221,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-034 [MUST]** (F4 audit; US5): Mọi thay đổi luật được ghi ai, khi nào, IP nguồn, giá trị cũ/mới; trẻ có quyền xem audit thuộc mình.
 
-- **FR-035 [MUST]** (F5 parent auth; US1): Mật khẩu >=10 ký tự, băm Argon2id hoặc scrypt; khóa tạm 15 phút sau 5 lần sai, rate limit theo IP.
+- **FR-035 [MUST]** (F5 parent auth; US1): Mật khẩu >=10 ký tự, băm Argon2id với salt riêng (II.5 đã duyệt; đề bài cho phép Argon2id hoặc scrypt); khóa tạm 15 phút sau 5 lần sai, rate limit theo IP.
 
 - **FR-036 [BONUS]** (F5 TOTP; US1): Hỗ trợ xác thực hai yếu tố TOTP cho phụ huynh.
 
@@ -229,11 +229,11 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-038 [MUST]** (F5 TLS; US1): Dùng TLS 1.2+; agent kiểm tra ghim chứng chỉ, từ chối chứng chỉ không khớp; CA lab tự ký được phép.
 
-- **FR-039 [MUST]** (F5 device identity; US1): Access token thiết bị hạn 15 phút, refresh token, liên kết device_id; có thu hồi khi gỡ thiết bị.
+- **FR-039 [MUST]** (F5 device identity; US1): Access token thiết bị hạn 15 phút, refresh token, liên kết device_id; có thu hồi khi gỡ thiết bị; rotation cấp refresh mới và vô hiệu token cũ (II.5), chi tiết TTL/recovery chờ Q4.
 
-- **FR-040 [MUST]** (F5 storage; US1): Mã hóa trường nhạy cảm bằng AES-GCM; khóa từ môi trường hoặc DPAPI, không hardcode; bí mật thiết bị được băm.
+- **FR-040 [MUST]** (F5 storage; US1): Mã hóa trường nhạy cảm AES-256-GCM với nonce không lặp theo khóa; khóa Server từ môi trường, khóa Agent bảo vệ DPAPI + ACL, độc lập, không hardcode; bí mật thiết bị băm/digest. Giải mã sau scope check để tổng hợp trong bộ nhớ, không tạo plaintext history (II.5).
 
-- **FR-041 [MUST]** (F5 RBAC/IDOR; US1): Ba vai trò parent, child-view, admin; kiểm tra quyền sở hữu tại tầng truy vấn, không chỉ tại UI.
+- **FR-041 [MUST]** (F5 RBAC/IDOR; US1): Ba vai trò parent, child-view, admin; kiểm tra quyền sở hữu tại tầng truy vấn, không chỉ tại UI. Admin ứng dụng chỉ theo nhiệm vụ, mặc định không xem lịch sử hoạt động, sửa policy hoặc xóa activity; parent đúng scope quản lý, child-view xem của mình/gửi yêu cầu, không sửa/xóa (II.5).
 
 - **FR-042 [MUST]** (F5 local privilege; US1): Tài khoản trẻ không phải Administrator; cấu hình/cache trong ProgramData chỉ SYSTEM và Administrators được ghi; không chống gỡ kiểu mã độc.
 
@@ -280,3 +280,42 @@ II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/
 | override_granted | application/domain or null | null |
 
 `policy_id`, `device_id`, `child_id` identify authorized scope; validate both Agent and Server. Null semantics and registrable domain interpretation are Owner-approved design, not explicit instructor schema details.
+
+## Review 2C — approved design
+II.5.1–II.5.9: chọn Argon2id với salt riêng, mật khẩu tối thiểu 10 ký tự, khóa tài khoản 15 phút sau 5 lần sai và rate limit theo IP. Session 12h, cookie HttpOnly/Secure/SameSite=Lax, logout thu hồi phía server, CSRF cho thao tác ghi bằng session. Agent credential độc lập, access 15 phút gắn device_id, thu hồi thiết bị và Refresh Token Rotation: token cũ không dùng lại sau rotation; Server lưu digest/hash, Agent bảo vệ refresh credential bằng DPAPI. TLS 1.2+ với xác minh chứng chỉ và certificate pinning, không fallback không an toàn. AES-256-GCM cho trường nhạy cảm, nonce không lặp với cùng khóa, thư viện chuẩn; khóa Server từ môi trường và khóa Agent bảo vệ DPAPI theo danh tính Service kết hợp ACL, hai khóa độc lập, không hardcode. Không lưu password/token/key thô trong DB server hoặc log/source. Mã hóa subject ứng dụng/miền, định danh cá nhân nhạy cảm, yêu cầu/phản hồi, trường audit nhạy cảm gồm IP; các ID/thời điểm dùng truy vấn vẫn cần bảo vệ ACL/quyền truy cập và mã hóa ổ đĩa nếu có. Giải mã/tổng hợp trong bộ nhớ sau khi kiểm tra scope, không tạo lịch sử plaintext. RBAC parent/child-view/admin + ownership tại tầng truy vấn (IDOR), thiết bị chỉ scope đã ghép; parent quản lý con mình; child-view chỉ xem dữ liệu/chính sách/audit của mình và gửi yêu cầu; admin ứng dụng quản trị theo nhiệm vụ, mặc định không xem lịch sử hoạt động, sửa luật hay xóa dữ liệu. Windows Standard User không được ghi cấu hình/cache ProgramData, SYSTEM/Administrators được ghi, giữ quyền gỡ bình thường. TOTP vẫn BONUS. Không tuyên bố chống được OS Administrator hoặc Server đã bị xâm phạm. Chi tiết key lifecycle, pin rotation, refresh TTL/rotation recovery, xác thực child-view và danh mục field mã hóa chính xác chờ Q4/Plan và II.9.
+
+II.6.1–II.6.6: Shared Report Engine/hợp đồng báo cáo chung cho parent và child-view đúng scope, cùng dữ liệu đã đồng bộ, kỳ báo cáo và múi giờ; khác cách trình bày và quyền thao tác. Child UI thân thiện, xem ngày/tuần, top 10 ứng dụng, top 10 miền theo số truy vấn DNS (II.10, tiêu chí Q5), số lần/lý do chặn, yêu cầu/phản hồi, chính sách và audit gồm actor, ts, IP nguồn thay đổi luật, giá trị cũ/mới. Không thu thập thêm dữ liệu. Khi offline hiển thị rõ last sync và tách dữ liệu cục bộ chưa đồng bộ khỏi snapshot đồng bộ gần nhất; không hứa bằng nhau tức thời; so sánh parity trên cùng dữ liệu hợp lệ đã đồng bộ, hội tụ sau sync thành công. Áp dụng retention II.7 và Hybrid Deletion II.8 trước khi hiển thị/đồng bộ; invalidate/recompute aggregate/cache để không hồi sinh dữ liệu; không giữ plaintext history phục vụ báo cáo. Chi tiết cache, offline scope/xác thực và timezone/multi-device/Top 10 chờ Q4/Q5/Plan.
+
+### Cases (refinement of existing AC, all NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2C-01 | Mật khẩu dưới 10 ký tự bị từ chối | AC-035 | T012 |
+| 2C-02 | DB chỉ giữ Argon2id hash mật khẩu, không raw | AC-035 | T012 |
+| 2C-03 | 5 lần đăng nhập sai khóa 15 phút | AC-035 | T012 |
+| 2C-04 | Rate limit theo IP hoạt động | AC-035 | T012 |
+| 2C-05 | Session hết hạn 12h bị từ chối | AC-037 | T013 |
+| 2C-06 | Logout thu hồi session server-side | AC-037 | T013 |
+| 2C-07 | Thao tác ghi thiếu CSRF bị từ chối | AC-037 | T013 |
+| 2C-08 | TLS pin sai bị từ chối, không downgrade | AC-038 | T014 |
+| 2C-09 | Access token quá 15 phút bị từ chối | AC-039 | T015 |
+| 2C-10 | Refresh token đã thu hồi bị từ chối | AC-039 | T015 |
+| 2C-11 | DB copy thiếu khóa không đọc được field đã mã hóa | AC-040 | T016 |
+| 2C-12 | Ciphertext bị sửa không giải mã thành công | AC-040 | T016 |
+| 2C-13 | Parent A không truy cập Child B | AC-041 | T011 |
+| 2C-14 | Child-view không sửa policy | AC-041 | T011 |
+| 2C-15 | Child-view không xóa activity | AC-041 | T011 |
+| 2C-16 | Standard User không ghi config/cache | AC-042 | T009 |
+| 2C-17 | Thiếu khóa không fallback plaintext | AC-040 | T016 |
+| 2C-18 | Refresh token cũ sau rotation không dùng lại | AC-039 | T015 |
+| 2C-19 | Parity báo cáo ngày cùng dữ liệu đã đồng bộ | AC-005 | T072 |
+| 2C-20 | Parity báo cáo tuần | AC-005 | T072 |
+| 2C-21 | Parity Top 10 app | AC-027 | T073 |
+| 2C-22 | Parity Top 10 DNS query, tiêu chí Q5 | AC-027 | T073 |
+| 2C-23 | Cùng số liệu/lý do chặn | AC-005 | T072 |
+| 2C-24 | Trẻ xem yêu cầu và phản hồi | AC-028 | T074 |
+| 2C-25 | Cả hai xem audit đúng scope, đủ F4 fields | AC-034 | T077 |
+| 2C-26 | Offline hiện trạng thái và last sync, local pending riêng | AC-028 | T074 |
+| 2C-27 | Báo cáo hội tụ sau sync thành công | AC-005 | T072 |
+| 2C-28 | Dữ liệu quá 90 ngày không xuất hiện hai bên | AC-029 | T075 |
+| 2C-29 | Hybrid Deletion không hồi sinh dữ liệu/report cache | AC-029 | T075 |
+| 2C-30 | Truy cập dữ liệu trẻ khác bị từ chối | AC-041 | T011 |

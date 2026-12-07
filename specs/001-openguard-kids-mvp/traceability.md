@@ -64,3 +64,39 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 ## II-2A — approved
 - FR-002/026 / AC-002/026 / T071,T078: cases 2A-01–14, strict schema and source minimization; FR-016/AC-016/T033,T039 (foreground, lock/idle), FR-021/AC-021/T044,T049 (hash), FR-023/AC-023 (DNS normalization cross-check).
 - FR-007 / AC-007 / T008,T019: 2A-15–22 privacy audit and safe errors. Cases refine existing ACs, all NOT RUN.
+
+## II-2C — approved test case mapping
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2C-01 | Mật khẩu dưới 10 ký tự bị từ chối | AC-035 | T012 |
+| 2C-02 | DB chỉ giữ Argon2id hash mật khẩu, không raw | AC-035 | T012 |
+| 2C-03 | 5 lần đăng nhập sai khóa 15 phút | AC-035 | T012 |
+| 2C-04 | Rate limit theo IP hoạt động | AC-035 | T012 |
+| 2C-05 | Session hết hạn 12h bị từ chối | AC-037 | T013 |
+| 2C-06 | Logout thu hồi session server-side | AC-037 | T013 |
+| 2C-07 | Thao tác ghi thiếu CSRF bị từ chối | AC-037 | T013 |
+| 2C-08 | TLS pin sai bị từ chối, không downgrade | AC-038 | T014 |
+| 2C-09 | Access token quá 15 phút bị từ chối | AC-039 | T015 |
+| 2C-10 | Refresh token đã thu hồi bị từ chối | AC-039 | T015 |
+| 2C-11 | DB copy thiếu khóa không đọc được field đã mã hóa | AC-040 | T016 |
+| 2C-12 | Ciphertext bị sửa không giải mã thành công | AC-040 | T016 |
+| 2C-13 | Parent A không truy cập Child B | AC-041 | T011 |
+| 2C-14 | Child-view không sửa policy | AC-041 | T011 |
+| 2C-15 | Child-view không xóa activity | AC-041 | T011 |
+| 2C-16 | Standard User không ghi config/cache | AC-042 | T009 |
+| 2C-17 | Thiếu khóa không fallback plaintext | AC-040 | T016 |
+| 2C-18 | Refresh token cũ sau rotation không dùng lại | AC-039 | T015 |
+| 2C-19 | Parity báo cáo ngày cùng dữ liệu đã đồng bộ | AC-005 | T072 |
+| 2C-20 | Parity báo cáo tuần | AC-005 | T072 |
+| 2C-21 | Parity Top 10 app | AC-027 | T073 |
+| 2C-22 | Parity Top 10 DNS query, tiêu chí Q5 | AC-027 | T073 |
+| 2C-23 | Cùng số liệu/lý do chặn | AC-005 | T072 |
+| 2C-24 | Trẻ xem yêu cầu và phản hồi | AC-028 | T074 |
+| 2C-25 | Cả hai xem audit đúng scope, đủ F4 fields | AC-034 | T077 |
+| 2C-26 | Offline hiện trạng thái và last sync, local pending riêng | AC-028 | T074 |
+| 2C-27 | Báo cáo hội tụ sau sync thành công | AC-005 | T072 |
+| 2C-28 | Dữ liệu quá 90 ngày không xuất hiện hai bên | AC-029 | T075 |
+| 2C-29 | Hybrid Deletion không hồi sinh dữ liệu/report cache | AC-029 | T075 |
+| 2C-30 | Truy cập dữ liệu trẻ khác bị từ chối | AC-041 | T011 |
+
+All cases refine current AC/tasks (NOT RUN); II.4/II.9 pending, Q1–Q5 OPEN.
