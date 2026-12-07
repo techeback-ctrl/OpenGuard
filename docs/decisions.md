@@ -12,11 +12,11 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of 2026-12-07. Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+Current as of II-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | NOT RATIFIED AS A WHOLE — II.1–II.8 and II.10 MVP prior approvals preserved; II.4 CONDITIONAL; II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY; Q1–Q5 OPEN; runtime NOT RUN |
+| II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -350,3 +350,49 @@ Owner decision (verbatim):
 > Phê duyệt chính thức II.9 ở cấp nguyên tắc và thiết kế.
 > Ý kiến bổ sung: Không
 > Giữ Q1–Q5 OPEN, II.4 có điều kiện, chưa chốt schema vật lý, không Cloud Backup, Railway Logs ngoài phạm vi. Không đánh dấu runtime PASS, không CI/deploy, không phê duyệt toàn bộ Nguyên tắc II. Cập nhật tài liệu và đồng bộ GitHub theo đúng phạm vi được duyệt.
+
+## II-FINAL-RATIFICATION — Principle II (2026-12-07)
+
+PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; III–V and whole Constitution NOT RATIFIED; Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+| Điều khoản | Phạm vi phê duyệt giữ nguyên |
+|---|---|
+| II.1 | A/B/C và tối thiểu hóa tại nguồn. |
+| II.2 | ActivityEvent đúng 7 trường/9 loại F3, metadata riêng. |
+| II.3 | Danh mục cấm; không giám sát ẩn; lab giả lập có đồng ý. |
+| II.4 | CONDITIONAL — giảng viên xác nhận Railway/PaaS và DNS; giữ Local/LAN; không Cloud Backup; Railway Logs nội bộ ngoài phạm vi, OGK log và F4 audit giữ nguyên. |
+| II.5 | Bảo mật, RBAC/ownership, quyền tối thiểu, mã hóa theo thiết kế đã duyệt. |
+| II.6 | Minh bạch hai chiều, parity đúng scope/kỳ/dữ liệu hợp lệ; offline báo trạng thái. |
+| II.7 | ActivityEvent tối đa 90 ngày từ ts, không gia hạn do sync; xóa cả Server/Agent. |
+| II.8 | Hybrid Deletion generation/cutoff, ACK từng thiết bị; không hồi sinh. |
+| II.9 | II.9.1–II.9.10, Canonical PRIVACY.md, K/C/M/X/K-C, Privacy Quality Gate, Change Control và traceability. |
+| II.10 | DNS query count MVP, không suy diễn lượt truy cập/thời lượng website; Q3/Q5 mở. |
+
+Nguyên tắc II NON-NEGOTIABLE: không đánh đổi quyền riêng tư để đạt KPI, không miễn trừ yêu cầu giảng viên. Giữ nguyên mọi phê duyệt II-07/08/10, II-2A/B/C, II-2D, C/DM/M/CP/PQG và II-2D-FINAL-RATIFICATION. Không thay đổi FR/AC/task/case, schema, inventory hoặc test result.
+
+Baseline: `127782dc312d19fc485b91b747f610dfc3a17cce`; Constitution v0.1.18 draft.
+
+Owner decision (verbatim):
+
+> Final Ratification — Principle II: Tôi phê duyệt chính thức toàn bộ Nguyên tắc II (II.1–II.10) ở cấp nguyên tắc và thiết kế.
+> Ý kiến bổ sung: Không
+> Giữ II.4 có điều kiện xác nhận giảng viên, Q1–Q5 OPEN, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi, không chốt schema vật lý, không runtime PASS, không triển khai hoặc CI/deploy, không phê duyệt Nguyên tắc III–V hoặc toàn bộ Constitution. Ghi nhận quyết định, chuẩn hóa các trạng thái tài liệu còn cũ và đồng bộ GitHub theo đúng phạm vi được duyệt.
+
+### Retained dependencies from final review
+
+| ID | Gate | Vấn đề còn giữ |
+|---|---|---|
+| R01 | II.4/giảng viên | Railway/PaaS và DNS bên thứ ba; không miễn trừ Danh mục cấm. |
+| R02 | Q4/giảng viên | F3 xóa đồng thời Server/Agent khi offline; pending đến ACK thật. |
+| R03 | Q5/giảng viên nếu ảnh hưởng nghiệm thu | Quota chung, ngoại lệ tổng nhiều máy offline có thể vượt; thuật toán/tiêu chí còn mở. |
+| R04 | Q1 | Khóa máy/ân hạn không làm mất NT6. |
+| R05 | Q2 | Policy cache expiry và an toàn offline. |
+| R06 | Q3 | DNS attribution, resolver, domain và fixture. |
+| R07 | Q4 | Retention audit/consent/credential/metadata và phạm vi xóa; không mở lại 90 ngày ActivityEvent. |
+| R08 | Q4/Plan | Event reference/Outbox và biểu diễn vật lý không mở rộng F3. |
+| R09 | Q4/Plan | Restore fence độc lập, operator-managed copies; không Cloud Backup. |
+| R10 | Plan/G3 | TLS Edge/pin rotation, key lifecycle, native Windows và cấu hình thực. |
+| R11 | Documentation | Chuẩn hóa trạng thái hiện hành; phân biệt lịch sử, không sửa quyết định nguyên văn. |
+| R12 | PQG10/G3 | Reviewer độc lập và bằng chứng runtime chưa có. |
+
+R11: current-status wording aligned and historical snapshots distinguished. R01–R10/R12 remain unresolved and block affected scope. Q1–Q5 OPEN, II.4 conditional; no full G1 PASS or implementation/acceptance. Preserve 426 inventory rows, 11 INF, four X exclusions, 15 DM07 groups, 13 M and 12 PQG mappings, 44 FR/44 AC/90 unchecked tasks/112 2D cases. No Cloud Backup/Restore; Railway internal log management/retention excluded; OGK log and F4 audit mandatory. Whole Constitution/III–V/Specification/Plan not ratified. No CI/deploy or OpenAI API key.

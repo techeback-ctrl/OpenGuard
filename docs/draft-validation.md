@@ -1,8 +1,8 @@
 # Draft validation receipt
 
-**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; III–V and whole Constitution NOT RATIFIED; Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
 
-Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 
 Status: structural check only, NOT official speckit-analyze or application test.
 
@@ -171,3 +171,19 @@ PQG01–PQG12 APPROVED BY OWNER — quality gate design only; NOT a PASS of G1/G
 
 ## II-2D-FINAL-RATIFICATION — static preservation (2026-12-07)
 Baseline `df2327f271895fcffd6c3a9d35f3137950de81a6`; Constitution v0.1.17. Pre-commit document-only checks: 426 inventory rows exact; INF and PQG/DG/IG rows exact; Q1–Q5 exact; 44 FR/44 AC; 90 unchecked task rows exact; 27 unchecked checklist; original FR/112 2D/13 M/12 PQG trace rows exact. Owner decision recorded. No actual gate or runtime PASS, no official analyze or CI/deploy.
+
+## II-FINAL-RATIFICATION — static document preservation (2026-12-07)
+
+Baseline `127782dc312d19fc485b91b747f610dfc3a17cce`; Constitution v0.1.18 draft. PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation.
+
+| Static check | Result |
+|---|---|
+| Inventory | 426/426 rows exact, 426 unique IDs; K297/C80/M37/X4/K-C8 |
+| INF and gates | 11 INF groups exact; PQG/DG/IG rows exact |
+| FR/AC | 44 FR/44 AC; original FR/AC lines exact, 44 primary trace rows NOT RUN |
+| Tasks/checklists | 90 unchecked task rows and 27 unchecked checklist rows exact |
+| Traceability | All table rows exact; 112 cases, 111 applicable NOT RUN, 2D.4-17 OUT OF SCOPE — NOT PASS |
+| Clarifications | Five Q1–Q5 rows exact, OPEN |
+| Approval | Prior dated decisions preserved verbatim; new Owner approval verbatim; current banners aligned |
+
+R01–R10/R12 remain unresolved; R11 current-status wording aligned and historical snapshots distinguished. No actual gate or runtime PASS; no official speckit-analyze, implementation, CI/deploy. II.4 conditional; no Cloud Backup, Railway Logs excluded, OGK log/audit preserved. III–V and whole Constitution not ratified. Document comparison only.
