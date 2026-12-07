@@ -28,3 +28,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK018 II.6: shared report engine, same scoped synchronized dataset, audit, offline freshness/pending, retention/hybrid cache invalidation; cases 2C-19–30; Owner design approved, reviewer/test pending.
 
 - [ ] CHK019 II.4: conditional Railway/LAN + scoped provider/DNS, minimum egress, no unauthorized transfer/telemetry, NT6, no Cloud Backup/Restore feature, operator responsibility and stale snapshot gate, 2B-01–12; instructor confirmation and reviewer/test pending. Owner design approved only.
+
+- [ ] CHK020 II-2D.1 A–J Owner-approved partial Server inventory; field-level coverage, nested/candidate metadata, protection/ownership, no duplicate history, SQLite/WAL deletion and Quality Gate; 22 cases NOT RUN. Q4 retention and 2D.2–2D.4 pending. Q5 B shared quota selected; concurrency/offline/reset/deletion semantics and instructor review if needed remain OPEN. No full II.9 approval.

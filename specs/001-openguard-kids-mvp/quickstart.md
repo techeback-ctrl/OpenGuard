@@ -21,3 +21,6 @@ Local/LAN for development and controlled acceptance; Railway selected as Cloud L
 
 ## Review 2B acceptance guidance
 Run 2B-01–12 from spec and traceability on consented synthetic lab; Railway tests only after required instructor confirmation and explicit deploy authorization. Verify persistent volume, scoped TLS/pin, DNS, provider logs, egress/NT6. No Cloud Backup/Restore feature; operator checks infra backup settings and any copies. 2B-10 uses synthetic stale snapshot and restore gate only; no old activity restore if current generation/cutoff cannot be proved. Do not run tests with actual children.
+
+## 2D.1 and Q5 acceptance guidance (design only)
+Review 2D.1-01–22 against PRIVACY.md, actual migration, SQLite files and API in consented synthetic lab; no cloud backup feature. Q5 B selected: demonstrate one shared child budget across devices, switching devices does not allocate a separate budget; define simultaneous/offline/reconnect/clock/reset/deletion scenarios and expected results in Q5 before implementation. Q1/Q2/Q4 and 2D.2–2D.4 remain open. No deployment or tests run.

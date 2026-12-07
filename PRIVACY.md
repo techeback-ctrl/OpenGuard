@@ -67,3 +67,184 @@ II.4.1–II.4.10: giữ nguyên Danh mục cấm của đề bài (không gửi 
 Owner duyệt II.4 có điều kiện xác nhận phạm vi hạ tầng với giảng viên (PaaS thay VPS lab và dữ liệu tối thiểu qua provider/DNS). Không coi Railway/DNS không phải bên thứ ba theo nghĩa tổ chức; không tuyên bố đã được giảng viên chấp nhận. Trước xác nhận, dùng Local/LAN/fixture an toàn cho phần nghiệm thu cần thiết; không tự mở rộng phạm vi xử lý ngoài lab. Chỉ dữ liệu giả lập và môi trường có đồng ý. Provider DNS, pin rotation/TLS termination, gói/vùng/domain, provider log và cấu hình triển khai chưa chốt. Q1–Q5 OPEN. II.9, III–V và toàn bộ Constitution/Plan chưa duyệt; không triển khai/CI/deploy.
 
 Provider inventory still to review in II.9: Railway hosting/volume/edge logs and provider access; DNS query name/source IP/timing exposed to configured resolver (no OGK identity or history appended), provider log/retention policy not yet verified. GitHub/CI only source and synthetic test artifacts, no real child activity or secrets. No Cloud Backup/Restore feature or backup dataset in MVP inventory; if operator/infrastructure creates copies, document responsibility, access/retention/deletion/restore gates before use. Do not claim provider has no copies or logs without verification.
+
+## II-2D.1 — Server inventory (reviewed logical fields; current scope)
+Review 2D.1 A–J được Owner duyệt về thiết kế inventory Server: (A) giữ 14 thực thể logic Railway/Local-LAN, chưa chốt số bảng vật lý; (B) giữ đúng 7 field/9 type ActivityEvent; (C) đặc tả metadata kỹ thuật tối thiểu có mục đích; (D) kiểm kê từng thuộc tính lồng nhau (policy/consent/receipt); (E) AES-256-GCM cho field nhạy cảm, Argon2id/digest đúng mục đích, RBAC/ownership, không plaintext secret; (F) không tạo lịch sử heartbeat hoặc báo cáo trùng lặp; (G) kiểm soát xóa SQLite, WAL/SHM và dữ liệu phục hồi; (H) Privacy Inventory Quality Gate đối chiếu model, migration, schema, API và PRIVACY.md, fail khi thiếu mục đích/retention/quyền hoặc field chưa duyệt; (I) không phát triển Cloud Backup/Restore, người triển khai chịu trách nhiệm bản sao; (J) không chốt retention mới, Q4 OPEN. Inventory theo vị trí lưu/xử lý, luồng dữ liệu, quyền, bảo vệ và cơ chế xóa. Các tên field vật lý, candidate metadata, lựa chọn SQLAlchemy Core/rowid, pragma secure_delete/checkpoint/VACUUM, TTL và cấu trúc lồng nhau chi tiết vẫn cần Plan/Q4 review, không tự coi đã duyệt triển khai. Không cam kết xóa vật lý tuyệt đối khỏi hạ tầng/snapshot.
+
+Q5 — Owner chọn phương án B: quota chung theo trẻ (một hạn mức ngày thường/cuối tuần cho một Child, chia sẻ giữa tất cả Device đã ghép của Child), thay thế đề xuất quota riêng mỗi thiết bị cho MVP. Đề bài F4 yêu cầu 1 phụ huynh:n trẻ:m thiết bị, F1 hạn mức theo ngày; không quy định phương thức gộp quota, nên đây là quyết định sản phẩm của Owner, không phải yêu cầu nguyên văn giảng viên. Không cấp lại toàn bộ quota chỉ vì đổi máy; không để mỗi thiết bị mặc định có một quota độc lập. Server quản lý phạm vi quota theo child, Agent báo trạng thái sử dụng đúng device; không lưu lịch sử heartbeat hoặc thêm trường ActivityEvent. Chưa chọn cách tính khi dùng đồng thời (tổng device-seconds hay hợp khoảng thời gian), phân bổ/lease/reservation, chống tranh chấp và double debit, quota còn lại khi offline hoặc reconnect, clock rollback/restart, thay đổi policy/cộng giờ, reset theo múi giờ, tương tác xóa hoạt động với quota đang dùng, phạm vi lệnh khóa và ngoại lệ NT6. Q5 vẫn OPEN cho thiết kế kỹ thuật/tiêu chí nghiệm thu và cách tính report nhiều máy/Top 10; Q1/Q2/Q4 liên quan vẫn OPEN. Không cam kết quota chính xác trong offline nhiều thiết bị cho tới khi chốt và kiểm thử giao thức. Không thay đổi 7 trường hoạt động.
+
+Storage location for all fields below: Backend SQLite on Railway persistent volume or equivalent LAN lab; processing by authorized Backend component. P/C access only through API in own scope; A only scoped protocol fields, never database access. Flow and deletion/retention rules are specified per entity below. ACL includes application ownership/RBAC and infrastructure access restriction; not a guarantee against infrastructure administrators. No new TTL approved. Each row is a logical field, nested children require additional inventory before implementation. The following refines earlier grouped table without approving physical schema. S=authorized Server; P=parent; C=child-view; A=paired Agent.
+
+### Parent — F4/F5
+Flow: Dashboard auth → S; no Agent copy. Retention/deletion: Account lifecycle/Q4; revoke sessions before account cleanup.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `id` | internal account ID | ACL | S,P | Entity lifecycle above; Q4 |
+| `login_identifier` | lookup/authenticate | ACL; ENC if personal, lookup design pending | S,P | Entity lifecycle above; Q4 |
+| `password_hash` | verify password | Argon2id | S only | Entity lifecycle above; Q4 |
+| `role` | RBAC | ACL | S,P | Entity lifecycle above; Q4 |
+| `lock_until` | temporary account lock | ACL | S only | 15 min lock; cleanup Q4 |
+
+### Child — NT2/F2/F4
+Flow: Parent → S; A only minimum scoped policy/profile. Retention/deletion: Profile lifecycle and deletion Q4; activity deletion is separate.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `id` | child scope | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `parent_id` | ownership | ACL | S | Entity lifecycle above; Q4 |
+| `display_alias` | dashboard label | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `age_band` | age-based policy | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `timezone` | quota/report calendar | ACL | S,P,C,A as needed | Entity lifecycle above; Q4 |
+
+### Device — 2.3/F4/F5
+Flow: A enrollment/heartbeat → S; P/C current status. Retention/deletion: Revoke before cleanup; lifecycle/Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `device_id` | device identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `child_id` | owning child | ACL | S,P,A own | Entity lifecycle above; Q4 |
+| `fingerprint_digest` | pairing identity comparison | keyed digest candidate; no raw hardware history | S | Entity lifecycle above; Q4 |
+| `status` | current device state | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `last_seen` | latest connection only | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `policy_version` | current applied revision | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+
+### Enrollment — 2.3
+Flow: P creates code; A submits; S verifies. Retention/deletion: Code validity 10 min; cleanup/consent TTL Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `code_digest` | verify pairing code | keyed digest candidate; rate limit | S | 10 min code validity; cleanup Q4 |
+| `parent_id` | issuer ownership | ACL | S | 10 min code validity; cleanup Q4 |
+| `expires_at` | expiration check | ACL | S | 10 min code validity; cleanup Q4 |
+| `consumed_at` | one-time use | ACL | S | 10 min code validity; cleanup Q4 |
+| `consent_receipt` | consent evidence | ENC | S,P scoped | Entity lifecycle above; Q4 |
+
+### Session — F5
+Flow: Browser cookie ↔ S; no digest exposure. Retention/deletion: Validity 12 h; logout revoke; cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `session_id_digest` | verify session | digest | S | 12h session validity; cleanup Q4 |
+| `identity` | session scope | ACL | S | 12h session validity; cleanup Q4 |
+| `expires_at` | expiration | ACL | S | 12h session validity; cleanup Q4 |
+| `revoked_at` | revocation | ACL | S | 12h session validity; cleanup Q4 |
+
+### DeviceCredential — F5
+Flow: A refresh credential over pinned TLS; S digest. Retention/deletion: Access validity 15 min; refresh TTL/revocation cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `device_id` | bind credential | ACL | S | Entity lifecycle above; Q4 |
+| `refresh_digest` | verify refresh credential | digest | S | Entity lifecycle above; Q4 |
+| `expiry` | refresh validity | ACL | S | Entity lifecycle above; Q4 |
+| `revoked_at` | reject revoked | ACL | S | Entity lifecycle above; Q4 |
+
+### PolicyVersion — F1/F2/F4
+Flow: P edits → S; scoped A receives verified revision. Retention/deletion: Keep active policy; old revision references/TTL Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `policy_id` | policy identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `scope` | target ownership | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `version` | revision ordering | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `quota` | child-wide shared weekday/weekend limit | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `schedule` | weekly 7×48 schedule | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `rules` | app/domain rules | ENC | S,P,C,A own | Entity lifecycle above; Q4 |
+| `safety_constraints` | NT6 exceptions | ACL/ENC if sensitive | S,P,C,A own | Entity lifecycle above; Q4 |
+| `integrity_marker` | verify policy authenticity | ACL; signing secret outside DB | S,A own | Entity lifecycle above; Q4 |
+
+### ActivityEvent — F3
+Flow: A → S; P/C derived scoped reports. Retention/deletion: 90 days from ts; manual Hybrid Deletion; filter report/sync.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `ts` | event UTC time | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `device_id` | source device | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `child_id` | child scope | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `type` | nine allowed types | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `subject` | app or normalized domain | ENC | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `duration_sec` | measured usage if app_stop | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| `policy_id` | applied policy explanation | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+
+### EventBatchReceipt — 2.3/II.8
+Flow: A batch envelope → S transactional ingest/ACK. Retention/deletion: Until retry impossible; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `device_id` | device scope | ACL | S | Entity lifecycle above; Q4 |
+| `idempotency_key_digest` | deduplicate batch | digest | S | Entity lifecycle above; Q4 |
+| `deletion_generation` | reject stale batch | ACL | S | Entity lifecycle above; Q4 |
+| `receipt_status` | ingest result | ACL | S | Entity lifecycle above; Q4 |
+
+### ChildRequest — NT3/F3
+Flow: C/A structured request → S; P response. Retention/deletion: Q4 scope and TTL including pending.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `id` | request ID | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `child_id` | request scope | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `device_id` | related device | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `kind` | request type | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `safe_subject` | safe app/domain if applicable | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `status` | pending/decision | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `response` | parent response | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `timestamps` | request/decision time; nested fields pending | ACL | S,P,C | Entity lifecycle above; Q4 |
+
+### RemoteCommand — 2.3/F4
+Flow: P → S → A scoped command and ACK. Retention/deletion: Expiry/anti-replay cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `command_id` | dedup command | ACL | S,A own | Entity lifecycle above; Q4 |
+| `device_id` | target | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `kind` | fixed allowed action | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `approved_payload` | allowlisted parameters | ACL/ENC if sensitive | S,A own | Entity lifecycle above; Q4 |
+| `issued_at` | issue time | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `expires_at` | reject stale command | ACL | S,A own | Entity lifecycle above; Q4 |
+| `status` | execution state | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| `ack` | actual execution result | ACL | S,A own | Entity lifecycle above; Q4 |
+
+### AuditEntry — F4/NT5
+Flow: S records changes; P/C scope. Retention/deletion: Audit TTL/deletion Q4; no copies of activity or secrets.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `audit_id` | record ID | ACL | S | Entity lifecycle above; Q4 |
+| `actor` | who changed policy | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `target_scope` | affected child/device | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `timestamp` | change time | ACL | S,P,C | Entity lifecycle above; Q4 |
+| `source_ip` | trusted proxy source IP for change | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `old_values` | prior policy values | ENC | S,P,C | Entity lifecycle above; Q4 |
+| `new_values` | new policy values | ENC | S,P,C | Entity lifecycle above; Q4 |
+
+### DeletionState — II.8
+Flow: S authoritative → A scoped sync. Retention/deletion: Keep while needed to prevent resurrection; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `child_id` | delete scope | ACL | S,A own | Entity lifecycle above; Q4 |
+| `current_generation` | current sync generation | ACL | S,A own | Entity lifecycle above; Q4 |
+| `deleted_through` | UTC deletion cutoff | ACL | S,A own | Entity lifecycle above; Q4 |
+
+### DeletionReceipt — II.8
+Flow: P request → S → A ACK; P status. Retention/deletion: Pending until all relevant ACK; completed cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `scope` | deletion scope | ACL | S,P | Entity lifecycle above; Q4 |
+| `generation` | receipt generation | ACL | S | Entity lifecycle above; Q4 |
+| `deleted_through` | cutoff | ACL | S,P | Entity lifecycle above; Q4 |
+| `server_status` | server deletion result | ACL | S,P | Entity lifecycle above; Q4 |
+| `agent_ack` | per-device ACK; structure pending | ACL | S,P,A own ACK only | Entity lifecycle above; Q4 |
+| `timestamps` | request/confirmation times; nested fields pending | ACL | S,P | Entity lifecycle above; Q4 |
+
+### Candidate technical metadata and nested fields — not physical-schema approval
+- Auth: failed_attempts and bounded rate-limit state (IP/digest, counter/window), identity for child-view/admin, CSRF verifier; necessity, actual storage/TTL pending Q4/Plan.
+- Enrollment.child_id binding; consent actor, target, timestamp, notice version and consent scope (proposed exact structure, Q4).
+- Policy nested quota weekday/weekend, 7×48 schedule cells, app name/hash/action, domain/subdomain/action, category, SafeSearch and mandatory safety exceptions; strict allowlisted structure and per-field inventory; signing key outside DB.
+- Shared quota B: evaluate minimal current child budget and per-device usage/reservation state (candidate quota_used_sec/quota_period and protocol metadata), not historical heartbeats. No field/algorithm approved yet; Q5/Q4.
+- Rotation/revocation metadata, batch payload identity digest if needed, timestamps, per-device deletion ACKs/receipt identifiers, migration version, encryption nonce/tag/ciphertext/key reference (physical representation, not extra ActivityEvent fields); only after purpose/retention/access review. LocalTimeAnchor stays Agent-local; proof metadata if needed in transport reviewed later.
+- No raw passwords/tokens/keys, full URLs, PID/path history, full DNS query history, duplicate report history, or Cloud Backup feature. Operator copies subject to restore gate. Evaluate secure_delete, foreign keys, WAL/checkpoint, cleanup/VACUUM and encrypted storage; no absolute physical erasure claim. See AC-030/T076/T083 and 2D.1-01–22.
+
+II.9 vẫn PARTIAL REVIEW — chỉ 2D.1 A–J được duyệt; 2D.2 Windows Agent, 2D.3 Transient/Transport, 2D.4 Infrastructure Provider chưa review/duyệt. Không phê duyệt toàn bộ II.9, Nguyên tắc II, III–V, Constitution/Spec/Plan. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab được phép. Không chạy implementation, CI, deploy, test hoặc speckit-analyze.

@@ -29,3 +29,6 @@ Owner approved entire II.5/II.6 proposed design. Mapped 30 cases into existing A
 
 ## II-2B — conditional partial approval (2026-12-07)
 Owner approved revised II.4.1–II.4.10 with instructor confirmation and explicit exclusion of Cloud Backup/Restore feature; operator responsible for infrastructure copies. 12 final cases mapped into existing 44 FR/44 AC/90 unchecked tasks. II.9, III–V, Q1–Q5 and instructor confirmation pending. No checklist/test marked PASS, no code/CI/deploy/official analyze.
+
+## II-2D.1 partial review approval (2026-12-07)
+A–J approved for Server inventory only; Q5 B shared child quota selected, previous per-device MVP proposal superseded. Q4/Q5 remain OPEN. 22 cases mapped to existing 44 FR/44 AC/90 unchecked tasks. 2D.2–2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or physical schema verification.

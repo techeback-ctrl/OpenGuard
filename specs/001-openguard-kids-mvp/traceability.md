@@ -118,3 +118,31 @@ All cases refine current AC/tasks (NOT RUN); II.4/II.9 pending, Q1–Q5 OPEN.
 | 2B-12 | Egress không ảnh hưởng ngoại lệ an toàn/giáo dục, test NT6 an toàn lab | AC-006 | T030 |
 
 2B-10 adjusted to operator restore gate and no backup feature; existing II.7/II.8 tests retained. All 12 cases refine existing AC/tasks. II.9 and Q1–Q5 open; instructor confirmation pending.
+
+## II-2D.1 — reviewed Server cases (NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2D.1-01 | SQLAlchemy Models khớp inventory từng field | AC-030 | T076 |
+| 2D.1-02 | SQLite sau migration không có cột nghiệp vụ chưa duyệt; kiểm kê metadata vật lý | AC-030 | T076 |
+| 2D.1-03 | ActivityEvent đúng 7 field/9 type | AC-026 | T071 |
+| 2D.1-04 | Không lưu mật khẩu thô | AC-035 | T012 |
+| 2D.1-05 | Mã ghép sai/hết hạn/đã dùng bị từ chối | AC-009 | T010 |
+| 2D.1-06 | Ghép sai child scope bị từ chối | AC-009 | T010 |
+| 2D.1-07 | Session hết hạn/thu hồi không dùng được | AC-037 | T013 |
+| 2D.1-08 | Refresh token cũ bị từ chối | AC-039 | T015 |
+| 2D.1-09 | Heartbeat chỉ trạng thái cần thiết, không lịch sử theo dõi | AC-010 | T055 |
+| 2D.1-10 | Kiểm tra version/integrity policy | AC-033 | T060 |
+| 2D.1-11 | DB copy thiếu khóa không đọc field ENC | AC-040 | T016 |
+| 2D.1-12 | Không tạo index/bản sao plaintext field ENC | AC-040 | T016 |
+| 2D.1-13 | Cross-child/parent truy cập bị từ chối | AC-041 | T011 |
+| 2D.1-14 | Retry không tạo event trùng | AC-012 | T057 |
+| 2D.1-15 | Audit actor, timestamp, IP, old/new, scope đúng | AC-034 | T077 |
+| 2D.1-16 | Xóa activity 90 ngày từ ts | AC-029 | T075 |
+| 2D.1-17 | Hybrid không hồi sinh dữ liệu cũ | AC-029 | T075 |
+| 2D.1-18 | Không báo xóa hoàn tất trước ACK đầy đủ | AC-029 | T075 |
+| 2D.1-19 | Kiểm tra DB/WAL/SHM không chứa plaintext cấm và xóa an toàn; không cam kết xóa vật lý tuyệt đối | AC-029 | T075 |
+| 2D.1-20 | Quality Gate reject field thiếu mục đích/retention/quyền hoặc chưa duyệt | AC-030 | T076 |
+| 2D.1-21 | Redeploy Railway giữ dữ liệu hợp lệ trên volume sau gate giảng viên | AC-012 | T057 |
+| 2D.1-22 | Không có feature Cloud Backup/Restore; operator restore gate | AC-029 | T075 |
+
+Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks remain blocked for algorithm/semantics and Q4/Q1/Q2 as applicable. No new FR/AC/task IDs. II.9 partial.
