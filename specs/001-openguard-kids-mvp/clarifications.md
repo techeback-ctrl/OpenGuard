@@ -36,3 +36,6 @@ Owner phân biệt hạ tầng cần thiết (cloud BE, DB/storage, DNS) với t
 
 ## II-2B — Railway candidate (2026-12-07; discussion only)
 Railway deploy BE + SQLite/SQLAlchemy on persistent volume is a technically compatible candidate, not approved. See docs/decisions.md, Railway deployment review. Confirm PaaS/provider processing interpretation with instructor; retain required pinning despite edge TLS/cert renewal; Q4/II.9 retention, backup restore fence, provider access/logs, key/secret inventory; Q3 upstream DNS scope remains open. Plan must validate persistence, SQLite concurrency, downtime/reconnect and latency; no provider deployment or approval, Q1–Q5 OPEN.
+
+## II-2B — Certificate pinning (2026-12-07; discussion only)
+F5 page 7 mandates TLS 1.2+, Agent certificate pinning and reject mismatch; self-signed lab CA optional. Railway public edge auto-renews cert; leaf/SPKI pin rotation via authenticated channel and TLS termination interpretation need Plan/instructor confirmation. No insecure fallback or automatic acceptance of new pin; preserve FR-038/AC-038 and II.5 approval, Q2 offline semantics still open. See docs/decisions.md. II.4 remains DISCUSSION, II.9 PENDING; no new approval or Q closure.
