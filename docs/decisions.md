@@ -12,12 +12,12 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of III-3A–3D (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9 or whole Principle II was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Current as of III-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9, whole Principle II or whole Principle III was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION and III-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
 | II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
-| III. An toàn, đồng ý, quyền hạn tối thiểu | III.1–III.13 / 3A–3D APPROVED BY OWNER — PRINCIPLE AND DESIGN DIRECTIONS ONLY; whole III NOT RATIFIED; pending Final Ratification; dependent technical gates OPEN, runtime NOT RUN |
+| III. An toàn, đồng ý, quyền hạn tối thiểu | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (III.1–III.13 and 3A–3D; III-FINAL-RATIFICATION); technical gates OPEN; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
 
@@ -452,3 +452,45 @@ Owner decision (verbatim):
 All 13 selected; no additional comments. Preserve I-01, II-2D-FINAL-RATIFICATION and II-FINAL-RATIFICATION verbatim. No new FR/AC/task/case IDs or inventory rows. The existing AC/tasks are linked to design checks in Traceability. The F2 wording issue, lock/NT6 and timing, offline consent, DNS scope, IPC/Windows and recovery details remain for Q1–Q5/Plan/Final Review. No full Principle III approval.
 
 I–II prior approvals preserved; II.4 conditional on instructor confirmation; Q1–Q5 OPEN; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, IPC mechanism, DNS provider, lock implementation or quota algorithm selected. No activation, runtime PASS, implementation, CI/deploy/release or official speckit-analyze authorized. All safety and privacy gates remain applicable; dependent scope BLOCKED until resolved.
+
+## III-FINAL-RATIFICATION — Principle III (2026-12-07)
+
+PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); IV–V and whole Constitution NOT RATIFIED.
+
+Baseline `6b9f80db3ea9e7384453cd085f967957d7371ea2`; Constitution v0.1.20 draft.
+
+Owner decision (verbatim):
+
+> Final Ratification — Principle III: Tôi phê duyệt chính thức toàn bộ Nguyên tắc III (III.1–III.13 và Review 3A–3D) ở cấp nguyên tắc và thiết kế.
+> Ý kiến bổ sung: Không
+> Giữ nguyên I–II, II.4 có điều kiện xác nhận giảng viên, Q1–Q5 OPEN, các blocker R/S còn lại, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi. Không chốt cơ chế kỹ thuật phụ thuộc, không runtime PASS, không triển khai hoặc CI/deploy, không phê duyệt Nguyên tắc IV–V hoặc toàn bộ Constitution. Ghi nhận quyết định, chuẩn hóa tài liệu và đồng bộ GitHub theo đúng phạm vi đã duyệt.
+
+### Retained scope
+
+- Review 3A: III.1–III.3 (consent and authorized scope).
+- Review 3B: III.4–III.7 (NT6, safety, lock, scoped app/DNS and offline behavior).
+- Review 3C: III.8–III.10 (least privilege, IPC, remote command allowlist).
+- Review 3D: III.11–III.13 (visibility, stop/uninstall, safe recovery/Safety Gate).
+
+All 13 earlier approved clause texts preserved verbatim, now ratified as a whole at principle/design level only. No change to I–II, original lecturer requirements, FR/AC, cases, tasks, data inventory or technical mechanism. Preserve R01–R10/R12, R11 historical/current wording alignment, and all S blockers. R and S may overlap but do not replace each other.
+
+### Retained safety blockers
+
+| ID | Gate | Blocker giữ nguyên | Status |
+|---|---|---|---|
+| S01 | Q2/Q4 | Thu hồi consent khi Agent offline; không báo dừng/xóa hoàn tất giả. | OPEN — affected scope blocked |
+| S02 | Q1 | Khóa Windows và đường tiếp cận NT6; khóa chưa chứng minh an toàn bị chặn. | OPEN — affected scope blocked |
+| S03 | Q1/Q5 | Quota 3 phút, ân hạn 60 giây, lịch 5 giây, quota chung và command timing. | OPEN — affected scope blocked |
+| S04 | Spec/Plan | FR-022 dùng 'khi thích hợp'; làm rõ F2 MUST kết thúc tiến trình ứng dụng hợp lệ bị chặn, thông báo lý do, không hạ yêu cầu hoặc mở rộng scope. FR-022/AC-022 chưa sửa tại ratification. | OPEN — affected scope blocked |
+| S05 | Q3/Plan | DNS toàn thiết bị so với authorized session; không quy kết truy vấn ngoài phạm vi. | OPEN — affected scope blocked |
+| S06 | Q2 | Policy expiry, fail-open/fail-closed, thời hạn offline authorization; access token expiry khác policy expiry. | OPEN — affected scope blocked |
+| S07 | Q4/Plan | IPC identity/session/operation, impersonation và quyền tối thiểu; chưa chọn Named Pipe/HTTP. | OPEN — affected scope blocked |
+| S08 | Plan/Q5 | Remote command replay, duplicate, ACK kết quả thực thi; giữ NT6 và giới hạn lệnh. | OPEN — affected scope blocked |
+| S09 | Windows Lab | Xác minh icon thực sự hiển thị, session switch/logoff/lock/Explorer; process/heartbeat không đủ. | OPEN — affected scope blocked |
+| S10 | Plan/Windows Lab | Stop/uninstall, khôi phục DNS và cấu hình OGK không ghi đè admin hoặc mất kết nối. | OPEN — affected scope blocked |
+| S11 | Windows Lab | SCM recovery khác safe stop và admin stop; không quản lý ẩn, không tự cài/ghép lại. | OPEN — affected scope blocked |
+| S12 | G1–G3/PQG10 | Bằng chứng Safety Gate/PQG và reviewer độc lập; kiểm thử native Windows chưa có. | OPEN — affected scope blocked |
+
+Final review notes — not new normative IDs or tests: SG01–SG07 are proposed audit labels for the existing seven III.13 conditions (consent/scope; device/Windows binding; visibility; policy/credential; NT6; rights/IPC; safe stop/recovery). SG05/OS lock is BLOCKED Q1; all other labels NOT RUN. Suggested additional existing-AC links for later review: III.3→AC-013; III.6→AC-024; III.7→AC-001/006/014/018; III.10→AC-032; III.12→AC-029; III.13→AC-009/041/042. These are review follow-ups, not newly approved case IDs, not changes to existing 13 mapping rows. No final mechanism or test result approved.
+
+I–II approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope, R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC implementation, DNS provider, mechanism or quota algorithm freeze. Safety Gate and Privacy Quality Gate both mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083, 111 applicable 2D cases and 13 III mapping rows NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No activation, implementation, official speckit-analyze, runtime PASS, CI/deploy/release authorized. IV–V, whole Constitution, Specification and Plan not approved as a whole.
