@@ -111,7 +111,7 @@ All cases refine current AC/tasks (NOT RUN); II.4/II.9 pending, Q1–Q5 OPEN.
 | 2B-05 | DNS được phép phân giải đúng bằng resolver đã cấu hình; Q3 fixture | AC-023 | T045 |
 | 2B-06 | DNS query không đính kèm child_id/device_id/fingerprint/credential/history từ OGK | AC-023 | T045 |
 | 2B-07 | Dependency/source/traffic review không truyền telemetry ngoài phạm vi | AC-007 | T008 |
-| 2B-08 | Log OGK/Railway không chứa token/key/history; kiểm tra cấu hình provider trước deploy | AC-007 | T008 |
+| 2B-08 | Log, lỗi, build output, URL/header và egress do OGK kiểm soát không được làm lộ token/key/history hoặc nội dung bị cấm; kiểm tra cấu hình triển khai cần thiết trong phạm vi được duyệt, không kiểm tra/quản lý retention hay log nội bộ Railway (2D.4 E OUT OF SCOPE) | AC-007 | T008 |
 | 2B-09 | Field nhạy cảm trong SQLite mã hóa AES-256-GCM, thiếu khóa không plaintext | AC-040 | T016 |
 | 2B-10 | Không có chức năng Cloud Backup/Restore trong MVP; operator review snapshot; stale fixture restore gate không hồi sinh activity đã xóa/hết hạn, không rollback generation/cutoff | AC-029 | T075 |
 | 2B-11 | OGK từ chối kết nối ra ngoài allowlist; không fallback trái phạm vi | AC-007 | T008 |
@@ -243,7 +243,7 @@ Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks 
 | 2D.4-19 | Stale synthetic snapshot restore gate không hồi sinh dữ liệu đã xóa | AC-029 | T075 | NOT RUN |
 | 2D.4-20 | Resolver được kiểm kê theo policy và luồng dữ liệu; chưa chọn provider | AC-030 | T076 | NOT RUN |
 | 2D.4-21 | DNS không forward truy vấn bị chặn, không gửi định danh OGK | AC-023 | T045 | NOT RUN |
-| 2D.4-22 | Resolver lỗi không fallback trái phạm vi; giữ NT6 | AC-023 | T045 | NOT RUN |
+| 2D.4-22 | Resolver lỗi không fallback trái phạm vi; giữ NT6; kiểm thử an toàn bằng fixture, không gọi thật 111/dịch vụ khẩn cấp | AC-023, AC-006 | T045, T030 | NOT RUN |
 | 2D.4-23 | Tên miền cấp chứng chỉ không có định danh trẻ/thiết bị | AC-038 | T014 | NOT RUN |
 | 2D.4-24 | Private GitHub và quyền truy cập tối thiểu; review config | AC-007 | T008 | NOT RUN |
 | 2D.4-25 | Git history không có secret/dữ liệu trẻ thật | AC-007 | T008 | NOT RUN |
@@ -253,4 +253,4 @@ Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks 
 | 2D.4-29 | Trách nhiệm người triển khai và thu hồi quyền được ghi rõ | AC-030 | T076 | NOT RUN |
 | 2D.4-30 | Quality Gate reject provider/data flow mới chưa kiểm kê/duyệt | AC-030 | T076 | NOT RUN |
 
-2D.4-22 also applies AC-006/NT6. 29 applicable cases NOT RUN; case 17 excluded, not a pass. Existing 44 FR/44 AC/90 tasks unchanged. Earlier 2B-08 and app-log controls apply only to OGK-controlled data; no provider log-retention gate. Final II.9 approval pending.
+2D.4-22 maps both AC-023/T045 (DNS) and AC-006/T030 (NT6 safety). 29 applicable cases NOT RUN; case 17 excluded, not a pass. Existing 44 FR/44 AC/90 tasks unchanged. Earlier 2B-08 and app-log controls apply only to OGK-controlled data; no provider log-retention gate. Final II.9 approval pending.

@@ -41,3 +41,6 @@ A–J approved for transient/transport inventory only, candidate fields document
 
 ## II-2D.4 subreview approval (2026-12-07)
 All four II.9 subreviews completed at design level. Owner approved 2D.4 with E outside scope; 30 case IDs retained, 29 applicable NOT RUN, case 17 OUT OF SCOPE; 15/16 restricted to OGK. No new FR/AC/task IDs; 44/44/90 unchecked. Final II.9/whole II approval pending, Q1–Q5 OPEN. No implementation, CI, deploy, tests, official analyze, provider account config validation or runtime evidence.
+
+## II-2D-FINAL-C — documentation consistency correction (2026-12-07)
+C01–C06 approved and applied only to document wording, historical status labels, access-control alignment and existing case/task links. Constitution 0.1.12. 2D.4-22 retains AC-023/T045 and additionally AC-006/T030; 2D.4-17 remains OUT OF SCOPE, not PASS. Validate unchanged 44 FR, 44 AC, 90 unchecked tasks and 112 unique 2D review case IDs (111 applicable, 1 excluded), unchanged Q1–Q5 rows and logical schema. This is static document consistency checking, not official speckit-analyze, runtime testing, or deployment. Final II.9 and whole II remain unapproved.
