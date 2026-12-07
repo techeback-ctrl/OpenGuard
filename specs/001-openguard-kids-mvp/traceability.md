@@ -1,8 +1,8 @@
 # Traceability & Acceptance Matrix
 
-**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directions only; whole Principle IV NOT RATIFIED, pending separate Final Ratification; V and whole Constitution NOT RATIFIED. Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED. Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
 
-Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending/unapproved wording about II.9, whole II and whole III is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-3A–3D and III-FINAL-RATIFICATION. All prior decisions, dependencies and exclusions remain unchanged; current approval follows docs/decisions.md. Earlier pending wording for individual IV clauses is superseded only by IV-4A–4D; whole IV remains NOT RATIFIED.
+Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending/unapproved wording about II.9, whole II and whole III is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-3A–3D and III-FINAL-RATIFICATION. All prior decisions, dependencies and exclusions remain unchanged; current approval follows docs/decisions.md. Earlier pending wording for individual IV clauses and whole IV is superseded only as to principle/design approval by IV-4A–4D and IV-FINAL-RATIFICATION; all technical conditions and NOT RUN statuses remain. V and whole Constitution NOT RATIFIED.
 Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa triển khai/chưa nghiệm thu. MUST/SHOULD/BONUS là mức gốc; các quyết định kỹ thuật đề xuất trong Plan.
 | Requirement | Đề bài | Mức | Story | Acceptance | Planned test | Tasks | Result |
 |---|---|---|---|---|---|---|---|
@@ -347,27 +347,37 @@ I–II approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5
 
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
 
+**Historical approval snapshot:** individual IV approvals preserved; whole IV subsequently ratified by IV-FINAL-RATIFICATION. The QA01 mapping correction, QA02 formatting and QA08 status annotation supersede only the erroneous document details; all original requirements and execution statuses remain.
+
 IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directions only; whole Principle IV NOT RATIFIED, pending separate Final Ratification; V and whole Constitution NOT RATIFIED.
 
 Add 16 planned review links to existing requirements/tasks/gates, not new FR/AC/task/case IDs. Preserve every earlier table row and status. 41/41 MUST paired RED/GREEN in documents; 37 distinct planned MUST test paths, no tests executed. See [Evidence Ledger](../../docs/evidence/README.md). The 16 rows are planned governance checks, not implementation results.
 
 | Clause | Existing reference(s) | Planned governance/verification check | Runtime status |
 |---|---|---|---|
-| IV.1 | Kiểm tra nguồn, AC, test/task, gate và tiêu chí trước hiện thực. | undefined | NOT RUN |
-| IV.2 | Kiểm chứng RED thật, nguyên nhân thất bại và commit/test trước hiện thực. | undefined | NOT RUN |
-| IV.3 | So sánh RED/GREEN, regression, không làm yếu AC/test. | undefined | NOT RUN |
-| IV.4 | Impact review, approval, version binding và regression. | undefined | NOT RUN |
-| IV.5 | Kiểm tra tầng/môi trường phù hợp từng AC, phân biệt mock và native. | undefined | NOT RUN |
-| IV.6 | Lab consent, native environment, NT6 fixture và safe rollback. | undefined | NOT RUN |
-| IV.7 | Kiểm tra luồng lỗi, actual data sinks, safe recovery và đúng scope. | undefined | NOT RUN |
-| IV.8 | Đối chiếu ngưỡng đề bài, phép đo và actual result; không dùng số minh họa làm evidence. | undefined | NOT RUN |
-| IV.9 | Đối chiếu tham chiếu, mapping và evidence sau khi có thực thi. | undefined | NOT RUN |
-| IV.10 | Kiểm tra khả năng tái lập, binding, redaction và reviewer thật. | undefined | NOT RUN |
-| IV.11 | Đối chiếu trạng thái với log/result, không nâng kết quả giả. | undefined | NOT RUN |
-| IV.12 | Xác minh người review, vai trò, quyết định và tính độc lập. | undefined | NOT RUN |
-| IV.13 | Kiểm chứng gate evidence, phạm vi, blocker và authorization riêng. | undefined | NOT RUN |
-| IV.14 | Regression receipt, defect trace, rerun và reviewer. | undefined | NOT RUN |
-| IV.15 | Kiểm chứng phiên bản/lệnh thực, findings và closure evidence; hiện NOT RUN. | undefined | NOT RUN |
-| IV.16 | Kiểm tra acceptance scope và quyền cấp riêng, optional tasks chưa chạy. | undefined | NOT RUN |
+| IV.1 | 41 MUST; 44 FR/AC (primary matrix); T001 | Kiểm tra nguồn, AC, test/task, gate và tiêu chí trước hiện thực. | NOT RUN |
+| IV.2 | 37 RED tasks from primary MUST matrix: T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T030, T031, T032, T033, T034, T035, T043, T044, T045, T046, T047, T054, T055, T056, T057, T058, T059, T060, T061, T071, T072, T073, T074, T075, T076, T077 (including T076) | Kiểm chứng RED thật, nguyên nhân thất bại và commit/test trước hiện thực. | NOT RUN |
+| IV.3 | 37 GREEN tasks from primary MUST matrix: T018, T019, T020, T021, T022, T023, T024, T025, T026, T027, T028, T036, T037, T038, T039, T040, T041, T048, T049, T050, T051, T052, T062, T063, T064, T065, T066, T067, T068, T069, T078, T079, T080, T081, T082, T083, T084; T086 (including T083 in GREEN set) | So sánh RED/GREEN, regression, không làm yếu AC/test. | NOT RUN |
+| IV.4 | PQG12; T076, T083, T086, T087 | Impact review, approval, version binding và regression. | NOT RUN |
+| IV.5 | T002, T004, T005, T086; 37 distinct planned MUST test paths in primary matrix | Kiểm tra tầng/môi trường phù hợp từng AC, phân biệt mock và native. | NOT RUN |
+| IV.6 | AC-006, AC-007, AC-008, AC-042; T003, T006, T030, T036, T008, T019, T009, T020, T086 | Lab consent, native environment, NT6 fixture và safe rollback. | NOT RUN |
+| IV.7 | PQG04, PQG05, PQG06, PQG07, PQG08, PQG09; AC-006, AC-007, AC-009, AC-012, AC-013, AC-018, AC-029, AC-030, AC-033, AC-035, AC-037, AC-038, AC-039, AC-040, AC-041, AC-042 | Kiểm tra luồng lỗi, actual data sinks, safe recovery và đúng scope. | NOT RUN |
+| IV.8 | AC-011, AC-014, AC-015, AC-016, AC-017, AC-018, AC-023, AC-024, AC-025, AC-029, AC-032 | Đối chiếu ngưỡng đề bài, phép đo và actual result; không dùng số minh họa làm evidence. | NOT RUN |
+| IV.9 | 44 FR/AC and 90 tasks (primary matrix and tasks.md); T001, T087 | Đối chiếu tham chiếu, mapping và evidence sau khi có thực thi. | NOT RUN |
+| IV.10 | T029, T042, T053, T070, T085, T086; PQG10; [Evidence Ledger](../../docs/evidence/README.md) | Kiểm tra khả năng tái lập, binding, redaction và reviewer thật. | NOT RUN |
+| IV.11 | PQG11; 44 primary AC; [Evidence Ledger](../../docs/evidence/README.md); 2D.4-17 | Đối chiếu trạng thái với log/result, không nâng kết quả giả. | NOT RUN |
+| IV.12 | PQG10; 27 reviewer-owned checklist rows; T086, T087 | Xác minh người review, vai trò, quyết định và tính độc lập. | NOT RUN |
+| IV.13 | PQG01, PQG02, PQG03, PQG04, PQG05, PQG06, PQG07, PQG08, PQG09, PQG10, PQG11, PQG12; DG01, DG02, DG03, DG04, DG05, DG06, DG07, DG08, DG09, DG10; IG01, IG02, IG03, IG04, IG05, IG06, IG07, IG08, IG09, IG10, IG11, IG12; G1/G2/G3; III.13; T076, T083, T086, T087 | Kiểm chứng gate evidence, phạm vi, blocker và authorization riêng. | NOT RUN |
+| IV.14 | T086; PQG12 | Regression receipt, defect trace, rerun và reviewer. | NOT RUN |
+| IV.15 | T001, T087 | Kiểm chứng phiên bản/lệnh thực, findings và closure evidence; hiện NOT RUN. | NOT RUN |
+| IV.16 | T087, T088, T089, T090; PQG01, PQG11 | Kiểm tra acceptance scope và quyền cấp riêng, optional tasks chưa chạy. | NOT RUN |
 
 I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope; R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, lock/IPC mechanism, DNS provider, quota algorithm, new tool or framework selection. Safety Gate and PQG both mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned review mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole IV, V, Constitution, Specification and Plan not approved as a whole.
+
+## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
+
+PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
+
+QA01 corrected 16 malformed IV rows from baseline `08e2976f9929c723ee8b5ff17de50e9d8c48eafd`: restored references in reference column and original verification text in verification column; all 16 remain NOT RUN. Earlier tables and mappings unchanged. Validation checks include exact expected clause set, four nonempty columns, no undefined/null placeholder, nonempty and existing references, preservation of approved verification text and expected semantic link for each clause, and no change to FR/AC/tasks/status. QA02/QA08 corrections are document-only.
+
+I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.

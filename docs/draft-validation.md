@@ -1,8 +1,8 @@
 # Draft validation receipt
 
-**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directions only; whole Principle IV NOT RATIFIED, pending separate Final Ratification; V and whole Constitution NOT RATIFIED. Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+**Current approval (2026-12-07):** PRINCIPLE II (II.1–II.10) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; II-FINAL-RATIFICATION); II.4 remains CONDITIONAL on instructor confirmation. II.9.1–II.9.10 prior approval preserved. Q1–Q5 OPEN; PRINCIPLE III (III.1–III.13 and Review 3A–3D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; III-FINAL-RATIFICATION); PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED. Specification/Plan not approved as a whole. No physical/wire schema, new TTL, provider, mechanism or quota algorithm freeze. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit remain mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
 
-Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending/unapproved wording about II.9, whole II and whole III is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-3A–3D and III-FINAL-RATIFICATION. All prior decisions, dependencies and exclusions remain unchanged; current approval follows docs/decisions.md. Earlier pending wording for individual IV clauses is superseded only by IV-4A–4D; whole IV remains NOT RATIFIED.
+Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending/unapproved wording about II.9, whole II and whole III is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-3A–3D and III-FINAL-RATIFICATION. All prior decisions, dependencies and exclusions remain unchanged; current approval follows docs/decisions.md. Earlier pending wording for individual IV clauses and whole IV is superseded only as to principle/design approval by IV-4A–4D and IV-FINAL-RATIFICATION; all technical conditions and NOT RUN statuses remain. V and whole Constitution NOT RATIFIED.
 
 Status: structural check only, NOT official speckit-analyze or application test.
 
@@ -208,8 +208,33 @@ I–II approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5
 
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
 
+**Historical approval snapshot:** individual IV approvals preserved; whole IV subsequently ratified by IV-FINAL-RATIFICATION. The QA01 mapping correction, QA02 formatting and QA08 status annotation supersede only the erroneous document details; all original requirements and execution statuses remain.
+
 IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directions only; whole Principle IV NOT RATIFIED, pending separate Final Ratification; V and whole Constitution NOT RATIFIED.
 
 Static comparison to `93a740df7cd2a24d2543ee0bd1a0952b06651e21`: I–III core texts exact; 16 IV clause texts identical in Constitution and Decision Log; 426 inventory rows and INF/PQG/DG/IG exact; 5 Q rows OPEN exact; 88 FR/AC lines exact; 90 unchecked tasks (37 RED/37 GREEN/16 other) and 27 unchecked checklist rows exact; 246 prior trace table lines exact; 16 IV planned links added, all NOT RUN, no unknown FR/AC/task references; 24 R/S rows exact; original decisions and new verbatim approval retained. Evidence Ledger remains empty with template only. Quickstart 2B provider Logs wording aligned without changing exclusions. No runtime, native or independent reviewer evidence, no official Spec Kit execution. Document comparison only.
 
 I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope; R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, lock/IPC mechanism, DNS provider, quota algorithm, new tool or framework selection. Safety Gate and PQG both mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned review mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole IV, V, Constitution, Specification and Plan not approved as a whole.
+
+## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
+
+PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
+
+Static document correction and preservation check against `08e2976f9929c723ee8b5ff17de50e9d8c48eafd` (not runtime, G1/G2/G3 or independent reviewer acceptance).
+
+| Check | Actual result |
+|---|---|
+| QA01 baseline reproduction | 16 malformed IV rows with undefined reproduced |
+| QA01 corrected mapping schema | 16/16 unique expected IV.1–IV.16; four nonempty columns; no undefined/null; explicit existing references in every row; zero invalid referenced IDs; original verification phrases and NOT RUN preserved |
+| QA01 semantic review | Each reference set checked against the respective approved clause, original primary FR/AC mapping, task purpose and PQG control; no new FR/AC/task/case ID |
+| Other Traceability rows | 247/247 unchanged (246 prior table rows plus IV table header); 263 total table lines; 44 primary AC NOT RUN; 13 III links and 112 2D cases unchanged |
+| QA02 | Standalone blank receipt heading; evidence table exact, no actual run |
+| QA08 | Adjacent current-status annotation; original AC-030 and all 88 FR/AC lines exact |
+| Inventory and gates | 426 unique inventory rows exact; INF/PQG/DG/IG exact |
+| TDD and tasks | 41 MUST valid primary RED/GREEN pairs; 37 RED/37 GREEN, 90 tasks unchecked and exact |
+| Q/checklist | Five Q rows OPEN exact; 27 reviewer-owned rows unchanged and unchecked |
+| Governance | I–III core texts exact, 16 IV clause texts exact and identical to decision record; prior decisions and 24 R/S rows exact; new Owner approval verbatim; QA03–QA07 OPEN |
+
+Correction of earlier IV-4A–4D static receipt: its statement about valid new references was incomplete because empty/misplaced references escaped the unknown-ID scan. The above explicit nonempty, structure, expected-reference and semantic checks supersede that claim. Preserve original receipt as historical. QA01/QA02/QA08 document corrections verified; no runtime PASS or official Spec Kit execution. Evidence Ledger remains empty.
+
+I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.

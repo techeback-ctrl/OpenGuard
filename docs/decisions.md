@@ -12,13 +12,13 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of IV-4A–4D (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior wording that II.9, whole Principle II or whole Principle III was pending/unapproved is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION and III-FINAL-RATIFICATION. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Current as of IV-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending wording about II.9 and whole Principles II–IV is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-FINAL-RATIFICATION and IV-FINAL-RATIFICATION. Earlier IV-4A–4D receipt claiming valid references did not detect empty/misplaced references; QA01 corrects this specific document defect without rewriting historical decisions. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
 | II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (III.1–III.13 and 3A–3D; III-FINAL-RATIFICATION); technical gates OPEN; runtime NOT RUN; whole Constitution NOT RATIFIED |
-| IV. Kiểm thử trước và bằng chứng trung thực | IV.1–IV.16 / 4A–4D APPROVED BY OWNER — PRINCIPLE AND DESIGN DIRECTIONS ONLY; whole IV NOT RATIFIED; pending Final Ratification; runtime NOT RUN |
+| IV. Kiểm thử trước và bằng chứng trung thực | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (IV.1–IV.16 and 4A–4D; IV-FINAL-RATIFICATION); runtime NOT RUN; V and whole Constitution NOT RATIFIED |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
 
 ## II-07 — II.7: Minh bạch thời hạn lưu trữ
@@ -559,3 +559,32 @@ Owner decision (verbatim):
 All 16 selected, no additional comments. Keep R/S blocker rows verbatim. S04 FR-022/AC-022 wording remains OPEN; no change to FR/AC. Quickstart 2B provider-log wording aligned with existing E/C02 exclusion (OGK-controlled output remains). Evidence Ledger conventions extended with unfilled template only. Proposed reviewer allocation, severity classification, receipt layout and mappings are design directions, not actual assignment/approval/evidence. No new FR/AC/task/case or inventory ID. 16 planned governance mapping rows added. No full IV approval.
 
 I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope; R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, lock/IPC mechanism, DNS provider, quota algorithm, new tool or framework selection. Safety Gate and PQG both mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned review mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole IV, V, Constitution, Specification and Plan not approved as a whole.
+
+## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
+
+PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
+
+Baseline `08e2976f9929c723ee8b5ff17de50e9d8c48eafd`; Constitution v0.1.22 draft.
+
+Owner decision (verbatim):
+
+> Final Ratification — Principle IV: Tôi phê duyệt chính thức toàn bộ Nguyên tắc IV (IV.1–IV.16 và Review 4A–4D) ở cấp nguyên tắc và thiết kế.
+> Ý kiến bổ sung: Không
+> Yêu cầu sửa và xác minh QA01–QA02, chuẩn hóa chú thích trạng thái QA08, bảo lưu các QA blocker còn lại. Khôi phục 16 mapping IV có tham chiếu hợp lệ và đúng ngữ nghĩa, không tạo FR/AC/task/case ID mới. Giữ nguyên I–III, II.4 có điều kiện xác nhận giảng viên, Q1–Q5 OPEN, blocker R/S, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi. Không runtime PASS, không chốt kỹ thuật phụ thuộc, không triển khai hoặc CI/deploy, không phê duyệt V hoặc toàn bộ Constitution. Chỉ hoàn tất ghi nhận ratification và đồng bộ GitHub sau khi kiểm tra bảo toàn và sửa lỗi tài liệu thành công.
+
+Retained scope: 4A IV.1–IV.4 TDD; 4B IV.5–IV.8 test strategy/safe lab; 4C IV.9–IV.12 traceability/evidence; 4D IV.13–IV.16 acceptance/convergence. All 16 clause texts and prior approvals retained verbatim. No normative FR/AC/task/case ID added. QA01–QA02 and QA08 completed at document level only, conditional on successful preservation and correction verification before branch update.
+
+| Review finding | Issue | Disposition | Verification/dependency |
+|---|---|---|---|
+| QA01 | 16 IV mappings malformed (reference column held verification text; verification column undefined). | Corrected — DOC ONLY | Restored intended reference sets and original verification text, checked structure and semantic correspondence; NOT RUN unchanged. |
+| QA02 | Blank receipt heading was inline. | Corrected — DOC ONLY | Standalone Markdown heading; template unchanged and empty. |
+| QA03 | KPI measurement protocol, fixtures, repetitions, conditions. | OPEN — affected scope blocked | Q1–Q5/Plan; no threshold or protocol changed. |
+| QA04 | No native test/evidence. | OPEN — affected scope blocked | Windows Lab. |
+| QA05 | No independent reviewer assignment/acceptance. | OPEN — affected scope blocked | PQG10/R12/S12. |
+| QA06 | Official Spec Kit CLI/analyze/convergence not executed. | OPEN — affected scope blocked | T001/T087. |
+| QA07 | FR-022 wording versus F2 MUST. | OPEN — affected scope blocked | S04/Spec/Plan; FR-022 and AC-022 unchanged. |
+| QA08 | AC-030 contains historical 'final II.9 not approved'. | Annotated — DOC ONLY | Adjacent explicit current-status note, original AC exact; AC-030/T076/T083 NOT RUN. |
+
+Prior IV-4A–4D document validation had a false-negative reference completeness check: missing references produced zero unknown IDs. Preserve its history, but supersede the mapping-quality assertion with corrected verification in docs/draft-validation.md. No claim of independent human acceptance.
+
+I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.

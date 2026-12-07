@@ -4,11 +4,17 @@ Tất cả acceptance hiện **NOT RUN**. Không có log test hoặc chứng nh�
 
 Mỗi receipt: AC-ID, FR-ID, commit SHA, timestamp, OS/build/VM, fixture version, test command/steps, expected, actual, PASS/FAIL/BLOCKED, reviewer, link tới log đã loại bí mật. Phân biệt mocked/unit/integration và Windows native. Không lưu dữ liệu trẻ thật, URL đầy đủ, nội dung cá nhân hoặc token. Snapshot/restore trước thử nghiệm. Bằng chứng emergency chỉ mô phỏng, không gọi thật.
 
+**Current approval:** PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
+
 ## IV-4A–4D — Owner approval of IV.1–IV.16 (2026-12-07)
+
+**Historical approval snapshot:** IV.1–IV.16 individual approval preserved; whole IV subsequently ratified at IV-FINAL-RATIFICATION. The template below remains empty.
 
 IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directions only; whole Principle IV NOT RATIFIED, pending separate Final Ratification; V and whole Constitution NOT RATIFIED.
 
-Approved IV.10/IV.11/IV.12 design convention, extending original ledger without changing any acceptance state. Evidence ledger remains empty. ### Blank receipt — NOT RUN (template only; not a test result)
+Approved IV.10/IV.11/IV.12 design convention, extending original ledger without changing any acceptance state. Evidence ledger remains empty.
+
+### Blank receipt — NOT RUN (template only; not a test result)
 
 | Attribute | Fill only from actual evidence |
 |---|---|
@@ -28,3 +34,11 @@ Approved IV.10/IV.11/IV.12 design convention, extending original ledger without 
 Keep raw test outcomes including skip/xfail/error, and distinguish PASS, FAIL, BLOCKED, NOT RUN, explicitly approved OUT OF SCOPE (never PASS) and PASS — DOC ONLY. RED must fail for the target behavior; environment/setup failure is not valid RED. Bind GREEN/refactor/regression receipts to actual commit and artifact as applicable. Do not infer test execution from hashes or create artificial reviewer signoffs. Record actual human review separately from AI/static analysis. No secrets, real child data, forbidden content or full URL in receipts; sanitize before sharing/storing. Use synthetic lab only, no actual emergency calls. Metadata not approved by inventory must be reviewed before collecting; this convention is not a product schema or new TTL. No receipt created or reviewer assigned in this decision.
 
 I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12 and S01–S12 remain unresolved for affected scope; R11 previous wording alignment preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain mandatory. No physical/wire schema, new TTL, lock/IPC mechanism, DNS provider, quota algorithm, new tool or framework selection. Safety Gate and PQG both mandatory. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, all 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned review mappings NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole IV, V, Constitution, Specification and Plan not approved as a whole.
+
+## IV-FINAL-RATIFICATION — Principle IV (2026-12-07)
+
+PRINCIPLE IV (IV.1–IV.16 and Review 4A–4D) RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07; IV-FINAL-RATIFICATION); V and whole Constitution NOT RATIFIED.
+
+QA02: standalone heading restored for the blank receipt; original template table and NOT RUN preserved. Build/artifact hash and sanitized evidence hash identify different objects; neither is proof of execution. No actual receipt, log, reviewer assignment or signature created.
+
+I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.
