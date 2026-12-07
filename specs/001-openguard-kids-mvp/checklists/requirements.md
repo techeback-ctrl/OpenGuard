@@ -36,3 +36,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK022 II-2D.3 A–J Owner-approved partial transient/transport inventory; RAM, IPC, DNS, HTTPS/WSS, auth/enrollment/rotation, heartbeat, policy/command/ACK, events/Hybrid, requests/reports/audit/browser/logs and payload Quality Gate; 30 cases NOT RUN. No frozen payload schema or new retention/algorithm; Q4/Q5 OPEN; 2D.4 pending; no full II.9 approval.
 
 - [ ] CHK023 II-2D.4 A–J approved with E OUT OF SCOPE; provider inventory INF-01–11, scoped Cloud Lab, primary volume, keys, TLS/pinning, DNS, CA, Git/CI/registry, operator copies and Quality Gate; 29 applicable cases NOT RUN; 2D.4-17 excluded, not PASS; no provider-log-retention requirement. Q4/Q5 OPEN, instructor confirmation pending, final II.9 approval pending.
+
+- [ ] CHK024 DM01–DM08 design disposition approved: 426 inventory occurrences, K/C/M/X, four X excluded from default MVP, conditional and derived fields preserve approved functionality, AC-030/T076/T083 verification pending. Q1–Q5 OPEN; final II.9 not approved; no physical schema or runtime PASS.

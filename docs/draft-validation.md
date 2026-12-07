@@ -44,3 +44,6 @@ All four II.9 subreviews completed at design level. Owner approved 2D.4 with E o
 
 ## II-2D-FINAL-C — documentation consistency correction (2026-12-07)
 C01–C06 approved and applied only to document wording, historical status labels, access-control alignment and existing case/task links. Constitution 0.1.12. 2D.4-22 retains AC-023/T045 and additionally AC-006/T030; 2D.4-17 remains OUT OF SCOPE, not PASS. Validate unchanged 44 FR, 44 AC, 90 unchecked tasks and 112 unique 2D review case IDs (111 applicable, 1 excluded), unchanged Q1–Q5 rows and logical schema. This is static document consistency checking, not official speckit-analyze, runtime testing, or deployment. Final II.9 and whole II remain unapproved.
+
+## II-2D-FINAL-DM — approved data minimization (2026-12-07)
+Constitution v0.1.13; Owner approved DM01–DM08 only. Field annotation coverage: Server 80, Agent 88, outside SQLite 18, common 61, API 165, browser/log 14 = 426 occurrences. Server K69/C6/M5/X0, Agent K47/C28/M9/X4. Four X excluded from default MVP, not deleted from review records. Exact 7-field/9-type ActivityEvent unchanged, 44 FR/44 AC/90 unchecked tasks, 112 case IDs (111 applicable NOT RUN + 1 excluded). No runtime tests, official analyze, CI/deploy or schema change; final II.9 and whole II not approved.

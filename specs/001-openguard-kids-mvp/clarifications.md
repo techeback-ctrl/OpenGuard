@@ -81,3 +81,6 @@ Cloud Backup vẫn không thuộc MVP. Persistent Volume là lưu trữ chính. 
 
 Trạng thái lịch sử tại thời điểm duyệt 2D.4 — II.9 PARTIAL: 2D.1–2D.4 đã hoàn tất review từng nhóm và Owner duyệt phạm vi A–J (2D.4 E ngoài phạm vi theo Owner); chờ vòng tổng kết/phê duyệt II.9 riêng. KHÔNG tự phê duyệt toàn bộ II.9, Nguyên tắc II, III–V hoặc Constitution/Spec/Plan. Q1–Q5 OPEN, II.4 vẫn có điều kiện xác nhận giảng viên (PaaS/DNS và phạm vi hạ tầng). Chỉ dữ liệu giả lập trong lab có đồng ý. Chưa xác minh Railway Project/gói/vùng/domain/backup/permissions hoặc DNS provider thực tế; GitHub private đã xác minh, Actions permissions/cache chưa xác minh. Không implementation, CI, deploy, test hoặc speckit-analyze.
 Q4/Q5 rows remain OPEN and unchanged; Q3 DNS provider and Plan details pending. Final II.9 approval is a separate Owner decision.
+
+## II-2D-FINAL-DM — partial design decision (2026-12-07)
+DM01–DM08 approved; four X excluded from default MVP (L01.enrolled_at, L06.allocation_id, L06.allocated_sec, L06.allocation_expires_at). M01–M13 and physical representation open. See PRIVACY.md. All Q1–Q5 rows unchanged; retention, quota algorithm/semantics, snapshot validity, cache lifecycle, token rotation and schema not decided. Final II.9 not approved.

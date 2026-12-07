@@ -15,7 +15,7 @@
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 APPROVED BY OWNER (II-2B, instructor confirmation pending; no Cloud Backup feature), II.9 PARTIAL (2D.1–2D.4 SUBREVIEWS APPROVED WITH 2D.4 E OUT OF SCOPE; C01–C06 APPROVED AND DOCUMENTS ALIGNED; FINAL II.9 DISCUSSION OPEN, NOT APPROVED) |
+| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 APPROVED BY OWNER (II-2B, instructor confirmation pending; no Cloud Backup feature), II.9 PARTIAL (2D.1–2D.4 SUBREVIEWS APPROVED WITH 2D.4 E OUT OF SCOPE; C01–C06 APPROVED AND DOCUMENTS ALIGNED; DM01–DM08 APPROVED; FINAL II.9 DISCUSSION OPEN, NOT APPROVED) |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -214,3 +214,29 @@ Trạng thái lịch sử tại thời điểm duyệt 2D.4 — II.9 PARTIAL: 2D
 II.9 PARTIAL — bốn nhóm 2D.1–2D.4 đã được duyệt (2D.4 E ngoài phạm vi), C01–C06 đã duyệt và đồng bộ tài liệu; II.9 tổng thể vẫn DISCUSSION OPEN, chưa phê duyệt. Q1–Q5 OPEN; II.4 có điều kiện xác nhận giảng viên; không Cloud Backup/Restore; không chốt schema vật lý, payload hoặc thuật toán quota. Nguyên tắc II chưa được tổng duyệt; III–V chờ review.
 
 - Các trường dư thừa, M01–M13, chuẩn hóa toàn bộ canonical inventory và phê duyệt tổng thể II.9.1–II.9.10 còn chờ thảo luận riêng; không thực hiện trong commit này. Giữ toàn bộ quyết định quota chung và ngoại lệ offline, Hybrid Deletion, ActivityEvent 7 trường/9 type, dữ liệu giả lập lab, không Cloud Backup. Không thay đổi cấu hình Railway/GitHub Actions, không triển khai, chạy test, CI/deploy hoặc speckit-analyze.
+
+## II-2D-FINAL-DM — Data Minimization approval (2026-12-07)
+- Status: DM01–DM08 APPROVED BY OWNER — design-level classification only. Final II.9 remains DISCUSSION OPEN / NOT APPROVED.
+- Quyết định nguyên văn: “Final Review II.9 — Data Minimization: Duyệt các mục: DM01 — Phân loại trường Server; DM02 — Phân loại trường Agent; DM03 — Loại 4 trường X khỏi MVP mặc định; DM04 — RAM, credential, IPC và DNS tối thiểu; DM05 — Tối giản Transport/API; DM06 — Report, Cache và Outbox tối thiểu; DM07 — Metadata ứng viên chờ Q4/Q5/Plan; DM08 — Kiểm soát trường dữ liệu mới. Chỉ cập nhật nội dung được duyệt và đồng bộ GitHub. Giữ Q1–Q5 OPEN, chưa chốt schema vật lý, không Cloud Backup, Railway Logs ngoài phạm vi, chưa phê duyệt toàn bộ II.9 hoặc Nguyên tắc II.”
+- Baseline: `851b8228902ddb5ca78a4d9212a5dc6b7ed63b4f`; Constitution v0.1.13.
+
+| ID | Approved scope |
+|---|---|
+| DM01 | 80 Server rows classified K69/C6/M5/X0. |
+| DM02 | 88 Agent rows classified K47/C28/M9/X4. |
+| DM03 | Four X fields excluded from default MVP; no physical deletion; re-review if needed. |
+| DM04 | Minimal RAM/credential/IPC/DNS/common metadata; correct processing boundaries. |
+| DM05 | All 19 API groups classified; no frozen payload schema. |
+| DM06 | Report computation, conditional caches, stable Outbox references where safe. |
+| DM07 | Additional candidates remain conditional on Q4/Q5/Plan and mandatory semantics. |
+| DM08 | No field implemented without justified purpose, protection, access, retention and applicable approval; AC-030/T076/T083. |
+
+DM01–DM08 APPROVED BY OWNER (2026-12-07), design-level data minimization only. K = necessary semantic information/function at its permitted processing/storage location, not a separate physical column mandate; C = conditional, implement only with demonstrated need and approved design; M = merge/derive where safe, preserve required function, scope, evidence and transaction/retry invariants; X = exclude from default MVP, retain inventory decision history; K/C = composite entry with required core and optional metadata. Classification does not alter existing purposes/access/encryption/retention, approve a new physical field or payload schema, or waive mandatory requirements. 426 inventory rows classified by occurrence (80 Server, 88 Agent, 18 outside SQLite, 61 RAM/IPC/DNS/common protocol, 165 API, 14 browser/log); not unique physical columns. Server K69/C6/M5/X0; Agent K47/C28/M9/X4. Combined 168: K116/C34/M14/X4; 52 conditional/merge/exclusion candidates (30.95% design opportunity, not promised column reduction).
+
+Exclude L01.enrolled_at, L06.allocation_id, L06.allocated_sec and L06.allocation_expires_at from default MVP. Keep rows as X for traceability, not required schema; reintroduction requires documented need and Owner review (allocation only if Q5 later justifies it; no mandatory reservation to prevent accepted aggregate offline overrun). Keep Server consent evidence and quota snapshot validity metadata. Keep exact 7 ActivityEvent fields and 9 types. K/C/M cannot expand collection/privilege or silently remove needed auth/revocation, dedup, ACK, time proof, quota, policy, F4 audit or NT6 safety. Preserve explicit child/device ownership, binding across re-enrollment, actual durable commit evidence and per-device deletion ACK. Deriving identity from authenticated credential does not omit scope checks. Derive server status only when actual durable outcome is provable. CSRF still required for applicable browser writes; login CSRF mechanism pending Plan. C for safe_subject/device association cannot remove required context of mistaken-block requests. Child/parent transparency unchanged.
+
+DM06: Shared Report Engine computes required report fields from valid source in RAM when needed; no separate parent/child report histories or heartbeat history. Compute expiry/countdown from ts+90 days; report aggregations still use Q5 semantics, not DNS visit/time. L12 durable ReportCache conditional on justified offline restart need and expiry/generation validation; L09 request cache conditional on offline use, preserve pending requests and actual ACK. PolicyCache current valid policy only; local re-verification must not extend last authenticated sync/offline validity. Outbox references preferred over duplicate JSON only with stable refs, immutable retry content, transactional deletion and crash consistency. Keep current quota separate from activity history as a design concern, Q4/Q5 interaction unresolved. Cached remaining offline behavior unchanged: each device uses at most valid cached balance minus locally used unaccounted time, accept total multi-device offline overrun, no repeated allowance after restart or rollback. Warning/grace still satisfy F1/Q1; not frozen. Current time anchor only, no historical anchors. Keep F4 source IP, actor, time, old/new values; no activity/secret copy in operational logs.
+
+II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINAL II.9 remains DISCUSSION OPEN / NOT APPROVED. M01–M13, canonical restructuring of PRIVACY.md, final Quality Gate review and overall II.9/Principle II ratification pending. Q1–Q5 OPEN; no physical schema, JSON/OpenAPI/IPC, TTL, resolver, key/pin rotation or quota algorithm selected. II.4 instructor confirmation conditional; synthetic consented lab only. No Cloud Backup/Restore; 2D.4 E Railway Logs/provider retention OUT OF SCOPE, preserve OGK-generated log sanitation, F4 audit and 90 days from ts. No implementation, test, CI, deployment or official speckit-analyze.
+
+- PRIVACY.md annotated per row, 426 occurrences. No new FR/AC/tasks or runtime case IDs; no test run. C01–C06 remains unchanged; M01–M13 and canonical restructuring not yet approved.

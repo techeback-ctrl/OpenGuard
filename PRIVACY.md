@@ -1,6 +1,6 @@
 # Privacy inventory — draft, not yet implemented
 
-Chỉ dữ liệu giả lập trong môi trường lab có đồng ý. Không thu nội dung, URL đầy đủ, tiêu đề cửa sổ, phím gõ hoặc ảnh màn hình. Giữ nguyên Danh mục cấm của đề bài về gửi dữ liệu tới bên thứ ba. II.4/II-2B chỉ ghi nhận cách diễn giải của Owner cho hạ tầng cần thiết, giới hạn mục đích và dữ liệu theo inventory INF-01–11; Railway Cloud Lab/PaaS và DNS Resolver vẫn phải được giảng viên xác nhận phạm vi trước triển khai. Không phát tán dữ liệu ngoài phạm vi được phép; không quảng cáo, analytics, AI API hoặc telemetry khai thác dữ liệu trẻ. GitHub/Actions/package registry chỉ phục vụ source/build/test giả lập, CA chỉ metadata chứng chỉ; không gửi ActivityEvent đến các dịch vụ đó. Không thay đổi yêu cầu gốc hoặc tự coi hạ tầng đã được giảng viên duyệt. Retention ActivityEvent tối đa 90 ngày tính từ `ts` phát sinh đã được Owner duyệt tại II.7, không gia hạn khi đồng bộ. Q4 chỉ còn mở về retention/vòng đời các dữ liệu khác và chi tiết cơ chế xóa/metadata; thời hạn hiệu lực credential/session/code/lock đã quy định không đồng nghĩa TTL lưu bản ghi. Không chốt thêm TTL. Bảng dưới đây là inventory logic, không phải cam kết tuân thủ pháp lý hoặc bằng chứng xóa đã chạy. Trạng thái hiện hành theo [docs/decisions.md](docs/decisions.md): II.9 tổng thể chưa phê duyệt; C01–C06 đã duyệt, các đề xuất tối giản và M01–M13 còn mở. Railway Logs/retention nội bộ ngoài phạm vi; bảo vệ log do OGK tạo và AuditEntry giữ nguyên.
+Chỉ dữ liệu giả lập trong môi trường lab có đồng ý. Không thu nội dung, URL đầy đủ, tiêu đề cửa sổ, phím gõ hoặc ảnh màn hình. Giữ nguyên Danh mục cấm của đề bài về gửi dữ liệu tới bên thứ ba. II.4/II-2B chỉ ghi nhận cách diễn giải của Owner cho hạ tầng cần thiết, giới hạn mục đích và dữ liệu theo inventory INF-01–11; Railway Cloud Lab/PaaS và DNS Resolver vẫn phải được giảng viên xác nhận phạm vi trước triển khai. Không phát tán dữ liệu ngoài phạm vi được phép; không quảng cáo, analytics, AI API hoặc telemetry khai thác dữ liệu trẻ. GitHub/Actions/package registry chỉ phục vụ source/build/test giả lập, CA chỉ metadata chứng chỉ; không gửi ActivityEvent đến các dịch vụ đó. Không thay đổi yêu cầu gốc hoặc tự coi hạ tầng đã được giảng viên duyệt. Retention ActivityEvent tối đa 90 ngày tính từ `ts` phát sinh đã được Owner duyệt tại II.7, không gia hạn khi đồng bộ. Q4 chỉ còn mở về retention/vòng đời các dữ liệu khác và chi tiết cơ chế xóa/metadata; thời hạn hiệu lực credential/session/code/lock đã quy định không đồng nghĩa TTL lưu bản ghi. Không chốt thêm TTL. Bảng dưới đây là inventory logic, không phải cam kết tuân thủ pháp lý hoặc bằng chứng xóa đã chạy. Trạng thái hiện hành theo [docs/decisions.md](docs/decisions.md): II.9 tổng thể chưa phê duyệt; C01–C06 và DM01–DM08 đã duyệt; M01–M13 còn mở. Railway Logs/retention nội bộ ngoài phạm vi; bảo vệ log do OGK tạo và AuditEntry giữ nguyên.
 
 | Field | Purpose | Retention | Who can view |
 |---|---|---|---|
@@ -80,6 +80,18 @@ Owner duyệt II.4 có điều kiện xác nhận phạm vi hạ tầng với gi
 
 Provider inventory still to review in II.9: Railway hosting/volume/edge logs and provider access; DNS query name/source IP/timing exposed to configured resolver (no OGK identity or history appended), provider log/retention policy not yet verified. GitHub/CI only source and synthetic test artifacts, no real child activity or secrets. No Cloud Backup/Restore feature or backup dataset in MVP inventory; if operator/infrastructure creates copies, document responsibility, access/retention/deletion/restore gates before use. Do not claim provider has no copies or logs without verification.
 
+## DM01–DM08 — approved data minimization classification (2026-12-07)
+
+DM01–DM08 APPROVED BY OWNER (2026-12-07), design-level data minimization only. K = necessary semantic information/function at its permitted processing/storage location, not a separate physical column mandate; C = conditional, implement only with demonstrated need and approved design; M = merge/derive where safe, preserve required function, scope, evidence and transaction/retry invariants; X = exclude from default MVP, retain inventory decision history; K/C = composite entry with required core and optional metadata. Classification does not alter existing purposes/access/encryption/retention, approve a new physical field or payload schema, or waive mandatory requirements. 426 inventory rows classified by occurrence (80 Server, 88 Agent, 18 outside SQLite, 61 RAM/IPC/DNS/common protocol, 165 API, 14 browser/log); not unique physical columns. Server K69/C6/M5/X0; Agent K47/C28/M9/X4. Combined 168: K116/C34/M14/X4; 52 conditional/merge/exclusion candidates (30.95% design opportunity, not promised column reduction).
+
+Exclude L01.enrolled_at, L06.allocation_id, L06.allocated_sec and L06.allocation_expires_at from default MVP. Keep rows as X for traceability, not required schema; reintroduction requires documented need and Owner review (allocation only if Q5 later justifies it; no mandatory reservation to prevent accepted aggregate offline overrun). Keep Server consent evidence and quota snapshot validity metadata. Keep exact 7 ActivityEvent fields and 9 types. K/C/M cannot expand collection/privilege or silently remove needed auth/revocation, dedup, ACK, time proof, quota, policy, F4 audit or NT6 safety. Preserve explicit child/device ownership, binding across re-enrollment, actual durable commit evidence and per-device deletion ACK. Deriving identity from authenticated credential does not omit scope checks. Derive server status only when actual durable outcome is provable. CSRF still required for applicable browser writes; login CSRF mechanism pending Plan. C for safe_subject/device association cannot remove required context of mistaken-block requests. Child/parent transparency unchanged.
+
+DM06: Shared Report Engine computes required report fields from valid source in RAM when needed; no separate parent/child report histories or heartbeat history. Compute expiry/countdown from ts+90 days; report aggregations still use Q5 semantics, not DNS visit/time. L12 durable ReportCache conditional on justified offline restart need and expiry/generation validation; L09 request cache conditional on offline use, preserve pending requests and actual ACK. PolicyCache current valid policy only; local re-verification must not extend last authenticated sync/offline validity. Outbox references preferred over duplicate JSON only with stable refs, immutable retry content, transactional deletion and crash consistency. Keep current quota separate from activity history as a design concern, Q4/Q5 interaction unresolved. Cached remaining offline behavior unchanged: each device uses at most valid cached balance minus locally used unaccounted time, accept total multi-device offline overrun, no repeated allowance after restart or rollback. Warning/grace still satisfy F1/Q1; not frozen. Current time anchor only, no historical anchors. Keep F4 source IP, actor, time, old/new values; no activity/secret copy in operational logs.
+
+II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINAL II.9 remains DISCUSSION OPEN / NOT APPROVED. M01–M13, canonical restructuring of PRIVACY.md, final Quality Gate review and overall II.9/Principle II ratification pending. Q1–Q5 OPEN; no physical schema, JSON/OpenAPI/IPC, TTL, resolver, key/pin rotation or quota algorithm selected. II.4 instructor confirmation conditional; synthetic consented lab only. No Cloud Backup/Restore; 2D.4 E Railway Logs/provider retention OUT OF SCOPE, preserve OGK-generated log sanitation, F4 audit and 90 days from ts. No implementation, test, CI, deployment or official speckit-analyze.
+
+DM classification column in the following tables is authoritative for this design decision; existing inventory rows and security/lifecycle descriptions retained. Composite K/C: required operation/scope or credential, optional pagination/filter/reason/version as relevant; common idempotency key K for event batch, C for other operations if needed. API M response fields may still be required on the wire, computed rather than persisted.
+
 ## II-2D.1 — Server inventory (reviewed logical fields; current scope)
 Review 2D.1 A–J được Owner duyệt về thiết kế inventory Server: (A) giữ 14 thực thể logic Railway/Local-LAN, chưa chốt số bảng vật lý; (B) giữ đúng 7 field/9 type ActivityEvent; (C) đặc tả metadata kỹ thuật tối thiểu có mục đích; (D) kiểm kê từng thuộc tính lồng nhau (policy/consent/receipt); (E) AES-256-GCM cho field nhạy cảm, Argon2id/digest đúng mục đích, RBAC/ownership, không plaintext secret; (F) không tạo lịch sử heartbeat hoặc báo cáo trùng lặp; (G) kiểm soát xóa SQLite, WAL/SHM và dữ liệu phục hồi; (H) Privacy Inventory Quality Gate đối chiếu model, migration, schema, API và PRIVACY.md, fail khi thiếu mục đích/retention/quyền hoặc field chưa duyệt; (I) không phát triển Cloud Backup/Restore, người triển khai chịu trách nhiệm bản sao; (J) không chốt retention mới, Q4 OPEN. Inventory theo vị trí lưu/xử lý, luồng dữ liệu, quyền, bảo vệ và cơ chế xóa. Các tên field vật lý, candidate metadata, lựa chọn SQLAlchemy Core/rowid, pragma secure_delete/checkpoint/VACUUM, TTL và cấu trúc lồng nhau chi tiết vẫn cần Plan/Q4 review, không tự coi đã duyệt triển khai. Không cam kết xóa vật lý tuyệt đối khỏi hạ tầng/snapshot.
 
@@ -90,168 +102,190 @@ Storage location for all fields below: Backend SQLite on Railway persistent volu
 ### Parent — F4/F5
 Flow: Dashboard auth → S; no Agent copy. Retention/deletion: Account lifecycle/Q4; revoke sessions before account cleanup.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `id` | internal account ID | ACL | S,P | Entity lifecycle above; Q4 |
-| `login_identifier` | lookup/authenticate | ACL; ENC if personal, lookup design pending | S,P | Entity lifecycle above; Q4 |
-| `password_hash` | verify password | Argon2id | S only | Entity lifecycle above; Q4 |
-| `role` | RBAC | ACL | S,P | Entity lifecycle above; Q4 |
-| `lock_until` | temporary account lock | ACL | S only | 15 min lock; cleanup Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `id` | internal account ID | ACL | S,P | Entity lifecycle above; Q4 | K |
+| `login_identifier` | lookup/authenticate | ACL; ENC if personal, lookup design pending | S,P | Entity lifecycle above; Q4 | K |
+| `password_hash` | verify password | Argon2id | S only | Entity lifecycle above; Q4 | K |
+| `role` | RBAC | ACL | S,P | Entity lifecycle above; Q4 | K |
+| `lock_until` | temporary account lock | ACL | S only | 15 min lock; cleanup Q4 | K |
 
 ### Child — NT2/F2/F4
 Flow: Parent → S; A only minimum scoped policy/profile. Retention/deletion: Profile lifecycle and deletion Q4; activity deletion is separate.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `id` | child scope | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `parent_id` | ownership | ACL | S | Entity lifecycle above; Q4 |
-| `display_alias` | dashboard label | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `age_band` | age-based policy | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `timezone` | quota/report calendar | ACL | S,P,C,A as needed | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `id` | child scope | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `parent_id` | ownership | ACL | S | Entity lifecycle above; Q4 | K |
+| `display_alias` | dashboard label | ENC | S,P,C | Entity lifecycle above; Q4 | K |
+| `age_band` | age-based policy | ENC | S,P,C | Entity lifecycle above; Q4 | C |
+| `timezone` | quota/report calendar | ACL | S,P,C,A as needed | Entity lifecycle above; Q4 | C |
 
 ### Device — 2.3/F4/F5
 Flow: A enrollment/heartbeat → S; P/C current status. Retention/deletion: Revoke before cleanup; lifecycle/Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `device_id` | device identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `child_id` | owning child | ACL | S,P,A own | Entity lifecycle above; Q4 |
-| `fingerprint_digest` | pairing identity comparison | keyed digest candidate; no raw hardware history | S | Entity lifecycle above; Q4 |
-| `status` | current device state | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `last_seen` | latest connection only | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `policy_version` | current applied revision | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `device_id` | device identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `child_id` | owning child | ACL | S,P,A own | Entity lifecycle above; Q4 | K |
+| `fingerprint_digest` | pairing identity comparison | keyed digest candidate; no raw hardware history | S | Entity lifecycle above; Q4 | K |
+| `status` | current device state | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `last_seen` | latest connection only | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `policy_version` | current applied revision | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
 
 ### Enrollment — 2.3
 Flow: P creates code; A submits; S verifies. Retention/deletion: Code validity 10 min; cleanup/consent TTL Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `code_digest` | verify pairing code | keyed digest candidate; rate limit | S | 10 min code validity; cleanup Q4 |
-| `parent_id` | issuer ownership | ACL | S | 10 min code validity; cleanup Q4 |
-| `expires_at` | expiration check | ACL | S | 10 min code validity; cleanup Q4 |
-| `consumed_at` | one-time use | ACL | S | 10 min code validity; cleanup Q4 |
-| `consent_receipt` | consent evidence | ENC | S,P scoped | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `code_digest` | verify pairing code | keyed digest candidate; rate limit | S | 10 min code validity; cleanup Q4 | K |
+| `parent_id` | issuer ownership | ACL | S | 10 min code validity; cleanup Q4 | K |
+| `expires_at` | expiration check | ACL | S | 10 min code validity; cleanup Q4 | K |
+| `consumed_at` | one-time use | ACL | S | 10 min code validity; cleanup Q4 | M |
+| `consent_receipt` | consent evidence | ENC | S,P scoped | Entity lifecycle above; Q4 | K |
 
 ### Session — F5
 Flow: Browser cookie ↔ S; no digest exposure. Retention/deletion: Validity 12 h; logout revoke; cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `session_id_digest` | verify session | digest | S | 12h session validity; cleanup Q4 |
-| `identity` | session scope | ACL | S | 12h session validity; cleanup Q4 |
-| `expires_at` | expiration | ACL | S | 12h session validity; cleanup Q4 |
-| `revoked_at` | revocation | ACL | S | 12h session validity; cleanup Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `session_id_digest` | verify session | digest | S | 12h session validity; cleanup Q4 | K |
+| `identity` | session scope | ACL | S | 12h session validity; cleanup Q4 | K |
+| `expires_at` | expiration | ACL | S | 12h session validity; cleanup Q4 | K |
+| `revoked_at` | revocation | ACL | S | 12h session validity; cleanup Q4 | M |
 
 ### DeviceCredential — F5
 Flow: A refresh credential over pinned TLS; S digest. Retention/deletion: Access validity 15 min; refresh TTL/revocation cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `device_id` | bind credential | ACL | S | Entity lifecycle above; Q4 |
-| `refresh_digest` | verify refresh credential | digest | S | Entity lifecycle above; Q4 |
-| `expiry` | refresh validity | ACL | S | Entity lifecycle above; Q4 |
-| `revoked_at` | reject revoked | ACL | S | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `device_id` | bind credential | ACL | S | Entity lifecycle above; Q4 | K |
+| `refresh_digest` | verify refresh credential | digest | S | Entity lifecycle above; Q4 | K |
+| `expiry` | refresh validity | ACL | S | Entity lifecycle above; Q4 | K |
+| `revoked_at` | reject revoked | ACL | S | Entity lifecycle above; Q4 | K |
 
 ### PolicyVersion — F1/F2/F4
 Flow: P edits → S; scoped A receives verified revision. Retention/deletion: Keep active policy; old revision references/TTL Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `policy_id` | policy identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `scope` | target ownership | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `version` | revision ordering | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `quota` | child-wide shared weekday/weekend limit | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `schedule` | weekly 7×48 schedule | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `rules` | app/domain rules | ENC | S,P,C,A own | Entity lifecycle above; Q4 |
-| `safety_constraints` | NT6 exceptions | ACL/ENC if sensitive | S,P,C,A own | Entity lifecycle above; Q4 |
-| `integrity_marker` | verify policy authenticity | ACL; signing secret outside DB | S,A own | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `policy_id` | policy identity | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `scope` | target ownership | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `version` | revision ordering | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `quota` | child-wide shared weekday/weekend limit | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `schedule` | weekly 7×48 schedule | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `rules` | app/domain rules | ENC | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `safety_constraints` | NT6 exceptions | ACL/ENC if sensitive | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `integrity_marker` | verify policy authenticity | ACL; signing secret outside DB | S,A own | Entity lifecycle above; Q4 | K |
 
 ### ActivityEvent — F3
 Flow: A → S; P/C derived scoped reports. Retention/deletion: 90 days from ts; manual Hybrid Deletion; filter report/sync.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `ts` | event UTC time | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `device_id` | source device | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `child_id` | child scope | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `type` | nine allowed types | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `subject` | app or normalized domain | ENC | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `duration_sec` | measured usage if app_stop | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
-| `policy_id` | applied policy explanation | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `ts` | event UTC time | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `device_id` | source device | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `child_id` | child scope | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `type` | nine allowed types | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `subject` | app or normalized domain | ENC | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `duration_sec` | measured usage if app_stop | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
+| `policy_id` | applied policy explanation | ACL | S,P,C,A own scope | 90 days from ts; Hybrid delete | K |
 
 ### EventBatchReceipt — 2.3/II.8
 Flow: A batch envelope → S transactional ingest/ACK. Retention/deletion: Until retry impossible; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `device_id` | device scope | ACL | S | Entity lifecycle above; Q4 |
-| `idempotency_key_digest` | deduplicate batch | digest | S | Entity lifecycle above; Q4 |
-| `deletion_generation` | reject stale batch | ACL | S | Entity lifecycle above; Q4 |
-| `receipt_status` | ingest result | ACL | S | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `device_id` | device scope | ACL | S | Entity lifecycle above; Q4 | K |
+| `idempotency_key_digest` | deduplicate batch | digest | S | Entity lifecycle above; Q4 | K |
+| `deletion_generation` | reject stale batch | ACL | S | Entity lifecycle above; Q4 | K |
+| `receipt_status` | ingest result | ACL | S | Entity lifecycle above; Q4 | M |
 
 ### ChildRequest — NT3/F3
 Flow: C/A structured request → S; P response. Retention/deletion: Q4 scope and TTL including pending.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `id` | request ID | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `child_id` | request scope | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `device_id` | related device | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `kind` | request type | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `safe_subject` | safe app/domain if applicable | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `status` | pending/decision | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `response` | parent response | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `timestamps` | request/decision time; nested fields pending | ACL | S,P,C | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `id` | request ID | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `child_id` | request scope | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `device_id` | related device | ACL | S,P,C | Entity lifecycle above; Q4 | C |
+| `kind` | request type | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `safe_subject` | safe app/domain if applicable | ENC | S,P,C | Entity lifecycle above; Q4 | C |
+| `status` | pending/decision | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `response` | parent response | ENC | S,P,C | Entity lifecycle above; Q4 | K |
+| `timestamps` | request/decision time; nested fields pending | ACL | S,P,C | Entity lifecycle above; Q4 | K |
 
 ### RemoteCommand — 2.3/F4
 Flow: P → S → A scoped command and ACK. Retention/deletion: Expiry/anti-replay cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `command_id` | dedup command | ACL | S,A own | Entity lifecycle above; Q4 |
-| `device_id` | target | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `kind` | fixed allowed action | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `approved_payload` | allowlisted parameters | ACL/ENC if sensitive | S,A own | Entity lifecycle above; Q4 |
-| `issued_at` | issue time | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `expires_at` | reject stale command | ACL | S,A own | Entity lifecycle above; Q4 |
-| `status` | execution state | ACL | S,P,C,A own | Entity lifecycle above; Q4 |
-| `ack` | actual execution result | ACL | S,A own | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `command_id` | dedup command | ACL | S,A own | Entity lifecycle above; Q4 | K |
+| `device_id` | target | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `kind` | fixed allowed action | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `approved_payload` | allowlisted parameters | ACL/ENC if sensitive | S,A own | Entity lifecycle above; Q4 | C |
+| `issued_at` | issue time | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `expires_at` | reject stale command | ACL | S,A own | Entity lifecycle above; Q4 | K |
+| `status` | execution state | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `ack` | actual execution result | ACL | S,A own | Entity lifecycle above; Q4 | M |
 
 ### AuditEntry — F4/NT5
 Flow: S records changes; P/C scope. Retention/deletion: Audit TTL/deletion Q4; no copies of activity or secrets.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `audit_id` | record ID | ACL | S | Entity lifecycle above; Q4 |
-| `actor` | who changed policy | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `target_scope` | affected child/device | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `timestamp` | change time | ACL | S,P,C | Entity lifecycle above; Q4 |
-| `source_ip` | trusted proxy source IP for change | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `old_values` | prior policy values | ENC | S,P,C | Entity lifecycle above; Q4 |
-| `new_values` | new policy values | ENC | S,P,C | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `audit_id` | record ID | ACL | S | Entity lifecycle above; Q4 | C |
+| `actor` | who changed policy | ENC | S,P,C | Entity lifecycle above; Q4 | K |
+| `target_scope` | affected child/device | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `timestamp` | change time | ACL | S,P,C | Entity lifecycle above; Q4 | K |
+| `source_ip` | trusted proxy source IP for change | ENC | S,P,C | Entity lifecycle above; Q4 | K |
+| `old_values` | prior policy values | ENC | S,P,C | Entity lifecycle above; Q4 | K |
+| `new_values` | new policy values | ENC | S,P,C | Entity lifecycle above; Q4 | K |
 
 ### DeletionState — II.8
 Flow: S authoritative → A scoped sync. Retention/deletion: Keep while needed to prevent resurrection; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `child_id` | delete scope | ACL | S,A own | Entity lifecycle above; Q4 |
-| `current_generation` | current sync generation | ACL | S,A own | Entity lifecycle above; Q4 |
-| `deleted_through` | UTC deletion cutoff | ACL | S,A own | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `child_id` | delete scope | ACL | S,A own | Entity lifecycle above; Q4 | K |
+| `current_generation` | current sync generation | ACL | S,A own | Entity lifecycle above; Q4 | K |
+| `deleted_through` | UTC deletion cutoff | ACL | S,A own | Entity lifecycle above; Q4 | K |
 
 ### DeletionReceipt — II.8
 Flow: P request → S → A ACK; P status. Retention/deletion: Pending until all relevant ACK; completed cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `scope` | deletion scope | ACL | S,P | Entity lifecycle above; Q4 |
-| `generation` | receipt generation | ACL | S | Entity lifecycle above; Q4 |
-| `deleted_through` | cutoff | ACL | S,P | Entity lifecycle above; Q4 |
-| `server_status` | server deletion result | ACL | S,P | Entity lifecycle above; Q4 |
-| `agent_ack` | per-device ACK; structure pending | ACL | S,P,A own ACK only | Entity lifecycle above; Q4 |
-| `timestamps` | request/confirmation times; nested fields pending | ACL | S,P | Entity lifecycle above; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `scope` | deletion scope | ACL | S,P | Entity lifecycle above; Q4 | K |
+| `generation` | receipt generation | ACL | S | Entity lifecycle above; Q4 | K |
+| `deleted_through` | cutoff | ACL | S,P | Entity lifecycle above; Q4 | K |
+| `server_status` | server deletion result | ACL | S,P | Entity lifecycle above; Q4 | M |
+| `agent_ack` | per-device ACK; structure pending | ACL | S,P,A own ACK only | Entity lifecycle above; Q4 | K |
+| `timestamps` | request/confirmation times; nested fields pending | ACL | S,P | Entity lifecycle above; Q4 | K |
 
 ### Candidate technical metadata and nested fields — not physical-schema approval
+
+DM07 classification (additional candidates, not counted in the 426 table rows):
+
+| Candidate group | DM classification / dependency |
+|---|---|
+| failed_attempts; bounded rate-limit IP/digest, counter/window | K semantic anti-abuse state; exact store/TTL Q4/Plan |
+| child-view/admin identity; CSRF verifier | K scope/CSRF mechanism; exact representation Q4/Plan |
+| Enrollment.child_id; consent actor/target/timestamp/scope | K binding/consent evidence; Q4/Plan |
+| consent notice version | C if needed to identify consent text; Q4 |
+| weekday/weekend quota; schedule cells; app name/hash/action; domain/subdomain/action; category, SafeSearch, safety exceptions | K required policy semantics; nested schema Plan |
+| current child budget, quota period, per-device usage | K semantic current quota; Q5 |
+| usage_checkpoint and acknowledged_usage_checkpoint | C according to Q5; necessary if selected protocol depends on them |
+| reservation/lease allocation metadata | X default MVP; Q5 may propose re-review only with need |
+| credential rotation/revocation state; per-device deletion ACK | K semantic evidence; Q4/Plan |
+| batch payload identity digest, receipt identifiers/extra timestamps | C if necessary for consistency/recovery; Q4 |
+| migration/schema version | M one authoritative migration metadata source |
+| AES-GCM nonce/tag/ciphertext | K required cryptographic representation; not extra ActivityEvent fields |
+| key reference | C if key rotation design requires; Q4/Plan |
+| trusted-time proof | C if protocol needs to accept post-cutoff data; otherwise conservative discard of unprovable data under II.8 |
+| reason_code/requested_minutes/approved_minutes | C by request type, preserve required context; M10 Q4/Q5 |
+
+No new schema or TTL approved. Earlier candidate descriptions remain as background; apply DM classification above.
 - Auth: failed_attempts and bounded rate-limit state (IP/digest, counter/window), identity for child-view/admin, CSRF verifier; necessity, actual storage/TTL pending Q4/Plan.
 - Enrollment.child_id binding; consent actor, target, timestamp, notice version and consent scope (proposed exact structure, Q4).
 - Policy nested quota weekday/weekend, 7×48 schedule cells, app name/hash/action, domain/subdomain/action, category, SafeSearch and mandatory safety exceptions; strict allowlisted structure and per-field inventory; signing key outside DB.
@@ -271,184 +305,184 @@ All fields below are reviewed candidates for authorized Core Service processing,
 ### L01 DeviceBinding
 Storage: SQLite. Flow: Enrollment/authorized binding -> local; send only scoped identity as required. Retention/deletion: Revoke/re-pair: invalidate old scope/credentials; cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `device_id` | paired device identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `child_id` | authorized child scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `binding_status` | current enrollment/revocation status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `enrolled_at` | binding completion if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `display_alias` | minimal child label if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `windows_user_binding` | limit collection to authorized Windows identity/session; local only; exact identifier pending | ENC/ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `device_id` | paired device identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `child_id` | authorized child scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `binding_status` | current enrollment/revocation status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `enrolled_at` | binding completion if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | X — excluded from default MVP; retained for decision traceability |
+| `display_alias` | minimal child label if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `windows_user_binding` | limit collection to authorized Windows identity/session; local only; exact identifier pending | ENC/ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
 
 ### L02 PolicyCache
 Storage: SQLite. Flow: Authenticated Server policy -> Agent; UI scoped explanation via IPC. Retention/deletion: Replace with verified current policy; expiry Q2; cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `policy_id` | policy identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `version` | verify revision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `scope` | verify child/device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `quota` | shared child weekday/weekend budget | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `schedule` | weekly 7×48 cells | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `app_rules` | allow/block app rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `domain_rules` | domain/subdomain rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `safety_constraints` | education/emergency exceptions | ACL/ENC if sensitive | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `integrity_marker` | verify integrity/signature | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_verified_at` | latest successful verification | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_authenticated_sync_at` | latest authenticated sync for offline expiry | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `policy_id` | policy identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `version` | verify revision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `scope` | verify child/device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `quota` | shared child weekday/weekend budget | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `schedule` | weekly 7×48 cells | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `app_rules` | allow/block app rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `domain_rules` | domain/subdomain rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `safety_constraints` | education/emergency exceptions | ACL/ENC if sensitive | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `integrity_marker` | verify integrity/signature | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `last_verified_at` | latest successful verification | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `last_authenticated_sync_at` | latest authenticated sync for offline expiry | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
 
 ### L03 ActivityEvent
 Storage: SQLite. Flow: Authorized local collection -> strict schema -> encrypted persist -> outbox -> pinned Server; own scoped views. Retention/deletion: 90 days from ts maximum; Hybrid cutoff/expiry and cache invalidation; post-ACK local retention Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `ts` | UTC event time | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `child_id` | child scope | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `type` | nine approved types | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `subject` | app or normalized domain; no URL/path | ENC | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `duration_sec` | actual app usage only where applicable | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
-| `policy_id` | applied policy | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `ts` | UTC event time | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `child_id` | child scope | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `type` | nine approved types | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `subject` | app or normalized domain; no URL/path | ENC | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `duration_sec` | actual app usage only where applicable | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
+| `policy_id` | applied policy | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache | K |
 
 ### L04 OutboxBatch
 Storage: SQLite. Flow: Local batch envelope -> Server ACK; no duplicate payload. Retention/deletion: Dedupe/retry lifecycle; invalidate old generation and safely rebuild; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `batch_id` | local batch identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `idempotency_key` | stable retry identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `deletion_generation` | reject stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `status` | pending/send/ACK state | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `created_at` | batch lifecycle | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `retry_count` | bounded retry if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `next_retry_at` | retry scheduling if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `payload_digest` | optional payload consistency check | digest with appropriate protection | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `batch_id` | local batch identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `idempotency_key` | stable retry identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `deletion_generation` | reject stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `status` | pending/send/ACK state | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `created_at` | batch lifecycle | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `retry_count` | bounded retry if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `next_retry_at` | retry scheduling if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `payload_digest` | optional payload consistency check | digest with appropriate protection | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### L05 OutboxEventRefs
 Storage: SQLite. Flow: Local refs reconstruct approved immutable batch; no content duplication. Retention/deletion: Remove refs with batch/event deletion transaction; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `batch_id` | batch reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `event_ref` | stable technical local row reference; mechanism pending; not eighth logical ActivityEvent field | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `sequence` | optional stable ordering | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `batch_id` | batch reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `event_ref` | stable technical local row reference; mechanism pending; not eighth logical ActivityEvent field | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `sequence` | optional stable ordering | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### L06 QuotaState
 Storage: SQLite. Flow: Local usage -> authenticated Server reconcile/heartbeat; latest Server balance -> local UI. Retention/deletion: Current period only; no heartbeat history; reset/deletion/TTL Q4/Q5.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `child_id` | shared quota scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `device_id` | measurement source | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `quota_period` | quota period binding | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `local_used_sec` | local measurement; track usage not accounted by snapshot, exact algorithm pending | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_confirmed_remaining_sec` | last valid cached remaining balance, offline cap | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_quota_sync_at` | snapshot freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `policy_version` | associated policy | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `warning_state` | avoid duplicate warnings | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `grace_state` | grace state per Q1 | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `allocation_id` | conditional only if later algorithm needs it; no mandatory reservation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `allocated_sec` | conditional allocation size; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `allocation_expires_at` | conditional allocation expiry; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `child_id` | shared quota scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `device_id` | measurement source | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `quota_period` | quota period binding | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `local_used_sec` | local measurement; track usage not accounted by snapshot, exact algorithm pending | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `last_confirmed_remaining_sec` | last valid cached remaining balance, offline cap | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `last_quota_sync_at` | snapshot freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `policy_version` | associated policy | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `warning_state` | avoid duplicate warnings | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `grace_state` | grace state per Q1 | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `allocation_id` | conditional only if later algorithm needs it; no mandatory reservation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | X — excluded from default MVP; retained for decision traceability |
+| `allocated_sec` | conditional allocation size; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | X — excluded from default MVP; retained for decision traceability |
+| `allocation_expires_at` | conditional allocation expiry; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | X — excluded from default MVP; retained for decision traceability |
 
 ### L07 LocalTimeAnchor
 Storage: SQLite or protected local state. Flow: Authenticated Server time -> Agent; minimum proof in transport if necessary. Retention/deletion: Replace invalid anchors; no history; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `server_time_utc` | authenticated UTC reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `monotonic_reference` | elapsed time reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `boot_context` | invalidate across reboot as needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `validity_context` | trust context | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `clock_uncertainty` | optional uncertainty proof | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `server_time_utc` | authenticated UTC reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `monotonic_reference` | elapsed time reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `boot_context` | invalidate across reboot as needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `validity_context` | trust context | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `clock_uncertainty` | optional uncertainty proof | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### L08 CommandReceipts
 Storage: SQLite. Flow: Scoped authenticated WS command -> local apply/ACK. Retention/deletion: Keep until replay/ACK risk resolved; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `command_id` | command identity and dedupe | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `kind` | lock/unlock/add15 allowlist | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `status` | actual processing result | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `expires_at` | reject stale commands | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `applied_at` | confirmed apply time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `ack_status` | ACK pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `command_id` | command identity and dedupe | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `kind` | lock/unlock/add15 allowlist | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `status` | actual processing result | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `expires_at` | reject stale commands | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `applied_at` | confirmed apply time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `ack_status` | ACK pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
 
 ### L09 RequestCache
 Storage: SQLite if needed. Flow: Child structured request -> Server; scoped parent response -> UI. Retention/deletion: Pending/decided cache scope and deletion Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `local_request_id` | offline request identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `server_request_id` | match server request | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `child_id` | request scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `kind` | allowed request type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `safe_subject` | app/domain if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `reason_code` | structured reason if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `status` | pending/decision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `response` | parent response | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `created_at` | request time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `decided_at` | decision time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `sync_state` | actual sync status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `local_request_id` | offline request identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `server_request_id` | match server request | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `child_id` | request scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `kind` | allowed request type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `safe_subject` | app/domain if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `reason_code` | structured reason if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `status` | pending/decision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `response` | parent response | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `created_at` | request time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `decided_at` | decision time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `sync_state` | actual sync status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
 
 ### L10 DeletionState
 Storage: SQLite. Flow: Server authoritative generation/cutoff -> local reconciliation before upload. Retention/deletion: Keep while needed to prevent resurrection; Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `child_id` | deletion scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `current_generation` | current accepted generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `deleted_through` | cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_reconciled_at` | latest completed reconcile if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `child_id` | deletion scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `current_generation` | current accepted generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `deleted_through` | cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `last_reconciled_at` | latest completed reconcile if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### L11 DeletionACK
 Storage: SQLite or combined L10. Flow: Local transaction commit -> retry ACK to Server. Retention/deletion: Keep pending ACK; completed cleanup Q4.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `receipt_ref` | receipt linkage if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `generation` | applied generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `deleted_through` | applied cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `local_commit_status` | actual local commit | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `ack_status` | pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `completed_at` | local completion time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `receipt_ref` | receipt linkage if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `generation` | applied generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `deleted_through` | applied cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `local_commit_status` | actual local commit | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | M |
+| `ack_status` | pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
+| `completed_at` | local completion time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### L12 ReportCache
 Storage: RAM preferred; optional encrypted SQLite if needed. Flow: Scoped Server snapshot/local pending -> child UI; no full history. Retention/deletion: Invalidate on expiry/deletion/scope change; cache TTL Q4; Q5 aggregation.
 
-| Field | Purpose | Protection | Access | Retention/deletion |
-|---|---|---|---|---|
-| `child_id` | report scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `report_kind` | allowed view type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `period_start` | report period start | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `period_end` | report period end | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `snapshot_payload` | minimum report data if needed; nested inventory before use | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `last_sync_at` | freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `deletion_generation` | invalidate stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
-| `earliest_source_expiry` | invalidate aggregates with expired sources | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| Field | Purpose | Protection | Access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| `child_id` | report scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `report_kind` | allowed view type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `period_start` | report period start | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `period_end` | report period end | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `snapshot_payload` | minimum report data if needed; nested inventory before use | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `last_sync_at` | freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `deletion_generation` | invalidate stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
+| `earliest_source_expiry` | invalidate aggregates with expired sources | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
 ### Outside SQLite — reviewed storage/security/config
-| Data | Storage | Purpose | Protection/access | Retention/deletion |
-|---|---|---|---|---|
-| Refresh Token | DPAPI-protected credential blob | renew device auth | Service identity DPAPI + ACL; Core only | Q4 rotation/expiry/revoke |
-| Access Token | RAM | pinned HTTPS/WSS auth | Core only, no plaintext disk/log | 15 min validity; discard on revoke/expiry |
-| Agent AES key | DPAPI-protected key blob | local field encryption | separate from Server; Core only | key lifecycle Q4/Plan |
-| Key ID if needed | security metadata | choose key | ACL; Core only | Q4/Plan |
-| Policy verification key | protected config | verify policy | ACL if public; protect secret if HMAC; exact integrity design pending | Q4/Plan rotation |
-| Pairing code | RAM | enrollment | scoped transient processing | 10 min validity; no durable history |
-| IPC credential if needed | RAM or protected storage | authenticate IPC | scoped component, ACL/DPAPI if secret | Q4/Plan |
-| server_base_url | config | allowed endpoint | ACL; Core | replace authorized config |
-| trusted_pin_set | config | authenticate server | ACL; Core | authorized rotation/Plan |
-| pinset_version (optional) | config | pin update version | ACL | rotation/Plan |
-| trusted_ca_reference (if lab) | config | certificate trust | ACL | replace authorized config |
-| dns_upstream | config | configured resolver | ACL | Q3/Plan |
-| schema_version | migration/config metadata | schema compatibility | ACL | current version; Q4 |
-| log timestamp | protected local log | technical error time | ACL; authorized operator | Q4 |
-| log component | protected local log | error origin | ACL; authorized operator | Q4 |
-| log error_code | protected local log | classify errors | ACL; authorized operator | Q4 |
-| log severity (optional) | protected local log | prioritize error | ACL; authorized operator | Q4 |
-| log scope (minimum if needed) | protected local log | locate technical issue | ACL; authorized operator | Q4 |
+| Data | Storage | Purpose | Protection/access | Retention/deletion | DM classification |
+|---|---|---|---|---|---|
+| Refresh Token | DPAPI-protected credential blob | renew device auth | Service identity DPAPI + ACL; Core only | Q4 rotation/expiry/revoke | K |
+| Access Token | RAM | pinned HTTPS/WSS auth | Core only, no plaintext disk/log | 15 min validity; discard on revoke/expiry | K |
+| Agent AES key | DPAPI-protected key blob | local field encryption | separate from Server; Core only | key lifecycle Q4/Plan | K |
+| Key ID if needed | security metadata | choose key | ACL; Core only | Q4/Plan | C |
+| Policy verification key | protected config | verify policy | ACL if public; protect secret if HMAC; exact integrity design pending | Q4/Plan rotation | K |
+| Pairing code | RAM | enrollment | scoped transient processing | 10 min validity; no durable history | K |
+| IPC credential if needed | RAM or protected storage | authenticate IPC | scoped component, ACL/DPAPI if secret | Q4/Plan | C |
+| server_base_url | config | allowed endpoint | ACL; Core | replace authorized config | K |
+| trusted_pin_set | config | authenticate server | ACL; Core | authorized rotation/Plan | K |
+| pinset_version (optional) | config | pin update version | ACL | rotation/Plan | C |
+| trusted_ca_reference (if lab) | config | certificate trust | ACL | replace authorized config | C |
+| dns_upstream | config | configured resolver | ACL | Q3/Plan | K |
+| schema_version | migration/config metadata | schema compatibility | ACL | current version; Q4 | M |
+| log timestamp | protected local log | technical error time | ACL; authorized operator | Q4 | K |
+| log component | protected local log | error origin | ACL; authorized operator | Q4 | K |
+| log error_code | protected local log | classify errors | ACL; authorized operator | Q4 | K |
+| log severity (optional) | protected local log | prioritize error | ACL; authorized operator | Q4 | C |
+| log scope (minimum if needed) | protected local log | locate technical issue | ACL; authorized operator | Q4 | C |
 
 Suggested layout: ProgramData/OpenGuardKids/{data/agent.db and related WAL/SHM if used, security/credentials.dpapi and keys.dpapi, config/agent.json and trusted-pins.json, logs/agent.log}. Names are not frozen; ACL includes parent directory and all temp/sidecar files. No raw credentials or activity in logs. Transient PID/executable path/hash/idle/lock/full DNS qname, decrypted report data and access token not deliberately persisted; 2D.3 pending, no guarantees about OS pagefile/crash dumps. SQLite physical identifiers, encryption metadata and nested cache payloads need review before adding. No Cloud Backup/Restore feature. Operator copies obey existing restore gate.
 
@@ -466,105 +500,105 @@ The field names below are candidates, not frozen wire schema. For each field the
 ### RAM — Windows measurement
 Authorized Status UI/Core Service; RAM during measurement only; raw values not sent to Railway.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `foreground_pid` | identify current foreground app | RAM; scoped IPC |
-| `process_name` | recognize app; only allowed normalized subject may enter events | RAM |
-| `executable_path` | locate executable for F2 check | RAM; never transmit history |
-| `executable_sha256` | match rule hash | RAM; approved rule hash is separate policy data |
-| `Windows session_id` | identify authorized session | OS context; RAM |
-| `Windows User SID` | verify binding | OS context; no Railway upload by default |
-| `idle_duration` | exclude idle time | RAM |
-| `is_locked` | exclude lock time | RAM; heartbeat may expose minimum status |
-| `monotonic_time` | measure elapsed time; minimal proof only if Q4/Q5 needs it | RAM; no history |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `foreground_pid` | identify current foreground app | RAM; scoped IPC | K |
+| `process_name` | recognize app; only allowed normalized subject may enter events | RAM | K |
+| `executable_path` | locate executable for F2 check | RAM; never transmit history | K |
+| `executable_sha256` | match rule hash | RAM; approved rule hash is separate policy data | K |
+| `Windows session_id` | identify authorized session | OS context; RAM | K |
+| `Windows User SID` | verify binding | OS context; no Railway upload by default | K |
+| `idle_duration` | exclude idle time | RAM | K |
+| `is_locked` | exclude lock time | RAM; heartbeat may expose minimum status | K |
+| `monotonic_time` | measure elapsed time; minimal proof only if Q4/Q5 needs it | RAM; no history | K |
 
 ### RAM — DNS and secrets
 Only authorized processing components; no raw log/dump; deliberate persistence limited to earlier approved inventory.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `DNS QNAME` | filter and resolve | transient DNS processing |
-| `DNS response` | return resolution | transient or DNS TTL cache if needed |
-| `Access Token` | authenticate Agent API/WSS | Core RAM; 15 min validity; pinned channel only |
-| `decrypted Refresh Token` | refresh session | Core RAM during refresh; DPAPI blob separately |
-| `decrypted AES Key` | field encryption/decryption | authorized Core RAM; never transmit |
-| `decrypted report data` | scoped compute/display | RAM; optional approved cache separate |
-| `password` | authenticate parent | browser/server temporary; Argon2id hash only persisted |
-| `Pairing Code` | enrollment | temporary; validity 10 min; digest on Server |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `DNS QNAME` | filter and resolve | transient DNS processing | K |
+| `DNS response` | return resolution | transient or DNS TTL cache if needed | K |
+| `Access Token` | authenticate Agent API/WSS | Core RAM; 15 min validity; pinned channel only | K |
+| `decrypted Refresh Token` | refresh session | Core RAM during refresh; DPAPI blob separately | K |
+| `decrypted AES Key` | field encryption/decryption | authorized Core RAM; never transmit | K |
+| `decrypted report data` | scoped compute/display | RAM; optional approved cache separate | K |
+| `password` | authenticate parent | browser/server temporary; Argon2id hash only persisted | K |
+| `Pairing Code` | enrollment | temporary; validity 10 min; digest on Server | K |
 
 ### IPC Status UI → Core
 Authenticated local Windows session, purpose-bound messages; RAM; no independent history.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `message_type` | allowlisted operation | IPC validation |
-| `request_id` | correlate request/response | IPC; optional |
-| `protocol_version` | compatibility | IPC |
-| `foreground_pid` | foreground measurement | RAM only |
-| `idle_duration_sec` | idle measurement | RAM only |
-| `ui_state` | visibility gate input, not proof alone | RAM |
-| `ipc_sequence` | optional stale/replay detection | minimal state; Q4/Plan |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `message_type` | allowlisted operation | IPC validation | K |
+| `request_id` | correlate request/response | IPC; optional | C |
+| `protocol_version` | compatibility | IPC | C |
+| `foreground_pid` | foreground measurement | RAM only | K |
+| `idle_duration_sec` | idle measurement | RAM only | K |
+| `ui_state` | visibility gate input, not proof alone | RAM | K |
+| `ipc_sequence` | optional stale/replay detection | minimal state; Q4/Plan | C |
 
 ### IPC Core → Status UI
 Authenticated scoped UI only; view state in RAM.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `agent_status` | transparent Agent state | scoped IPC |
-| `connection_status` | online/offline | scoped IPC |
-| `policy_version` | current policy | scoped IPC |
-| `remaining_sec` | remaining permitted time | scoped IPC |
-| `quota_source` | distinguish confirmed/cache offline | scoped IPC |
-| `last_sync_at` | freshness | scoped IPC |
-| `warning_code` | quota warning | scoped IPC |
-| `grace_remaining_sec` | grace state Q1 | scoped IPC |
-| `restriction_reason` | explain action | scoped IPC |
-| `policy_actor_label` | identify policy setter | scoped IPC |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `agent_status` | transparent Agent state | scoped IPC | K |
+| `connection_status` | online/offline | scoped IPC | K |
+| `policy_version` | current policy | scoped IPC | C |
+| `remaining_sec` | remaining permitted time | scoped IPC | K |
+| `quota_source` | distinguish confirmed/cache offline | scoped IPC | K |
+| `last_sync_at` | freshness | scoped IPC | K |
+| `warning_code` | quota warning | scoped IPC | K |
+| `grace_remaining_sec` | grace state Q1 | scoped IPC | M |
+| `restriction_reason` | explain action | scoped IPC | K |
+| `policy_actor_label` | identify policy setter | scoped IPC | K |
 
 ### IPC Child Dashboard ↔ Core
 Authenticated child-view/binding; scope derived by Core, not arbitrary client child_id; RAM view or approved L09/L12 cache.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `get_status` | current state; no caller scope override | allowlisted IPC |
-| `get_report: period` | scoped report request/response | allowlisted IPC |
-| `get_policy` | own policy view | allowlisted IPC |
-| `get_audit: period/page` | own audit view | allowlisted IPC |
-| `get_requests: status/page` | own requests | allowlisted IPC |
-| `submit_request: kind/safe_subject/reason_code` | structured child request | allowlisted IPC; exact fields pending |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `get_status` | current state; no caller scope override | allowlisted IPC | K |
+| `get_report: period` | scoped report request/response | allowlisted IPC | K |
+| `get_policy` | own policy view | allowlisted IPC | K |
+| `get_audit: period/page` | own audit view | allowlisted IPC | K/C |
+| `get_requests: status/page` | own requests | allowlisted IPC | K/C |
+| `submit_request: kind/safe_subject/reason_code` | structured child request | allowlisted IPC; exact fields pending | K/C |
 
 ### DNS protocol
 Local DNS Proxy and configured resolver only for allowed queries; transient/cache TTL; provider processing reviewed 2D.4.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `Transaction ID` | match DNS response | transient |
-| `DNS flags` | protocol operation | transient |
-| `QNAME` | resolve/filter domain/subdomain | no raw activity history; only normalized domain in permitted ActivityEvent |
-| `QTYPE` | record type | transient |
-| `QCLASS` | query class | transient |
-| `source IP` | network transport | transient; external resolver can observe source |
-| `source port` | network transport | transient |
-| `response code` | resolution result | transient |
-| `answer records` | return resolution/SafeSearch mapping | transient or TTL cache |
-| `TTL` | bound resolution cache | DNS TTL, not activity retention |
-| `EDNS options` | necessary protocol options only | minimize optional identifying metadata |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `Transaction ID` | match DNS response | transient | K |
+| `DNS flags` | protocol operation | transient | K |
+| `QNAME` | resolve/filter domain/subdomain | no raw activity history; only normalized domain in permitted ActivityEvent | K |
+| `QTYPE` | record type | transient | K |
+| `QCLASS` | query class | transient | K |
+| `source IP` | network transport | transient; external resolver can observe source | K |
+| `source port` | network transport | transient | K |
+| `response code` | resolution result | transient | K |
+| `answer records` | return resolution/SafeSearch mapping | transient or TTL cache | K |
+| `TTL` | bound resolution cache | DNS TTL, not activity retention | K |
+| `EDNS options` | necessary protocol options only | minimize optional identifying metadata | C |
 
 ### HTTPS/WSS common metadata
 Authorized Agent/Server or browser/Server; TLS, scoped access; no raw secrets in log; provider edge exposure 2D.4.
 
-| Field/data | Purpose | Protection / storage boundary |
-|---|---|---|
-| `HTTP method` | route operation | TLS |
-| `request path` | routing | TLS; no secrets/activity contents in URL |
-| `Content-Type` | validate format | allowlist |
-| `Authorization` | Agent authentication | pinned TLS, no log |
-| `Cookie` | browser session | Secure/HttpOnly/SameSite=Lax |
-| `CSRF token` | protect session writes | validate; no log |
-| `Request ID` | correlate error/operation if needed | random non-identifying ID; log TTL Q4 |
-| `Idempotency key` | dedup operation | scoped; Q4 retry lifetime |
-| `TLS certificate` | validate Server | CA/hostname/expiry + Agent pin |
-| `HTTP status code` | sanitized outcome | no secret echo |
+| Field/data | Purpose | Protection / storage boundary | DM classification |
+|---|---|---|---|
+| `HTTP method` | route operation | TLS | K |
+| `request path` | routing | TLS; no secrets/activity contents in URL | K |
+| `Content-Type` | validate format | allowlist | K |
+| `Authorization` | Agent authentication | pinned TLS, no log | K |
+| `Cookie` | browser session | Secure/HttpOnly/SameSite=Lax | K |
+| `CSRF token` | protect session writes | validate; no log | K |
+| `Request ID` | correlate error/operation if needed | random non-identifying ID; log TTL Q4 | C |
+| `Idempotency key` | dedup operation | scoped; Q4 retry lifetime | K/C |
+| `TLS certificate` | validate Server | CA/hostname/expiry + Agent pin | K |
+| `HTTP status code` | sanitized outcome | no secret echo | K |
 
 ### Reviewed API and transport field candidates
 All routes below refine existing interface design, not new/frozen APIs. Server derives authentication and authorization from credentials/ownership, not client claims. Sensitive payloads transient except approved scoped persistence in 2D.1/2D.2; field TTL and nested structures subject to Q4/Plan. No token/password/body echo in URL/log/error. Browser writes CSRF protected, Agent HTTPS/WSS pinned. Optional fields must be justified or removed.
@@ -572,299 +606,299 @@ All routes below refine existing interface design, not new/frozen APIs. Server d
 #### POST /auth/login
 Parent browser → Server; temporary password/TOTP; Argon2id; server session digest; response cookie; 12h validity, cleanup Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `login_identifier` | account lookup |
-| request | `password` | authenticate; RAM only |
-| request | `CSRF token` | protect login via appropriate pre-auth/session flow |
-| request | `TOTP code (optional BONUS)` | 2FA |
-| response | `Session ID cookie` | authenticate subsequent browser requests |
-| response | `expires_at (if needed)` | show expiry |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `login_identifier` | account lookup | K |
+| request | `password` | authenticate; RAM only | K |
+| request | `CSRF token` | protect login via appropriate pre-auth/session flow | C |
+| request | `TOTP code (optional BONUS)` | 2FA | C |
+| response | `Session ID cookie` | authenticate subsequent browser requests | K |
+| response | `expires_at (if needed)` | show expiry | M |
 
 #### POST /auth/logout
 Parent/child-view → Server; CSRF; revoke session then clear UI/cookie; cleanup Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `Session cookie` | identify current session |
-| request | `CSRF token` | protect write |
-| response | `status` | revocation result |
-| response | `expired cookie` | clear session |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `Session cookie` | identify current session | K |
+| request | `CSRF token` | protect write | K |
+| response | `status` | revocation result | K |
+| response | `expired cookie` | clear session | K |
 
 #### POST /enroll/code
 Authorized parent → Server; code 8 characters/10 min; consent retention Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `child_id` | selected owned child |
-| request | `consent_confirmation` | record consent |
-| request | `notice_version (if needed)` | consent context |
-| request | `CSRF token` | protect write |
-| response | `pairing_code` | temporary enrollment code |
-| response | `expires_at` | code validity |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `child_id` | selected owned child | K |
+| request | `consent_confirmation` | record consent | K |
+| request | `notice_version (if needed)` | consent context | C |
+| request | `CSRF token` | protect write | K |
+| response | `pairing_code` | temporary enrollment code | K |
+| response | `expires_at` | code validity | K |
 
 #### POST /enroll
 Agent → pinned Server; fingerprint minimum; no raw code persistence; token storage per 2D.1/2D.2.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `pairing_code` | verify one-time code |
-| request | `device_fingerprint` | pair device; exact components pending |
-| response | `device_id` | binding |
-| response | `child_id (if needed)` | child scope |
-| response | `access_token` | authenticate; RAM |
-| response | `refresh_token` | renew; Agent DPAPI |
-| response | `expires_in` | 15 min access validity |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `pairing_code` | verify one-time code | K |
+| request | `device_fingerprint` | pair device; exact components pending | K |
+| response | `device_id` | binding | K |
+| response | `child_id (if needed)` | child scope | M |
+| response | `access_token` | authenticate; RAM | K |
+| response | `refresh_token` | renew; Agent DPAPI | K |
+| response | `expires_in` | 15 min access validity | M |
 
 #### POST /auth/device/refresh
 Agent ↔ pinned Server; server digest only; rotate refresh token, reject old; lost-response recovery Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `refresh_token` | renew session |
-| request | `device_id (if needed)` | check token binding |
-| response | `access_token` | new access |
-| response | `refresh_token` | rotated refresh |
-| response | `expires_in` | access lifetime |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `refresh_token` | renew session | K |
+| request | `device_id (if needed)` | check token binding | M |
+| response | `access_token` | new access | K |
+| response | `refresh_token` | rotated refresh | K |
+| response | `expires_in` | access lifetime | M |
 
 #### POST /heartbeat
 Agent ↔ Server each 60s online; only current state; quota scope Child; Q5 exact checkpoints pending, no history.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `device_id (if needed)` | check identity against credential |
-| request | `status` | current Agent state |
-| request | `policy_version` | applied revision |
-| request | `quota_period` | current period |
-| request | `quota_used_sec` | usage to reconcile |
-| request | `usage_checkpoint (if needed)` | unaccounted usage boundary |
-| request | `heartbeat_id (if needed)` | detect duplicate/stale state |
-| response | `server_time_utc` | authenticated time anchor |
-| response | `latest_policy_version` | policy update notification |
-| response | `pending_commands` | scoped command summaries |
-| response | `quota_period` | confirmed period |
-| response | `remaining_sec` | confirmed shared balance |
-| response | `acknowledged_usage_checkpoint (if needed)` | identify accounted usage |
-| response | `current_generation` | deletion generation |
-| response | `deleted_through` | deletion cutoff |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `device_id (if needed)` | check identity against credential | M |
+| request | `status` | current Agent state | K |
+| request | `policy_version` | applied revision | K |
+| request | `quota_period` | current period | K |
+| request | `quota_used_sec` | usage to reconcile | K |
+| request | `usage_checkpoint (if needed)` | unaccounted usage boundary | C |
+| request | `heartbeat_id (if needed)` | detect duplicate/stale state | C |
+| response | `server_time_utc` | authenticated time anchor | K |
+| response | `latest_policy_version` | policy update notification | K |
+| response | `pending_commands` | scoped command summaries | K |
+| response | `quota_period` | confirmed period | K |
+| response | `remaining_sec` | confirmed shared balance | K |
+| response | `acknowledged_usage_checkpoint (if needed)` | identify accounted usage | C |
+| response | `current_generation` | deletion generation | K |
+| response | `deleted_through` | deletion cutoff | K |
 
 #### GET /policy
 Authenticated Agent ↔ Server; verified version/scope/integrity; cache only authorized policy; expiry Q2/cleanup Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `device credential / version (if needed)` | derive scope and retrieve policy |
-| response | `policy_id` | policy identity |
-| response | `version` | revision |
-| response | `scope` | child/device binding |
-| response | `quota.weekday_sec` | weekday shared limit |
-| response | `quota.weekend_sec` | weekend shared limit |
-| response | `schedule` | 7x48 schedule |
-| response | `app_rules[].name` | app identity |
-| response | `app_rules[].sha256` | rule executable hash |
-| response | `app_rules[].action` | allow/block |
-| response | `domain_rules[].domain` | domain rule |
-| response | `domain_rules[].include_subdomains` | subdomain scope |
-| response | `domain_rules[].action` | allow/block |
-| response | `category_rules` | categories; nested inventory pending |
-| response | `safesearch` | SafeSearch; nested inventory pending |
-| response | `safety_constraints` | NT6; nested inventory pending |
-| response | `integrity_marker` | HMAC/signature |
-| response | `key_id (if needed)` | verification key reference |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `device credential / version (if needed)` | derive scope and retrieve policy | K/C |
+| response | `policy_id` | policy identity | K |
+| response | `version` | revision | K |
+| response | `scope` | child/device binding | K |
+| response | `quota.weekday_sec` | weekday shared limit | K |
+| response | `quota.weekend_sec` | weekend shared limit | K |
+| response | `schedule` | 7x48 schedule | K |
+| response | `app_rules[].name` | app identity | K |
+| response | `app_rules[].sha256` | rule executable hash | K |
+| response | `app_rules[].action` | allow/block | K |
+| response | `domain_rules[].domain` | domain rule | K |
+| response | `domain_rules[].include_subdomains` | subdomain scope | K |
+| response | `domain_rules[].action` | allow/block | K |
+| response | `category_rules` | categories; nested inventory pending | K |
+| response | `safesearch` | SafeSearch; nested inventory pending | K |
+| response | `safety_constraints` | NT6; nested inventory pending | K |
+| response | `integrity_marker` | HMAC/signature | K |
+| response | `key_id (if needed)` | verification key reference | C |
 
 #### PUT /policy/{device_id}
 Parent browser → Server; CSRF and ownership; revision-bound change; audit transaction; Q5 quota Child scope.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `device_id (route)` | authorized policy target; cannot create independent quota |
-| request | `expected_version` | optimistic revision check |
-| request | `allowed policy configuration` | same scoped policy fields; only editable properties |
-| request | `CSRF token` | protect write |
-| response | `new version/result` | confirm accepted revision |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `device_id (route)` | authorized policy target; cannot create independent quota | K |
+| request | `expected_version` | optimistic revision check | K |
+| request | `allowed policy configuration` | same scoped policy fields; only editable properties | K |
+| request | `CSRF token` | protect write | K |
+| response | `new version/result` | confirm accepted revision | K |
 
 #### POST /commands
 Parent browser → Server; CSRF, authorization, fixed commands; actual ACK separate; Q1/Q5 semantics.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `device_id or approved scope` | authorized command target |
-| request | `kind` | lock/unlock/add15 only |
-| request | `allowed parameters (if needed)` | bounded command inputs |
-| request | `CSRF token` | protect write |
-| response | `command_id` | track command |
-| response | `status` | acceptance, not execution |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `device_id or approved scope` | authorized command target | K |
+| request | `kind` | lock/unlock/add15 only | K |
+| request | `allowed parameters (if needed)` | bounded command inputs | C |
+| request | `CSRF token` | protect write | K |
+| response | `command_id` | track command | K |
+| response | `status` | acceptance, not execution | K |
 
 #### WS /commands
 Pinned TLS; authenticated Agent; revoke/expire access on long-lived connection; replay/expiry checks; ACK scoped, not arbitrary commands.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| Server→Agent | `message_type` | command/notification kind |
-| Server→Agent | `command_id` | dedup |
-| Server→Agent | `device_id (if needed)` | verify scope |
-| Server→Agent | `kind` | allowlisted command |
-| Server→Agent | `issued_at` | issuance |
-| Server→Agent | `expires_at` | reject stale |
-| Server→Agent | `approved_payload` | bounded inputs |
-| Server→Agent | `policy_version (if needed)` | revision context |
-| Agent→Server | `command_id` | match ACK |
-| Agent→Server | `status` | applied/rejected/expired |
-| Agent→Server | `applied_at` | actual execution time |
-| Agent→Server | `error_code (if needed)` | sanitized error |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| Server→Agent | `message_type` | command/notification kind | K |
+| Server→Agent | `command_id` | dedup | K |
+| Server→Agent | `device_id (if needed)` | verify scope | M |
+| Server→Agent | `kind` | allowlisted command | K |
+| Server→Agent | `issued_at` | issuance | K |
+| Server→Agent | `expires_at` | reject stale | K |
+| Server→Agent | `approved_payload` | bounded inputs | C |
+| Server→Agent | `policy_version (if needed)` | revision context | C |
+| Agent→Server | `command_id` | match ACK | K |
+| Agent→Server | `status` | applied/rejected/expired | K |
+| Agent→Server | `applied_at` | actual execution time | C |
+| Agent→Server | `error_code (if needed)` | sanitized error | C |
 
 #### POST /events
 Agent → pinned Server; strict 7-field/9-type ActivityEvent; scope derived from credential; retention 90d; Hybrid; batch metadata Q4.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| envelope | `idempotency_key` | stable batch retry identity |
-| envelope | `deletion_generation` | current generation check |
-| envelope | `reconciliation_context (if needed)` | minimal trusted-time proof Q4; nested inventory pending |
-| event | `ts` | UTC event time |
-| event | `device_id` | match authenticated device |
-| event | `child_id` | match bound child |
-| event | `type` | nine approved event types |
-| event | `subject` | allowed normalized app/domain or null |
-| event | `duration_sec` | measured nonnegative seconds or null |
-| event | `policy_id` | applied policy |
-| response | `receipt_status` | ingest result |
-| response | `idempotency_key or receipt reference` | batch correspondence |
-| response | `accepted_count (if needed)` | accepted count; ACK semantics pending |
-| response | `error_code (if any)` | sanitized rejection |
-| response | `current_generation (if needed)` | reconcile stale state |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| envelope | `idempotency_key` | stable batch retry identity | K |
+| envelope | `deletion_generation` | current generation check | K |
+| envelope | `reconciliation_context (if needed)` | minimal trusted-time proof Q4; nested inventory pending | C |
+| event | `ts` | UTC event time | K |
+| event | `device_id` | match authenticated device | K |
+| event | `child_id` | match bound child | K |
+| event | `type` | nine approved event types | K |
+| event | `subject` | allowed normalized app/domain or null | K |
+| event | `duration_sec` | measured nonnegative seconds or null | K |
+| event | `policy_id` | applied policy | K |
+| response | `receipt_status` | ingest result | K |
+| response | `idempotency_key or receipt reference` | batch correspondence | M |
+| response | `accepted_count (if needed)` | accepted count; ACK semantics pending | C |
+| response | `error_code (if any)` | sanitized rejection | C |
+| response | `current_generation (if needed)` | reconcile stale state | C |
 
 #### POST /children/{id}/delete-data
 Parent browser → Server; CSRF/ownership; explicit confirmation; no false completion.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `child_id (route)` | deletion scope |
-| request | `confirmation` | explicit delete action |
-| request | `CSRF token` | protect write |
-| request | `idempotency key (if needed)` | avoid duplicate request |
-| response | `receipt/status` | server deletion and pending Agent ACK |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `child_id (route)` | deletion scope | K |
+| request | `confirmation` | explicit delete action | K |
+| request | `CSRF token` | protect write | K |
+| request | `idempotency key (if needed)` | avoid duplicate request | C |
+| response | `receipt/status` | server deletion and pending Agent ACK | K |
 
 #### Hybrid deletion synchronization (route pending)
 Server ↔ pinned Agent; get authenticated generation/cutoff before upload; ACK after commit; Q4 exact protocol.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| Server→Agent | `child_id` | scope |
-| Server→Agent | `current_generation` | current generation |
-| Server→Agent | `deleted_through` | UTC cutoff |
-| Server→Agent | `receipt_ref (if needed)` | receipt linkage |
-| Agent→Server | `generation` | applied generation |
-| Agent→Server | `deleted_through` | applied cutoff |
-| Agent→Server | `device_id (if needed)` | ACK device |
-| Agent→Server | `local_commit_status` | actual deletion commit result |
-| Agent→Server | `receipt_ref (if needed)` | match receipt |
-| Agent→Server | `completed_at` | completion time |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| Server→Agent | `child_id` | scope | K |
+| Server→Agent | `current_generation` | current generation | K |
+| Server→Agent | `deleted_through` | UTC cutoff | K |
+| Server→Agent | `receipt_ref (if needed)` | receipt linkage | C |
+| Agent→Server | `generation` | applied generation | K |
+| Agent→Server | `deleted_through` | applied cutoff | K |
+| Agent→Server | `device_id (if needed)` | ACK device | M |
+| Agent→Server | `local_commit_status` | actual deletion commit result | K |
+| Agent→Server | `receipt_ref (if needed)` | match receipt | C |
+| Agent→Server | `completed_at` | completion time | C |
 
 #### GET /deletions/{id}
 Parent browser → Server; scoped status, no deleted activity.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `id (route)` | authorized receipt |
-| response | `scope` | deletion target |
-| response | `generation` | deletion generation |
-| response | `deleted_through` | cutoff |
-| response | `server_status` | server result |
-| response | `per-device ACK` | confirmed/pending devices; nested fields pending |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `id (route)` | authorized receipt | K |
+| response | `scope` | deletion target | K |
+| response | `generation` | deletion generation | K |
+| response | `deleted_through` | cutoff | K |
+| response | `server_status` | server result | M |
+| response | `per-device ACK` | confirmed/pending devices; nested fields pending | K |
 
 #### POST /requests
 Authorized child-view/device → Server; structured inputs; CSRF for browser writes; Q4 retention.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `request_kind` | extra time/mistaken block |
-| request | `safe_subject (if needed)` | related app/domain |
-| request | `reason_code (if needed)` | structured reason |
-| request | `requested_minutes (if needed)` | requested time |
-| request | `client_request_id (if needed)` | offline retry dedup |
-| response | `request ID/status` | actual server acceptance |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `request_kind` | extra time/mistaken block | K |
+| request | `safe_subject (if needed)` | related app/domain | C |
+| request | `reason_code (if needed)` | structured reason | C |
+| request | `requested_minutes (if needed)` | requested time | C |
+| request | `client_request_id (if needed)` | offline retry dedup | C |
+| response | `request ID/status` | actual server acceptance | K |
 
 #### GET /requests
 Scoped parent/child-view; pagination/status filter; no unneeded free-text collection; Q4 retention.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `own scope/page/status filter` | bounded query |
-| response | `request_id` | request identity |
-| response | `kind` | type |
-| response | `safe_subject` | related app/domain |
-| response | `reason_code (if any)` | structured reason |
-| response | `status` | pending/granted/denied |
-| response | `response` | parent reply |
-| response | `created_at` | submission time |
-| response | `decided_at` | decision time |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `own scope/page/status filter` | bounded query | K/C |
+| response | `request_id` | request identity | K |
+| response | `kind` | type | K |
+| response | `safe_subject` | related app/domain | C |
+| response | `reason_code (if any)` | structured reason | C |
+| response | `status` | pending/granted/denied | K |
+| response | `response` | parent reply | K |
+| response | `created_at` | submission time | K |
+| response | `decided_at` | decision time | K |
 
 #### POST /requests/{id}/decision
 Parent only; CSRF and ownership; prevent repeated grant; shared quota Q5.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `id (route)` | authorized request |
-| request | `decision` | grant/deny |
-| request | `structured response` | explain decision |
-| request | `approved_minutes (if applicable)` | bounded extra time |
-| response | `status` | actual decision |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `id (route)` | authorized request | K |
+| request | `decision` | grant/deny | K |
+| request | `structured response` | explain decision | K |
+| request | `approved_minutes (if applicable)` | bounded extra time | C |
+| response | `status` | actual decision | K |
 
 #### GET /reports
 Parent/child-view own scope; filter expiry/deletion before compute; no plaintext durable history; browser no-store; Q5 aggregation.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `child scope/range/page if needed` | authorized period query |
-| response | `period_start` | start |
-| response | `period_end` | end |
-| response | `timezone` | calendar context |
-| response | `daily_usage[].date` | day |
-| response | `daily_usage[].duration_sec` | valid measured time |
-| response | `weekly_usage` | weekly totals; nested schema pending |
-| response | `top_apps[].subject` | app |
-| response | `top_apps[].duration_sec` | app usage |
-| response | `top_domains[].subject` | normalized domain |
-| response | `top_domains[].query_count` | DNS queries, not time/visits |
-| response | `blocked_app_count` | block count |
-| response | `blocked_domain_count` | block count |
-| response | `requests` | scoped request summaries |
-| response | `last_sync_at` | freshness |
-| response | `deletion_generation (if needed)` | cache invalidation |
-| response | `earliest_source_expiry (if needed)` | aggregate expiry gate |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `child scope/range/page if needed` | authorized period query | K/C |
+| response | `period_start` | start | K |
+| response | `period_end` | end | K |
+| response | `timezone` | calendar context | K |
+| response | `daily_usage[].date` | day | M |
+| response | `daily_usage[].duration_sec` | valid measured time | M |
+| response | `weekly_usage` | weekly totals; nested schema pending | M |
+| response | `top_apps[].subject` | app | M |
+| response | `top_apps[].duration_sec` | app usage | M |
+| response | `top_domains[].subject` | normalized domain | M |
+| response | `top_domains[].query_count` | DNS queries, not time/visits | M |
+| response | `blocked_app_count` | block count | M |
+| response | `blocked_domain_count` | block count | M |
+| response | `requests` | scoped request summaries | M |
+| response | `last_sync_at` | freshness | K |
+| response | `deletion_generation (if needed)` | cache invalidation | C |
+| response | `earliest_source_expiry (if needed)` | aggregate expiry gate | C |
 
 #### GET /audit
 Parent/child-view own scope; audit from Server, no credentials; retention Q4; no-store.
 
-| Direction | Field/candidate | Purpose |
-|---|---|---|
-| request | `authorized scope/range/page` | bounded query |
-| response | `audit_id (if needed)` | audit reference |
-| response | `actor` | who changed policy |
-| response | `timestamp` | when |
-| response | `source_ip` | trusted source IP of change |
-| response | `target_scope` | affected child/device |
-| response | `old_values` | previous policy; no secret/activity copies |
-| response | `new_values` | new policy; no secret/activity copies |
+| Direction | Field/candidate | Purpose | DM classification |
+|---|---|---|---|
+| request | `authorized scope/range/page` | bounded query | K/C |
+| response | `audit_id (if needed)` | audit reference | C |
+| response | `actor` | who changed policy | K |
+| response | `timestamp` | when | K |
+| response | `source_ip` | trusted source IP of change | K |
+| response | `target_scope` | affected child/device | K |
+| response | `old_values` | previous policy; no secret/activity copies | K |
+| response | `new_values` | new policy; no secret/activity copies | K |
 
 ### Browser and log inventory
-| Data | Processing/storage | Purpose and lifecycle | Protection/authorized access |
-|---|---|---|---|
-| Session ID | browser cookie; server digest | 12h validity, revoke logout; cleanup Q4 | HttpOnly, Secure, SameSite=Lax, scoped session |
-| CSRF token | form/header/session mechanism | protect writes; session lifecycle | no log, server validation |
-| password | login DOM/RAM | authenticate temporarily | TLS, no OGK durable plaintext |
-| child profile view | DOM/RAM | scoped view | no-store, clear on logout |
-| policy edit state | DOM/RAM | edit authorized policy | no default durable drafts |
-| report / audit | DOM/RAM | authorized view | no-store; no duplicate durable history |
-| pairing code | DOM/RAM | short-lived enrollment | 10 min validity, no history |
-| UI filters | RAM | view filtering | minimum non-sensitive state |
-| timestamp | protected app log | technical issue time; Q4 TTL | scoped operator |
-| component | protected app log | origin; Q4 TTL | scoped operator |
-| error_code | protected app log | classify error; Q4 TTL | sanitized |
-| HTTP status | protected app log if necessary | technical outcome; Q4 TTL | sanitized |
-| random request ID | protected app log if necessary | correlation; Q4 TTL | non-identifying |
-| latency | protected app log if necessary | measure service performance; Q4 TTL | no activity content |
+| Data | Processing/storage | Purpose and lifecycle | Protection/authorized access | DM classification |
+|---|---|---|---|---|
+| Session ID | browser cookie; server digest | 12h validity, revoke logout; cleanup Q4 | HttpOnly, Secure, SameSite=Lax, scoped session | K |
+| CSRF token | form/header/session mechanism | protect writes; session lifecycle | no log, server validation | K |
+| password | login DOM/RAM | authenticate temporarily | TLS, no OGK durable plaintext | K |
+| child profile view | DOM/RAM | scoped view | no-store, clear on logout | K |
+| policy edit state | DOM/RAM | edit authorized policy | no default durable drafts | K |
+| report / audit | DOM/RAM | authorized view | no-store; no duplicate durable history | M |
+| pairing code | DOM/RAM | short-lived enrollment | 10 min validity, no history | K |
+| UI filters | RAM | view filtering | minimum non-sensitive state | C |
+| timestamp | protected app log | technical issue time; Q4 TTL | scoped operator | K |
+| component | protected app log | origin; Q4 TTL | scoped operator | K |
+| error_code | protected app log | classify error; Q4 TTL | sanitized | K |
+| HTTP status | protected app log if necessary | technical outcome; Q4 TTL | sanitized | C |
+| random request ID | protected app log if necessary | correlation; Q4 TTL | non-identifying | C |
+| latency | protected app log if necessary | measure service performance; Q4 TTL | no activity content | C |
 
 No credential/activity in localStorage/sessionStorage/IndexedDB or Service Worker cache; sensitive responses no-store. Revoke Server session, clear view on logout and test Back/tab restore. No guarantees for user-controlled screenshots/prints/OS caches. No reading other websites' cookies/history/storage. No raw request body, Authorization/Cookie, password/token, full DNS qname, ActivityEvent/report/audit in operational logs. AuditEntry remains separate F4 authorized history. Provider-generated metadata review 2D.4. RAM-only excludes deliberate persistence, not an absolute OS guarantee.
 
@@ -904,3 +938,9 @@ All data in Cloud Lab must be synthetic/consented. Each provider's own terms, te
 - Package registry: https://pypi.org/policy/privacy/ ; https://pip.pypa.io/en/stable/topics/secure-installs/ .
 No commitment to provider-specific retention numbers, exact account configuration, DNS provider, new service, or physical payload schema. Verify selected provider scope when needed for implementation; no standalone review of Railway Logs/retention per E.
 
+## DM approved consolidation conditions
+Exclude L01.enrolled_at, L06.allocation_id, L06.allocated_sec and L06.allocation_expires_at from default MVP. Keep rows as X for traceability, not required schema; reintroduction requires documented need and Owner review (allocation only if Q5 later justifies it; no mandatory reservation to prevent accepted aggregate offline overrun). Keep Server consent evidence and quota snapshot validity metadata. Keep exact 7 ActivityEvent fields and 9 types. K/C/M cannot expand collection/privilege or silently remove needed auth/revocation, dedup, ACK, time proof, quota, policy, F4 audit or NT6 safety. Preserve explicit child/device ownership, binding across re-enrollment, actual durable commit evidence and per-device deletion ACK. Deriving identity from authenticated credential does not omit scope checks. Derive server status only when actual durable outcome is provable. CSRF still required for applicable browser writes; login CSRF mechanism pending Plan. C for safe_subject/device association cannot remove required context of mistaken-block requests. Child/parent transparency unchanged.
+
+DM06: Shared Report Engine computes required report fields from valid source in RAM when needed; no separate parent/child report histories or heartbeat history. Compute expiry/countdown from ts+90 days; report aggregations still use Q5 semantics, not DNS visit/time. L12 durable ReportCache conditional on justified offline restart need and expiry/generation validation; L09 request cache conditional on offline use, preserve pending requests and actual ACK. PolicyCache current valid policy only; local re-verification must not extend last authenticated sync/offline validity. Outbox references preferred over duplicate JSON only with stable refs, immutable retry content, transactional deletion and crash consistency. Keep current quota separate from activity history as a design concern, Q4/Q5 interaction unresolved. Cached remaining offline behavior unchanged: each device uses at most valid cached balance minus locally used unaccounted time, accept total multi-device offline overrun, no repeated allowance after restart or rollback. Warning/grace still satisfy F1/Q1; not frozen. Current time anchor only, no historical anchors. Keep F4 source IP, actor, time, old/new values; no activity/secret copy in operational logs.
+
+II.9 subreviews 2D.1–2D.4, C01–C06 and DM01–DM08 approved separately; FINAL II.9 remains DISCUSSION OPEN / NOT APPROVED. M01–M13, canonical restructuring of PRIVACY.md, final Quality Gate review and overall II.9/Principle II ratification pending. Q1–Q5 OPEN; no physical schema, JSON/OpenAPI/IPC, TTL, resolver, key/pin rotation or quota algorithm selected. II.4 instructor confirmation conditional; synthetic consented lab only. No Cloud Backup/Restore; 2D.4 E Railway Logs/provider retention OUT OF SCOPE, preserve OGK-generated log sanitation, F4 audit and 90 days from ts. No implementation, test, CI, deployment or official speckit-analyze.
