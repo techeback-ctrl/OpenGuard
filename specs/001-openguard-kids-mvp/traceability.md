@@ -100,3 +100,21 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | 2C-30 | Truy cập dữ liệu trẻ khác bị từ chối | AC-041 | T011 |
 
 All cases refine current AC/tasks (NOT RUN); II.4/II.9 pending, Q1–Q5 OPEN.
+
+## II-2B — approved case mapping (conditional; NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2B-01 | Đồng bộ Agent chỉ đến OGK-Server Railway đã xác thực; không gửi token/event ngoài scope | AC-038 | T014 |
+| 2B-02 | Redeploy BE giữ SQLite/WAL trên Persistent Volume; reconnect/idempotency; test Cloud Lab sau gate giảng viên | AC-012 | T057 |
+| 2B-03 | TLS/pin đúng, sai hoặc chứng chỉ không hợp lệ: reject khi sai, không downgrade | AC-038 | T014 |
+| 2B-04 | DNS bị chặn xử lý cục bộ, không forward đến resolver | AC-023 | T045 |
+| 2B-05 | DNS được phép phân giải đúng bằng resolver đã cấu hình; Q3 fixture | AC-023 | T045 |
+| 2B-06 | DNS query không đính kèm child_id/device_id/fingerprint/credential/history từ OGK | AC-023 | T045 |
+| 2B-07 | Dependency/source/traffic review không truyền telemetry ngoài phạm vi | AC-007 | T008 |
+| 2B-08 | Log OGK/Railway không chứa token/key/history; kiểm tra cấu hình provider trước deploy | AC-007 | T008 |
+| 2B-09 | Field nhạy cảm trong SQLite mã hóa AES-256-GCM, thiếu khóa không plaintext | AC-040 | T016 |
+| 2B-10 | Không có chức năng Cloud Backup/Restore trong MVP; operator review snapshot; stale fixture restore gate không hồi sinh activity đã xóa/hết hạn, không rollback generation/cutoff | AC-029 | T075 |
+| 2B-11 | OGK từ chối kết nối ra ngoài allowlist; không fallback trái phạm vi | AC-007 | T008 |
+| 2B-12 | Egress không ảnh hưởng ngoại lệ an toàn/giáo dục, test NT6 an toàn lab | AC-006 | T030 |
+
+2B-10 adjusted to operator restore gate and no backup feature; existing II.7/II.8 tests retained. All 12 cases refine existing AC/tasks. II.9 and Q1–Q5 open; instructor confirmation pending.

@@ -21,7 +21,7 @@ Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
 
 - **AC-001 (FR-001)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Quan sát Status UI và thông báo khởi động; đóng/lỗi Child Dashboard, xác nhận quản lý tiếp tục chỉ khi Status UI vẫn hiển thị và gate an toàn đạt; giả lập mất Status UI, xác nhận dừng thu thập và hạn chế, phục hồi UI công khai có giới hạn; nếu không thể hiển thị, xác nhận Agent tự dừng theo F5. Chỉ tiếp tục khi trạng thái minh bạch được xác nhận trở lại.
 
-- **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM. 2A-15–22: fixture tài liệu/keystroke/URL có canary giả; reject payload và không echo log; review source/dependencies; traffic lab; lỗi collector; cache/backup không chứa dữ liệu cấm.
+- **AC-007 (FR-007)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review mã, cấu hình, log và đường truyền; xác nhận phạm vi đồng ý và gỡ cài đặt bình thường trong VM. 2A-15–22: fixture tài liệu/keystroke/URL có canary giả; reject payload và không echo log; review source/dependencies; traffic lab; lỗi collector; cache/backup không chứa dữ liệu cấm. Review 2B: 2B-07 Dependency/source/traffic review không truyền telemetry ngoài phạm vi; 2B-08 Log OGK/Railway không chứa token/key/history; kiểm tra cấu hình provider trước deploy; 2B-11 OGK từ chối kết nối ra ngoài allowlist; không fallback trái phạm vi.
 
 - **AC-008 (FR-008)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra ba tiến trình và quyền/phiên; giả lập lỗi Dashboard, Status UI, Service trong VM; kiểm tra SCM Recovery Options và không hoạt động ẩn khi phục hồi; IPC từ phiên không được phép bị từ chối.
 
@@ -33,11 +33,11 @@ Phụ huynh ghép đôi máy lab và trẻ nhìn thấy Agent hoạt động.
 
 - **AC-037 (FR-037)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra thuộc tính cookie, phiên hết hạn, logout, yêu cầu ghi thiếu CSRF bị từ chối. Review 2C: 2C-05 Session hết hạn 12h bị từ chối; 2C-06 Logout thu hồi session server-side; 2C-07 Thao tác ghi thiếu CSRF bị từ chối.
 
-- **AC-038 (FR-038)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra TLS tối thiểu và kết nối pin đúng/sai trong lab; không có fallback kết nối không an toàn. Review 2C: 2C-08 TLS pin sai bị từ chối, không downgrade.
+- **AC-038 (FR-038)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra TLS tối thiểu và kết nối pin đúng/sai trong lab; không có fallback kết nối không an toàn. Review 2C: 2C-08 TLS pin sai bị từ chối, không downgrade. Review 2B: 2B-01 Đồng bộ Agent chỉ đến OGK-Server Railway đã xác thực; không gửi token/event ngoài scope; 2B-03 TLS/pin đúng, sai hoặc chứng chỉ không hợp lệ: reject khi sai, không downgrade.
 
 - **AC-039 (FR-039)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Hết hạn access, làm mới token, từ chối token sai device_id và thiết bị đã thu hồi. Review 2C: 2C-09 Access token quá 15 phút bị từ chối; 2C-10 Refresh token đã thu hồi bị từ chối; 2C-18 Refresh token cũ sau rotation không dùng lại.
 
-- **AC-040 (FR-040)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review dữ liệu lưu và config, test mã hóa/giải mã và thiếu khóa fail an toàn. Review 2C: 2C-11 DB copy thiếu khóa không đọc được field đã mã hóa; 2C-12 Ciphertext bị sửa không giải mã thành công; 2C-17 Thiếu khóa không fallback plaintext.
+- **AC-040 (FR-040)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review dữ liệu lưu và config, test mã hóa/giải mã và thiếu khóa fail an toàn. Review 2C: 2C-11 DB copy thiếu khóa không đọc được field đã mã hóa; 2C-12 Ciphertext bị sửa không giải mã thành công; 2C-17 Thiếu khóa không fallback plaintext. Review 2B: 2B-09 Field nhạy cảm trong SQLite mã hóa AES-256-GCM, thiếu khóa không plaintext.
 
 - **AC-041 (FR-041)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ma trận vai trò, người dùng chéo, device/report/audit IDs chéo đều bị từ chối. Review 2C: 2C-13 Parent A không truy cập Child B; 2C-14 Child-view không sửa policy; 2C-15 Child-view không xóa activity; 2C-30 Truy cập dữ liệu trẻ khác bị từ chối.
 
@@ -55,7 +55,7 @@ Phụ huynh đặt hạn mức/lịch; trẻ thấy thời gian còn lại và c
 
 **Acceptance Scenarios (Given / When / Then)**:
 
-- **AC-006 (FR-006)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử chính sách mâu thuẫn và trạng thái hết quota; tài nguyên an toàn luôn tiếp cận được; chỉ dùng mô phỏng, không gọi thật.
+- **AC-006 (FR-006)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Thử chính sách mâu thuẫn và trạng thái hết quota; tài nguyên an toàn luôn tiếp cận được; chỉ dùng mô phỏng, không gọi thật. Review 2B: 2B-12 Egress không ảnh hưởng ngoại lệ an toàn/giáo dục, test NT6 an toàn lab.
 
 - **AC-014 (FR-014)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đặt quota 3 phút, xác nhận cảnh báo, ân hạn và hạn chế theo quy tắc Q1 đã duyệt.
 
@@ -83,7 +83,7 @@ Trẻ hiểu vì sao tài nguyên bị hạn chế và vẫn vào được tài 
 
 - **AC-022 (FR-022)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Demo trên ứng dụng thử nghiệm được phép, xác minh thông báo; không ảnh hưởng tài nguyên khẩn cấp hoặc tiến trình hệ thống.
 
-- **AC-023 (FR-023)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Chặn ít nhất 48/50 miền trong bộ kiểm thử chặn (>=95%); 0/20 miền giáo dục bị chặn nhầm. Q3 xác nhận mẫu.
+- **AC-023 (FR-023)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Chặn ít nhất 48/50 miền trong bộ kiểm thử chặn (>=95%); 0/20 miền giáo dục bị chặn nhầm. Q3 xác nhận mẫu. Review 2B: 2B-04 DNS bị chặn xử lý cục bộ, không forward đến resolver; 2B-05 DNS được phép phân giải đúng bằng resolver đã cấu hình; Q3 fixture; 2B-06 DNS query không đính kèm child_id/device_id/fingerprint/credential/history từ OGK.
 
 - **AC-024 (FR-024)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Kiểm tra số mục duy nhất, đủ 6 nhóm và mặc định; nhóm không phù hợp chỉ dùng miền mô phỏng trung tính.
 
@@ -105,7 +105,7 @@ Phụ huynh thay luật, xử lý yêu cầu, gửi lệnh; trẻ nhận phản 
 
 - **AC-011 (FR-011)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đo thời gian từ hành động được chấp nhận đến xác nhận áp dụng cho từng lệnh; dưới 5 giây; lệnh trái quyền bị từ chối.
 
-- **AC-012 (FR-012)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ngắt mạng, phát sinh sự kiện giả, gửi lại lô hai lần, tổng không tăng trùng; kết nối lại đồng bộ.
+- **AC-012 (FR-012)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Ngắt mạng, phát sinh sự kiện giả, gửi lại lô hai lần, tổng không tăng trùng; kết nối lại đồng bộ. Review 2B: 2B-02 Redeploy BE giữ SQLite/WAL trên Persistent Volume; reconnect/idempotency; test Cloud Lab sau gate giảng viên.
 
 - **AC-013 (FR-013)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Đồng hồ giả vượt N ngày; kết quả đúng quyết định được duyệt và có thông báo. BLOCKED: Q2.
 
@@ -135,7 +135,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **AC-028 (FR-028)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: So sánh số liệu cùng khoảng thời gian; review UI bằng người trưởng thành đóng vai trong lab. Review 2C: 2C-24 Trẻ xem yêu cầu và phản hồi; 2C-26 Offline hiện trạng thái và last sync, local pending riêng.
 
-- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày: kiểm tra countdown và ngày giờ hết hạn từ ts, parent/child-view cùng thông tin; kiểm tra retention cả server/agent, offline/startup, sync trễ không gia hạn, không báo cáo/gửi sự kiện hết hạn; parent được yêu cầu xóa đúng scope và child-view không có quyền xóa dành cho parent (II.7 đã duyệt). II.8: kiểm thử xóa online/offline nhiều Agent, trước/tại/sau cutoff, dữ liệu mới đáng tin được bảo toàn, lô cũ/retry bị từ chối, nhiều lần xóa, race upload/delete, clock rollback/reboot/mất anchor, khoảng thời lượng vắt qua cutoff, phục hồi backup không hồi sinh, ACK từng thiết bị; không báo hoàn tất trước mọi ACK liên quan. Chi tiết Q4 chưa chốt. Review 2C: 2C-28 Dữ liệu quá 90 ngày không xuất hiện hai bên; 2C-29 Hybrid Deletion không hồi sinh dữ liệu/report cache.
+- **AC-029 (FR-029)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Fixture 89/90/91 ngày: kiểm tra countdown và ngày giờ hết hạn từ ts, parent/child-view cùng thông tin; kiểm tra retention cả server/agent, offline/startup, sync trễ không gia hạn, không báo cáo/gửi sự kiện hết hạn; parent được yêu cầu xóa đúng scope và child-view không có quyền xóa dành cho parent (II.7 đã duyệt). II.8: kiểm thử xóa online/offline nhiều Agent, trước/tại/sau cutoff, dữ liệu mới đáng tin được bảo toàn, lô cũ/retry bị từ chối, nhiều lần xóa, race upload/delete, clock rollback/reboot/mất anchor, khoảng thời lượng vắt qua cutoff, kiểm tra fixture bản sao cũ/restore gate không hồi sinh (backup hạ tầng do người triển khai chịu trách nhiệm; không xây Cloud Backup/Restore), ACK từng thiết bị; không báo hoàn tất trước mọi ACK liên quan. Chi tiết Q4 chưa chốt. Review 2C: 2C-28 Dữ liệu quá 90 ngày không xuất hiện hai bên; 2C-29 Hybrid Deletion không hồi sinh dữ liệu/report cache. Review 2B: 2B-10 Không có chức năng Cloud Backup/Restore trong MVP; operator review snapshot; stale fixture restore gate không hồi sinh activity đã xóa/hết hạn, không rollback generation/cutoff.
 
 - **AC-030 (FR-030)**: Với dữ liệu giả lập và môi trường lab đã được cho phép, khi thực hiện hành vi tương ứng, thì: Review PRIVACY.md đối chiếu schema thực tế, không có trường vô mục đích.
 
@@ -165,7 +165,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-006 [MUST]** (NT6; US2): Danh sách miễn chặn vĩnh viễn gồm cổng trường học, dịch vụ bảo vệ trẻ em 111, dịch vụ khẩn cấp; mọi hạn chế phải bảo toàn đường tiếp cận khẩn cấp của hệ điều hành.
 
-- **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): II.3: II.3: không triển khai đọc nội dung tài liệu/tin nhắn/email, title, full URL, keystroke, screenshot, lịch sử trình duyệt, clipboard, microphone/webcam hoặc giải mã HTTPS để giám sát. Kiểm soát nhiều lớp từ source, privacy boundary, cache, transport, server đến audit; lỗi chỉ log mã lỗi, thời điểm, component và scope tối thiểu; không log nguyên payload, debug/crash dump hoặc backup chứa nội dung bị cấm. Test bằng fixture giả lập và review source/dependencies, DB/cache/log/traffic/backup, không thử trẻ thật. Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
+- **FR-007 [MUST]** (Danh mục cấm, tr.2; US1): II.3: II.3: không triển khai đọc nội dung tài liệu/tin nhắn/email, title, full URL, keystroke, screenshot, lịch sử trình duyệt, clipboard, microphone/webcam hoặc giải mã HTTPS để giám sát. Kiểm soát nhiều lớp từ source, privacy boundary, cache, transport, server đến audit; lỗi chỉ log mã lỗi, thời điểm, component và scope tối thiểu; không log nguyên payload, debug/crash dump hoặc backup chứa nội dung bị cấm. Test bằng fixture giả lập và review source/dependencies, DB/cache/log/traffic/backup, không thử trẻ thật. Không đọc tin nhắn/email/tài liệu; không ẩn tiến trình/dịch vụ, rootkit hoặc chống gỡ kiểu mã độc; không gửi dữ liệu tới bên thứ ba theo Danh mục cấm; II.4 Owner duyệt cách diễn giải hạ tầng cần thiết có điều kiện xác nhận giảng viên, xem II-2B bên dưới; chỉ dùng thiết bị lab được phép và dữ liệu giả lập, không thử nghiệm trẻ thật.
 
 - **FR-008 [MUST]** (2.2; US1): Agent giữ Service và Tray UI theo đề bài; phân rã nội bộ Core Service (LocalSystem; pywin32/psutil, SCM Recovery Options), Status UI và Child Dashboard (hai tiến trình Standard User thuộc Tray UI Subsystem). IPC cục bộ có xác thực, phân quyền; cache giữ nguyên; phục hồi hợp lệ không chạy ẩn. Tuân FR-001 và FR-007.
 
@@ -197,7 +197,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 - **FR-022 [MUST]** (F2 blocked app; US3): Hành động chặn ứng dụng lab bị áp dụng theo luật, có kết thúc tiến trình khi thích hợp và hiển thị cửa sổ giải thích.
 
-- **FR-023 [MUST]** (F2 DNS; US3): Lọc tên miền và tên miền con qua DNS proxy cục bộ theo cấu hình đề bài; dùng danh sách miền an toàn để thử.
+- **FR-023 [MUST]** (F2 DNS; US3): Lọc tên miền và tên miền con qua DNS proxy cục bộ theo cấu hình đề bài; xử lý chặn trước khi forward; resolver đã cấu hình chỉ phân giải, không đính kèm định danh/lịch sử hoặc fallback ngoài cấu hình, phạm vi giảng viên/Q3 cần xác nhận; dùng danh sách miền an toàn để thử.
 
 - **FR-024 [MUST]** (F2 categories; US3): Có ít nhất 200 mục phân vào 6 nhóm: giáo dục, giải trí, mạng xã hội, trò chơi, không phù hợp lứa tuổi, chưa phân loại; có chính sách mặc định cho 6-11 tuổi.
 
@@ -319,3 +319,26 @@ II.6.1–II.6.6: Shared Report Engine/hợp đồng báo cáo chung cho parent v
 | 2C-28 | Dữ liệu quá 90 ngày không xuất hiện hai bên | AC-029 | T075 |
 | 2C-29 | Hybrid Deletion không hồi sinh dữ liệu/report cache | AC-029 | T075 |
 | 2C-30 | Truy cập dữ liệu trẻ khác bị từ chối | AC-041 | T011 |
+
+## II-2B — approved conditional infrastructure and data boundary
+II.4.1–II.4.10: giữ nguyên Danh mục cấm của đề bài (không gửi dữ liệu tới dịch vụ bên thứ ba). Owner duyệt cách diễn giải có điều kiện: phân biệt hạ tầng kỹ thuật cần thiết cho OGK với tổ chức khai thác dữ liệu cho mục đích riêng. Railway Cloud Lab chạy OGK-Server (FastAPI/Uvicorn, Python 3.11+, SQLite WAL + SQLAlchemy trên Persistent Volume); giữ Local/LAN cùng source. DNS Resolver chỉ phục vụ phân giải tên miền được phép qua DNS proxy cục bộ; xử lý chặn trước khi forward, không đính kèm child_id, device_id, fingerprint, lịch sử hoặc credential; không fallback sang upstream ngoài cấu hình. Chỉ truyền dữ liệu tối thiểu cần thiết, dùng đúng mục đích đã xác nhận; không bán/chia sẻ dữ liệu, quảng cáo, analytics hành vi hoặc AI training bên ngoài. GitHub/CI/dependency tooling chỉ source, tài liệu, fixture giả lập và dữ liệu build cần thiết; không gửi lịch sử trẻ/secret. Tài nguyên tĩnh bên ngoài nếu cần phải được kiểm soát, không tracking; ưu tiên đóng gói cục bộ. Kiểm kê provider/luồng dữ liệu, mục đích, quyền, log, retention tại PRIVACY.md (II.9 chưa duyệt). AES-256-GCM, TLS 1.2+, certificate pinning, RBAC, 90 ngày và Hybrid Deletion giữ nguyên. Kiểm soát egress do OGK thực hiện theo allowlist, không mở rộng giám sát toàn máy hoặc ảnh hưởng NT6. Xác minh bằng test và review source, dependency, provider config và lưu lượng lab.
+
+Điều chỉnh Owner về Cloud Backup: KHÔNG tích hợp tính năng Cloud Backup/Restore vào MVP, không có UI/API/lịch tự động sao lưu cloud hoặc tác vụ OGK gọi backup provider. Người triển khai chịu trách nhiệm cấu hình hạ tầng, kiểm tra backup/snapshot tự động của Railway hoặc bản sao do mình tạo, chính sách lưu/xóa, kiểm soát truy cập và phục hồi an toàn. Persistent Volume là lưu trữ chính, không phải tính năng backup. Không tự bật hoặc cấu hình backup chứa activity trong phạm vi OGK. Không miễn trừ II.7/II.8: nếu bản sao/snapshot tồn tại ngoài ứng dụng, không đưa database phục hồi vào hoạt động khi chưa xác minh retention, cutoff/generation hiện hành từ nguồn đáng tin không bị rollback cùng snapshot và không hồi sinh dữ liệu; khi không chứng minh được thì không phục hồi dữ liệu hoạt động cũ. Dùng fixture stale snapshot trong lab để kiểm chứng quy trình/gate, không xây Cloud Backup/Restore. Chi tiết trách nhiệm triển khai, snapshot mặc định/provider, TTL và restore fence vẫn OPEN tại Q4/II.9/Plan; chưa xác minh cấu hình Railway thực tế.
+
+Owner duyệt II.4 có điều kiện xác nhận phạm vi hạ tầng với giảng viên (PaaS thay VPS lab và dữ liệu tối thiểu qua provider/DNS). Không coi Railway/DNS không phải bên thứ ba theo nghĩa tổ chức; không tuyên bố đã được giảng viên chấp nhận. Trước xác nhận, dùng Local/LAN/fixture an toàn cho phần nghiệm thu cần thiết; không tự mở rộng phạm vi xử lý ngoài lab. Chỉ dữ liệu giả lập và môi trường có đồng ý. Provider DNS, pin rotation/TLS termination, gói/vùng/domain, provider log và cấu hình triển khai chưa chốt. Q1–Q5 OPEN. II.9, III–V và toàn bộ Constitution/Plan chưa duyệt; không triển khai/CI/deploy.
+
+### Review 2B final cases (existing AC/task; NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2B-01 | Đồng bộ Agent chỉ đến OGK-Server Railway đã xác thực; không gửi token/event ngoài scope | AC-038 | T014 |
+| 2B-02 | Redeploy BE giữ SQLite/WAL trên Persistent Volume; reconnect/idempotency; test Cloud Lab sau gate giảng viên | AC-012 | T057 |
+| 2B-03 | TLS/pin đúng, sai hoặc chứng chỉ không hợp lệ: reject khi sai, không downgrade | AC-038 | T014 |
+| 2B-04 | DNS bị chặn xử lý cục bộ, không forward đến resolver | AC-023 | T045 |
+| 2B-05 | DNS được phép phân giải đúng bằng resolver đã cấu hình; Q3 fixture | AC-023 | T045 |
+| 2B-06 | DNS query không đính kèm child_id/device_id/fingerprint/credential/history từ OGK | AC-023 | T045 |
+| 2B-07 | Dependency/source/traffic review không truyền telemetry ngoài phạm vi | AC-007 | T008 |
+| 2B-08 | Log OGK/Railway không chứa token/key/history; kiểm tra cấu hình provider trước deploy | AC-007 | T008 |
+| 2B-09 | Field nhạy cảm trong SQLite mã hóa AES-256-GCM, thiếu khóa không plaintext | AC-040 | T016 |
+| 2B-10 | Không có chức năng Cloud Backup/Restore trong MVP; operator review snapshot; stale fixture restore gate không hồi sinh activity đã xóa/hết hạn, không rollback generation/cutoff | AC-029 | T075 |
+| 2B-11 | OGK từ chối kết nối ra ngoài allowlist; không fallback trái phạm vi | AC-007 | T008 |
+| 2B-12 | Egress không ảnh hưởng ngoại lệ an toàn/giáo dục, test NT6 an toàn lab | AC-006 | T030 |

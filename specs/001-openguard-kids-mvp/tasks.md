@@ -28,7 +28,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T007 [US1] Viết test RED tại `tests/lab/test_visibility.py`: AC-001 FR-001: kiểm tra biểu tượng/khởi động, đóng/lỗi Child Dashboard, mất Status UI, phục hồi công khai và Agent tự dừng theo F5 nếu không thể hiển thị. (Refs: FR-001)
 
-- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007)
+- [ ] T008 [US1] Viết test RED tại `tests/lab/test_safety_scope.py`: AC-007 FR-007; 2A-15–22 privacy canary, source/dependencies, cache/log/traffic/backup/error review. (Refs: FR-007) Review 2B cases: 2B-07, 2B-08, 2B-11 (see spec/traceability).
 
 - [ ] T009 [US1] Viết test RED tại `tests/lab/test_runtime.py`: AC-008 FR-008; AC-042 FR-042: ba tiến trình, quyền/phiên, lỗi Service và SCM recovery, IPC/ACL, gỡ bình thường; không chạy ẩn. (Refs: FR-008, FR-042) Review 2C cases: 2C-16 (see spec/traceability).
 
@@ -40,11 +40,11 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T013 [US1] Viết test RED tại `tests/integration/test_session.py`: AC-037 FR-037. (Refs: FR-037) Review 2C cases: 2C-05, 2C-06, 2C-07 (see spec/traceability).
 
-- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability).
+- [ ] T014 [US1] Viết test RED tại `tests/lab/test_tls.py`: AC-038 FR-038. (Refs: FR-038) Review 2C cases: 2C-08 (see spec/traceability). Review 2B cases: 2B-01, 2B-03 (see spec/traceability).
 
 - [ ] T015 [US1] Viết test RED tại `tests/integration/test_device_auth.py`: AC-039 FR-039. (Refs: FR-039) Review 2C cases: 2C-09, 2C-10, 2C-18 (see spec/traceability).
 
-- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability).
+- [ ] T016 [US1] Viết test RED tại `tests/unit/test_crypto.py`: AC-040 FR-040. (Refs: FR-040) Review 2C cases: 2C-11, 2C-12, 2C-17 (see spec/traceability). Review 2B cases: 2B-09 (see spec/traceability).
 
 - [ ] T017 [US1] Viết test RED tại `tests/integration/test_persistence.py`: AC-044 FR-044. (Refs: FR-044)
 
@@ -74,7 +74,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## US2 — Quản lý thời gian có giải thích và ngoại lệ an toàn
 
-- [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006)
+- [ ] T030 [US2] Viết test RED tại `tests/lab/test_safety.py`: AC-006 FR-006. (Refs: FR-006) Review 2B cases: 2B-12 (see spec/traceability).
 
 - [ ] T031 [US2] Viết test RED tại `tests/lab/test_quota.py`: AC-014 FR-014. (Refs: FR-014)
 
@@ -106,7 +106,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022)
 
-- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023)
+- [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability).
 
 - [ ] T046 [US3] Viết test RED tại `tests/unit/test_categories.py`: AC-024 FR-024. (Refs: FR-024)
 
@@ -132,7 +132,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T056 [US4] Viết test RED tại `tests/integration/test_commands.py`: AC-011 FR-011. (Refs: FR-011)
 
-- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012)
+- [ ] T057 [US4] Viết test RED tại `tests/integration/test_offline_sync.py`: AC-012 FR-012. (Refs: FR-012) Review 2B cases: 2B-02 (see spec/traceability).
 
 - [ ] T058 [US4] Viết test RED tại `tests/unit/test_expiry.py`: AC-013 FR-013. (Refs: FR-013)
 
@@ -170,7 +170,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T074 [US5] Viết test RED tại `tests/lab/test_child_reports.py`: AC-028 FR-028. (Refs: FR-028) Review 2C cases: 2C-24, 2C-26 (see spec/traceability).
 
-- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, backup, ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability).
+- [ ] T075 [US5] Viết test RED tại `tests/integration/test_deletion.py`: AC-029 FR-029: II.7 kiểm tra 89/90/91 ngày, hiển thị expiry/countdown cho hai vai trò, sync trễ, offline/startup, loại dữ liệu hết hạn, quyền parent xóa; II.8 Hybrid: test cutoff trước/tại/sau, nhiều Agent offline, giữ dữ liệu mới đáng tin, retry/race, clock rollback/reboot/mất anchor, khoảng thời lượng vắt cutoff, stale snapshot fixture/restore gate (operator backup, no MVP backup feature), ACK từng thiết bị; Q4 chi tiết mở. (Refs: FR-029) Review 2C cases: 2C-28, 2C-29 (see spec/traceability). Review 2B cases: 2B-10 (see spec/traceability).
 
 - [ ] T076 [US5] Viết test RED tại `tests/contract/test_privacy_inventory.py`: AC-030 FR-030. (Refs: FR-030)
 
@@ -212,3 +212,6 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 - Chạy Windows lab với người trưởng thành đóng vai và thiết bị có đồng ý; không gọi dịch vụ khẩn cấp thật.
 - Scope MUST: tất cả AC tương ứng phải có PASS. Optional là điểm cộng, không thay MUST.
 - Sau implementation chạy converge; chưa có Converged trong gói này.
+
+## II-2B scope constraint
+No Cloud Backup/Restore implementation task. T075/T082 verify deletion protections using synthetic stale snapshot fixtures and operator-controlled restore procedure, not a backup service. Cloud Lab redeploy/persistence evidence under T057/T065 and Plan after instructor confirmation; all existing tasks unchecked. Owner duyệt II.4 có điều kiện xác nhận phạm vi hạ tầng với giảng viên (PaaS thay VPS lab và dữ liệu tối thiểu qua provider/DNS). Không coi Railway/DNS không phải bên thứ ba theo nghĩa tổ chức; không tuyên bố đã được giảng viên chấp nhận. Trước xác nhận, dùng Local/LAN/fixture an toàn cho phần nghiệm thu cần thiết; không tự mở rộng phạm vi xử lý ngoài lab. Chỉ dữ liệu giả lập và môi trường có đồng ý. Provider DNS, pin rotation/TLS termination, gói/vùng/domain, provider log và cấu hình triển khai chưa chốt. Q1–Q5 OPEN. II.9, III–V và toàn bộ Constitution/Plan chưa duyệt; không triển khai/CI/deploy.

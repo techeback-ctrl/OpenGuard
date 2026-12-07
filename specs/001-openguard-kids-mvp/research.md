@@ -27,3 +27,6 @@ Argon2id, AES-256-GCM (Server env key, Agent DPAPI/ACL), refresh rotation, scope
 
 ## Railway Cloud Lab selection (2026-12-07)
 Railway selected by Owner as Cloud Lab infrastructure, not approval of all II.4. Retain LAN deployment compatibility and mandated stack. PaaS interpretation, certificate pin rotation and provider access/backup/deletion semantics remain open; see decisions and clarifications.
+
+## II-2B — current decision
+Railway Cloud Lab and limited infrastructure/DNS data handling approved by Owner, subject to instructor confirmation. No Cloud Backup/Restore feature; primary persistent storage only, operator responsibility for infrastructure copies. Existing retention/deletion requirements remain, including conditional restore verification against current deletion state; no claim about actual provider snapshot settings. Implementation, provider choice details and benchmarks pending.

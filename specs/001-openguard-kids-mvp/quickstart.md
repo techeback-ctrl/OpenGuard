@@ -18,3 +18,6 @@ Review 2C: execute cases 2C-01–30 per spec and traceability, including crypto 
 
 ## Target environments (design only)
 Local/LAN for development and controlled acceptance; Railway selected as Cloud Lab using the same backend and SQLite/SQLAlchemy on persistent storage. Deployment instructions, trusted certificates/pins and verification receipts remain to implement after approval gates. No Railway project or deployed endpoint has been verified. Use synthetic data only.
+
+## Review 2B acceptance guidance
+Run 2B-01–12 from spec and traceability on consented synthetic lab; Railway tests only after required instructor confirmation and explicit deploy authorization. Verify persistent volume, scoped TLS/pin, DNS, provider logs, egress/NT6. No Cloud Backup/Restore feature; operator checks infra backup settings and any copies. 2B-10 uses synthetic stale snapshot and restore gate only; no old activity restore if current generation/cutoff cannot be proved. Do not run tests with actual children.

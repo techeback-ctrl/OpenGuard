@@ -26,3 +26,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 
 - [ ] CHK017 II.5: Argon2id, lock/rate limit, session/CSRF, TLS pin, device token/rotation, AES-256-GCM/DPAPI/ACL, scoped RBAC/IDOR; cases 2C-01–18; Owner design approved, reviewer/test pending.
 - [ ] CHK018 II.6: shared report engine, same scoped synchronized dataset, audit, offline freshness/pending, retention/hybrid cache invalidation; cases 2C-19–30; Owner design approved, reviewer/test pending.
+
+- [ ] CHK019 II.4: conditional Railway/LAN + scoped provider/DNS, minimum egress, no unauthorized transfer/telemetry, NT6, no Cloud Backup/Restore feature, operator responsibility and stale snapshot gate, 2B-01–12; instructor confirmation and reviewer/test pending. Owner design approved only.

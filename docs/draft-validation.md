@@ -26,3 +26,6 @@ Owner approved II.1, II.2 (all proposed technical details), II.3. Refined existi
 
 ## II-2C — partial approval (2026-12-07)
 Owner approved entire II.5/II.6 proposed design. Mapped 30 cases into existing AC/task IDs; 44 FR, 44 AC, 90 tasks unchanged. II.4/II.9 pending; Q1–Q5 OPEN. No checklist/test marked PASS, no implementation/CI/deploy or official speckit-analyze.
+
+## II-2B — conditional partial approval (2026-12-07)
+Owner approved revised II.4.1–II.4.10 with instructor confirmation and explicit exclusion of Cloud Backup/Restore feature; operator responsible for infrastructure copies. 12 final cases mapped into existing 44 FR/44 AC/90 unchecked tasks. II.9, III–V, Q1–Q5 and instructor confirmation pending. No checklist/test marked PASS, no code/CI/deploy/official analyze.
