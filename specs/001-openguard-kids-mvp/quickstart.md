@@ -24,3 +24,6 @@ Run 2B-01–12 from spec and traceability on consented synthetic lab; Railway te
 
 ## 2D.1 and Q5 acceptance guidance (design only)
 Review 2D.1-01–22 against PRIVACY.md, actual migration, SQLite files and API in consented synthetic lab; no cloud backup feature. Q5 B selected: demonstrate one shared child budget across devices, switching devices does not allocate a separate budget; define simultaneous/offline/reconnect/clock/reset/deletion scenarios and expected results in Q5 before implementation. Q1/Q2/Q4 and 2D.2–2D.4 remain open. No deployment or tests run.
+
+## 2D.2 acceptance guidance (design only)
+Review 2D.2-01–30 on consented Windows 10/11 lab VMs; test local DB/config/DPAPI/ACL, scope/IPC, policy cache, outbox crash/retry, deletion/ACK and report freshness. Offline quota example 90 min shared, confirmed used 70, two devices cache remaining 20 each; sequential offline use up to 20 each yields 110 total; accepted overrun. Do not reset cached allowance on restart/clock rollback; verify reconcile/reset/expiry and simultaneous usage after Q5/Q2/Q1/Q4 design approval. No claim of strict global cap while offline. No deployment or tests run.

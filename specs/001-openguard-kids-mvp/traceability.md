@@ -146,3 +146,39 @@ All cases refine current AC/tasks (NOT RUN); II.4/II.9 pending, Q1–Q5 OPEN.
 | 2D.1-22 | Không có feature Cloud Backup/Restore; operator restore gate | AC-029 | T075 |
 
 Q5 B quota scope selected, AC-014/T031,T037 and AC-010/012/027/029 cross-checks remain blocked for algorithm/semantics and Q4/Q1/Q2 as applicable. No new FR/AC/task IDs. II.9 partial.
+
+## II-2D.2 — reviewed Agent cases (NOT RUN)
+| Case | Acceptance expected | AC | Test task |
+|---|---|---|---|
+| 2D.2-01 | ProgramData ACL đúng phạm vi, gồm DB/WAL/SHM/secret/log/temp | AC-042 | T009 |
+| 2D.2-02 | Standard User không ghi DB/config | AC-042 | T009 |
+| 2D.2-03 | Standard User không đọc trực tiếp DB/secret theo ACL thiết kế | AC-042 | T009 |
+| 2D.2-04 | Child Dashboard chỉ nhận dữ liệu đúng scope qua IPC | AC-008 | T009 |
+| 2D.2-05 | Phiên Windows ngoài binding không bị thu thập hoạt động | AC-008 | T009 |
+| 2D.2-06 | DPAPI theo danh tính Service giải mã được qua restart | AC-040 | T016 |
+| 2D.2-07 | Copy DPAPI blob sang máy khác không giải mã bằng thông tin thông thường | AC-040 | T016 |
+| 2D.2-08 | Không có refresh token thô trong DB/log | AC-039 | T015 |
+| 2D.2-09 | Mất khóa AES/DPAPI không fallback plaintext, báo lỗi minh bạch | AC-040 | T016 |
+| 2D.2-10 | Policy sai integrity/scope bị từ chối | AC-033 | T060 |
+| 2D.2-11 | Policy version rollback trái phép bị từ chối | AC-033 | T060 |
+| 2D.2-12 | Policy cache offline tuân Q2 sau duyệt | AC-013 | T058 |
+| 2D.2-13 | Local ActivityEvent đúng 7 field/9 type | AC-026 | T071 |
+| 2D.2-14 | Dữ liệu cấm không lưu DB/log/outbox | AC-007 | T008 |
+| 2D.2-15 | Mất Status UI dừng thu thập và hạn chế | AC-001 | T007 |
+| 2D.2-16 | Mất mạng đệm sự kiện hợp lệ | AC-012 | T057 |
+| 2D.2-17 | Retry cùng lô không tạo event trùng | AC-012 | T057 |
+| 2D.2-18 | Restart sau send trước ACK phục hồi lô đúng, không đổi payload/key tùy tiện | AC-012 | T057 |
+| 2D.2-19 | Restart không tự reset quota hoặc cấp lại snapshot | AC-014 | T031 |
+| 2D.2-20 | Clock rollback không tăng quota | AC-018 | T035 |
+| 2D.2-21 | Đổi máy online không nhận lại quota độc lập | AC-014 | T031 |
+| 2D.2-22 | Nhiều máy offline: mỗi máy dùng tối đa số dư hợp lệ đã lưu trừ phần dùng local chưa tính; chấp nhận tổng vượt; kiểm tra reconnect/idempotency, đồng thời/reset/expiry theo Q5/Q2 sau duyệt | AC-014 | T031 |
+| 2D.2-23 | Retry add15 không cộng trùng, scope shared quota theo Q5 | AC-011 | T056 |
+| 2D.2-24 | Activity quá 90 ngày tự dọn offline/startup | AC-029 | T075 |
+| 2D.2-25 | Hybrid generation/cutoff mới: xóa scope và vô hiệu lô cũ/cache | AC-029 | T075 |
+| 2D.2-26 | Mất mạng sau commit xóa trước ACK: retry ACK không hồi sinh | AC-029 | T075 |
+| 2D.2-27 | Báo cáo offline có last sync và local pending, không giả số dư live | AC-005 | T072 |
+| 2D.2-28 | DB/WAL/SHM/log không chứa plaintext nhạy cảm bị cấm; kiểm tra xóa | AC-040 | T016 |
+| 2D.2-29 | Gỡ Agent được ủy quyền bình thường, xử lý dữ liệu theo phạm vi đã duyệt | AC-042 | T009 |
+| 2D.2-30 | Privacy Quality Gate kiểm kê field/tệp/metadata, reject mục chưa duyệt | AC-030 | T076 |
+
+2D.2-22 updated per Owner: cached remaining quota per offline device; aggregate overrun accepted. Q5 algorithm/semantics open. No new FR/AC/task IDs. II.9 partial.

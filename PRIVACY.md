@@ -39,7 +39,7 @@ Hybrid Deletion Generation: mỗi trẻ có generation hiện hành và deleted_
 ## Review 2A — approved source minimization and schema
 II.1: phân loại A (ActivityEvent, tối đa 90 ngày), B (xử lý tức thời: PID, đường dẫn executable chỉ để hash, SHA-256 ứng dụng kiểm tra, trạng thái lock/idle, DNS name đầy đủ chỉ để phân giải/đối chiếu F2; không lưu lịch sử các trường này), C (quản trị: tài khoản, thiết bị, fingerprint digest, policy gồm hash danh sách, audit IP thay đổi luật, metadata đồng bộ/xóa tối thiểu; inventory riêng, TTL chờ Q4). Thu thập tối thiểu ngay tại nguồn, kiểm tra trước lưu cục bộ, upload và ghi server; không dùng bảng phụ để mở rộng theo dõi.
 
-II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/Server, reject trường lạ, sai kiểu, type lạ, subject URL/path, duration âm. UTC datetime, ID chuỗi/UUID, subject/duration_sec nullable khi không áp dụng nhưng đủ 7 keys. app_start/app_stop là phiên sử dụng foreground, không phải vòng đời process; app_stop chứa duration giây thực đo bằng monotonic clock, loại lock/idle >5 phút, không tính process nền; đo quota hoạt động thiết bị riêng, không cộng thời lượng trùng. Xác định foreground PID và idle trong phiên người dùng (không đọc title, phím hoặc nội dung); Core Service xử lý qua IPC đã xác thực, gate hiển thị I-01. DNS proxy xử lý tên miền con cho policy, báo cáo chỉ lưu registrable domain theo Public Suffix List cục bộ (không gửi dữ liệu ra ngoài để chuẩn hóa); domain_query không có duration, giữ II.10. Cách diễn giải tên miền cấp hai cần đối chiếu giảng viên nếu khác. Hybrid metadata ngoài ActivityEvent; không thêm field/type.
+II.2: đúng 7 trường, 9 loại sự kiện F3; Pydantic strict schema Agent/Server, reject trường lạ, sai kiểu, type lạ, subject URL/path, duration âm. UTC datetime, ID chuỗi/UUID, subject/duration_sec nullable khi không áp dụng nhưng đủ 7 keys. app_start/app_stop là phiên sử dụng foreground, không phải vòng đời process; app_stop chứa duration giây thực đo bằng monotonic clock, loại lock/idle >5 phút, không tính process nền; đo usage cục bộ theo thiết bị để phục vụ quota chung theo trẻ (Q5 B), không đếm trùng sự kiện; cách gộp đồng thời Q5 OPEN. Xác định foreground PID và idle trong phiên người dùng (không đọc title, phím hoặc nội dung); Core Service xử lý qua IPC đã xác thực, gate hiển thị I-01. DNS proxy xử lý tên miền con cho policy, báo cáo chỉ lưu registrable domain theo Public Suffix List cục bộ (không gửi dữ liệu ra ngoài để chuẩn hóa); domain_query không có duration, giữ II.10. Cách diễn giải tên miền cấp hai cần đối chiếu giảng viên nếu khác. Hybrid metadata ngoài ActivityEvent; không thêm field/type.
 
 II.3: không triển khai đọc nội dung tài liệu/tin nhắn/email, title, full URL, keystroke, screenshot, lịch sử trình duyệt, clipboard, microphone/webcam hoặc giải mã HTTPS để giám sát. Kiểm soát nhiều lớp từ source, privacy boundary, cache, transport, server đến audit; lỗi chỉ log mã lỗi, thời điểm, component và scope tối thiểu; không log nguyên payload, debug/crash dump hoặc backup chứa nội dung bị cấm. Test bằng fixture giả lập và review source/dependencies, DB/cache/log/traffic/backup, không thử trẻ thật.
 
@@ -248,3 +248,196 @@ Flow: P request → S → A ACK; P status. Retention/deletion: Pending until all
 - No raw passwords/tokens/keys, full URLs, PID/path history, full DNS query history, duplicate report history, or Cloud Backup feature. Operator copies subject to restore gate. Evaluate secure_delete, foreign keys, WAL/checkpoint, cleanup/VACUUM and encrypted storage; no absolute physical erasure claim. See AC-030/T076/T083 and 2D.1-01–22.
 
 II.9 vẫn PARTIAL REVIEW — chỉ 2D.1 A–J được duyệt; 2D.2 Windows Agent, 2D.3 Transient/Transport, 2D.4 Infrastructure Provider chưa review/duyệt. Không phê duyệt toàn bộ II.9, Nguyên tắc II, III–V, Constitution/Spec/Plan. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab được phép. Không chạy implementation, CI, deploy, test hoặc speckit-analyze.
+
+## II-2D.2 — Windows Agent inventory (reviewed logical groups; current scope)
+Review 2D.2 A–J được Owner duyệt ở mức thiết kế inventory Agent: (A) Core Service LocalSystem quản lý SQLite trong ProgramData, Status UI/Child Dashboard Standard User nhận dữ liệu qua IPC xác thực và đúng scope, ACL hạn chế đọc/ghi DB/WAL/SHM/secret; giữ I-01, gỡ bình thường; (B) 12 nhóm logic L01–L12, chỉ lưu field/bảng thực sự cần, không chốt số bảng vật lý; (C) device binding tối thiểu, chỉ phiên Windows được phép, cache chính sách hợp lệ gần nhất, xác minh scope/version/integrity, không sao chép toàn bộ history Server; (D) đúng 7 field/9 type ActivityEvent, outbox metadata riêng, tham chiếu ổn định, tránh sao chép payload, retry idempotent; (E) AES-256-GCM cho field nhạy cảm, khóa Agent độc lập với Server, DPAPI theo danh tính Service kết hợp ACL, access token RAM, refresh credential được bảo vệ, IPC đúng phạm vi; (F) quota chung theo trẻ với ngoại lệ offline được chọn bên dưới, thuật toán Q5 OPEN; (G) 90 ngày từ ts, Hybrid Deletion local, đối soát trước upload, transaction xóa/outbox/cache, ACK sau commit, kiểm tra SQLite/WAL/SHM, không cam kết xóa vật lý tuyệt đối; (H) báo cáo offline tối thiểu, phân biệt snapshot đồng bộ và local pending, ưu tiên RAM, report_cache chỉ nếu cần qua restart; (I) không thu/lưu nội dung cấm, không lịch sử heartbeat/quota chi tiết, không Cloud Backup/Restore hoặc replica đầy đủ database Railway; (J) Privacy Inventory Quality Gate kiểm kê field/tệp/config/secret/metadata/schema, 30 case 2D.2, retention mới Q4 OPEN. Tên bảng, đường dẫn, trường ứng viên, Windows user binding cụ thể, IPC, stable event_ref, local journal mode/secure_delete/checkpoint/VACUUM, cấu trúc lồng nhau, khóa/credential lifecycle và TTL còn phải đặc tả và nghiệm thu, không mặc nhiên phê duyệt schema vật lý. Không tuyên bố ngăn OS Administrator hoặc xóa mọi dấu vết SSD/pagefile/snapshot.
+
+Q5 B — OFFLINE CACHED REMAINING QUOTA (Owner selected 2026-12-07, 2D.2): online vẫn quota chung theo Child, không cấp một hạn mức ngày độc lập cho mỗi Device. Khi device offline, cho phép dùng tối đa thời gian quota còn lại hợp lệ đã lưu từ lần xác nhận Server gần nhất cho kỳ quota tương ứng; trừ phần đã dùng cục bộ chưa được tính trong snapshot, không cộng lại cùng phần ngân sách do restart/reconnect lỗi/chuyển offline nhiều lần hoặc clock rollback. Đây là giới hạn sử dụng cục bộ dựa trên snapshot, không phải phần quota được Server giữ chỗ độc quyền. Owner CHẤP NHẬN tổng thời gian nhiều máy offline có thể vượt quota chung do cùng snapshot hoặc snapshot khác thời điểm; không yêu cầu reservation/lease chỉ để ngăn overrun trong trạng thái offline. Ví dụ minh họa: 90 phút/ngày, Server đã xác nhận dùng 70, hai máy cùng lưu còn 20; mỗi máy có thể dùng tối đa 20 offline, nếu sử dụng lần lượt thì tổng 110 phút, vượt 20. Phải hiển thị offline/last sync và không coi snapshot là số dư chung live. Khi kết nối lại phải xác thực Server, đối soát quota và dữ liệu hợp lệ, phản ánh thời gian thực đã dùng theo semantics Q5, không ghi trùng hoặc tự cấp lại quota; không âm thầm bỏ thời gian vượt để làm đẹp số liệu. Không tự chốt xử lý phần vượt, khấu trừ sang ngày sau, cách khóa/cảnh báo khi hết quota, reset qua ngày, trường hợp không có snapshot hợp lệ, đồng thời device-seconds vs union, đồng bộ/đối soát/atomicity, thay đổi luật/cộng giờ hay tương tác xóa lịch sử. Các mục này Q5/Q1/Q2/Q4 OPEN. Ngoại lệ offline không nới lỏng policy expiry Q2, NT6, I-01, TTL 90 ngày, Hybrid Deletion hoặc quyền scope. Không thêm trường ActivityEvent. Đây là lựa chọn sản phẩm của Owner, không phải yêu cầu nguyên văn đề bài; xác nhận với giảng viên nếu ảnh hưởng nghiệm thu.
+
+All fields below are reviewed candidates for authorized Core Service processing, not a frozen physical schema. Storage location as specified per group, under ACL-protected ProgramData if persistent. Standard User cannot directly read/write private DB/secret; Child-view receives only authorized business data via scoped IPC; no secret or raw DB exposure. ENC=AES-256-GCM; ACL=Windows and business scope. No new TTL approved; retention/deletion and flow given per group and inherited by each field. Optional fields need justification and may be omitted. L03 retention is max 90 days from ts, not necessarily keep local after ACK.
+
+### L01 DeviceBinding
+Storage: SQLite. Flow: Enrollment/authorized binding -> local; send only scoped identity as required. Retention/deletion: Revoke/re-pair: invalidate old scope/credentials; cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `device_id` | paired device identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `child_id` | authorized child scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `binding_status` | current enrollment/revocation status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `enrolled_at` | binding completion if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `display_alias` | minimal child label if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `windows_user_binding` | limit collection to authorized Windows identity/session; local only; exact identifier pending | ENC/ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L02 PolicyCache
+Storage: SQLite. Flow: Authenticated Server policy -> Agent; UI scoped explanation via IPC. Retention/deletion: Replace with verified current policy; expiry Q2; cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `policy_id` | policy identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `version` | verify revision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `scope` | verify child/device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `quota` | shared child weekday/weekend budget | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `schedule` | weekly 7×48 cells | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `app_rules` | allow/block app rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `domain_rules` | domain/subdomain rules | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `safety_constraints` | education/emergency exceptions | ACL/ENC if sensitive | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `integrity_marker` | verify integrity/signature | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_verified_at` | latest successful verification | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_authenticated_sync_at` | latest authenticated sync for offline expiry | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L03 ActivityEvent
+Storage: SQLite. Flow: Authorized local collection -> strict schema -> encrypted persist -> outbox -> pinned Server; own scoped views. Retention/deletion: 90 days from ts maximum; Hybrid cutoff/expiry and cache invalidation; post-ACK local retention Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `ts` | UTC event time | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `child_id` | child scope | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `type` | nine approved types | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `subject` | app or normalized domain; no URL/path | ENC | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `duration_sec` | actual app usage only where applicable | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+| `policy_id` | applied policy | ACL | Core Service; only approved scoped views/protocol | 90 days max from ts; Hybrid; Q4 local cache |
+
+### L04 OutboxBatch
+Storage: SQLite. Flow: Local batch envelope -> Server ACK; no duplicate payload. Retention/deletion: Dedupe/retry lifecycle; invalidate old generation and safely rebuild; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `batch_id` | local batch identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `idempotency_key` | stable retry identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `deletion_generation` | reject stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `status` | pending/send/ACK state | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `created_at` | batch lifecycle | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `retry_count` | bounded retry if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `next_retry_at` | retry scheduling if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `payload_digest` | optional payload consistency check | digest with appropriate protection | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L05 OutboxEventRefs
+Storage: SQLite. Flow: Local refs reconstruct approved immutable batch; no content duplication. Retention/deletion: Remove refs with batch/event deletion transaction; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `batch_id` | batch reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `event_ref` | stable technical local row reference; mechanism pending; not eighth logical ActivityEvent field | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `sequence` | optional stable ordering | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L06 QuotaState
+Storage: SQLite. Flow: Local usage -> authenticated Server reconcile/heartbeat; latest Server balance -> local UI. Retention/deletion: Current period only; no heartbeat history; reset/deletion/TTL Q4/Q5.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `child_id` | shared quota scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `device_id` | measurement source | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `quota_period` | quota period binding | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `local_used_sec` | local measurement; track usage not accounted by snapshot, exact algorithm pending | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_confirmed_remaining_sec` | last valid cached remaining balance, offline cap | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_quota_sync_at` | snapshot freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `policy_version` | associated policy | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `warning_state` | avoid duplicate warnings | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `grace_state` | grace state per Q1 | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `allocation_id` | conditional only if later algorithm needs it; no mandatory reservation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `allocated_sec` | conditional allocation size; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `allocation_expires_at` | conditional allocation expiry; not required by offline rule | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L07 LocalTimeAnchor
+Storage: SQLite or protected local state. Flow: Authenticated Server time -> Agent; minimum proof in transport if necessary. Retention/deletion: Replace invalid anchors; no history; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `server_time_utc` | authenticated UTC reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `monotonic_reference` | elapsed time reference | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `boot_context` | invalidate across reboot as needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `validity_context` | trust context | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `clock_uncertainty` | optional uncertainty proof | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L08 CommandReceipts
+Storage: SQLite. Flow: Scoped authenticated WS command -> local apply/ACK. Retention/deletion: Keep until replay/ACK risk resolved; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `command_id` | command identity and dedupe | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `kind` | lock/unlock/add15 allowlist | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `status` | actual processing result | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `expires_at` | reject stale commands | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `applied_at` | confirmed apply time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `ack_status` | ACK pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L09 RequestCache
+Storage: SQLite if needed. Flow: Child structured request -> Server; scoped parent response -> UI. Retention/deletion: Pending/decided cache scope and deletion Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `local_request_id` | offline request identity | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `server_request_id` | match server request | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `child_id` | request scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `device_id` | source device | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `kind` | allowed request type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `safe_subject` | app/domain if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `reason_code` | structured reason if needed | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `status` | pending/decision | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `response` | parent response | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `created_at` | request time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `decided_at` | decision time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `sync_state` | actual sync status | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L10 DeletionState
+Storage: SQLite. Flow: Server authoritative generation/cutoff -> local reconciliation before upload. Retention/deletion: Keep while needed to prevent resurrection; Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `child_id` | deletion scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `current_generation` | current accepted generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `deleted_through` | cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_reconciled_at` | latest completed reconcile if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L11 DeletionACK
+Storage: SQLite or combined L10. Flow: Local transaction commit -> retry ACK to Server. Retention/deletion: Keep pending ACK; completed cleanup Q4.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `receipt_ref` | receipt linkage if needed | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `generation` | applied generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `deleted_through` | applied cutoff | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `local_commit_status` | actual local commit | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `ack_status` | pending/sent | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `completed_at` | local completion time | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### L12 ReportCache
+Storage: RAM preferred; optional encrypted SQLite if needed. Flow: Scoped Server snapshot/local pending -> child UI; no full history. Retention/deletion: Invalidate on expiry/deletion/scope change; cache TTL Q4; Q5 aggregation.
+
+| Field | Purpose | Protection | Access | Retention/deletion |
+|---|---|---|---|---|
+| `child_id` | report scope | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `report_kind` | allowed view type | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `period_start` | report period start | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `period_end` | report period end | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `snapshot_payload` | minimum report data if needed; nested inventory before use | ENC | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `last_sync_at` | freshness | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `deletion_generation` | invalidate stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+| `earliest_source_expiry` | invalidate aggregates with expired sources | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 |
+
+### Outside SQLite — reviewed storage/security/config
+| Data | Storage | Purpose | Protection/access | Retention/deletion |
+|---|---|---|---|---|
+| Refresh Token | DPAPI-protected credential blob | renew device auth | Service identity DPAPI + ACL; Core only | Q4 rotation/expiry/revoke |
+| Access Token | RAM | pinned HTTPS/WSS auth | Core only, no plaintext disk/log | 15 min validity; discard on revoke/expiry |
+| Agent AES key | DPAPI-protected key blob | local field encryption | separate from Server; Core only | key lifecycle Q4/Plan |
+| Key ID if needed | security metadata | choose key | ACL; Core only | Q4/Plan |
+| Policy verification key | protected config | verify policy | ACL if public; protect secret if HMAC; exact integrity design pending | Q4/Plan rotation |
+| Pairing code | RAM | enrollment | scoped transient processing | 10 min validity; no durable history |
+| IPC credential if needed | RAM or protected storage | authenticate IPC | scoped component, ACL/DPAPI if secret | Q4/Plan |
+| server_base_url | config | allowed endpoint | ACL; Core | replace authorized config |
+| trusted_pin_set | config | authenticate server | ACL; Core | authorized rotation/Plan |
+| pinset_version (optional) | config | pin update version | ACL | rotation/Plan |
+| trusted_ca_reference (if lab) | config | certificate trust | ACL | replace authorized config |
+| dns_upstream | config | configured resolver | ACL | Q3/Plan |
+| schema_version | migration/config metadata | schema compatibility | ACL | current version; Q4 |
+| log timestamp | protected local log | technical error time | ACL; authorized operator | Q4 |
+| log component | protected local log | error origin | ACL; authorized operator | Q4 |
+| log error_code | protected local log | classify errors | ACL; authorized operator | Q4 |
+| log severity (optional) | protected local log | prioritize error | ACL; authorized operator | Q4 |
+| log scope (minimum if needed) | protected local log | locate technical issue | ACL; authorized operator | Q4 |
+
+Suggested layout: ProgramData/OpenGuardKids/{data/agent.db and related WAL/SHM if used, security/credentials.dpapi and keys.dpapi, config/agent.json and trusted-pins.json, logs/agent.log}. Names are not frozen; ACL includes parent directory and all temp/sidecar files. No raw credentials or activity in logs. Transient PID/executable path/hash/idle/lock/full DNS qname, decrypted report data and access token not deliberately persisted; 2D.3 pending, no guarantees about OS pagefile/crash dumps. SQLite physical identifiers, encryption metadata and nested cache payloads need review before adding. No Cloud Backup/Restore feature. Operator copies obey existing restore gate.
+
+CURRENT STATUS: II.9 PARTIAL — 2D.1 và 2D.2 A–J đã được Owner duyệt; 2D.3 Transient/Transport và 2D.4 Infrastructure Provider còn pending. Không phê duyệt toàn bộ II.9, Nguyên tắc II, III–V, Constitution/Spec/Plan. Q1–Q5 OPEN; II.4 vẫn có điều kiện xác nhận giảng viên. Chỉ dữ liệu giả lập trong lab được phép. Không thực hiện implementation, CI, deploy, test hoặc speckit-analyze.

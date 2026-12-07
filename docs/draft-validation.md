@@ -32,3 +32,6 @@ Owner approved revised II.4.1–II.4.10 with instructor confirmation and explici
 
 ## II-2D.1 partial review approval (2026-12-07)
 A–J approved for Server inventory only; Q5 B shared child quota selected, previous per-device MVP proposal superseded. Q4/Q5 remain OPEN. 22 cases mapped to existing 44 FR/44 AC/90 unchecked tasks. 2D.2–2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or physical schema verification.
+
+## II-2D.2 partial review approval (2026-12-07)
+A–J approved for Agent inventory only; 12 logical groups, candidate fields not frozen. Q5 B refined by cached remaining quota offline, aggregate offline overrun accepted. Q4/Q5 OPEN. 30 cases mapped to existing 44 FR/44 AC/90 unchecked tasks; 2D.3–2D.4, II.9 and whole II not ratified. No code, CI, deploy, test, official analyze or physical schema verification.

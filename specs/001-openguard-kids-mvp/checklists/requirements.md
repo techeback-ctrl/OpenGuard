@@ -30,3 +30,5 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 - [ ] CHK019 II.4: conditional Railway/LAN + scoped provider/DNS, minimum egress, no unauthorized transfer/telemetry, NT6, no Cloud Backup/Restore feature, operator responsibility and stale snapshot gate, 2B-01–12; instructor confirmation and reviewer/test pending. Owner design approved only.
 
 - [ ] CHK020 II-2D.1 A–J Owner-approved partial Server inventory; field-level coverage, nested/candidate metadata, protection/ownership, no duplicate history, SQLite/WAL deletion and Quality Gate; 22 cases NOT RUN. Q4 retention and 2D.2–2D.4 pending. Q5 B shared quota selected; concurrency/offline/reset/deletion semantics and instructor review if needed remain OPEN. No full II.9 approval.
+
+- [ ] CHK021 II-2D.2 A–J Owner-approved partial Agent inventory; L01–L12 candidates, DPAPI/ACL/IPC, 7 fields, outbox, Hybrid Deletion/ACK, offline reports and Quality Gate, 30 cases NOT RUN. Cached remaining quota offline and aggregate overrun accepted; Q5 algorithm and Q4 retention OPEN; 2D.3–2D.4 pending. No full II.9 approval.
