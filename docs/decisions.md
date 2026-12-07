@@ -12,14 +12,14 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
-Current as of IV-FINAL-RATIFICATION (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending wording about II.9 and whole Principles II–IV is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-FINAL-RATIFICATION and IV-FINAL-RATIFICATION. Earlier IV-4A–4D receipt claiming valid references did not detect empty/misplaced references; QA01 corrects this specific document defect without rewriting historical decisions. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
+Current as of V-5A–5D (2026-12-07). Earlier dated review/approval snapshots and verbatim decisions are historical. Prior pending wording about II.9 and whole Principles II–IV is superseded only as to Owner principle/design approval by II-2D-FINAL-RATIFICATION, II-FINAL-RATIFICATION, III-FINAL-RATIFICATION and IV-FINAL-RATIFICATION. Earlier IV-4A–4D receipt claiming valid references did not detect empty/misplaced references; QA01 corrects this specific document defect without rewriting historical decisions. All other decisions, exclusions and gates remain unchanged; current approval follows docs/decisions.md.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
 | II. Tối thiểu dữ liệu và quyền riêng tư | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (II.1–II.10); II.4 CONDITIONAL — instructor confirmation pending; Q1–Q5 OPEN; II.9 prior approval preserved; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (III.1–III.13 and 3A–3D; III-FINAL-RATIFICATION); technical gates OPEN; runtime NOT RUN; whole Constitution NOT RATIFIED |
 | IV. Kiểm thử trước và bằng chứng trung thực | RATIFIED BY OWNER — PRINCIPLE AND DESIGN ONLY (IV.1–IV.16 and 4A–4D; IV-FINAL-RATIFICATION); runtime NOT RUN; V and whole Constitution NOT RATIFIED |
-| V. Kiến trúc đơn giản, module rõ ràng | PENDING |
+| V. Kiến trúc đơn giản, module rõ ràng | V.1–V.16 / 5A–5D APPROVED BY OWNER — PRINCIPLE AND DESIGN DIRECTIONS ONLY; V.8 source <=500 lines/file and <=40 lines/function; whole V NOT RATIFIED; pending Final Ratification; runtime NOT RUN |
 
 ## II-07 — II.7: Minh bạch thời hạn lưu trữ
 - Date: 2026-12-05 (Asia/Ho_Chi_Minh).
@@ -588,3 +588,81 @@ Retained scope: 4A IV.1–IV.4 TDD; 4B IV.5–IV.8 test strategy/safe lab; 4C IV
 Prior IV-4A–4D document validation had a false-negative reference completeness check: missing references produced zero unknown IDs. Preserve its history, but supersede the mapping-quality assertion with corrected verification in docs/draft-validation.md. No claim of independent human acceptance.
 
 I–III approvals preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12 and QA03–QA07 remain unresolved for affected scope; R11 prior status alignment preserved. QA01/QA02/QA08 document corrections only, not acceptance or blocker closure for runtime. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, DNS provider, quota algorithm, new tool/framework or KPI measurement protocol selected. Safety Gate and PQG mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III and 16 IV planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. V, whole Constitution, Specification and Plan not approved as a whole.
+
+## V-5A–5D — Owner approval of V.1–V.16 (2026-12-07)
+
+V.1–V.16 (Review 5A–5D) APPROVED BY OWNER — principle and design directions only; whole Principle V NOT RATIFIED, pending separate Final Ratification; whole Constitution NOT RATIFIED.
+
+Baseline `636c4b81f7d09d2e490c944834a78b9adad170dc`; Constitution v0.1.23 draft.
+
+Owner decision (verbatim):
+
+> Review Nguyên tắc V: Tôi phê duyệt ở cấp nguyên tắc và định hướng thiết kế các mục:
+> V.1 — Bảo toàn kiến trúc tổng thể theo đề bài
+> V.2 — Giữ công nghệ phù hợp với đề bài
+> V.3 — Modular Monolith thay vì Microservices
+> V.4 — Ranh giới trách nhiệm và nguồn dữ liệu có thẩm quyền
+> V.5 — Phân rã module OGK-Agent
+> V.6 — Phân rã module OGK-Server
+> V.7 — Dependency Rules và tách domain khỏi adapter
+> V.8 — Shared modules và quy chuẩn tổ chức code
+> V.9 — Contract-first và ranh giới giao tiếp
+> V.10 — Data Ownership và Privacy Boundary
+> V.11 — Transaction, Offline và tính nhất quán
+> V.12 — Shared Report Engine
+> V.13 — Quản lý cấu hình và dependency
+> V.14 — Database Migration và vòng đời vận hành
+> V.15 — Khả năng bảo trì và quan sát vận hành
+> V.16 — Architecture Quality Gate và kiểm soát độ phức tạp
+> Các mục chưa chọn tiếp tục thảo luận.
+> Ý kiến bổ sung: file không quá 500 dòng, hàm không quá 40 dòng, tách hàm ra thành các hàm nhỏ clear logic, tácg UI thành các widget nhỏ để dễ quản sát dùng lại
+> Giữ nguyên I–IV, I-01, II.4 có điều kiện xác nhận giảng viên, Q1–Q5 OPEN, các blocker R/S và QA03–QA07, không Cloud Backup, Railway Logs nội bộ ngoài phạm vi. Chỉ ghi nhận nội dung đã duyệt và đồng bộ GitHub sau khi kiểm tra bảo toàn và mapping đầy đủ đúng ngữ nghĩa. Chưa phê duyệt tổng thể Nguyên tắc V hoặc toàn bộ Constitution, chưa duyệt Specification/Plan tổng thể, không chốt kỹ thuật phụ thuộc, không runtime PASS, không triển khai hoặc CI/deploy.
+
+**V.1 — Bảo toàn kiến trúc tổng thể theo đề bài (5A).** Giữ 5 thành phần cấp đề bài: OGK-Agent Service, Tray UI Subsystem, OGK-Server, Parent Dashboard, kho dữ liệu cục bộ. I-01 giữ Core Service LocalSystem và hai tiến trình Standard User độc lập Status UI/Child Dashboard; Server SQLite nội bộ. IPC xác thực, quyền tối thiểu, visibility, NT6, safe stop/recovery giữ nguyên; không thêm tiến trình đặc quyền hoặc đổi kiến trúc I-01.
+
+**V.2 — Giữ công nghệ phù hợp với đề bài (5A).** Python 3.11+, Windows 10/11 x64, pywin32/psutil, FastAPI/Uvicorn, SQLite/SQLAlchemy WAL phía Server, HTTPS TLS 1.2+ và WebSocket theo đề. Jinja2+HTMX đề xuất, React nhẹ được phép; toolkit tray, Named Pipe/HTTP, Alembic và pytest theo Plan hiện có, chưa chọn mới/chốt. Ít dependency, phù hợp 3 người/7 tuần.
+
+**V.3 — Modular Monolith thay vì Microservices (5A).** Một monorepo Python theo Plan; OGK-Server là một ứng dụng modular monolith, module nghiệp vụ có boundary và transaction phù hợp, không chia thành microservices độc lập hoặc truy cập tắt dữ liệu. Agent/Server vẫn giao tiếp mạng. Không thêm Redis/Kafka/RabbitMQ/Kubernetes/API Gateway hay hạ tầng riêng nếu chưa chứng minh cần thiết và phê duyệt.
+
+**V.4 — Ranh giới trách nhiệm và nguồn dữ liệu có thẩm quyền (5A).** Server có thẩm quyền identity/consent/ownership/policy phát hành/quota chung/deletion generation; Core Service chịu trách nhiệm runtime cục bộ, đo usage, áp dụng policy hợp lệ, cache; Status UI minh bạch, Child Dashboard báo cáo/yêu cầu, Parent Dashboard qua Server; Shared chỉ hợp đồng/logic thuần. UI không sửa DB hoặc gọi đặc quyền trực tiếp; Agent offline không tự phát hành policy/cấp lại quota. Phân biệt trạng thái xác nhận, local pending và authority; Q2/Q4/Q5 mở.
+
+**V.5 — Phân rã module OGK-Agent (5B).** Giữ bảy nhóm trách nhiệm theo Plan: service/ (runtime, composition/lifecycle/gate); tray/ (status, dashboard, warning/explanation/request); time/ (usage/quota/schedule/clock); policy/ (verify/safety/app/domain); dns/ (proxy/SafeSearch); sync/ (heartbeat/command/outbox/deletion); storage/ (cache/crypto/persistence). time không trực tiếp điều khiển UI; policy đúng safety; DNS không mở rộng thu thập; sync không bypass deletion/quota; storage không mở rộng schema. Module không đồng nghĩa tiến trình; vị trí file chi tiết chờ Plan.
+
+**V.6 — Phân rã module OGK-Server (5B).** 11 nhóm trách nhiệm logic, không bắt buộc 11 thư mục/dịch vụ: Auth & Session; Ownership & Enrollment; Device Authentication; Policy & Quota; Commands & Requests; Events & Synchronization; Reports; Audit; Retention & Deletion; Persistence & Crypto; Web Presentation. Qua use case/authorized query/transaction phù hợp; reports không bypass ownership, commands không tự cộng quota, auth không mặc nhiên đọc activity. Shared report semantics và quyền tối thiểu.
+
+**V.7 — Dependency Rules và tách domain khỏi adapter (5B).** Phân lớp nhẹ: presentation/entry points gọi application/use case; use case dựa vào domain/interface; adapter OS/network/DB/clock hiện thực interface và nối tại composition root. Domain không import Windows/UI/network cụ thể; Agent không import Server internals và ngược lại, Shared không phụ thuộc Agent/Server; không vòng phụ thuộc. Giữ T004 interface OS/clock/transport, không chọn DI framework. Mock không thay native.
+
+**V.8 — Shared modules và quy chuẩn tổ chức code (5B).** Shared chỉ chứa hợp đồng/logic thuần thực sự dùng chung: interfaces, events, policy, safety, reporting theo task hiện có; không utils tổng hợp, không nhân bản quy tắc, không global mutable state tùy tiện, không abstraction dư thừa. Một trách nhiệm chính, tên rõ, type hint ở boundary, tách I/O. Quy chuẩn bổ sung bắt buộc của Owner: mỗi file mã nguồn không quá 500 dòng (<=500), mỗi hàm/method không quá 40 dòng (<=40); tách hàm lớn thành các hàm nhỏ có trách nhiệm và logic rõ ràng; tách UI thành widget/component/template partial nhỏ, dễ quan sát, kiểm thử và tái sử dụng, phù hợp toolkit được chọn sau. Phạm vi diễn giải của coding standard: source do nhóm viết/bảo trì, gồm code ứng dụng, test/helper và code UI/template; không áp vào tài liệu Markdown/inventory, fixture dữ liệu, generated/vendor artifacts. Cách đếm dòng, nhận diện generated/vendor và cách kiểm tra sẽ đặc tả tại Plan, chưa chọn lint tool. Không tách cơ học để lách giới hạn, thay đổi hành vi hoặc bypass gate. Ngoại lệ nếu thật sự cần phải trình Owner qua Change Control, không tự miễn trừ. Chưa có source để đo, chưa nghiệm thu.
+
+**V.9 — Contract-first và ranh giới giao tiếp (5C).** Đặc tả actor/scope/input/output/error/test trước hiện thực: Parent Dashboard HTTPS/session/CSRF/ownership; Agent HTTPS/WSS/device identity/version; UI-Service IPC xác thực đúng Windows session; Core-local storage ACL/crypto; Server-DB authorized query/transaction. 18 route/operation hiện tại là draft; heartbeat/policy/commands/events và M12 Child/Device cần hoàn thiện Q4/Q5/Plan; không chốt endpoint/payload/IPC vật lý.
+
+**V.10 — Data Ownership và Privacy Boundary (5C).** Minimize từ source, strict validation tại local persist/upload/server insert, đúng scope, retention và crypto. Giữ 426 inventory rows, 14 thực thể logic Server, 12 nhóm Agent, 7 key/9 type ActivityEvent; metadata riêng; không đồng nhất nhóm logic với bảng/cột vật lý. Module chịu trách nhiệm toàn vòng đời, không thêm data sink/field/cache/log ngoài II.9. Giữ bốn X exclusions.
+
+**V.11 — Transaction, Offline và tính nhất quán (5C).** Bảo toàn single-use enrollment, policy revision/audit transaction, refresh rotation, idempotent batch/grant, deletion generation/cutoff nhất quán ingest và ACK sau commit. Khi reconnect xác minh scope, policy/consent và deletion trước upload; không hồi sinh data, không lấy ActivityEvent history làm nguồn quota duy nhất. Q5 B quota chung theo child; offline mỗi máy dùng số dư hợp lệ trừ usage local chưa tính, chấp nhận aggregate overrun; không mặc định lease/reservation, không reset/regrant. Thứ tự logic không freeze protocol; Q1–Q5/Plan OPEN về concurrency, reconcile, clock, ACK và transaction boundary vật lý.
+
+**V.12 — Shared Report Engine (5C).** Kế thừa II.6: cùng report semantics trên cùng synchronized valid data, scope, kỳ và timezone; UI khác quyền/thể hiện; local pending tách snapshot last-sync, không hứa parity tức thời; filter retention/deletion, invalidate/recompute cache. Không sao chép toàn bộ history Server hoặc tạo report microservice. II.10 DNS observed query count, không suy diễn duration/visit/pageview; Q4/Q5 multi-device/cache/Top10 mở.
+
+**V.13 — Quản lý cấu hình và dependency (5D).** Một source Local/LAN và Cloud Lab conditional; config đúng quyền, secret ngoài source, policy versioned, retention theo phê duyệt, resolver Q3/II.4, dependency có version và review mục đích/rủi ro. Không debug/env flag bypass auth/TLS pin/NT6/PQG/Safety Gate; không thêm provider hay deploy trước instructor/Owner riêng.
+
+**V.14 — Database Migration và vòng đời vận hành (5D).** Một nguồn quản lý schema/migration version mỗi DB; thay đổi field qua II.9, test contract/migration, bảo toàn crypto/key, event_ref/idempotency và deletion fence. M13 encrypted value/migration metadata chỉ định hướng; chưa chọn encoding/Alembic/schema. Rollback version ứng dụng không mặc nhiên restore dữ liệu cũ; snapshot lab cần fence, không Cloud Backup/Restore. Stop/uninstall giải phóng cấu hình OGK an toàn, không ghi đè admin.
+
+**V.15 — Khả năng bảo trì và quan sát vận hành (5D).** Structured errors không echo nhạy cảm; log kỹ thuật tối thiểu đúng inventory/scope, F4 Audit riêng; active/offline/blocked minh bạch, không suy từ process alive; adapter testable, documentation module/contracts/dependency, packaging giữ I-01/quyền admin. Không analytics/crash reporting bên thứ ba hoặc behavioral telemetry. Railway internal Logs ngoài scope; OGK sanitation/audit bắt buộc.
+
+**V.16 — Architecture Quality Gate và kiểm soát độ phức tạp (5D).** Tích hợp review kiến trúc vào G1/G2/G3, PQG và Safety Gate: AQ01 stack/I-01, AQ02 responsibility, AQ03 no cycles/bypass, AQ04 domain/adapter, AQ05 scoped contracts, AQ06 inventory data flow, AQ07 safety/lifecycle, AQ08 transaction/retry/deletion, AQ09 traceability/test layer, AQ10 complexity/scope và coding standard V.8. AQ labels là review checklist, không test-case/FR/task ID hoặc gate thay thế. Đánh giá trước Plan, trong code và trước acceptance; complexity change có requirement, lý do, impact dữ liệu/an toàn/test/bảo trì/7 tuần và quyền duyệt. MUST trước SHOULD/BONUS; không tạo architecture cho scope chưa phép. Không tự waive V.8; chưa kiểm thử/đo.
+
+All 16 selected; additional mandatory code organization constraints in V.8/V.16. Source includes tests and UI; Markdown/inventory and generated/vendor/data artifacts not counted as source (scope interpretation; counting protocol pending Plan; no runtime exception). No new tooling, FR/AC/task/case ID or physical schema. A01–A10 retain architecture follow-ups of existing R/S/QA and Q/Plan gates; AQ01–AQ10 review labels integrated into existing gates, not new mandatory test IDs. No full V approval.
+
+| Review finding | Gate | Retained design dependency | Status |
+|---|---|---|---|
+| A01 | Plan/Windows Lab | Toolkit Status UI/Child Dashboard và packaging. | OPEN — affected scope pending |
+| A02 | S07/Q4/Plan | Named Pipe hay HTTP localhost. | OPEN — affected scope pending |
+| A03 | Q4/Contracts | Child-view authentication và Child/Device M12 routes. | OPEN — affected scope pending |
+| A04 | Q5 | Policy và quota chung nhiều thiết bị. | OPEN — affected scope pending |
+| A05 | Q4/Q5 | Transaction boundary, event_ref và deletion race. | OPEN — affected scope pending |
+| A06 | Q3/S05 | DNS toàn máy so với authorized Windows session. | OPEN — affected scope pending |
+| A07 | Q4/Plan | Schema/migration/encryption format/key lifecycle. | OPEN — affected scope pending |
+| A08 | II.4/R10 | TLS Edge, provider và Local/LAN tương thích. | OPEN — affected scope pending |
+| A09 | Plan/T002/T004 | Cách đếm dòng và kiểm tra dependency/source/UI modularity; ngưỡng 500/40 đã duyệt, chưa chọn công cụ. | OPEN — affected scope pending |
+| A10 | Q4/Q5 | Shared report format/cache/multi-device aggregation. | OPEN — affected scope pending |
+
+I–IV and I-01 preserved; II.4 CONDITIONAL on instructor confirmation; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 remain unresolved for affected scope; R11 and QA01/QA02/QA08 document corrections preserved. No Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit mandatory. No physical/wire schema, new TTL, lock/IPC, UI toolkit, migration framework, DNS provider, quota algorithm, lint tool or measurement protocol selected. Safety Gate and PQG mandatory; architecture review integrates with existing G1/G2/G3, not a replacement. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, 44 primary AC, 111 applicable 2D cases, 13 III, 16 IV and 16 V planned links NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime PASS, official Spec Kit CLI execution, CI/deploy/release authorized. Whole V, Constitution, Specification and Plan not approved as a whole.
