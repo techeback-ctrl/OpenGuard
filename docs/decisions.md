@@ -759,3 +759,7 @@ SS03 unresolved; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07, A01–A10 
 
 ## Semantic reconciliation — SC01–SC16
 SC02 current behavior: independent device quota, selected-device ADD15, valid local offline balance, no regrant. Historical Q5 B retained for audit only. Q1–Q5 OPEN, SS03 unresolved, blockers and gates unchanged. Structural checks preserve 88 FR/AC definitions, 90 task IDs and table row counts in edited inventory/traceability. Full semantic equivalence and deduplication not yet demonstrated; no runtime acceptance.
+
+
+## Q1-C / SS03 — Owner-selected Safe Lock (2026-12-07)
+LOCK restricts ordinary applications and Internet; UNLOCK removes only Safe Lock restrictions, not Windows session authentication. Reuse LocalSystem Core Service, psutil/pywin32 process detection and termination (not guaranteed pre-execution blocking), OGK-owned scoped Windows Defender Firewall rules and DNS Proxy. Preserve WSS, NT6 school/emergency access, visible Status UI and Child Dashboard. No adapter disable, custom driver, VPN or credential bypass. Termination risks unsaved data; unlock does not restore terminated processes. Preserve normal policy and unrelated firewall rules; ACK verified state only. Grace 60s, schedule <=5s, urgent online commands <5s. Q3 must resolve DNS bypass/cache/direct IP/existing connections and scope. Q1-E/F/G override, schedule and recovery remain open; instructor equivalence and quota/grace interpretation pending. Q1–Q5 OPEN, all R/S/QA/A blockers and gates retained, runtime NOT RUN. Design selection only; no code/CI/deploy.
