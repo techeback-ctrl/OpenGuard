@@ -1,5 +1,8 @@
 # OpenGuard Kids — Decision & approval log
 
+> Current controlling amendment: v0.1.27, SC01–SC16 below. Earlier conflicting decisions are historical.
+
+
 **Current controlling status — Constitution v0.1.26 (2026-12-07):** II.4 INSTRUCTOR CONFIRMATION SATISFIED — Owner reports instructor approved both Railway PaaS instead of VPS Lab and external DNS Resolver under existing II.4 data-minimization boundaries (2026-12-07; II-4-INSTRUCTOR-CONFIRMATION). Full Constitution I–V and I-01 remain ratified at principle/design level only. Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07 and A01–A10 remain unresolved for affected scope; R11 and QA01/QA02/QA08 corrections preserved. All privacy, safety and architecture gates remain mandatory; G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3 and all runtime acceptance NOT RUN. Specification/Plan NOT APPROVED. No implementation, CI/deploy/release or official Spec Kit execution authorized. No provider configuration, DNS provider, schema, TTL or other technical choice frozen. No Cloud Backup/Restore; Railway internal logs/provider retention OUT OF SCOPE; OGK log sanitation and F4 audit mandatory. Earlier II.4 conditional/pending wording in historical decisions, clause annotations, mappings and receipts is superseded ONLY for the instructor confirmation condition; all substantive boundaries, mapping rows and remaining blockers are unchanged. Confirmation is reported by Owner, not independently verified with instructor.
 
 ## I-01 — Minh bạch và quyền tham gia
@@ -738,3 +741,17 @@ All six review items approved at design/acceptance-criteria level only; no exclu
 - Q1-B06 Acceptance Criteria: 60-minute stopwatch comparison absolute error <=30 seconds including lock/idle; idle 10 minutes counts first five only if otherwise eligible; lock 10 minutes and sleep 30 minutes excluded; rollback three hours does not increase quota; restart preserves accrued usage; no duplicate process accounting on one device; 15-minute quota warns at 10/5/1, 3-minute quota at 1; grace 60 seconds. Existing FR-016/017/018, AC-016/017/018 and T033/T039, T034/T040, T035/T041 preserved; all tests NOT RUN. No new normative IDs.
 
 Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C through Q1-H remain OPEN; Q1–Q5 OPEN; all R/S/QA/A blockers and Privacy/Safety/Architecture Quality Gates preserved. No physical/wire schema, Windows API, trusted-time protocol, quota algorithm or implementation selected. No code, CI/deploy, release, official Spec Kit execution or runtime PASS authorized.
+
+
+## SC01–SC16 — Owner approval (2026-12-07), Constitution v0.1.27
+SC01: No seven-week/three-student design constraint; original assignment unchanged.
+SC02: Independent daily quota per managed device replaces Q5 B shared child quota and its offline aggregate-overrun semantics. Parent configures device quota; ADD15 targets selected authorized device. Two devices with 90 minutes each allow 180 device-minutes. Offline uses valid local remaining quota; no regrant on reboot/reconnect/rollback. No shared-budget lease/reservation. Q5 remains OPEN for reset/timezone, persistence, policy changes, reporting and acceptance; instructor interpretation if needed.
+SC03: Monotonic time, durable local quota, authenticated server time cross-check; no separate time infrastructure.
+SC04: DNS proxy, SafeSearch, six categories/200 entries, 48/50 and 0/20 education, DoH appendix, NT6 and scope retained; no general firewall/custom driver by default.
+SC05: Simplify deletion only after Q4 validation; retain generation AND deleted_through, anti-resurrection, ACK and all current invariants. No schema change or loss of valid post-cutoff data authorized.
+SC06: Periodic cleanup and expiry checks; 90 days from event ts.
+SC07: Shared reporting module, SQL where appropriate, scoped in-memory aggregation for encrypted fields; DNS query counts unchanged.
+SC08–09: Standard auth/crypto libraries, existing F5/II.5 controls, simple credential/pin lifecycle; HMAC candidate only.
+SC10–11: Shared checklist and equivalent test evidence with full assertions and mapping; retain every privacy/safety/architecture criterion, hard gates, TDD and independent native QA.
+SC12–16: Constitution normative rules; Decision Log history; Spec/Plan requirements/design; Data Model/Contracts/PRIVACY authoritative respective domains; Tasks/Traceability/Evidence retain IDs and mappings. Reduce duplicate prose only after semantic equivalence check.
+SS03 unresolved; Q1–Q5 OPEN; R01–R10/R12, S01–S12, QA03–QA07, A01–A10 unresolved; R11/QA01/QA02/QA08 corrections preserved. G1 CONDITIONAL/BLOCKED; G2/G3 NOT RUN. All MUST/SHOULD/BONUS, NT1–NT6, I-01, 500/40, UI modularity, II.4 boundaries retained. Spec/Plan NOT APPROVED. No schema, TTL, provider, lock, IPC or protocol freeze. No code/CI/deploy. Earlier conflicting shared-quota and staffing constraints superseded; dependent draft rows require reconciliation, not acceptance.
