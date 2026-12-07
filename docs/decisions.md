@@ -12,10 +12,11 @@
 - Open: II–V, Q1–Q5, full Specification/Plan approval, Specify CLI và native acceptance. Không khẳng định giảng viên đã duyệt hoặc sản phẩm đã nghiệm thu. Không code, CI/deploy.
 
 ## Constitution approval status
+Current as of 2026-12-07. Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
 | Principle | Status |
 |---|---|
 | I. Minh bạch và quyền tham gia | APPROVED (I-01) |
-| II. Tối thiểu dữ liệu và quyền riêng tư | PARTIAL — II.7 APPROVED; II.10 MVP APPROVED (Q5 OPEN); II.8 HYBRID APPROVED (Q4 OPEN); II.1–II.3 APPROVED (II-2A); II.5–II.6 APPROVED (II-2C); II.4 APPROVED BY OWNER (II-2B, instructor confirmation pending; no Cloud Backup feature), II.9 PARTIAL (2D.1–2D.4 SUBREVIEWS APPROVED WITH 2D.4 E OUT OF SCOPE; C01–C06 APPROVED AND DOCUMENTS ALIGNED; DM01–DM08 APPROVED; M01–M13 DESIGN DIRECTIONS APPROVED, DETAIL GATES OPEN; CP01–CP08 CANONICAL INVENTORY APPROVED AND ALIGNED; PQG01–PQG12 QUALITY GATE DESIGN APPROVED, EXECUTION NOT RUN; FINAL II.9 DISCUSSION OPEN, NOT APPROVED) |
+| II. Tối thiểu dữ liệu và quyền riêng tư | NOT RATIFIED AS A WHOLE — II.1–II.8 and II.10 MVP prior approvals preserved; II.4 CONDITIONAL; II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY; Q1–Q5 OPEN; runtime NOT RUN |
 | III. An toàn, đồng ý, quyền hạn tối thiểu | PENDING |
 | IV. Kiểm thử trước và bằng chứng trung thực | PENDING |
 | V. Kiến trúc đơn giản, module rõ ràng | PENDING |
@@ -311,3 +312,41 @@ See [PRIVACY.md](../PRIVACY.md) and [draft-validation.md](draft-validation.md).
 PQG01–PQG12 APPROVED BY OWNER — quality gate design only; NOT a PASS of G1/G2/G3, AC-030, T076/T083 or any product test. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 directions and CP01–CP08 remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; whole Principle II and III–V not ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism, migration framework or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit unchanged. No implementation, runtime test, CI/deploy, release or official speckit-analyze authorized or performed in this review.
 
 Detailed controls and thresholds: [PRIVACY.md section 10](../PRIVACY.md#10-quality-gate-and-traceability). Existing FR-030/AC-030/T076/T083 and all original mappings retained; no new runtime case IDs.
+
+## II-2D-FINAL-RATIFICATION — II.9.1–II.9.10 (2026-12-07)
+
+II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+| Điều khoản | Nội dung |
+|---|---|
+| II.9.1 — Privacy Inventory bắt buộc | Kiểm kê mọi dữ liệu OGK thu thập, lưu trữ, xử lý và truyền tải. |
+| II.9.2 — Canonical PRIVACY.md | Nguồn inventory chính thức; không thay thế đề bài, Constitution hoặc quyết định Owner. |
+| II.9.3 — ActivityEvent 7 trường/9 loại | Đúng 7 trường/9 loại F3; metadata kỹ thuật không mở rộng ActivityEvent. |
+| II.9.4 — Data Minimization | Áp dụng K/C/M/X/K-C, bốn X loại khỏi MVP mặc định; trường mới phải được duyệt. |
+| II.9.5 — Security và Access Control | Giữ II.5, quyền tối thiểu, mã hóa và kiểm soát xuyên Server–Agent–Transport. |
+| II.9.6 — Retention và Hybrid Deletion | Giữ II.7 90 ngày từ ts, II.8 Hybrid Deletion, ACK từng thiết bị, chống hồi sinh; Q4 OPEN. |
+| II.9.7 — Infrastructure Scope | II.4 có điều kiện giảng viên; không Cloud Backup/Restore; Railway Logs nội bộ ngoài phạm vi; giữ OGK log sanitation và F4 audit. |
+| II.9.8 — Privacy Quality Gate | G1/G2/G3 và Hard Gate theo PQG01–PQG12; phê duyệt thiết kế không phải PASS. |
+| II.9.9 — Change Control và Traceability | Change Control, TDD, Regression, Traceability, bằng chứng trung thực; review trước hiện thực. |
+| II.9.10 — Giới hạn phê duyệt thiết kế | Chốt các gate phụ thuộc trước hiện thực; không đồng nghĩa nghiệm thu, CI/deploy/release. |
+
+Preserve 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13, CP01–CP08, PQG01–PQG12; shared quota/cached offline exception, 426 inventory rows, 11 INF, 15 DM07 groups, NT1–NT6/I-01, consented synthetic lab. R01–R12 remain instructor/Q/Plan/runtime/evidence dependencies; no waiver. F3 offline deletion simultaneity and scope Q4; NT6 Q1, offline policy Q2, DNS Q3, quota/report Q5, event refs/crypto/restore fence/environment evidence still gated. No new FR/AC/task/case IDs.
+
+Baseline: `df2327f271895fcffd6c3a9d35f3137950de81a6`; Constitution v0.1.17 draft.
+
+Owner decision (verbatim):
+
+> Final Ratification — II.9: Tôi phê duyệt ở cấp nguyên tắc và thiết kế các mục:
+> II.9.1 — Privacy Inventory bắt buộc
+> II.9.2 — Canonical PRIVACY.md
+> II.9.3 — ActivityEvent 7 trường/9 loại
+> II.9.4 — Data Minimization
+> II.9.5 — Security và Access Control
+> II.9.6 — Retention và Hybrid Deletion
+> II.9.7 — Infrastructure Scope
+> II.9.8 — Privacy Quality Gate
+> II.9.9 — Change Control và Traceability
+> II.9.10 — Giới hạn phê duyệt thiết kế
+> Phê duyệt chính thức II.9 ở cấp nguyên tắc và thiết kế.
+> Ý kiến bổ sung: Không
+> Giữ Q1–Q5 OPEN, II.4 có điều kiện, chưa chốt schema vật lý, không Cloud Backup, Railway Logs ngoài phạm vi. Không đánh dấu runtime PASS, không CI/deploy, không phê duyệt toàn bộ Nguyên tắc II. Cập nhật tài liệu và đồng bộ GitHub theo đúng phạm vi được duyệt.

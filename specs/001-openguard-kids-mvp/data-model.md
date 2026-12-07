@@ -1,5 +1,9 @@
 # Data Model (logical draft)
 
+**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+
 Các tên trường dưới đây là đề xuất logic trừ schema ActivityEvent được đề bài quy định. Quyền và thời hạn cuối cùng theo PRIVACY.md, II.5, II.7 và Q4. Không lưu dữ liệu ngoài mục đích được duyệt. RBAC theo II.5/FR-041: parent chỉ đúng scope được sở hữu; child-view chỉ xem dữ liệu, báo cáo, luật/audit của mình và gửi yêu cầu, không sửa policy hoặc xóa activity. Admin ứng dụng chỉ được cấp quyền tối thiểu theo nhiệm vụ hợp lệ; mặc định không xem lịch sử hoạt động/báo cáo/audit của trẻ, không sửa policy hoặc xóa activity; không tự có thêm quyền do tên vai trò. Không giao diện nào trả password hash, mật khẩu thô, token thô hoặc khóa bí mật cho các vai trò nghiệp vụ. Quyền Windows Administrator/Railway Owner là đặc quyền hạ tầng riêng, không đồng nghĩa vai trò admin ứng dụng và không cam kết ngăn tuyệt đối người có toàn quyền hạ tầng. Cơ chế xác thực admin/child-view, quyền chi tiết và schema vẫn chờ Q4/Plan; không cấp quyền mới.
 
 | Entity | Logical attributes | Constraints |

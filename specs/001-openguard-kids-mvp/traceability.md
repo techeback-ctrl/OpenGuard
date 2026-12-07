@@ -1,4 +1,8 @@
 # Traceability & Acceptance Matrix
+
+**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
 Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa triển khai/chưa nghiệm thu. MUST/SHOULD/BONUS là mức gốc; các quyết định kỹ thuật đề xuất trong Plan.
 | Requirement | Đề bài | Mức | Story | Acceptance | Planned test | Tasks | Result |
 |---|---|---|---|---|---|---|---|
@@ -299,3 +303,6 @@ DM01–DM08 refine FR-030/AC-030/T076/T083. Preserve 44 FR, 44 AC, 90 unchecked 
 | PQG12 | Change control and RED/GREEN/regression | AC-030/T076/T083; AC-026/T071/T078; AC-029/T075/T082 | NOT RUN |
 
 These are 12 control-to-existing-AC/task links, not new case IDs. DG01–DG10/IG01–IG12 and G3 coverage are documented in [PRIVACY.md section 10](../../PRIVACY.md#10-quality-gate-and-traceability); 2D cases and M mappings stay unchanged. G1 overall conditional, G2/G3 NOT RUN; approved OUT OF SCOPE 2D.4-17 remains NOT PASS. All applicable mandatory requirements remain in release scope; PQG11 links to AC-030 but does not replace other acceptance criteria. PQG01–PQG12 APPROVED BY OWNER — quality gate design only; NOT a PASS of G1/G2/G3, AC-030, T076/T083 or any product test. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 directions and CP01–CP08 remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; whole Principle II and III–V not ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism, migration framework or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit unchanged. No implementation, runtime test, CI/deploy, release or official speckit-analyze authorized or performed in this review.
+
+
+II-2D-FINAL-RATIFICATION: Existing FR-030/AC-030/T076/T083 and prior FR/AC/task/case/PQG mappings govern the ten approved clauses; no additional IDs or execution status changes.

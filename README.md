@@ -1,6 +1,10 @@
 # OpenGuard Kids — Spec Kit SDD starter overlay
 
-Bộ hồ sơ **draft** cho đồ án 7 tuần, 3 sinh viên, Windows 10/11 x64; không có mã ứng dụng. Được soạn theo các template Spec Kit và tài liệu v1.4.8 đã kiểm tra qua GitHub connector. **Specify CLI chưa cài/chạy trong phiên này** (môi trường không phân giải github.com). Hồ sơ đã commit lên nhánh `001-openguard-kids-mvp` của `techeback-ctrl/OpenGuard`. Nguyên tắc I đã được Owner duyệt; xem [docs/decisions.md](docs/decisions.md). Chưa duyệt toàn bộ Constitution hoặc triển khai. Không ghi vào repository AI App Factory.
+**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+
+Bộ hồ sơ **draft** cho đồ án 7 tuần, 3 sinh viên, Windows 10/11 x64; không có mã ứng dụng. Được soạn theo các template Spec Kit và tài liệu v1.4.8 đã kiểm tra qua GitHub connector. **Specify CLI chưa cài/chạy trong phiên này** (môi trường không phân giải github.com). Hồ sơ đã commit lên nhánh `001-openguard-kids-mvp` của `techeback-ctrl/OpenGuard`. Nguyên tắc I và II.9 cấp nguyên tắc/thiết kế đã được Owner duyệt; xem [docs/decisions.md](docs/decisions.md). Chưa duyệt toàn bộ Constitution hoặc triển khai. Không ghi vào repository AI App Factory.
 
 ## Cài official Spec Kit bằng Codex
 Tạo thư mục/repository riêng, cài uv/Python 3.11+ và Codex CLI; chọn tài khoản ChatGPT có quyền dùng Codex. Không tạo OpenAI API key. Việc xác thực Codex và quota là tùy tài khoản; chưa xác minh từ môi trường này.

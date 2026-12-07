@@ -1,5 +1,9 @@
 # Draft validation receipt
 
+**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+
 Status: structural check only, NOT official speckit-analyze or application test.
 
 - FR IDs unique: 44; MUST 41, SHOULD 1, BONUS 2.
@@ -163,3 +167,7 @@ CP01–CP08 APPROVED BY OWNER — document organization and preservation only. 2
 Constitution v0.1.16; PQG01–PQG12 design approval only. Baseline `a15829251f30721342c9b0eee586062f4b372360`. Static document checks: 426 original inventory rows and IDs exact (K297/C80/M37/X4/K-C8); 11 provider, 15 candidate and 13 M direction rows exact; 10 canonical sections retained. 12 PQG decision rows, 10 DG controls and 12 IG controls added within section 10; 12 control-to-existing-AC/task links. 44 FR, 44 AC, 90 unchecked tasks; 112 original 2D cases exact, 111 applicable NOT RUN, one excluded NOT PASS; 13 M mappings exact. Q1–Q5 and original assignment unchanged. CP-QA01–16 retained as PASS—DOC ONLY. No runtime, actual G1/G2/G3 PASS, official analyze, implementation, CI/deploy/release or overall II.9 ratification. See PRIVACY.md and decisions.md.
 
 PQG01–PQG12 APPROVED BY OWNER — quality gate design only; NOT a PASS of G1/G2/G3, AC-030, T076/T083 or any product test. 2D.1–2D.4 (E excluded), C01–C06, DM01–DM08, M01–M13 directions and CP01–CP08 remain approved separately. FINAL II.9 DISCUSSION OPEN / NOT APPROVED; whole Principle II and III–V not ratified. Q1–Q5 OPEN; no physical schema, wire schema/endpoint, new TTL, DNS provider, pin/key/token mechanism, migration framework or quota algorithm selected. II.4 conditional on instructor confirmation; synthetic consented lab only. No Cloud Backup/Restore; Railway Logs/provider retention OUT OF SCOPE; OGK-controlled log sanitation and F4 audit unchanged. No implementation, runtime test, CI/deploy, release or official speckit-analyze authorized or performed in this review.
+
+
+## II-2D-FINAL-RATIFICATION — static preservation (2026-12-07)
+Baseline `df2327f271895fcffd6c3a9d35f3137950de81a6`; Constitution v0.1.17. Pre-commit document-only checks: 426 inventory rows exact; INF and PQG/DG/IG rows exact; Q1–Q5 exact; 44 FR/44 AC; 90 unchecked task rows exact; 27 unchecked checklist; original FR/112 2D/13 M/12 PQG trace rows exact. Owner decision recorded. No actual gate or runtime PASS, no official analyze or CI/deploy.

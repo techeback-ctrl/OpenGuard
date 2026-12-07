@@ -1,5 +1,9 @@
 # Requirements quality checklist
 
+**Current approval (2026-12-07):** II.9.1–II.9.10 APPROVED BY OWNER — PRINCIPLE AND DESIGN ONLY (2026-12-07, II-2D-FINAL-RATIFICATION). Whole Principle II and Constitution NOT RATIFIED; II.4 conditional on instructor confirmation; Q1–Q5 OPEN. No physical/wire schema, new TTL, provider or quota algorithm freeze; no Cloud Backup/Restore; Railway internal Logs/provider retention OUT OF SCOPE, OGK-controlled log sanitation and F4 audit remain. G1 overall CONDITIONAL/BLOCKED for dependent scope; G2/G3, AC-030, T076/T083 and 111 applicable 2D cases NOT RUN; 2D.4-17 OUT OF SCOPE — NOT PASS. No implementation, runtime test, official speckit-analyze, CI/deploy/release authorized.
+
+Earlier dated approval snapshots are historical; prior II.9 pending/unapproved wording is superseded only as to principle/design approval. All other decisions and gates remain unchanged.
+
 Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review chất lượng yêu cầu, không đồng nghĩa test pass.
 
 - [ ] CHK001 NT1–NT6, danh mục cấm và F1–F5 được bảo toàn.
@@ -29,18 +33,18 @@ Reviewer-owned; tất cả chưa được nhóm duyệt. Tick chỉ sau review c
 
 - [ ] CHK019 II.4: conditional Railway/LAN + scoped provider/DNS, minimum egress, no unauthorized transfer/telemetry, NT6, no Cloud Backup/Restore feature, operator responsibility and stale snapshot gate, 2B-01–12; instructor confirmation and reviewer/test pending. Owner design approved only.
 
-- [ ] CHK020 II-2D.1 A–J Owner-approved partial Server inventory; field-level coverage, nested/candidate metadata, protection/ownership, no duplicate history, SQLite/WAL deletion and Quality Gate; 22 cases NOT RUN. Q4 retention and 2D.2–2D.4 pending. Q5 B shared quota selected; concurrency/offline/reset/deletion semantics and instructor review if needed remain OPEN. No full II.9 approval.
+- [ ] CHK020 II-2D.1 A–J Owner-approved partial Server inventory; field-level coverage, nested/candidate metadata, protection/ownership, no duplicate history, SQLite/WAL deletion and Quality Gate; 22 cases NOT RUN. Q4 retention and 2D.2–2D.4 design reviewed (E excluded). Q5 B shared quota selected; concurrency/offline/reset/deletion semantics and instructor review if needed remain OPEN. II.9 principle/design approved; actual checks NOT RUN.
 
-- [ ] CHK021 II-2D.2 A–J Owner-approved partial Agent inventory; L01–L12 candidates, DPAPI/ACL/IPC, 7 fields, outbox, Hybrid Deletion/ACK, offline reports and Quality Gate, 30 cases NOT RUN. Cached remaining quota offline and aggregate overrun accepted; Q5 algorithm and Q4 retention OPEN; 2D.3–2D.4 pending. No full II.9 approval.
+- [ ] CHK021 II-2D.2 A–J Owner-approved partial Agent inventory; L01–L12 candidates, DPAPI/ACL/IPC, 7 fields, outbox, Hybrid Deletion/ACK, offline reports and Quality Gate, 30 cases NOT RUN. Cached remaining quota offline and aggregate overrun accepted; Q5 algorithm and Q4 retention OPEN; 2D.3–2D.4 design reviewed (E excluded). II.9 principle/design approved; actual checks NOT RUN.
 
-- [ ] CHK022 II-2D.3 A–J Owner-approved partial transient/transport inventory; RAM, IPC, DNS, HTTPS/WSS, auth/enrollment/rotation, heartbeat, policy/command/ACK, events/Hybrid, requests/reports/audit/browser/logs and payload Quality Gate; 30 cases NOT RUN. No frozen payload schema or new retention/algorithm; Q4/Q5 OPEN; 2D.4 pending; no full II.9 approval.
+- [ ] CHK022 II-2D.3 A–J Owner-approved partial transient/transport inventory; RAM, IPC, DNS, HTTPS/WSS, auth/enrollment/rotation, heartbeat, policy/command/ACK, events/Hybrid, requests/reports/audit/browser/logs and payload Quality Gate; 30 cases NOT RUN. No frozen payload schema or new retention/algorithm; Q4/Q5 OPEN; 2D.4 design reviewed (E excluded); II.9 principle/design approved only.
 
-- [ ] CHK023 II-2D.4 A–J approved with E OUT OF SCOPE; provider inventory INF-01–11, scoped Cloud Lab, primary volume, keys, TLS/pinning, DNS, CA, Git/CI/registry, operator copies and Quality Gate; 29 applicable cases NOT RUN; 2D.4-17 excluded, not PASS; no provider-log-retention requirement. Q4/Q5 OPEN, instructor confirmation pending, final II.9 approval pending.
+- [ ] CHK023 II-2D.4 A–J approved with E OUT OF SCOPE; provider inventory INF-01–11, scoped Cloud Lab, primary volume, keys, TLS/pinning, DNS, CA, Git/CI/registry, operator copies and Quality Gate; 29 applicable cases NOT RUN; 2D.4-17 excluded, not PASS; no provider-log-retention requirement. Q4/Q5 OPEN, instructor confirmation pending, final II.9 principle/design approved.
 
-- [ ] CHK024 DM01–DM08 design disposition approved: 426 inventory occurrences, K/C/M/X, four X excluded from default MVP, conditional and derived fields preserve approved functionality, AC-030/T076/T083 verification pending. Q1–Q5 OPEN; final II.9 not approved; no physical schema or runtime PASS.
+- [ ] CHK024 DM01–DM08 design disposition approved: 426 inventory occurrences, K/C/M/X, four X excluded from default MVP, conditional and derived fields preserve approved functionality, AC-030/T076/T083 verification pending. Q1–Q5 OPEN; final II.9 principle/design approved; no physical schema or runtime PASS.
 
-- [ ] CHK025 M01–M13 approved at design-direction level; all detailed Q1–Q5/Plan dependencies and existing AC/task verification remain open/NOT RUN. No schema, payload, algorithm, new TTL or full II.9 approval. Verify retained DM classifications and privacy boundaries before implementation.
+- [ ] CHK025 M01–M13 approved at design-direction level; all detailed Q1–Q5/Plan dependencies and existing AC/task verification remain open/NOT RUN. No schema, payload, algorithm or new TTL approval; II.9 principle/design approved only. Verify retained DM classifications and privacy boundaries before implementation.
 
-- [ ] CHK026 CP01–CP08 canonical inventory document organization approved; CP-QA01–16 static evidence in docs/draft-validation.md; actual FR-030/AC-030/T076/T083 and final Quality Gate remain NOT RUN/pending. Q1–Q5 OPEN, final II.9 not approved.
+- [ ] CHK026 CP01–CP08 canonical inventory document organization approved; CP-QA01–16 static evidence in docs/draft-validation.md; actual FR-030/AC-030/T076/T083 and final Quality Gate remain NOT RUN/pending. Q1–Q5 OPEN, final II.9 principle/design approved.
 
-- [ ] CHK027 PQG01–PQG12 approved at framework-design level; G1 DG01–DG10, G2 IG01–IG12, G3 lab checks, manual/automatic evidence, hard gate and change control in PRIVACY.md section 10. Actual gate execution, AC-030/T076/T083, 111 applicable 2D cases NOT RUN; Q1–Q5/Plan/instructor/environment dependencies unresolved; final II.9 not approved.
+- [ ] CHK027 PQG01–PQG12 approved at framework-design level; G1 DG01–DG10, G2 IG01–IG12, G3 lab checks, manual/automatic evidence, hard gate and change control in PRIVACY.md section 10. Actual gate execution, AC-030/T076/T083, 111 applicable 2D cases NOT RUN; Q1–Q5/Plan/instructor/environment dependencies unresolved; final II.9 principle/design approved.
