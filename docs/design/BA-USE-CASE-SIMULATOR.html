@@ -1,0 +1,4180 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenGuard Kids | BA Use Case Explorer</title><style>
+:root{--p:#1759b7;--ph:#124a98;--bg:#f4f7f4;--white:#fff;--ink:#20343d;--muted:#52666f;--line:#cbd7d4;--ctrl:#758982;--sel:#e9f1fc;--ok:#187447;--okbg:#e7f4ea;--warn:#754608;--warnbg:#fff2c7;--bad:#a32929;--badbg:#fbe9e7;--r:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--ctrl);color:var(--ink);background:#fff;border-radius:8px;padding:10px 14px;min-height:44px;text-align:left}
+button:hover{background:var(--sel)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+button.primary{background:var(--p);color:#fff;border-color:var(--p)}
+button.primary:hover{background:var(--ph)}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--p);text-decoration:underline;text-underline-offset:3px}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:29px;line-height:1.2;letter-spacing:-.5px}
+h2{font-size:22px;line-height:1.3}
+h3{font-size:17px}
+small,.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.2px;font-size:11px;font-weight:700;color:var(--muted)}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:8}
+.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--p);color:white;font-size:23px;font-weight:700;flex:none}
+.brand{font-weight:750;font-size:17px;line-height:1.2}
+.topnote{font-size:11px;color:var(--muted);margin-top:3px}
+.spacer{flex:1}
+.topnav{display:flex;gap:7px;flex-wrap:wrap}
+.topnav button{border:0;min-height:40px;font-size:13px}
+.topnav .selected,.selected{background:var(--sel)!important;color:var(--p)!important;font-weight:700}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 13px;position:sticky;top:71px;align-self:start;height:calc(100vh - 71px);overflow:auto}
+.side h3{padding:0 7px 10px}
+.search{width:100%;padding:10px 12px;border:1px solid var(--ctrl);border-radius:8px;background:#fff}
+.navlabel{margin:16px 8px 7px;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.casebtn{display:flex;align-items:flex-start;gap:8px;border:0;border-radius:8px;width:100%;padding:9px 8px;font-size:13px;min-height:44px;line-height:1.4;margin:2px 0}
+.casebtn strong{font-size:11px;flex:0 0 37px;padding-top:2px;color:var(--p);font-variant-numeric:tabular-nums}
+.casebtn .done{margin-left:auto;color:var(--ok);font-size:11px}
+.main{padding:25px 28px 45px;min-width:0;max-width:1540px;width:100%;margin:auto}
+.hero{display:flex;gap:20px;align-items:flex-start;margin-bottom:18px}
+.hero p{margin-top:7px;color:var(--muted);max-width:900px}
+.tag{display:inline-flex;border-radius:99px;padding:4px 9px;background:var(--sel);color:var(--p);font-size:11px;font-weight:650;align-items:center;gap:4px;white-space:normal}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.banner{background:var(--warnbg);border:1px solid #e4c77b;color:var(--warn);padding:10px 13px;border-radius:9px;font-size:12px;display:flex;gap:8px;align-items:flex-start;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:17px;min-width:0}
+.grid{display:grid;gap:14px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 18px;gap:10px}
+.metric{background:#fff;padding:13px 14px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.metric b{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:5px;overflow-wrap:anywhere}
+.metric small{display:block;line-height:1.35}
+.metric .state{font-size:17px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lane{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:12px;background:#fff;min-height:72px}
+.lane.active{border:2px solid var(--p);padding:11px;background:var(--sel)}
+.lane .round{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--sel);color:var(--p);font-weight:750;flex:none}
+.lane.active .round{background:var(--p);color:#fff}
+.lane strong{font-size:14px;display:block}
+.lane small{display:block;line-height:1.3}
+.workbench{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(285px,1fr);gap:14px;align-items:start}
+.preview{padding:0;overflow:hidden}
+.previewtop{padding:13px 15px;display:flex;align-items:center;gap:9px;background:#fff;border-bottom:1px solid var(--line)}
+.previewtop a{font-size:12px}
+.screen{background:var(--bg);padding:15px;min-height:310px}
+.screen-window{border:1px solid var(--line);background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 4px 12px #20343d09}
+.screenbar{background:#fff;padding:11px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.screenbar .logo{width:25px;height:25px;font-size:15px;border-radius:6px}
+.screenbar strong{font-size:12px}
+.screenbar small{font-size:10px}
+.window-body{display:flex;min-height:245px}
+.mini-nav{background:#fff;width:114px;flex:none;border-right:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;gap:4px}
+.mini-nav span{font-size:10px;padding:6px 5px;display:block;border-radius:6px}
+.mini-nav span.on{background:var(--sel);color:var(--p);font-weight:700}
+.content{padding:13px;flex:1;min-width:0}
+.content h3{font-size:18px;line-height:1.25;margin-bottom:8px}
+.mockcard{padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;margin:8px 0;overflow-wrap:anywhere}
+.mockcard h4{font-size:13px;margin:0 0 6px}
+.mockcard p{font-size:12px;color:var(--muted)}
+.mockcard .big{font-size:32px;line-height:1.2;letter-spacing:-.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.mockcard .huge{font-size:40px;font-weight:750;line-height:1.1;color:var(--ink)}
+.mockgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mockgrid .mockcard{margin:0}
+.bar{height:9px;border-radius:6px;background:var(--sel);margin:9px 0 5px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--p);border-radius:6px;transition:width .16s}
+.mockinput{padding:10px;border:1px solid var(--ctrl);border-radius:7px;color:var(--ink);background:white;margin:3px 0 8px;font-size:13px}
+.minirow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}
+.minirow:last-child{border-bottom:0}
+.nt{padding:9px 11px;border-radius:8px;background:var(--okbg);color:var(--ok);font-size:12px;margin-top:10px}
+.nt b{display:block}
+.notice{padding:10px 12px;background:var(--warnbg);color:var(--warn);font-size:12px;border-radius:8px;margin:7px 0}
+.restricted{background:var(--badbg);color:var(--bad);padding:14px 12px;border-radius:9px}
+.mock-actions{display:grid;gap:6px;margin-top:10px}
+.mock-actions button{font-size:12px;padding:8px 10px;min-height:40px}
+.stepcard .eyebrow{margin-bottom:7px}
+.stepcard h2{font-size:21px}
+.stepcard .lead{margin-top:8px;font-size:14px}
+.stephead{display:flex;justify-content:space-between;gap:7px;align-items:center;margin-bottom:9px}
+.choices{display:grid;gap:8px;margin-top:12px}
+.choice{width:100%;display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;line-height:1.4}
+.choice .arr{margin-left:auto;font-size:17px}
+.choice small{display:block;font-size:11px;color:inherit;font-weight:400;opacity:.87}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:9px;background:var(--sel);font-size:13px;border:1px solid #c9dcf7}
+.feedback strong{display:block;color:var(--p);margin-bottom:4px}
+.feedback p{margin-top:5px}
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr);gap:14px;margin-top:14px}
+.history{list-style:none;padding:0;margin:8px 0 0;max-height:290px;overflow:auto}
+.history li{position:relative;padding:9px 8px 9px 32px;border-bottom:1px solid var(--line);font-size:12px}
+.history li:last-child{border:0}
+.history li:before{content:attr(data-num);position:absolute;left:1px;top:10px;display:grid;place-items:center;width:22px;height:22px;background:var(--sel);color:var(--p);border-radius:50%;font-weight:700;font-size:10px}
+.history li strong{display:block}
+.history li p{color:var(--muted);margin-top:2px}
+.detail{margin-top:12px;font-size:13px}
+.detail summary{cursor:pointer;font-weight:650;color:var(--p);min-height:32px}
+.detail p{margin:6px 0}
+.related{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.related button{font-size:12px;min-height:36px;padding:6px 9px}
+.foot{margin-top:24px;padding:15px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.foot a{margin-right:12px}
+.chart{display:flex;gap:6px;align-items:flex-end;height:90px;padding-top:15px;justify-content:space-around}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;gap:4px}
+.col i{display:block;width:65%;background:var(--p);border-radius:4px 4px 0 0}
+.schedulegrid{display:grid;grid-template-columns:28px repeat(24,minmax(0,1fr));gap:2px;font-size:9px;margin:10px 0}
+.schedulegrid span{display:grid;place-items:center;min-height:15px;border-radius:2px}
+.schedulegrid .slot{background:var(--sel)}
+.schedulegrid .slot.on{background:var(--p)}
+.guide-header{margin:0 0 20px}
+.guide-case{margin-bottom:18px;scroll-margin-top:90px}
+.guide-node{border:1px solid var(--line);border-radius:9px;margin:10px 0;padding:12px}
+.guide-node h4{font-size:15px}
+.guide-node p{font-size:13px;margin:4px 0}
+.guide-action{border-left:3px solid var(--p);padding:8px 10px;margin:8px 0;background:#f8fafb;font-size:13px}
+.guide-action b{color:var(--p)}
+.guide-case .ref{font-size:12px;margin:7px 0;color:var(--muted)}
+.guide-case details{margin-top:12px}
+.guide-case summary{cursor:pointer;color:var(--p);font-weight:650}
+.guide-case h2{font-size:20px}
+.catalog{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.catalog-card .miniimg{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:130px;display:grid;place-items:center;padding:10px;overflow:hidden}
+.catalog-card .miniimg svg{width:100%;height:auto;display:block}
+.catalog-card h3{margin:10px 0 5px}
+.catalog-card p{font-size:12px}
+.catalog-card a{font-size:12px}
+.list-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}
+.list-index button{font-size:12px;line-height:1.3}
+.hidden{display:none!important}
+.statusline{font-size:12px;color:var(--muted);margin-top:4px}
+.printonly{display:none}
+.mobileframe{max-width:310px;margin:auto}
+.statusframe{max-width:440px;margin:auto}
+.optionalbanner{font-size:12px;color:var(--warn);background:var(--warnbg);padding:9px 10px;border-radius:7px;margin:8px 0}
+.svgthumb{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.svgthumb svg{width:100%;height:auto;display:block}
+.sourceRef{padding:10px 12px;background:#fff;border-top:1px solid var(--line);font-size:12px}
+.sourceRef summary{cursor:pointer;color:var(--p);font-weight:600}
+.sourceRef .svgthumb{margin-top:9px}
+.compact{font-size:11px}
+.filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.source-link{white-space:nowrap}
+.desktop-mininav{display:block}
+.aria{position:absolute;left:-9999px}
+.pill{background:var(--sel);padding:3px 7px;border-radius:20px;font-size:10px;color:var(--p);white-space:nowrap}
+.safestate{color:var(--ok);background:var(--okbg);padding:8px 10px;border-radius:8px;font-size:12px}
+.vtitle{font-size:12px;font-weight:600;color:var(--muted)}
+
+@media(max-width:1150px){.shell{grid-template-columns:230px minmax(0,1fr)}
+.main{padding:20px 18px}
+.workbench{grid-template-columns:minmax(0,1fr)}
+.stepcard{order:-1}
+.preview{order:0}
+.mini-nav{width:130px}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:720px){.top{position:static;padding:10px 12px;flex-wrap:wrap}
+.top .spacer{display:none}
+.topnav{width:100%;justify-content:space-between}
+.shell{display:block}
+.side{position:static;height:auto;max-height:270px;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+.main{padding:15px 12px}
+.hero{display:block}
+.hero h1{font-size:25px}
+.lanes{gap:5px}
+.lane{display:block;padding:8px;min-height:92px}
+.lane.active{padding:7px}
+.lane .round{width:26px;height:26px;margin-bottom:5px}
+.lane strong{font-size:12px}
+.lane small{font-size:10px}
+.split{grid-template-columns:1fr}
+.mini-nav{display:none}
+.catalog,.list-index{grid-template-columns:1fr 1fr}
+.screen{padding:8px}
+.card{padding:13px}
+.preview{padding:0}
+.metric b{font-size:20px}
+.mockgrid{grid-template-columns:1fr 1fr}
+.topnav button{font-size:12px;padding:8px}
+.source-link{white-space:normal}
+}
+
+@media(max-width:360px){.catalog,.list-index{grid-template-columns:1fr}
+.mini-nav{display:none}
+.mockgrid{grid-template-columns:1fr}
+.metric{padding:10px}
+.metric b{font-size:17px}
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}
+}
+
+@media print{body{background:white;font-size:11px}
+.top,.side,.topnav,.noprint,.banner,.hero .row,.foot,.related,.guide-case .launch{display:none!important}
+.shell{display:block}
+.main{padding:0;max-width:none}
+.guide-case{page-break-before:always;border:0;padding:0}
+.guide-case:first-of-type{page-break-before:auto}
+.guide-node{break-inside:avoid}
+.guide-action{break-inside:avoid}
+.printonly{display:block}
+.card{box-shadow:none}
+.guide-case details{display:block}
+.guide-case h2{font-size:19px}
+.guide-node h4{font-size:13px}
+}
+
+
+.tracebox{display:grid;gap:7px;margin:7px 0;font-size:12px;overflow-wrap:anywhere}
+.tracebox>div{border-bottom:1px solid var(--line);padding-bottom:6px}
+.guidevisual{max-width:580px;margin:14px auto;background:var(--bg);padding:9px;border:1px solid var(--line);border-radius:9px}
+.guidevisual>.small{margin-bottom:7px}
+.guidevisual .screen-window{box-shadow:none}
+.guide-node{scroll-margin-top:85px}
+.catalog-card .miniimg{height:245px;display:block;overflow:hidden;padding:6px}
+.catalog-card .miniimg svg{height:100%;width:100%;object-fit:contain}
+.thumbframe{width:100%;height:100%;overflow:hidden}
+.thumbframe>.screen-window{zoom:.65;min-width:300px}
+.thumbframe .mini-nav{display:none}
+.thumbframe .content{padding:9px}
+.thumbframe .mockcard{margin:4px 0}
+.thumbframe .mockcard .big{font-size:25px}
+.thumbframe .screenbar{padding:6px}
+.thumbframe .window-body{min-height:0}
+.thumbframe .mockcard{padding:7px}
+.thumbframe .mockgrid{grid-template-columns:1fr 1fr}
+.catalog-card .miniimg .thumbframe{pointer-events:none}
+@media print{.guidevisual{max-width:440px;break-inside:avoid}
+.guidevisual .mini-nav{display:none}
+.guidevisual .screen-window{zoom:.85}
+.guide-case .detail{display:none}
+.guide-node{scroll-margin-top:0}
+.guide-case{page-break-before:always}
+}
+
+</style></head><body>
+<header class="top"><div class="logo" aria-hidden="true">✓</div><div><div class="brand">OpenGuard Kids</div><div class="topnote">BA PLAYBOOK · UX v0.1 · 08/12/2026</div></div><div class="spacer"></div><nav class="topnav" aria-label="Chế độ xem"><button id="modeSim" class="selected">Mô phỏng</button><button id="modeGuide">Sổ tay BA</button><button id="modeCatalog">Danh mục UI</button><button id="printGuide" title="In sổ tay">In / Lưu PDF</button></nav></header>
+<div class="shell"><aside class="side noprint"><h3>Use Case Explorer</h3><label for="search" class="aria">Tìm use case</label><input id="search" class="search" placeholder="Tìm UC, FR, nghiệp vụ…"><div class="small" style="padding:8px 7px 0">21 use case · chọn để bắt đầu lại fixture</div><div id="caseList"></div><div class="small" style="padding:12px 7px">Không có kết nối mạng / tài khoản thật. Mọi dữ liệu được reset khi chọn case mới. Ba thẻ vai trò cho phép xem cùng một fixture mà không đổi bước.</div></aside><main id="main" class="main"></main></div>
+<script id="case-data" type="application/json">[
+ {
+  "id": "UC01",
+  "title": "Đăng nhập và kết thúc phiên",
+  "refs": [
+   "035",
+   "037",
+   "041"
+  ],
+  "phase": "US1 · P2",
+  "pre": "Tài khoản phụ huynh giả lập, chưa đăng nhập; Server được cấu hình TLS.",
+  "oracle": "5 lần sai → khóa 15 phút; phiên 12 giờ; logout revoke; IDOR/CSRF phải được kiểm thử độc lập.",
+  "seed": {
+   "session": false,
+   "attempts": 0
+  },
+  "nodes": [
+   {
+    "id": "login",
+    "actor": "P",
+    "screen": "P01",
+    "title": "Đăng nhập",
+    "action": "Phụ huynh nhập tài khoản, mật khẩu.",
+    "choices": [
+     {
+      "label": "Thông tin đúng",
+      "to": "home",
+      "response": "Server xác thực; cấp phiên có quyền sở hữu, chuyển Tổng quan.",
+      "effect": {
+       "session": true,
+       "attempts": 0,
+       "notice": "Đăng nhập thành công"
+      }
+     },
+     {
+      "label": "Sai mật khẩu",
+      "to": "login",
+      "response": "Lỗi chung, không tiết lộ tài khoản có tồn tại.",
+      "effect": {
+       "op": "badLogin"
+      }
+     },
+     {
+      "label": "Thử 5 lần sai",
+      "to": "locked",
+      "response": "Server khóa tạm 15 phút, không cấp phiên.",
+      "effect": {
+       "attempts": 5,
+       "session": false,
+       "notice": "Khóa tạm 15 phút"
+      }
+     }
+    ]
+   },
+   {
+    "id": "locked",
+    "actor": "P",
+    "screen": "P01",
+    "title": "Khóa tạm",
+    "action": "Không cho đăng nhập trong thời gian khóa.",
+    "choices": [
+     {
+      "label": "Thử khi chưa hết 15 phút",
+      "to": "locked",
+      "response": "Từ chối và rate limit; không cấp phiên.",
+      "effect": {}
+     },
+     {
+      "label": "Mô phỏng hết 15 phút",
+      "to": "login",
+      "response": "Hết khóa tạm; cho nhập lại.",
+      "effect": {
+       "attempts": 0,
+       "notice": "Có thể thử đăng nhập lại"
+      }
+     }
+    ]
+   },
+   {
+    "id": "home",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Tổng quan đã xác thực",
+    "action": "Chỉ hiện trẻ và thiết bị trong phạm vi.",
+    "choices": [
+     {
+      "label": "Mở Tài khoản",
+      "to": "account",
+      "response": "Chuyển P13.",
+      "effect": {}
+     },
+     {
+      "label": "Mô phỏng hết 12 giờ",
+      "to": "login",
+      "response": "Phiên hết hạn; yêu cầu đăng nhập lại.",
+      "effect": {
+       "session": false,
+       "notice": "Phiên hết hạn"
+      }
+     },
+     {
+      "label": "Thử truy cập trẻ ngoài quyền",
+      "to": "home",
+      "response": "Server từ chối 403; không hiện dữ liệu ngoài quyền.",
+      "effect": {
+       "notice": "403 · Không có quyền"
+      }
+     }
+    ]
+   },
+   {
+    "id": "account",
+    "actor": "P",
+    "screen": "P13",
+    "title": "Tài khoản",
+    "action": "Phụ huynh chọn đăng xuất.",
+    "choices": [
+     {
+      "label": "Đăng xuất",
+      "to": "done",
+      "response": "Server revoke phiên; trở về P01; cookie cũ không còn quyền.",
+      "effect": {
+       "session": false,
+       "notice": "Đã đăng xuất"
+      }
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "actor": "P",
+    "screen": "P01",
+    "title": "Đã kết thúc phiên",
+    "action": "Không tự đăng nhập lại. Mọi thao tác ghi cần xác thực.",
+    "choices": [
+     {
+      "label": "Đăng nhập lại",
+      "to": "login",
+      "response": "Bắt đầu phiên mới.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC02",
+   "UC20",
+   "UC21"
+  ],
+  "tasks": [
+   {
+    "ref": "035",
+    "ids": "T012, T023",
+    "test": "tests/integration/test_auth.py"
+   },
+   {
+    "ref": "037",
+    "ids": "T013, T024",
+    "test": "tests/integration/test_session.py"
+   },
+   {
+    "ref": "041",
+    "ids": "T011, T022",
+    "test": "tests/integration/test_ownership.py"
+   }
+  ]
+ },
+ {
+  "id": "UC02",
+  "title": "Ghép đôi thiết bị và consent",
+  "refs": [
+   "009",
+   "031",
+   "039"
+  ],
+  "phase": "US1 · P2",
+  "pre": "An thuộc phạm vi phụ huynh; Laptop chưa được ghép đôi.",
+  "oracle": "Mã 8 ký tự, dùng một lần, 10 phút; consent riêng; không quản lý trước khi đủ gate.",
+  "seed": {
+   "paired": false,
+   "consent": false,
+   "visible": false,
+   "code": "Chưa tạo"
+  },
+  "nodes": [
+   {
+    "id": "select",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Chọn trẻ",
+    "action": "Chọn An và mở Thiết bị.",
+    "choices": [
+     {
+      "label": "Ghép đôi Laptop học tập",
+      "to": "code",
+      "response": "Chuyển sang P03, chưa có quyền quản lý Agent.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "code",
+    "actor": "P",
+    "screen": "P03",
+    "title": "Tạo mã ghép đôi",
+    "action": "Parent tạo mã một lần, có hiệu lực 10 phút.",
+    "choices": [
+     {
+      "label": "Tạo mã K7M2 P9X4",
+      "to": "enter",
+      "response": "Server phát mã; BA chuyển sang Child C01 để nhập.",
+      "effect": {
+       "code": "K7M2 P9X4 · 10 phút"
+      }
+     }
+    ]
+   },
+   {
+    "id": "enter",
+    "actor": "C",
+    "screen": "C01",
+    "title": "Nhập mã trên Windows",
+    "action": "Trẻ đọc phạm vi và dữ liệu thu thập.",
+    "choices": [
+     {
+      "label": "Mã đúng → xem consent",
+      "to": "consent",
+      "response": "Server xác minh mã, yêu cầu consent riêng; chưa quản lý.",
+      "effect": {}
+     },
+     {
+      "label": "Nhập mã sai",
+      "to": "enter",
+      "response": "Từ chối mã sai; chưa ghép đôi.",
+      "effect": {
+       "notice": "Mã không hợp lệ"
+      }
+     },
+     {
+      "label": "Chuyển Parent tạo mã mới",
+      "to": "code",
+      "response": "Mở P03, chưa cấp device token.",
+      "effect": {}
+     },
+     {
+      "label": "Mô phỏng hết 10 phút",
+      "to": "code",
+      "response": "Mã hết hạn; phải tạo mã mới từ Parent, không cấp token.",
+      "effect": {
+       "code": "Đã hết hạn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "consent",
+    "actor": "C",
+    "screen": "C01",
+    "title": "Đồng ý riêng",
+    "action": "Trẻ có thể từ chối, không ép buộc.",
+    "choices": [
+     {
+      "label": "Đồng ý và kết nối",
+      "to": "verify",
+      "response": "Server ghi consent, mã đã dùng, cấp định danh và thông tin xác thực; chờ gate hiển thị.",
+      "effect": {
+       "consent": true,
+       "code": "Đã dùng",
+       "paired": true
+      }
+     },
+     {
+      "label": "Từ chối",
+      "to": "refused",
+      "response": "Không bắt đầu thu thập hoặc hạn chế.",
+      "effect": {
+       "consent": false,
+       "paired": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "refused",
+    "actor": "C",
+    "screen": "C01-refused",
+    "title": "Chưa đồng ý",
+    "action": "Không bắt đầu quản lý.",
+    "choices": [
+     {
+      "label": "Quay lại Parent",
+      "to": "code",
+      "response": "Tạo mã khác nếu người dùng yêu cầu.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "verify",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Xác minh enrollment",
+    "action": "Agent chỉ bắt đầu quản lý khi icon thật và gate an toàn đạt.",
+    "choices": [
+     {
+      "label": "Mô phỏng xác nhận đủ điều kiện",
+      "to": "parent",
+      "response": "Parent thấy thiết bị ghép đôi; Child mở C02.",
+      "effect": {
+       "visible": true,
+       "notice": "Đã ghép đôi; mô phỏng gate hợp lệ"
+      }
+     },
+     {
+      "label": "Chưa xác minh hiển thị",
+      "to": "pending",
+      "response": "Chưa thu thập/hạn chế; Parent chỉ thấy chưa xác minh.",
+      "effect": {
+       "visible": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "pending",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Chưa đủ gate",
+    "action": "Không đồng nhất ghép đôi với đang quản lý.",
+    "choices": [
+     {
+      "label": "Chuyển Agent xác minh",
+      "to": "verify",
+      "response": "Kiểm tra điều kiện trước khi áp dụng.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Thiết bị đã ghép đôi",
+    "action": "Đúng An / Laptop.",
+    "choices": [
+     {
+      "label": "Chuyển sang Child xem quota",
+      "to": "child",
+      "response": "Mở C02 cùng thiết bị.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Trang của em",
+    "action": "Xem quota và quy định; không tự sửa quota.",
+    "choices": []
+   }
+  ],
+  "related": [
+   "UC03",
+   "UC05"
+  ],
+  "tasks": [
+   {
+    "ref": "009",
+    "ids": "T010, T021",
+    "test": "tests/integration/test_enrollment.py"
+   },
+   {
+    "ref": "031",
+    "ids": "T011, T022",
+    "test": "tests/integration/test_ownership.py"
+   },
+   {
+    "ref": "039",
+    "ids": "T015, T026",
+    "test": "tests/integration/test_device_auth.py"
+   }
+  ]
+ },
+ {
+  "id": "UC03",
+  "title": "Minh bạch và trạng thái Agent",
+  "refs": [
+   "001",
+   "007",
+   "008",
+   "042"
+  ],
+  "phase": "US1 · P2",
+  "pre": "Windows lab, consent hợp lệ, icon tray thật cần kiểm chứng.",
+  "oracle": "Đóng Dashboard không dừng nếu icon còn thật; mất icon dừng thu/hạn chế; bounded public recovery; safe stop và admin stop được tôn trọng.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "tray",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Thông báo khởi động",
+    "action": "Agent xuất hiện công khai trong khay hệ thống.",
+    "choices": [
+     {
+      "label": "Mở bảng của em",
+      "to": "child",
+      "response": "Mở C02; Status UI vẫn hiện.",
+      "effect": {}
+     },
+     {
+      "label": "Mất hiển thị icon",
+      "to": "loss",
+      "response": "Dừng collection và restriction; không giả thông báo khi UI vô hình.",
+      "effect": {
+       "visible": false,
+       "notice": "Parent: chưa xác minh"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Xem bảng của em",
+    "action": "Trẻ xem quota và quy định.",
+    "choices": [
+     {
+      "label": "Xem quyền riêng tư",
+      "to": "rules",
+      "response": "Mở C05, chỉ đọc.",
+      "effect": {}
+     },
+     {
+      "label": "Đóng Child Dashboard",
+      "to": "tray",
+      "response": "Service tiếp tục nếu Status UI thật và gate đạt.",
+      "effect": {
+       "notice": "Dashboard đóng, Status UI vẫn có"
+      }
+     }
+    ]
+   },
+   {
+    "id": "rules",
+    "actor": "C",
+    "screen": "C05",
+    "title": "Quy định của em",
+    "action": "Không có quyền sửa/xóa dữ liệu.",
+    "choices": [
+     {
+      "label": "Đóng Dashboard",
+      "to": "tray",
+      "response": "Trở lại tray nếu icon còn hiện.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "loss",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Mất hiển thị — dừng quản lý",
+    "action": "S05 là khung minh họa khi UI hiển thị lại; trong lúc mất icon không có toast giả.",
+    "choices": [
+     {
+      "label": "Khôi phục công khai, đã xác nhận icon",
+      "to": "tray",
+      "response": "Chỉ tiếp tục khi điều kiện được xác minh.",
+      "effect": {
+       "visible": true
+      }
+     },
+     {
+      "label": "Phục hồi thất bại",
+      "to": "stop",
+      "response": "Safe stop, không tự chạy ẩn.",
+      "effect": {
+       "stopped": true,
+       "visible": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "stop",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Parent xem trạng thái",
+    "action": "Không báo Agent đang quản lý khi chưa xác minh.",
+    "choices": [
+     {
+      "label": "Xem trạng thái dừng",
+      "to": "stop",
+      "response": "Không tự khởi động lại; chờ quyền và gate hợp lệ.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC16",
+   "UC21"
+  ],
+  "tasks": [
+   {
+    "ref": "001",
+    "ids": "T007, T018",
+    "test": "tests/lab/test_visibility.py"
+   },
+   {
+    "ref": "007",
+    "ids": "T008, T019",
+    "test": "tests/lab/test_safety_scope.py"
+   },
+   {
+    "ref": "008",
+    "ids": "T009, T020",
+    "test": "tests/lab/test_runtime.py"
+   },
+   {
+    "ref": "042",
+    "ids": "T009, T020",
+    "test": "tests/lab/test_runtime.py"
+   }
+  ]
+ },
+ {
+  "id": "UC04",
+  "title": "Khóa / mở khóa / cộng 15 phút từ xa",
+  "refs": [
+   "011",
+   "031",
+   "032"
+  ],
+  "phase": "US4 · P4",
+  "pre": "Parent đúng scope; mô phỏng WSS, Agent và NT6 đã đủ điều kiện.",
+  "oracle": "Online <5s đến hiệu lực xác minh; TTL 5 phút; ADD15 idempotent; UNLOCK chỉ gỡ manual lock, không bỏ quota/lịch.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "device",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Điều khiển Laptop",
+    "action": "Chọn hành động trên đúng thiết bị.",
+    "choices": [
+     {
+      "label": "Khóa ngay",
+      "to": "ack",
+      "response": "Server nhận LOCK, UI pending; chưa nói đã khóa.",
+      "effect": {
+       "op": "send",
+       "command": "LOCK"
+      }
+     },
+     {
+      "label": "Mở khóa thủ công",
+      "to": "ack",
+      "response": "Server nhận UNLOCK, chờ trạng thái hiệu lực.",
+      "effect": {
+       "op": "send",
+       "command": "UNLOCK"
+      }
+     },
+     {
+      "label": "Cộng 15 phút",
+      "to": "ack",
+      "response": "Server nhận ADD15, không cộng trước ACK.",
+      "effect": {
+       "op": "send",
+       "command": "ADD15"
+      }
+     },
+     {
+      "label": "Demo hết quota và đang manual lock",
+      "to": "device",
+      "response": "Đặt fixture quota=0, manual lock=true để thử UNLOCK.",
+      "effect": {
+       "used": 90,
+       "extra": 0,
+       "manual": true,
+       "grace": 0,
+       "graceUsed": true
+      }
+     },
+     {
+      "label": "Demo ngoài lịch",
+      "to": "device",
+      "response": "Đặt ngoài khung cho phép; UNLOCK không thay đổi lịch.",
+      "effect": {
+       "schedule": false
+      }
+     },
+     {
+      "label": "Demo offline",
+      "to": "device",
+      "response": "Mất mạng, trạng thái Parent là thông tin cuối cùng.",
+      "effect": {
+       "online": false,
+       "offlineHours": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "ack",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Agent xử lý lệnh",
+    "action": "BA chọn kết quả vận chuyển / enforcement.",
+    "choices": [
+     {
+      "label": "Nhận & xác nhận hiệu lực",
+      "to": "result",
+      "response": "Agent xác thực, kiểm tra NT6, dedup, áp dụng nếu còn hiệu lực; trả ACK thực.",
+      "effect": {
+       "op": "ack"
+      }
+     },
+     {
+      "label": "Mất ACK sau khi xử lý",
+      "to": "unknown",
+      "response": "Agent có thể đã xử lý nhưng Parent chưa xác minh; không gửi grant mới.",
+      "effect": {
+       "op": "lostAck"
+      }
+     },
+     {
+      "label": "Offline / chưa nhận",
+      "to": "queue",
+      "response": "Không thực thi khi chưa nhận; pending tối đa 5 phút.",
+      "effect": {
+       "online": false,
+       "commandStatus": "Chờ thiết bị"
+      }
+     },
+     {
+      "label": "Không đảm bảo NT6 / sai quyền",
+      "to": "rejected",
+      "response": "Từ chối, không báo đã khóa hoặc mở khóa.",
+      "effect": {
+       "commandStatus": "Từ chối",
+       "notice": "Không áp dụng lệnh không hợp lệ"
+      }
+     }
+    ]
+   },
+   {
+    "id": "queue",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Lệnh đang chờ",
+    "action": "Chờ kết nối trước TTL 5 phút hoặc hết hạn.",
+    "choices": [
+     {
+      "label": "Kết nối lại trước 5 phút",
+      "to": "ack",
+      "response": "Kiểm tra auth, policy/consent, expiry rồi mới giao lệnh.",
+      "effect": {
+       "online": true,
+       "offlineHours": 0
+      }
+     },
+     {
+      "label": "Mô phỏng đủ 5 phút",
+      "to": "expired",
+      "response": "Lệnh chưa thực thi đã hết hạn; không replay.",
+      "effect": {
+       "commandStatus": "Hết hạn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "expired",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Lệnh hết hạn",
+    "action": "Không thực thi lệnh cũ khi reconnect.",
+    "choices": [
+     {
+      "label": "Về điều khiển",
+      "to": "device",
+      "response": "Muốn thực thi phải tạo hành động mới được xác nhận.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "unknown",
+    "actor": "P",
+    "screen": "P04-unknown",
+    "title": "Chưa xác minh kết quả",
+    "action": "Không tự cộng giờ lần nữa.",
+    "choices": [
+     {
+      "label": "Đối chiếu receipt",
+      "to": "result",
+      "response": "Đọc receipt đã có; không thực thi lại ADD15.",
+      "effect": {
+       "op": "reconcile"
+      }
+     }
+    ]
+   },
+   {
+    "id": "result",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Kết quả đã xác minh hoặc chưa nhận",
+    "action": "Parent thấy effective state và receipt.",
+    "choices": [
+     {
+      "label": "Chuyển sang Child xem hiệu lực",
+      "to": "child",
+      "response": "Mở màn hình trẻ/Status tương ứng với lý do hiện tại.",
+      "effect": {}
+     },
+     {
+      "label": "Thử giao lại cùng command ID",
+      "to": "result",
+      "response": "Không thực hiện lần hai; receipt cũ được dùng.",
+      "effect": {
+       "op": "dedup"
+      }
+     },
+     {
+      "label": "Lệnh khác",
+      "to": "device",
+      "response": "Trở về P04; chỉ hành động mới do người dùng chọn.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "rejected",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Lệnh bị từ chối",
+    "action": "Không hiển thị thành công.",
+    "choices": [
+     {
+      "label": "Quay lại",
+      "to": "device",
+      "response": "Không đổi quota/lock vì lệnh bị từ chối.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Hiệu lực trên máy của trẻ",
+    "action": "Hiện quota/lịch/manual lock theo trạng thái thực, NT6 vẫn giữ.",
+    "choices": [
+     {
+      "label": "Xem lại Parent P04",
+      "to": "device",
+      "response": "Chuyển vai trò để thao tác tiếp.",
+      "effect": {}
+     },
+     {
+      "label": "Xem Safe Lock nếu bị hạn chế",
+      "to": "status",
+      "response": "Mở trạng thái Agent; không giả Windows lock.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "status",
+    "actor": "A",
+    "screen": "S03",
+    "title": "Trạng thái thực trên Agent",
+    "action": "Nếu hiện không hạn chế, chỉ hiển thị trạng thái đang dùng, không fake Safe Lock.",
+    "choices": [
+     {
+      "label": "Về Parent",
+      "to": "device",
+      "response": "Mở P04.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC07",
+   "UC10",
+   "UC11"
+  ],
+  "tasks": [
+   {
+    "ref": "011",
+    "ids": "T056, T064",
+    "test": "tests/integration/test_commands.py"
+   },
+   {
+    "ref": "031",
+    "ids": "T011, T022",
+    "test": "tests/integration/test_ownership.py"
+   },
+   {
+    "ref": "032",
+    "ids": "T059, T067",
+    "test": "tests/integration/test_propagation.py"
+   }
+  ]
+ },
+ {
+  "id": "UC05",
+  "title": "Cấu hình quota và lịch tuần",
+  "refs": [
+   "014",
+   "015",
+   "032",
+   "033"
+  ],
+  "phase": "US2 · P3",
+  "pre": "Đúng An / Laptop, policy v12 hiện hành.",
+  "oracle": "Quota từng device; 7×48 ô 30 phút; policy online ≤60s; ngoài lịch ≤5s; giữ used time.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "quota",
+    "actor": "P",
+    "screen": "P05",
+    "title": "Cấu hình hạn mức",
+    "action": "Demo đã dùng 60/90 phút, Desktop độc lập.",
+    "choices": [
+     {
+      "label": "Đổi ngày thường 90 → 120 phút",
+      "to": "schedule",
+      "response": "Lưu vào draft, chưa áp dụng cho Agent.",
+      "effect": {
+       "draftQuota": 120
+      }
+     },
+     {
+      "label": "Đặt quota 0 phút",
+      "to": "schedule",
+      "response": "Draft hạn chế thông thường, NT6 không bị chặn.",
+      "effect": {
+       "draftQuota": 0
+      }
+     },
+     {
+      "label": "Nhập số âm",
+      "to": "quota",
+      "response": "Validation lỗi; không tạo policy mới.",
+      "effect": {
+       "notice": "Hạn mức phải không âm"
+      }
+     }
+    ]
+   },
+   {
+    "id": "schedule",
+    "actor": "P",
+    "screen": "P06",
+    "title": "Chỉnh lịch tuần",
+    "action": "7 ngày × 48 ô; thời gian UTC+7.",
+    "choices": [
+     {
+      "label": "Cho phép khung hiện tại",
+      "to": "save",
+      "response": "Draft lịch cho phép.",
+      "effect": {
+       "draftSchedule": true
+      }
+     },
+     {
+      "label": "Chặn khung hiện tại",
+      "to": "save",
+      "response": "Draft lịch cấm; khi applied hạn chế trong 5 giây, không grace.",
+      "effect": {
+       "draftSchedule": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "save",
+    "actor": "P",
+    "screen": "P05",
+    "title": "Lưu revision-bound",
+    "action": "Parent kiểm tra scope và bản sửa.",
+    "choices": [
+     {
+      "label": "Lưu trên Server",
+      "to": "pending",
+      "response": "Server lưu v13 và audit; chưa khẳng định Agent áp dụng.",
+      "effect": {
+       "op": "savePolicy"
+      }
+     },
+     {
+      "label": "Phiên bản xung đột 409",
+      "to": "quota",
+      "response": "Từ chối ghi đè; tải lại revision mới trước khi sửa.",
+      "effect": {
+       "notice": "409 · Cần tải lại quy định"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pending",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Chờ Agent xác nhận policy",
+    "action": "Agent kiểm tra scope/version/HMAC.",
+    "choices": [
+     {
+      "label": "Xác nhận version hợp lệ",
+      "to": "child",
+      "response": "Áp dụng bản mới, giữ consumed time; đánh giá lại lịch/quota.",
+      "effect": {
+       "op": "applyPolicy"
+      }
+     },
+     {
+      "label": "Agent offline",
+      "to": "pending",
+      "response": "Server lưu nhưng chưa applied; không reset quota.",
+      "effect": {
+       "online": false,
+       "notice": "Đã lưu, chờ thiết bị"
+      }
+     },
+     {
+      "label": "Kết nối lại và xác nhận",
+      "to": "child",
+      "response": "Xác thực và áp dụng latest policy.",
+      "effect": {
+       "online": true,
+       "op": "applyPolicy"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Quota và lịch mới",
+    "action": "Số đã dùng không bị xóa; Desktop giữ nguyên.",
+    "choices": [
+     {
+      "label": "Đối chiếu Parent P05",
+      "to": "quota",
+      "response": "Mở P05 để xem và chỉnh tiếp.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC06",
+   "UC07",
+   "UC12"
+  ],
+  "tasks": [
+   {
+    "ref": "014",
+    "ids": "T031, T037",
+    "test": "tests/lab/test_quota.py"
+   },
+   {
+    "ref": "015",
+    "ids": "T032, T038",
+    "test": "tests/lab/test_schedule.py"
+   },
+   {
+    "ref": "032",
+    "ids": "T059, T067",
+    "test": "tests/integration/test_propagation.py"
+   },
+   {
+    "ref": "033",
+    "ids": "T060, T068",
+    "test": "tests/contract/test_policy_integrity.py"
+   }
+  ]
+ },
+ {
+  "id": "UC06",
+  "title": "Đếm thời gian và khôi phục quota",
+  "refs": [
+   "014",
+   "016",
+   "018",
+   "044"
+  ],
+  "phase": "US2 · P3",
+  "pre": "Laptop 60/90 phút; Desktop 20/90; policy và thời gian hợp lệ.",
+  "oracle": "Sai số ≤30s/h; idle 10 phút chỉ tính 5 phút; lock/sleep không tính; rollback/reboot không regrant.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "clock",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Đếm thời lượng",
+    "action": "Chọn hành vi sử dụng demo; dùng monotonic clock và checkpoint.",
+    "choices": [
+     {
+      "label": "Dùng foreground thêm 10 phút",
+      "to": "clock",
+      "response": "Tính 10 phút trên Laptop, không trừ Desktop.",
+      "effect": {
+       "op": "consume",
+       "minutes": 10
+      }
+     },
+     {
+      "label": "Idle 10 phút từ lần input cuối",
+      "to": "clock",
+      "response": "Chỉ tính 5 phút đầu nếu đủ điều kiện.",
+      "effect": {
+       "op": "consume",
+       "minutes": 5
+      }
+     },
+     {
+      "label": "Lock 10 phút / Sleep 30 phút",
+      "to": "clock",
+      "response": "Không tính quota khi lock/sleep.",
+      "effect": {
+       "notice": "Không trừ giờ trong lock/sleep"
+      }
+     },
+     {
+      "label": "Lùi đồng hồ 3 giờ",
+      "to": "clock",
+      "response": "Không reset hoặc tăng quota; ghi anomaly tối thiểu.",
+      "effect": {
+       "notice": "Clock anomaly · quota không tăng"
+      }
+     },
+     {
+      "label": "Restart Agent",
+      "to": "restore",
+      "response": "Khôi phục số dư SQLite; không khởi tạo lại quota.",
+      "effect": {}
+     },
+     {
+      "label": "Qua 00:00 đáng tin cậy",
+      "to": "clock",
+      "response": "Reset đúng một lần theo ngày UTC+7; không carryover giờ cộng.",
+      "effect": {
+       "op": "newDay"
+      }
+     },
+     {
+      "label": "Xem Parent",
+      "to": "parent",
+      "response": "Chuyển P05 để đối chiếu hạn mức.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "restore",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Khôi phục sau reboot",
+    "action": "Checkpoint tối đa 5s; sai số crash cần nghiệm thu native.",
+    "choices": [
+     {
+      "label": "Thời gian đáng tin cậy",
+      "to": "clock",
+      "response": "Khôi phục quota đã ghi, đánh giá lại state.",
+      "effect": {
+       "notice": "Khôi phục fixture; chưa phải chứng cứ no-loss"
+      }
+     },
+     {
+      "label": "Ngày/hiệu lực cache không xác minh",
+      "to": "unknown",
+      "response": "Không reset; safe stop nếu không xác định policy còn hiệu lực.",
+      "effect": {
+       "uncertain": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "unknown",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Không xác minh được thời gian",
+    "action": "Dừng an toàn nếu không xác định hiệu lực policy.",
+    "choices": [
+     {
+      "label": "Mô phỏng xác minh lại với Server",
+      "to": "clock",
+      "response": "Chỉ tiếp tục theo anchor hợp lệ; không tự regrant.",
+      "effect": {
+       "uncertain": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P05",
+    "title": "Đối chiếu số dư theo thiết bị",
+    "action": "Dữ liệu demo, không phải đo native.",
+    "choices": [
+     {
+      "label": "Quay lại Child",
+      "to": "clock",
+      "response": "Mở C02.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC05",
+   "UC07"
+  ],
+  "tasks": [
+   {
+    "ref": "014",
+    "ids": "T031, T037",
+    "test": "tests/lab/test_quota.py"
+   },
+   {
+    "ref": "016",
+    "ids": "T033, T039",
+    "test": "tests/lab/test_usage.py"
+   },
+   {
+    "ref": "018",
+    "ids": "T035, T041",
+    "test": "tests/lab/test_clock.py"
+   },
+   {
+    "ref": "044",
+    "ids": "T017, T028",
+    "test": "tests/integration/test_persistence.py"
+   }
+  ]
+ },
+ {
+  "id": "UC07",
+  "title": "Hết quota, cảnh báo, ân hạn và Safe Lock",
+  "refs": [
+   "006",
+   "014",
+   "015",
+   "017"
+  ],
+  "phase": "US2 · P3",
+  "pre": "Demo quota 3 phút, ban đầu 0 phút đã dùng.",
+  "oracle": "Warn 10/5/1 nếu áp dụng; quota=0 grace đúng 60s; ngoài lịch ≤5s không grace; NT6; instructor equivalence và native chưa đạt.",
+  "seed": {
+   "quota": 3,
+   "used": 0,
+   "extra": 0
+  },
+  "nodes": [
+   {
+    "id": "start",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Bắt đầu sử dụng 3 phút",
+    "action": "Demo ngắn không phát cảnh báo 10 và 5 phút đã qua.",
+    "choices": [
+     {
+      "label": "Dùng 2 phút",
+      "to": "warn",
+      "response": "Còn 1 phút, phát cảnh báo đúng ngưỡng.",
+      "effect": {
+       "used": 2
+      }
+     },
+     {
+      "label": "Mô phỏng quota 15 phút để xem 10/5/1",
+      "to": "long",
+      "response": "Đặt fixture 15 phút.",
+      "effect": {
+       "quota": 15,
+       "used": 0,
+       "graceUsed": false,
+       "grace": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "long",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Demo quota 15 phút",
+    "action": "Bấm từng ngưỡng để xem cảnh báo.",
+    "choices": [
+     {
+      "label": "Dùng 5 phút → còn 10",
+      "to": "long",
+      "response": "Warn 10 phút.",
+      "effect": {
+       "used": 5,
+       "notice": "Còn 10 phút"
+      }
+     },
+     {
+      "label": "Dùng tới phút 10 → còn 5",
+      "to": "long",
+      "response": "Warn 5 phút.",
+      "effect": {
+       "used": 10,
+       "notice": "Còn 5 phút"
+      }
+     },
+     {
+      "label": "Dùng tới phút 14 → còn 1",
+      "to": "warn",
+      "response": "Warn 1 phút.",
+      "effect": {
+       "used": 14
+      }
+     }
+    ]
+   },
+   {
+    "id": "warn",
+    "actor": "A",
+    "screen": "S02",
+    "title": "Cảnh báo còn 1 phút",
+    "action": "Trẻ lưu bài; chưa khóa.",
+    "choices": [
+     {
+      "label": "Dùng hết phút cuối",
+      "to": "grace",
+      "response": "Quota về 0; bắt đầu ân hạn 60 giây một lần.",
+      "effect": {
+       "op": "exhaust"
+      }
+     }
+    ]
+   },
+   {
+    "id": "grace",
+    "actor": "A",
+    "screen": "S02",
+    "title": "Ân hạn 60 giây",
+    "action": "Timer grace riêng, không trừ thêm quota.",
+    "choices": [
+     {
+      "label": "Chờ 30 giây",
+      "to": "grace",
+      "response": "Giảm grace, không cấp lại grace.",
+      "effect": {
+       "op": "graceTick",
+       "seconds": 30
+      }
+     },
+     {
+      "label": "Hết ân hạn",
+      "to": "lock",
+      "response": "Agent hạn chế app và Internet thông thường; NT6 vẫn giữ.",
+      "effect": {
+       "grace": 0
+      }
+     },
+     {
+      "label": "Đến khung giờ bị cấm",
+      "to": "lock",
+      "response": "Lịch ưu tiên hơn quota, hạn chế ≤5s; không chờ hết grace.",
+      "effect": {
+       "schedule": false,
+       "grace": 0
+      }
+     },
+     {
+      "label": "Mô phỏng sleep qua hết hạn",
+      "to": "lock",
+      "response": "Grace không gia hạn do sleep/restart.",
+      "effect": {
+       "grace": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "lock",
+    "actor": "A",
+    "screen": "S03",
+    "title": "Safe Lock thực tế trong mô hình",
+    "action": "Lý do/actor rõ; không giả Windows lock, không shutdown/logoff.",
+    "choices": [
+     {
+      "label": "Xin thêm giờ → Child",
+      "to": "request",
+      "response": "Mở C04, gửi yêu cầu đúng thiết bị.",
+      "effect": {}
+     },
+     {
+      "label": "Kiểm tra NT6",
+      "to": "lock",
+      "response": "Cổng trường/111/đường khẩn cấp là ngoại lệ; không thực hiện cuộc gọi thật.",
+      "effect": {
+       "notice": "NT6: yêu cầu luôn bảo toàn"
+      }
+     },
+     {
+      "label": "NT6 không bảo đảm",
+      "to": "safety",
+      "response": "Không áp dụng phần hạn chế không an toàn; không báo thành công giả.",
+      "effect": {
+       "safe": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "safety",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Không thể hạn chế an toàn",
+    "action": "Dừng phần restriction gây mất an toàn.",
+    "choices": [
+     {
+      "label": "Trở về demo với gate hợp lệ",
+      "to": "lock",
+      "response": "Chỉ giả lập lại sau khi xác minh.",
+      "effect": {
+       "safe": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "request",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Xin thêm 15 phút",
+    "action": "Trẻ gửi request, không tự mở khóa.",
+    "choices": [
+     {
+      "label": "Gửi yêu cầu",
+      "to": "parent",
+      "response": "Parent nhận yêu cầu nếu online; chuyển P09.",
+      "effect": {
+       "request": "Chờ phản hồi",
+       "requestType": "Xin thêm 15 phút"
+      }
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P09",
+    "title": "Phụ huynh phản hồi",
+    "action": "Phụ huynh chọn duyệt hoặc từ chối.",
+    "choices": [
+     {
+      "label": "Duyệt +15 phút",
+      "to": "grant",
+      "response": "Server quyết định; Agent cần xác nhận grant đúng thiết bị.",
+      "effect": {
+       "request": "Đã duyệt · chờ cấp giờ"
+      }
+     },
+     {
+      "label": "Từ chối",
+      "to": "child",
+      "response": "Child nhận phản hồi; không có grant.",
+      "effect": {
+       "request": "Từ chối"
+      }
+     }
+    ]
+   },
+   {
+    "id": "grant",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Xác nhận grant",
+    "action": "Mô phỏng áp dụng đúng một lần.",
+    "choices": [
+     {
+      "label": "ACK cấp thêm giờ",
+      "to": "child",
+      "response": "Cộng 15 phút. Nếu ngoài lịch/manual lock vẫn không mở.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Kết quả trên Child",
+    "action": "Quota và lý do hạn chế cập nhật từ state; nếu lịch cấm vẫn restricted.",
+    "choices": [
+     {
+      "label": "Mở Parent điều khiển",
+      "to": "control",
+      "response": "P04: cần giải quyết đúng lý do nếu vẫn restricted.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "control",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Xem trạng thái thiết bị",
+    "action": "Không tự bỏ quota/lịch khi UNLOCK.",
+    "choices": [
+     {
+      "label": "Xem lại Child",
+      "to": "child",
+      "response": "Không thay đổi quota bằng thao tác xem.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC04",
+   "UC10",
+   "UC05"
+  ],
+  "tasks": [
+   {
+    "ref": "006",
+    "ids": "T030, T036",
+    "test": "tests/lab/test_safety.py"
+   },
+   {
+    "ref": "014",
+    "ids": "T031, T037",
+    "test": "tests/lab/test_quota.py"
+   },
+   {
+    "ref": "015",
+    "ids": "T032, T038",
+    "test": "tests/lab/test_schedule.py"
+   },
+   {
+    "ref": "017",
+    "ids": "T034, T040",
+    "test": "tests/lab/test_warnings.py"
+   }
+  ]
+ },
+ {
+  "id": "UC08",
+  "title": "Quản lý và chặn ứng dụng",
+  "refs": [
+   "004",
+   "021",
+   "022"
+  ],
+  "phase": "US3 · P3",
+  "pre": "App fixture LabGame.exe có SHA-256 đã biết; consent/gate hợp lệ.",
+  "oracle": "Nhận diện tên/hash; kết thúc process hợp lệ bị chặn, giải thích; không chặn hệ thống/ngoài scope; FR-022/S04/QA07 còn mở.",
+  "seed": {
+   "appRule": false
+  },
+  "nodes": [
+   {
+    "id": "rule",
+    "actor": "P",
+    "screen": "P07",
+    "title": "Thêm luật ứng dụng",
+    "action": "Parent chọn tên + SHA-256 app lab.",
+    "choices": [
+     {
+      "label": "Lưu chặn LabGame.exe",
+      "to": "apply",
+      "response": "Server lưu rule, chờ Agent xác nhận.",
+      "effect": {
+       "draftApp": true,
+       "op": "savePolicy"
+      }
+     }
+    ]
+   },
+   {
+    "id": "apply",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Áp dụng policy",
+    "action": "Agent xác thực HMAC và scope.",
+    "choices": [
+     {
+      "label": "Xác nhận rule",
+      "to": "child",
+      "response": "Rule chặn có hiệu lực.",
+      "effect": {
+       "op": "applyPolicy"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Trẻ mở ứng dụng",
+    "action": "Chọn ứng dụng demo.",
+    "choices": [
+     {
+      "label": "Mở LabGame.exe",
+      "to": "block",
+      "response": "Nhận diện app, kết thúc tiến trình hợp lệ, mở S04.",
+      "effect": {
+       "notice": "LabGame.exe · bị chặn",
+       "blockedSubject": "LabGame.exe"
+      }
+     },
+     {
+      "label": "Đổi tên thành game-demo.exe",
+      "to": "block",
+      "response": "Hash vẫn khớp, kết thúc app hợp lệ.",
+      "effect": {
+       "notice": "Khớp SHA-256",
+       "blockedSubject": "game-demo.exe"
+      }
+     },
+     {
+      "label": "Mở ứng dụng được phép / ngoài scope",
+      "to": "allowed",
+      "response": "Không chặn ngoài phạm vi hoặc app được phép.",
+      "effect": {
+       "notice": "Không áp dụng chặn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "block",
+    "actor": "A",
+    "screen": "S04",
+    "title": "Thông báo chặn ứng dụng",
+    "action": "Hiện tên/lý do/phụ huynh đặt luật.",
+    "choices": [
+     {
+      "label": "Báo chặn nhầm",
+      "to": "request",
+      "response": "Mở C04 với request cấu trúc.",
+      "effect": {
+       "requestType": "Báo chặn nhầm app"
+      }
+     }
+    ]
+   },
+   {
+    "id": "request",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Báo chặn nhầm",
+    "action": "Không lưu full path/title.",
+    "choices": [
+     {
+      "label": "Gửi",
+      "to": "parent",
+      "response": "Parent nhận request; không tự gỡ rule.",
+      "effect": {
+       "request": "Chờ phản hồi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P09",
+    "title": "Phụ huynh xem báo chặn nhầm",
+    "action": "Phản hồi không tự thay đổi policy.",
+    "choices": [
+     {
+      "label": "Phản hồi đã xem",
+      "to": "reply",
+      "response": "Child nhận quyết định; muốn đổi rule cần P07.",
+      "effect": {
+       "request": "Đã phản hồi"
+      }
+     },
+     {
+      "label": "Mở P07 sửa quy định",
+      "to": "rule",
+      "response": "Điều chỉnh qua quy trình policy.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "reply",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Đã có phản hồi",
+    "action": "Luật hiện hành vẫn giữ nếu chưa được cập nhật.",
+    "choices": []
+   },
+   {
+    "id": "allowed",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Ứng dụng không bị chặn",
+    "action": "Không tạo blocked event giả.",
+    "choices": [
+     {
+      "label": "Thử ứng dụng khác",
+      "to": "child",
+      "response": "Chọn fixture khác.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC10",
+   "UC12"
+  ],
+  "tasks": [
+   {
+    "ref": "004",
+    "ids": "T043, T048",
+    "test": "tests/lab/test_explanations.py"
+   },
+   {
+    "ref": "021",
+    "ids": "T044, T049",
+    "test": "tests/lab/test_app_rules.py"
+   },
+   {
+    "ref": "022",
+    "ids": "T044, T049",
+    "test": "tests/lab/test_app_rules.py"
+   }
+  ]
+ },
+ {
+  "id": "UC09",
+  "title": "DNS, danh mục và SafeSearch",
+  "refs": [
+   "004",
+   "023",
+   "024",
+   "025"
+  ],
+  "phase": "US3 · P3",
+  "pre": "Fixture trung tính, DNS 127.0.0.1:53, resolver cấu hình.",
+  "oracle": "≥48/50 miền blocked, 0/20 giáo dục, ≥200 mục/6 nhóm; no upstream blocked, SafeSearch; native attribution/bypass còn cần test.",
+  "seed": {
+   "webRule": false,
+   "safeSearch": false
+  },
+  "nodes": [
+   {
+    "id": "rules",
+    "actor": "P",
+    "screen": "P08",
+    "title": "Cấu hình website",
+    "action": "6 nhóm; deny game.example; SafeSearch.",
+    "choices": [
+     {
+      "label": "Lưu luật + SafeSearch",
+      "to": "apply",
+      "response": "Server tạo revision; NT6 ưu tiên tuyệt đối.",
+      "effect": {
+       "draftWeb": true,
+       "draftSafeSearch": true,
+       "op": "savePolicy"
+      }
+     },
+     {
+      "label": "Thử chặn school.example (NT6 fixture)",
+      "to": "rules",
+      "response": "Từ chối rule trái NT6.",
+      "effect": {
+       "notice": "Không thể chặn ngoại lệ NT6"
+      }
+     },
+     {
+      "label": "Nhập URL đầy đủ",
+      "to": "rules",
+      "response": "Validation từ chối, chỉ nhận domain.",
+      "effect": {
+       "notice": "Chỉ nhập tên miền"
+      }
+     }
+    ]
+   },
+   {
+    "id": "apply",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Xác nhận policy",
+    "action": "Agent kiểm tra scope/version/HMAC.",
+    "choices": [
+     {
+      "label": "Áp dụng",
+      "to": "browse",
+      "response": "Bật rule và SafeSearch theo policy.",
+      "effect": {
+       "op": "applyPolicy"
+      }
+     }
+    ]
+   },
+   {
+    "id": "browse",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Trẻ mở website",
+    "action": "Chọn tên miền giả lập.",
+    "choices": [
+     {
+      "label": "game.example hoặc subdomain",
+      "to": "blocked",
+      "response": "DNS REFUSED tại Agent, không forward upstream; S04 giải thích.",
+      "effect": {
+       "blockedSubject": "game.example",
+       "notice": "REFUSED · không forward"
+      }
+     },
+     {
+      "label": "school.example (NT6)",
+      "to": "allowed",
+      "response": "Cho phép ngoại lệ trước deny/category, chỉ chuyển truy vấn hợp lệ.",
+      "effect": {
+       "notice": "NT6 · cho phép"
+      }
+     },
+     {
+      "label": "Tìm kiếm Google/Bing",
+      "to": "allowed",
+      "response": "DNS rewrite SafeSearch nếu công cụ được hỗ trợ; không ghi từ khóa.",
+      "effect": {
+       "notice": "SafeSearch DNS rewrite"
+      }
+     },
+     {
+      "label": "Resolver lỗi / DNS ngoài scope",
+      "to": "error",
+      "response": "Không fallback trái cấu hình; không quy kết truy vấn không rõ nguồn.",
+      "effect": {
+       "notice": "Không xác minh được kết nối/nguồn DNS"
+      }
+     }
+    ]
+   },
+   {
+    "id": "blocked",
+    "actor": "A",
+    "screen": "S04",
+    "title": "Website bị chặn",
+    "action": "Tên miền đăng ký, lý do và người đặt.",
+    "choices": [
+     {
+      "label": "Báo chặn nhầm",
+      "to": "request",
+      "response": "Mở C04, không thu full URL.",
+      "effect": {
+       "requestType": "Báo chặn nhầm website"
+      }
+     },
+     {
+      "label": "Thử miền khác",
+      "to": "browse",
+      "response": "Trở lại mô phỏng.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "request",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Gửi yêu cầu",
+    "action": "Dùng subject domain đã cho phép.",
+    "choices": [
+     {
+      "label": "Gửi Parent",
+      "to": "parent",
+      "response": "Request chờ phản hồi.",
+      "effect": {
+       "request": "Chờ phản hồi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P09",
+    "title": "Parent xem báo chặn nhầm",
+    "action": "Muốn đổi luật phải mở P08.",
+    "choices": [
+     {
+      "label": "Mở Website & SafeSearch",
+      "to": "rules",
+      "response": "Sửa policy qua revision mới.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "allowed",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Kết nối được phép theo mô hình",
+    "action": "Không đảm bảo Internet thực tế; cần native QA.",
+    "choices": [
+     {
+      "label": "Thử miền khác",
+      "to": "browse",
+      "response": "Không thay đổi rule.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "error",
+    "actor": "A",
+    "screen": "S05",
+    "title": "DNS / mạng chưa xác minh",
+    "action": "Không nói website bị chặn nếu chỉ là sự cố mạng.",
+    "choices": [
+     {
+      "label": "Thử lại fixture",
+      "to": "browse",
+      "response": "Chỉ mô phỏng lần thử tiếp.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC08",
+   "UC10",
+   "UC12"
+  ],
+  "tasks": [
+   {
+    "ref": "004",
+    "ids": "T043, T048",
+    "test": "tests/lab/test_explanations.py"
+   },
+   {
+    "ref": "023",
+    "ids": "T045, T050",
+    "test": "tests/lab/test_dns.py"
+   },
+   {
+    "ref": "024",
+    "ids": "T046, T051",
+    "test": "tests/unit/test_categories.py"
+   },
+   {
+    "ref": "025",
+    "ids": "T047, T052",
+    "test": "tests/lab/test_safesearch.py"
+   }
+  ]
+ },
+ {
+  "id": "UC10",
+  "title": "Xin thêm giờ và báo chặn nhầm",
+  "refs": [
+   "003"
+  ],
+  "phase": "US4 · P4",
+  "pre": "Child có quyền gửi request, đúng device; demo còn 30 phút.",
+  "oracle": "Request local/server/decided, phản hồi Child, grant một lần đúng device; không vượt quota nhóm/lịch/manual lock.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Trẻ cần thêm thời gian",
+    "action": "Chọn yêu cầu.",
+    "choices": [
+     {
+      "label": "Xin thêm giờ",
+      "to": "compose",
+      "response": "Mở C04.",
+      "effect": {
+       "requestType": "Xin thêm 15 phút"
+      }
+     },
+     {
+      "label": "Báo chặn nhầm",
+      "to": "compose",
+      "response": "Mở C04, subject domain/app được phép.",
+      "effect": {
+       "requestType": "Báo chặn nhầm"
+      }
+     }
+    ]
+   },
+   {
+    "id": "compose",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Soạn yêu cầu có cấu trúc",
+    "action": "Không thu thập free-text/URL ngoài inventory.",
+    "choices": [
+     {
+      "label": "Gửi khi online",
+      "to": "parent",
+      "response": "Server tạo request ID; chuyển P09 để parent phản hồi.",
+      "effect": {
+       "online": true,
+       "request": "Chờ phản hồi"
+      }
+     },
+     {
+      "label": "Gửi khi offline",
+      "to": "offline",
+      "response": "Lưu local pending, parent chưa nhận.",
+      "effect": {
+       "online": false,
+       "request": "Chờ gửi cục bộ"
+      }
+     }
+    ]
+   },
+   {
+    "id": "offline",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Yêu cầu chưa gửi",
+    "action": "Không hiện Parent đã nhận.",
+    "choices": [
+     {
+      "label": "Kết nối lại hợp lệ",
+      "to": "parent",
+      "response": "Kiểm tra auth, consent, deletion; đồng bộ request chống trùng.",
+      "effect": {
+       "online": true,
+       "request": "Chờ phản hồi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P09",
+    "title": "Phụ huynh xem yêu cầu",
+    "action": "Xác nhận đúng child/device.",
+    "choices": [
+     {
+      "label": "Duyệt / phản hồi",
+      "to": "apply",
+      "response": "Nếu xin giờ: quyết định duyệt, chờ grant; nếu báo nhầm: phản hồi, không auto sửa policy.",
+      "effect": {
+       "op": "approveRequest"
+      }
+     },
+     {
+      "label": "Từ chối",
+      "to": "reply",
+      "response": "Không cộng giờ, trẻ thấy phản hồi.",
+      "effect": {
+       "request": "Từ chối"
+      }
+     }
+    ]
+   },
+   {
+    "id": "apply",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Xử lý quyết định",
+    "action": "Grant chỉ khi loại xin giờ và được phép.",
+    "choices": [
+     {
+      "label": "Xác nhận xử lý",
+      "to": "reply",
+      "response": "Grant một lần hoặc phản hồi không đổi luật.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     },
+     {
+      "label": "Mất ACK",
+      "to": "unclear",
+      "response": "Chưa xác minh grant; không gửi grant mới.",
+      "effect": {
+       "notice": "Chưa xác minh grant"
+      }
+     }
+    ]
+   },
+   {
+    "id": "unclear",
+    "actor": "P",
+    "screen": "P09",
+    "title": "Chờ đối chiếu kết quả",
+    "action": "Không duyệt lại tạo grant khác.",
+    "choices": [
+     {
+      "label": "Đối chiếu receipt và xác nhận",
+      "to": "reply",
+      "response": "Xác minh và chỉ áp dụng một grant.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     }
+    ]
+   },
+   {
+    "id": "reply",
+    "actor": "C",
+    "screen": "C04",
+    "title": "Kết quả yêu cầu",
+    "action": "Xem trạng thái, quyết định và quota nếu được cộng.",
+    "choices": [
+     {
+      "label": "Xem hôm nay",
+      "to": "home",
+      "response": "Mở C02 với cùng số dư.",
+      "effect": {}
+     },
+     {
+      "label": "Thử replay cùng request",
+      "to": "reply",
+      "response": "Không nhân đôi grant.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     }
+    ]
+   },
+   {
+    "id": "home",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Quota sau phản hồi",
+    "action": "Không tự gỡ manual lock hoặc lịch cấm.",
+    "choices": [
+     {
+      "label": "Chuyển Parent xem yêu cầu",
+      "to": "parent",
+      "response": "Mở P09, quyết định cũ không được xử lý lại.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC04",
+   "UC07",
+   "UC11"
+  ],
+  "tasks": [
+   {
+    "ref": "003",
+    "ids": "T054, T062",
+    "test": "tests/integration/test_requests.py"
+   }
+  ]
+ },
+ {
+  "id": "UC11",
+  "title": "Offline, hết hạn và kết nối lại",
+  "refs": [
+   "010",
+   "012",
+   "013",
+   "044"
+  ],
+  "phase": "US4 · P4",
+  "pre": "Cache v12 hợp lệ, last sync 08/12 14:20, queue giả lập 20 sự kiện.",
+  "oracle": "72h fail-open; no rollback renewal; reconnect auth/revoke/deletion trước upload, batch ACK idempotent.",
+  "seed": {
+   "queuedEvents": 20,
+   "serverEvents": 100
+  },
+  "nodes": [
+   {
+    "id": "online",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Agent online",
+    "action": "Heartbeat 60s, policy v12.",
+    "choices": [
+     {
+      "label": "Ngắt mạng",
+      "to": "offline",
+      "response": "Tiếp tục policy cache hợp lệ, queue local; Parent offline.",
+      "effect": {
+       "online": false,
+       "offlineHours": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "offline",
+    "actor": "A",
+    "screen": "S05-offline-valid",
+    "title": "Ngoại tuyến còn hạn",
+    "action": "Chọn thời gian mô phỏng.",
+    "choices": [
+     {
+      "label": "Sau 24 giờ",
+      "to": "offline",
+      "response": "Cache còn hạn; vẫn quản lý.",
+      "effect": {
+       "offlineHours": 24
+      }
+     },
+     {
+      "label": "Sau 71 giờ",
+      "to": "offline",
+      "response": "Cache vẫn còn hạn.",
+      "effect": {
+       "offlineHours": 71
+      }
+     },
+     {
+      "label": "Đủ 72 giờ",
+      "to": "expiry",
+      "response": "Fail-open: ngừng restriction và thu mới, thông báo.",
+      "effect": {
+       "offlineHours": 72
+      }
+     },
+     {
+      "label": "Restart / lùi clock",
+      "to": "offline",
+      "response": "Không gia hạn policy.",
+      "effect": {
+       "notice": "Không thay đổi mốc hiệu lực"
+      }
+     },
+     {
+      "label": "Không xác minh được thời gian",
+      "to": "expiry",
+      "response": "Safe stop khi không biết policy còn hiệu lực.",
+      "effect": {
+       "uncertain": true
+      }
+     },
+     {
+      "label": "Parent mở điều khiển",
+      "to": "parent",
+      "response": "Parent thấy offline/last sync.",
+      "effect": {}
+     },
+     {
+      "label": "Kết nối lại",
+      "to": "auth",
+      "response": "Xác thực trước upload.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Parent xem offline",
+    "action": "Không báo remote command đã thực thi.",
+    "choices": [
+     {
+      "label": "Gửi LOCK khi offline",
+      "to": "parent",
+      "response": "Command pending, TTL 5 phút.",
+      "effect": {
+       "command": "LOCK",
+       "commandStatus": "Chờ thiết bị"
+      }
+     },
+     {
+      "label": "Hết 5 phút",
+      "to": "parent",
+      "response": "Lệnh chưa thực thi hết hạn.",
+      "effect": {
+       "commandStatus": "Hết hạn"
+      }
+     },
+     {
+      "label": "Chuyển về Agent",
+      "to": "offline",
+      "response": "Xem hiệu lực cache theo thời gian demo.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "expiry",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Hết hạn / không rõ hiệu lực",
+    "action": "Ngừng hạn chế và ghi mới; không reset quota.",
+    "choices": [
+     {
+      "label": "Kết nối lại",
+      "to": "auth",
+      "response": "Chỉ tiếp tục sau xác thực/policy hợp lệ.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "auth",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Reconnect preflight",
+    "action": "Kiểm tra TLS pin/token, consent/revocation/deletion generation trước upload.",
+    "choices": [
+     {
+      "label": "Tất cả hợp lệ",
+      "to": "sync",
+      "response": "Xác nhận policy mới nhất, chỉ sync batch còn hợp lệ.",
+      "effect": {
+       "online": true,
+       "offlineHours": 0,
+       "uncertain": false,
+       "notice": "Xác thực mô phỏng hợp lệ"
+      }
+     },
+     {
+      "label": "TLS pin sai / token revoked",
+      "to": "reject",
+      "response": "Từ chối kết nối, không gửi event; không fallback.",
+      "effect": {
+       "notice": "Xác thực thất bại"
+      }
+     },
+     {
+      "label": "Có deletion generation mới",
+      "to": "sync",
+      "response": "Xóa dữ liệu thuộc cutoff trước upload; giữ post-cutoff xác minh được.",
+      "effect": {
+       "online": true,
+       "offlineHours": 0,
+       "uncertain": false,
+       "queuedEvents": 0,
+       "notice": "Đã đối chiếu generation trong fixture"
+      }
+     }
+    ]
+   },
+   {
+    "id": "reject",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Không kết nối thiếu an toàn",
+    "action": "Không báo online thành công.",
+    "choices": [
+     {
+      "label": "Thử lại với fixture hợp lệ",
+      "to": "auth",
+      "response": "Chỉ kiểm tra lại kênh tin cậy.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "sync",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Đồng bộ batch",
+    "action": "Server durable commit trước ACK.",
+    "choices": [
+     {
+      "label": "Gửi batch và nhận ACK",
+      "to": "report",
+      "response": "Server cộng batch một lần, Agent xóa queue sau ACK.",
+      "effect": {
+       "op": "syncBatch"
+      }
+     },
+     {
+      "label": "Mất ACK sau commit",
+      "to": "retry",
+      "response": "Server có batch, Agent còn queue.",
+      "effect": {
+       "op": "syncLost"
+      }
+     }
+    ]
+   },
+   {
+    "id": "retry",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Gửi lại cùng batch ID",
+    "action": "Không nhân đôi sự kiện.",
+    "choices": [
+     {
+      "label": "Retry và ACK",
+      "to": "report",
+      "response": "Server nhận diện batch cũ, trả ACK; Agent dọn queue.",
+      "effect": {
+       "op": "syncBatch"
+      }
+     }
+    ]
+   },
+   {
+    "id": "report",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Khôi phục online",
+    "action": "Hiển thị last sync, policy và batch result; lệnh hết hạn không replay.",
+    "choices": [
+     {
+      "label": "Đối chiếu Child",
+      "to": "child",
+      "response": "Mở C02.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Trạng thái sau reconnect",
+    "action": "Chỉ quản lý lại theo policy và gate hợp lệ.",
+    "choices": []
+   }
+  ],
+  "related": [
+   "UC04",
+   "UC15",
+   "UC16"
+  ],
+  "tasks": [
+   {
+    "ref": "010",
+    "ids": "T055, T063",
+    "test": "tests/integration/test_heartbeat.py"
+   },
+   {
+    "ref": "012",
+    "ids": "T057, T065",
+    "test": "tests/integration/test_offline_sync.py"
+   },
+   {
+    "ref": "013",
+    "ids": "T058, T066",
+    "test": "tests/unit/test_expiry.py"
+   },
+   {
+    "ref": "044",
+    "ids": "T017, T028",
+    "test": "tests/integration/test_persistence.py"
+   }
+  ]
+ },
+ {
+  "id": "UC12",
+  "title": "Lưu, phát hành và xác minh policy",
+  "refs": [
+   "032",
+   "033",
+   "034"
+  ],
+  "phase": "US4 · P4",
+  "pre": "Parent đúng revision v12; HMAC key riêng thiết bị.",
+  "oracle": "Online policy ≤60s; HMAC/version reject; policy và audit transaction; không báo applied trước Agent ACK.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "edit",
+    "actor": "P",
+    "screen": "P07",
+    "title": "Sửa quy định",
+    "action": "Parent sửa luật app; current revision v12.",
+    "choices": [
+     {
+      "label": "Lưu revision đúng",
+      "to": "saved",
+      "response": "Server lưu v13 + audit, pending.",
+      "effect": {
+       "draftApp": true,
+       "op": "savePolicy"
+      }
+     },
+     {
+      "label": "Revision cũ 409",
+      "to": "edit",
+      "response": "Từ chối ghi đè, yêu cầu tải bản mới.",
+      "effect": {
+       "notice": "409 · Xung đột phiên bản"
+      }
+     }
+    ]
+   },
+   {
+    "id": "saved",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Đã lưu, chưa áp dụng",
+    "action": "Policy desired khác applied.",
+    "choices": [
+     {
+      "label": "Chuyển Agent xác minh",
+      "to": "verify",
+      "response": "Agent nhận version notification.",
+      "effect": {}
+     },
+     {
+      "label": "Agent offline",
+      "to": "saved",
+      "response": "Pending không có nghĩa applied.",
+      "effect": {
+       "online": false,
+       "notice": "Chờ thiết bị"
+      }
+     }
+    ]
+   },
+   {
+    "id": "verify",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Xác minh version và HMAC",
+    "action": "Chọn fixture hợp lệ hoặc bị sửa.",
+    "choices": [
+     {
+      "label": "HMAC đúng, version mới",
+      "to": "applied",
+      "response": "Agent áp dụng và ACK version thực.",
+      "effect": {
+       "online": true,
+       "op": "applyPolicy"
+      }
+     },
+     {
+      "label": "HMAC sai hoặc rollback",
+      "to": "failed",
+      "response": "Từ chối; không áp bản bị sửa.",
+      "effect": {
+       "notice": "Policy bị từ chối; giữ bản hợp lệ nếu còn hiệu lực"
+      }
+     }
+    ]
+   },
+   {
+    "id": "failed",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Policy chưa áp dụng",
+    "action": "Hiện lỗi/pending, không giả applied.",
+    "choices": [
+     {
+      "label": "Kiểm tra bản hợp lệ",
+      "to": "verify",
+      "response": "Xác minh lại đúng revision.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "applied",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Thiết bị xác nhận policy",
+    "action": "Hiển thị applied version riêng.",
+    "choices": [
+     {
+      "label": "Mở Audit",
+      "to": "audit",
+      "response": "P11 có lịch sử actor/time/old-new.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "audit",
+    "actor": "P",
+    "screen": "P11",
+    "title": "Lịch sử thay đổi",
+    "action": "Audit đúng scope, không secret.",
+    "choices": [
+     {
+      "label": "Chuyển Child xem quy định",
+      "to": "child",
+      "response": "Mở C05 đọc rule/audit.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C05",
+    "title": "Quy định đã cập nhật",
+    "action": "Không tự sửa policy.",
+    "choices": []
+   }
+  ],
+  "related": [
+   "UC05",
+   "UC14",
+   "UC21"
+  ],
+  "tasks": [
+   {
+    "ref": "032",
+    "ids": "T059, T067",
+    "test": "tests/integration/test_propagation.py"
+   },
+   {
+    "ref": "033",
+    "ids": "T060, T068",
+    "test": "tests/contract/test_policy_integrity.py"
+   },
+   {
+    "ref": "034",
+    "ids": "T077, T084",
+    "test": "tests/integration/test_audit.py"
+   }
+  ]
+ },
+ {
+  "id": "UC13",
+  "title": "Báo cáo sử dụng đồng nhất",
+  "refs": [
+   "002",
+   "005",
+   "026",
+   "027",
+   "028"
+  ],
+  "phase": "US5 · P5",
+  "pre": "Laptop 60 phút + Desktop 20 phút; dataset synced giả lập.",
+  "oracle": "Top10 app theo duration, DNS theo số query quan sát; cùng dataset/time/scope thì parity; tổng device minutes không phải thời gian người.",
+  "seed": {
+   "reportMinutes": 80,
+   "dns": 62,
+   "pendingMinutes": 0,
+   "reportScope": "Tất cả thiết bị"
+  },
+  "nodes": [
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Parent xem báo cáo",
+    "action": "Chọn ngày/tuần, device hoặc tất cả thiết bị.",
+    "choices": [
+     {
+      "label": "Tất cả thiết bị · hôm nay",
+      "to": "parent",
+      "response": "60+20=80 phút thiết bị.",
+      "effect": {
+       "reportScope": "Tất cả thiết bị",
+       "reportMinutes": 80,
+       "dns": 62
+      }
+     },
+     {
+      "label": "Chỉ Laptop",
+      "to": "parent",
+      "response": "Lọc đúng scope Laptop: 60 phút.",
+      "effect": {
+       "reportScope": "Laptop học tập",
+       "reportMinutes": 60,
+       "dns": 42
+      }
+     },
+     {
+      "label": "Chuyển Child cùng scope",
+      "to": "child",
+      "response": "C03 xem cùng dataset/kỳ/scope; số liệu phải khớp.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C03",
+    "title": "Child xem cùng báo cáo",
+    "action": "Dữ liệu synced giống Parent, đơn vị rõ.",
+    "choices": [
+     {
+      "label": "Mô phỏng 5 phút pending local",
+      "to": "stale",
+      "response": "Phần chờ sync hiển thị riêng, không cộng vào synced report.",
+      "effect": {
+       "pendingMinutes": 5,
+       "online": false
+      }
+     },
+     {
+      "label": "Về Parent đối chiếu",
+      "to": "parent",
+      "response": "Không đổi scope khi chuyển vai trò.",
+      "effect": {}
+     },
+     {
+      "label": "Không có dữ liệu hợp lệ",
+      "to": "empty",
+      "response": "Empty khác số 0 đã đo.",
+      "effect": {
+       "noData": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "stale",
+    "actor": "C",
+    "screen": "C03-stale",
+    "title": "Báo cáo chưa đồng bộ",
+    "action": "Không hứa parity live khi freshness khác.",
+    "choices": [
+     {
+      "label": "Đồng bộ hợp lệ",
+      "to": "synced",
+      "response": "Server durable ACK; cộng 5 phút đúng một lần.",
+      "effect": {
+       "op": "syncReport"
+      }
+     },
+     {
+      "label": "Parent xem snapshot",
+      "to": "snapshot",
+      "response": "Parent chỉ thấy dữ liệu đã đồng bộ, không thấy pending local.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "snapshot",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Bản synced của Parent",
+    "action": "Pending local của Child không hiện thành số liệu Server.",
+    "choices": [
+     {
+      "label": "Chuyển lại Child",
+      "to": "stale",
+      "response": "Giữ cùng dataset, pending tách riêng.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "synced",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Số liệu sau đồng bộ",
+    "action": "Report cập nhật một lần.",
+    "choices": [
+     {
+      "label": "Xem Child cùng dữ liệu",
+      "to": "child",
+      "response": "C03 nhận bản synced mới.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "empty",
+    "actor": "C",
+    "screen": "C03",
+    "title": "Chưa có dữ liệu hợp lệ",
+    "action": "Không hiển thị fake zero; xem trạng thái sync.",
+    "choices": [
+     {
+      "label": "Khôi phục fixture báo cáo",
+      "to": "parent",
+      "response": "Chỉ reset fixture report.",
+      "effect": {
+       "noData": false,
+       "reportMinutes": 80,
+       "dns": 62,
+       "reportScope": "Tất cả thiết bị"
+      }
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC14",
+   "UC15"
+  ],
+  "tasks": [
+   {
+    "ref": "002",
+    "ids": "T071, T078",
+    "test": "tests/contract/test_events.py"
+   },
+   {
+    "ref": "005",
+    "ids": "T072, T079",
+    "test": "tests/integration/test_report_parity.py"
+   },
+   {
+    "ref": "026",
+    "ids": "T071, T078",
+    "test": "tests/contract/test_events.py"
+   },
+   {
+    "ref": "027",
+    "ids": "T073, T080",
+    "test": "tests/integration/test_reports.py"
+   },
+   {
+    "ref": "028",
+    "ids": "T074, T081",
+    "test": "tests/lab/test_child_reports.py"
+   }
+  ]
+ },
+ {
+  "id": "UC14",
+  "title": "Lịch sử thay đổi quy định",
+  "refs": [
+   "005",
+   "034"
+  ],
+  "phase": "US5 · P5",
+  "pre": "Audit giả lập: Parent đổi quota 60→90 và rule game.",
+  "oracle": "Ai, khi nào, IP nguồn, cũ/mới; child read-only scope; hết hạn loại bỏ, không credential.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "report",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Mở báo cáo",
+    "action": "Parent chọn lịch sử thay đổi.",
+    "choices": [
+     {
+      "label": "Xem audit",
+      "to": "audit",
+      "response": "Mở P11 đúng An.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "audit",
+    "actor": "P",
+    "screen": "P11",
+    "title": "Xem chi tiết thay đổi",
+    "action": "14:20 · Parent · quota 60 → 90; IP lab 192.0.2.10.",
+    "choices": [
+     {
+      "label": "Xem chi tiết",
+      "to": "audit",
+      "response": "Hiện actor/time/IP/old-new đúng phạm vi.",
+      "effect": {
+       "notice": "Chi tiết audit · không credential"
+      }
+     },
+     {
+      "label": "Thử xem child khác ngoài quyền",
+      "to": "audit",
+      "response": "403; không trả audit ngoài scope.",
+      "effect": {
+       "notice": "403 · Không có quyền"
+      }
+     },
+     {
+      "label": "Chuyển sang Child",
+      "to": "child",
+      "response": "Mở C05 với audit thuộc An.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C05",
+    "title": "Trẻ xem quy định và lịch sử",
+    "action": "Chỉ đọc; không chỉnh/xóa audit.",
+    "choices": [
+     {
+      "label": "Thử sửa audit",
+      "to": "child",
+      "response": "Không có write control; Server cũng deny.",
+      "effect": {
+       "notice": "Chỉ đọc"
+      }
+     },
+     {
+      "label": "Về Parent audit",
+      "to": "audit",
+      "response": "Chuyển P11.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC12",
+   "UC13"
+  ],
+  "tasks": [
+   {
+    "ref": "005",
+    "ids": "T072, T079",
+    "test": "tests/integration/test_report_parity.py"
+   },
+   {
+    "ref": "034",
+    "ids": "T077, T084",
+    "test": "tests/integration/test_audit.py"
+   }
+  ]
+ },
+ {
+  "id": "UC15",
+  "title": "Retention và xóa dữ liệu hai phía",
+  "refs": [
+   "002",
+   "029",
+   "030"
+  ],
+  "phase": "US5 · P5",
+  "pre": "Server 120 sự kiện, Laptop 35, Desktop 25 offline, generation 7.",
+  "oracle": "90 ngày tính từ ts; server+mọi Agent ACK; pending không complete; không resurrection, không regrant.",
+  "seed": {
+   "serverEvents": 120,
+   "localA": 35,
+   "localB": 25,
+   "generation": 7,
+   "ackA": false,
+   "ackB": false,
+   "deleteStarted": false,
+   "reportMinutes": 80,
+   "deviceBOnline": false
+  },
+  "nodes": [
+   {
+    "id": "privacy",
+    "actor": "P",
+    "screen": "P12",
+    "title": "Quyền riêng tư và thời hạn lưu",
+    "action": "Parent xem retention và chọn xóa đúng An.",
+    "choices": [
+     {
+      "label": "Xem 89/90/91 ngày",
+      "to": "privacy",
+      "response": "89 ngày còn hợp lệ; tại 90 và 91 ngày phải bị loại, upload muộn không gia hạn.",
+      "effect": {
+       "notice": "89d: giữ · 90d/91d: loại"
+      }
+     },
+     {
+      "label": "Xóa lịch sử của An",
+      "to": "confirm",
+      "response": "Mở dialog xác nhận scope và tác động.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "confirm",
+    "actor": "P",
+    "screen": "P12-confirm",
+    "title": "Xác nhận xóa",
+    "action": "Xóa lịch sử không cấp lại quota.",
+    "choices": [
+     {
+      "label": "Hủy",
+      "to": "privacy",
+      "response": "Không thay đổi dữ liệu.",
+      "effect": {}
+     },
+     {
+      "label": "Xác nhận xóa",
+      "to": "server",
+      "response": "Server tăng generation, cutoff và xóa phạm vi trong transaction.",
+      "effect": {
+       "op": "deleteServer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "server",
+    "actor": "P",
+    "screen": "P12",
+    "title": "Server đã xóa, chờ Agent",
+    "action": "Không báo complete khi chưa có mọi ACK.",
+    "choices": [
+     {
+      "label": "Chuyển Agent Laptop online",
+      "to": "ackA",
+      "response": "Laptop xử lý generation/cutoff trước ACK.",
+      "effect": {}
+     },
+     {
+      "label": "Xem Child trước ACK",
+      "to": "childPending",
+      "response": "Child thấy phạm vi đã xóa/pending theo freshness, không phục hồi lịch sử.",
+      "effect": {}
+     },
+     {
+      "label": "Replay batch cũ",
+      "to": "server",
+      "response": "Server loại dữ liệu thuộc generation/cutoff cũ.",
+      "effect": {
+       "notice": "Batch cũ bị từ chối · không hồi sinh"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ackA",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Laptop xóa dữ liệu local",
+    "action": "Xóa cache/outbox thuộc scope, rồi ACK.",
+    "choices": [
+     {
+      "label": "ACK Laptop",
+      "to": "waiting",
+      "response": "Parent thấy 1/2 ACK; Desktop offline vẫn pending.",
+      "effect": {
+       "ackA": true,
+       "localA": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "waiting",
+    "actor": "P",
+    "screen": "P12",
+    "title": "Chờ Desktop offline",
+    "action": "Quota vận hành vẫn 60/90 phút.",
+    "choices": [
+     {
+      "label": "Desktop vẫn offline",
+      "to": "waiting",
+      "response": "Chưa hoàn tất; không giả 2/2.",
+      "effect": {}
+     },
+     {
+      "label": "Mô phỏng uninstall Desktop",
+      "to": "waiting",
+      "response": "Uninstall không phải ACK xóa.",
+      "effect": {
+       "notice": "Uninstall không xác nhận xóa"
+      }
+     },
+     {
+      "label": "Desktop reconnect và xác thực",
+      "to": "ackB",
+      "response": "Kiểm tra generation/cutoff trước upload.",
+      "effect": {
+       "deviceBOnline": true
+      }
+     },
+     {
+      "label": "Xem Child báo cáo",
+      "to": "childPending",
+      "response": "Mở C03/C05 với trạng thái phù hợp.",
+      "effect": {}
+     },
+     {
+      "label": "Laptop chưa ACK: xử lý Laptop",
+      "to": "ackA",
+      "response": "Xóa cache/outbox thuộc cutoff rồi ACK; không làm lại nếu đã xác nhận.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "childPending",
+    "actor": "C",
+    "screen": "C03",
+    "title": "Báo cáo sau yêu cầu xóa",
+    "action": "Dữ liệu thuộc cutoff không được hồi sinh; cache offline chưa ACK không được coi là đã xóa.",
+    "choices": [
+     {
+      "label": "Về Parent biên nhận",
+      "to": "waiting",
+      "response": "P12 hiển thị ACK thực tế của fixture.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "ackB",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Desktop xóa local",
+    "action": "Xóa thuộc scope trước ACK; post-cutoff xác minh được xử lý riêng.",
+    "choices": [
+     {
+      "label": "ACK Desktop",
+      "to": "complete",
+      "response": "Nếu mọi Agent ACK thật, báo hoàn tất.",
+      "effect": {
+       "ackB": true,
+       "localB": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "complete",
+    "actor": "P",
+    "screen": "P12-complete",
+    "title": "Biên nhận xóa",
+    "action": "Chỉ hoàn tất nếu đủ 2 ACK. Quota không reset.",
+    "choices": [
+     {
+      "label": "Xem Child quyền riêng tư",
+      "to": "child",
+      "response": "Mở C05 kiểm tra no-regrant và receipt.",
+      "effect": {}
+     },
+     {
+      "label": "Thử gửi batch cũ",
+      "to": "complete",
+      "response": "Không khôi phục dữ liệu đã xóa.",
+      "effect": {
+       "notice": "Không hồi sinh"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C05",
+    "title": "Child xem trạng thái xóa",
+    "action": "Read-only; quota còn 30 phút không đổi.",
+    "choices": [
+     {
+      "label": "Về Parent",
+      "to": "complete",
+      "response": "Đối chiếu biên nhận.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC11",
+   "UC13",
+   "UC16"
+  ],
+  "tasks": [
+   {
+    "ref": "002",
+    "ids": "T071, T078",
+    "test": "tests/contract/test_events.py"
+   },
+   {
+    "ref": "029",
+    "ids": "T075, T082",
+    "test": "tests/integration/test_deletion.py"
+   },
+   {
+    "ref": "030",
+    "ids": "T076, T083",
+    "test": "tests/contract/test_privacy_inventory.py"
+   }
+  ]
+ },
+ {
+  "id": "UC16",
+  "title": "Thu hồi, safe stop và uninstall",
+  "refs": [
+   "001",
+   "008",
+   "039",
+   "042"
+  ],
+  "phase": "US1 · P2 + P4",
+  "pre": "Thiết bị paired, consent hợp lệ, Windows admin lab được phép.",
+  "oracle": "Server revoke ngay; offline Agent max72h; dừng/gỡ OGK-owned, tôn trọng admin; uninstall không ACK xóa.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "account",
+    "actor": "P",
+    "screen": "P13",
+    "title": "Thu hồi thiết bị",
+    "action": "Chọn đúng Laptop học tập.",
+    "choices": [
+     {
+      "label": "Xác nhận thu hồi khi online",
+      "to": "revoke",
+      "response": "Server revoke credentials ngay, chờ Agent nhận xác nhận.",
+      "effect": {
+       "revoked": true
+      }
+     },
+     {
+      "label": "Xác nhận thu hồi khi offline",
+      "to": "offline",
+      "response": "Server revoke ngay; Agent chưa nhận, cache tối đa 72h.",
+      "effect": {
+       "revoked": true,
+       "online": false
+      }
+     }
+    ]
+   },
+   {
+    "id": "offline",
+    "actor": "P",
+    "screen": "P13",
+    "title": "Đã thu hồi Server, Agent chưa xác nhận",
+    "action": "Không báo đã dừng ngay.",
+    "choices": [
+     {
+      "label": "Agent nhận revoke khi reconnect",
+      "to": "revoke",
+      "response": "Server từ chối quản lý; Agent nhận thông báo qua kênh hợp lệ.",
+      "effect": {}
+     },
+     {
+      "label": "Đủ 72h offline",
+      "to": "stop",
+      "response": "Policy hết hạn fail-open, ngừng hạn chế và thu mới.",
+      "effect": {
+       "offlineHours": 72,
+       "stopped": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "revoke",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Agent nhận thu hồi",
+    "action": "Dừng quản lý, gỡ đúng cấu hình OGK.",
+    "choices": [
+     {
+      "label": "Xác nhận dừng Agent",
+      "to": "stop",
+      "response": "Actual stop trong fixture, Server token bị từ chối.",
+      "effect": {
+       "stopped": true,
+       "revokeAck": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "stop",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Agent đã dừng trong demo",
+    "action": "Không tự khởi động lại trái quyền.",
+    "choices": [
+     {
+      "label": "Administrator gỡ Agent",
+      "to": "uninstall",
+      "response": "Gỡ bình thường, khôi phục cấu hình OGK, không xóa luật admin.",
+      "effect": {
+       "uninstalled": true,
+       "visible": false,
+       "stopped": true
+      }
+     },
+     {
+      "label": "Xem Parent",
+      "to": "parent",
+      "response": "Mở P13, trạng thái server/agent tách biệt.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "uninstall",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Uninstall hợp lệ",
+    "action": "Khung minh họa tài liệu, không có UI Agent sau uninstall.",
+    "choices": [
+     {
+      "label": "Xem Parent",
+      "to": "parent",
+      "response": "Không coi uninstall là biên nhận xóa.",
+      "effect": {}
+     },
+     {
+      "label": "Mở luồng ghép đôi mới",
+      "to": "parent",
+      "response": "Cần pairing/consent mới qua UC02; không tự cài lại.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "parent",
+    "actor": "P",
+    "screen": "P13",
+    "title": "Kết quả thu hồi",
+    "action": "Server revoke; actual stop theo ACK/fixture; không tự enable.",
+    "choices": []
+   }
+  ],
+  "related": [
+   "UC02",
+   "UC03",
+   "UC11",
+   "UC15"
+  ],
+  "tasks": [
+   {
+    "ref": "001",
+    "ids": "T007, T018",
+    "test": "tests/lab/test_visibility.py"
+   },
+   {
+    "ref": "008",
+    "ids": "T009, T020",
+    "test": "tests/lab/test_runtime.py"
+   },
+   {
+    "ref": "039",
+    "ids": "T015, T026",
+    "test": "tests/integration/test_device_auth.py"
+   },
+   {
+    "ref": "042",
+    "ids": "T009, T020",
+    "test": "tests/lab/test_runtime.py"
+   }
+  ]
+ },
+ {
+  "id": "UC17",
+  "title": "Responsive và tiếp cận",
+  "refs": [
+   "043"
+  ],
+  "phase": "US4 · P4",
+  "pre": "Desktop và mobile browser demo; scope hợp lệ.",
+  "oracle": "320/390/768/1024/1280, zoom 200%, keyboard/focus, không overflow; test thực tế riêng.",
+  "seed": {
+   "viewport": "1280 px"
+  },
+  "nodes": [
+   {
+    "id": "overview",
+    "actor": "P",
+    "screen": "P02",
+    "title": "Dashboard responsive",
+    "action": "Chọn kích thước hoặc thao tác.",
+    "choices": [
+     {
+      "label": "Mobile 390 px",
+      "to": "mobile",
+      "response": "Đổi bản minh họa single-column, menu text.",
+      "effect": {
+       "viewport": "390 px"
+      }
+     },
+     {
+      "label": "Desktop 1280 px",
+      "to": "overview",
+      "response": "Giữ layout desktop.",
+      "effect": {
+       "viewport": "1280 px"
+      }
+     },
+     {
+      "label": "Mở lịch",
+      "to": "schedule",
+      "response": "P06 desktop hoặc mobile day list.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "mobile",
+    "actor": "P",
+    "screen": "P02-mobile",
+    "title": "Tổng quan mobile",
+    "action": "Scope và trạng thái vẫn rõ.",
+    "choices": [
+     {
+      "label": "Mở lịch trên mobile",
+      "to": "schedule",
+      "response": "P06 day tabs + 48 slots/ngày.",
+      "effect": {}
+     },
+     {
+      "label": "320 px / zoom 200%",
+      "to": "mobile",
+      "response": "Mô phỏng viewport label; QA phải đo bố cục trên build thật.",
+      "effect": {
+       "viewport": "320 px · zoom 200%"
+      }
+     }
+    ]
+   },
+   {
+    "id": "schedule",
+    "actor": "P",
+    "screen": "P06-mobile",
+    "title": "Lịch dạng ngày",
+    "action": "Không bắt buộc kéo-thả; keyboard có thể chọn ô.",
+    "choices": [
+     {
+      "label": "Chọn Thứ Hai 08:00–08:30",
+      "to": "schedule",
+      "response": "Đổi lựa chọn trong draft demo, không tự apply.",
+      "effect": {
+       "notice": "Draft: Thứ Hai 08:00–08:30"
+      }
+     },
+     {
+      "label": "Xem báo cáo",
+      "to": "report",
+      "response": "Mở P10 chart + bảng dữ liệu.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "report",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Báo cáo có text/table",
+    "action": "Không suy diễn DNS; chart có thay thế dạng bảng.",
+    "choices": [
+     {
+      "label": "Về tổng quan",
+      "to": "overview",
+      "response": "Giữ scope và viewport.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC05",
+   "UC13"
+  ],
+  "tasks": [
+   {
+    "ref": "043",
+    "ids": "T061, T069",
+    "test": "tests/lab/test_dashboard_mobile.py"
+   }
+  ]
+ },
+ {
+  "id": "UC18",
+  "title": "Quota nhóm ứng dụng · SHOULD",
+  "refs": [
+   "019"
+  ],
+  "phase": "US2 · P6",
+  "pre": "Chỉ sau tất cả MUST PASS và Owner cho phép; điều kiện hiện chưa đạt.",
+  "oracle": "Tổng và nhóm riêng, count once; hết group không khóa nhóm khác, NT6 ngoại lệ.",
+  "seed": {
+   "optional": false,
+   "quota": 120,
+   "used": 25,
+   "groupUsed": 25,
+   "groupLimit": 45
+  },
+  "nodes": [
+   {
+    "id": "gate",
+    "actor": "P",
+    "screen": "P05",
+    "title": "Optional đang bị chặn",
+    "action": "Không triển khai/enable trước MUST.",
+    "choices": [
+     {
+      "label": "Xem vì sao chưa khả dụng",
+      "to": "gate",
+      "response": "P6 còn gated, toàn bộ MUST chưa PASS.",
+      "effect": {}
+     },
+     {
+      "label": "Giả định đủ gate chỉ để minh họa",
+      "to": "group",
+      "response": "Chế độ giả định, không thay đổi trạng thái dự án.",
+      "effect": {
+       "optional": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "group",
+    "actor": "P",
+    "screen": "P05",
+    "title": "Quota nhóm demo",
+    "action": "Tổng 120, game 45, đã dùng game 25.",
+    "choices": [
+     {
+      "label": "Trẻ chơi thêm 20 phút",
+      "to": "child",
+      "response": "Game 45/45, tổng 45/120; game bị chặn nhưng nhóm khác còn dùng.",
+      "effect": {
+       "groupUsed": 45,
+       "used": 45
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Hết quota nhóm game",
+    "action": "Không khóa toàn bộ chỉ vì game hết nhóm.",
+    "choices": [
+     {
+      "label": "Dùng nhóm học 15 phút",
+      "to": "child",
+      "response": "Tổng tăng 15, group game không tăng.",
+      "effect": {
+       "op": "consume",
+       "minutes": 15
+      }
+     },
+     {
+      "label": "Thử game tiếp",
+      "to": "child",
+      "response": "Chặn nhóm game; không tăng quota nhóm.",
+      "effect": {
+       "notice": "Hết hạn mức nhóm game"
+      }
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC05",
+   "UC06"
+  ],
+  "tasks": [
+   {
+    "ref": "019",
+    "ids": "T088",
+    "test": "tests/unit/test_category_quota.py"
+   }
+  ]
+ },
+ {
+  "id": "UC19",
+  "title": "Thưởng thêm giờ · BONUS",
+  "refs": [
+   "020"
+  ],
+  "phase": "US4 · P6",
+  "pre": "Chỉ sau mọi MUST PASS và Owner cho phép; hiện chưa đạt.",
+  "oracle": "Thưởng đúng thiết bị, idempotent, hết ngày; không override lịch/manual/group.",
+  "seed": {
+   "optional": false
+  },
+  "nodes": [
+   {
+    "id": "gate",
+    "actor": "P",
+    "screen": "P15",
+    "title": "Thưởng giờ chưa khả dụng",
+    "action": "Chỉ mô phỏng nếu giả định đủ điều kiện.",
+    "choices": [
+     {
+      "label": "Giả định đủ gate (demo)",
+      "to": "reward",
+      "response": "Không đánh dấu MUST PASS thực tế.",
+      "effect": {
+       "optional": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "reward",
+    "actor": "P",
+    "screen": "P15",
+    "title": "Xác nhận nhiệm vụ mẫu",
+    "action": "Parent xác nhận hoàn thành, không theo dõi nội dung học.",
+    "choices": [
+     {
+      "label": "Thưởng 15 phút cho Laptop",
+      "to": "ack",
+      "response": "Yêu cầu grant duy nhất theo reward ID.",
+      "effect": {
+       "requestType": "Xin thêm 15 phút",
+       "request": "Đã duyệt · chờ cấp giờ"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ack",
+    "actor": "A",
+    "screen": "S01",
+    "title": "Agent xác nhận thưởng",
+    "action": "Cấp thêm giờ đúng thiết bị.",
+    "choices": [
+     {
+      "label": "ACK grant",
+      "to": "child",
+      "response": "Cộng đúng một lần; Desktop không đổi.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     }
+    ]
+   },
+   {
+    "id": "child",
+    "actor": "C",
+    "screen": "C02",
+    "title": "Quota sau thưởng",
+    "action": "Giờ thưởng hết cuối ngày, không vượt lịch/manual.",
+    "choices": [
+     {
+      "label": "Retry cùng reward ID",
+      "to": "child",
+      "response": "Không cộng lần hai.",
+      "effect": {
+       "op": "grantRequest"
+      }
+     },
+     {
+      "label": "Qua ngày mới đáng tin",
+      "to": "child",
+      "response": "Không chuyển giờ thưởng sang ngày sau.",
+      "effect": {
+       "op": "newDay"
+      }
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC10",
+   "UC06"
+  ],
+  "tasks": [
+   {
+    "ref": "020",
+    "ids": "T089",
+    "test": "tests/integration/test_rewards.py"
+   }
+  ]
+ },
+ {
+  "id": "UC20",
+  "title": "TOTP · BONUS",
+  "refs": [
+   "036"
+  ],
+  "phase": "US1 · P6",
+  "pre": "Chỉ sau mọi MUST PASS và Owner cho phép; hiện chưa đạt.",
+  "oracle": "TOTP đúng/sai; không log seed, QR secret; không tự thiết kế recovery bypass.",
+  "seed": {
+   "optional": false,
+   "totp": false
+  },
+  "nodes": [
+   {
+    "id": "gate",
+    "actor": "P",
+    "screen": "P14",
+    "title": "TOTP chưa khả dụng",
+    "action": "Không enable trước gate.",
+    "choices": [
+     {
+      "label": "Giả định đủ gate (demo)",
+      "to": "setup",
+      "response": "Chế độ mô phỏng không phải release.",
+      "effect": {
+       "optional": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "setup",
+    "actor": "P",
+    "screen": "P14",
+    "title": "Thiết lập xác thực hai lớp",
+    "action": "Secure session, không hiển thị seed thật.",
+    "choices": [
+     {
+      "label": "Mã xác minh hợp lệ",
+      "to": "login",
+      "response": "TOTP được bật trong fixture, lần đăng nhập sau cần challenge.",
+      "effect": {
+       "totp": true,
+       "session": false
+      }
+     },
+     {
+      "label": "Mã sai/hết hạn",
+      "to": "setup",
+      "response": "Không kích hoạt.",
+      "effect": {
+       "notice": "Mã xác thực không hợp lệ"
+      }
+     }
+    ]
+   },
+   {
+    "id": "login",
+    "actor": "P",
+    "screen": "P01",
+    "title": "Đăng nhập có TOTP",
+    "action": "Mật khẩu đúng chưa đủ nếu TOTP bật.",
+    "choices": [
+     {
+      "label": "Mã TOTP đúng",
+      "to": "home",
+      "response": "Cấp phiên hợp lệ.",
+      "effect": {
+       "session": true
+      }
+     },
+     {
+      "label": "Mã sai/hết hạn/replay",
+      "to": "login",
+      "response": "Từ chối xác thực.",
+      "effect": {
+       "session": false,
+       "notice": "Xác thực không thành công"
+      }
+     }
+    ]
+   },
+   {
+    "id": "home",
+    "actor": "P",
+    "screen": "P13",
+    "title": "TOTP đã bật trong demo",
+    "action": "Không hiển thị seed/credential.",
+    "choices": []
+   }
+  ],
+  "related": [
+   "UC01",
+   "UC21"
+  ],
+  "tasks": [
+   {
+    "ref": "036",
+    "ids": "T090",
+    "test": "tests/integration/test_totp.py"
+   }
+  ]
+ },
+ {
+  "id": "UC21",
+  "title": "Bảo mật và integrity bên dưới UI",
+  "refs": [
+   "007",
+   "026",
+   "033",
+   "037",
+   "038",
+   "039",
+   "040",
+   "041",
+   "042",
+   "044"
+  ],
+  "phase": "US1/4/5 · P2–P7",
+  "pre": "QA fixture được phép; dữ liệu, TLS, IPC, credential giả lập.",
+  "oracle": "Không fallback TLS; reject invalid scope/schema/HMAC; mã hóa, ACL, persistence phải có evidence thật, mock không chứng minh.",
+  "seed": {},
+  "nodes": [
+   {
+    "id": "test",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Chọn tình huống lỗi bảo mật",
+    "action": "Đây là nhánh test BA, không tấn công hệ thống thật.",
+    "choices": [
+     {
+      "label": "TLS pin không khớp",
+      "to": "error",
+      "response": "Reject trước khi gửi credentials/events; không downgrade.",
+      "effect": {
+       "notice": "TLS pin mismatch",
+       "security": "Kết nối bị từ chối",
+       "online": false
+      }
+     },
+     {
+      "label": "Policy HMAC sai",
+      "to": "error",
+      "response": "Reject policy; không áp bản bị sửa.",
+      "effect": {
+       "notice": "Policy integrity lỗi",
+       "security": "Policy bị từ chối"
+      }
+     },
+     {
+      "label": "IDOR / IPC trái quyền",
+      "to": "error",
+      "response": "Từ chối thao tác; không đọc/sửa file, OS hoặc dữ liệu ngoài scope.",
+      "effect": {
+       "notice": "403 / IPC denied",
+       "security": "Truy cập bị từ chối"
+      }
+     },
+     {
+      "label": "Event thừa field / full URL",
+      "to": "error",
+      "response": "Reject strict 7-field/9-type; không log payload.",
+      "effect": {
+       "notice": "Schema invalid",
+       "security": "Batch bị từ chối"
+      }
+     },
+     {
+      "label": "Kiểm tra AES-GCM/DPAPI/ACL",
+      "to": "evidence",
+      "response": "Chỉ mô tả bằng chứng kỹ thuật cần thu; không giả mã hóa đã chạy.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "error",
+    "actor": "P",
+    "screen": "P04",
+    "title": "Parent thấy lỗi/chưa xác minh",
+    "action": "Không lộ token, secret, raw payload.",
+    "choices": [
+     {
+      "label": "Chuyển Agent xem safe error",
+      "to": "agent",
+      "response": "S05 khi Status UI thực sự hiện.",
+      "effect": {}
+     },
+     {
+      "label": "Chọn lỗi khác",
+      "to": "test",
+      "response": "Reset lỗi hiển thị, không kết luận PASS.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "agent",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Agent báo trạng thái an toàn",
+    "action": "Nếu mất hiển thị thì dừng theo I-01; không toast giả.",
+    "choices": [
+     {
+      "label": "Xem các bằng chứng QA",
+      "to": "evidence",
+      "response": "Mở danh sách kiểm chứng backend/native.",
+      "effect": {}
+     }
+    ]
+   },
+   {
+    "id": "evidence",
+    "actor": "A",
+    "screen": "S05",
+    "title": "Bằng chứng phải kiểm tra thật",
+    "action": "TLS 1.2+, pinning, HMAC, Argon2id, AES-256-GCM/nonce, DPAPI+ACL, Named Pipe scope, SQLite persistence, no forbidden data.",
+    "choices": [
+     {
+      "label": "Chọn tình huống khác",
+      "to": "test",
+      "response": "Tất cả test sản phẩm vẫn NOT RUN.",
+      "effect": {}
+     }
+    ]
+   }
+  ],
+  "related": [
+   "UC01",
+   "UC03",
+   "UC11",
+   "UC12"
+  ],
+  "tasks": [
+   {
+    "ref": "007",
+    "ids": "T008, T019",
+    "test": "tests/lab/test_safety_scope.py"
+   },
+   {
+    "ref": "026",
+    "ids": "T071, T078",
+    "test": "tests/contract/test_events.py"
+   },
+   {
+    "ref": "033",
+    "ids": "T060, T068",
+    "test": "tests/contract/test_policy_integrity.py"
+   },
+   {
+    "ref": "037",
+    "ids": "T013, T024",
+    "test": "tests/integration/test_session.py"
+   },
+   {
+    "ref": "038",
+    "ids": "T014, T025",
+    "test": "tests/lab/test_tls.py"
+   },
+   {
+    "ref": "039",
+    "ids": "T015, T026",
+    "test": "tests/integration/test_device_auth.py"
+   },
+   {
+    "ref": "040",
+    "ids": "T016, T027",
+    "test": "tests/unit/test_crypto.py"
+   },
+   {
+    "ref": "041",
+    "ids": "T011, T022",
+    "test": "tests/integration/test_ownership.py"
+   },
+   {
+    "ref": "042",
+    "ids": "T009, T020",
+    "test": "tests/lab/test_runtime.py"
+   },
+   {
+    "ref": "044",
+    "ids": "T017, T028",
+    "test": "tests/integration/test_persistence.py"
+   }
+  ]
+ }
+]</script>
+<script id="assets" type="application/json">{
+ "C02": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">C02 Hôm nay của em — static mockup default<\/title><rect x=\"0\" y=\"0\" width=\"840\" height=\"640\" rx=\"0\" fill=\"#F4F7F4\" stroke=\"none\"/><rect x=\"18\" y=\"17\" width=\"32\" height=\"32\" rx=\"9\" fill=\"#1759B7\" stroke=\"none\"/><path d=\"M34 23 l9 4 v7 q0 6 -9 10 q-9 -4 -9 -10 v-7 z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><path d=\"M29 33 l4 4 6 -7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"60\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">OpenGuard Kids<\/text><text x=\"816\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"end\">Hôm nay  ·  Báo cáo  ·  Yêu cầu  ·  Quy định<\/text><text x=\"30\" y=\"96\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"28\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Hôm nay của em<\/text><rect x=\"30\" y=\"122\" width=\"780\" height=\"214\" rx=\"16\" fill=\"#FFFFFF\" stroke=\"#CBD7D4\"/><rect x=\"52\" y=\"142\" width=\"175\" height=\"28\" rx=\"14\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"139.5\" y=\"161\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"middle\">Đang được sử dụng<\/text><text x=\"54\" y=\"225\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"48\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Còn 30 phút<\/text><text x=\"54\" y=\"259\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"17\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Em đã dùng 60 trong 90 phút hôm nay.<\/text><rect x=\"54\" y=\"280\" width=\"732\" height=\"10\" rx=\"5\" fill=\"#E9F1FC\" stroke=\"none\"/><rect x=\"54\" y=\"280\" width=\"488\" height=\"10\" rx=\"5\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"54\" y=\"314\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Phụ huynh đặt quy định · Laptop học tập<\/text><rect x=\"30\" y=\"356\" width=\"192\" height=\"44\" rx=\"8\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"126\" y=\"384\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#FFFFFF\" text-anchor=\"middle\">Xin thêm giờ<\/text><rect x=\"238\" y=\"356\" width=\"180\" height=\"44\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#758982\"/><text x=\"328\" y=\"384\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#20343D\" text-anchor=\"middle\">Xem quy định<\/text><rect x=\"30\" y=\"422\" width=\"780\" height=\"64\" rx=\"10\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"46\" y=\"445\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"start\">Truy cập an toàn · NT6<\/text><text x=\"46\" y=\"466\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#187447\" text-anchor=\"start\">Cổng trường · 111 · Đường khẩn cấp của Windows<\/text><text x=\"30\" y=\"512\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Đồng bộ lần cuối 14:20 · Dữ liệu minh họa<\/text><text x=\"824\" y=\"626\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"11\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">C02-DEFAULT · UX v0.1 · FIXTURE<\/text><\/svg>",
+ "S03": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520\" height=\"520\" viewBox=\"0 0 520 520\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">S03 Safe Lock — static mockup default<\/title><rect x=\"0\" y=\"0\" width=\"520\" height=\"520\" rx=\"0\" fill=\"#F4F7F4\" stroke=\"none\"/><rect x=\"18\" y=\"17\" width=\"32\" height=\"32\" rx=\"9\" fill=\"#1759B7\" stroke=\"none\"/><path d=\"M34 23 l9 4 v7 q0 6 -9 10 q-9 -4 -9 -10 v-7 z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><path d=\"M29 33 l4 4 6 -7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"60\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">OpenGuard Kids<\/text><text x=\"496\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">Status UI<\/text><text x=\"24\" y=\"68\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"23\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Safe Lock<\/text><rect x=\"24\" y=\"94\" width=\"472\" height=\"242\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#CBD7D4\"/><rect x=\"40\" y=\"110\" width=\"210\" height=\"28\" rx=\"14\" fill=\"#FBE9E7\" stroke=\"none\"/><text x=\"145\" y=\"129\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#A32929\" text-anchor=\"middle\">Hết quota<\/text><text x=\"40\" y=\"182\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"28\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Đã hết giờ sử dụng<\/text><text x=\"40\" y=\"218\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"16\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Phụ huynh đặt quy định. Em vẫn có quyền truy cập<\/text><text x=\"40\" y=\"240.4\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"16\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">an toàn.<\/text><rect x=\"40\" y=\"272\" width=\"210\" height=\"44\" rx=\"8\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"145\" y=\"300\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#FFFFFF\" text-anchor=\"middle\">Xin thêm giờ<\/text><rect x=\"24\" y=\"352\" width=\"472\" height=\"64\" rx=\"10\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"40\" y=\"375\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"start\">Truy cập an toàn · NT6<\/text><text x=\"40\" y=\"396\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#187447\" text-anchor=\"start\">Cổng trường · 111 · Đường khẩn cấp của Windows<\/text><text x=\"24\" y=\"444\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Minh họa UX · không phải bằng chứng Windows native.<\/text><text x=\"504\" y=\"506\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"11\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">S03-DEFAULT · UX v0.1 · FIXTURE<\/text><\/svg>"
+}</script>
+<script>
+'use strict';
+const CASES=JSON.parse(document.querySelector('#case-data').textContent),ASSETS=JSON.parse(document.querySelector('#assets').textContent);const BASE='https://github.com/techeback-ctrl/OpenGuard/blob/d4a6cf3c0a4b215071cc77c6a2de5421487a9060/';const SCREENS={P01:'Đăng nhập',P02:'Tổng quan gia đình',P03:'Ghép đôi thiết bị',P04:'Điều khiển thiết bị',P05:'Hạn mức thời gian',P06:'Lịch tuần',P07:'Quy định ứng dụng',P08:'Website & SafeSearch',P09:'Yêu cầu của trẻ',P10:'Báo cáo sử dụng',P11:'Lịch sử thay đổi quy định',P12:'Quyền riêng tư & xóa dữ liệu',P13:'Tài khoản & thiết bị',P14:'Bảo mật hai lớp · BONUS',P15:'Thưởng thêm giờ · BONUS',C01:'Ghép đôi và đồng ý',C02:'Hôm nay của em',C03:'Hôm nay em đã dùng gì',C04:'Yêu cầu của em',C05:'Quy định & quyền riêng tư',S01:'Trạng thái khay hệ thống',S02:'Cảnh báo & ân hạn',S03:'Safe Lock',S04:'Thông báo chặn',S05:'Ngoại tuyến / dừng an toàn'};const VARIANTS=['P02-mobile','P06-mobile','P04-unknown','P04-unlock-quota','P12-confirm','P12-complete','C01-refused','C03-stale','S02-warning-5m','S03-schedule','S03-manual','S05-offline-valid'];const ROLE={P:'Phụ huynh',C:'Trẻ em',A:'Agent / Hệ thống'};const SCREEN_ROLE=s=>s[0]==='S'?'A':s[0];const baseScreen=s=>s.split('-')[0];const screenName=s=>SCREENS[baseScreen(s)]||s;const screenLink=s=>BASE+'docs/design/mockups/'+s+'.svg';const sourceUC=id=>BASE+'docs/design/USE-CASES.md#'+id.toLowerCase();const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const copy=x=>JSON.parse(JSON.stringify(x));const el=id=>document.getElementById(id);
+const initial=()=>({session:true,paired:true,consent:true,visible:true,safe:true,stopped:false,uninstalled:false,revoked:false,revokeAck:false,online:true,offlineHours:0,uncertain:false,quota:90,used:60,extra:0,quotaB:90,usedB:20,manual:false,schedule:true,grace:0,graceUsed:false,request:'Chưa gửi',requestType:'Xin thêm 15 phút',grantDone:false,command:'—',commandStatus:'Chưa gửi',commandApplied:false,commandSeq:0,desired:12,applied:12,serverEvents:100,queuedEvents:0,localA:35,localB:25,generation:7,ackA:false,ackB:false,deleteStarted:false,deviceBOnline:false,reportMinutes:80,dns:62,pendingMinutes:0,reportScope:'Tất cả thiết bị',noData:false,notice:'',day:8,code:'—',optional:false,attempts:0,viewport:'1280 px',batchCommitted:false});
+let caseIndex=3,current=CASES[caseIndex],state=initial(),node=current.nodes[0].id,role='P',screenMap={P:'P04',C:'C02',A:'S01'},hist=[],undo=[],visited=new Set(),mode='sim';
+const remain=()=>Math.max(0,state.quota+state.extra-state.used);const enabled=()=>state.paired&&state.consent&&state.visible&&state.safe&&!state.stopped&&!state.uninstalled&&!state.uncertain&&state.offlineHours<72;const reason=()=>!enabled()?(state.offlineHours>=72?'Policy hết hạn · fail-open':!state.consent||!state.paired?'Chưa được đồng ý / ghép đôi':state.uninstalled?'Đã gỡ Agent':state.stopped?'Dừng quản lý':state.uncertain?'Không xác minh hiệu lực':!state.visible?'Mất hiển thị':!state.safe?'Không bảo đảm an toàn':'Chưa đủ điều kiện'):state.manual?'Khóa thủ công':!state.schedule?'Ngoài lịch':remain()===0&&state.grace<=0?'Hết quota':remain()===0&&state.grace>0?'Ân hạn '+state.grace+' giây':'Đang sử dụng';const locked=()=>enabled()&&(state.manual||!state.schedule||(remain()===0&&state.grace<=0));const tone=()=>!enabled()?'warn':locked()?'bad':state.grace>0?'warn':'ok';const confirmed=()=>state.commandStatus==='Đã xác nhận';const actualParent=()=>!state.online||state.commandStatus==='Chưa xác minh'||state.commandStatus==='Chờ thiết bị'||state.commandStatus==='Chờ xác nhận'?'Chưa xác minh trạng thái hiện tại':state.revoked&&!state.revokeAck?'Server đã thu hồi · chờ Agent':reason();const tag=(t,type='')=>'<span class="tag '+type+'">'+E(t)+'</span>';const cur=()=>current.nodes.find(x=>x.id===node);const effectiveScreen=s=>{if(s[0]==='P'&&!state.session)return 'P01';if(s[0]==='C'&&!state.paired&&baseScreen(s)!=='C01')return 'C01';if(s==='S03'&&!locked())return 'S01';if(s==='S03'&&state.manual)return 'S03-manual';if(s==='S03'&&!state.schedule)return 'S03-schedule';if(s==='S02'&&state.grace===0&&remain()===5)return 'S02-warning-5m';if(s==='P04'&&state.commandStatus==='Chưa xác minh')return 'P04-unknown';if(s==='P04'&&state.command==='UNLOCK'&&confirmed()&&remain()===0&&!state.manual)return 'P04-unlock-quota';if(s==='P12-complete'&&(!state.ackA||!state.ackB))return 'P12';return s};
+function remember(){state.known={quota:state.quota,used:state.used,extra:state.extra,reason:reason()}}
+function start(i,go=true){caseIndex=i;current=CASES[i];state=Object.assign(initial(),copy(current.seed));remember();node=current.nodes[0].id;role=cur().actor;screenMap={P:'P02',C:'C02',A:'S01'};if(!state.paired)screenMap.C='C01';screenMap[role]=cur().screen;hist=[];undo=[];mode='sim';if(go)render();}
+function applyCommand(){if(!state.online||!enabled()||state.revoked||state.commandStatus==='Hết hạn'||state.commandStatus==='Từ chối')return false;if(!state.commandApplied){if(state.command==='LOCK'){state.manual=true;state.grace=0}else if(state.command==='UNLOCK'){state.manual=false}else if(state.command==='ADD15'){state.extra+=15;state.grace=0;if(remain()>0)state.graceUsed=false}state.commandApplied=true}return true}
+function applyEffect(effect){let op=effect.op;for(const [k,v] of Object.entries(effect)){if(k==='op'||k==='minutes'||k==='seconds')continue;if(current.id==='UC07'&&k==='used'&&effect.quota===undefined&&v<state.used)continue;state[k]=v}
+ switch(op){case 'badLogin':state.attempts=Math.min(5,state.attempts+1);state.notice=state.attempts>=5?'Khóa tạm 15 phút':'Đăng nhập không thành công ('+state.attempts+'/5)';break;
+ case 'send':state.commandSeq++;state.commandApplied=false;state.commandStatus=state.online?'Chờ xác nhận':'Chờ thiết bị';break;
+ case 'ack':state.commandStatus=applyCommand()?'Đã xác nhận':state.online?'Từ chối':'Chờ thiết bị';break;
+ case 'lostAck':state.commandStatus=applyCommand()?'Chưa xác minh':state.online?'Từ chối':'Chờ thiết bị';break;
+ case 'reconcile':state.commandStatus=state.commandApplied?'Đã xác nhận':'Chưa xác minh';break;
+ case 'dedup':state.notice='Cùng command ID · không thực hiện lần hai';break;
+ case 'savePolicy':state.desired++;state.notice='Đã lưu Server v'+state.desired+' · chờ thiết bị';break;
+ case 'applyPolicy':if(state.online&&enabled()&&!state.revoked){if(state.draftQuota!==undefined)state.quota=state.draftQuota;if(state.draftSchedule!==undefined)state.schedule=state.draftSchedule;if(state.draftApp!==undefined)state.appRule=state.draftApp;if(state.draftWeb!==undefined)state.webRule=state.draftWeb;if(state.draftSafeSearch!==undefined)state.safeSearch=state.draftSafeSearch;state.applied=state.desired;state.notice='Agent xác nhận v'+state.applied;if(!state.schedule)state.grace=0;}else state.notice='Chưa áp dụng: điều kiện chưa hợp lệ';break;
+ case 'consume':if(enabled()&&!locked()&&remain()>0){state.used+=Math.min(remain(),effect.minutes);if(remain()===0&&!state.graceUsed){state.grace=60;state.graceUsed=true}}else state.notice='Không tính giờ khi không đủ điều kiện hoặc đã hạn chế';break;
+ case 'newDay':state.day++;state.used=0;state.usedB=0;state.extra=0;state.grace=0;state.graceUsed=false;state.groupUsed=0;state.notice='Ngày UTC+7 mới · không carryover';break;
+ case 'exhaust':state.used=state.quota+state.extra;if(!state.graceUsed&&state.schedule&&!state.manual){state.grace=60;state.graceUsed=true}break;
+ case 'graceTick':state.grace=Math.max(0,state.grace-effect.seconds);break;
+ case 'approveRequest':if(state.request==='Chờ phản hồi'){state.request=state.requestType.startsWith('Xin thêm')?'Đã duyệt · chờ cấp giờ':'Đã phản hồi'}else state.notice='Yêu cầu đã quyết định; không xử lý lại';break;
+ case 'grantRequest':if(state.grantDone){state.notice='Cùng request/reward ID · không cộng trùng'}else if(state.request==='Đã duyệt · chờ cấp giờ'&&state.requestType.startsWith('Xin thêm')&&state.online&&enabled()&&!state.revoked){state.extra+=15;state.grantDone=true;state.request='Đã duyệt · đã cấp 15 phút';state.grace=0;if(remain()>0)state.graceUsed=false}else if(state.requestType.startsWith('Báo chặn nhầm')&&state.request!=='Từ chối'){state.request='Đã phản hồi'}break;
+ case 'syncBatch':if(state.online){if(!state.batchCommitted){state.serverEvents+=state.queuedEvents;state.batchCommitted=true}state.queuedEvents=0}break;
+ case 'syncLost':if(state.online&&!state.batchCommitted){state.serverEvents+=state.queuedEvents;state.batchCommitted=true}break;
+ case 'syncReport':state.reportMinutes+=state.pendingMinutes;state.pendingMinutes=0;state.online=true;break;
+ case 'deleteServer':if(!state.deleteStarted){state.generation++;state.serverEvents=0;state.deleteStarted=true;state.ackA=false;state.ackB=false;state.reportMinutes=0;state.noData=true}break;
+ }
+}
+function take(i){const n=cur(),choice=n.choices[i];if(!choice)return;undo.push({state:copy(state),node,role,screenMap:copy(screenMap),hist:copy(hist)});state.notice='';applyEffect(choice.effect);if(state.online&&!['Chưa xác minh','Chờ thiết bị','Chờ xác nhận'].includes(state.commandStatus)&&!state.uncertain&&!state.security)remember();let next=choice.to;if(current.id==='UC01'&&state.attempts>=5&&n.id==='login')next='locked';if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)){if(state.commandStatus==='Chờ thiết bị')next='queue';else if(state.commandStatus==='Từ chối')next='rejected'}if(current.id==='UC07'&&next==='grace'&&state.grace<=0)next='lock';if(current.id==='UC15'&&next==='complete'&&!(state.ackA&&state.ackB))next='waiting';if(current.id==='UC15'&&next==='waiting'&&state.ackA&&state.ackB)next='complete';if(current.id==='UC13'&&choice.label.startsWith('Tất cả thiết bị'))state.dns=62;node=next;const nn=cur();role=nn.actor;screenMap[nn.actor]=nn.screen;if(nn.actor!=='P'&&state.command!=='—')screenMap.P='P04';if(current.id==='UC15'){screenMap.P=state.ackA&&state.ackB?'P12-complete':'P12';if(n.actor==='P'&&nn.screen==='P12-confirm')screenMap.P='P12-confirm';if(nn.id==='confirm')screenMap.P='P12-confirm';screenMap.C='C05'}if(state.paired&&state.consent)screenMap.C=nn.actor==='C'?nn.screen:screenMap.C==='C01'?'C02':screenMap.C;if(locked())screenMap.A=nn.actor==='A'?nn.screen:state.manual?'S03-manual':!state.schedule?'S03-schedule':'S03';else if(!enabled())screenMap.A='S05';if(nn.actor==='A')screenMap.A=nn.screen;let response=choice.response;if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)&&state.commandStatus==='Chờ thiết bị')response='Agent chưa nhận lệnh vì offline; chưa thực thi. Parent chờ đến TTL 5 phút.';if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)&&state.commandStatus==='Từ chối')response='Điều kiện thực thi không hợp lệ; lệnh không được xác nhận thành công.';if(current.id==='UC15'&&nn.id==='waiting'&&state.ackB&&!state.ackA)response='Desktop đã ACK; Laptop chưa ACK, vẫn đang chờ.';hist.push({from:n.actor+' '+n.screen,action:choice.label,response,to:nn.actor+' '+nn.screen,notice:state.notice});visited.add(current.id);render(false);}
+function back(){const x=undo.pop();if(!x)return;state=x.state;node=x.node;role=x.role;screenMap=x.screenMap;hist=x.hist;render(false)}
+function mockCard(title,html){return '<div class="mockcard"><h4>'+E(title)+'</h4>'+html+'</div>'}function mockRow(a,b){return '<div class="minirow"><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>'}function bar(v,lim){return '<div class="bar"><span style="width:'+Math.min(100,Math.max(0,lim>0?v/lim*100:0))+'%"></span></div>'}function nt(){return '<div class="nt"><b>Truy cập an toàn · NT6</b>Cổng trường · 111 · Đường khẩn cấp Windows (fixture)</div>'}function field(label,value){return '<div class="small">'+E(label)+'</div><div class="mockinput">'+E(value)+'</div>'}function quotaCard(parent=false){const stale=parent&&(!state.online||['Chưa xác minh','Chờ thiết bị','Chờ xác nhận'].includes(state.commandStatus));const v=stale?(state.known||state):state;return mockCard('Laptop học tập · '+state.day+'/12','<div class="big">Còn '+Math.max(0,v.quota+v.extra-v.used)+' phút</div><p>Đã dùng '+v.used+' / '+(v.quota+v.extra)+' phút · cộng '+v.extra+' phút</p>'+bar(v.used,v.quota+v.extra)+(stale?tag('Số liệu xác nhận cuối · chưa rõ hiệu lực mới','warn'):tag(reason(),tone())))}function reportCard(){if(state.noData)return mockCard('Báo cáo','<div class="safestate">Chưa có dữ liệu hợp lệ trong kỳ/phạm vi đã đồng bộ.</div><p>Không diễn giải thành số 0 đã đo. Lịch sử bị xóa không cấp lại quota.</p>'+(state.deleteStarted&&!state.ackA?'<div class="notice">Laptop chưa ACK xóa local. Máy chủ đã xóa không đồng nghĩa cache offline đã xóa.</div>':''));let total=state.reportMinutes,days=[65,90,45,80,70,120,100];return mockCard('Báo cáo · '+state.reportScope,'<div class="big">'+total+' phút thiết bị</div><p>UTC+7 · dữ liệu đã đồng bộ · ví dụ tuần</p><div class="chart">'+days.map((v,i)=>'<div class="col"><i style="height:'+Math.round(v/120*58)+'px"></i><span>'+['T2','T3','T4','T5','T6','T7','CN'][i]+'</span></div>').join('')+'</div>'+mockRow('Truy vấn DNS quan sát được',state.dns+' truy vấn')+(state.pendingMinutes>0?'<div class="notice">Child có '+state.pendingMinutes+' phút pending local — không cộng vào số liệu chung.</div>':'')+'<p>Không phải lượt truy cập website hay thời gian trên website.</p>')}
+function screenBody(s){const b=baseScreen(s),p=SCREEN_ROLE(s)==='P';let x='';switch(b){case 'P01':x=mockCard('Đăng nhập tài khoản phụ huynh',field('Email demo','parent@lab.example')+field('Mật khẩu','••••••••••')+(state.totp?field('TOTP','••••••'):'')+mockRow('Thử sai',state.attempts+'/5')+(state.attempts>=5?'<div class="notice">Khóa tạm 15 phút</div>':''));break;
+case 'P02':if(!state.paired){x=mockCard('An · Gia đình giả lập','<p>Chưa có Laptop được ghép đôi. Tạo mã và chờ consent trước khi quản lý.</p>');break;}x=mockCard('An · Gia đình giả lập','<div class="mockgrid">'+quotaCard(true)+mockCard('Desktop phòng học','<div class="big">'+(state.quotaB-state.usedB)+' phút</div><p>'+state.usedB+'/'+state.quotaB+' phút · độc lập</p>'+bar(state.usedB,state.quotaB))+'</div>')+mockCard('Thiết bị và đồng bộ',mockRow('Laptop',state.paired?(state.online?'Online':'Offline'):'Chưa ghép đôi')+mockRow('Policy', 'v'+state.desired+' / applied v'+state.applied)+mockRow('Yêu cầu',state.request)+mockRow('Trạng thái Parent',actualParent()));break;
+case 'P03':x=mockCard('Ghép đôi với An','<div class="big" style="color:var(--p)">'+E(state.code)+'</div><p>8 ký tự · 10 phút · dùng một lần</p>'+mockRow('Đồng ý',state.consent?'Đã ghi nhận':'Chờ / chưa đồng ý'));break;
+case 'P04':x=quotaCard(true)+mockCard('Điều khiển từ xa',mockRow('Lệnh',state.command)+mockRow('Biên nhận',state.commandStatus)+mockRow('Hiệu lực Parent biết',actualParent())+mockRow('Desired / applied', 'v'+state.desired+' / v'+state.applied)+(s==='P04-unlock-quota'?'<div class="notice">Đã gỡ manual lock, vẫn hết quota.</div>':''));break;
+case 'P05':x=mockCard('Hạn mức theo thiết bị',field('Ngày thường (phút/ngày)',state.draftQuota??state.quota)+field('Cuối tuần (phút/ngày)','120')+field('Múi giờ','Asia/Ho_Chi_Minh · UTC+7')+mockRow('Đã sử dụng',state.used+' phút')+mockRow('Policy','v'+state.desired+' / applied v'+state.applied));if(current.id==='UC18')x+=mockCard('Quota nhóm · SHOULD','<div class="optionalbanner">'+(state.optional?'Giả định đủ gate trong mô phỏng':'Chưa đủ MUST / không khả dụng')+'</div>'+mockRow('Game',state.groupUsed+'/'+state.groupLimit+' phút')+bar(state.groupUsed,state.groupLimit)+mockRow('Học tập','Không giới hạn nhóm riêng'));break;
+case 'P06':x=mockCard('Lịch tuần · 7 × 48 ô 30 phút','<p>Mô hình overview: mỗi cột hiển thị 1 giờ (2 ô 30 phút); dùng day editor để chọn chính xác.</p>'+((s.includes('mobile')||state.viewport.includes('390')||state.viewport.includes('320'))?['07:00 – 07:30','07:30 – 08:00','08:00 – 08:30','08:30 – 09:00'].map((t,i)=>mockRow(t,i<2?'Ngoài lịch':'Cho phép')).join(''):'<div class="schedulegrid">'+['T2','T3','T4','T5','T6','T7','CN'].map(d=>'<span>'+d+'</span>'+Array.from({length:24},(_,i)=>'<span class="slot '+((i>=8&&i<11||i>=16&&i<20)?'on':'')+'"></span>').join('')).join('')+'</div>')+mockRow('Draft khung hiện tại',(state.draftSchedule??state.schedule)?'Cho phép':'Chặn')+mockRow('Đã áp dụng',state.schedule?'Cho phép':'Ngoài lịch'));break;
+case 'P07':x=mockCard('Danh sách ứng dụng',mockRow('Microsoft Edge','Cho phép theo policy')+mockRow('LabGame.exe',state.appRule?'Chặn · SHA-256':state.draftApp?'Draft chặn':'Chưa có luật chặn')+mockRow('Notepad','Cho phép')+mockRow('Policy','v'+state.desired+' / v'+state.applied)+'<p>Không hiện path đầy đủ hoặc title cửa sổ.</p>')+nt();break;
+case 'P08':x=mockCard('6 nhóm mặc định tuổi 6–11',['Giáo dục','Giải trí','Chưa phân loại','Mạng xã hội','Trò chơi','Không phù hợp'].map((t,i)=>mockRow(t,i<3?'Cho phép':'Chặn')).join('')+mockRow('game.example',state.webRule?'Chặn':state.draftWeb?'Draft chặn':'Theo policy')+mockRow('SafeSearch',state.safeSearch?'Bật':state.draftSafeSearch?'Chờ áp dụng':'Chưa bật fixture'))+nt();break;
+case 'P09':case 'C04':x=mockCard(b==='P09'?'Yêu cầu của An':'Yêu cầu của em',mockRow('Thiết bị','Laptop học tập')+mockRow('Loại',state.requestType)+mockRow('Trạng thái',state.request)+(state.request==='Chờ gửi cục bộ'?'<div class="notice">Chưa có trên Server</div>':'')+'<p>Chỉ dữ liệu có cấu trúc, không thu full URL hoặc nội dung cá nhân.</p>');break;
+case 'P10':case 'C03':x=reportCard();break;
+case 'P11':x=mockCard('Audit trong phạm vi An',mockRow('08/12 14:20','Phụ huynh')+mockRow('Quota','60 → 90 phút')+mockRow('IP fixture','192.0.2.10')+mockRow('08/12 09:00','Game: cho phép → chặn')+'<p>Không hiển thị token/credential.</p>');break;
+case 'P12':x=mockCard('Lưu dữ liệu tối đa 90 ngày','<p>Từ thời điểm phát sinh; không gia hạn khi upload.</p>'+mockRow('Ví dụ','89 ngày: còn hợp lệ')+mockRow('Generation',state.generation));if(s==='P12-confirm')x+=mockCard('Xóa dữ liệu hoạt động của An?','<div class="restricted">Xóa đúng phạm vi tất cả thiết bị của An; không thể khôi phục lịch sử đã xóa. Không cấp lại quota.</div>');x+=mockCard('Biên nhận xóa',mockRow('Máy chủ',state.deleteStarted?'Đã xóa · 0 sự kiện':state.serverEvents+' sự kiện')+mockRow('Laptop',state.ackA?'Đã ACK':state.localA+' local · '+(state.deleteStarted?'chờ ACK':'chưa yêu cầu'))+mockRow('Desktop',state.ackB?'Đã ACK':state.localB+' local · '+(state.deviceBOnline?'online':'offline'))+mockRow('Hoàn tất',state.deleteStarted?(state.ackA&&state.ackB?'2/2 · Đã xác nhận':Number(state.ackA)+Number(state.ackB)+'/2 · Đang chờ'):'Chưa yêu cầu')+mockRow('Quota còn lại',remain()+' phút'));break;
+case 'P13':x=mockCard('Tài khoản / thiết bị',mockRow('Phiên',state.session?'Đã xác thực':'Chưa xác thực')+mockRow('Laptop',state.revoked?'Server đã thu hồi':'Đã ghép đôi')+mockRow('Agent',state.revokeAck||state.stopped?'Đã dừng trong fixture':state.revoked?'Chờ xác nhận':'Đang quản lý theo gate')+mockRow('TOTP',state.totp?'Bật trong demo':'Chưa kích hoạt'));break;
+case 'P14':x=mockCard('TOTP · BONUS','<div class="optionalbanner">'+(state.optional?'Giả định đã đủ gate (demo)':'Chưa đủ MUST · không enable')+'</div>'+field('Mã xác minh','••••••')+'<p>Không lưu seed hoặc QR secret trong evidence.</p>');break;
+case 'P15':x=mockCard('Thưởng thêm giờ · BONUS','<div class="optionalbanner">'+(state.optional?'Giả định đủ gate (demo)':'Chưa đủ MUST · không enable')+'</div>'+field('Nhiệm vụ mẫu','Hoàn thành bài tập')+field('Thiết bị','Laptop học tập')+field('Thưởng','15 phút')+mockRow('Kết quả',state.request));break;
+case 'C01':x=mockCard('Em có muốn kết nối thiết bị?','<p>Phụ huynh quản lý thời gian, ứng dụng và tên miền.</p><div class="safestate">Không đọc tin nhắn, tài liệu, ảnh màn hình.</div>'+field('Mã ghép đôi',state.code)+mockRow('Đồng ý',state.consent?'Đã đồng ý':'Chưa đồng ý')+(s.includes('refused')?'<div class="notice">Chưa kết nối; không thu thập / hạn chế.</div>':''));break;
+case 'C02':x=quotaCard()+(locked()?'<div class="restricted"><b>'+E(reason())+'</b><p>Phụ huynh đặt quy định. Em có thể xin thêm giờ.</p></div>':'')+mockCard('Yêu cầu của em',mockRow('Trạng thái',state.request)+(current.id==='UC18'?mockRow('Nhóm game',state.groupUsed+'/'+state.groupLimit+' phút'):''))+nt();break;
+case 'C05':x=mockCard('Quy định của em',mockRow('Người đặt','Phụ huynh')+mockRow('Quota',state.quota+' phút/ngày')+mockRow('Lịch',state.schedule?'Cho phép':'Ngoài lịch')+mockRow('Policy applied','v'+state.applied))+mockCard('Quyền riêng tư',mockRow('Retention','90 ngày')+mockRow('Xóa lịch sử',state.deleteStarted?Number(state.ackA)+Number(state.ackB)+'/2 ACK':'Chưa yêu cầu')+'<p>Chỉ đọc; quota vận hành không reset.</p>')+nt();break;
+case 'S01':x=mockCard('Trạng thái Agent',tag(reason(),tone())+'<div class="big" style="margin-top:10px">'+remain()+' phút</div>'+mockRow('Kết nối',state.online?'Online':'Offline')+mockRow('Biểu tượng thật',state.visible?'Giả định đã xác minh':'Không hiển thị / chưa xác minh')+mockRow('Policy','v'+state.applied));break;
+case 'S02':x=mockCard('Cảnh báo thời gian','<div class="notice"><div class="huge">'+(state.grace>0?state.grace+' giây':remain()+' phút')+'</div><b>'+E(state.grace>0?'Em có thời gian lưu bài trước khi hạn chế':'Em sắp hết giờ sử dụng')+'</b></div><p>Ân hạn chỉ một lần, không trừ thêm quota.</p>')+nt();break;
+case 'S03':x=mockCard('Safe Lock · không khóa Windows','<div class="restricted"><div class="big">'+E(reason())+'</div><p>Quy định do Phụ huynh đặt. Không shutdown, không bypass đăng nhập.</p></div>')+nt();break;
+case 'S04':x=mockCard('Ứng dụng / website bị chặn','<div class="restricted"><div class="big" style="font-size:25px">'+E(state.blockedSubject||'game.example')+'</div><p>Phụ huynh đặt luật · xem lý do và báo chặn nhầm.</p></div><p>Không hiển thị URL đầy đủ, đường dẫn file hoặc lỗi mạng giả.</p>')+nt();break;
+case 'S05':x=mockCard('Trạng thái an toàn / ngoại tuyến',(!state.visible||state.uninstalled?'<div class="notice">Khung tài liệu: không có UI Agent thật khi mất hiển thị hoặc đã gỡ.</div>':'')+tag(reason(),tone())+mockRow('Kết nối',state.online?'Online':'Offline')+mockRow('Offline',state.offlineHours+' / 72 giờ')+mockRow('Thu thập mới',enabled()?'Theo policy hợp lệ':'Đã ngừng trong fixture')+mockRow('Hàng đợi',state.queuedEvents+' sự kiện')+(state.security?'<div class="notice">'+E(state.security)+'</div>':''))+nt();break;}
+return x+(state.notice?'<div class="notice">'+E(state.notice)+'</div>':'')}
+function renderMock(s,active=true){let b=baseScreen(s),rr=SCREEN_ROLE(s),mobile=s.includes('mobile'),nav=[['Tổng quan','P02'],['Thiết bị','P03 P04 P13'],['Thời gian','P05 P06'],['Ứng dụng & web','P07 P08'],['Yêu cầu','P09'],['Báo cáo','P10 P11'],['Quyền riêng tư','P12'],['Tài khoản','P01 P14 P15']];let btns=active&&role===cur().actor?cur().choices.slice(0,4).map((c,i)=>'<button data-take="'+i+'" class="'+(i===0?'primary':'')+'">'+E(c.label)+' <span aria-hidden="true">›</span></button>').join(''):'';return '<div class="screen-window '+(mobile?'mobileframe':rr==='A'?'statusframe':'')+'"><div class="screenbar"><span class="logo" aria-hidden="true">✓</span><strong>OpenGuard Kids</strong><div class="spacer"></div><small>'+E(ROLE[rr])+' · '+E(s)+'</small></div><div class="window-body">'+(rr==='P'&&b!=='P01'&&!mobile?'<div class="mini-nav" aria-hidden="true">'+nav.map(([name,ids])=>'<span class="'+(ids.split(' ').includes(b)?'on':'')+'">'+E(name)+'</span>').join('')+'</div>':'')+'<div class="content"><div class="vtitle">'+(rr==='P'?'An / Laptop học tập':rr==='C'?'Laptop của em':'Windows Status UI')+'</div><h3>'+E(screenName(s))+'</h3>'+screenBody(s)+(btns?'<div class="mock-actions">'+btns+'</div>':'')+'</div></div></div>'}
+function renderSidebar(){const q=el('search').value.toLowerCase().trim();let groups=[['Nền tảng & tài khoản',0,3],['Quản lý & sử dụng',3,10],['Đồng bộ & quyền riêng tư',10,17],['SHOULD · BONUS · kỹ thuật',17,21]];el('caseList').innerHTML=groups.map(([name,start,end])=>{let cards=CASES.slice(start,end).map((c,j)=>{let i=start+j;if(q&&!((c.id+' '+c.title+' '+c.refs.map(r=>'FR-'+r+' AC-'+r).join(' ')).toLowerCase().includes(q)))return '';return '<button class="casebtn '+(i===caseIndex&&mode==='sim'?'selected':'')+'" data-case="'+i+'"><strong>'+c.id+'</strong><span>'+E(c.title)+'</span>'+(visited.has(c.id)?'<span class="done">●</span>':'')+'</button>'}).join('');return cards?'<div class="navlabel">'+name+'</div>'+cards:''}).join('')||'<p class="small">Không tìm thấy. Thử UC04, FR-011 hoặc quota.</p>'}
+function sim(){let c=current,n=cur(),s=effectiveScreen(screenMap[role]),last=hist.at(-1),source=ASSETS[s]||ASSETS[baseScreen(s)];let lastHtml=last?'<div class="feedback" role="status"><strong>Ứng dụng vừa làm gì?</strong>'+E(last.response)+'<p><b>Điều hướng:</b> '+E(last.from)+' → '+E(last.to)+'</p>'+(last.notice?'<p>'+E(last.notice)+'</p>':'')+'</div>':'';let count=n.choices.length;return '<div class="hero"><div><div class="eyebrow">'+c.id+' · '+E(c.phase)+'</div><h1>'+E(c.title)+'</h1><p>'+E(c.pre)+'</p><div class="tags">'+c.refs.map(x=>tag('FR-'+x+' / AC-'+x)).join('')+'</div></div><div class="spacer"></div><div class="row noprint"><button id="resetCase">Đặt lại case</button><button id="undo" '+(!undo.length?'disabled':'')+'>← Quay bước trước</button></div></div><div class="banner"><b>DEMO</b><span>Chỉ mô phỏng nghiệp vụ và điều hướng. UX v0.1 chưa phê duyệt; không điều khiển máy thật, không chạy API, không xác nhận test PASS.</span></div><div class="grid metrics"><div class="metric"><small>BA fixture · Laptop còn</small><b>'+remain()+' phút</b><small>'+state.used+'/'+(state.quota+state.extra)+' phút đã dùng</small></div><div class="metric"><small>BA fixture · Desktop độc lập</small><b>'+(state.quotaB-state.usedB)+' phút</b><small>'+state.usedB+'/'+state.quotaB+' phút đã dùng</small></div><div class="metric"><small>Trạng thái thực trong fixture</small><b class="state">'+E(reason())+'</b><small>'+E(state.online?'Online':'Offline '+state.offlineHours+'h')+' · NT6 phải giữ</small></div><div class="metric"><small>Policy Server / Agent</small><b>v'+state.desired+' / v'+state.applied+'</b><small>'+E(state.commandStatus)+'</small></div></div><div class="lanes" aria-label="Chuyển góc nhìn giữa các vai trò">'+['P','C','A'].map((r,i)=>'<button data-role="'+r+'" class="lane '+(role===r?'active':'')+'"><span class="round">'+['P','C','A'][i]+'</span><span><strong>'+ROLE[r]+(n.actor===r?' · Đến lượt':'')+'</strong><small>'+E(effectiveScreen(screenMap[r]))+' · '+E(screenName(effectiveScreen(screenMap[r])))+'</small></span></button>').join('')+'</div><div class="workbench"><section class="card preview"><div class="previewtop"><div><div class="eyebrow">UI mô phỏng theo design</div><strong>'+E(s)+' · '+E(screenName(s))+'</strong></div><div class="spacer"></div><a class="source-link" href="'+screenLink(s)+'" target="_blank" rel="noopener">SVG gốc ↗</a></div><div class="screen">'+renderMock(s,true)+'</div><div class="sourceRef"><details><summary>Tham chiếu design'+(source?' · SVG gốc nhúng sẵn':' · xem file gốc GitHub')+'</summary>'+(source?'<div class="svgthumb">'+source+'</div>':'<p>Khung bên trên được dựng lại từ design system để phản ánh dữ liệu thay đổi; file SVG tĩnh chuẩn: <a href="'+screenLink(s)+'" target="_blank" rel="noopener">'+E(s)+'.svg</a>.</p>')+'</details></div></section><section class="card stepcard"><div class="stephead"><span class="tag">Bước '+(hist.length+1)+' · '+E(n.screen)+'</span>'+tag(ROLE[n.actor],n.actor==='P'?'':'ok')+'</div><h2>'+E(n.title)+'</h2><p class="lead">'+E(n.action)+'</p>'+(!count?'<div class="safestate" style="margin-top:12px">Kết thúc nhánh mô phỏng. Chọn case liên quan hoặc đặt lại để thử nhánh khác.</div>':role!==n.actor?'<div class="notice">Đang xem góc nhìn '+ROLE[role]+'. Hành động tiếp theo thuộc '+ROLE[n.actor]+'.</div><button class="primary" data-role="'+n.actor+'">Chuyển đến '+ROLE[n.actor]+' · '+E(n.screen)+'</button>':'<div class="choices">'+n.choices.map((ch,i)=>{let nx=c.nodes.find(k=>k.id===ch.to);return '<button class="choice '+(i===0?'primary':'')+'" data-take="'+i+'"><span>'+E(ch.label)+'<small>Tiếp: '+E(ROLE[nx.actor])+' · '+E(nx.screen)+'</small></span><span class="arr">›</span></button>'}).join('')+'</div>')+lastHtml+'</section></div><div class="split"><section class="card"><div class="row between"><h3>Nhật ký hành vi / Điều hướng</h3><small>'+hist.length+' thao tác</small></div>'+(hist.length?'<ol class="history">'+hist.map((h,i)=>'<li data-num="'+(i+1)+'"><strong>'+E(h.action)+'</strong><p>'+E(h.from)+' → '+E(h.to)+'</p><p>'+E(h.response)+'</p></li>').join('')+'</ol>':'<p class="small" style="margin-top:9px">Chọn hành động để ghi lại từng bước và phản ứng của hệ thống.</p>')+'</section><section class="card"><h3>Tiêu chí BA / QA</h3><p class="detail">'+E(c.oracle)+'</p><div class="tags">'+tag('NOT RUN','warn')+'</div><details class="detail"><summary>FR / AC → Task và test tham chiếu</summary>'+qaRefs(c)+'</details><details class="detail"><summary>Giá trị dữ liệu demo đang thay đổi</summary>'+mockRow('Command ID','DEMO-'+state.commandSeq)+mockRow('Yêu cầu',state.request)+mockRow('Server events',state.serverEvents)+mockRow('Queue',state.queuedEvents)+mockRow('Deletion generation',state.generation)+mockRow('Deletion ACK',Number(state.ackA)+Number(state.ackB)+'/2')+mockRow('Ngày policy',state.day+'/12 · UTC+7')+'</details><p class="detail"><a href="'+sourceUC(c.id)+'" target="_blank" rel="noopener">Use Case gốc</a> · <a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA Matrix</a></p><div class="small" style="margin-top:12px">Case liên quan (mở fixture mới)</div><div class="related">'+c.related.map(id=>'<button data-case="'+CASES.findIndex(z=>z.id===id)+'">'+E(id)+' →</button>').join('')+'</div></section></div>'+footer()}
+function qaRefs(c){return '<div class="tracebox">'+c.tasks.map(t=>'<div><b>AC-'+t.ref+' · '+E(t.ids)+'</b><br><span class="small">'+E(t.test)+'</span></div>').join('')+'</div>'}
+function footer(){return '<div class="foot">Nguồn: Constitution v0.1.34 · 3a8a3f0 · UX d4a6cf3.<br><a href="'+BASE+'DESIGN.md" target="_blank" rel="noopener">DESIGN.md</a><a href="'+BASE+'docs/design/SCREENS.md" target="_blank" rel="noopener">SCREENS.md</a><a href="'+BASE+'docs/design/USE-CASES.md" target="_blank" rel="noopener">USE-CASES.md</a><a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA-MATRIX.md</a><a href="'+BASE+'AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a><br>Toàn bộ R/S/QA/A, G1 CONDITIONAL/BLOCKED, G2/G3 NOT RUN giữ nguyên. Dữ liệu lab giả lập, không dùng trẻ thật.</div>'}
+function guide(){return '<div class="guide-header"><div class="eyebrow">BA PLAYBOOK · PHIÊN BẢN IN</div><h1>Hướng dẫn sử dụng theo hành vi người dùng</h1><p class="muted" style="margin-top:9px">Đọc theo UC → vai trò → thao tác → xử lý → màn hình đích. Các nhánh có thể đi lại; số thứ tự là danh mục trạng thái, không phải thứ tự tuyến tính bắt buộc.</p><div class="banner" style="margin-top:15px">Tài liệu mô phỏng dựa trên UX v0.1, không phải hướng dẫn vận hành phần mềm đã phát hành. Mọi kiểm thử sản phẩm NOT RUN.</div><div class="list-index noprint">'+CASES.map(c=>'<button data-jump="'+c.id+'">'+c.id+' · '+E(c.title)+'</button>').join('')+'</div></div>'+CASES.map((c,idx)=>'<article class="card guide-case" id="guide-'+c.id+'"><div class="row between"><h2>'+c.id+' — '+E(c.title)+'</h2><button class="launch noprint" data-case="'+idx+'">Chạy mô phỏng →</button></div><p class="ref">'+E(c.phase)+' · '+c.refs.map(x=>'FR-'+x+'/AC-'+x).join(', ')+'</p><p><b>Điều kiện:</b> '+E(c.pre)+'</p><p style="margin-top:8px"><b>Oracle QA:</b> '+E(c.oracle)+'</p><p class="detail"><a href="'+sourceUC(c.id)+'" target="_blank" rel="noopener">Use Case gốc</a> · <a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA Matrix gốc</a></p><details class="detail"><summary>Task / test tham chiếu</summary>'+qaRefs(c)+'</details><div class="guidevisual"><div class="small">UI bước đầu · '+E(c.nodes[0].screen)+' · dữ liệu fixture</div>'+catalogPreview(c.nodes[0].screen,c)+'</div>'+c.nodes.map((n,i)=>'<div class="guide-node" id="guide-'+c.id+'-'+n.id+'"><div class="row between"><h4>'+String(i+1).padStart(2,'0')+'. '+E(n.title)+'</h4>'+tag(ROLE[n.actor]+' · '+n.screen)+'</div><p><b>Người dùng:</b> '+E(n.action)+'</p><p class="small">UI: <a href="'+screenLink(n.screen)+'" target="_blank" rel="noopener">'+E(n.screen)+' · '+E(screenName(n.screen))+'</a></p>'+(n.choices.length?n.choices.map(ch=>{let nx=c.nodes.find(z=>z.id===ch.to),ni=c.nodes.indexOf(nx)+1;return '<div class="guide-action"><b>'+E(ch.label)+'</b><div>Hệ thống: '+E(ch.response)+'</div><div class="small">→ <a href="#guide-'+c.id+'-'+nx.id+'">Bước '+String(ni).padStart(2,'0')+' · '+E(ROLE[nx.actor])+' · '+E(nx.screen)+' · '+E(nx.title)+'</a></div></div>'}).join(''):'<p class="small">Kết thúc nhánh.</p>')+'</div>').join('')+'</article>').join('')+footer()}
+function catalogPreview(s,c){const save={state,current,role};try{current=c||CASES[3];state=Object.assign(initial(),copy(current.seed));role=SCREEN_ROLE(s);if(s==='P04-unknown'){state.command='ADD15';state.commandStatus='Chưa xác minh'}if(s==='P04-unlock-quota'){state.used=90;state.command='UNLOCK';state.commandStatus='Đã xác nhận'}if(s==='P12-confirm'||s==='P12-complete'){state.deleteStarted=s.includes('complete');state.ackA=state.ackB=state.deleteStarted;state.serverEvents=state.deleteStarted?0:120;state.localA=state.deleteStarted?0:35;state.localB=state.deleteStarted?0:25}if(s==='C01-refused'){state.consent=false;state.paired=false}if(s==='C03-stale')state.pendingMinutes=5;if(s==='S02-warning-5m'){state.used=85;state.quota=90}if(baseScreen(s)==='S03'){state.used=90;state.quota=90;state.grace=0;if(s.includes('manual'))state.manual=true;if(s.includes('schedule'))state.schedule=false}if(s==='S05-offline-valid'){state.online=false;state.offlineHours=24}if(s==='P02-mobile'||s==='P06-mobile')state.viewport='390 px';remember();return renderMock(s,false)}finally{state=save.state;current=save.current;role=save.role}}
+function catalog(){let ids=[...Object.keys(SCREENS),...VARIANTS];return '<div class="hero"><div><div class="eyebrow">25 màn hình · 12 biến thể</div><h1>Danh mục UI tham chiếu</h1><p>Nhấp SVG gốc để xem frame chính xác đã commit. Một số frame gốc được nhúng offline; các hình minh họa còn lại trong mô phỏng được dựng từ design system để phản ánh trạng thái động.</p></div></div><div class="grid catalog">'+ids.map(s=>{let c=CASES.filter(c=>c.nodes.some(n=>baseScreen(n.screen)===baseScreen(s)));return '<section class="card catalog-card"><div class="miniimg">'+(ASSETS[s]?ASSETS[s]:'<div class="thumbframe">'+catalogPreview(s,c[0])+'</div>')+'</div><h3>'+E(s)+' · '+E(screenName(s))+'</h3><p>'+c.map(x=>x.id).join(' · ')+'</p><p class="small">'+(ASSETS[s]?'SVG gốc nhúng offline':'Minh họa dựng lại từ design')+'</p><div class="row" style="margin-top:10px"><a href="'+screenLink(s)+'" target="_blank" rel="noopener">SVG gốc ↗</a>'+(c.length?'<button data-case="'+CASES.indexOf(c[0])+'">Mô phỏng</button>':'')+'</div></section>'}).join('')+'</div>'+footer()}
+function render(scroll=false){renderSidebar();for(const [id,m] of [['modeSim','sim'],['modeGuide','guide'],['modeCatalog','catalog']])el(id).classList.toggle('selected',mode===m);el('main').innerHTML=mode==='sim'?sim():mode==='guide'?guide():catalog();if(scroll)window.scrollTo({top:0,behavior:'instant'})}
+function switchMode(m){mode=m;render(true)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.case!==undefined){start(Number(b.dataset.case));window.scrollTo({top:0,behavior:'instant'});return}if(b.dataset.take!==undefined){if(role===cur().actor&&mode==='sim')take(Number(b.dataset.take));return}if(b.dataset.role){role=b.dataset.role;render();return}if(b.dataset.jump){el('guide-'+b.dataset.jump)?.scrollIntoView({block:'start'});return}if(b.id==='resetCase')start(caseIndex);if(b.id==='undo')back();if(b.id==='modeSim')switchMode('sim');if(b.id==='modeGuide')switchMode('guide');if(b.id==='modeCatalog')switchMode('catalog');if(b.id==='printGuide'){switchMode('guide');requestAnimationFrame(()=>window.print())}});el('search').addEventListener('input',renderSidebar);start(caseIndex);
+// Read-only test hook; this is a simulated document, not product API.
+window.OGK_DEMO={get:()=>({id:current.id,node,state:copy(state),role,reason:reason(),remaining:remain(),history:copy(hist)}),start:id=>start(CASES.findIndex(c=>c.id===id)),act:i=>take(i),back,caseCount:CASES.length};
+</script></body></html>
