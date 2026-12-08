@@ -35,3 +35,7 @@ uv tool install specify-cli --from 'git+https://github.com/github/spec-kit.git@v
 ## 4. P2 entry decision
 
 P2 is ready for preparation, not unconditionally authorized to implement. Under the existing AGENTS.md gate, Owner can explicitly authorize only non-blocked P2 tasks while P1 is blocked: T002 Python package/test runner and non-enforcing project skeleton, T003 synthetic fixtures, lab/evidence setup; T004 interface and mock planning after dependency review. T005 schema work follows reviewed logical contracts, T006 lab/TLS/rollback evidence requires applicable authorized environment. TDD RED before GREEN; product source <=500 lines/file and <=40 lines/function. No active restriction, firewall/DNS reconfiguration or native enforcement until applicable safety/gates and lab consent are verified. No CI/deploy/release, no main modification, no product implementation in this readiness turn. All 90 existing task checkboxes unchanged; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 NOT RUN, product ACs NOT RUN and existing R/S/QA/A blockers retained.
+
+## Supplemental independent regression
+
+See [extended-regression.md](extended-regression.md): actual extended Chromium run 123 assertions, 13 screenshots; P1 remains BLOCKED and P2 NOT STARTED. Original receipts preserved.
