@@ -30,3 +30,7 @@ Embedded simulator JS executed in a V8 isolate with minimal DOM stubs. These che
 ## Limitations
 
 All native/contract/security/product acceptance remains NOT RUN, S04/QA07/R04 OPEN. No browser/mobile/visual regression. Existing offline monolithic simulator is a documentation artifact; no product 500/40 compliance claimed. Static SVG references and existing video/report not regenerated. Other historical detailed clauses require semantic review before affected implementation.
+
+## Handover update
+
+Main baseline headers, Decision Log index, prompt and Plan Integrator order updated in commit 8d26b3982cf653225c70e84732be6502f5918a7a; supplementary research, model, contract, quickstart, traceability, checklist and evidence headers reconciled in follow-up. This is a documentation status alignment, not approval or a new product version. Original dated decisions retained. Remaining historical detailed text must be interpreted against the controlling decisions; no exhaustive semantic rewrite or native acceptance performed.
