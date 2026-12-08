@@ -1,0 +1,12 @@
+{
+  "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35",
+  "scope": "exact standalone BA HTML, targeted UI paths; not native or API acceptance",
+  "checks": [
+    "Start UC01"
+  ],
+  "errors": [],
+  "external_requests_blocked": [],
+  "result": "FAIL",
+  "browser": "144.0.7559.96",
+  "failure": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#caseList button[data-case]\").filter(has_text=re.compile(r\"\\bUC02\\b\"))\n"
+}

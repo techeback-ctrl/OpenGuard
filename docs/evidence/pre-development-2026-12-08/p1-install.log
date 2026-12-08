@@ -1,0 +1,18 @@
+Git: git version 2.47.3
+Python: Python 3.13.5
+uv: uv 0.10.0
+Chromium: Chromium 144.0.7559.96 built on Debian GNU/Linux 13 (trixie)
+Codex: PowerShell: 
+Official install attempt:
+   Updating https://github.com/github/spec-kit.git (v1.4.8)
+error: Git operation failed
+  Caused by: failed to clone into: /home/oai/.cache/uv/git-v0/db/0b2d89e6cfcd4f8e
+  Caused by: failed to fetch branch or tag `v1.4.8`
+  Caused by: process didn't exit successfully: `/usr/bin/git fetch --force --update-head-ok 'https://github.com/github/spec-kit.git' '+refs/tags/v1.4.8:refs/remotes/origin/tags/v1.4.8'` (exit status: 128)
+--- stderr
+fatal: unable to access 'https://github.com/github/spec-kit.git/': Could not resolve host: github.com
+
+Exit status: 2
+
+Verify Specify CLI:
+No tools installed

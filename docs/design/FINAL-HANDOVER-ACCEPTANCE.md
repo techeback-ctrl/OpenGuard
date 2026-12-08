@@ -1,5 +1,7 @@
 # Final Handover Acceptance — 2026-12-08
 
+> Historical receipt. Later Owner-approved fast-forward merge completed. [Pre-Development Readiness — 2026-12-08](../evidence/pre-development-2026-12-08/README.md) supersedes only the exact-file BA browser BLOCKED result: 101 targeted assertions PASS in Chromium against the verified Git blob. P1 remains BLOCKED, V2 remote binary upload remains unverified, product gates and acceptance remain unchanged.
+
 **Disposition: PARTIAL / FULL BROWSER GATE BLOCKED.** Constitution v0.1.34 and Owner baseline 3a8a3f0 remain unchanged. Review branch `review/baseline-ba-consistency`. No product implementation, CI, deployment, native acceptance, new ratification or merge of the project branch.
 
 ## Actual evidence

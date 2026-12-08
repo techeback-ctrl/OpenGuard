@@ -9,6 +9,7 @@
 - P0 hoàn thành cấp phê duyệt thiết kế: I–V/I-01, SC01–SC16, Q1–Q5 (42/42 nhóm), SP01–SP07. Không mở lại review toàn bộ nếu không phát hiện mâu thuẫn thực chất.
 - 5 User Stories, 44 FR, 44 AC, 41 MUST/1 SHOULD/2 BONUS, 90 task T001–T090; 0/90 hoàn thành. Chưa có code sản phẩm hoặc runtime PASS.
 - P1 Official Spec Kit Activation BLOCKED; Specify CLI chưa cài/chạy thành công. Hồ sơ là các đầu ra được xây dựng theo phương pháp Spec Kit, không phải bằng chứng đã chạy các lệnh chính thức.
+- Pre-Development Readiness 2026-12-08: [execution receipt](docs/evidence/pre-development-2026-12-08/README.md). Exact GitHub BA HTML tested with real Chromium, 101 targeted assertions PASS; local V2 files hash-verified, remote binary upload unverified. Official pinned v1.4.8 install attempted, DNS failed; T001/QA06 OPEN; P2 NOT STARTED, Owner authorization for unblocked scope still required. This is not product or native acceptance.
 - Q1–Q5 đã chốt quyết định thiết kế nhưng OPEN về nghiệm thu và phụ thuộc. G1 CONDITIONAL/BLOCKED cho phạm vi phụ thuộc; G2/G3 NOT RUN. Giữ mọi blocker R/S/QA/A.
 - Bàn giao chỉ chốt thiết kế. Khi Owner giao lập trình, Agent phải xác định phạm vi được phép; không tự chạy CI/deploy/release, sửa main hoặc thử trên máy chưa được đồng ý. Không dùng OpenAI API key; dùng phiên ChatGPT/Codex hợp lệ nếu được cấp, không giả định quota/kết nối.
 

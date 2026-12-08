@@ -28,6 +28,7 @@ def main():
         browser = p.chromium.launch(executable_path=args.browser_executable)
         report["browser"] = browser.version
         page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.set_default_timeout(4000)
         page.on("pageerror", lambda error: report["errors"].append(str(error)))
         def deny(route):
             report["external_requests_blocked"].append(route.request.url)
@@ -41,8 +42,7 @@ def main():
         def start(case):
             page.locator("#modeSim").click()
             page.locator("#search").fill("")
-            page.locator("#caseList button[data-case]").filter(
-                has_text=re.compile(r"\b" + case + r"\b")).click()
+            page.locator(f"#caseList button[data-case='{int(case[2:]) - 1}']").click()
             check(state()["id"] == case, "Start " + case)
         def state():
             return page.evaluate("window.OGK_DEMO.get()")
@@ -60,7 +60,7 @@ def main():
             check(parent_text in screen() and "pending local" not in screen(),
                   "Parent " + parent_text + "; pending absent")
             role("C")
-            check(child_text in screen() and ("5 phút pending local" in screen()) == pending,
+            check(child_text in screen() and ("Em có 5 phút pending local" in screen()) == pending,
                   "Child " + child_text + "; pending=" + str(pending))
         try:
             page.set_content(raw.decode("utf-8"))
