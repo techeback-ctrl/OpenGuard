@@ -106,21 +106,21 @@ def record():
             page.evaluate("(id)=>window.OGK_DEMO.start(id)",uc)
             page.evaluate("window.scrollTo(0,0)")
             banner(page,title,"Bắt đầu tình huống với dữ liệu giả lập độc lập.")
-            page.wait_for_timeout(1900)
+            page.wait_for_timeout(1300)
             for node, action, note in steps:
                 before = state(page)
                 assert before["node"] == node, (uc,node,before["node"])
                 banner(page,title,note)
-                page.wait_for_timeout(650)
+                page.wait_for_timeout(450)
                 click_choice(page,action)
                 after = state(page)
                 receipts.append({"case":uc,"before":node,"action":action,"after":after["node"],
                     "role":after["role"],"remaining":after["remaining"],"reason":after["reason"]})
-                page.wait_for_timeout(1550)
+                page.wait_for_timeout(950)
             page.screenshot(path=str(OUT/(uc+".png")))
-            page.wait_for_timeout(1600)
+            page.wait_for_timeout(1000)
         banner(page,"Kết thúc","8 luồng nghiệp vụ · minh bạch, an toàn, dữ liệu tối thiểu · kiểm thử Windows thật vẫn NOT RUN.")
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(2200)
         video=page.video
         ctx.close()
         raw=Path(video.path())
@@ -128,12 +128,14 @@ def record():
     assert not errors, errors
     target=OUT/"OpenGuard_Kids_Design_Prototype_Demo.mp4"
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),"-y","-i",str(raw),
-       "-c:v","libx264","-preset","fast","-crf","19","-pix_fmt","yuv420p",
+       "-vf","setpts=1.4*PTS","-r","25","-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",
        "-movflags","+faststart","-an",str(target)],check=True)
     receipt={"kind":"BA prototype browser recording; not product or native acceptance",
         "os":platform.platform(),"runner":os.environ.get("RUNNER_OS","local"),
         "run_id":os.environ.get("GITHUB_RUN_ID"),"commit":os.environ.get("GITHUB_SHA"),
-        "source_sha256":hashlib.sha256(src).hexdigest(),"scenes":len(SCENES),
+        "source_sha256":hashlib.sha256(src).hexdigest(),
+        "source_normalized_sha256":hashlib.sha256(src.replace(b"\r\n",b"\n")).hexdigest(),
+        "source_git_blob_sha1":subprocess.check_output(["git","rev-parse","HEAD:docs/design/BA-USE-CASE-SIMULATOR.html"],cwd=ROOT,text=True).strip(),"scenes":len(SCENES),
         "actions":len(receipts),"page_errors":errors,
         "video_bytes":target.stat().st_size,
         "video_sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
