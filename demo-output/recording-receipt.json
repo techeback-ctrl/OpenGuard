@@ -1,0 +1,458 @@
+{
+  "kind": "BA prototype browser recording; not product or native acceptance",
+  "os": "Windows-10-10.0.26100-SP0",
+  "runner": "Windows",
+  "run_id": "47980169174",
+  "commit": "d114a754191cfad76071b8d0fc96228794b7f35c",
+  "source_sha256": "2f346e164004b2f87edcac49141dff7b84f5a60378791e07c9e5d8974f78f12f",
+  "source_normalized_sha256": "9f81b343224bd27b94d544c0d1b54c48dcabb664afeb3deb0ad15c278ce304fc",
+  "source_git_blob_sha1": "a1985d7fbb8d57b486e0e4e9855f5a9f9770b4e5",
+  "scenes": 8,
+  "actions": 49,
+  "page_errors": [],
+  "video_bytes": 6367379,
+  "video_sha256": "2cdcc260a8b15f95e1e10c133b4142b9a41eb23eb6d437604c78f4da37f427a4",
+  "transitions": [
+    {
+      "case": "UC02",
+      "before": "select",
+      "action": 0,
+      "after": "code",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Chưa được đồng ý / ghép đôi"
+    },
+    {
+      "case": "UC02",
+      "before": "code",
+      "action": 0,
+      "after": "enter",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Chưa được đồng ý / ghép đôi"
+    },
+    {
+      "case": "UC02",
+      "before": "enter",
+      "action": 0,
+      "after": "consent",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Chưa được đồng ý / ghép đôi"
+    },
+    {
+      "case": "UC02",
+      "before": "consent",
+      "action": 0,
+      "after": "verify",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Mất hiển thị"
+    },
+    {
+      "case": "UC02",
+      "before": "verify",
+      "action": 0,
+      "after": "parent",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC02",
+      "before": "parent",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC05",
+      "before": "quota",
+      "action": 0,
+      "after": "schedule",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC05",
+      "before": "schedule",
+      "action": 0,
+      "after": "save",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC05",
+      "before": "save",
+      "action": 0,
+      "after": "pending",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC05",
+      "before": "pending",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 60,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC07",
+      "before": "start",
+      "action": 0,
+      "after": "warn",
+      "role": "A",
+      "remaining": 1,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC07",
+      "before": "warn",
+      "action": 0,
+      "after": "grace",
+      "role": "A",
+      "remaining": 0,
+      "reason": "Ân hạn 60 giây"
+    },
+    {
+      "case": "UC07",
+      "before": "grace",
+      "action": 0,
+      "after": "grace",
+      "role": "A",
+      "remaining": 0,
+      "reason": "Ân hạn 30 giây"
+    },
+    {
+      "case": "UC07",
+      "before": "grace",
+      "action": 1,
+      "after": "lock",
+      "role": "A",
+      "remaining": 0,
+      "reason": "Hết quota"
+    },
+    {
+      "case": "UC07",
+      "before": "lock",
+      "action": 0,
+      "after": "request",
+      "role": "C",
+      "remaining": 0,
+      "reason": "Hết quota"
+    },
+    {
+      "case": "UC07",
+      "before": "request",
+      "action": 0,
+      "after": "parent",
+      "role": "P",
+      "remaining": 0,
+      "reason": "Hết quota"
+    },
+    {
+      "case": "UC07",
+      "before": "parent",
+      "action": 0,
+      "after": "grant",
+      "role": "A",
+      "remaining": 0,
+      "reason": "Hết quota"
+    },
+    {
+      "case": "UC07",
+      "before": "grant",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 15,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC04",
+      "before": "device",
+      "action": 0,
+      "after": "ack",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC04",
+      "before": "ack",
+      "action": 0,
+      "after": "result",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Khóa thủ công"
+    },
+    {
+      "case": "UC04",
+      "before": "result",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Khóa thủ công"
+    },
+    {
+      "case": "UC04",
+      "before": "child",
+      "action": 0,
+      "after": "device",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Khóa thủ công"
+    },
+    {
+      "case": "UC04",
+      "before": "device",
+      "action": 1,
+      "after": "ack",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Khóa thủ công"
+    },
+    {
+      "case": "UC04",
+      "before": "ack",
+      "action": 0,
+      "after": "result",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC04",
+      "before": "result",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC09",
+      "before": "rules",
+      "action": 0,
+      "after": "apply",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC09",
+      "before": "apply",
+      "action": 0,
+      "after": "browse",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC09",
+      "before": "browse",
+      "action": 0,
+      "after": "blocked",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC09",
+      "before": "blocked",
+      "action": 1,
+      "after": "browse",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC09",
+      "before": "browse",
+      "action": 1,
+      "after": "allowed",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "online",
+      "action": 0,
+      "after": "offline",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "offline",
+      "action": 0,
+      "after": "offline",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "offline",
+      "action": 2,
+      "after": "expiry",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Policy hết hạn · fail-open"
+    },
+    {
+      "case": "UC11",
+      "before": "expiry",
+      "action": 0,
+      "after": "auth",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Policy hết hạn · fail-open"
+    },
+    {
+      "case": "UC11",
+      "before": "auth",
+      "action": 0,
+      "after": "sync",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "sync",
+      "action": 1,
+      "after": "retry",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "retry",
+      "action": 0,
+      "after": "report",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC11",
+      "before": "report",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC13",
+      "before": "parent",
+      "action": 2,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC13",
+      "before": "child",
+      "action": 0,
+      "after": "stale",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC13",
+      "before": "stale",
+      "action": 0,
+      "after": "synced",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC13",
+      "before": "synced",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "privacy",
+      "action": 1,
+      "after": "confirm",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "confirm",
+      "action": 1,
+      "after": "server",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "server",
+      "action": 0,
+      "after": "ackA",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "ackA",
+      "action": 0,
+      "after": "waiting",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "waiting",
+      "action": 2,
+      "after": "ackB",
+      "role": "A",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "ackB",
+      "action": 0,
+      "after": "complete",
+      "role": "P",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    },
+    {
+      "case": "UC15",
+      "before": "complete",
+      "action": 0,
+      "after": "child",
+      "role": "C",
+      "remaining": 30,
+      "reason": "Đang sử dụng"
+    }
+  ]
+}
