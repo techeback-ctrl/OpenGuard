@@ -132,7 +132,7 @@ Additional responsive refs: [P02-mobile](mockups/P02-mobile.svg), [P06-mobile](m
 
 ![P10 Báo cáo sử dụng](mockups/P10.svg)
 
-**Layout/behavior:** Đơn vị phút thiết bị và số truy vấn DNS; không suy diễn lượt truy cập. Primary action label: Chọn khoảng thời gian. Keep selected authorized scope and distinct requested/applied state where applicable; validate all writes server-side. On mobile use single-column forms/cards.
+**Layout/behavior:** Đơn vị phút thiết bị và số truy vấn DNS; không suy diễn lượt truy cập. Chỉ snapshot đã đồng bộ theo kỳ/scope, last sync đã biết; không hiện số pending local của Child. Primary action label: Chọn khoảng thời gian. Keep selected authorized scope and distinct requested/applied state where applicable; validate all writes server-side. On mobile use single-column forms/cards.
 
 **Required variants:** day, week, device, all-devices, empty, loading, stale, expired, deleted. Designer must draw each applicable variant and annotate focus, disabled reason, copy and transitions. QA follows the linked UC expected behavior, not just the happy-path picture.
 
@@ -212,7 +212,7 @@ Additional responsive refs: [P02-mobile](mockups/P02-mobile.svg), [P06-mobile](m
 
 ![C03 Hôm nay em đã dùng gì](mockups/C03.svg)
 
-**Layout/behavior:** Cùng dữ liệu đã đồng bộ với parent, ngôn ngữ dễ hiểu. Primary action label: Xem tuần này. Use child-safe plain language, visible NT6 entry, no write controls outside approved requests/consent.
+**Layout/behavior:** Cùng dữ liệu đã đồng bộ với parent theo cùng kỳ/scope/freshness, ngôn ngữ dễ hiểu; last sync và pending local riêng, không cộng trùng; chỉ xóa pending sau ACK hợp lệ. Primary action label: Xem tuần này. Use child-safe plain language, visible NT6 entry, no write controls outside approved requests/consent.
 
 **Required variants:** day, week, same-scope, stale, pending-local, empty, expired, deleted. Designer must draw each applicable variant and annotate focus, disabled reason, copy and transitions. QA follows the linked UC expected behavior, not just the happy-path picture.
 
@@ -232,7 +232,7 @@ Additional responsive refs: [P02-mobile](mockups/P02-mobile.svg), [P06-mobile](m
 
 ![C05 Quy định & quyền riêng tư](mockups/C05.svg)
 
-**Layout/behavior:** Xem quy định, người đặt, lịch sử thay đổi, hạn lưu; không nút sửa/xóa. Primary action label: Xem lịch sử quy định. Use child-safe plain language, visible NT6 entry, no write controls outside approved requests/consent.
+**Layout/behavior:** Xem quy định, người đặt, cùng lịch sử thay đổi thuộc mình với P11 (actor/time/IP/old-new), hạn lưu; chỉ đọc, không nút sửa/xóa. Primary action label: Xem lịch sử quy định. Use child-safe plain language, visible NT6 entry, no write controls outside approved requests/consent.
 
 **Required variants:** read-only, audit, expiry-countdown, deletion-pending, no-history. Designer must draw each applicable variant and annotate focus, disabled reason, copy and transitions. QA follows the linked UC expected behavior, not just the happy-path picture.
 

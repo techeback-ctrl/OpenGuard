@@ -82,3 +82,9 @@ Fixture packs are labels for planning; exact approved lab data/test protocol rem
 - Preconditions; action steps; expected behavior/state/measurement; actual result; screenshot/log path sanitized; raw test result; severity and impacted scope.
 - Gate status and blocker; reviewer actual identity/decision, retest commit; no synthetic PASS. Screen approval ≠ runtime acceptance; mock PASS ≠ native PASS. Record in existing Evidence Ledger.
 - Independent reviewer signs actual evidence and Owner approves changes. Keep G1 conditional/blocked, G2/G3 NOT RUN until earned; do not close R/S/QA/A from this document.
+
+
+### Consistency regression (reuse existing AC/task IDs; product NOT RUN)
+- UC08 / AC-022 / T044,T049: actual termination, reason + rule author, out-of-scope/system/admin/NT6 untouched, failed termination not success; native Windows evidence required.
+- UC13 / AC-005, AC-027, AC-028 / T072,T079,T073,T080,T074,T081; AC-012/T057,T065: synced 80, local 5 only Child, durable commit 85, lost ACK/retry exactly once, Laptop 65 after sync, same period/scope totals, correct freshness; no data distinct from measured zero.
+- UC14 / AC-005, AC-034 / T072,T079,T077,T084: same authorized audit record 60→90 with actor/time/IP/old-new, read-only Child, no other scope/expired record, no secret. BA fixture checks are not product acceptance.

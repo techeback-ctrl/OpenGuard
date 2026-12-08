@@ -256,7 +256,8 @@ small,.small{font-size:12px;color:var(--muted)}
 </style></head><body>
 <header class="top"><div class="logo" aria-hidden="true">✓</div><div><div class="brand">OpenGuard Kids</div><div class="topnote">BA PLAYBOOK · UX v0.1 · 08/12/2026</div></div><div class="spacer"></div><nav class="topnav" aria-label="Chế độ xem"><button id="modeSim" class="selected">Mô phỏng</button><button id="modeGuide">Sổ tay BA</button><button id="modeCatalog">Danh mục UI</button><button id="printGuide" title="In sổ tay">In / Lưu PDF</button></nav></header>
 <div class="shell"><aside class="side noprint"><h3>Use Case Explorer</h3><label for="search" class="aria">Tìm use case</label><input id="search" class="search" placeholder="Tìm UC, FR, nghiệp vụ…"><div class="small" style="padding:8px 7px 0">21 use case · chọn để bắt đầu lại fixture</div><div id="caseList"></div><div class="small" style="padding:12px 7px">Không có kết nối mạng / tài khoản thật. Mọi dữ liệu được reset khi chọn case mới. Ba thẻ vai trò cho phép xem cùng một fixture mà không đổi bước.</div></aside><main id="main" class="main"></main></div>
-<script id="case-data" type="application/json">[
+<script id="case-data" type="application/json">
+[
  {
   "id": "UC01",
   "title": "Đăng nhập và kết thúc phiên",
@@ -2797,12 +2798,13 @@ small,.small{font-size:12px;color:var(--muted)}
   ],
   "phase": "US5 · P5",
   "pre": "Laptop 60 phút + Desktop 20 phút; dataset synced giả lập.",
-  "oracle": "Top10 app theo duration, DNS theo số query quan sát; cùng dataset/time/scope thì parity; tổng device minutes không phải thời gian người.",
+  "oracle": "Top10 app theo duration, DNS theo số query quan sát; cùng dataset/time/scope thì parity; tổng device minutes không phải thời gian người. Parent never sees exact local pending; Child retains pending until ACK; lost ACK/retry converges once.",
   "seed": {
    "reportMinutes": 80,
    "dns": 62,
    "pendingMinutes": 0,
-   "reportScope": "Tất cả thiết bị"
+   "reportScope": "Tất cả thiết bị",
+   "reportPeriod": "day"
   },
   "nodes": [
    {
@@ -2815,21 +2817,27 @@ small,.small{font-size:12px;color:var(--muted)}
      {
       "label": "Tất cả thiết bị · hôm nay",
       "to": "parent",
-      "response": "60+20=80 phút thiết bị.",
+      "response": "Chọn tất cả thiết bị từ snapshot hiện tại; không reset số đã đồng bộ.",
       "effect": {
        "reportScope": "Tất cả thiết bị",
-       "reportMinutes": 80,
-       "dns": 62
+       "reportPeriod": "day"
       }
      },
      {
       "label": "Chỉ Laptop",
       "to": "parent",
-      "response": "Lọc đúng scope Laptop: 60 phút.",
+      "response": "Lọc Laptop từ snapshot hiện tại.",
       "effect": {
        "reportScope": "Laptop học tập",
-       "reportMinutes": 60,
-       "dns": 42
+       "reportPeriod": "day"
+      }
+     },
+     {
+      "label": "Tuần này · cùng phạm vi",
+      "to": "parent",
+      "response": "Tuần UTC+7; biểu đồ và tổng cùng fixture.",
+      "effect": {
+       "reportPeriod": "week"
       }
      },
      {
@@ -2850,10 +2858,9 @@ small,.small{font-size:12px;color:var(--muted)}
      {
       "label": "Mô phỏng 5 phút pending local",
       "to": "stale",
-      "response": "Phần chờ sync hiển thị riêng, không cộng vào synced report.",
+      "response": "5 phút chỉ ở outbox Laptop, không cộng snapshot.",
       "effect": {
-       "pendingMinutes": 5,
-       "online": false
+       "op": "newReportPending"
       }
      },
      {
@@ -2882,7 +2889,7 @@ small,.small{font-size:12px;color:var(--muted)}
      {
       "label": "Đồng bộ hợp lệ",
       "to": "synced",
-      "response": "Server durable ACK; cộng 5 phút đúng một lần.",
+      "response": "Server durable commit + ACK; cập nhật snapshot và xóa pending một lần.",
       "effect": {
        "op": "syncReport"
       }
@@ -2892,6 +2899,22 @@ small,.small{font-size:12px;color:var(--muted)}
       "to": "snapshot",
       "response": "Parent chỉ thấy dữ liệu đã đồng bộ, không thấy pending local.",
       "effect": {}
+     },
+     {
+      "label": "Mô phỏng lỗi upload",
+      "to": "stale",
+      "response": "Server chưa commit; giữ pending và last sync.",
+      "effect": {
+       "op": "syncReportFail"
+      }
+     },
+     {
+      "label": "Server commit, mất ACK",
+      "to": "ackLost",
+      "response": "Server đã ghi nhận một lần; Child giữ outbox đến ACK/đối chiếu.",
+      "effect": {
+       "op": "syncReportLost"
+      }
      }
     ]
    },
@@ -2922,6 +2945,14 @@ small,.small{font-size:12px;color:var(--muted)}
       "to": "child",
       "response": "C03 nhận bản synced mới.",
       "effect": {}
+     },
+     {
+      "label": "Retry cùng batch",
+      "to": "synced",
+      "response": "Batch đã ACK; tổng không đổi.",
+      "effect": {
+       "op": "syncReport"
+      }
      }
     ]
    },
@@ -2937,11 +2968,46 @@ small,.small{font-size:12px;color:var(--muted)}
       "to": "parent",
       "response": "Chỉ reset fixture report.",
       "effect": {
-       "noData": false,
-       "reportMinutes": 80,
-       "dns": 62,
-       "reportScope": "Tất cả thiết bị"
+       "op": "resetReport"
       }
+     }
+    ]
+   },
+   {
+    "id": "ackLost",
+    "actor": "C",
+    "screen": "C03-stale",
+    "title": "Mất ACK",
+    "action": "Child giữ pending đến ACK hợp lệ.",
+    "choices": [
+     {
+      "label": "Parent xem snapshot",
+      "to": "snapshotLost",
+      "response": "Server đã commit; Parent không thấy pending local.",
+      "effect": {}
+     },
+     {
+      "label": "Retry cùng batch / đối chiếu ACK",
+      "to": "synced",
+      "response": "Không cộng trùng, Child xóa pending sau ACK.",
+      "effect": {
+       "op": "syncReport"
+      }
+     }
+    ]
+   },
+   {
+    "id": "snapshotLost",
+    "actor": "P",
+    "screen": "P10",
+    "title": "Server đã ghi nhận batch",
+    "action": "Parent chỉ thấy snapshot Server.",
+    "choices": [
+     {
+      "label": "Chuyển Child đối chiếu ACK",
+      "to": "ackLost",
+      "response": "Child chưa nhận ACK.",
+      "effect": {}
      }
     ]
    }
@@ -2988,7 +3054,32 @@ small,.small{font-size:12px;color:var(--muted)}
   "phase": "US5 · P5",
   "pre": "Audit giả lập: Parent đổi quota 60→90 và rule game.",
   "oracle": "Ai, khi nào, IP nguồn, cũ/mới; child read-only scope; hết hạn loại bỏ, không credential.",
-  "seed": {},
+  "seed": {
+   "auditRecords": [
+    {
+     "child": "An",
+     "device": "Laptop học tập",
+     "time": "08/12/2026 14:20",
+     "actor": "Phụ huynh",
+     "ip": "192.0.2.10",
+     "subject": "Quota",
+     "old": "60 phút",
+     "new": "90 phút",
+     "valid": true
+    },
+    {
+     "child": "An",
+     "device": "Laptop học tập",
+     "time": "08/12/2026 09:00",
+     "actor": "Phụ huynh",
+     "ip": "192.0.2.10",
+     "subject": "Game",
+     "old": "Cho phép",
+     "new": "Chặn",
+     "valid": true
+    }
+   ]
+  },
   "nodes": [
    {
     "id": "report",
@@ -3021,7 +3112,7 @@ small,.small{font-size:12px;color:var(--muted)}
       }
      },
      {
-      "label": "Thử xem child khác ngoài quyền",
+      "label": "QA: thử xem child khác ngoài quyền",
       "to": "audit",
       "response": "403; không trả audit ngoài scope.",
       "effect": {
@@ -3041,10 +3132,10 @@ small,.small{font-size:12px;color:var(--muted)}
     "actor": "C",
     "screen": "C05",
     "title": "Trẻ xem quy định và lịch sử",
-    "action": "Chỉ đọc; không chỉnh/xóa audit.",
+    "action": "Xem cùng audit của An, actor/time/IP/old-new; chỉ đọc.",
     "choices": [
      {
-      "label": "Thử sửa audit",
+      "label": "QA: thử sửa audit (bị từ chối)",
       "to": "child",
       "response": "Không có write control; Server cũng deny.",
       "effect": {
@@ -4102,7 +4193,8 @@ small,.small{font-size:12px;color:var(--muted)}
    }
   ]
  }
-]</script>
+]
+</script>
 <script id="assets" type="application/json">{
  "C02": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"640\" viewBox=\"0 0 840 640\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">C02 Hôm nay của em — static mockup default<\/title><rect x=\"0\" y=\"0\" width=\"840\" height=\"640\" rx=\"0\" fill=\"#F4F7F4\" stroke=\"none\"/><rect x=\"18\" y=\"17\" width=\"32\" height=\"32\" rx=\"9\" fill=\"#1759B7\" stroke=\"none\"/><path d=\"M34 23 l9 4 v7 q0 6 -9 10 q-9 -4 -9 -10 v-7 z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><path d=\"M29 33 l4 4 6 -7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"60\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">OpenGuard Kids<\/text><text x=\"816\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"end\">Hôm nay  ·  Báo cáo  ·  Yêu cầu  ·  Quy định<\/text><text x=\"30\" y=\"96\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"28\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Hôm nay của em<\/text><rect x=\"30\" y=\"122\" width=\"780\" height=\"214\" rx=\"16\" fill=\"#FFFFFF\" stroke=\"#CBD7D4\"/><rect x=\"52\" y=\"142\" width=\"175\" height=\"28\" rx=\"14\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"139.5\" y=\"161\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"middle\">Đang được sử dụng<\/text><text x=\"54\" y=\"225\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"48\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Còn 30 phút<\/text><text x=\"54\" y=\"259\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"17\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Em đã dùng 60 trong 90 phút hôm nay.<\/text><rect x=\"54\" y=\"280\" width=\"732\" height=\"10\" rx=\"5\" fill=\"#E9F1FC\" stroke=\"none\"/><rect x=\"54\" y=\"280\" width=\"488\" height=\"10\" rx=\"5\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"54\" y=\"314\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Phụ huynh đặt quy định · Laptop học tập<\/text><rect x=\"30\" y=\"356\" width=\"192\" height=\"44\" rx=\"8\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"126\" y=\"384\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#FFFFFF\" text-anchor=\"middle\">Xin thêm giờ<\/text><rect x=\"238\" y=\"356\" width=\"180\" height=\"44\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#758982\"/><text x=\"328\" y=\"384\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#20343D\" text-anchor=\"middle\">Xem quy định<\/text><rect x=\"30\" y=\"422\" width=\"780\" height=\"64\" rx=\"10\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"46\" y=\"445\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"start\">Truy cập an toàn · NT6<\/text><text x=\"46\" y=\"466\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#187447\" text-anchor=\"start\">Cổng trường · 111 · Đường khẩn cấp của Windows<\/text><text x=\"30\" y=\"512\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Đồng bộ lần cuối 14:20 · Dữ liệu minh họa<\/text><text x=\"824\" y=\"626\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"11\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">C02-DEFAULT · UX v0.1 · FIXTURE<\/text><\/svg>",
  "S03": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"520\" height=\"520\" viewBox=\"0 0 520 520\" role=\"img\" aria-labelledby=\"title\"><title id=\"title\">S03 Safe Lock — static mockup default<\/title><rect x=\"0\" y=\"0\" width=\"520\" height=\"520\" rx=\"0\" fill=\"#F4F7F4\" stroke=\"none\"/><rect x=\"18\" y=\"17\" width=\"32\" height=\"32\" rx=\"9\" fill=\"#1759B7\" stroke=\"none\"/><path d=\"M34 23 l9 4 v7 q0 6 -9 10 q-9 -4 -9 -10 v-7 z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><path d=\"M29 33 l4 4 6 -7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/><text x=\"60\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">OpenGuard Kids<\/text><text x=\"496\" y=\"39\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">Status UI<\/text><text x=\"24\" y=\"68\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"23\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Safe Lock<\/text><rect x=\"24\" y=\"94\" width=\"472\" height=\"242\" rx=\"12\" fill=\"#FFFFFF\" stroke=\"#CBD7D4\"/><rect x=\"40\" y=\"110\" width=\"210\" height=\"28\" rx=\"14\" fill=\"#FBE9E7\" stroke=\"none\"/><text x=\"145\" y=\"129\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"13\" font-weight=\"600\" fill=\"#A32929\" text-anchor=\"middle\">Hết quota<\/text><text x=\"40\" y=\"182\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"28\" font-weight=\"700\" fill=\"#20343D\" text-anchor=\"start\">Đã hết giờ sử dụng<\/text><text x=\"40\" y=\"218\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"16\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Phụ huynh đặt quy định. Em vẫn có quyền truy cập<\/text><text x=\"40\" y=\"240.4\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"16\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">an toàn.<\/text><rect x=\"40\" y=\"272\" width=\"210\" height=\"44\" rx=\"8\" fill=\"#1759B7\" stroke=\"none\"/><text x=\"145\" y=\"300\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"15\" font-weight=\"600\" fill=\"#FFFFFF\" text-anchor=\"middle\">Xin thêm giờ<\/text><rect x=\"24\" y=\"352\" width=\"472\" height=\"64\" rx=\"10\" fill=\"#E7F4EA\" stroke=\"none\"/><text x=\"40\" y=\"375\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"14\" font-weight=\"600\" fill=\"#187447\" text-anchor=\"start\">Truy cập an toàn · NT6<\/text><text x=\"40\" y=\"396\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#187447\" text-anchor=\"start\">Cổng trường · 111 · Đường khẩn cấp của Windows<\/text><text x=\"24\" y=\"444\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\" font-weight=\"400\" fill=\"#52666F\" text-anchor=\"start\">Minh họa UX · không phải bằng chứng Windows native.<\/text><text x=\"504\" y=\"506\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"11\" font-weight=\"600\" fill=\"#52666F\" text-anchor=\"end\">S03-DEFAULT · UX v0.1 · FIXTURE<\/text><\/svg>"
@@ -4110,12 +4202,32 @@ small,.small{font-size:12px;color:var(--muted)}
 <script>
 'use strict';
 const CASES=JSON.parse(document.querySelector('#case-data').textContent),ASSETS=JSON.parse(document.querySelector('#assets').textContent);const BASE='https://github.com/techeback-ctrl/OpenGuard/blob/d4a6cf3c0a4b215071cc77c6a2de5421487a9060/';const SCREENS={P01:'Đăng nhập',P02:'Tổng quan gia đình',P03:'Ghép đôi thiết bị',P04:'Điều khiển thiết bị',P05:'Hạn mức thời gian',P06:'Lịch tuần',P07:'Quy định ứng dụng',P08:'Website & SafeSearch',P09:'Yêu cầu của trẻ',P10:'Báo cáo sử dụng',P11:'Lịch sử thay đổi quy định',P12:'Quyền riêng tư & xóa dữ liệu',P13:'Tài khoản & thiết bị',P14:'Bảo mật hai lớp · BONUS',P15:'Thưởng thêm giờ · BONUS',C01:'Ghép đôi và đồng ý',C02:'Hôm nay của em',C03:'Hôm nay em đã dùng gì',C04:'Yêu cầu của em',C05:'Quy định & quyền riêng tư',S01:'Trạng thái khay hệ thống',S02:'Cảnh báo & ân hạn',S03:'Safe Lock',S04:'Thông báo chặn',S05:'Ngoại tuyến / dừng an toàn'};const VARIANTS=['P02-mobile','P06-mobile','P04-unknown','P04-unlock-quota','P12-confirm','P12-complete','C01-refused','C03-stale','S02-warning-5m','S03-schedule','S03-manual','S05-offline-valid'];const ROLE={P:'Phụ huynh',C:'Trẻ em',A:'Agent / Hệ thống'};const SCREEN_ROLE=s=>s[0]==='S'?'A':s[0];const baseScreen=s=>s.split('-')[0];const screenName=s=>SCREENS[baseScreen(s)]||s;const screenLink=s=>BASE+'docs/design/mockups/'+s+'.svg';const sourceUC=id=>BASE+'docs/design/USE-CASES.md#'+id.toLowerCase();const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const copy=x=>JSON.parse(JSON.stringify(x));const el=id=>document.getElementById(id);
-const initial=()=>({session:true,paired:true,consent:true,visible:true,safe:true,stopped:false,uninstalled:false,revoked:false,revokeAck:false,online:true,offlineHours:0,uncertain:false,quota:90,used:60,extra:0,quotaB:90,usedB:20,manual:false,schedule:true,grace:0,graceUsed:false,request:'Chưa gửi',requestType:'Xin thêm 15 phút',grantDone:false,command:'—',commandStatus:'Chưa gửi',commandApplied:false,commandSeq:0,desired:12,applied:12,serverEvents:100,queuedEvents:0,localA:35,localB:25,generation:7,ackA:false,ackB:false,deleteStarted:false,deviceBOnline:false,reportMinutes:80,dns:62,pendingMinutes:0,reportScope:'Tất cả thiết bị',noData:false,notice:'',day:8,code:'—',optional:false,attempts:0,viewport:'1280 px',batchCommitted:false});
+const initial=()=>({session:true,paired:true,consent:true,visible:true,safe:true,stopped:false,uninstalled:false,revoked:false,revokeAck:false,online:true,offlineHours:0,uncertain:false,quota:90,used:60,extra:0,quotaB:90,usedB:20,manual:false,schedule:true,grace:0,graceUsed:false,request:'Chưa gửi',requestType:'Xin thêm 15 phút',grantDone:false,command:'—',commandStatus:'Chưa gửi',commandApplied:false,commandSeq:0,desired:12,applied:12,serverEvents:100,queuedEvents:0,localA:35,localB:25,generation:7,ackA:false,ackB:false,deleteStarted:false,deviceBOnline:false,reportMinutes:80,reportLaptopMinutes:60,reportCachedMinutes:80,reportCachedLaptopMinutes:60,dns:62,pendingMinutes:0,reportScope:'Tất cả thiết bị',reportPeriod:'day',reportLastSync:'08/12/2026 14:20',reportChildLastSync:'08/12/2026 14:20',reportBatchCommitted:false,auditRecords:[],noData:false,notice:'',day:8,code:'—',optional:false,attempts:0,viewport:'1280 px',batchCommitted:false});
 let caseIndex=3,current=CASES[caseIndex],state=initial(),node=current.nodes[0].id,role='P',screenMap={P:'P04',C:'C02',A:'S01'},hist=[],undo=[],visited=new Set(),mode='sim';
 const remain=()=>Math.max(0,state.quota+state.extra-state.used);const enabled=()=>state.paired&&state.consent&&state.visible&&state.safe&&!state.stopped&&!state.uninstalled&&!state.uncertain&&state.offlineHours<72;const reason=()=>!enabled()?(state.offlineHours>=72?'Policy hết hạn · fail-open':!state.consent||!state.paired?'Chưa được đồng ý / ghép đôi':state.uninstalled?'Đã gỡ Agent':state.stopped?'Dừng quản lý':state.uncertain?'Không xác minh hiệu lực':!state.visible?'Mất hiển thị':!state.safe?'Không bảo đảm an toàn':'Chưa đủ điều kiện'):state.manual?'Khóa thủ công':!state.schedule?'Ngoài lịch':remain()===0&&state.grace<=0?'Hết quota':remain()===0&&state.grace>0?'Ân hạn '+state.grace+' giây':'Đang sử dụng';const locked=()=>enabled()&&(state.manual||!state.schedule||(remain()===0&&state.grace<=0));const tone=()=>!enabled()?'warn':locked()?'bad':state.grace>0?'warn':'ok';const confirmed=()=>state.commandStatus==='Đã xác nhận';const actualParent=()=>!state.online||state.commandStatus==='Chưa xác minh'||state.commandStatus==='Chờ thiết bị'||state.commandStatus==='Chờ xác nhận'?'Chưa xác minh trạng thái hiện tại':state.revoked&&!state.revokeAck?'Server đã thu hồi · chờ Agent':reason();const tag=(t,type='')=>'<span class="tag '+type+'">'+E(t)+'</span>';const cur=()=>current.nodes.find(x=>x.id===node);const effectiveScreen=s=>{if(s[0]==='P'&&!state.session)return 'P01';if(s[0]==='C'&&!state.paired&&baseScreen(s)!=='C01')return 'C01';if(s==='S03'&&!locked())return 'S01';if(s==='S03'&&state.manual)return 'S03-manual';if(s==='S03'&&!state.schedule)return 'S03-schedule';if(s==='S02'&&state.grace===0&&remain()===5)return 'S02-warning-5m';if(s==='P04'&&state.commandStatus==='Chưa xác minh')return 'P04-unknown';if(s==='P04'&&state.command==='UNLOCK'&&confirmed()&&remain()===0&&!state.manual)return 'P04-unlock-quota';if(s==='P12-complete'&&(!state.ackA||!state.ackB))return 'P12';return s};
 function remember(){state.known={quota:state.quota,used:state.used,extra:state.extra,reason:reason()}}
 function start(i,go=true){caseIndex=i;current=CASES[i];state=Object.assign(initial(),copy(current.seed));remember();node=current.nodes[0].id;role=cur().actor;screenMap={P:'P02',C:'C02',A:'S01'};if(!state.paired)screenMap.C='C01';screenMap[role]=cur().screen;hist=[];undo=[];mode='sim';if(go)render();}
 function applyCommand(){if(!state.online||!enabled()||state.revoked||state.commandStatus==='Hết hạn'||state.commandStatus==='Từ chối')return false;if(!state.commandApplied){if(state.command==='LOCK'){state.manual=true;state.grace=0}else if(state.command==='UNLOCK'){state.manual=false}else if(state.command==='ADD15'){state.extra+=15;state.grace=0;if(remain()>0)state.graceUsed=false}state.commandApplied=true}return true}
+function commitReportBatch(){
+ if(state.noData||state.pendingMinutes<=0||state.reportBatchCommitted)return;
+ state.reportMinutes+=state.pendingMinutes;
+ state.reportLaptopMinutes+=state.pendingMinutes;
+ state.reportBatchCommitted=true;
+ state.reportLastSync='08/12/2026 14:25';
+}
+function ackReportBatch(){
+ if(state.noData||!state.reportBatchCommitted)return;
+ state.reportCachedMinutes=state.reportMinutes;
+ state.reportCachedLaptopMinutes=state.reportLaptopMinutes;
+ state.reportChildLastSync=state.reportLastSync;
+ state.pendingMinutes=0;
+}
+function resetReport(){
+ Object.assign(state,{noData:false,reportMinutes:80,reportLaptopMinutes:60,
+ reportCachedMinutes:80,reportCachedLaptopMinutes:60,dns:62,pendingMinutes:0,
+ reportScope:'Tất cả thiết bị',reportPeriod:'day',reportBatchCommitted:false,
+ reportLastSync:'08/12/2026 14:20',reportChildLastSync:'08/12/2026 14:20',online:true});
+}
 function applyEffect(effect){let op=effect.op;for(const [k,v] of Object.entries(effect)){if(k==='op'||k==='minutes'||k==='seconds')continue;if(current.id==='UC07'&&k==='used'&&effect.quota===undefined&&v<state.used)continue;state[k]=v}
  switch(op){case 'badLogin':state.attempts=Math.min(5,state.attempts+1);state.notice=state.attempts>=5?'Khóa tạm 15 phút':'Đăng nhập không thành công ('+state.attempts+'/5)';break;
  case 'send':state.commandSeq++;state.commandApplied=false;state.commandStatus=state.online?'Chờ xác nhận':'Chờ thiết bị';break;
@@ -4133,13 +4245,56 @@ function applyEffect(effect){let op=effect.op;for(const [k,v] of Object.entries(
  case 'grantRequest':if(state.grantDone){state.notice='Cùng request/reward ID · không cộng trùng'}else if(state.request==='Đã duyệt · chờ cấp giờ'&&state.requestType.startsWith('Xin thêm')&&state.online&&enabled()&&!state.revoked){state.extra+=15;state.grantDone=true;state.request='Đã duyệt · đã cấp 15 phút';state.grace=0;if(remain()>0)state.graceUsed=false}else if(state.requestType.startsWith('Báo chặn nhầm')&&state.request!=='Từ chối'){state.request='Đã phản hồi'}break;
  case 'syncBatch':if(state.online){if(!state.batchCommitted){state.serverEvents+=state.queuedEvents;state.batchCommitted=true}state.queuedEvents=0}break;
  case 'syncLost':if(state.online&&!state.batchCommitted){state.serverEvents+=state.queuedEvents;state.batchCommitted=true}break;
- case 'syncReport':state.reportMinutes+=state.pendingMinutes;state.pendingMinutes=0;state.online=true;break;
+ case 'newReportPending':
+  if(state.pendingMinutes===0){state.pendingMinutes=5;state.reportBatchCommitted=false}
+  state.online=false;break;
+ case 'syncReportFail':state.online=false;break;
+ case 'syncReportLost':commitReportBatch();state.online=true;break;
+ case 'syncReport':commitReportBatch();ackReportBatch();state.online=true;break;
+ case 'resetReport':resetReport();break;
  case 'deleteServer':if(!state.deleteStarted){state.generation++;state.serverEvents=0;state.deleteStarted=true;state.ackA=false;state.ackB=false;state.reportMinutes=0;state.noData=true}break;
  }
 }
 function take(i){const n=cur(),choice=n.choices[i];if(!choice)return;undo.push({state:copy(state),node,role,screenMap:copy(screenMap),hist:copy(hist)});state.notice='';applyEffect(choice.effect);if(state.online&&!['Chưa xác minh','Chờ thiết bị','Chờ xác nhận'].includes(state.commandStatus)&&!state.uncertain&&!state.security)remember();let next=choice.to;if(current.id==='UC01'&&state.attempts>=5&&n.id==='login')next='locked';if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)){if(state.commandStatus==='Chờ thiết bị')next='queue';else if(state.commandStatus==='Từ chối')next='rejected'}if(current.id==='UC07'&&next==='grace'&&state.grace<=0)next='lock';if(current.id==='UC15'&&next==='complete'&&!(state.ackA&&state.ackB))next='waiting';if(current.id==='UC15'&&next==='waiting'&&state.ackA&&state.ackB)next='complete';if(current.id==='UC13'&&choice.label.startsWith('Tất cả thiết bị'))state.dns=62;node=next;const nn=cur();role=nn.actor;screenMap[nn.actor]=nn.screen;if(nn.actor!=='P'&&state.command!=='—')screenMap.P='P04';if(current.id==='UC15'){screenMap.P=state.ackA&&state.ackB?'P12-complete':'P12';if(n.actor==='P'&&nn.screen==='P12-confirm')screenMap.P='P12-confirm';if(nn.id==='confirm')screenMap.P='P12-confirm';screenMap.C='C05'}if(state.paired&&state.consent)screenMap.C=nn.actor==='C'?nn.screen:screenMap.C==='C01'?'C02':screenMap.C;if(locked())screenMap.A=nn.actor==='A'?nn.screen:state.manual?'S03-manual':!state.schedule?'S03-schedule':'S03';else if(!enabled())screenMap.A='S05';if(nn.actor==='A')screenMap.A=nn.screen;let response=choice.response;if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)&&state.commandStatus==='Chờ thiết bị')response='Agent chưa nhận lệnh vì offline; chưa thực thi. Parent chờ đến TTL 5 phút.';if(current.id==='UC04'&&['ack','lostAck'].includes(choice.effect.op)&&state.commandStatus==='Từ chối')response='Điều kiện thực thi không hợp lệ; lệnh không được xác nhận thành công.';if(current.id==='UC15'&&nn.id==='waiting'&&state.ackB&&!state.ackA)response='Desktop đã ACK; Laptop chưa ACK, vẫn đang chờ.';hist.push({from:n.actor+' '+n.screen,action:choice.label,response,to:nn.actor+' '+nn.screen,notice:state.notice});visited.add(current.id);render(false);}
 function back(){const x=undo.pop();if(!x)return;state=x.state;node=x.node;role=x.role;screenMap=x.screenMap;hist=x.hist;render(false)}
-function mockCard(title,html){return '<div class="mockcard"><h4>'+E(title)+'</h4>'+html+'</div>'}function mockRow(a,b){return '<div class="minirow"><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>'}function bar(v,lim){return '<div class="bar"><span style="width:'+Math.min(100,Math.max(0,lim>0?v/lim*100:0))+'%"></span></div>'}function nt(){return '<div class="nt"><b>Truy cập an toàn · NT6</b>Cổng trường · 111 · Đường khẩn cấp Windows (fixture)</div>'}function field(label,value){return '<div class="small">'+E(label)+'</div><div class="mockinput">'+E(value)+'</div>'}function quotaCard(parent=false){const stale=parent&&(!state.online||['Chưa xác minh','Chờ thiết bị','Chờ xác nhận'].includes(state.commandStatus));const v=stale?(state.known||state):state;return mockCard('Laptop học tập · '+state.day+'/12','<div class="big">Còn '+Math.max(0,v.quota+v.extra-v.used)+' phút</div><p>Đã dùng '+v.used+' / '+(v.quota+v.extra)+' phút · cộng '+v.extra+' phút</p>'+bar(v.used,v.quota+v.extra)+(stale?tag('Số liệu xác nhận cuối · chưa rõ hiệu lực mới','warn'):tag(reason(),tone())))}function reportCard(){if(state.noData)return mockCard('Báo cáo','<div class="safestate">Chưa có dữ liệu hợp lệ trong kỳ/phạm vi đã đồng bộ.</div><p>Không diễn giải thành số 0 đã đo. Lịch sử bị xóa không cấp lại quota.</p>'+(state.deleteStarted&&!state.ackA?'<div class="notice">Laptop chưa ACK xóa local. Máy chủ đã xóa không đồng nghĩa cache offline đã xóa.</div>':''));let total=state.reportMinutes,days=[65,90,45,80,70,120,100];return mockCard('Báo cáo · '+state.reportScope,'<div class="big">'+total+' phút thiết bị</div><p>UTC+7 · dữ liệu đã đồng bộ · ví dụ tuần</p><div class="chart">'+days.map((v,i)=>'<div class="col"><i style="height:'+Math.round(v/120*58)+'px"></i><span>'+['T2','T3','T4','T5','T6','T7','CN'][i]+'</span></div>').join('')+'</div>'+mockRow('Truy vấn DNS quan sát được',state.dns+' truy vấn')+(state.pendingMinutes>0?'<div class="notice">Child có '+state.pendingMinutes+' phút pending local — không cộng vào số liệu chung.</div>':'')+'<p>Không phải lượt truy cập website hay thời gian trên website.</p>')}
+function mockCard(title,html){return '<div class="mockcard"><h4>'+E(title)+'</h4>'+html+'</div>'}function mockRow(a,b){return '<div class="minirow"><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>'}function bar(v,lim){return '<div class="bar"><span style="width:'+Math.min(100,Math.max(0,lim>0?v/lim*100:0))+'%"></span></div>'}function nt(){return '<div class="nt"><b>Truy cập an toàn · NT6</b>Cổng trường · 111 · Đường khẩn cấp Windows (fixture)</div>'}function field(label,value){return '<div class="small">'+E(label)+'</div><div class="mockinput">'+E(value)+'</div>'}function quotaCard(parent=false){const stale=parent&&(!state.online||['Chưa xác minh','Chờ thiết bị','Chờ xác nhận'].includes(state.commandStatus));const v=stale?(state.known||state):state;return mockCard('Laptop học tập · '+state.day+'/12','<div class="big">Còn '+Math.max(0,v.quota+v.extra-v.used)+' phút</div><p>Đã dùng '+v.used+' / '+(v.quota+v.extra)+' phút · cộng '+v.extra+' phút</p>'+bar(v.used,v.quota+v.extra)+(stale?tag('Số liệu xác nhận cuối · chưa rõ hiệu lực mới','warn'):tag(reason(),tone())))}function reportSnapshot(parent){
+ const laptop=state.reportScope==='Laptop học tập',week=state.reportPeriod==='week';
+ const now=laptop?(parent?state.reportLaptopMinutes:state.reportCachedLaptopMinutes):
+  (parent?state.reportMinutes:state.reportCachedMinutes);
+ const values=week?[laptop?45:60,now]:[now];
+ return {total:values.reduce((a,b)=>a+b,0),values,labels:week?['T2 07/12','T3 08/12']:['08/12'],
+ dns:(laptop?42:62)+(week?(laptop?14:20):0),
+ lastSync:parent?state.reportLastSync:state.reportChildLastSync,
+ period:week?'Tuần 07–13/12 (đến 08/12)':'Ngày 08/12'};
+}
+function reportChart(v){
+ const max=Math.max(1,...v.values);
+ return '<div class="chart">'+v.values.map((x,i)=>'<div class="col"><i style="height:'+
+ Math.round(x/max*58)+'px"></i><span>'+E(v.labels[i])+' · '+x+'p</span></div>').join('')+'</div>';
+}
+function reportFreshness(parent,v){
+ let html=mockRow('Đồng bộ gần nhất (fixture)',v.lastSync);
+ if(!state.online)html+='<div class="notice">Laptop ngoại tuyến; snapshot có thể chưa cập nhật.</div>';
+ if(!parent&&state.pendingMinutes>0)html+='<div class="notice">Em có '+state.pendingMinutes+
+ ' phút pending local — chờ ACK, không cộng vào báo cáo đã đồng bộ.</div>';
+ return html;
+}
+function reportCard(parent){
+ if(state.noData)return mockCard('Báo cáo','<div class="safestate">Chưa có dữ liệu hợp lệ trong kỳ/phạm vi đã đồng bộ.</div><p>Không diễn giải thành số 0 đã đo. Lịch sử bị xóa không cấp lại quota.</p>'+(state.deleteStarted&&!state.ackA?'<div class="notice">Laptop chưa ACK xóa local. Máy chủ đã xóa không đồng nghĩa cache offline đã xóa.</div>':''));
+ const v=reportSnapshot(parent);
+ return mockCard('Báo cáo · '+state.reportScope,'<div class="big">'+v.total+
+ ' phút thiết bị</div><p>UTC+7 · dữ liệu đã đồng bộ · '+E(v.period)+'</p>'+
+ reportChart(v)+mockRow('Truy vấn DNS quan sát được',v.dns+' truy vấn')+
+ reportFreshness(parent,v)+'<p>Không phải lượt truy cập website hay thời gian trên website.</p>');
+}
+function auditCard(child){
+ const records=state.auditRecords.filter(r=>r.child==='An'&&r.valid);
+ const rows=records.map(r=>'<div class="minirow"><strong>'+E(r.time)+'</strong></div>'+
+ mockRow('Người thay đổi',r.actor)+mockRow('Thiết bị',r.device)+
+ mockRow(r.subject,r.old+' → '+r.new)+mockRow('IP nguồn (fixture)',r.ip)).join('');
+ return mockCard(child?'Lịch sử thay đổi của em · Chỉ đọc':'Audit trong phạm vi An',
+ (rows||'<p>Chưa có lịch sử hợp lệ trong fixture này.</p>')+'<p>Không hiển thị token/credential.</p>');
+}
 function screenBody(s){const b=baseScreen(s),p=SCREEN_ROLE(s)==='P';let x='';switch(b){case 'P01':x=mockCard('Đăng nhập tài khoản phụ huynh',field('Email demo','parent@lab.example')+field('Mật khẩu','••••••••••')+(state.totp?field('TOTP','••••••'):'')+mockRow('Thử sai',state.attempts+'/5')+(state.attempts>=5?'<div class="notice">Khóa tạm 15 phút</div>':''));break;
 case 'P02':if(!state.paired){x=mockCard('An · Gia đình giả lập','<p>Chưa có Laptop được ghép đôi. Tạo mã và chờ consent trước khi quản lý.</p>');break;}x=mockCard('An · Gia đình giả lập','<div class="mockgrid">'+quotaCard(true)+mockCard('Desktop phòng học','<div class="big">'+(state.quotaB-state.usedB)+' phút</div><p>'+state.usedB+'/'+state.quotaB+' phút · độc lập</p>'+bar(state.usedB,state.quotaB))+'</div>')+mockCard('Thiết bị và đồng bộ',mockRow('Laptop',state.paired?(state.online?'Online':'Offline'):'Chưa ghép đôi')+mockRow('Policy', 'v'+state.desired+' / applied v'+state.applied)+mockRow('Yêu cầu',state.request)+mockRow('Trạng thái Parent',actualParent()));break;
 case 'P03':x=mockCard('Ghép đôi với An','<div class="big" style="color:var(--p)">'+E(state.code)+'</div><p>8 ký tự · 10 phút · dùng một lần</p>'+mockRow('Đồng ý',state.consent?'Đã ghi nhận':'Chờ / chưa đồng ý'));break;
@@ -4149,28 +4304,29 @@ case 'P06':x=mockCard('Lịch tuần · 7 × 48 ô 30 phút','<p>Mô hình overv
 case 'P07':x=mockCard('Danh sách ứng dụng',mockRow('Microsoft Edge','Cho phép theo policy')+mockRow('LabGame.exe',state.appRule?'Chặn · SHA-256':state.draftApp?'Draft chặn':'Chưa có luật chặn')+mockRow('Notepad','Cho phép')+mockRow('Policy','v'+state.desired+' / v'+state.applied)+'<p>Không hiện path đầy đủ hoặc title cửa sổ.</p>')+nt();break;
 case 'P08':x=mockCard('6 nhóm mặc định tuổi 6–11',['Giáo dục','Giải trí','Chưa phân loại','Mạng xã hội','Trò chơi','Không phù hợp'].map((t,i)=>mockRow(t,i<3?'Cho phép':'Chặn')).join('')+mockRow('game.example',state.webRule?'Chặn':state.draftWeb?'Draft chặn':'Theo policy')+mockRow('SafeSearch',state.safeSearch?'Bật':state.draftSafeSearch?'Chờ áp dụng':'Chưa bật fixture'))+nt();break;
 case 'P09':case 'C04':x=mockCard(b==='P09'?'Yêu cầu của An':'Yêu cầu của em',mockRow('Thiết bị','Laptop học tập')+mockRow('Loại',state.requestType)+mockRow('Trạng thái',state.request)+(state.request==='Chờ gửi cục bộ'?'<div class="notice">Chưa có trên Server</div>':'')+'<p>Chỉ dữ liệu có cấu trúc, không thu full URL hoặc nội dung cá nhân.</p>');break;
-case 'P10':case 'C03':x=reportCard();break;
-case 'P11':x=mockCard('Audit trong phạm vi An',mockRow('08/12 14:20','Phụ huynh')+mockRow('Quota','60 → 90 phút')+mockRow('IP fixture','192.0.2.10')+mockRow('08/12 09:00','Game: cho phép → chặn')+'<p>Không hiển thị token/credential.</p>');break;
+case 'P10':x=reportCard(true);break;
+case 'C03':x=reportCard(false);break;
+case 'P11':x=auditCard(false);break;
 case 'P12':x=mockCard('Lưu dữ liệu tối đa 90 ngày','<p>Từ thời điểm phát sinh; không gia hạn khi upload.</p>'+mockRow('Ví dụ','89 ngày: còn hợp lệ')+mockRow('Generation',state.generation));if(s==='P12-confirm')x+=mockCard('Xóa dữ liệu hoạt động của An?','<div class="restricted">Xóa đúng phạm vi tất cả thiết bị của An; không thể khôi phục lịch sử đã xóa. Không cấp lại quota.</div>');x+=mockCard('Biên nhận xóa',mockRow('Máy chủ',state.deleteStarted?'Đã xóa · 0 sự kiện':state.serverEvents+' sự kiện')+mockRow('Laptop',state.ackA?'Đã ACK':state.localA+' local · '+(state.deleteStarted?'chờ ACK':'chưa yêu cầu'))+mockRow('Desktop',state.ackB?'Đã ACK':state.localB+' local · '+(state.deviceBOnline?'online':'offline'))+mockRow('Hoàn tất',state.deleteStarted?(state.ackA&&state.ackB?'2/2 · Đã xác nhận':Number(state.ackA)+Number(state.ackB)+'/2 · Đang chờ'):'Chưa yêu cầu')+mockRow('Quota còn lại',remain()+' phút'));break;
 case 'P13':x=mockCard('Tài khoản / thiết bị',mockRow('Phiên',state.session?'Đã xác thực':'Chưa xác thực')+mockRow('Laptop',state.revoked?'Server đã thu hồi':'Đã ghép đôi')+mockRow('Agent',state.revokeAck||state.stopped?'Đã dừng trong fixture':state.revoked?'Chờ xác nhận':'Đang quản lý theo gate')+mockRow('TOTP',state.totp?'Bật trong demo':'Chưa kích hoạt'));break;
 case 'P14':x=mockCard('TOTP · BONUS','<div class="optionalbanner">'+(state.optional?'Giả định đã đủ gate (demo)':'Chưa đủ MUST · không enable')+'</div>'+field('Mã xác minh','••••••')+'<p>Không lưu seed hoặc QR secret trong evidence.</p>');break;
 case 'P15':x=mockCard('Thưởng thêm giờ · BONUS','<div class="optionalbanner">'+(state.optional?'Giả định đủ gate (demo)':'Chưa đủ MUST · không enable')+'</div>'+field('Nhiệm vụ mẫu','Hoàn thành bài tập')+field('Thiết bị','Laptop học tập')+field('Thưởng','15 phút')+mockRow('Kết quả',state.request));break;
 case 'C01':x=mockCard('Em có muốn kết nối thiết bị?','<p>Phụ huynh quản lý thời gian, ứng dụng và tên miền.</p><div class="safestate">Không đọc tin nhắn, tài liệu, ảnh màn hình.</div>'+field('Mã ghép đôi',state.code)+mockRow('Đồng ý',state.consent?'Đã đồng ý':'Chưa đồng ý')+(s.includes('refused')?'<div class="notice">Chưa kết nối; không thu thập / hạn chế.</div>':''));break;
 case 'C02':x=quotaCard()+(locked()?'<div class="restricted"><b>'+E(reason())+'</b><p>Phụ huynh đặt quy định. Em có thể xin thêm giờ.</p></div>':'')+mockCard('Yêu cầu của em',mockRow('Trạng thái',state.request)+(current.id==='UC18'?mockRow('Nhóm game',state.groupUsed+'/'+state.groupLimit+' phút'):''))+nt();break;
-case 'C05':x=mockCard('Quy định của em',mockRow('Người đặt','Phụ huynh')+mockRow('Quota',state.quota+' phút/ngày')+mockRow('Lịch',state.schedule?'Cho phép':'Ngoài lịch')+mockRow('Policy applied','v'+state.applied))+mockCard('Quyền riêng tư',mockRow('Retention','90 ngày')+mockRow('Xóa lịch sử',state.deleteStarted?Number(state.ackA)+Number(state.ackB)+'/2 ACK':'Chưa yêu cầu')+'<p>Chỉ đọc; quota vận hành không reset.</p>')+nt();break;
+case 'C05':x=mockCard('Quy định của em',mockRow('Người đặt','Phụ huynh')+mockRow('Quota',state.quota+' phút/ngày')+mockRow('Lịch',state.schedule?'Cho phép':'Ngoài lịch')+mockRow('Policy applied','v'+state.applied))+auditCard(true)+mockCard('Quyền riêng tư',mockRow('Retention','90 ngày')+mockRow('Xóa lịch sử',state.deleteStarted?Number(state.ackA)+Number(state.ackB)+'/2 ACK':'Chưa yêu cầu')+'<p>Chỉ đọc; quota vận hành không reset.</p>')+nt();break;
 case 'S01':x=mockCard('Trạng thái Agent',tag(reason(),tone())+'<div class="big" style="margin-top:10px">'+remain()+' phút</div>'+mockRow('Kết nối',state.online?'Online':'Offline')+mockRow('Biểu tượng thật',state.visible?'Giả định đã xác minh':'Không hiển thị / chưa xác minh')+mockRow('Policy','v'+state.applied));break;
 case 'S02':x=mockCard('Cảnh báo thời gian','<div class="notice"><div class="huge">'+(state.grace>0?state.grace+' giây':remain()+' phút')+'</div><b>'+E(state.grace>0?'Em có thời gian lưu bài trước khi hạn chế':'Em sắp hết giờ sử dụng')+'</b></div><p>Ân hạn chỉ một lần, không trừ thêm quota.</p>')+nt();break;
 case 'S03':x=mockCard('Safe Lock · không khóa Windows','<div class="restricted"><div class="big">'+E(reason())+'</div><p>Quy định do Phụ huynh đặt. Không shutdown, không bypass đăng nhập.</p></div>')+nt();break;
 case 'S04':x=mockCard('Ứng dụng / website bị chặn','<div class="restricted"><div class="big" style="font-size:25px">'+E(state.blockedSubject||'game.example')+'</div><p>Phụ huynh đặt luật · xem lý do và báo chặn nhầm.</p></div><p>Không hiển thị URL đầy đủ, đường dẫn file hoặc lỗi mạng giả.</p>')+nt();break;
 case 'S05':x=mockCard('Trạng thái an toàn / ngoại tuyến',(!state.visible||state.uninstalled?'<div class="notice">Khung tài liệu: không có UI Agent thật khi mất hiển thị hoặc đã gỡ.</div>':'')+tag(reason(),tone())+mockRow('Kết nối',state.online?'Online':'Offline')+mockRow('Offline',state.offlineHours+' / 72 giờ')+mockRow('Thu thập mới',enabled()?'Theo policy hợp lệ':'Đã ngừng trong fixture')+mockRow('Hàng đợi',state.queuedEvents+' sự kiện')+(state.security?'<div class="notice">'+E(state.security)+'</div>':''))+nt();break;}
 return x+(state.notice?'<div class="notice">'+E(state.notice)+'</div>':'')}
-function renderMock(s,active=true){let b=baseScreen(s),rr=SCREEN_ROLE(s),mobile=s.includes('mobile'),nav=[['Tổng quan','P02'],['Thiết bị','P03 P04 P13'],['Thời gian','P05 P06'],['Ứng dụng & web','P07 P08'],['Yêu cầu','P09'],['Báo cáo','P10 P11'],['Quyền riêng tư','P12'],['Tài khoản','P01 P14 P15']];let btns=active&&role===cur().actor?cur().choices.slice(0,4).map((c,i)=>'<button data-take="'+i+'" class="'+(i===0?'primary':'')+'">'+E(c.label)+' <span aria-hidden="true">›</span></button>').join(''):'';return '<div class="screen-window '+(mobile?'mobileframe':rr==='A'?'statusframe':'')+'"><div class="screenbar"><span class="logo" aria-hidden="true">✓</span><strong>OpenGuard Kids</strong><div class="spacer"></div><small>'+E(ROLE[rr])+' · '+E(s)+'</small></div><div class="window-body">'+(rr==='P'&&b!=='P01'&&!mobile?'<div class="mini-nav" aria-hidden="true">'+nav.map(([name,ids])=>'<span class="'+(ids.split(' ').includes(b)?'on':'')+'">'+E(name)+'</span>').join('')+'</div>':'')+'<div class="content"><div class="vtitle">'+(rr==='P'?'An / Laptop học tập':rr==='C'?'Laptop của em':'Windows Status UI')+'</div><h3>'+E(screenName(s))+'</h3>'+screenBody(s)+(btns?'<div class="mock-actions">'+btns+'</div>':'')+'</div></div></div>'}
+function renderMock(s,active=true){let b=baseScreen(s),rr=SCREEN_ROLE(s),mobile=s.includes('mobile'),nav=[['Tổng quan','P02'],['Thiết bị','P03 P04 P13'],['Thời gian','P05 P06'],['Ứng dụng & web','P07 P08'],['Yêu cầu','P09'],['Báo cáo','P10 P11'],['Quyền riêng tư','P12'],['Tài khoản','P01 P14 P15']];let btns=active&&role===cur().actor?cur().choices.slice(0,4).map((c,i)=>c.label.startsWith('QA:')?'':'<button data-take="'+i+'" class="'+(i===0?'primary':'')+'">'+E(c.label)+' <span aria-hidden="true">›</span></button>').join(''):'';return '<div class="screen-window '+(mobile?'mobileframe':rr==='A'?'statusframe':'')+'"><div class="screenbar"><span class="logo" aria-hidden="true">✓</span><strong>OpenGuard Kids</strong><div class="spacer"></div><small>'+E(ROLE[rr])+' · '+E(s)+'</small></div><div class="window-body">'+(rr==='P'&&b!=='P01'&&!mobile?'<div class="mini-nav" aria-hidden="true">'+nav.map(([name,ids])=>'<span class="'+(ids.split(' ').includes(b)?'on':'')+'">'+E(name)+'</span>').join('')+'</div>':'')+'<div class="content"><div class="vtitle">'+(rr==='P'?'An / Laptop học tập':rr==='C'?'Laptop của em':'Windows Status UI')+'</div><h3>'+E(screenName(s))+'</h3>'+screenBody(s)+(btns?'<div class="mock-actions">'+btns+'</div>':'')+'</div></div></div>'}
 function renderSidebar(){const q=el('search').value.toLowerCase().trim();let groups=[['Nền tảng & tài khoản',0,3],['Quản lý & sử dụng',3,10],['Đồng bộ & quyền riêng tư',10,17],['SHOULD · BONUS · kỹ thuật',17,21]];el('caseList').innerHTML=groups.map(([name,start,end])=>{let cards=CASES.slice(start,end).map((c,j)=>{let i=start+j;if(q&&!((c.id+' '+c.title+' '+c.refs.map(r=>'FR-'+r+' AC-'+r).join(' ')).toLowerCase().includes(q)))return '';return '<button class="casebtn '+(i===caseIndex&&mode==='sim'?'selected':'')+'" data-case="'+i+'"><strong>'+c.id+'</strong><span>'+E(c.title)+'</span>'+(visited.has(c.id)?'<span class="done">●</span>':'')+'</button>'}).join('');return cards?'<div class="navlabel">'+name+'</div>'+cards:''}).join('')||'<p class="small">Không tìm thấy. Thử UC04, FR-011 hoặc quota.</p>'}
-function sim(){let c=current,n=cur(),s=effectiveScreen(screenMap[role]),last=hist.at(-1),source=ASSETS[s]||ASSETS[baseScreen(s)];let lastHtml=last?'<div class="feedback" role="status"><strong>Ứng dụng vừa làm gì?</strong>'+E(last.response)+'<p><b>Điều hướng:</b> '+E(last.from)+' → '+E(last.to)+'</p>'+(last.notice?'<p>'+E(last.notice)+'</p>':'')+'</div>':'';let count=n.choices.length;return '<div class="hero"><div><div class="eyebrow">'+c.id+' · '+E(c.phase)+'</div><h1>'+E(c.title)+'</h1><p>'+E(c.pre)+'</p><div class="tags">'+c.refs.map(x=>tag('FR-'+x+' / AC-'+x)).join('')+'</div></div><div class="spacer"></div><div class="row noprint"><button id="resetCase">Đặt lại case</button><button id="undo" '+(!undo.length?'disabled':'')+'>← Quay bước trước</button></div></div><div class="banner"><b>DEMO</b><span>Chỉ mô phỏng nghiệp vụ và điều hướng. UX v0.1 chưa phê duyệt; không điều khiển máy thật, không chạy API, không xác nhận test PASS.</span></div><div class="grid metrics"><div class="metric"><small>BA fixture · Laptop còn</small><b>'+remain()+' phút</b><small>'+state.used+'/'+(state.quota+state.extra)+' phút đã dùng</small></div><div class="metric"><small>BA fixture · Desktop độc lập</small><b>'+(state.quotaB-state.usedB)+' phút</b><small>'+state.usedB+'/'+state.quotaB+' phút đã dùng</small></div><div class="metric"><small>Trạng thái thực trong fixture</small><b class="state">'+E(reason())+'</b><small>'+E(state.online?'Online':'Offline '+state.offlineHours+'h')+' · NT6 phải giữ</small></div><div class="metric"><small>Policy Server / Agent</small><b>v'+state.desired+' / v'+state.applied+'</b><small>'+E(state.commandStatus)+'</small></div></div><div class="lanes" aria-label="Chuyển góc nhìn giữa các vai trò">'+['P','C','A'].map((r,i)=>'<button data-role="'+r+'" class="lane '+(role===r?'active':'')+'"><span class="round">'+['P','C','A'][i]+'</span><span><strong>'+ROLE[r]+(n.actor===r?' · Đến lượt':'')+'</strong><small>'+E(effectiveScreen(screenMap[r]))+' · '+E(screenName(effectiveScreen(screenMap[r])))+'</small></span></button>').join('')+'</div><div class="workbench"><section class="card preview"><div class="previewtop"><div><div class="eyebrow">UI mô phỏng theo design</div><strong>'+E(s)+' · '+E(screenName(s))+'</strong></div><div class="spacer"></div><a class="source-link" href="'+screenLink(s)+'" target="_blank" rel="noopener">SVG gốc ↗</a></div><div class="screen">'+renderMock(s,true)+'</div><div class="sourceRef"><details><summary>Tham chiếu design'+(source?' · SVG gốc nhúng sẵn':' · xem file gốc GitHub')+'</summary>'+(source?'<div class="svgthumb">'+source+'</div>':'<p>Khung bên trên được dựng lại từ design system để phản ánh dữ liệu thay đổi; file SVG tĩnh chuẩn: <a href="'+screenLink(s)+'" target="_blank" rel="noopener">'+E(s)+'.svg</a>.</p>')+'</details></div></section><section class="card stepcard"><div class="stephead"><span class="tag">Bước '+(hist.length+1)+' · '+E(n.screen)+'</span>'+tag(ROLE[n.actor],n.actor==='P'?'':'ok')+'</div><h2>'+E(n.title)+'</h2><p class="lead">'+E(n.action)+'</p>'+(!count?'<div class="safestate" style="margin-top:12px">Kết thúc nhánh mô phỏng. Chọn case liên quan hoặc đặt lại để thử nhánh khác.</div>':role!==n.actor?'<div class="notice">Đang xem góc nhìn '+ROLE[role]+'. Hành động tiếp theo thuộc '+ROLE[n.actor]+'.</div><button class="primary" data-role="'+n.actor+'">Chuyển đến '+ROLE[n.actor]+' · '+E(n.screen)+'</button>':'<div class="choices">'+n.choices.map((ch,i)=>{let nx=c.nodes.find(k=>k.id===ch.to);return '<button class="choice '+(i===0?'primary':'')+'" data-take="'+i+'"><span>'+E(ch.label)+'<small>Tiếp: '+E(ROLE[nx.actor])+' · '+E(nx.screen)+'</small></span><span class="arr">›</span></button>'}).join('')+'</div>')+lastHtml+'</section></div><div class="split"><section class="card"><div class="row between"><h3>Nhật ký hành vi / Điều hướng</h3><small>'+hist.length+' thao tác</small></div>'+(hist.length?'<ol class="history">'+hist.map((h,i)=>'<li data-num="'+(i+1)+'"><strong>'+E(h.action)+'</strong><p>'+E(h.from)+' → '+E(h.to)+'</p><p>'+E(h.response)+'</p></li>').join('')+'</ol>':'<p class="small" style="margin-top:9px">Chọn hành động để ghi lại từng bước và phản ứng của hệ thống.</p>')+'</section><section class="card"><h3>Tiêu chí BA / QA</h3><p class="detail">'+E(c.oracle)+'</p><div class="tags">'+tag('NOT RUN','warn')+'</div><details class="detail"><summary>FR / AC → Task và test tham chiếu</summary>'+qaRefs(c)+'</details><details class="detail"><summary>Giá trị dữ liệu demo đang thay đổi</summary>'+mockRow('Command ID','DEMO-'+state.commandSeq)+mockRow('Yêu cầu',state.request)+mockRow('Server events',state.serverEvents)+mockRow('Queue',state.queuedEvents)+mockRow('Deletion generation',state.generation)+mockRow('Deletion ACK',Number(state.ackA)+Number(state.ackB)+'/2')+mockRow('Ngày policy',state.day+'/12 · UTC+7')+'</details><p class="detail"><a href="'+sourceUC(c.id)+'" target="_blank" rel="noopener">Use Case gốc</a> · <a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA Matrix</a></p><div class="small" style="margin-top:12px">Case liên quan (mở fixture mới)</div><div class="related">'+c.related.map(id=>'<button data-case="'+CASES.findIndex(z=>z.id===id)+'">'+E(id)+' →</button>').join('')+'</div></section></div>'+footer()}
+function sim(){let c=current,n=cur(),s=effectiveScreen(screenMap[role]),last=hist.at(-1),source=ASSETS[s]||ASSETS[baseScreen(s)];let lastHtml=last?'<div class="feedback" role="status"><strong>Ứng dụng vừa làm gì?</strong>'+E(last.response)+'<p><b>Điều hướng:</b> '+E(last.from)+' → '+E(last.to)+'</p>'+(last.notice?'<p>'+E(last.notice)+'</p>':'')+'</div>':'';let count=n.choices.length;return '<div class="hero"><div><div class="eyebrow">'+c.id+' · '+E(c.phase)+'</div><h1>'+E(c.title)+'</h1><p>'+E(c.pre)+'</p><div class="tags">'+c.refs.map(x=>tag('FR-'+x+' / AC-'+x)).join('')+'</div></div><div class="spacer"></div><div class="row noprint"><button id="resetCase">Đặt lại case</button><button id="undo" '+(!undo.length?'disabled':'')+'>← Quay bước trước</button></div></div><div class="banner"><b>DEMO</b><span>Chỉ mô phỏng nghiệp vụ và điều hướng. Khung UI theo vai trò; bảng BA fixture, nhật ký thao tác và QA bên ngoài là công cụ người kiểm thử, không phải dữ liệu Parent/Child. UX v0.1 chưa phê duyệt; không điều khiển máy thật, không chạy API, không xác nhận test PASS.</span></div><div class="grid metrics"><div class="metric"><small>BA fixture · Laptop còn</small><b>'+remain()+' phút</b><small>'+state.used+'/'+(state.quota+state.extra)+' phút đã dùng</small></div><div class="metric"><small>BA fixture · Desktop độc lập</small><b>'+(state.quotaB-state.usedB)+' phút</b><small>'+state.usedB+'/'+state.quotaB+' phút đã dùng</small></div><div class="metric"><small>Trạng thái thực trong fixture</small><b class="state">'+E(reason())+'</b><small>'+E(state.online?'Online':'Offline '+state.offlineHours+'h')+' · NT6 phải giữ</small></div><div class="metric"><small>Policy Server / Agent</small><b>v'+state.desired+' / v'+state.applied+'</b><small>'+E(state.commandStatus)+'</small></div></div><div class="lanes" aria-label="Chuyển góc nhìn giữa các vai trò">'+['P','C','A'].map((r,i)=>'<button data-role="'+r+'" class="lane '+(role===r?'active':'')+'"><span class="round">'+['P','C','A'][i]+'</span><span><strong>'+ROLE[r]+(n.actor===r?' · Đến lượt':'')+'</strong><small>'+E(effectiveScreen(screenMap[r]))+' · '+E(screenName(effectiveScreen(screenMap[r])))+'</small></span></button>').join('')+'</div><div class="workbench"><section class="card preview"><div class="previewtop"><div><div class="eyebrow">UI mô phỏng theo design</div><strong>'+E(s)+' · '+E(screenName(s))+'</strong></div><div class="spacer"></div><a class="source-link" href="'+screenLink(s)+'" target="_blank" rel="noopener">SVG gốc ↗</a></div><div class="screen">'+renderMock(s,true)+'</div><div class="sourceRef"><details><summary>Tham chiếu design'+(source?' · SVG gốc nhúng sẵn':' · xem file gốc GitHub')+'</summary>'+(source?'<div class="svgthumb">'+source+'</div>':'<p>Khung bên trên được dựng lại từ design system để phản ánh dữ liệu thay đổi; file SVG tĩnh chuẩn: <a href="'+screenLink(s)+'" target="_blank" rel="noopener">'+E(s)+'.svg</a>.</p>')+'</details></div></section><section class="card stepcard"><div class="stephead"><span class="tag">Bước '+(hist.length+1)+' · '+E(n.screen)+'</span>'+tag(ROLE[n.actor],n.actor==='P'?'':'ok')+'</div><h2>'+E(n.title)+'</h2><p class="lead">'+E(n.action)+'</p>'+(!count?'<div class="safestate" style="margin-top:12px">Kết thúc nhánh mô phỏng. Chọn case liên quan hoặc đặt lại để thử nhánh khác.</div>':role!==n.actor?'<div class="notice">Đang xem góc nhìn '+ROLE[role]+'. Hành động tiếp theo thuộc '+ROLE[n.actor]+'.</div><button class="primary" data-role="'+n.actor+'">Chuyển đến '+ROLE[n.actor]+' · '+E(n.screen)+'</button>':'<div class="choices">'+n.choices.map((ch,i)=>{let nx=c.nodes.find(k=>k.id===ch.to);return '<button class="choice '+(i===0?'primary':'')+'" data-take="'+i+'"><span>'+E(ch.label)+'<small>Tiếp: '+E(ROLE[nx.actor])+' · '+E(nx.screen)+'</small></span><span class="arr">›</span></button>'}).join('')+'</div>')+lastHtml+'</section></div><div class="split"><section class="card"><div class="row between"><h3>Nhật ký hành vi / Điều hướng</h3><small>'+hist.length+' thao tác</small></div>'+(hist.length?'<ol class="history">'+hist.map((h,i)=>'<li data-num="'+(i+1)+'"><strong>'+E(h.action)+'</strong><p>'+E(h.from)+' → '+E(h.to)+'</p><p>'+E(h.response)+'</p></li>').join('')+'</ol>':'<p class="small" style="margin-top:9px">Chọn hành động để ghi lại từng bước và phản ứng của hệ thống.</p>')+'</section><section class="card"><h3>Tiêu chí BA / QA</h3><p class="detail">'+E(c.oracle)+'</p><div class="tags">'+tag('NOT RUN','warn')+'</div><details class="detail"><summary>FR / AC → Task và test tham chiếu</summary>'+qaRefs(c)+'</details><details class="detail"><summary>Giá trị dữ liệu demo đang thay đổi</summary>'+mockRow('Command ID','DEMO-'+state.commandSeq)+mockRow('Yêu cầu',state.request)+mockRow('Server events',state.serverEvents)+mockRow('Queue',state.queuedEvents)+mockRow('Deletion generation',state.generation)+mockRow('Deletion ACK',Number(state.ackA)+Number(state.ackB)+'/2')+mockRow('Ngày policy',state.day+'/12 · UTC+7')+'</details><p class="detail"><a href="'+sourceUC(c.id)+'" target="_blank" rel="noopener">Use Case gốc</a> · <a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA Matrix</a></p><div class="small" style="margin-top:12px">Case liên quan (mở fixture mới)</div><div class="related">'+c.related.map(id=>'<button data-case="'+CASES.findIndex(z=>z.id===id)+'">'+E(id)+' →</button>').join('')+'</div></section></div>'+footer()}
 function qaRefs(c){return '<div class="tracebox">'+c.tasks.map(t=>'<div><b>AC-'+t.ref+' · '+E(t.ids)+'</b><br><span class="small">'+E(t.test)+'</span></div>').join('')+'</div>'}
 function footer(){return '<div class="foot">Nguồn: Constitution v0.1.34 · 3a8a3f0 · UX d4a6cf3.<br><a href="'+BASE+'DESIGN.md" target="_blank" rel="noopener">DESIGN.md</a><a href="'+BASE+'docs/design/SCREENS.md" target="_blank" rel="noopener">SCREENS.md</a><a href="'+BASE+'docs/design/USE-CASES.md" target="_blank" rel="noopener">USE-CASES.md</a><a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA-MATRIX.md</a><a href="'+BASE+'AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a><br>Toàn bộ R/S/QA/A, G1 CONDITIONAL/BLOCKED, G2/G3 NOT RUN giữ nguyên. Dữ liệu lab giả lập, không dùng trẻ thật.</div>'}
 function guide(){return '<div class="guide-header"><div class="eyebrow">BA PLAYBOOK · PHIÊN BẢN IN</div><h1>Hướng dẫn sử dụng theo hành vi người dùng</h1><p class="muted" style="margin-top:9px">Đọc theo UC → vai trò → thao tác → xử lý → màn hình đích. Các nhánh có thể đi lại; số thứ tự là danh mục trạng thái, không phải thứ tự tuyến tính bắt buộc.</p><div class="banner" style="margin-top:15px">Tài liệu mô phỏng dựa trên UX v0.1, không phải hướng dẫn vận hành phần mềm đã phát hành. Mọi kiểm thử sản phẩm NOT RUN.</div><div class="list-index noprint">'+CASES.map(c=>'<button data-jump="'+c.id+'">'+c.id+' · '+E(c.title)+'</button>').join('')+'</div></div>'+CASES.map((c,idx)=>'<article class="card guide-case" id="guide-'+c.id+'"><div class="row between"><h2>'+c.id+' — '+E(c.title)+'</h2><button class="launch noprint" data-case="'+idx+'">Chạy mô phỏng →</button></div><p class="ref">'+E(c.phase)+' · '+c.refs.map(x=>'FR-'+x+'/AC-'+x).join(', ')+'</p><p><b>Điều kiện:</b> '+E(c.pre)+'</p><p style="margin-top:8px"><b>Oracle QA:</b> '+E(c.oracle)+'</p><p class="detail"><a href="'+sourceUC(c.id)+'" target="_blank" rel="noopener">Use Case gốc</a> · <a href="'+BASE+'docs/design/QA-MATRIX.md" target="_blank" rel="noopener">QA Matrix gốc</a></p><details class="detail"><summary>Task / test tham chiếu</summary>'+qaRefs(c)+'</details><div class="guidevisual"><div class="small">UI bước đầu · '+E(c.nodes[0].screen)+' · dữ liệu fixture</div>'+catalogPreview(c.nodes[0].screen,c)+'</div>'+c.nodes.map((n,i)=>'<div class="guide-node" id="guide-'+c.id+'-'+n.id+'"><div class="row between"><h4>'+String(i+1).padStart(2,'0')+'. '+E(n.title)+'</h4>'+tag(ROLE[n.actor]+' · '+n.screen)+'</div><p><b>Người dùng:</b> '+E(n.action)+'</p><p class="small">UI: <a href="'+screenLink(n.screen)+'" target="_blank" rel="noopener">'+E(n.screen)+' · '+E(screenName(n.screen))+'</a></p>'+(n.choices.length?n.choices.map(ch=>{let nx=c.nodes.find(z=>z.id===ch.to),ni=c.nodes.indexOf(nx)+1;return '<div class="guide-action"><b>'+E(ch.label)+'</b><div>Hệ thống: '+E(ch.response)+'</div><div class="small">→ <a href="#guide-'+c.id+'-'+nx.id+'">Bước '+String(ni).padStart(2,'0')+' · '+E(ROLE[nx.actor])+' · '+E(nx.screen)+' · '+E(nx.title)+'</a></div></div>'}).join(''):'<p class="small">Kết thúc nhánh.</p>')+'</div>').join('')+'</article>').join('')+footer()}
-function catalogPreview(s,c){const save={state,current,role};try{current=c||CASES[3];state=Object.assign(initial(),copy(current.seed));role=SCREEN_ROLE(s);if(s==='P04-unknown'){state.command='ADD15';state.commandStatus='Chưa xác minh'}if(s==='P04-unlock-quota'){state.used=90;state.command='UNLOCK';state.commandStatus='Đã xác nhận'}if(s==='P12-confirm'||s==='P12-complete'){state.deleteStarted=s.includes('complete');state.ackA=state.ackB=state.deleteStarted;state.serverEvents=state.deleteStarted?0:120;state.localA=state.deleteStarted?0:35;state.localB=state.deleteStarted?0:25}if(s==='C01-refused'){state.consent=false;state.paired=false}if(s==='C03-stale')state.pendingMinutes=5;if(s==='S02-warning-5m'){state.used=85;state.quota=90}if(baseScreen(s)==='S03'){state.used=90;state.quota=90;state.grace=0;if(s.includes('manual'))state.manual=true;if(s.includes('schedule'))state.schedule=false}if(s==='S05-offline-valid'){state.online=false;state.offlineHours=24}if(s==='P02-mobile'||s==='P06-mobile')state.viewport='390 px';remember();return renderMock(s,false)}finally{state=save.state;current=save.current;role=save.role}}
+function catalogPreview(s,c){const save={state,current,role};try{current=c||CASES[3];state=Object.assign(initial(),copy(current.seed));role=SCREEN_ROLE(s);if(s==='P04-unknown'){state.command='ADD15';state.commandStatus='Chưa xác minh'}if(s==='P04-unlock-quota'){state.used=90;state.command='UNLOCK';state.commandStatus='Đã xác nhận'}if(s==='P12-confirm'||s==='P12-complete'){state.deleteStarted=s.includes('complete');state.ackA=state.ackB=state.deleteStarted;state.serverEvents=state.deleteStarted?0:120;state.localA=state.deleteStarted?0:35;state.localB=state.deleteStarted?0:25}if(s==='C01-refused'){state.consent=false;state.paired=false}if(s==='C03-stale'){state.pendingMinutes=5;state.online=false}if(s==='S02-warning-5m'){state.used=85;state.quota=90}if(baseScreen(s)==='S03'){state.used=90;state.quota=90;state.grace=0;if(s.includes('manual'))state.manual=true;if(s.includes('schedule'))state.schedule=false}if(s==='S05-offline-valid'){state.online=false;state.offlineHours=24}if(s==='P02-mobile'||s==='P06-mobile')state.viewport='390 px';remember();return renderMock(s,false)}finally{state=save.state;current=save.current;role=save.role}}
 function catalog(){let ids=[...Object.keys(SCREENS),...VARIANTS];return '<div class="hero"><div><div class="eyebrow">25 màn hình · 12 biến thể</div><h1>Danh mục UI tham chiếu</h1><p>Nhấp SVG gốc để xem frame chính xác đã commit. Một số frame gốc được nhúng offline; các hình minh họa còn lại trong mô phỏng được dựng từ design system để phản ánh trạng thái động.</p></div></div><div class="grid catalog">'+ids.map(s=>{let c=CASES.filter(c=>c.nodes.some(n=>baseScreen(n.screen)===baseScreen(s)));return '<section class="card catalog-card"><div class="miniimg">'+(ASSETS[s]?ASSETS[s]:'<div class="thumbframe">'+catalogPreview(s,c[0])+'</div>')+'</div><h3>'+E(s)+' · '+E(screenName(s))+'</h3><p>'+c.map(x=>x.id).join(' · ')+'</p><p class="small">'+(ASSETS[s]?'SVG gốc nhúng offline':'Minh họa dựng lại từ design')+'</p><div class="row" style="margin-top:10px"><a href="'+screenLink(s)+'" target="_blank" rel="noopener">SVG gốc ↗</a>'+(c.length?'<button data-case="'+CASES.indexOf(c[0])+'">Mô phỏng</button>':'')+'</div></section>'}).join('')+'</div>'+footer()}
 function render(scroll=false){renderSidebar();for(const [id,m] of [['modeSim','sim'],['modeGuide','guide'],['modeCatalog','catalog']])el(id).classList.toggle('selected',mode===m);el('main').innerHTML=mode==='sim'?sim():mode==='guide'?guide():catalog();if(scroll)window.scrollTo({top:0,behavior:'instant'})}
 function switchMode(m){mode=m;render(true)}

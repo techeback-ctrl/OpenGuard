@@ -138,7 +138,7 @@ Roles: Parent authorized scope; Child-view own scope; Device authenticated Windo
 - Preconditions: Lab app fixtures được phép, policy integrity/consent/safety đạt.
 - Main flow: 1. P07 tạo rule tên + SHA-256 cho app lab, xem người đặt. 2. Save policy, chờ applied. 3. Mở app bị chặn, Agent nhận diện/kết thúc tiến trình thuộc scope. 4. S04 hiện tên/lý do/actor, cho báo chặn nhầm.
 - Alternative/error/negative flow: Đổi tên executable fixture vẫn nhận diện hash; system/admin tool/other session ngoài scope không terminate; không lưu full path/title; chặn giả do process chưa dừng phải fail; không làm yếu MUST ở FR-022.
-- Postcondition / QA expected: Native xác minh terminate, thông báo đúng, không ảnh hưởng NT6; S04 không thay bằng lỗi giả.
+- Postcondition / QA expected: Native xác minh ứng dụng lab bị chặn thuộc phiên trẻ đã thực sự kết thúc, thấy lý do và người đặt luật; system/admin/other-session và NT6 không bị ảnh hưởng; không báo thành công khi chưa xác minh terminate. S04 không thay bằng lỗi giả. AC-022/T044/T049; NOT RUN.
 - Contract boundary (logical, not new API): PUT /policy/{device_id}; GET /policy; POST /requests.
 - Dependencies/blockers: S04/QA07, R04. Full list in Decision Log; these references do not close or replace any gate.
 - Status: NOT RUN. QA records actual build, fixture, variant, steps and evidence.
@@ -208,7 +208,7 @@ Roles: Parent authorized scope; Child-view own scope; Device authenticated Windo
 - Existing requirement/acceptance: FR-002/AC-002, FR-005/AC-005, FR-026/AC-026, FR-027/AC-027, FR-028/AC-028.
 - Existing tasks/tests: AC-002: T071, T078 `tests/contract/test_events.py`; AC-005: T072, T079 `tests/integration/test_report_parity.py`; AC-026: T071, T078 `tests/contract/test_events.py`; AC-027: T073, T080 `tests/integration/test_reports.py`; AC-028: T074, T081 `tests/lab/test_child_reports.py`.
 - Preconditions: Fixture 7-field/9-type, two devices, known UTC+7 day/week totals and synced dataset.
-- Main flow: 1. P10 chọn child/day/week/device hoặc all devices; C03 chọn cùng kỳ/scope. 2. Shared report tổng hợp valid duration, observed DNS query counts, blocked counts, requests. 3. So sánh parent/child cùng dataset; show last sync/pending local riêng. 4. Pagination, chart + text/table.
+- Main flow: 1. P10 chọn child/day/week/device hoặc all devices; C03 chọn cùng kỳ/scope. 2. Shared report tổng hợp valid duration, observed DNS query counts, blocked counts, requests. 3. So sánh parent/child cùng dataset; show last sync/pending local riêng (chỉ Child thấy số phút local chưa ACK; Parent chỉ thấy snapshot Server và freshness đã biết; mất ACK phải đối chiếu trước khi xóa queue, không đếm trùng). 4. Pagination, chart + text/table.
 - Alternative/error/negative flow: No data khác zero; stale/failed show timestamp; expired/deleted excluded; invalid fields/type/URL/path/duration reject; tie by name, total overlapping devices = device minutes, không suy diễn website visits/time.
 - Postcondition / QA expected: Top10 apps/dns khớp tính tay, same-scope parity, privacy schema strict; mobile readable; no double-count; units labeled explicitly.
 - Contract boundary (logical, not new API): GET /reports; POST /events; GET /requests.
@@ -222,7 +222,7 @@ Roles: Parent authorized scope; Child-view own scope; Device authenticated Windo
 - Existing requirement/acceptance: FR-005/AC-005, FR-034/AC-034.
 - Existing tasks/tests: AC-005: T072, T079 `tests/integration/test_report_parity.py`; AC-034: T077, T084 `tests/integration/test_audit.py`.
 - Preconditions: Audit records synthetic đúng child/scope, retention hợp lệ.
-- Main flow: 1. P11 mở lịch sử/chi tiết. 2. Hiện ai/khi nào/IP nguồn/old-new trong quyền. 3. C05 cùng lịch sử thuộc mình, read-only. 4. Filter/page; report navigation trở lại.
+- Main flow: 1. P11 mở lịch sử/chi tiết. 2. Hiện ai/khi nào/IP nguồn/old-new trong quyền. 3. C05 cùng bản ghi lịch sử thuộc mình, read-only, gồm actor, timestamp, IP nguồn, old/new (fixture quota 60 → 90 phút như P11); không có nút sửa/xóa trong UI sản phẩm. 4. Filter/page; report navigation trở lại.
 - Alternative/error/negative flow: Other child ID deny; expired audit exclude; pending policy khác applied; no credential/secret; empty/stale rõ; child không sửa audit.
 - Postcondition / QA expected: Audit mọi đổi policy, transaction/scoped, parent-child parity với cùng tập dữ liệu, không log bí mật.
 - Contract boundary (logical, not new API): GET /audit.

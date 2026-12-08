@@ -113,7 +113,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T043 [US3] Viết test RED tại `tests/lab/test_explanations.py`: AC-004 FR-004. (Refs: FR-004) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022) Review 2D.3: 2D.3-02 (see spec/traceability). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
+- [ ] T044 [US3] Viết test RED tại `tests/lab/test_app_rules.py`: AC-021 FR-021; AC-022 FR-022: RED verifies eligible blocked lab process actually terminates, reason + rule author visible, system/admin/other-session and NT6 untouched, failure/unverified termination never reported as success; 2A-03 hash executable local, no content/path history. (Refs: FR-021, FR-022) Review 2D.3: 2D.3-02 (see spec/traceability). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T045 [US3] Viết test RED tại `tests/lab/test_dns.py`: AC-023 FR-023. (Refs: FR-023) Review 2B cases: 2B-04, 2B-05, 2B-06 (see spec/traceability). Review 2D.3: 2D.3-08, 2D.3-09, 2D.3-10, 2D.3-11 (see spec/traceability). Review 2D.4: 2D.4-21, 2D.4-22 (see spec/traceability; provider log retention excluded). M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
@@ -123,7 +123,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T048 [US3] Hiện thực/hoàn thiện `agent/tray/explanations.py` để đạt AC-004; chạy lại `tests/lab/test_explanations.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-004) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
-- [ ] T049 [US3] Hiện thực/hoàn thiện `agent/policy/app_controller.py, agent/policy/app_rules.py` để đạt AC-021, AC-022; chạy lại `tests/lab/test_app_rules.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-021, FR-022) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
+- [ ] T049 [US3] Hiện thực/hoàn thiện `agent/policy/app_controller.py, agent/policy/app_rules.py` để đạt AC-021, AC-022 (actual termination + explanation + protected out-of-scope process checks); chạy lại `tests/lab/test_app_rules.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-021, FR-022) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
 - [ ] T050 [US3] Hiện thực/hoàn thiện `agent/dns/proxy.py, agent/policy/domain_rules.py` để đạt AC-023; chạy lại `tests/lab/test_dns.py`; giữ các gate an toàn, Q1–Q5. (Refs: FR-023) M review: M09 — apply approved directions only after dependent gates, see traceability; no runtime PASS.
 
