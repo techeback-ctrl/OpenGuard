@@ -27,6 +27,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T002 [SETUP] Tạo pyproject.toml, cấu trúc Python agent/server/shared và test runner; kiểm tra Python 3.11+, dependencies và môi trường Windows VM được đồng ý.
 
+  Execution progress (2026-12-08): initial non-enforcing package/test-runner bootstrap implemented and tested; [T002 partial receipt](../../docs/evidence/t002-bootstrap-01/README.md). Runtime dependency and authorized Windows VM verification remain pending; checkbox unchanged. This is an increment label, not a new task ID.
+
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
 ## FOUNDATION

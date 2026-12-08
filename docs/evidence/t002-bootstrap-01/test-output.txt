@@ -1,0 +1,39 @@
+T002 bootstrap 01 — selected actual console output (full raw logs in local evidence archive)
+
+RED:
+FAILED tests/unit/test_bootstrap.py::test_project_metadata - AssertionError: T002 requires project packaging metadata
+FAILED tests/unit/test_bootstrap.py::test_pytest_configuration - AssertionError: T002 requires project packaging metadata
+FAILED tests/unit/test_bootstrap.py::test_package_import_is_inert[agent] - AssertionError: T002 requires the agent package
+FAILED tests/unit/test_bootstrap.py::test_package_import_is_inert[server] - AssertionError: T002 requires the server package
+FAILED tests/unit/test_bootstrap.py::test_package_import_is_inert[shared] - AssertionError: T002 requires the shared package
+5 failed in 0.10s
+EXIT_CODE=1
+
+GREEN:
+.....                                                                    [100%]
+5 passed in 2.44s
+EXIT_CODE=0
+
+Build:
+Created wheel for openguard-kids: filename=openguard_kids-0.0.0-py3-none-any.whl size=1803 sha256=52217a0bccef8b824075fe13023343b33cd4614ada6b30725cd9bbaad94db4fc
+Successfully built openguard-kids
+
+Clean install:
+Successfully installed openguard-kids-0.0.0
+agent import OK from installed wheel
+server import OK from installed wheel
+shared import OK from installed wheel
+Wheel metadata OK; no required runtime dependencies
+
+Static:
+agent/__init__.py: 1 lines, max function 0 lines
+server/__init__.py: 1 lines, max function 0 lines
+shared/__init__.py: 1 lines, max function 0 lines
+tests/unit/test_bootstrap.py: 58 lines, max function 25 lines
+Static source line check: PASS (this increment only; A09 OPEN)
+
+Regression:
+.....                                                                    [100%]
+5 passed in 2.44s
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13

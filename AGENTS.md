@@ -7,9 +7,9 @@
 - Repository: `techeback-ctrl/OpenGuard`; branch: `001-openguard-kids-mvp`. Không nhầm với AI App Factory hoặc repository khác.
 - Baseline thiết kế: [3a8a3f00db535ac1f1323942fb690995e078f279](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279), Constitution v0.1.34. Main tại thời điểm bàn giao: `47a6b41d8b26de4d8ec6c261bc47eda95212da49`.
 - P0 hoàn thành cấp phê duyệt thiết kế: I–V/I-01, SC01–SC16, Q1–Q5 (42/42 nhóm), SP01–SP07. Không mở lại review toàn bộ nếu không phát hiện mâu thuẫn thực chất.
-- 5 User Stories, 44 FR, 44 AC, 41 MUST/1 SHOULD/2 BONUS, 90 task T001–T090; 0/90 hoàn thành. Chưa có code sản phẩm hoặc runtime PASS.
+- 5 User Stories, 44 FR, 44 AC, 41 MUST/1 SHOULD/2 BONUS, 90 task T001–T090; 0/90 task hoàn thành; T002 đang thực hiện (bootstrap một increment đã kiểm thử). Chưa có tính năng nghiệp vụ hay runtime AC PASS.
 - P1 Official Spec Kit Activation BLOCKED; Specify CLI chưa cài/chạy thành công. Hồ sơ là các đầu ra được xây dựng theo phương pháp Spec Kit, không phải bằng chứng đã chạy các lệnh chính thức.
-- Pre-Development Readiness 2026-12-08: [execution receipt](docs/evidence/pre-development-2026-12-08/README.md). Exact GitHub BA HTML tested with real Chromium, 101 targeted assertions PASS; local V2 files hash-verified, remote binary upload unverified. Official pinned v1.4.8 install attempted, DNS failed; T001/QA06 OPEN; P2 NOT STARTED, Owner authorization for unblocked scope still required. This is not product or native acceptance.
+- Pre-Development Readiness 2026-12-08: [execution receipt](docs/evidence/pre-development-2026-12-08/README.md). Exact GitHub BA HTML tested with real Chromium, 101 targeted assertions PASS; local V2 files hash-verified, remote binary upload unverified. Official pinned v1.4.8 install attempted, DNS failed; T001/QA06 OPEN; P2 NOT STARTED tại thời điểm biên bản readiness (historical); Owner đã phê duyệt bắt đầu Dev Code cho phần không bị chặn, xem mục 6 và receipt T002 bên dưới. This is not product or native acceptance.
 - Q1–Q5 đã chốt quyết định thiết kế nhưng OPEN về nghiệm thu và phụ thuộc. G1 CONDITIONAL/BLOCKED cho phạm vi phụ thuộc; G2/G3 NOT RUN. Giữ mọi blocker R/S/QA/A.
 - Bàn giao chỉ chốt thiết kế. Khi Owner giao lập trình, Agent phải xác định phạm vi được phép; không tự chạy CI/deploy/release, sửa main hoặc thử trên máy chưa được đồng ý. Không dùng OpenAI API key; dùng phiên ChatGPT/Codex hợp lệ nếu được cấp, không giả định quota/kết nối.
 
@@ -109,7 +109,7 @@ Giữ đúng lộ trình quản lý do Owner yêu cầu. Mapping dưới đây c
 |---|---|---|---|
 | P0 — Specification & Design | Hoàn thành phê duyệt | Constitution, Clarifications, Specification, Plan, Data Model, Contracts, Tasks | Hồ sơ baseline, không phải runtime PASS |
 | P1 — Official Spec Kit Activation | BLOCKED | Cài Specify CLI, tích hợp và nghiệm thu công cụ | T001, QA06; T087 convergence cuối kỳ |
-| P2 — Project Setup & Foundation | Chưa thực hiện | Cấu trúc code, dependencies, database, authentication, Windows Service | T002–T006, US1 T007–T029 |
+| P2 — Project Setup & Foundation | IN PROGRESS — T002 partial | Cấu trúc code, dependencies, database, authentication, Windows Service | T002–T006, US1 T007–T029 |
 | P3 — Core Features | Chưa thực hiện | Quota, lịch tuần, Safe Lock, App Controller, DNS Proxy, Firewall | US2 T030–T042, US3 T043–T053 |
 | P4 — Remote Management | Chưa thực hiện | HTTPS, WSS, Parent Dashboard, điều khiển từ xa, offline sync | US4 T054–T070; nền auth/transport US1 |
 | P5 — Reporting & Privacy | Chưa thực hiện | Child Dashboard, báo cáo, retention, Hybrid Deletion | US5 T071–T085; phối hợp UI/consent US1 |
@@ -127,6 +127,8 @@ Giữ đúng lộ trình quản lý do Owner yêu cầu. Mapping dưới đây c
 - P8 chỉ đóng blocker có chứng cứ, convergence chính thức nếu thực thi được, đóng gói/bàn giao theo Plan và đề bài; không tự phát hành/deploy. Không tuyên bố hoàn thành toàn dự án nếu MUST chưa đạt.
 
 ## 6. Quy trình làm từng task (bắt buộc)
+
+**Owner directive — 2026-12-08:** “tôi phê duyệt dev code, nhưng cần kiểm thử từng chức năng nhỏ và commit lên và có báo cáo đầy đủ trước khi dev chức năng mới”. Scope hiện hành: chỉ phần P2.1 độc lập, không bị blocker/gate chặn. Mỗi increment nhỏ phải thực hiện RED → GREEN → refactor nếu cần → regression → lưu evidence → commit/push → xác minh HEAD/blob → báo cáo đầy đủ cho Owner trước khi bắt đầu increment kế tiếp. Không tự chuyển sang chức năng mới trước báo cáo; không tự duyệt reviewer, không dùng quyền Dev Code để vượt Quality Gates. T001/QA06 OPEN. T002 increment đầu tiên: [bootstrap receipt](docs/evidence/t002-bootstrap-01/README.md); chưa tick T002 khi dependency/Windows lab còn thiếu.
 
 1. Xác minh quyền truy cập, branch, HEAD, git status, diff từ baseline; bảo toàn công việc người khác. Đọc task, FR/AC, Constitution, Q/SC, PRIVACY.md và mapping liên quan. Xác định blocker tác động, quyền và gate trước khi code.
 2. Chọn phạm vi nhỏ có thể nghiệm thu, ghi T-ID, FR/AC-ID, file dự kiến, test, dependency, điều kiện chưa đạt. Không tự sửa yêu cầu để test dễ pass.

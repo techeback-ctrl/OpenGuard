@@ -1,0 +1,43 @@
+{
+  "scope": "T002 micro increment 01; partial setup only; all 44 product AC NOT RUN",
+  "base": "8fc381d1ae863667bee2438c5caef566c0c6f21e",
+  "timestamp_utc": "2026-12-08T13:49:10.468434+00:00",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "pytest": "9.0.2",
+  "setuptools": "82.0.1",
+  "red": {
+    "failed": 5,
+    "passed": 0,
+    "exit": 1
+  },
+  "green": {
+    "passed": 5,
+    "exit": 0
+  },
+  "regression": {
+    "passed": 5,
+    "exit": 0
+  },
+  "ba": {
+    "passed": 123,
+    "screenshots": 13,
+    "blob": "65ea38ffba426f56621375f8b501a20a39d74c35",
+    "errors": [],
+    "blocked_requests": []
+  },
+  "wheel": {
+    "file": "dist/openguard_kids-0.0.0-py3-none-any.whl",
+    "sha256": "52217a0bccef8b824075fe13023343b33cd4614ada6b30725cd9bbaad94db4fc"
+  },
+  "files": {
+    "pyproject.toml": "c9f58d7a8b69918f6bf82d34b52b19999c23e265",
+    ".gitignore": "a0f71323c4a68446e8db873e3ef3304bb42aa6e7",
+    "agent/__init__.py": "12e5e2886e8abd39b7b87ecf8c80d5345f061bb6",
+    "server/__init__.py": "702ec1d754273355bde1a6d05eb374270e30029e",
+    "shared/__init__.py": "e2aa536a568cd4068d2aeb40bff6cfe6eea87481",
+    "tests/unit/test_bootstrap.py": "724ea2451c5e5da222452f90afbdc8b72fc755e3"
+  },
+  "reviewer": "developer self-check only; independent review not performed",
+  "task_status": "T002 IN PROGRESS; Windows VM and actual runtime dependencies not verified"
+}

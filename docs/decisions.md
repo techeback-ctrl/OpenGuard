@@ -13,11 +13,16 @@ Constitution v0.1.34, approved design [3a8a3f0](https://github.com/techeback-ctr
 | SP01–SP07 | Spec, Plan, logical model/contracts, tasks/traceability approved in design |
 | Inventory | 44 FR, 44 AC, 90 tasks; 41 MUST / 1 SHOULD / 2 BONUS; 0/90 completed |
 | P1 | Official Spec Kit activation BLOCKED, not executed per AGENTS.md |
+| P2 | Owner authorized unblocked incremental development; T002 partial bootstrap, 0/90 fully completed; see evidence |
 | R/S/QA/A | Existing blockers OPEN for affected scope; prior R11 and QA01/QA02/QA08 corrections preserved |
 | Gates | G1 CONDITIONAL/BLOCKED; G2/G3 and all product acceptance NOT RUN |
 
-Preserve NT1–NT6, F1–F5, synthetic consented lab, Privacy/Safety/Architecture gates, no OpenAI API key, no Cloud Backup/Restore. No physical/wire freeze, product code, CI/deploy/release authorization. Earlier dated decisions preserved verbatim; historical wording superseded only in the approved parts. See [AGENTS.md](../AGENTS.md).
+Preserve NT1–NT6, F1–F5, synthetic consented lab, Privacy/Safety/Architecture gates, no OpenAI API key, no Cloud Backup/Restore. No physical/wire freeze or CI/deploy/release authorization. Product development authorized only for the unblocked scope under the existing gates and the increment directive below. Earlier dated decisions preserved verbatim; historical wording superseded only in the approved parts. See [AGENTS.md](../AGENTS.md).
 
+
+### Owner development directive — 2026-12-08
+
+Owner statement (chat): “tôi phê duyệt dev code, nhưng cần kiểm thử từng chức năng nhỏ và commit lên và có báo cáo đầy đủ trước khi dev chức năng mới”. Authorizes development in the previously proposed unblocked P2.1 scope, not P1 bypass or safety/native enforcement. Each small increment must complete tests, evidence, commit/push verification and Owner-facing report before beginning the next. T002 first partial increment: [receipt](evidence/t002-bootstrap-01/README.md). Existing 44 FR/44 AC/90 task IDs, Constitution v0.1.34, all mandatory gates and independent reviewer authority unchanged. No new requirement or approval of a physical/wire schema. T001/QA06 remain OPEN. No CI/deploy/main changes authorized.
 
 > Historical amendment snapshot (superseded as to status): v0.1.27, SC01–SC16 below. Earlier conflicting decisions are historical.
 
