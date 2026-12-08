@@ -45,7 +45,11 @@
 | [3b459db](https://github.com/techeback-ctrl/OpenGuard/commit/3b459db) | Q5-A–I; Clarification Approval hoàn tất cấp thiết kế |
 | [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f0) | SP01–SP07 Owner approved, v0.1.34 |
 
-**Cảnh báo khi đọc:** một số header cũ ghi NOT APPROVED, SS03 unresolved, II.4 conditional, quota chung, IPC chưa chọn hoặc TTL đề xuất. Đối chiếu chuỗi quyết định trên; chỉ thay thế phần trạng thái/lựa chọn đã được duyệt. Không xóa blocker còn lại. Chưa có đối chiếu ngữ nghĩa toàn bộ từng dòng sau mọi quyết định. Owner approval không phải G1 PASS.
+**Cảnh báo khi đọc:** current baseline ở đầu các hồ sơ chính; snapshot cũ ghi NOT APPROVED, SS03 unresolved, II.4 conditional, quota chung, IPC chưa chọn hoặc TTL đề xuất là lịch sử trong phần đã bị thay thế. Đối chiếu chuỗi quyết định trên; chỉ thay thế phần trạng thái/lựa chọn đã được duyệt. Không xóa blocker còn lại. Chưa có đối chiếu ngữ nghĩa toàn bộ từng dòng sau mọi quyết định. Owner approval không phải G1 PASS.
+
+## Single Integrator handover
+
+Use [Integration execution order](specs/001-openguard-kids-mvp/plan.md#integration-execution-order) for the existing 90 tasks. One Integrator owns shared-file sequencing, dependency review, evidence and authorized merges; independent agents may prepare synthetic fixtures or review contracts in isolation. Owner decides substantive changes, safety/gates and integration authorization. Do not self-authorize implementation, native activation, CI or deploy. Preserve product 500/40 rule, IDs and blockers.
 
 ## 3. Phạm vi và kiến trúc không được tự thay đổi
 
