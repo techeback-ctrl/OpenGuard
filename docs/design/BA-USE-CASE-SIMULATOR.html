@@ -2643,10 +2643,23 @@ small,.small{font-size:12px;color:var(--muted)}
      {
       "label": "Lưu revision đúng",
       "to": "saved",
-      "response": "Server lưu v13 + audit, pending.",
+      "response": "Server lưu v13 + audit trong cùng fixture, pending.",
       "effect": {
        "draftApp": true,
-       "op": "savePolicy"
+       "op": "savePolicy",
+       "auditRecords": [
+        {
+         "child": "An",
+         "device": "Laptop học tập",
+         "time": "08/12/2026 14:20",
+         "actor": "Phụ huynh",
+         "ip": "192.0.2.10",
+         "subject": "Game",
+         "old": "Cho phép",
+         "new": "Chặn",
+         "valid": true
+        }
+       ]
       }
      },
      {
