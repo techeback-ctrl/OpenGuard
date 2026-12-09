@@ -1,0 +1,13 @@
+name: Runner smoke
+on:
+  push:
+    branches: [001-openguard-kids-mvp]
+    paths: ['.github/workflows/runner-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: uname -s && python3 --version
