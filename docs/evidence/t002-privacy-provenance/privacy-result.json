@@ -1,0 +1,47 @@
+{
+  "run": 48286259022,
+  "execution_commit": "a8a21d96c2e27f949f7d382db3781fcde42704ab",
+  "job_id": 148241642899,
+  "privacy": {
+    "fastapi": "0.166.0",
+    "opentelemetry_api": "1.46.1",
+    "checks": [
+      "lifespan",
+      "http_200",
+      "validation_422",
+      "exception_500",
+      "wss_asgi"
+    ],
+    "default_negative_control": "PASS",
+    "egress_negative_control": "PASS",
+    "provider_calls": 0,
+    "egress_attempts": [],
+    "status": "PASS_ASGI_ONLY",
+    "scope": "synthetic ASGI; no TLS wire, OS-level egress, or native acceptance"
+  },
+  "locks": [
+    {
+      "group": "tooling",
+      "count": 5,
+      "exact_prior_artifacts": true,
+      "audit": {
+        "feed": "https://api.osv.dev/v1/querybatch",
+        "queried": 5,
+        "matches": [],
+        "status": "PASS_KNOWN_OSV_ONLY"
+      }
+    },
+    {
+      "group": "runtime",
+      "count": 15,
+      "exact_prior_artifacts": true,
+      "audit": {
+        "feed": "https://api.osv.dev/v1/querybatch",
+        "queried": 15,
+        "matches": [],
+        "status": "PASS_KNOWN_OSV_ONLY"
+      }
+    }
+  ],
+  "regression": "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 0.64s\n\n\nEXIT_CODE=0\n"
+}

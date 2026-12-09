@@ -1,0 +1,22 @@
+2026-12-09T10:56:33.9141127Z STEP download.log
+2026-12-09T10:56:36.3973350Z RESULT download.log EXIT=0
+2026-12-09T10:56:37.6798515Z OGK_PRIVACY_LOCK {"group": "tooling", "count": 5, "exact_prior_artifacts": true, "audit": {"feed": "https://api.osv.dev/v1/querybatch", "queried": 5, "matches": [], "status": "PASS_KNOWN_OSV_ONLY"}}
+2026-12-09T10:56:40.3351699Z STEP install.log
+2026-12-09T10:56:41.8250883Z RESULT install.log EXIT=0
+2026-12-09T10:56:41.8270611Z STEP pip-check.log
+2026-12-09T10:56:42.0288075Z RESULT pip-check.log EXIT=0
+2026-12-09T10:56:42.0311763Z STEP download.log
+2026-12-09T10:56:43.6720979Z RESULT download.log EXIT=0
+2026-12-09T10:56:46.0816791Z OGK_PRIVACY_LOCK {"group": "runtime", "count": 15, "exact_prior_artifacts": true, "audit": {"feed": "https://api.osv.dev/v1/querybatch", "queried": 15, "matches": [], "status": "PASS_KNOWN_OSV_ONLY"}}
+2026-12-09T10:56:46.0831198Z STEP lock-check.log
+2026-12-09T10:56:46.1941118Z RESULT lock-check.log EXIT=0
+2026-12-09T10:56:46.1941793Z STEP regression.log
+2026-12-09T10:56:47.3613972Z RESULT regression.log EXIT=0
+2026-12-09T10:56:47.3615332Z OGK_PRIVACY_REGRESSION "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 0.64s\n\n\nEXIT_CODE=0\n"
+2026-12-09T10:56:49.4922791Z STEP install.log
+2026-12-09T10:56:52.0105589Z RESULT install.log EXIT=0
+2026-12-09T10:56:52.0120994Z STEP pip-check.log
+2026-12-09T10:56:52.2136581Z RESULT pip-check.log EXIT=0
+2026-12-09T10:56:52.2154868Z STEP canary.log
+2026-12-09T10:56:52.5600543Z RESULT canary.log EXIT=0
+2026-12-09T10:56:52.5602674Z OGK_PRIVACY {"fastapi": "0.166.0", "opentelemetry_api": "1.46.1", "checks": ["lifespan", "http_200", "validation_422", "exception_500", "wss_asgi"], "default_negative_control": "PASS", "egress_negative_control": "PASS", "provider_calls": 0, "egress_attempts": [], "status": "PASS_ASGI_ONLY", "scope": "synthetic ASGI; no TLS wire, OS-level egress, or native acceptance"}

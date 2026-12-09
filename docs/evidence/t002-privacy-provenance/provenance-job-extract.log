@@ -1,0 +1,7 @@
+2026-12-09T10:56:32.0927015Z STEP download.log
+2026-12-09T10:56:36.0051168Z RESULT download.log EXIT=0
+2026-12-09T10:56:43.2668222Z STEP install.log
+2026-12-09T10:56:45.4670178Z RESULT install.log EXIT=0
+2026-12-09T10:56:45.4670976Z STEP pip-check.log
+2026-12-09T10:56:45.6544781Z RESULT pip-check.log EXIT=0
+2026-12-09T10:57:00.0563145Z OGK_PROVENANCE_SUMMARY {"counts": {"VERIFIED": 17, "BLOCKED_NO_ATTESTATION": 11, "FAIL_VERIFY": 0}, "entries": 28, "negative_controls": {"wrong_repository_exit": 1, "tampered_wheel_exit": 1}, "status": "PARTIAL"}

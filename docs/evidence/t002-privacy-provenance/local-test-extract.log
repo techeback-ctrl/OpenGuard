@@ -1,0 +1,10 @@
+Local TDD excerpts (Linux CPython 3.13.5; isolated staging)
+Privacy RED: 6 failed in 0.08s
+Privacy GREEN: 6 passed in 0.03s
+Provenance RED: 11 failed, 1 passed in 0.08s
+Provenance GREEN: 12 passed in 0.05s
+Lab regression: 96 passed in 4.69s
+Project integration regression: 84 passed in 4.84s
+BA: {"result":"PASS","browser":"144.0.7559.96","source_blob":"65ea38ffba426f56621375f8b501a20a39d74c35","errors":[],"blocked_requests":[]}
+ASSERTIONS 123 SCREENSHOTS 13
+Static: new code max 152 lines/file, 27 lines/function

@@ -39,6 +39,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
   Execution progress (2026-12-09): [final dependency review](../../docs/evidence/t002-final-review/README.md). All 17 stored attestation claims match expected repository, wheel name and SHA-256; 13 distinct publishing workflows and 10 missing-attestation source project/version references corroborated (not signature or source-to-wheel verification). 11/28 target-package entries have no attestation. FastAPI 0.166.0 native telemetry defaults identified as privacy gate risk; exact runtime acceptance pending. Local project regression 78/78, BA 123/123. Windows Server product type 3 is not client VM; consented Windows 10/11 lab and independent review BLOCKED. T002 remains unchecked.
 
+  Execution progress (2026-12-09): [privacy and provenance execution](../../docs/evidence/t002-privacy-provenance/README.md), run 48286259022 SUCCESS. 28 exact recorded wheels matched registry/hash; 17/17 available attestations cryptographically verified; 11/28 lack attestations and remain BLOCKED. Wrong publisher and tampered wheel rejected. FastAPI candidate 0.166.0 actual native telemetry disablement synthetic ASGI 5/5 plus two negative controls PASS, zero monitored provider calls/egress attempts, not wire TLS or OS egress proof. Privacy factory and six unit tests integrated; project regression 84/84, lab regression 96/96, BA 123/123. Remaining missing-attestation risk review, product privacy acceptance, authorized Windows client VM and independent reviewer pending. T002 stays unchecked.
+
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
 ## FOUNDATION
