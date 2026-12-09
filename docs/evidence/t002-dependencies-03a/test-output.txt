@@ -1,0 +1,35 @@
+T002 03A: selected actual output (full logs in evidence ZIP)
+
+Baseline:
+27 passed in 4.04s
+RED:
+29 failed in 1.34s
+GREEN:
+29 passed in 1.18s
+Additional RED:
+1 failed in 0.12s
+Regression:
+64 passed in 4.69s
+
+Created wheel for openguard-kids: filename=openguard_kids-0.0.0-py3-none-any.whl size=1822 sha256=068c7e8f7919f72360c59dacfcb14656f60e37fbb26dca63b8df3ee3f18ae435
+Successfully built openguard-kids
+Successfully installed openguard-kids-0.0.0
+agent/server/shared wheel imports PASS
+['pytest<10,>=8; extra == "test"', 'packaging>=25; extra == "test"']
+
+server_lock=2 agent_lock=2 server_env=0 agent_env=2 closure=0
+server 15
+closure 22 21 PASS
+pypi: curl: (6) Could not resolve host: pypi.org
+exit=6
+pip-audit: /opt/pyvenv/bin/python: No module named pip_audit
+exit=1
+
+tests/unit/test_bootstrap.py: 58 lines; max function (25, 'test_package_import_is_inert')
+tests/unit/test_dependency_lock.py: 264 lines; max function (11, 'make_wheel')
+tests/unit/test_environment_check.py: 148 lines; max function (8, 'test_server_profile_checks_only_approved_core_stack')
+tools/check_dependency_lock.py: 213 lines; max function (22, 'validate_closure')
+tools/check_environment.py: 147 lines; max function (17, 'probe_dependency')
+
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13

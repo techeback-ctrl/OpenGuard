@@ -1,0 +1,57 @@
+{
+  "base": "9b6ff5f92ba1c724f5719a5e7dec740b5cbe7e8b",
+  "timestamp_utc": "2026-12-09T09:07:25.183214+00:00",
+  "scope": "T002 increment 03A; lock validator and candidate reference metadata; not complete T002",
+  "files": {
+    "pyproject.toml": {
+      "git_blob": "f2c6da477df117c03234eed633fd83e749e60bd2",
+      "sha256": "ba2188fb2300b58b9431eb43e1e5078b39a93a19f0c7dad57a1609435e9f429e",
+      "bytes": 588
+    },
+    "tools/check_dependency_lock.py": {
+      "git_blob": "5a30f7f4a5cd937e86c7c997964f03e0b93b8dff",
+      "sha256": "5165919fe03e44c5146d540b1e7c81e9f8f4ce7c75ddb68fe6bcf9501d3337c5",
+      "bytes": 8197
+    },
+    "tests/unit/test_dependency_lock.py": {
+      "git_blob": "59a5356df235513058c1a813556afe489a4c12f0",
+      "sha256": "c783463af2d0e5239aef2206ee7c136e6eeacdd88e439233ea6cf1b353fcd17f",
+      "bytes": 10648
+    },
+    "requirements/candidates.json": {
+      "git_blob": "eb6f7e13b698f583587562f824b1ea0c91bdd300",
+      "sha256": "158d6d19b55b263af8dc6ef83cf626a9fb6a75d1b93f555bceef31e6be9a61ef",
+      "bytes": 2300
+    },
+    "requirements/README.md": {
+      "git_blob": "a4b6ea37bdfe58d322c15b2783d065ae44fb42c7",
+      "sha256": "fe6f994033e47b0a153f81458cdb0b8fa5bfe6121a0da9707c87743d6942ea69",
+      "bytes": 4579
+    }
+  },
+  "tests": {
+    "baseline": 27,
+    "red_failures": 29,
+    "green": 29,
+    "additional_red_failures": 1,
+    "python_regression": 64,
+    "new_tests": 37,
+    "ba_assertions": 123,
+    "ba_errors": 0,
+    "ba_external_requests": 0,
+    "ba_screenshots": 13
+  },
+  "actual_server_lock": "BLOCKED: lock_missing",
+  "actual_agent_lock": "BLOCKED: target_platform_or_python_unavailable",
+  "official_reference_hashes": 5,
+  "verified_real_wheels": 0,
+  "vulnerability_audit": "NOT RUN",
+  "windows_native": "NOT RUN",
+  "wheel": {
+    "git_blob": "e5de3ea54eb1dd6033c806e6afc26e0a92a70e26",
+    "sha256": "068c7e8f7919f72360c59dacfcb14656f60e37fbb26dca63b8df3ee3f18ae435",
+    "bytes": 1822
+  },
+  "review": "developer self-check only",
+  "task": "T002 IN PROGRESS"
+}

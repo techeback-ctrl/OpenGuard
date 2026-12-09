@@ -1,0 +1,13 @@
+{
+  "profile": "server",
+  "scope": "wheel integrity and metadata closure only; no product acceptance",
+  "status": "BLOCKED",
+  "issues": [
+    "lock_missing"
+  ],
+  "verified_wheels": 0,
+  "provenance": "NOT RUN",
+  "vulnerability_audit": "NOT RUN",
+  "installation": "NOT RUN",
+  "native_acceptance": "NOT RUN"
+}

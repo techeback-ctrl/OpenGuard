@@ -1,0 +1,13 @@
+{
+  "profile": "agent",
+  "scope": "wheel integrity and metadata closure only; no product acceptance",
+  "status": "BLOCKED",
+  "issues": [
+    "target_platform_or_python_unavailable"
+  ],
+  "verified_wheels": 0,
+  "provenance": "NOT RUN",
+  "vulnerability_audit": "NOT RUN",
+  "installation": "NOT RUN",
+  "native_acceptance": "NOT RUN"
+}
