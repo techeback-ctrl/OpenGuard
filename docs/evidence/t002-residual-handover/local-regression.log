@@ -1,0 +1,9 @@
+Actual local regression, 2026-12-09. Staged 18 exact existing code/config files plus BA HTML, compared 19 Git blob IDs against baseline b067d555007b9a2d0be461dcaa1d4010c82d74d0: 19 match, 0 mismatch. Local Linux Python 3.13.5 pytest 9.0.2. No code changes.
+python -m pytest -q
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 4.68s
+BA:
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13
+No fresh native, WSS wire, full security scan or hosted CI execution.
