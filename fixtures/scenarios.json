@@ -1,0 +1,20 @@
+{
+  "dataset": "synthetic-v1",
+  "actors": ["parent-demo", "child-demo", "device-demo"],
+  "network": {
+    "addresses": ["127.0.0.1", "::1"],
+    "allow_domains": ["school.test", "help.test", "server.test"],
+    "deny_domains": ["game.test", "social.test"],
+    "emergency_domain": "help.test"
+  },
+  "clock": {
+    "grace_seconds": 60,
+    "idle_seconds": 300,
+    "policy_cache_seconds": 259200,
+    "command_ttl_seconds": 300,
+    "retention_days": 90,
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "privacy_canaries": ["OGK_SYNTHETIC_URL", "OGK_SYNTHETIC_CONTENT", "OGK_SYNTHETIC_TOKEN", "OGK_SYNTHETIC_KEYSTROKE"],
+  "lab": {"active_enforcement": false, "external_network": false, "real_child_data": false, "emergency_calls": false}
+}

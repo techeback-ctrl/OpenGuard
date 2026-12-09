@@ -49,6 +49,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
+  Execution progress (2026-12-09): [T003 starter](../../docs/evidence/t003-fixtures/README.md). Synthetic fixture seed, lab safety boundaries and reused evidence convention added; six intentional RED assertions and six local GREEN integrity tests. No new product code, real data, enforcement, CI or deploy. Full repository regression not rerun (direct Git DNS blocked); native/independent acceptance pending. Checkbox unchanged. Existing T002 scoped blockers retained.
+
 ## FOUNDATION
 
 - [ ] T004 [FOUNDATION] Định nghĩa interface thuần Python cho OS/clock/transport trong shared/interfaces.py, mock trong tests/conftest.py; review threat model.
