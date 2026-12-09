@@ -31,11 +31,6 @@ jobs:
           architecture: x64
       - name: Resolve, verify, audit and smoke test
         run: python -B tools/t002_runner.py --profile ${{ matrix.profile }} --output runner-evidence
-      - name: Upload bounded sanitized receipts
+      - name: Emit bounded receipts to job log
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: t002-${{ matrix.profile }}-evidence
-          path: runner-evidence/
-          if-no-files-found: warn
-          retention-days: 7
+        run: python -B tools/t002_emit_receipts.py runner-evidence
