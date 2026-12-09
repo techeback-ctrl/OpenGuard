@@ -1,0 +1,17 @@
+Actual local check (2026-12-09)
+Python 3.13.5 Linux x86_64
+sigstore False
+pypi_attestations False
+cryptography True
+pypi.org DNS BLOCKED gaierror -3
+files.pythonhosted.org DNS BLOCKED gaierror -3
+tuf-repo-cdn.sigstore.dev DNS BLOCKED gaierror -3
+api.osv.dev DNS BLOCKED gaierror -3
+Archive SHA-256 2dd7147e0ecbb06de5bbf7e1a13d1602b631e7cc26179349ee56d6772a58dcd7; CRC None (no corrupt entries); 16 code/config and one BA blob matched remote.
+python -m pytest -q
+........................................................................ [ 92%]
+......                                                                   [100%]
+78 passed in 4.58s
+BA:
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13

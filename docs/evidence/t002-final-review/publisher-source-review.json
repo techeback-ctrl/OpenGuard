@@ -1,0 +1,235 @@
+{
+  "base": "8e041d02d99a9bf579fbed51c01f0df310f51425",
+  "run": 48273938657,
+  "scope": "source-level corroboration, not attestation verification; release tag does not prove wheel was built from source",
+  "workflows": [
+    {
+      "package": "anyio",
+      "repository": "agronholm/anyio",
+      "ref": "4.16.0",
+      "workflow": "publish.yml",
+      "environment": "release",
+      "blob": "b44bbf11266b27fc5e73e6a462dd027c3e69f062",
+      "source": "https://github.com/agronholm/anyio/blob/4.16.0/.github/workflows/publish.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "click",
+      "repository": "pallets/click",
+      "ref": "8.5.1",
+      "workflow": "publish.yaml",
+      "environment": "publish",
+      "blob": "0dc1dbc3ece33d1e9383fe9c24e12776f0642e5d",
+      "source": "https://github.com/pallets/click/blob/8.5.1/.github/workflows/publish.yaml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "idna",
+      "repository": "kjd/idna",
+      "ref": "v3.21",
+      "workflow": "deploy.yml",
+      "environment": "pypi",
+      "blob": "bd1f110f22e2633f12682f57f698cad0268146ff",
+      "source": "https://github.com/kjd/idna/blob/v3.21/.github/workflows/deploy.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "pydantic",
+      "repository": "pydantic/pydantic",
+      "ref": "v2.14.4",
+      "workflow": "ci.yml",
+      "environment": "release",
+      "blob": "f04f109aebd9e49ed2c952bf9d504d2d01a5b28a",
+      "source": "https://github.com/pydantic/pydantic/blob/v2.14.4/.github/workflows/ci.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "sqlalchemy",
+      "repository": "sqlalchemy/sqlalchemy",
+      "ref": "rel_2_1_10",
+      "workflow": "create-wheels.yaml",
+      "environment": null,
+      "blob": "782686f263870768d373f1d73373a1945865e691",
+      "source": "https://github.com/sqlalchemy/sqlalchemy/blob/rel_2_1_10/.github/workflows/create-wheels.yaml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "starlette",
+      "repository": "Kludex/starlette",
+      "ref": "1.10.0",
+      "workflow": "publish.yml",
+      "environment": "pypi",
+      "blob": "09b9c8178ac615f1ef6a6269f63797b419fdedb6",
+      "source": "https://github.com/Kludex/starlette/blob/1.10.0/.github/workflows/publish.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "typing-extensions",
+      "repository": "python/typing_extensions",
+      "ref": "4.16.0",
+      "workflow": "publish.yml",
+      "environment": "publish",
+      "blob": "72efb7f71b4632448613d1c4171f03ce2b41a895",
+      "source": "https://github.com/python/typing_extensions/blob/4.16.0/.github/workflows/publish.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "typing-inspection",
+      "repository": "pydantic/typing-inspection",
+      "ref": "v0.4.5",
+      "workflow": "ci.yml",
+      "environment": "release",
+      "blob": "16518921fb43f809d281c42da30df1dddfc996c2",
+      "source": "https://github.com/pydantic/typing-inspection/blob/v0.4.5/.github/workflows/ci.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "uvicorn",
+      "repository": "Kludex/uvicorn",
+      "ref": "0.56.0",
+      "workflow": "publish.yml",
+      "environment": "pypi",
+      "blob": "6e397250d3164b593d15abce5d5bbc32bd92f301",
+      "source": "https://github.com/Kludex/uvicorn/blob/0.56.0/.github/workflows/publish.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "iniconfig",
+      "repository": "pytest-dev/iniconfig",
+      "ref": "v2.3.1",
+      "workflow": "test.yml",
+      "environment": "pypi-upload",
+      "blob": "8368741fbffb2415a891c659cf49759ded6cbf14",
+      "source": "https://github.com/pytest-dev/iniconfig/blob/v2.3.1/.github/workflows/test.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "packaging",
+      "repository": "pypa/packaging",
+      "ref": "26.4",
+      "workflow": "publish.yml",
+      "environment": "pypi",
+      "blob": "6e01117cbb5cbc0cda78d98cae8c4eb076b11390",
+      "source": "https://github.com/pypa/packaging/blob/26.4/.github/workflows/publish.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "pluggy",
+      "repository": "pytest-dev/pluggy",
+      "ref": "1.7.0",
+      "workflow": "deploy.yml",
+      "environment": null,
+      "blob": "8c8fef9d7460e0b6258538da510386698c3fad0b",
+      "source": "https://github.com/pytest-dev/pluggy/blob/1.7.0/.github/workflows/deploy.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    },
+    {
+      "package": "pytest",
+      "repository": "pytest-dev/pytest",
+      "ref": "9.2.0",
+      "workflow": "deploy.yml",
+      "environment": "deploy",
+      "blob": "ab7990b02135cb564d8c9a8b16df88bd5a5b1b2b",
+      "source": "https://github.com/pytest-dev/pytest/blob/9.2.0/.github/workflows/deploy.yml",
+      "status": "PUBLISH_WORKFLOW_FOUND_CLAIM_CONSISTENT",
+      "verified_release_execution": false
+    }
+  ],
+  "source_tags_without_attestation": [
+    {
+      "package": "fastapi",
+      "repository": "fastapi/fastapi",
+      "ref": "0.166.0",
+      "sha": "23f37aecf66e23d027c0603f9f04b40a400b9f1b",
+      "source": "https://github.com/fastapi/fastapi/commit/23f37aecf66e23d027c0603f9f04b40a400b9f1b",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "opentelemetry-api",
+      "repository": "open-telemetry/opentelemetry-python",
+      "ref": "v1.46.1",
+      "sha": "3838fe8af0d5e4a557df9db8f07f489b2f143926",
+      "source": "https://github.com/open-telemetry/opentelemetry-python/commit/3838fe8af0d5e4a557df9db8f07f489b2f143926",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "annotated-doc",
+      "repository": "fastapi/annotated-doc",
+      "ref": "0.0.7",
+      "sha": "f8f99b4dec732a49411d19a55962ac71262603fb",
+      "source": "https://github.com/fastapi/annotated-doc/commit/f8f99b4dec732a49411d19a55962ac71262603fb",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "annotated-types",
+      "repository": "annotated-types/annotated-types",
+      "ref": "v0.8.0",
+      "sha": "9eb96680138269811a39d838d720abc3dce33954",
+      "source": "https://github.com/annotated-types/annotated-types/commit/9eb96680138269811a39d838d720abc3dce33954",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "h11",
+      "repository": "python-hyper/h11",
+      "ref": "v0.16.0",
+      "sha": "1c5b07581f058886c8bdd87adababd7d959dc7ca",
+      "source": "https://github.com/python-hyper/h11/commit/1c5b07581f058886c8bdd87adababd7d959dc7ca",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "pydantic-core",
+      "repository": "pydantic/pydantic",
+      "ref": "v2.14.4",
+      "sha": "1642a816171707dd8c58da6fff8061a59348402c",
+      "source": "https://github.com/pydantic/pydantic/commit/1642a816171707dd8c58da6fff8061a59348402c",
+      "status": "RELATED_MONOREPO_TAG_FOUND_NOT_WHEEL_VERSION_BOUND"
+    },
+    {
+      "package": "psutil",
+      "repository": "giampaolo/psutil",
+      "ref": "release-7.2.2",
+      "sha": "9eea97dd6f1d16ea33f5144c8925f1ce7a0688e1",
+      "source": "https://github.com/giampaolo/psutil/commit/9eea97dd6f1d16ea33f5144c8925f1ce7a0688e1",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "pywin32",
+      "repository": "mhammond/pywin32",
+      "ref": "b312",
+      "sha": "2a277cb5552756c2b4d42b524dc36d25e0bb6354",
+      "source": "https://github.com/mhammond/pywin32/commit/2a277cb5552756c2b4d42b524dc36d25e0bb6354",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "pygments",
+      "repository": "pygments/pygments",
+      "ref": "2.21.0",
+      "sha": "a43b45dcf081b6010c6ab4428f149f7f6d2499c4",
+      "source": "https://github.com/pygments/pygments/commit/a43b45dcf081b6010c6ab4428f149f7f6d2499c4",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    },
+    {
+      "package": "colorama",
+      "repository": "tartley/colorama",
+      "ref": "0.4.6",
+      "sha": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "source": "https://github.com/tartley/colorama/commit/3de9f013df4b470069d03d250224062e8cf15c49",
+      "status": "SOURCE_TAG_FOUND_NOT_WHEEL_BOUND"
+    }
+  ],
+  "signature_verification": "NOT RUN",
+  "trust_root": "BLOCKED local DNS",
+  "reviewer": "developer self-review only"
+}

@@ -1,0 +1,365 @@
+{
+  "base": "8e041d02d99a9bf579fbed51c01f0df310f51425",
+  "run": 48273938657,
+  "scope": "unsigned interpretation of stored claims; not Sigstore verification",
+  "records": [
+    {
+      "group": "agent/runtime",
+      "name": "psutil",
+      "version": "7.2.2",
+      "filename": "psutil-7.2.2-cp37-abi3-win_amd64.whl",
+      "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+      "registry_hash": "MATCH",
+      "expected_repository": "giampaolo/psutil",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/runtime",
+      "name": "pywin32",
+      "version": "312",
+      "filename": "pywin32-312-cp313-cp313-win_amd64.whl",
+      "sha256": "c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9",
+      "registry_hash": "MATCH",
+      "expected_repository": "mhammond/pywin32",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/tooling",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/iniconfig",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "4b9c55b5939348147d14fdce94c0729a1d1d8119",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/iniconfig-2.3.1-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi-upload",
+            "kind": "GitHub",
+            "repository": "pytest-dev/iniconfig",
+            "workflow": "test.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "packaging",
+      "version": "26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "registry_hash": "MATCH",
+      "expected_repository": "pypa/packaging",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "0fbfb30d47251e7cf57cf22c441db56695d61e97",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/packaging-26.4-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "pypa/packaging",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/pluggy",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "fce0d2638b572a3bfccb4a80a263d7acbc6eb5df",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/pluggy-1.7.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": null,
+            "kind": "GitHub",
+            "repository": "pytest-dev/pluggy",
+            "workflow": "deploy.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pygments",
+      "version": "2.21.0",
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "registry_hash": "MATCH",
+      "expected_repository": "pygments/pygments",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pytest",
+      "version": "9.2.0",
+      "filename": "pytest-9.2.0-py3-none-any.whl",
+      "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/pytest",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "c976da67d717185c0adac66a61c216c36f4fa59e",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/pytest-9.2.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "deploy",
+            "kind": "GitHub",
+            "repository": "pytest-dev/pytest",
+            "workflow": "deploy.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "colorama",
+      "version": "0.4.6",
+      "filename": "colorama-0.4.6-py2.py3-none-any.whl",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "registry_hash": "MATCH",
+      "expected_repository": "tartley/colorama",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/iniconfig",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "3cc082d8770480ad96bdff88bced2937ac6d06ae",
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/iniconfig-2.3.1-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi-upload",
+            "kind": "GitHub",
+            "repository": "pytest-dev/iniconfig",
+            "workflow": "test.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "packaging",
+      "version": "26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "registry_hash": "MATCH",
+      "expected_repository": "pypa/packaging",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "d6f90813310bf4ffd3155580c3db45d2afd49225",
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/packaging-26.4-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "pypa/packaging",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/pluggy",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "5ad5eb6b46d8e74e6f936711d9b4e6ef3bf4b551",
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/pluggy-1.7.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": null,
+            "kind": "GitHub",
+            "repository": "pytest-dev/pluggy",
+            "workflow": "deploy.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pygments",
+      "version": "2.21.0",
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "registry_hash": "MATCH",
+      "expected_repository": "pygments/pygments",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pytest",
+      "version": "9.2.0",
+      "filename": "pytest-9.2.0-py3-none-any.whl",
+      "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "registry_hash": "MATCH",
+      "expected_repository": "pytest-dev/pytest",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "753d5ffd4e96f91d93b5e23dedd6122d2cdae81a",
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/pytest-9.2.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "deploy",
+            "kind": "GitHub",
+            "repository": "pytest-dev/pytest",
+            "workflow": "deploy.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    }
+  ]
+}

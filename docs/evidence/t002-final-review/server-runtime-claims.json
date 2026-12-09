@@ -1,0 +1,401 @@
+{
+  "base": "8e041d02d99a9bf579fbed51c01f0df310f51425",
+  "run": 48273938657,
+  "profile": "server",
+  "scope": "unsigned interpretation of stored claims, not Sigstore verification",
+  "records": [
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+      "sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+      "registry_hash": "MATCH",
+      "expected_repository": "fastapi/annotated-doc",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "filename": "annotated_types-0.8.0-py3-none-any.whl",
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "registry_hash": "MATCH",
+      "expected_repository": "annotated-types/annotated-types",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "filename": "anyio-4.16.0-py3-none-any.whl",
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "registry_hash": "MATCH",
+      "expected_repository": "agronholm/anyio",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "aa9435464290f5c0e830768523fa2003ae24963e",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/anyio-4.16.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "release",
+            "kind": "GitHub",
+            "repository": "agronholm/anyio",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "registry_hash": "MATCH",
+      "expected_repository": "pallets/click",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "fb8ced3c577b786c2606603d1074ed31abce76ae",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/click-8.5.1-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "publish",
+            "kind": "GitHub",
+            "repository": "pallets/click",
+            "workflow": "publish.yaml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.166.0",
+      "filename": "fastapi-0.166.0-py3-none-any.whl",
+      "sha256": "1fe7c83e328de6931066ac4c46eb442a5591ea4aa7232373d61cc61e606b0011",
+      "registry_hash": "MATCH",
+      "expected_repository": "fastapi/fastapi",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "filename": "h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "registry_hash": "MATCH",
+      "expected_repository": "python-hyper/h11",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "idna",
+      "version": "3.21",
+      "filename": "idna-3.21-py3-none-any.whl",
+      "sha256": "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7",
+      "registry_hash": "MATCH",
+      "expected_repository": "kjd/idna",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "f908b78cf1e118f3f4de284c609f848c699b0f5f",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/idna-3.21-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "kjd/idna",
+            "workflow": "deploy.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "filename": "opentelemetry_api-1.46.1-py3-none-any.whl",
+      "sha256": "d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5",
+      "registry_hash": "MATCH",
+      "expected_repository": "open-telemetry/opentelemetry-python",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "filename": "pydantic-2.14.4-py3-none-any.whl",
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "registry_hash": "MATCH",
+      "expected_repository": "pydantic/pydantic",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "a726e50210cf0c50c8124ec29b73279ccc9cfaf1",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/pydantic-2.14.4-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "release",
+            "kind": "GitHub",
+            "repository": "pydantic/pydantic",
+            "workflow": "ci.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "filename": "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "cbfde3ad127786f1dea1a6cd89a5eb824a16203f24743ad2b4e07506f43bc844",
+      "registry_hash": "MATCH",
+      "expected_repository": "pydantic/pydantic",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "NOT_AVAILABLE",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.1.10",
+      "filename": "sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "13011ec69ef10051745d25073c74e37192df6049e3d6129e14f94b6fea016528",
+      "registry_hash": "MATCH",
+      "expected_repository": "sqlalchemy/sqlalchemy",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "0a3a38b049c4ee9bc28630cc5756f50d318169d3",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": null,
+            "kind": "GitHub",
+            "repository": "sqlalchemy/sqlalchemy",
+            "workflow": "create-wheels.yaml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "filename": "starlette-1.10.0-py3-none-any.whl",
+      "sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+      "registry_hash": "MATCH",
+      "expected_repository": "Kludex/starlette",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "82387a0d5dbcc012f11d9ad7f1d984f8d3cc5a89",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/starlette-1.10.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "Kludex/starlette",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "registry_hash": "MATCH",
+      "expected_repository": "python/typing_extensions",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "1a4e3159748a878685aea18024aad8a29be457bb",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/typing_extensions-4.16.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "publish",
+            "kind": "GitHub",
+            "repository": "python/typing_extensions",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "registry_hash": "MATCH",
+      "expected_repository": "pydantic/typing-inspection",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "9a4a380997f88da061771be082256365c7243e0c",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/typing_inspection-0.4.5-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "release",
+            "kind": "GitHub",
+            "repository": "pydantic/typing-inspection",
+            "workflow": "ci.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "filename": "uvicorn-0.56.0-py3-none-any.whl",
+      "sha256": "978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d",
+      "registry_hash": "MATCH",
+      "expected_repository": "Kludex/uvicorn",
+      "registry_project_repo_match": true,
+      "source_status": "registry metadata only",
+      "signature_verification": "NOT RUN",
+      "attestation": "PRESENT_UNVERIFIED",
+      "provenance_blob": "cca8fe00c4400dd2786929b07d78d2293b94b228",
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/uvicorn-0.56.0-py3-none-any.whl.provenance.json",
+      "bundles": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "Kludex/uvicorn",
+            "workflow": "publish.yml"
+          },
+          "expected_repo_match": true,
+          "claims": [
+            {
+              "predicate": "https://docs.pypi.org/attestations/publish/v1",
+              "subject_matches": true,
+              "certificate_present": true,
+              "signature_present": true,
+              "transparency_entries": 1
+            }
+          ]
+        }
+      ],
+      "status": "CLAIMS_MATCH_UNVERIFIED"
+    }
+  ]
+}

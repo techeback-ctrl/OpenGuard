@@ -37,6 +37,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
   Execution progress (2026-12-09): [authorized hosted runner](../../docs/evidence/t002-runner/run-48273938657/README.md) success for actual Linux and Windows Server dependency resolution, 17 runtime wheel registry hashes, OSV queries (28 including tool packages), exact-hash clean installs, pip checks and 99/99 Python regression per hosted target. 46 byte-verified evidence files recovered after artifact quota failure. Windows client gate BLOCKED (Server product type 3); publisher signature/source/telemetry review and independent acceptance remain OPEN. T002 unchecked; no runtime product AC PASS.
 
+  Execution progress (2026-12-09): [final dependency review](../../docs/evidence/t002-final-review/README.md). All 17 stored attestation claims match expected repository, wheel name and SHA-256; 13 distinct publishing workflows and 10 missing-attestation source project/version references corroborated (not signature or source-to-wheel verification). 11/28 target-package entries have no attestation. FastAPI 0.166.0 native telemetry defaults identified as privacy gate risk; exact runtime acceptance pending. Local project regression 78/78, BA 123/123. Windows Server product type 3 is not client VM; consented Windows 10/11 lab and independent review BLOCKED. T002 remains unchecked.
+
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
 ## FOUNDATION
