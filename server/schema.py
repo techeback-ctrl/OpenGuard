@@ -91,3 +91,7 @@ MIGRATIONS = ((1, (
         PRIMARY KEY(device_id,idempotency_key_digest)
     ) STRICT""",
 )),)
+
+from server.schema_aux import AUXILIARY
+
+MIGRATIONS += ((2, AUXILIARY),)

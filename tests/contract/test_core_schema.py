@@ -50,7 +50,7 @@ def test_schema_shape(conn):
     assert cols == ['ts', 'device_id', 'child_id', 'type', 'subject',
                     'duration_sec', 'policy_id']
     db.migrate(conn, schema.MIGRATIONS)
-    assert conn.execute('PRAGMA user_version').fetchone() == (1,)
+    assert conn.execute('PRAGMA user_version').fetchone() == (len(schema.MIGRATIONS),)
 
 
 @pytest.mark.parametrize('kind,subject,duration', [

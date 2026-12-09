@@ -1,0 +1,9 @@
+# T005 — Auxiliary schema increment
+
+Baseline f60d298f6816ded98352c725861d8600015c2905. Local Linux Python 3.13.5 / SQLite 3.46.1 / pytest 9.0.2, synthetic temporary DBs.
+- RED: eight new auxiliary contract tests against v1 only, 8 failed (0.16s).
+- First combined run: 31 passed, 10 failed (0.44s), traced to an overly broad test expectation edit when updating schema version; corrected the test edit without weakening activity count assertions.
+- GREEN: python -m pytest -q tests/contract: 41 passed (0.37s), all existing four migration tests, 29 core tests and eight auxiliary tests. Upgrade v1 to v2 with data retained, repeat migration and foreign_key_check tested.
+- Tested Git blob SHA: server/schema.py b190d496884a38dad8727261f39adf0d01df6dca; server/schema_aux.py 2c467e5e81a12cdeb68b9ca456904f48d2cb9c9e; tests/contract/test_aux_schema.py cb4b30587d250afb691faf85aa1fce2b3bfe23dd; tests/contract/test_core_schema.py 9b74012b723270507d5999e79d6208c664d41981.
+- Candidate migration covers all 14 logical Server entity names via 15 STRICT tables; per-device deletion ACK split out as a normalized child table. Scope/identity and timestamps split into foreign keys/UTC integer fields. Fixed command kinds only; no arbitrary command payload; expiry bounded to approved five minutes. Consent, response, audit and ACK BLOBs are synthetic shape checks, not encryption or authentication evidence.
+- Decisions remain candidates: session identity modeled as exactly one parent or child, requests target a device, ACK is normalized by child/generation/device; no wire freeze. Real auth/consent, ownership, revocation, receipt confirmation and transactional anti-resurrection, actual encrypted payload validation, inventory review, retention cleanup (including receipt timing), full regression, SQLAlchemy integration and independent acceptance are not completed. No product AC PASS; T005 remains unchecked. No CI/deploy/native enforcement.
