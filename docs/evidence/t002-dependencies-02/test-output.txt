@@ -1,0 +1,44 @@
+T002 increment 02: selected actual output (complete logs in local ZIP)
+
+RED:
+17 failed in 0.74s
+EXIT_CODE=1
+
+GREEN:
+22 passed in 2.73s
+EXIT_CODE=0
+
+Regression:
+27 passed in 4.61s
+EXIT_CODE=0
+
+Profile exits:
+server_exit=0
+agent_exit=2
+closure_exit=0
+global_pip_check_exit=1
+clean_server_exit=2
+
+Scoped closure: PASS 22 distributions 21 edges []
+Global pip check:
+moviepy 2.2.1 has requirement pillow<12.0,>=9.2.0, but you have pillow 12.3.0.
+
+Wheel:
+Created wheel for openguard-kids: filename=openguard_kids-0.0.0-py3-none-any.whl size=1803 sha256=1efda63ef4ca505a431842101e411442fae7f2d735d88f096b8ebdc0936cd32e
+Successfully built openguard-kids
+Successfully installed openguard-kids-0.0.0
+agent installed wheel import OK
+server installed wheel import OK
+shared installed wheel import OK
+Wheel metadata OK
+
+Static:
+staging/tests/unit/test_bootstrap.py: 58 lines, max function 25
+staging/tests/unit/test_environment_check.py: 148 lines, max function 8
+staging/tools/check_environment.py: 147 lines, max function 17
+evidence/verify_installed_closure.py: 67 lines, max function 32
+PASS (local candidate only; A09 OPEN)
+
+BA:
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13

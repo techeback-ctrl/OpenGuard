@@ -1,0 +1,234 @@
+{
+  "scope": "installed metadata closure, no root extras, no provenance or CVE claim",
+  "roots": [
+    "fastapi",
+    "uvicorn",
+    "SQLAlchemy",
+    "psutil",
+    "pytest",
+    "setuptools"
+  ],
+  "python": "3.13.5",
+  "distributions": [
+    {
+      "name": "annotated-doc",
+      "version": "0.0.4",
+      "requires_python": ">=3.8",
+      "python_ok": true
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "anyio",
+      "version": "4.13.0",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "click",
+      "version": "8.1.8",
+      "requires_python": ">=3.7",
+      "python_ok": true
+    },
+    {
+      "name": "fastapi",
+      "version": "0.128.2",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "greenlet",
+      "version": "3.5.1",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "requires_python": ">=3.8",
+      "python_ok": true
+    },
+    {
+      "name": "idna",
+      "version": "3.17",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "packaging",
+      "version": "25.0",
+      "requires_python": ">=3.8",
+      "python_ok": true
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "requires_python": ">=3.6",
+      "python_ok": true
+    },
+    {
+      "name": "pydantic",
+      "version": "2.13.5",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.46.5",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "pygments",
+      "version": "2.20.0",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.2",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "setuptools",
+      "version": "82.0.1",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.0.50",
+      "requires_python": ">=3.7",
+      "python_ok": true
+    },
+    {
+      "name": "starlette",
+      "version": "0.50.0",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "requires_python": ">=3.9",
+      "python_ok": true
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.48.0",
+      "requires_python": ">=3.10",
+      "python_ok": true
+    }
+  ],
+  "active_requirements": [
+    {
+      "parent": "anyio",
+      "requirement": "idna>=2.8"
+    },
+    {
+      "parent": "fastapi",
+      "requirement": "annotated-doc>=0.0.2"
+    },
+    {
+      "parent": "fastapi",
+      "requirement": "pydantic>=2.7.0"
+    },
+    {
+      "parent": "fastapi",
+      "requirement": "starlette<0.51.0,>=0.40.0"
+    },
+    {
+      "parent": "fastapi",
+      "requirement": "typing-extensions>=4.8.0"
+    },
+    {
+      "parent": "fastapi",
+      "requirement": "typing-inspection>=0.4.2"
+    },
+    {
+      "parent": "pydantic",
+      "requirement": "annotated-types>=0.6.0"
+    },
+    {
+      "parent": "pydantic",
+      "requirement": "pydantic-core==2.46.5"
+    },
+    {
+      "parent": "pydantic",
+      "requirement": "typing-extensions>=4.14.1"
+    },
+    {
+      "parent": "pydantic",
+      "requirement": "typing-inspection>=0.4.2"
+    },
+    {
+      "parent": "pydantic-core",
+      "requirement": "typing-extensions>=4.14.1"
+    },
+    {
+      "parent": "pytest",
+      "requirement": "iniconfig>=1.0.1"
+    },
+    {
+      "parent": "pytest",
+      "requirement": "packaging>=22"
+    },
+    {
+      "parent": "pytest",
+      "requirement": "pluggy<2,>=1.5"
+    },
+    {
+      "parent": "pytest",
+      "requirement": "pygments>=2.7.2"
+    },
+    {
+      "parent": "sqlalchemy",
+      "requirement": "greenlet>=1; platform_machine == \"aarch64\" or (platform_machine == \"ppc64le\" or (platform_machine == \"x86_64\" or (platform_machine == \"amd64\" or (platform_machine == \"AMD64\" or (platform_machine == \"win32\" or platform_machine == \"WIN32\")))))"
+    },
+    {
+      "parent": "sqlalchemy",
+      "requirement": "typing-extensions>=4.6.0"
+    },
+    {
+      "parent": "starlette",
+      "requirement": "anyio<5,>=3.6.2"
+    },
+    {
+      "parent": "typing-inspection",
+      "requirement": "typing-extensions>=4.15.0"
+    },
+    {
+      "parent": "uvicorn",
+      "requirement": "click>=7.0"
+    },
+    {
+      "parent": "uvicorn",
+      "requirement": "h11>=0.8"
+    }
+  ],
+  "errors": [],
+  "status": "PASS"
+}

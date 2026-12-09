@@ -29,6 +29,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
   Execution progress (2026-12-08): initial non-enforcing package/test-runner bootstrap implemented and tested; [T002 partial receipt](../../docs/evidence/t002-bootstrap-01/README.md). Runtime dependency and authorized Windows VM verification remain pending; checkbox unchanged. This is an increment label, not a new task ID.
 
+  Execution progress (2026-12-09): [T002 increment 02](../../docs/evidence/t002-dependencies-02/README.md), dependency/environment checker and scoped metadata closure tested on Linux; Server dependency smoke PASS, Agent BLOCKED, 27 Python tests and 123 BA checks passed. Whole-environment pip check has unrelated MoviePy/Pillow conflict. Dependency lock/provenance and authorized Windows VM still unverified, checkbox unchanged.
+
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
 ## FOUNDATION

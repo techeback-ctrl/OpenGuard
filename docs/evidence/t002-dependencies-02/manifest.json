@@ -1,0 +1,75 @@
+{
+  "base": "8b58cef5e13725c4461d3e9904e6d42b88a8d9ab",
+  "scope": "T002 increment 02; local dependency/environment validation only; no product or Windows acceptance",
+  "timestamp_utc": "2026-12-09T08:14:34.694547+00:00",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "pytest": "9.0.2",
+  "files": {
+    "tools/check_environment.py": {
+      "git_blob": "411a6806e8ca313c3bdd314ebde98db78760db8f",
+      "sha256": "5b4794aa8a2a289867782fc97961c16bc40afe9b8d50e25a7964e2f6613b190d",
+      "bytes": 5350
+    },
+    "tests/unit/test_environment_check.py": {
+      "git_blob": "0348e3c0dab4d9cac9714b20882eae7a95710b66",
+      "sha256": "2d8fb454774b981d6c26597fc41fc70d3e77d401bb70650c61e7e20c4465ac27",
+      "bytes": 6300
+    },
+    "docs/evidence/t002-dependencies-02/verify_installed_closure.py": {
+      "git_blob": "21c5707ee2ceac56c0d2656d47eea6422dfd9249",
+      "sha256": "d67dcaddaa7f3288e0e4a8acc0fe35c572734e1307329cf977b95e21f5237401",
+      "bytes": 2846
+    }
+  },
+  "red": {
+    "failed": 17,
+    "exit": 1
+  },
+  "green": {
+    "passed": 22,
+    "exit": 0
+  },
+  "regression": {
+    "passed": 27,
+    "exit": 0,
+    "new_tests": 22
+  },
+  "server_profile": {
+    "status": "PASS",
+    "exit": 0
+  },
+  "agent_profile": {
+    "status": "BLOCKED",
+    "exit": 2
+  },
+  "closure": {
+    "distributions": 22,
+    "active_requirements": 21,
+    "status": "PASS",
+    "exit": 0
+  },
+  "global_pip_check": {
+    "status": "FAIL",
+    "exit": 1,
+    "reason": "unrelated MoviePy 2.2.1 vs Pillow 12.3.0"
+  },
+  "clean_server": {
+    "status": "BLOCKED",
+    "exit": 2
+  },
+  "ba": {
+    "blob": "65ea38ffba426f56621375f8b501a20a39d74c35",
+    "assertions": 123,
+    "screenshots": 13,
+    "errors": [],
+    "blocked_requests": []
+  },
+  "wheel": {
+    "file": "openguard_kids-0.0.0-py3-none-any.whl",
+    "sha256": "1efda63ef4ca505a431842101e411442fae7f2d735d88f096b8ebdc0936cd32e",
+    "bytes": 1803
+  },
+  "status": "T002 IN PROGRESS; Windows VM consent/native and runtime dependency lock/provenance not verified",
+  "reviewer": "developer self-check only"
+}
