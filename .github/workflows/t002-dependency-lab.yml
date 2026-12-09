@@ -1,0 +1,41 @@
+name: T002 bounded dependency lab
+on:
+  push:
+    branches: [lab/t002-dependency-runner]
+    paths: [.github/workflows/t002-dependency-lab.yml]
+permissions:
+  contents: read
+concurrency:
+  group: t002-dependency-lab
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/lab/t002-dependency-runner'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            profile: server
+          - os: windows-2022
+            profile: agent
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Resolve, verify, audit and smoke test
+        run: python -B tools/t002_runner.py --profile ${{ matrix.profile }} --output runner-evidence
+      - name: Upload bounded sanitized receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: t002-${{ matrix.profile }}-evidence
+          path: runner-evidence/
+          if-no-files-found: warn
+          retention-days: 7
