@@ -2,13 +2,11 @@ name: Foundation regression
 on:
   push:
     branches: [001-openguard-kids-mvp]
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
-    if: github.ref == 'refs/heads/001-openguard-kids-mvp'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -19,7 +17,7 @@ jobs:
           python-version: '3.13'
       - name: Install locked test tooling
         run: python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/tooling/requirements.lock
-      - name: Run synthetic regression in isolated network namespace
+      - name: Isolated regression
         run: |
           python -VV
-          sudo unshare --net -- bash -c 'ip link set lo up; ip -brief link; exec runuser -u "$1" -- "$2" -m pytest -q' _ "$(id -un)" "$(command -v python)"
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; ip -brief link; exec runuser -u "$1" -- "$2" -m pytest -q' _ "$(id -un)" "$(command -v python)"
