@@ -11,6 +11,7 @@
     {"id": "GHSA-qpmf-fgh3-ff25", "package": "pydantic", "affected": ">=2.13.0,<2.14.2", "patched": "2.14.2", "severity": "Moderate", "published": "2026-10-29", "source": "https://github.com/pydantic/pydantic/security/advisories/GHSA-qpmf-fgh3-ff25"},
     {"id": "GHSA-955g-x97g-8mcp", "package": "pydantic", "affected": ">=2.0.0,<2.14.0", "patched": "2.14.0", "severity": "Moderate", "published": "2026-10-29", "source": "https://github.com/pydantic/pydantic/security/advisories/GHSA-955g-x97g-8mcp"},
     {"id": "GHSA-3r8g-cqwr-jr29", "package": "pydantic", "affected": ">=2.0,<2.14.2", "patched": "2.14.2", "severity": "Moderate", "published": "2026-10-29", "source": "https://github.com/pydantic/pydantic/security/advisories/GHSA-3r8g-cqwr-jr29"},
-    {"id": "GHSA-gj4f-r7mf-jjxh", "package": "pydantic", "affected": ">=2.10.0,<2.14.0", "patched": "2.14.0", "severity": "Moderate", "published": "2026-10-29", "source": "https://github.com/pydantic/pydantic/security/advisories/GHSA-gj4f-r7mf-jjxh"}
+    {"id": "GHSA-gj4f-r7mf-jjxh", "package": "pydantic", "affected": ">=2.10.0,<2.14.0", "patched": "2.14.0", "severity": "Moderate", "published": "2026-10-29", "source": "https://github.com/pydantic/pydantic/security/advisories/GHSA-gj4f-r7mf-jjxh"},
+    {"id": "GHSA-6m5v-9gmr-5665", "package": "websockets", "affected": "<17.4", "patched": "17.4", "severity": "Moderate", "published": "2026-10-30", "source": "https://github.com/python-websockets/websockets/security/advisories/GHSA-6m5v-9gmr-5665"}
   ]
 }

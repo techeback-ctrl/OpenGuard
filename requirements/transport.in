@@ -1,0 +1,2 @@
+# Shared Server/Agent candidate, not release approval. Use with explicit --transport lock checks.
+websockets==17.4
