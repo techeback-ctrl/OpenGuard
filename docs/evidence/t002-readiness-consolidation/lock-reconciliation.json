@@ -1,0 +1,301 @@
+{
+  "base": "677bb0b2e35b40cdf2394618b8ac77681bc21bc6",
+  "scope": "read-only reconciliation of stored registry, lock, OSV and cryptographic provenance receipts; no new scan or package download",
+  "checks": [
+    {
+      "group": "server/runtime",
+      "lock_blob": "85b64da0392b4ffe3c35ae9da1322ef48ec0274d",
+      "registry_blob": "896b166d3a12f287aa62f29aaf7a5451bcbde814",
+      "osv_blob": "df982bf1be2530b8d88c06e26f88ff0dac1d8e68",
+      "pins": 16,
+      "unchanged_prior_pins": 15,
+      "added": 1,
+      "audit_utc": "2026-12-09T11:13:24.916431+00:00",
+      "osv_matches": 0,
+      "registry_matches": 16
+    },
+    {
+      "group": "server/tooling",
+      "lock_blob": "225fd8e7a049f19ce764a12ab17fe2081412ae27",
+      "registry_blob": "54ca4dd09b4814a17d85cd9d6d670961e8e4ab7c",
+      "osv_blob": "b1ea341a4770fb5f2010f2655fb6998c6596d429",
+      "pins": 5,
+      "unchanged_prior_pins": 5,
+      "added": 0,
+      "audit_utc": "2026-12-09T11:13:16.615742+00:00",
+      "osv_matches": 0,
+      "registry_matches": 5
+    },
+    {
+      "group": "agent/runtime",
+      "lock_blob": "655c14d44aa07aa2534b0c42f23604ae543d2a2e",
+      "registry_blob": "b5224a154ac97b8bceedb64e7bdb82c2cb7fed45",
+      "osv_blob": "3c65e485ee6817eccf7f4cf7b9a7a60cea5d9c76",
+      "pins": 3,
+      "unchanged_prior_pins": 2,
+      "added": 1,
+      "audit_utc": "2026-12-09T11:13:33.538095+00:00",
+      "osv_matches": 0,
+      "registry_matches": 3
+    },
+    {
+      "group": "agent/tooling",
+      "lock_blob": "f00ae520f65a8a43bf0b6b2bec57a1513632e3cd",
+      "registry_blob": "11c21064e3a1836a3fedd1adac7d570a56f9fea5",
+      "osv_blob": "e27af974031710568c5285be34291b603bf584ca",
+      "pins": 6,
+      "unchanged_prior_pins": 6,
+      "added": 0,
+      "audit_utc": "2026-12-09T11:13:25.183990+00:00",
+      "osv_matches": 0,
+      "registry_matches": 6
+    }
+  ],
+  "counts": {
+    "BLOCKED_NO_ATTESTATION": 11,
+    "VERIFIED_INHERITED": 17,
+    "VERIFIED_SHARED_WHEEL": 2
+  },
+  "rows": [
+    {
+      "group": "server/runtime",
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+      "sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "filename": "annotated_types-0.8.0-py3-none-any.whl",
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "anyio",
+      "version": "4.16.0",
+      "filename": "anyio-4.16.0-py3-none-any.whl",
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "click",
+      "version": "8.5.1",
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "fastapi",
+      "version": "0.166.0",
+      "filename": "fastapi-0.166.0-py3-none-any.whl",
+      "sha256": "1fe7c83e328de6931066ac4c46eb442a5591ea4aa7232373d61cc61e606b0011",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "h11",
+      "version": "0.16.0",
+      "filename": "h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "idna",
+      "version": "3.21",
+      "filename": "idna-3.21-py3-none-any.whl",
+      "sha256": "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "filename": "opentelemetry_api-1.46.1-py3-none-any.whl",
+      "sha256": "d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "pydantic",
+      "version": "2.14.4",
+      "filename": "pydantic-2.14.4-py3-none-any.whl",
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "filename": "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "cbfde3ad127786f1dea1a6cd89a5eb824a16203f24743ad2b4e07506f43bc844",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/runtime",
+      "name": "sqlalchemy",
+      "version": "2.1.10",
+      "filename": "sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "13011ec69ef10051745d25073c74e37192df6049e3d6129e14f94b6fea016528",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "starlette",
+      "version": "1.10.0",
+      "filename": "starlette-1.10.0-py3-none-any.whl",
+      "sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "filename": "uvicorn-0.56.0-py3-none-any.whl",
+      "sha256": "978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/runtime",
+      "name": "websockets",
+      "version": "17.4",
+      "filename": "websockets-17.4-py3-none-any.whl",
+      "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+      "status": "VERIFIED_SHARED_WHEEL"
+    },
+    {
+      "group": "server/tooling",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "packaging",
+      "version": "26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pygments",
+      "version": "2.21.0",
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "server/tooling",
+      "name": "pytest",
+      "version": "9.2.0",
+      "filename": "pytest-9.2.0-py3-none-any.whl",
+      "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "agent/runtime",
+      "name": "psutil",
+      "version": "7.2.2",
+      "filename": "psutil-7.2.2-cp37-abi3-win_amd64.whl",
+      "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/runtime",
+      "name": "pywin32",
+      "version": "312",
+      "filename": "pywin32-312-cp313-cp313-win_amd64.whl",
+      "sha256": "c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/runtime",
+      "name": "websockets",
+      "version": "17.4",
+      "filename": "websockets-17.4-py3-none-any.whl",
+      "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+      "status": "VERIFIED_SHARED_WHEEL"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "colorama",
+      "version": "0.4.6",
+      "filename": "colorama-0.4.6-py2.py3-none-any.whl",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "packaging",
+      "version": "26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "status": "VERIFIED_INHERITED"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pygments",
+      "version": "2.21.0",
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "status": "BLOCKED_NO_ATTESTATION"
+    },
+    {
+      "group": "agent/tooling",
+      "name": "pytest",
+      "version": "9.2.0",
+      "filename": "pytest-9.2.0-py3-none-any.whl",
+      "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "status": "VERIFIED_INHERITED"
+    }
+  ]
+}

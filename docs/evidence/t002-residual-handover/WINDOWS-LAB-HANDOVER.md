@@ -33,3 +33,8 @@ Use separate receipt for each tested OS/target. Do not claim Windows 10 and Wind
 ## Current candidate pointer (2026-12-09, supersedes old lock references only)
 
 Use [current transport runtime lock](../t002-network-transport/agent/runtime/requirements.lock) and [current tooling lock](../t002-network-transport/agent/tooling/requirements.lock) after actual package-specific reviewer/Owner disposition and consent. With the current checkout run the existing lock validator with `--profile agent --transport`, and verify client library import `from websockets.asyncio.client import connect` plus exact version 17.4 in runtime venv. See [run receipt](../t002-network-transport/README.md). The same universal wheel is cryptographically verified in Linux and hash-matched on Windows Server; no Windows client wire test. No VM provisioned, no acceptance fields filled; all prior safety requirements remain. Use the new candidate locks, not the historical base lock in prior example commands. Do not run service/global post-install or real restriction.
+
+
+## Current authoritative handover pointer (2026-12-09)
+
+Historical checklist/lock references above retained as evidence. For the next actual review/lab use [consolidated readiness receipt](../t002-readiness-consolidation/README.md), [residual decisions](../t002-readiness-consolidation/RESIDUAL-DECISIONS.md) and [current Windows client runbook](../t002-readiness-consolidation/WINDOWS-CLIENT-RUNBOOK.md). Do not execute the older base-lock commands. All approval and execution fields remain pending; no gate waived.

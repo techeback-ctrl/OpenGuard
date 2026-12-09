@@ -1,0 +1,11 @@
+Actual local consolidation, 2026-12-09; staged subset from prior ZIP, not full checkout. Baseline 677bb0b2e35b40cdf2394618b8ac77681bc21bc6.
+Archive SHA-256 8abf93c3ec69c4138e7f3b95eb2e3c83e6e9cde46ab71ea1704ef5f9501f9a05; 3562645 bytes; 45 files; CRC None (OK).
+22/22 local source/config/BA Git blobs matched remote baseline (21 project files plus BA HTML).
+python -m pytest -q
+........................................................................ [ 75%]
+........................                                                 [100%]
+96 passed in 4.80s
+BA:
+{"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13
+Three existing run IDs and six jobs completed SUCCESS; no new CI, downloads, OSV, cryptographic, wire or Windows client run.
