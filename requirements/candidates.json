@@ -1,5 +1,5 @@
 {
-  "status": "CANDIDATE_ONLY_NOT_A_LOCK",
+  "status": "QUARANTINED_KNOWN_ADVISORIES_NOT_A_LOCK",
   "scope": "Initial approved core stack; no extras or future runtime modules; no install authorization",
   "observed_host": "Linux x86_64 CPython 3.13.5",
   "server_linux_x86_64_cp313": {
@@ -51,6 +51,7 @@
     }
   },
   "registry_snapshot_freshness": "Web-accessible public release metadata; surfaced sources crawled about four months before this turn; re-fetch on target before use",
+  "security_review": "FAIL: selected publisher advisory ranges match historical FastAPI, Starlette and Pydantic pins; re-resolve using remediation-constraints.txt. No runtime upgrade performed.",
   "verified_wheel_bytes": 0,
   "provenance": "BLOCKED",
   "vulnerability_audit": "NOT RUN",

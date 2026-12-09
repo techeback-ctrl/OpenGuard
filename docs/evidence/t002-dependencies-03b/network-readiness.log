@@ -1,0 +1,5 @@
+platform: Linux x86_64 3.13.5
+pypi.org DNS_BLOCKED gaierror [Errno -3] Temporary failure in name resolution
+files.pythonhosted.org DNS_BLOCKED gaierror [Errno -3] Temporary failure in name resolution
+api.osv.dev DNS_BLOCKED gaierror [Errno -3] Temporary failure in name resolution
+github.com DNS_BLOCKED gaierror [Errno -3] Temporary failure in name resolution

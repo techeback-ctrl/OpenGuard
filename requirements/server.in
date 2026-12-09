@@ -1,0 +1,4 @@
+# Resolver input only. Use with remediation-constraints.txt; do not install directly.
+fastapi
+uvicorn
+sqlalchemy

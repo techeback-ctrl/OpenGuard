@@ -1,0 +1,31 @@
+{
+  "server_linux_x86_64_cp313": {
+    "status": "FAIL",
+    "observed_pins": 15,
+    "known_matches": [
+      "known_advisory:GHSA-3r8g-cqwr-jr29",
+      "known_advisory:GHSA-82w8-qh3p-5jfq",
+      "known_advisory:GHSA-86qp-5c8j-p5mr",
+      "known_advisory:GHSA-955g-x97g-8mcp",
+      "known_advisory:GHSA-f56c-v883-vx8r",
+      "known_advisory:GHSA-gj4f-r7mf-jjxh",
+      "known_advisory:GHSA-jp82-jpqv-5vv3",
+      "known_advisory:GHSA-qpmf-fgh3-ff25",
+      "known_advisory:GHSA-wqp7-x3pw-xc5r",
+      "known_advisory:GHSA-x746-7m8f-x49c"
+    ],
+    "unresolved": [],
+    "vulnerability_audit": "NOT RUN",
+    "verified_real_wheels": 0
+  },
+  "agent_windows_amd64_cp313": {
+    "status": "BLOCKED",
+    "observed_pins": 1,
+    "known_matches": [],
+    "unresolved": [
+      "pywin32"
+    ],
+    "vulnerability_audit": "NOT RUN",
+    "verified_real_wheels": 0
+  }
+}

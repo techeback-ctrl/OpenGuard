@@ -33,6 +33,8 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
   Execution progress (2026-12-09): [T002 increment 03A](../../docs/evidence/t002-dependencies-03a/README.md) implemented and tested the offline per-target lock validator (64 Python tests, 123 BA assertions); 15 observed Server versions and 5 published wheel hashes are candidate metadata only. Real lock/provenance BLOCKED; vulnerability audit and Windows native NOT RUN. T002 remains unchecked.
 
+  Execution progress (2026-12-09): [T002 increment 03B](../../docs/evidence/t002-dependencies-03b/README.md) selected advisory screening implemented and tested; 78 Python tests and 123 BA assertions PASS. Historical Server candidates match 10 selected advisory ranges (3 packages) and are quarantined. Remediation inputs only; real locks/provenance/clean runtime installation BLOCKED, full vulnerability audit and Windows native NOT RUN. T002 remains unchecked.
+
 - [ ] T003 [SETUP] Thiết lập fixtures/README.md, docs/lab-safety.md và evidence convention; không dữ liệu thật, không CI/deploy tự động.
 
 ## FOUNDATION

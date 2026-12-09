@@ -1,0 +1,70 @@
+{
+  "base": "38c2cdb38a33fd3c9bc38020a4ecdda09de0d34b",
+  "timestamp_utc": "2026-12-09T09:25:03.725199+00:00",
+  "scope": "T002 increment 03B selected advisory exclusion and remediation inputs; not full audit or source verification",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "files": {
+    "tools/check_dependency_lock.py": {
+      "git_blob": "128b34ca8509b50528c751891c1c5720c2088cc2",
+      "sha256": "e631e45ef74134e28e13dde0e9d5ed82205e7917894a23612e75a7d0d935f59c",
+      "bytes": 9808
+    },
+    "tests/unit/test_dependency_advisories.py": {
+      "git_blob": "95d6bcdc0b7ec899af05f93804510eac6c4aec39",
+      "sha256": "b8fe07441204ea262a63ae42acfe5e5f7dac4cd486c57a704279962138edd78e",
+      "bytes": 3705
+    },
+    "requirements/known-advisories.json": {
+      "git_blob": "1d2c344d11a9cca4e1cc120d24b3a4cbe8aa1a3a",
+      "sha256": "85f859a0f34643b34168f28684a2409e334ea83be98921b79ec5a8bb53f5d8be",
+      "bytes": 2716
+    },
+    "requirements/candidates.json": {
+      "git_blob": "4de6aa283e20d9233cdda7bbb60cf4c493f3c617",
+      "sha256": "b69854580fe57eb8ffacd81f78bc9730f3df670b178a3f90c30a892964df10e1",
+      "bytes": 2510
+    },
+    "requirements/README.md": {
+      "git_blob": "3b8121a3f53f898847a644805a04023b51896c93",
+      "sha256": "cd56b7908aa8c9eaa962e11cba0e5626e39b3a35a798c1fa1a032fba10bef1df",
+      "bytes": 6436
+    },
+    "requirements/server.in": {
+      "git_blob": "55b99c7000e34c182589ff0b16b7a10ff780d72b",
+      "sha256": "f61a72c77262496e3b6563fee4efd224bc3edf9b82fd0c51e6c6471265cfbbc4",
+      "bytes": 113
+    },
+    "requirements/agent.in": {
+      "git_blob": "c07b0e330a2df997b2db8f9b261cb2023c833064",
+      "sha256": "38e35ee4b94d7ff872a4a55d4ae78c3f43ddc9d14395246f1270667a2ce17fa0",
+      "bytes": 100
+    },
+    "requirements/remediation-constraints.txt": {
+      "git_blob": "92e08def7e6d10b759f7dbb1404ea6c2ac882fb3",
+      "sha256": "61004b37164c6a68593e4c7658329800fa46a1f1929f6279c038eafeb885b4d3",
+      "bytes": 194
+    }
+  },
+  "tests": {
+    "baseline": 64,
+    "red_failed": 13,
+    "red_passed": 1,
+    "green": 14,
+    "regression": 78,
+    "ba_assertions": 123,
+    "ba_screenshots": 13,
+    "ba_errors": 0,
+    "ba_external_requests": 0
+  },
+  "server_candidate_screen": "FAIL: 10 selected advisory matches",
+  "agent_candidate_screen": "BLOCKED: pywin32 unresolved; no full audit",
+  "download_exit": 1,
+  "downloaded_wheels": 0,
+  "provenance": "BLOCKED",
+  "vulnerability_audit": "NOT RUN",
+  "clean_runtime_install": "NOT RUN",
+  "windows_native": "NOT RUN",
+  "review": "developer self-check; independent review pending",
+  "task": "T002 IN PROGRESS"
+}

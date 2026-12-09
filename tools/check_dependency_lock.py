@@ -23,6 +23,7 @@ PLATFORMS = {"server": "linux-x86_64", "agent": "windows-amd64"}
 LINE = re.compile(r"([A-Za-z0-9][A-Za-z0-9_.-]*)==([A-Za-z0-9.!+_-]+) --hash=sha256:([a-f0-9]{64})")
 EXIT = {"PASS": 0, "FAIL": 1, "BLOCKED": 2}
 SCOPE = "wheel integrity and metadata closure only; no product acceptance"
+ADVISORIES = Path(__file__).resolve().parents[1] / "requirements/known-advisories.json"
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,34 @@ def check_roots(profile, pins):
         raise InvalidLock("required_root_missing")
     if profile == "server" and "pywin32" in pins:
         raise InvalidLock("windows_dependency_in_server_lock")
+
+
+def known_advisory_matches(pins):
+    """Reject reviewed affected ranges; this is not a fresh or exhaustive audit."""
+    if not ADVISORIES.exists():
+        raise MissingInput("advisory_snapshot_missing")
+    if (not ADVISORIES.is_file() or ADVISORIES.is_symlink()
+            or ADVISORIES.stat().st_size > 262144):
+        raise InvalidLock("advisory_snapshot_invalid")
+    data = json.loads(ADVISORIES.read_text(encoding="utf-8"))
+    entries = data.get("entries") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise InvalidLock("advisory_snapshot_invalid")
+    matches, seen = [], set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise InvalidLock("advisory_snapshot_invalid")
+        ident, package, affected = (entry.get(k) for k in ("id", "package", "affected"))
+        if (not all(isinstance(x, str) and x for x in (ident, package, affected))
+                or not re.fullmatch(r"GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}", ident)
+                or ident in seen):
+            raise InvalidLock("advisory_snapshot_invalid")
+        seen.add(ident)
+        name = canonicalize_name(package, validate=True)
+        spec = SpecifierSet(affected)
+        if name in pins and spec.contains(pins[name].version, prereleases=True):
+            matches.append("known_advisory:" + ident)
+    return sorted(matches)
 
 
 def wheel_digest(path):
@@ -185,6 +214,9 @@ def evaluate(profile, lock, wheelhouse, target):
         header = target_header(profile, target)
         pins = read_pins(lock, header)
         check_roots(profile, pins)
+        matches = known_advisory_matches(pins)
+        if matches:
+            return report(profile, "FAIL", matches)
         wheels = index_wheels(wheelhouse, pins, target)
         requirements = {name: wheel_requirements(name, pins[name], path, target)
                         for name, path in wheels.items()}

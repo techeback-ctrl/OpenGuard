@@ -1,0 +1,3 @@
+# Resolver input only. Resolve and verify on an authorized Windows 10/11 x64 target.
+psutil
+pywin32
