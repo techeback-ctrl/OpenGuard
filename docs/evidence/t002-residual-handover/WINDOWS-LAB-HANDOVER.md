@@ -29,3 +29,7 @@ Preferred supported Windows 11 AMD64 client VM with valid license; [Microsoft Ev
 | Owner acceptance | PENDING |
 
 Use separate receipt for each tested OS/target. Do not claim Windows 10 and Windows 11 both validated from one client run. No service activation or real restriction authorized.
+
+## Current candidate pointer (2026-12-09, supersedes old lock references only)
+
+Use [current transport runtime lock](../t002-network-transport/agent/runtime/requirements.lock) and [current tooling lock](../t002-network-transport/agent/tooling/requirements.lock) after actual package-specific reviewer/Owner disposition and consent. With the current checkout run the existing lock validator with `--profile agent --transport`, and verify client library import `from websockets.asyncio.client import connect` plus exact version 17.4 in runtime venv. See [run receipt](../t002-network-transport/README.md). The same universal wheel is cryptographically verified in Linux and hash-matched on Windows Server; no Windows client wire test. No VM provisioned, no acceptance fields filled; all prior safety requirements remain. Use the new candidate locks, not the historical base lock in prior example commands. Do not run service/global post-install or real restriction.

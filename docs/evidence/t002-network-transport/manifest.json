@@ -1,0 +1,85 @@
+{
+  "base": "4b3d725816d8db20f881f664355683f34407a49b",
+  "run": 48289130328,
+  "execution_commit": "3df67d2ff9d1cf472b178df765d8155f06705636",
+  "status": "SUCCESS",
+  "summaries": [
+    {
+      "profile": "server",
+      "job": 148251643581,
+      "prep": {
+        "profile": "server",
+        "status": "PASS_DEPENDENCIES_ONLY",
+        "new_wheel": "websockets-17.4-py3-none-any.whl",
+        "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+        "native_acceptance": "NOT RUN"
+      },
+      "counts": {
+        "tooling": 5,
+        "runtime": 16
+      },
+      "regression": "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 0.48s\n\n\nEXIT_CODE=0\n",
+      "osv_queries": 21,
+      "osv_matches": 0
+    },
+    {
+      "profile": "agent",
+      "job": 148251644089,
+      "prep": {
+        "profile": "agent",
+        "status": "PASS_DEPENDENCIES_ONLY",
+        "new_wheel": "websockets-17.4-py3-none-any.whl",
+        "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+        "native_acceptance": "NOT RUN"
+      },
+      "counts": {
+        "tooling": 6,
+        "runtime": 3
+      },
+      "regression": "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 1.50s\n\n\nEXIT_CODE=0\n",
+      "osv_queries": 9,
+      "osv_matches": 0
+    }
+  ],
+  "wire": {
+    "https": "TLSv1.2",
+    "wss": "TLSv1.3",
+    "wrong_pin": "REJECTED_BEFORE_UPGRADE",
+    "untrusted_certificate": "REJECTED",
+    "wrong_hostname": "REJECTED",
+    "unauthorized_upgrade": 403,
+    "accepted_ws_sessions": 1,
+    "telemetry_provider_calls": 0,
+    "status": "PASS_SYNTHETIC_WIRE",
+    "interfaces": [
+      "lo"
+    ],
+    "namespace_egress_exit": 101,
+    "monitored_egress_attempts": [],
+    "log_canary_leaks": 0,
+    "backend": "websockets-sansio",
+    "versions": {
+      "fastapi": "0.166.0",
+      "uvicorn": "0.56.0",
+      "websockets": "17.4"
+    }
+  },
+  "provenance": {
+    "filename": "websockets-17.4-py3-none-any.whl",
+    "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+    "repository": "python-websockets/websockets",
+    "exit": 0,
+    "negative_controls": {
+      "wrong_repository_exit": 1,
+      "tampered_wheel_exit": 1
+    },
+    "distinct_new_wheels": 1,
+    "added_target_entries": 2
+  },
+  "scope": "Runner-reported package/hash/OSV and actual loopback wire evidence; not Windows client/product/independent acceptance",
+  "total_target_entries": 30,
+  "prior_verified_attestations": 17,
+  "new_target_entries_with_verified_same_wheel": 2,
+  "remaining_missing_attestations": 11,
+  "verifier_wheels": 29
+}

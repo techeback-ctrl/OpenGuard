@@ -41,3 +41,7 @@ Independent decision (PASS/FAIL/BLOCKED with reasons): PENDING
 Owner decision and date: PENDING  
 
 No signature implied. If any mandatory evidence missing or fails, leave corresponding gate/task OPEN. No self-approval or closure by editing checkbox.
+
+## Current candidate delta (2026-12-09, all independent decisions still PENDING)
+
+Review [network transport receipt](../t002-network-transport/README.md), [current Linux runtime lock](../t002-network-transport/server/runtime/requirements.lock) and [current Windows runtime lock](../t002-network-transport/agent/runtime/requirements.lock); corresponding tooling locks in the same evidence folder. One shared universal wheel websockets 17.4, SHA-256 c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9, added to two profiles; no earlier runtime pin changed. Actual publisher verification and two negative controls passed. This new artifact still requires reviewer disposition for compatibility/data boundary/lock selection; previous 11 missing-attestation rows remain PENDING. The prior base WSS dependency gap is addressed for tested synthetic Linux transport only: actual HTTPS TLS 1.2/WSS TLS 1.3 with negative checks in loopback namespace. No product/Windows native acceptance; no reviewer or Owner signature. Update reviewed lock hashes and evidence IDs to current exact candidate before any decision.

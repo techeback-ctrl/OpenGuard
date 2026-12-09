@@ -1,0 +1,23 @@
+2026-12-09T11:13:21.1933480Z STEP download.log
+2026-12-09T11:13:24.1446173Z RESULT download.log EXIT=0
+2026-12-09T11:13:28.5863594Z STEP install.log
+2026-12-09T11:13:31.0791590Z RESULT install.log EXIT=0
+2026-12-09T11:13:31.0792465Z STEP pip-check.log
+2026-12-09T11:13:31.4219148Z RESULT pip-check.log EXIT=0
+2026-12-09T11:13:31.4220905Z STEP download.log
+2026-12-09T11:13:32.7093531Z RESULT download.log EXIT=0
+2026-12-09T11:13:33.5446014Z STEP lock-check.log
+2026-12-09T11:13:33.7191232Z RESULT lock-check.log EXIT=0
+2026-12-09T11:13:33.7192015Z STEP regression.log
+2026-12-09T11:13:35.6903315Z RESULT regression.log EXIT=0
+2026-12-09T11:13:35.6905294Z OGK_TRANSPORT_REGRESSION "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 1.50s\n\n\nEXIT_CODE=0\n"
+2026-12-09T11:13:38.9216135Z STEP install.log
+2026-12-09T11:13:41.4574261Z RESULT install.log EXIT=0
+2026-12-09T11:13:41.4574968Z STEP pip-check.log
+2026-12-09T11:13:41.8007384Z RESULT pip-check.log EXIT=0
+2026-12-09T11:13:41.8008115Z STEP client-import.log
+2026-12-09T11:13:41.9741997Z RESULT client-import.log EXIT=0
+2026-12-09T11:13:41.9742722Z STEP native-gate.log
+2026-12-09T11:13:42.3559619Z RESULT native-gate.log EXIT=2
+2026-12-09T11:13:42.3567069Z OGK_TRANSPORT_NATIVE "{\n  \"profile\": \"agent\",\n  \"scope\": \"dependency smoke only; no product acceptance\",\n  \"facts\": {\n    \"python\": [\n      3,\n      13,\n      17\n    ],\n    \"system\": \"Windows\",\n    \"machine\": \"AMD64\",\n    \"bits\": 64,\n    \"windows_major\": 10,\n    \"windows_build\": 20348,\n    \"windows_product_type\": 3,\n    \"sqlite\": \"3.50.4\",\n    \"tls12\": true\n  },\n  \"checks\": [\n    {\n      \"name\": \"python\",\n      \"version\": \"3.13.17\",\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"sqlite\",\n      \"version\": \"3.50.4\",\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"tls12\",\n      \"version\": null,\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"agent_platform\",\n      \"version\": null,\n      \"status\": \"BLOCKED\",\n      \"reason\": \"windows_10_11_x64_required\"\n    },\n    {\n      \"name\": \"psutil\",\n      \"version\": \"7.2.2\",\n      \"status\": \"PASS\",\n      \"reason\": \"import_ok\"\n    },\n    {\n      \"name\": \"pywin32\",\n      \"version\": null,\n      \"status\": \"BLOCKED\",\n      \"reason\": \"windows_target_required\"\n    }\n  ],\n  \"status\": \"BLOCKED\",\n  \"native_acceptance\": \"NOT RUN\"\n}\n\n\nEXIT_CODE=2\n"
+2026-12-09T11:13:42.3574374Z OGK_TRANSPORT_PREP {"profile": "agent", "status": "PASS_DEPENDENCIES_ONLY", "new_wheel": "websockets-17.4-py3-none-any.whl", "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9", "native_acceptance": "NOT RUN"}

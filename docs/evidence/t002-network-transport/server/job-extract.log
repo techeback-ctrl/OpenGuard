@@ -1,0 +1,27 @@
+2026-12-09T11:13:14.7490106Z STEP download.log
+2026-12-09T11:13:15.6999457Z RESULT download.log EXIT=0
+2026-12-09T11:13:18.2234742Z STEP install.log
+2026-12-09T11:13:19.2838310Z RESULT install.log EXIT=0
+2026-12-09T11:13:19.2851159Z STEP pip-check.log
+2026-12-09T11:13:19.4475437Z RESULT pip-check.log EXIT=0
+2026-12-09T11:13:19.4509417Z STEP download.log
+2026-12-09T11:13:21.3710412Z RESULT download.log EXIT=0
+2026-12-09T11:13:24.9313575Z STEP download.log
+2026-12-09T11:13:27.2740532Z RESULT download.log EXIT=0
+2026-12-09T11:13:33.2057948Z STEP install.log
+2026-12-09T11:13:35.3383979Z RESULT install.log EXIT=0
+2026-12-09T11:13:35.3390104Z STEP pip-check.log
+2026-12-09T11:13:35.5200180Z RESULT pip-check.log EXIT=0
+2026-12-09T11:13:36.9381590Z STEP lock-check.log
+2026-12-09T11:13:36.9933196Z RESULT lock-check.log EXIT=0
+2026-12-09T11:13:36.9933824Z STEP regression.log
+2026-12-09T11:13:37.7183522Z RESULT regression.log EXIT=0
+2026-12-09T11:13:37.7200235Z OGK_TRANSPORT_REGRESSION "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 0.48s\n\n\nEXIT_CODE=0\n"
+2026-12-09T11:13:39.3363034Z STEP install.log
+2026-12-09T11:13:41.2994478Z RESULT install.log EXIT=0
+2026-12-09T11:13:41.3010470Z STEP pip-check.log
+2026-12-09T11:13:41.4843148Z RESULT pip-check.log EXIT=0
+2026-12-09T11:13:41.4849874Z STEP client-import.log
+2026-12-09T11:13:41.5730163Z RESULT client-import.log EXIT=0
+2026-12-09T11:13:41.5731083Z OGK_TRANSPORT_PREP {"profile": "server", "status": "PASS_DEPENDENCIES_ONLY", "new_wheel": "websockets-17.4-py3-none-any.whl", "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9", "native_acceptance": "NOT RUN"}
+2026-12-09T11:13:42.5784506Z OGK_TRANSPORT_WIRE {"https": "TLSv1.2", "wss": "TLSv1.3", "wrong_pin": "REJECTED_BEFORE_UPGRADE", "untrusted_certificate": "REJECTED", "wrong_hostname": "REJECTED", "unauthorized_upgrade": 403, "accepted_ws_sessions": 1, "telemetry_provider_calls": 0, "status": "PASS_SYNTHETIC_WIRE", "interfaces": ["lo"], "namespace_egress_exit": 101, "monitored_egress_attempts": [], "log_canary_leaks": 0, "backend": "websockets-sansio", "versions": {"fastapi": "0.166.0", "uvicorn": "0.56.0", "websockets": "17.4"}}

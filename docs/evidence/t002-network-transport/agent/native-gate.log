@@ -1,0 +1,62 @@
+{
+  "profile": "agent",
+  "scope": "dependency smoke only; no product acceptance",
+  "facts": {
+    "python": [
+      3,
+      13,
+      17
+    ],
+    "system": "Windows",
+    "machine": "AMD64",
+    "bits": 64,
+    "windows_major": 10,
+    "windows_build": 20348,
+    "windows_product_type": 3,
+    "sqlite": "3.50.4",
+    "tls12": true
+  },
+  "checks": [
+    {
+      "name": "python",
+      "version": "3.13.17",
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "sqlite",
+      "version": "3.50.4",
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "tls12",
+      "version": null,
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "agent_platform",
+      "version": null,
+      "status": "BLOCKED",
+      "reason": "windows_10_11_x64_required"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "status": "PASS",
+      "reason": "import_ok"
+    },
+    {
+      "name": "pywin32",
+      "version": null,
+      "status": "BLOCKED",
+      "reason": "windows_target_required"
+    }
+  ],
+  "status": "BLOCKED",
+  "native_acceptance": "NOT RUN"
+}
+
+
+EXIT_CODE=2

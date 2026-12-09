@@ -1,0 +1,26 @@
+{
+  "run": 48289130328,
+  "execution_commit": "3df67d2ff9d1cf472b178df765d8155f06705636",
+  "job_id": 148251643581,
+  "https": "TLSv1.2",
+  "wss": "TLSv1.3",
+  "wrong_pin": "REJECTED_BEFORE_UPGRADE",
+  "untrusted_certificate": "REJECTED",
+  "wrong_hostname": "REJECTED",
+  "unauthorized_upgrade": 403,
+  "accepted_ws_sessions": 1,
+  "telemetry_provider_calls": 0,
+  "status": "PASS_SYNTHETIC_WIRE",
+  "interfaces": [
+    "lo"
+  ],
+  "namespace_egress_exit": 101,
+  "monitored_egress_attempts": [],
+  "log_canary_leaks": 0,
+  "backend": "websockets-sansio",
+  "versions": {
+    "fastapi": "0.166.0",
+    "uvicorn": "0.56.0",
+    "websockets": "17.4"
+  }
+}

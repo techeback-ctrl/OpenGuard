@@ -1,0 +1,33 @@
+{
+  "queries": [
+    {
+      "package": {
+        "name": "psutil",
+        "ecosystem": "PyPI"
+      },
+      "version": "7.2.2"
+    },
+    {
+      "package": {
+        "name": "pywin32",
+        "ecosystem": "PyPI"
+      },
+      "version": "312"
+    },
+    {
+      "package": {
+        "name": "websockets",
+        "ecosystem": "PyPI"
+      },
+      "version": "17.4"
+    }
+  ],
+  "response": {
+    "results": [
+      {},
+      {},
+      {}
+    ]
+  },
+  "utc": "2026-12-09T11:13:33.538095+00:00"
+}

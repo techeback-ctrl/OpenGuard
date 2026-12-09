@@ -1,0 +1,9 @@
+Local staged Linux CPython 3.13.5, pytest 9.0.2; no full checkout.
+Baseline: 84 passed in 4.59s
+RED: 11 failed, 1 passed in 0.11s; EXIT_CODE=1
+GREEN: 12 passed in 0.07s
+Regression: 96 passed in 5.13s
+BA: {"result": "PASS", "browser": "144.0.7559.96", "source_blob": "65ea38ffba426f56621375f8b501a20a39d74c35", "errors": [], "blocked_requests": []}
+ASSERTIONS 123 SCREENSHOTS 13
+Changed/new code max 250 lines/file, 29 lines/function; staged max 264 lines/file.
+Local archive 45 files, CRC OK; SHA-256 8abf93c3ec69c4138e7f3b95eb2e3c83e6e9cde46ab71ea1704ef5f9501f9a05

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "psutil",
+    "version": "7.2.2",
+    "filename": "psutil-7.2.2-cp37-abi3-win_amd64.whl",
+    "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+    "bytes": 137737,
+    "url": "https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Homepage": "https://github.com/giampaolo/psutil"
+    },
+    "checked_utc": "2026-12-09T11:13:32.934875+00:00",
+    "registry": "https://pypi.org/pypi/psutil/7.2.2/json",
+    "provenance": "https://pypi.org/integrity/psutil/7.2.2/psutil-7.2.2-cp37-abi3-win_amd64.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "pywin32",
+    "version": "312",
+    "filename": "pywin32-312-cp313-cp313-win_amd64.whl",
+    "sha256": "c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9",
+    "bytes": 6914298,
+    "url": "https://files.pythonhosted.org/packages/ba/db/36a78e3403099d31d9746d13fdcde5accc43c1155f375a34d15983a479a7/pywin32-312-cp313-cp313-win_amd64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Bugs": "https://github.com/mhammond/pywin32/issues",
+      "Changes": "https://github.com/mhammond/pywin32/blob/main/CHANGES.md",
+      "Docs": "https://mhammond.github.io/pywin32/",
+      "Homepage": "https://github.com/mhammond/pywin32",
+      "Mailing List": "https://mail.python.org/mailman/listinfo/python-win32",
+      "Support Requests": "https://github.com/mhammond/pywin32/discussions"
+    },
+    "checked_utc": "2026-12-09T11:13:33.131259+00:00",
+    "registry": "https://pypi.org/pypi/pywin32/312/json",
+    "provenance": "https://pypi.org/integrity/pywin32/312/pywin32-312-cp313-cp313-win_amd64.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "websockets",
+    "version": "17.4",
+    "filename": "websockets-17.4-py3-none-any.whl",
+    "sha256": "c6bd2c9781915592b209160d0f017d4c7c82ad53075e6b0c24d2a89299e7f9e9",
+    "bytes": 212900,
+    "url": "https://files.pythonhosted.org/packages/eb/27/9db924cb0dbf22eade78d98fbae77790f9bf6bc729e6ab29aef9d68e4156/websockets-17.4-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://websockets.readthedocs.io/en/stable/project/changelog.html",
+      "Documentation": "https://websockets.readthedocs.io/",
+      "Funding": "https://tidelift.com/subscription/pkg/pypi-websockets?utm_source=pypi-websockets&utm_medium=referral&utm_campaign=readme",
+      "Homepage": "https://github.com/python-websockets/websockets",
+      "Tracker": "https://github.com/python-websockets/websockets/issues"
+    },
+    "checked_utc": "2026-12-09T11:13:33.271781+00:00",
+    "registry": "https://pypi.org/pypi/websockets/17.4/json",
+    "provenance": "https://pypi.org/integrity/websockets/17.4/websockets-17.4-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  }
+]

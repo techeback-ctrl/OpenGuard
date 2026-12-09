@@ -88,8 +88,12 @@ def read_pins(lock, header):
     return pins
 
 
-def check_roots(profile, pins):
-    if not ROOTS[profile] <= pins.keys():
+def selected_roots(profile, transport):
+    return ROOTS[profile] | ({"websockets"} if transport else set())
+
+
+def check_roots(profile, pins, transport=False):
+    if not selected_roots(profile, transport) <= pins.keys():
         raise InvalidLock("required_root_missing")
     if profile == "server" and "pywin32" in pins:
         raise InvalidLock("windows_dependency_in_server_lock")
@@ -179,8 +183,8 @@ def active_requirement(req, extras, target):
                                  for extra in {"", *extras})
 
 
-def validate_closure(profile, pins, requirements, target):
-    queue = [(name, frozenset()) for name in sorted(ROOTS[profile])]
+def validate_closure(profile, pins, requirements, target, transport=False):
+    queue = [(name, frozenset()) for name in sorted(selected_roots(profile, transport))]
     seen, reached = set(), set()
     while queue:
         name, extras = queue.pop()
@@ -209,18 +213,18 @@ def report(profile, status, issues, count=0):
             "installation": "NOT RUN", "native_acceptance": "NOT RUN"}
 
 
-def evaluate(profile, lock, wheelhouse, target):
+def evaluate(profile, lock, wheelhouse, target, transport=False):
     try:
         header = target_header(profile, target)
         pins = read_pins(lock, header)
-        check_roots(profile, pins)
+        check_roots(profile, pins, transport)
         matches = known_advisory_matches(pins)
         if matches:
             return report(profile, "FAIL", matches)
         wheels = index_wheels(wheelhouse, pins, target)
         requirements = {name: wheel_requirements(name, pins[name], path, target)
                         for name, path in wheels.items()}
-        validate_closure(profile, pins, requirements, target)
+        validate_closure(profile, pins, requirements, target, transport)
     except MissingInput as exc:
         return report(profile, "BLOCKED", [str(exc)])
     except InvalidLock as exc:
@@ -235,8 +239,9 @@ def main():
     parser.add_argument("--profile", choices=ROOTS, required=True)
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--wheelhouse", type=Path, required=True)
+    parser.add_argument("--transport", action="store_true", help="Require WebSocket transport root")
     args = parser.parse_args()
-    result = evaluate(args.profile, args.lock, args.wheelhouse, host_target())
+    result = evaluate(args.profile, args.lock, args.wheelhouse, host_target(), args.transport)
     print(json.dumps(result, indent=2))
     return EXIT[result["status"]]
 
