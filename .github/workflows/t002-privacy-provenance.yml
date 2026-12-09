@@ -1,0 +1,29 @@
+name: T002 bounded privacy and provenance lab
+on:
+  push:
+    branches: [lab/t002-privacy-provenance]
+    paths: [.github/workflows/t002-privacy-provenance.yml]
+permissions:
+  contents: read
+concurrency:
+  group: t002-privacy-provenance
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/lab/t002-privacy-provenance'
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [privacy_run, provenance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Execute bounded synthetic verification
+        run: python -B tools/t002_${{ matrix.task }}.py
