@@ -1,0 +1,4 @@
+{"facts": {"python": [3, 13, 17], "system": "Windows", "machine": "AMD64", "bits": 64, "windows_major": 10, "windows_build": 20348, "windows_product_type": 3, "sqlite": "3.50.4", "tls12": true}, "checks": {"psutil": {"version": "7.2.2", "status": "PASS", "reason": "import_ok"}, "pywin32": {"version": "312", "status": "PASS", "reason": "import_ok"}}, "scope": "Windows hosted runner import only", "native_acceptance": "NOT RUN"}
+
+
+EXIT_CODE=0

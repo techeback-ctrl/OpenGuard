@@ -1,0 +1,11 @@
+{
+  "profile": "agent",
+  "python": "3.13.17",
+  "platform": "Windows",
+  "machine": "AMD64",
+  "utc": "2026-12-09T09:45:09.776921+00:00",
+  "status": "PASS_REGISTRY_HASH_OSV_INSTALL_SMOKE_ONLY",
+  "stage": "complete",
+  "publisher_attestation_verification": "NOT RUN",
+  "native_acceptance": "NOT RUN"
+}

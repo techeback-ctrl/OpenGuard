@@ -1,0 +1,6 @@
+{
+  "feed": "https://api.osv.dev/v1/querybatch",
+  "queried": 6,
+  "matches": [],
+  "status": "PASS_KNOWN_OSV_ONLY"
+}

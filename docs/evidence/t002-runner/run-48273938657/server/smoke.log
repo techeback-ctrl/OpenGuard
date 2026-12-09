@@ -1,0 +1,62 @@
+{
+  "profile": "server",
+  "scope": "dependency smoke only; no product acceptance",
+  "facts": {
+    "python": [
+      3,
+      13,
+      18
+    ],
+    "system": "Linux",
+    "machine": "x86_64",
+    "bits": 64,
+    "windows_major": null,
+    "windows_build": null,
+    "windows_product_type": null,
+    "sqlite": "3.45.1",
+    "tls12": true
+  },
+  "checks": [
+    {
+      "name": "python",
+      "version": "3.13.18",
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "sqlite",
+      "version": "3.45.1",
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "tls12",
+      "version": null,
+      "status": "PASS",
+      "reason": "available"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.166.0",
+      "status": "PASS",
+      "reason": "import_ok"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "status": "PASS",
+      "reason": "import_ok"
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.1.10",
+      "status": "PASS",
+      "reason": "import_ok"
+    }
+  ],
+  "status": "PASS",
+  "native_acceptance": "NOT RUN"
+}
+
+
+EXIT_CODE=0

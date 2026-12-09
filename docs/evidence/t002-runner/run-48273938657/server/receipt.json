@@ -1,0 +1,11 @@
+{
+  "profile": "server",
+  "python": "3.13.18",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "utc": "2026-12-09T09:45:03.347228+00:00",
+  "status": "PASS_REGISTRY_HASH_OSV_INSTALL_SMOKE_ONLY",
+  "stage": "complete",
+  "publisher_attestation_verification": "NOT RUN",
+  "native_acceptance": "NOT RUN"
+}

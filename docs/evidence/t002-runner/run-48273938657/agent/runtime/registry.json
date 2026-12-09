@@ -1,0 +1,41 @@
+[
+  {
+    "name": "psutil",
+    "version": "7.2.2",
+    "filename": "psutil-7.2.2-cp37-abi3-win_amd64.whl",
+    "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+    "bytes": 137737,
+    "url": "https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Homepage": "https://github.com/giampaolo/psutil"
+    },
+    "checked_utc": "2026-12-09T09:45:12.709589+00:00",
+    "registry": "https://pypi.org/pypi/psutil/7.2.2/json",
+    "provenance": "https://pypi.org/integrity/psutil/7.2.2/psutil-7.2.2-cp37-abi3-win_amd64.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "pywin32",
+    "version": "312",
+    "filename": "pywin32-312-cp313-cp313-win_amd64.whl",
+    "sha256": "c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9",
+    "bytes": 6914298,
+    "url": "https://files.pythonhosted.org/packages/ba/db/36a78e3403099d31d9746d13fdcde5accc43c1155f375a34d15983a479a7/pywin32-312-cp313-cp313-win_amd64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Bugs": "https://github.com/mhammond/pywin32/issues",
+      "Changes": "https://github.com/mhammond/pywin32/blob/main/CHANGES.md",
+      "Docs": "https://mhammond.github.io/pywin32/",
+      "Homepage": "https://github.com/mhammond/pywin32",
+      "Mailing List": "https://mail.python.org/mailman/listinfo/python-win32",
+      "Support Requests": "https://github.com/mhammond/pywin32/discussions"
+    },
+    "checked_utc": "2026-12-09T09:45:12.947973+00:00",
+    "registry": "https://pypi.org/pypi/pywin32/312/json",
+    "provenance": "https://pypi.org/integrity/pywin32/312/pywin32-312-cp313-cp313-win_amd64.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  }
+]

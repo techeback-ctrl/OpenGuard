@@ -1,0 +1,303 @@
+[
+  {
+    "name": "annotated-doc",
+    "version": "0.0.7",
+    "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+    "sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+    "bytes": 5286,
+    "url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://github.com/fastapi/annotated-doc/release-notes.md",
+      "Documentation": "https://github.com/fastapi/annotated-doc",
+      "Homepage": "https://github.com/fastapi/annotated-doc",
+      "Issues": "https://github.com/fastapi/annotated-doc/issues",
+      "Repository": "https://github.com/fastapi/annotated-doc"
+    },
+    "checked_utc": "2026-12-09T09:45:05.119972+00:00",
+    "registry": "https://pypi.org/pypi/annotated-doc/0.0.7/json",
+    "provenance": "https://pypi.org/integrity/annotated-doc/0.0.7/annotated_doc-0.0.7-py3-none-any.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.8.0",
+    "filename": "annotated_types-0.8.0-py3-none-any.whl",
+    "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+    "bytes": 13427,
+    "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://github.com/annotated-types/annotated-types/releases",
+      "Homepage": "https://github.com/annotated-types/annotated-types",
+      "Source": "https://github.com/annotated-types/annotated-types"
+    },
+    "checked_utc": "2026-12-09T09:45:05.186945+00:00",
+    "registry": "https://pypi.org/pypi/annotated-types/0.8.0/json",
+    "provenance": "https://pypi.org/integrity/annotated-types/0.8.0/annotated_types-0.8.0-py3-none-any.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "filename": "anyio-4.16.0-py3-none-any.whl",
+    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "bytes": 134521,
+    "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://anyio.readthedocs.io/en/stable/versionhistory.html",
+      "Documentation": "https://anyio.readthedocs.io/en/latest/",
+      "Issue tracker": "https://github.com/agronholm/anyio/issues",
+      "Source code": "https://github.com/agronholm/anyio"
+    },
+    "checked_utc": "2026-12-09T09:45:05.231682+00:00",
+    "registry": "https://pypi.org/pypi/anyio/4.16.0/json",
+    "provenance": "https://pypi.org/integrity/anyio/4.16.0/anyio-4.16.0-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "filename": "click-8.5.1-py3-none-any.whl",
+    "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "bytes": 126163,
+    "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changes": "https://click.palletsprojects.com/page/changes/",
+      "Chat": "https://discord.gg/pallets",
+      "Documentation": "https://click.palletsprojects.com/",
+      "Donate": "https://palletsprojects.com/donate",
+      "Source": "https://github.com/pallets/click/"
+    },
+    "checked_utc": "2026-12-09T09:45:05.299678+00:00",
+    "registry": "https://pypi.org/pypi/click/8.5.1/json",
+    "provenance": "https://pypi.org/integrity/click/8.5.1/click-8.5.1-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "fastapi",
+    "version": "0.166.0",
+    "filename": "fastapi-0.166.0-py3-none-any.whl",
+    "sha256": "1fe7c83e328de6931066ac4c46eb442a5591ea4aa7232373d61cc61e606b0011",
+    "bytes": 161541,
+    "url": "https://files.pythonhosted.org/packages/df/48/610571d52434f658a11439e19273e8231c3de266533137153d998c017670/fastapi-0.166.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://fastapi.tiangolo.com/release-notes/",
+      "Documentation": "https://fastapi.tiangolo.com/",
+      "Homepage": "https://github.com/fastapi/fastapi",
+      "Issues": "https://github.com/fastapi/fastapi/issues",
+      "Repository": "https://github.com/fastapi/fastapi"
+    },
+    "checked_utc": "2026-12-09T09:45:05.381247+00:00",
+    "registry": "https://pypi.org/pypi/fastapi/0.166.0/json",
+    "provenance": "https://pypi.org/integrity/fastapi/0.166.0/fastapi-0.166.0-py3-none-any.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "filename": "h11-0.16.0-py3-none-any.whl",
+    "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+    "bytes": 37515,
+    "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Homepage": "https://github.com/python-hyper/h11"
+    },
+    "checked_utc": "2026-12-09T09:45:05.447012+00:00",
+    "registry": "https://pypi.org/pypi/h11/0.16.0/json",
+    "provenance": "https://pypi.org/integrity/h11/0.16.0/h11-0.16.0-py3-none-any.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "idna",
+    "version": "3.21",
+    "filename": "idna-3.21-py3-none-any.whl",
+    "sha256": "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7",
+    "bytes": 69750,
+    "url": "https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://github.com/kjd/idna/blob/master/HISTORY.md",
+      "Issue tracker": "https://github.com/kjd/idna/issues",
+      "Source": "https://github.com/kjd/idna"
+    },
+    "checked_utc": "2026-12-09T09:45:05.492217+00:00",
+    "registry": "https://pypi.org/pypi/idna/3.21/json",
+    "provenance": "https://pypi.org/integrity/idna/3.21/idna-3.21-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "opentelemetry-api",
+    "version": "1.46.1",
+    "filename": "opentelemetry_api-1.46.1-py3-none-any.whl",
+    "sha256": "d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5",
+    "bytes": 65371,
+    "url": "https://files.pythonhosted.org/packages/f1/f0/20152aa78eaed1f3546b5ab5694084370244c562f930f74c4ad8a31170dd/opentelemetry_api-1.46.1-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Homepage": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api",
+      "Repository": "https://github.com/open-telemetry/opentelemetry-python"
+    },
+    "checked_utc": "2026-12-09T09:45:05.560972+00:00",
+    "registry": "https://pypi.org/pypi/opentelemetry-api/1.46.1/json",
+    "provenance": "https://pypi.org/integrity/opentelemetry-api/1.46.1/opentelemetry_api-1.46.1-py3-none-any.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4",
+    "filename": "pydantic-2.14.4-py3-none-any.whl",
+    "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+    "bytes": 494865,
+    "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://pydantic.dev/docs/validation/latest/get-started/changelog/",
+      "Documentation": "https://pydantic.dev/docs/validation/latest/get-started/",
+      "Funding": "https://github.com/sponsors/samuelcolvin",
+      "Homepage": "https://github.com/pydantic/pydantic",
+      "Source": "https://github.com/pydantic/pydantic"
+    },
+    "checked_utc": "2026-12-09T09:45:05.629246+00:00",
+    "registry": "https://pypi.org/pypi/pydantic/2.14.4/json",
+    "provenance": "https://pypi.org/integrity/pydantic/2.14.4/pydantic-2.14.4-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "pydantic-core",
+    "version": "2.50.5",
+    "filename": "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "cbfde3ad127786f1dea1a6cd89a5eb824a16203f24743ad2b4e07506f43bc844",
+    "bytes": 2264332,
+    "url": "https://files.pythonhosted.org/packages/13/c2/62015187d0e986dafc530ea4df390fce3d3379c744959148806668d40ab9/pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Funding": "https://github.com/sponsors/samuelcolvin",
+      "Homepage": "https://github.com/pydantic",
+      "Source": "https://github.com/pydantic/pydantic/tree/main/pydantic-core"
+    },
+    "checked_utc": "2026-12-09T09:45:05.700743+00:00",
+    "registry": "https://pypi.org/pypi/pydantic-core/2.50.5/json",
+    "provenance": "https://pypi.org/integrity/pydantic-core/2.50.5/pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/provenance",
+    "attestation": "NOT_AVAILABLE"
+  },
+  {
+    "name": "sqlalchemy",
+    "version": "2.1.10",
+    "filename": "sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "13011ec69ef10051745d25073c74e37192df6049e3d6129e14f94b6fea016528",
+    "bytes": 4687011,
+    "url": "https://files.pythonhosted.org/packages/f3/69/126faa5e4f5949fe91746f88af11226cff45dbff8f5ccf92a0e39de6c06c/sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://docs.sqlalchemy.org/latest/changelog/index.html",
+      "Discussions": "https://github.com/sqlalchemy/sqlalchemy/discussions",
+      "Documentation": "https://docs.sqlalchemy.org",
+      "Homepage": "https://www.sqlalchemy.org",
+      "Issue Tracker": "https://github.com/sqlalchemy/sqlalchemy/issues",
+      "Source Code": "https://github.com/sqlalchemy/sqlalchemy"
+    },
+    "checked_utc": "2026-12-09T09:45:05.835170+00:00",
+    "registry": "https://pypi.org/pypi/sqlalchemy/2.1.10/json",
+    "provenance": "https://pypi.org/integrity/sqlalchemy/2.1.10/sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "starlette",
+    "version": "1.10.0",
+    "filename": "starlette-1.10.0-py3-none-any.whl",
+    "sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+    "bytes": 80571,
+    "url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://starlette.dev/release-notes/",
+      "Documentation": "https://starlette.dev/",
+      "Funding": "https://github.com/sponsors/Kludex",
+      "Homepage": "https://github.com/Kludex/starlette",
+      "Source": "https://github.com/Kludex/starlette"
+    },
+    "checked_utc": "2026-12-09T09:45:05.909281+00:00",
+    "registry": "https://pypi.org/pypi/starlette/1.10.0/json",
+    "provenance": "https://pypi.org/integrity/starlette/1.10.0/starlette-1.10.0-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "typing-extensions",
+    "version": "4.16.0",
+    "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "bytes": 45571,
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Bug Tracker": "https://github.com/python/typing_extensions/issues",
+      "Changes": "https://github.com/python/typing_extensions/blob/main/CHANGELOG.md",
+      "Documentation": "https://typing-extensions.readthedocs.io/",
+      "Home": "https://github.com/python/typing_extensions",
+      "Q & A": "https://github.com/python/typing/discussions",
+      "Repository": "https://github.com/python/typing_extensions"
+    },
+    "checked_utc": "2026-12-09T09:45:05.986637+00:00",
+    "registry": "https://pypi.org/pypi/typing-extensions/4.16.0/json",
+    "provenance": "https://pypi.org/integrity/typing-extensions/4.16.0/typing_extensions-4.16.0-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5",
+    "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+    "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+    "bytes": 14874,
+    "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://github.com/pydantic/typing-inspection/blob/main/HISTORY.md",
+      "Documentation": "https://pydantic.github.io/typing-inspection/dev/",
+      "Homepage": "https://github.com/pydantic/typing-inspection",
+      "Source": "https://github.com/pydantic/typing-inspection"
+    },
+    "checked_utc": "2026-12-09T09:45:06.052096+00:00",
+    "registry": "https://pypi.org/pypi/typing-inspection/0.4.5/json",
+    "provenance": "https://pypi.org/integrity/typing-inspection/0.4.5/typing_inspection-0.4.5-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.56.0",
+    "filename": "uvicorn-0.56.0-py3-none-any.whl",
+    "sha256": "978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d",
+    "bytes": 88595,
+    "url": "https://files.pythonhosted.org/packages/89/03/e02c59c64b5e225d7a277e10586ac3e60ddb3c9ee839ce201313520d914a/uvicorn-0.56.0-py3-none-any.whl",
+    "registry_hash": "MATCH",
+    "yanked": false,
+    "project_urls": {
+      "Changelog": "https://github.com/Kludex/uvicorn/releases",
+      "Funding": "https://github.com/sponsors/Kludex",
+      "Homepage": "https://uvicorn.dev/",
+      "Source": "https://github.com/Kludex/uvicorn"
+    },
+    "checked_utc": "2026-12-09T09:45:06.118548+00:00",
+    "registry": "https://pypi.org/pypi/uvicorn/0.56.0/json",
+    "provenance": "https://pypi.org/integrity/uvicorn/0.56.0/uvicorn-0.56.0-py3-none-any.whl/provenance",
+    "attestation": "PRESENT_UNVERIFIED"
+  }
+]

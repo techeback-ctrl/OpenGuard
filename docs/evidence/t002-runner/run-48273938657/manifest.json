@@ -1,0 +1,468 @@
+{
+  "run": 48273938657,
+  "execution_commit": "775e259942d56f4409f02d47749f4fd9b7e60295",
+  "summaries": [
+    {
+      "profile": "server",
+      "job_id": 148198671530,
+      "receipt": {
+        "profile": "server",
+        "python": "3.13.18",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "utc": "2026-12-09T09:45:03.347228+00:00",
+        "status": "PASS_REGISTRY_HASH_OSV_INSTALL_SMOKE_ONLY",
+        "stage": "complete",
+        "publisher_attestation_verification": "NOT RUN",
+        "native_acceptance": "NOT RUN"
+      },
+      "groups": {
+        "runtime": {
+          "count": 15,
+          "osv_queried": 15,
+          "osv_matches": 0,
+          "attestation_present": 9,
+          "attestation_unavailable": 6,
+          "versions": [
+            {
+              "name": "annotated-doc",
+              "version": "0.0.7",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "annotated-types",
+              "version": "0.8.0",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "anyio",
+              "version": "4.16.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "click",
+              "version": "8.5.1",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "fastapi",
+              "version": "0.166.0",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "h11",
+              "version": "0.16.0",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "idna",
+              "version": "3.21",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "opentelemetry-api",
+              "version": "1.46.1",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "pydantic",
+              "version": "2.14.4",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "pydantic-core",
+              "version": "2.50.5",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "sqlalchemy",
+              "version": "2.1.10",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "starlette",
+              "version": "1.10.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "typing-extensions",
+              "version": "4.16.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "typing-inspection",
+              "version": "0.4.5",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "uvicorn",
+              "version": "0.56.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            }
+          ],
+          "pip_check": "No broken requirements found.\n\n\nEXIT_CODE=0",
+          "audit_utc": "2026-12-09T09:45:06.338243+00:00"
+        },
+        "tooling": {
+          "count": 5,
+          "osv_queried": 5,
+          "osv_matches": 0,
+          "attestation_present": 4,
+          "attestation_unavailable": 1,
+          "versions": [
+            {
+              "name": "iniconfig",
+              "version": "2.3.1",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "packaging",
+              "version": "26.4",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "pluggy",
+              "version": "1.7.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "pygments",
+              "version": "2.21.0",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "pytest",
+              "version": "9.2.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            }
+          ],
+          "pip_check": "No broken requirements found.\n\n\nEXIT_CODE=0",
+          "audit_utc": "2026-12-09T09:45:07.378052+00:00"
+        }
+      },
+      "regression": "........................................................................ [ 72%]\n...........................                                              [100%]\n99 passed in 0.62s\n\n\nEXIT_CODE=0",
+      "lock_check": "{\n  \"profile\": \"server\",\n  \"scope\": \"wheel integrity and metadata closure only; no product acceptance\",\n  \"status\": \"PASS\",\n  \"issues\": [],\n  \"verified_wheels\": 15,\n  \"provenance\": \"NOT RUN\",\n  \"vulnerability_audit\": \"NOT RUN\",\n  \"installation\": \"NOT RUN\",\n  \"native_acceptance\": \"NOT RUN\"\n}\n\n\nEXIT_CODE=0",
+      "smoke": "{\n  \"profile\": \"server\",\n  \"scope\": \"dependency smoke only; no product acceptance\",\n  \"facts\": {\n    \"python\": [\n      3,\n      13,\n      18\n    ],\n    \"system\": \"Linux\",\n    \"machine\": \"x86_64\",\n    \"bits\": 64,\n    \"windows_major\": null,\n    \"windows_build\": null,\n    \"windows_product_type\": null,\n    \"sqlite\": \"3.45.1\",\n    \"tls12\": true\n  },\n  \"checks\": [\n    {\n      \"name\": \"python\",\n      \"version\": \"3.13.18\",\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"sqlite\",\n      \"version\": \"3.45.1\",\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"tls12\",\n      \"version\": null,\n      \"status\": \"PASS\",\n      \"reason\": \"available\"\n    },\n    {\n      \"name\": \"fastapi\",\n      \"version\": \"0.166.0\",\n      \"status\": \"PASS\",\n      \"reason\": \"import_ok\"\n    },\n    {\n      \"name\": \"uvicorn\",\n      \"version\": \"0.56.0\",\n      \"status\": \"PASS\",\n      \"reason\": \"import_ok\"\n    },\n    {\n      \"name\": \"SQLAlchemy\",\n      \"version\": \"2.1.10\",\n      \"status\": \"PASS\",\n      \"reason\": \"import_ok\"\n    }\n  ],\n  \"status\": \"PASS\",\n  \"native_acceptance\": \"NOT RUN\"\n}\n\n\nEXIT_CODE=0",
+      "native_gate": null,
+      "files": 27,
+      "bytes": 167628
+    },
+    {
+      "profile": "agent",
+      "job_id": 148198670809,
+      "receipt": {
+        "profile": "agent",
+        "python": "3.13.17",
+        "platform": "Windows",
+        "machine": "AMD64",
+        "utc": "2026-12-09T09:45:09.776921+00:00",
+        "status": "PASS_REGISTRY_HASH_OSV_INSTALL_SMOKE_ONLY",
+        "stage": "complete",
+        "publisher_attestation_verification": "NOT RUN",
+        "native_acceptance": "NOT RUN"
+      },
+      "groups": {
+        "runtime": {
+          "count": 2,
+          "osv_queried": 2,
+          "osv_matches": 0,
+          "attestation_present": 0,
+          "attestation_unavailable": 2,
+          "versions": [
+            {
+              "name": "psutil",
+              "version": "7.2.2",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "pywin32",
+              "version": "312",
+              "attestation": "NOT_AVAILABLE"
+            }
+          ],
+          "pip_check": "No broken requirements found.\r\n\r\n\r\nEXIT_CODE=0",
+          "audit_utc": "2026-12-09T09:45:13.330802+00:00"
+        },
+        "tooling": {
+          "count": 6,
+          "osv_queried": 6,
+          "osv_matches": 0,
+          "attestation_present": 4,
+          "attestation_unavailable": 2,
+          "versions": [
+            {
+              "name": "colorama",
+              "version": "0.4.6",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "iniconfig",
+              "version": "2.3.1",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "packaging",
+              "version": "26.4",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "pluggy",
+              "version": "1.7.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            },
+            {
+              "name": "pygments",
+              "version": "2.21.0",
+              "attestation": "NOT_AVAILABLE"
+            },
+            {
+              "name": "pytest",
+              "version": "9.2.0",
+              "attestation": "PRESENT_UNVERIFIED"
+            }
+          ],
+          "pip_check": "No broken requirements found.\r\n\r\n\r\nEXIT_CODE=0",
+          "audit_utc": "2026-12-09T09:45:16.316979+00:00"
+        }
+      },
+      "regression": "........................................................................ [ 72%]\r\n...........................                                              [100%]\r\n99 passed in 1.63s\r\n\r\n\r\nEXIT_CODE=0",
+      "lock_check": "{\r\n  \"profile\": \"agent\",\r\n  \"scope\": \"wheel integrity and metadata closure only; no product acceptance\",\r\n  \"status\": \"PASS\",\r\n  \"issues\": [],\r\n  \"verified_wheels\": 2,\r\n  \"provenance\": \"NOT RUN\",\r\n  \"vulnerability_audit\": \"NOT RUN\",\r\n  \"installation\": \"NOT RUN\",\r\n  \"native_acceptance\": \"NOT RUN\"\r\n}\r\n\r\n\r\nEXIT_CODE=0",
+      "smoke": "{\"facts\": {\"python\": [3, 13, 17], \"system\": \"Windows\", \"machine\": \"AMD64\", \"bits\": 64, \"windows_major\": 10, \"windows_build\": 20348, \"windows_product_type\": 3, \"sqlite\": \"3.50.4\", \"tls12\": true}, \"checks\": {\"psutil\": {\"version\": \"7.2.2\", \"status\": \"PASS\", \"reason\": \"import_ok\"}, \"pywin32\": {\"version\": \"312\", \"status\": \"PASS\", \"reason\": \"import_ok\"}}, \"scope\": \"Windows hosted runner import only\", \"native_acceptance\": \"NOT RUN\"}\r\n\r\n\r\nEXIT_CODE=0",
+      "native_gate": "{\r\n  \"profile\": \"agent\",\r\n  \"scope\": \"dependency smoke only; no product acceptance\",\r\n  \"facts\": {\r\n    \"python\": [\r\n      3,\r\n      13,\r\n      17\r\n    ],\r\n    \"system\": \"Windows\",\r\n    \"machine\": \"AMD64\",\r\n    \"bits\": 64,\r\n    \"windows_major\": 10,\r\n    \"windows_build\": 20348,\r\n    \"windows_product_type\": 3,\r\n    \"sqlite\": \"3.50.4\",\r\n    \"tls12\": true\r\n  },\r\n  \"checks\": [\r\n    {\r\n      \"name\": \"python\",\r\n      \"version\": \"3.13.17\",\r\n      \"status\": \"PASS\",\r\n      \"reason\": \"available\"\r\n    },\r\n    {\r\n      \"name\": \"sqlite\",\r\n      \"version\": \"3.50.4\",\r\n      \"status\": \"PASS\",\r\n      \"reason\": \"available\"\r\n    },\r\n    {\r\n      \"name\": \"tls12\",\r\n      \"version\": null,\r\n      \"status\": \"PASS\",\r\n      \"reason\": \"available\"\r\n    },\r\n    {\r\n      \"name\": \"agent_platform\",\r\n      \"version\": null,\r\n      \"status\": \"BLOCKED\",\r\n      \"reason\": \"windows_10_11_x64_required\"\r\n    },\r\n    {\r\n      \"name\": \"psutil\",\r\n      \"version\": \"7.2.2\",\r\n      \"status\": \"PASS\",\r\n      \"reason\": \"import_ok\"\r\n    },\r\n    {\r\n      \"name\": \"pywin32\",\r\n      \"version\": null,\r\n      \"status\": \"BLOCKED\",\r\n      \"reason\": \"windows_target_required\"\r\n    }\r\n  ],\r\n  \"status\": \"BLOCKED\",\r\n  \"native_acceptance\": \"NOT RUN\"\r\n}\r\n\r\n\r\nEXIT_CODE=2",
+      "files": 19,
+      "bytes": 56924
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/lock-check.log",
+      "sha256": "317cdb3578251d4b67c16272c63eca105669e14a6ed23484350a219d5e8707c3",
+      "bytes": 306
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/receipt.json",
+      "sha256": "c4659f9147511707627e6e401248f607f9beb8efdc89b37887ea6b7c3805f118",
+      "bytes": 305
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/regression.log",
+      "sha256": "23e106024b5e1ba4e9423661e95c2e163918e376bde3476505c9ad7e06eef4e6",
+      "bytes": 193
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/anyio-4.16.0-py3-none-any.whl.provenance.json",
+      "sha256": "758861355ee7271263834e4c66f132c88fdf45370a4173b60f223fe7523662d2",
+      "bytes": 10851
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/audit.json",
+      "sha256": "3131ba53dfe2ba6027a136ed751f8f72a4f2e9633f1fac489407ae2ddd981887",
+      "bytes": 119
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/click-8.5.1-py3-none-any.whl.provenance.json",
+      "sha256": "fed6df331f737304d2c7284b35b74acc5ed2a8ed2ee4c4236e98187f7ee87e99",
+      "bytes": 10670
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/idna-3.21-py3-none-any.whl.provenance.json",
+      "sha256": "562312131929715533916306e9569a2451a75cd98c995405fbfc45412b398c69",
+      "bytes": 10204
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/osv-raw.json",
+      "sha256": "1e947c1179dc66f48c81a19b19850d3295e4a8fae66ca2c028923c11d20802d1",
+      "bytes": 2130
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/pip-check.log",
+      "sha256": "663ef1d0aaaffe7835f30a95948efacfaa36d7b8d838b658982630313c1c50b9",
+      "bytes": 44
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/pydantic-2.14.4-py3-none-any.whl.provenance.json",
+      "sha256": "08011a9d6897b27a27601739f8da4ff48140b5141f9ad50f753774d7b13c00c3",
+      "bytes": 10996
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/registry.json",
+      "sha256": "6f5c10d45f4ffb1d47eaf24b8913719e375be55b8c61ac9d43a58d65960201b0",
+      "bytes": 15074
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/requirements.lock",
+      "sha256": "e13d6885792bfd77268db3b8d7afc6caf093bd4a8159e92fc9e4ed14a3c15c35",
+      "bytes": 1503
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/sqlalchemy-2.1.10-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.provenance.json",
+      "sha256": "4e561a4dfd9caaf94f0f7fee7c495eec2365af3f85d70d1ceb9c7de3631b4f16",
+      "bytes": 11047
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/starlette-1.10.0-py3-none-any.whl.provenance.json",
+      "sha256": "f22b8523fc179035874ad640694c5a9fd4663e1314ec54b5506ad791f17d153f",
+      "bytes": 10597
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/typing_extensions-4.16.0-py3-none-any.whl.provenance.json",
+      "sha256": "30a6fe4f1d02983e17fea876a115a4581a227804035ba40aed6fe076ba43f027",
+      "bytes": 11220
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/typing_inspection-0.4.5-py3-none-any.whl.provenance.json",
+      "sha256": "0916882702ffa8480e48166e09430a4d676614fd619cab4c8847fd7afc2c48c9",
+      "bytes": 10489
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/runtime/uvicorn-0.56.0-py3-none-any.whl.provenance.json",
+      "sha256": "66e37a0b9bb058d1a74f85e5623c7541512d19adc1b730f8a4b05a4300d1290d",
+      "bytes": 10531
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/smoke.log",
+      "sha256": "9855ba0c43fb14654c5efd8b3c5da492309735fd7af7da4e2934c3353e0e1ae9",
+      "bytes": 1133
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/audit.json",
+      "sha256": "b72f8f579b6fe9fa36f8c77d6dd231e16ed6198eb4c5d35c8e26a6b175f6f640",
+      "bytes": 118
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/iniconfig-2.3.1-py3-none-any.whl.provenance.json",
+      "sha256": "f3712643c48b4c0620bc2a5fbeaa5e90278d4dd19a23b67d242e831838d57b6d",
+      "bytes": 10925
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/osv-raw.json",
+      "sha256": "e0c422dfa8d0a2879a9c7a7e62f50e5c7fb68dd599d0eb7a33b46542d95365a2",
+      "bytes": 768
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/packaging-26.4-py3-none-any.whl.provenance.json",
+      "sha256": "1792be99c65b334af612e875d9d54685619932c6990d66368a6350c0faba0a93",
+      "bytes": 10731
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/pip-check.log",
+      "sha256": "663ef1d0aaaffe7835f30a95948efacfaa36d7b8d838b658982630313c1c50b9",
+      "bytes": 44
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/pluggy-1.7.0-py3-none-any.whl.provenance.json",
+      "sha256": "5b2d764f84c7047f5e27217888322b0b6e14edc4af770144ea532b3e659e9581",
+      "bytes": 10979
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/pytest-9.2.0-py3-none-any.whl.provenance.json",
+      "sha256": "013efd0b496ca8412c146047fa8faf20e90a5d43303ba78d19a7e063eea2a919",
+      "bytes": 11415
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/registry.json",
+      "sha256": "780123b6e337df96b44b9cf28c7eff89b2e241537d525e2a9ca649264795077a",
+      "bytes": 4739
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/server/tooling/requirements.lock",
+      "sha256": "83255c1eacd31cd8766692da9c7be9ae704b84c21fe77771eca4c07f2d8edfd3",
+      "bytes": 497
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/lock-check.log",
+      "sha256": "c810a20aad139c376cab36193076caf918f1903b5dea048960c300a4b42a2efa",
+      "bytes": 318
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/native-gate.log",
+      "sha256": "f2fd87e2cdb5cb53853b29d50a7299ba9b0f608205200c1f6f4d913d72d4b27a",
+      "bytes": 1224
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/receipt.json",
+      "sha256": "dd6e4a4c0be8f19fb6b76343015b803629a29b89cbf5c2fce891c7dea7f0cb27",
+      "bytes": 316
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/regression.log",
+      "sha256": "4bf55924e37ae35213f8d0bc24b73598641938c09200aeb79128f73d93a15886",
+      "bytes": 199
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/runtime/audit.json",
+      "sha256": "b85e754db759b6c589b7c56f546cdd0b0fe99b0bfa6c67ea17534332d8a735c4",
+      "bytes": 124
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/runtime/osv-raw.json",
+      "sha256": "fdb323b70ecf40e13bea43cafe2d1af970219e8ed953b48f91b356a76598f095",
+      "bytes": 394
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/runtime/pip-check.log",
+      "sha256": "4912d5f919e72bccd080a39b01692a0de31e5fcc0b4aee78ca10c0bc26b5e1b8",
+      "bytes": 48
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/runtime/registry.json",
+      "sha256": "b170eaf2b24437c129c97e247b38e8382df81911fa9c98370aeef1bee3a76607",
+      "bytes": 1923
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/runtime/requirements.lock",
+      "sha256": "ea56a2d737919d11ec7e3f816cb382f9c8c76aa708b2f35d94702d5905c41025",
+      "bytes": 226
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/smoke.log",
+      "sha256": "bd12cbf7ca6631f1fa1cf68bc0574dc601a949decc5d176a0c3d344f6bed4cd6",
+      "bytes": 448
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/audit.json",
+      "sha256": "94aeba27bc323a643cbbc5a60cd35ea047bbb55f0a5eedc4d16e75035d664f89",
+      "bytes": 124
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/iniconfig-2.3.1-py3-none-any.whl.provenance.json",
+      "sha256": "fe9613715c1d462493067ec091c8ea33a8f6fcfb3468aa892b394a8fe7e3e532",
+      "bytes": 10998
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/osv-raw.json",
+      "sha256": "761c35f3b89f03e7bdf74b25886367d93664eb5fd9e749d44637e5071ce6eafa",
+      "bytes": 957
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/packaging-26.4-py3-none-any.whl.provenance.json",
+      "sha256": "543d22f6c5ece946a797625d3a1414e1b6bdb3c787e876a9842c2d3cbd7fd08d",
+      "bytes": 10803
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/pip-check.log",
+      "sha256": "4912d5f919e72bccd080a39b01692a0de31e5fcc0b4aee78ca10c0bc26b5e1b8",
+      "bytes": 48
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/pluggy-1.7.0-py3-none-any.whl.provenance.json",
+      "sha256": "ca12788d39cb5b23c4fa53775024c85c25f98d5c65b84e0c9ceea0088ab02051",
+      "bytes": 11056
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/pytest-9.2.0-py3-none-any.whl.provenance.json",
+      "sha256": "0a18d6fe4b2edb8efae79e1b8e98fe887163d9ccf0f2b817282f4ff26a23cb92",
+      "bytes": 11493
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/registry.json",
+      "sha256": "2ac8be3794c459bd0fed60452f8cbcf04a290e767e3f091cae1f0b331a7f78eb",
+      "bytes": 5626
+    },
+    {
+      "path": "docs/evidence/t002-runner/run-48273938657/agent/tooling/requirements.lock",
+      "sha256": "f5a8df9e4b4110b445f8d9055709f9915109a9addf0d88c1206ca17f33582931",
+      "bytes": 599
+    }
+  ]
+}

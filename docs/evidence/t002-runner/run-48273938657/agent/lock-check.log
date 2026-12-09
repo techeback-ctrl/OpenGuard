@@ -1,0 +1,14 @@
+{
+  "profile": "agent",
+  "scope": "wheel integrity and metadata closure only; no product acceptance",
+  "status": "PASS",
+  "issues": [],
+  "verified_wheels": 2,
+  "provenance": "NOT RUN",
+  "vulnerability_audit": "NOT RUN",
+  "installation": "NOT RUN",
+  "native_acceptance": "NOT RUN"
+}
+
+
+EXIT_CODE=0
