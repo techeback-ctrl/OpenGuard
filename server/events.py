@@ -5,6 +5,7 @@ from contextlib import closing
 from server.db import connect
 from server.device_auth import lookup_device, now_us
 from server.retention import deletion_state, erase_child_activity, pending_for_device
+from shared.commands import timestamp
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
 from shared.policy import canonical, valid_key
@@ -133,10 +134,13 @@ class Events:
                    (device, key, fingerprint, event["ts"]+RETENTION_US))
         return 200
 
-    def cleanup(self):
+    def cleanup(self, *, now=None):
+        now = self.clock() if now is None else now
+        if not timestamp(now):
+            raise ValueError("invalid retention time")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
-            purge_expired(db, self.clock())
+            purge_expired(db, now)
             db.commit()
 
     def advance_deletion(self, child):
