@@ -12,7 +12,7 @@ from packaging.utils import parse_wheel_filename
 
 ROOT = Path("docs/evidence")
 BASE = ROOT / "t002-network-transport"
-REPLACE = {"pydantic-core", "cffi", "cryptography"}
+REPLACE = {"pydantic-core", "cffi", "cryptography", "sqlalchemy"}
 INPUTS = [BASE/"server/runtime/requirements.lock",
           BASE/"agent/runtime/requirements.lock",
           ROOT/"device-enrollment/requirements-linux-cp313.lock"]
