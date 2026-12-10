@@ -9,8 +9,7 @@ PERIODS = ("day", "week")
 
 
 def from_us(value, zone=timezone.utc):
-    return datetime(1970, 1, 1, tzinfo=timezone.utc).astimezone(zone) + timedelta(0) if value == 0 else (
-        datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=value)).astimezone(zone)
+    return (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=value)).astimezone(zone)
 
 
 def window(now, period, zone_name):
