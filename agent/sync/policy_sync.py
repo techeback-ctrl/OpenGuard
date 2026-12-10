@@ -18,3 +18,33 @@ class PolicySync:
         if type(envelope.get("version")) is not int or envelope["version"] < latest:
             raise ValueError("policy older than authenticated advertisement")
         return self.cache.accept(envelope)
+
+class SyncCycle:
+    """A caller-driven heartbeat cycle; verified policy remains inactive."""
+    def __init__(self, heartbeat, policy):
+        self.heartbeat, self.policy = heartbeat, policy
+        self.policy_state = "not_synced"
+
+    def tick(self, token, payload):
+        current = self.policy.cache.current()
+        request = {**payload, "device_id": self.policy.cache.device,
+                   "policy_version": current["version"] if current else 0}
+        reply = self.heartbeat.tick(token, request)
+        if reply is None:
+            if self.heartbeat.state != "online":
+                self.policy_state = "unavailable"
+            return None
+        try:
+            changed = self.policy.sync(token, reply["latest_policy_version"])
+        except (ValueError, OSError):
+            self.policy_state = "rejected"
+            return reply
+        except Exception as error:
+            from shared.pinned_https import InvalidResponse, RemoteRejected
+            if not isinstance(error, (InvalidResponse, RemoteRejected)):
+                raise
+            self.policy_state = "rejected"
+            return reply
+        self.policy_state = "updated" if changed else "current"
+        return reply
+
