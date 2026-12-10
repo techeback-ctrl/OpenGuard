@@ -12,9 +12,9 @@ Baseline: [308555e](https://github.com/techeback-ctrl/OpenGuard/commit/308555e69
 | 6ed5eed | [48516734742](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48516734742) | GREEN: 344 passed in 87.64s |
 | d983849 | [48517046729](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48517046729) | 350 passed in 91.82s; live API, ownership, deletion and tray source |
 | b9774df | [48517266970](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48517266970) | 356 passed, 1 warning in 80.03s; actual headless Chromium and calendar/ranking |
-| aa08ece | [48517649191](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48517649191) | IN PROGRESS; no final PASS claimed at capture |
+| aa08ece | [48517649191](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48517649191) | 358 passed, 1 warning in 103.71s |
 
-Latest verified passing code: b9774df (356 passed, 1 warning in 80.03s). Ubuntu hosted runner, Python locked dependencies, disposable SQLite and TLS fixtures, loopback-only network namespace. Existing dependency check clean on verified runs. Chromium on the runner, no new Python dependency. The test driver uses a disposable profile, exact fixture SPKI exception and no-sandbox only in the isolated synthetic lab; this is not an app/production browser configuration. Browser-driver WebSocket context-manager deprecation warning and existing Actions Node deprecation warnings are non-blocking; tooling maintenance remains open.
+Latest verified passing code for this report-UI increment: aa08ece (358 passed, 1 warning in 103.71s). Ubuntu hosted runner, Python locked dependencies, disposable SQLite and TLS fixtures, loopback-only network namespace. Existing dependency check clean on verified runs. Chromium on the runner, no new Python dependency. The test driver uses a disposable profile, exact fixture SPKI exception and no-sandbox only in the isolated synthetic lab; this is not an app/production browser configuration. Browser-driver WebSocket context-manager deprecation warning and existing Actions Node deprecation warnings are non-blocking; tooling maintenance remains open.
 
 ## Implementation and access
 
