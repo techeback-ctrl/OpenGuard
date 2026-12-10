@@ -9,7 +9,7 @@ from shared.events import RETENTION_US
 from shared.policy import valid_id
 
 
-def summary(db, child, now):
+def summary(db, child, now, device=None):
     generation, cutoff = deletion_state(db, child)
     if cutoff is not None and cutoff > now:
         return 503, None
@@ -17,7 +17,8 @@ def summary(db, child, now):
     count, duration, dns, earliest = db.execute("""SELECT count(*),
         coalesce(sum(CASE WHEN type='app_stop' THEN duration_sec ELSE 0 END),0),
         coalesce(sum(CASE WHEN type='domain_query' THEN 1 ELSE 0 END),0), min(ts)
-        FROM activity_event WHERE child_id=? AND ts>? AND ts<=?""", (child, lower, now)).fetchone()
+        FROM activity_event WHERE child_id=? AND ts>? AND ts<=?
+        AND (? IS NULL OR device_id=?)""", (child, lower, now, device, device)).fetchone()
     expires = None if earliest is None else earliest+RETENTION_US
     return 200, {"child_id": child, "generation": generation, "deleted_through": cutoff,
                  "event_count": count, "app_duration_sec": duration, "domain_query_count": dns,
@@ -46,4 +47,4 @@ class Reports:
             identity = lookup_device(db, token, now)
             if identity is None:
                 return 401, None
-            return summary(db, identity[1], now)
+            return summary(db, identity[1], now, identity[0])
