@@ -1,0 +1,57 @@
+"""SQLite-backed opaque access credentials; no plaintext token persistence."""
+import hashlib
+import secrets
+import time
+from contextlib import closing
+
+from server.db import connect
+
+
+def digest(token):
+    return hashlib.sha256(token.encode("utf-8")).digest()
+
+
+def now_us():
+    return time.time_ns() // 1000
+
+
+class DeviceAuth:
+    def __init__(self, path, clock=now_us):
+        self.path = path
+        self.clock = clock
+
+    def lookup(self, token):
+        if not token or len(token) > 256:
+            return None
+        with closing(connect(self.path)) as db:
+            return db.execute(
+                """SELECT d.device_id,d.policy_version FROM device_access a
+                JOIN device d ON d.device_id=a.device_id
+                JOIN device_credential c ON c.device_id=d.device_id
+                WHERE a.digest=? AND a.expiry>? AND c.expiry>?
+                AND c.revoked_at IS NULL AND d.status='active'""",
+                (digest(token), self.clock(), self.clock())).fetchone()
+
+    def refresh(self, token):
+        if not token or len(token) > 256:
+            return None
+        now = self.clock()
+        access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        with closing(connect(self.path)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                """SELECT c.device_id FROM device_credential c JOIN device d
+                ON d.device_id=c.device_id WHERE c.refresh_digest=?
+                AND c.expiry>? AND c.revoked_at IS NULL AND d.status='active'""",
+                (digest(token), now)).fetchone()
+            if row is None:
+                db.rollback()
+                return None
+            device = row[0]
+            db.execute("UPDATE device_credential SET refresh_digest=? WHERE device_id=?",
+                       (digest(refresh), device))
+            db.execute("DELETE FROM device_access WHERE device_id=?", (device,))
+            db.execute("INSERT INTO device_access VALUES (?,?,?)",
+                       (digest(access), device, now + 900_000_000))
+            db.commit()
+            return {"device_id": device, "access_token": access, "refresh_token": refresh}
