@@ -56,7 +56,7 @@ def live_runtime(root,state,config):
     cafile = root/"ca.pem"
     verify_private(cafile,config["owner"])
     transport = probe(network,cafile)
-    key = load_key(state,"activity",initialize=True)
+    key = load_key(state,"activity",initialize=not config["require_existing"])
     outbox = Outbox(state/"outbox.db",network["device_id"],network["child_id"],key,
                     ("school.test",),synthetic=True)
     return ServiceRuntime(EventSync(transport,outbox),transport,lambda:network["token"],
