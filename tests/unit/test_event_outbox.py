@@ -83,7 +83,8 @@ def test_generation_rollback_and_invalid_ack(queue):
     batch = outbox.prepare()
     reply = receipt_for(batch)
     for change in [{"accepted_count":True},{"accepted_count":0},
-                   {"idempotency_key":str(uuid.uuid4())},{"deletion_generation":1}]:
+                   {"idempotency_key":str(uuid.uuid4())},{"deletion_generation":1},
+                   {"deletion_generation":False}]:
         with pytest.raises(ValueError):
             outbox.confirm({**reply,**change},batch)
         assert outbox.prepare() == batch
@@ -127,3 +128,43 @@ def test_anchor_expires_and_no_real_configuration(queue,tmp_path):
         Outbox(tmp_path/"disabled.db","device","child",KEY,DOMAINS)
     with pytest.raises(ValueError):
         Outbox(outbox.path,"other","child",KEY,DOMAINS,synthetic=True)
+
+def test_server_time_regression_against_live_anchor(queue):
+    outbox, clock = queue
+    outbox.reconcile(state())
+    clock[0] = 10
+    lower = outbox.estimated_now()
+    with pytest.raises(ValueError):
+        outbox.reconcile(state(BASE+1),not_before=lower)
+
+
+def test_caller_loop_retries_network_loss_and_drains(queue):
+    from agent.sync.event_sync import EventSync
+
+    outbox, _ = queue
+    outbox.reconcile(state())
+    outbox.enqueue(str(uuid.uuid4()),event(),BASE)
+
+    class Wire:
+        failed = False
+
+        def request(self, route, token, data=None):
+            if not self.failed:
+                self.failed = True
+                raise OSError("synthetic offline")
+            return state() if route == "/events/state" else receipt_for(data)
+
+    class Stop:
+        def __init__(self):
+            self.waits = []
+
+        def is_set(self):
+            return len(self.waits) == 3
+
+        def wait(self, seconds):
+            self.waits.append(seconds)
+
+    stop = Stop()
+    assert EventSync(Wire(),outbox).run(stop,lambda:"token") == "stopped"
+    assert stop.waits == [5,0.1,5]
+    assert outbox.count() == 0
