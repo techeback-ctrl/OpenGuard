@@ -193,7 +193,33 @@ def test_expired_never_offered_and_cross_device_ack(lab, endpoint):
     assert svc.acknowledge(second["access_token"], ack) == 403
     assert svc.acknowledge(first["access_token"], ack) == 409
     assert svc.offer(second["access_token"]) == (200, None)
+    assert submit(lab, endpoint, payload(first), session="other-session")[0] == 403
+    assert status(endpoint, data["command_id"], session="other-session")[0] == 403
     now[0] += TTL_US
     assert svc.offer(first["access_token"]) == (200, None)
     assert svc.status(SESSION, data["command_id"])[1]["status"] == "expired"
     assert svc.acknowledge(first["access_token"], ack) == 409
+
+def test_server_add15_expiry_is_capped_at_quota_midnight(lab, endpoint):
+    tokens = enrolled(lab, endpoint)
+    day_us, offset = 86400*1_000_000, 7*3600*1_000_000
+    now = lab[1].clock()
+    boundary = ((now+offset)//day_us+1)*day_us-offset
+    svc = Commands(lab[0], lab[1], KEY, lambda: boundary-1_000_000)
+    data = payload(tokens)
+    code, result = svc.issue(SESSION, lab[1].csrf(SESSION), data, "127.0.0.1")
+    assert code == 202 and result["expires_at"] == boundary
+
+
+def test_rejected_effect_is_reported_not_applied(lab, endpoint, tmp_path):
+    tokens = enrolled(lab, endpoint)
+    data = payload(tokens, "lock")
+    assert submit(lab, endpoint, data)[0] == 202
+    client, journal = make_client(tokens, endpoint, tmp_path)
+    with client.session(tokens["access_token"]) as channel:
+        receipt = channel.receive(eligible=False, timeout=5)
+        assert receipt and receipt["status"] == "rejected"
+        channel.ack(receipt)
+    code, result = status(endpoint, data["command_id"])
+    assert code == 200 and result["status"] == "rejected"
+    assert not journal.state()["manual_locked"]
