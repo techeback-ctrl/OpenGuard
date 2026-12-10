@@ -8,7 +8,7 @@ from ipaddress import ip_address
 
 from server.db import connect
 from server.device_auth import digest, lookup_device, now_us
-from shared.commands import KINDS, TTL_US, ack_matches, valid_ack, valid_command_id
+from shared.commands import KINDS, ack_matches, command_expiry, valid_ack, valid_command_id
 from shared.policy import valid_id, valid_key
 from shared.policy_crypto import open_json, seal_json
 
@@ -97,7 +97,7 @@ class Commands:
         if latest is not None and now <= latest:
             return 409, None
         db.execute("""INSERT INTO remote_command VALUES (?,?,?,NULL,?,?,'queued',NULL)""",
-                   (cid, device, kind, now, now + TTL_US))
+                   (cid, device, kind, now, command_expiry(kind, now)))
         self._audit(db, cid, parent, child, device, source, kind, now)
         row = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
         result = self._view(db, row)
