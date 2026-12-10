@@ -1,5 +1,4 @@
 """Atomic, child-scoped enrollment for synthetic lab use."""
-import hashlib
 import hmac
 import secrets
 import uuid
@@ -35,9 +34,9 @@ class Enrollment:
         return self.keyed(b"csrf", session).hex()
 
     def issue(self, session, csrf, child, consent):
-        if consent is not True or not session or len(session) > 256:
+        if consent is not True or not isinstance(session, str) or not session or len(session) > 256:
             return None
-        if not isinstance(csrf, str) or not hmac.compare_digest(self.csrf(session), csrf):
+        if not isinstance(csrf, str) or not csrf.isascii() or not hmac.compare_digest(self.csrf(session), csrf):
             return None
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -70,7 +69,7 @@ class Enrollment:
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            row = db.execute("""SELECT b.child_id,b.pending_consent FROM enrollment e
+            row = db.execute("""SELECT b.child_id,b.pending_consent,e.parent_id FROM enrollment e
                 JOIN enrollment_binding b ON b.code_digest=e.code_digest
                 JOIN child c ON c.id=b.child_id AND c.parent_id=e.parent_id
                 JOIN parent p ON p.id=e.parent_id AND p.role='parent'
@@ -81,10 +80,8 @@ class Enrollment:
             return self._consume(db, hashed, row, fingerprint, now)
 
     def _consume(self, db, hashed, row, fingerprint, now):
-        child, receipt = row
-        # Verify authenticated consent before creating any credential.
-        context = self.cipher.open(receipt, hashed)
-        if context["target"] != child or context["scope"] != "device_enrollment":
+        child, receipt, parent = row
+        if not self._valid_consent(receipt, hashed, parent, child, now):
             return None
         device = str(uuid.uuid4())
         access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
@@ -101,3 +98,17 @@ class Enrollment:
         db.commit()
         return {"device_id": device, "child_id": child, "access_token": access,
                 "refresh_token": refresh, "expires_in": 900}
+
+    def _valid_consent(self, receipt, hashed, parent, child, now):
+        from cryptography.exceptions import InvalidTag
+
+        try:
+            context = self.cipher.open(receipt, hashed)
+        except (InvalidTag, ValueError, TypeError, UnicodeError):
+            return False
+        if not isinstance(context, dict):
+            return False
+        timestamp = context.get("timestamp")
+        return (context.get("actor") == parent and context.get("target") == child
+                and context.get("scope") == "device_enrollment"
+                and type(timestamp) is int and 0 <= now - timestamp < CODE_US)
