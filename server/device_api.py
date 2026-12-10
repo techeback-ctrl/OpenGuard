@@ -23,13 +23,13 @@ def unique_object(pairs):
     return data
 
 
-async def read_object(request):
+async def read_object(request, limit=4096):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return None
     raw = bytearray()
     try:
         async for chunk in request.stream():
-            if len(raw) + len(chunk) > 4096:
+            if len(raw) + len(chunk) > limit:
                 return None
             raw.extend(chunk)
         data = json.loads(raw, object_pairs_hook=unique_object)
