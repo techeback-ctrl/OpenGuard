@@ -1,0 +1,112 @@
+"""Escaped, same-origin HTML rendering of actual authorized report data."""
+from html import escape
+from pathlib import Path
+from string import Template
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from shared.reporting import from_us
+
+ROOT = Path(__file__).parent
+
+
+def esc(value):
+    return escape(str(value), quote=True)
+
+
+def duration(seconds):
+    return f"{seconds//3600} giờ {(seconds%3600)//60} phút {seconds%60} giây"
+
+
+def countdown(seconds):
+    if seconds is None:
+        return "Không có dữ liệu lưu trữ"
+    return f"{seconds//86400} ngày {duration(seconds%86400)}"
+
+
+def date_time(value, zone):
+    return from_us(value, zone).strftime("%d/%m/%Y %H:%M:%S %Z")
+
+
+def expiry_markup(value, zone):
+    if value is None:
+        return "<p>Chưa có dữ liệu</p>"
+    return (f'<time id="expiry" datetime="{esc(from_us(value,zone).isoformat())}">'
+            f'{esc(date_time(value,zone))}</time>')
+
+
+def table(rows, field, heading, formatter=str):
+    if not rows:
+        return '<p class="muted">Chưa có dữ liệu trong kỳ này.</p>'
+    cells = "".join(f"<tr><td>{esc(row['subject'])}</td><td>{esc(formatter(row[field]))}</td></tr>"
+                    for row in rows)
+    return f'<table><thead><tr><th scope="col">Tên</th><th scope="col">{esc(heading)}</th></tr></thead><tbody>{cells}</tbody></table>'
+
+
+def daily_chart(days):
+    app_max = max(1, *(d["app_duration_sec"] for d in days))
+    dns_max = max(1, *(d["domain_query_count"] for d in days))
+    blocks = []
+    for d in days:
+        app, dns = d["app_duration_sec"], d["domain_query_count"]
+        blocks.append(f'<div class="chart-row"><strong>{esc(d["date"])}</strong>'
+                      f'<div>Ứng dụng: {esc(duration(app))}<meter min="0" max="{app_max}" value="{app}" aria-label="Thời lượng ứng dụng"></meter></div>'
+                      f'<div>DNS: {dns}<meter min="0" max="{dns_max}" value="{dns}" aria-label="Số truy vấn DNS"></meter></div>'
+                      f'<div>Chặn: {d["blocked_count"]}</div></div>')
+    return "".join(blocks)
+
+
+def receipt_markup(deletion, zone):
+    if deletion is None:
+        return '<p>Chưa có yêu cầu xóa dữ liệu.</p>'
+    confirmed = deletion["server_status"] == "confirmed"
+    label = "Đã xác nhận toàn bộ thiết bị" if confirmed else "Server đã xóa · Còn chờ thiết bị xác nhận"
+    rows = "".join(f'<tr><td>{esc(d["device_id"])}</td>'
+                   f'<td>{esc("Đã thu hồi" if d["device_status"]=="revoked" else "Đã ghép nối")}</td>'
+                   f'<td>{esc(date_time(d["ack_at"],zone) if d["ack_at"] is not None else "Chờ ACK")}</td></tr>'
+                   for d in deletion["devices"])
+    return (f'<div id="deletion-receipt" data-status="{esc(deletion["server_status"])}">'
+            f'<p class="status-tag{"" if confirmed else " pending"}">{label}</p>'
+            f'<p>Generation {deletion["generation"]} · Mốc xóa {esc(date_time(deletion["deleted_through"],zone))}</p>'
+            f'<table><thead><tr><th scope="col">Thiết bị</th><th scope="col">Trạng thái ghép nối</th>'
+            f'<th scope="col">Xác nhận xóa</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
+def controls(data, csrf, path, zone):
+    child = esc(data["child_id"])
+    return (f'<section class="panel danger"><h2>Xóa toàn bộ dữ liệu hoạt động của trẻ</h2>'
+            f'<p>Không xóa tài khoản, chính sách hoặc quota. Thiết bị offline cần xác nhận khi kết nối lại.</p>'
+            f'{receipt_markup(data["deletion"],zone)}'
+            f'<form id="delete-form" method="post" action="{esc(path)}/delete" data-api="/children/{child}/delete-data">'
+            f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
+            f'<input type="hidden" name="idempotency_key" value="{uuid4()}">'
+            f'<label><input type="checkbox" name="confirmation" value="yes" required> Tôi xác nhận xóa toàn bộ dữ liệu hoạt động hiện tại của trẻ này.</label>'
+            f'<button type="submit">Xóa dữ liệu</button></form></section>')
+
+
+def nav(base, period):
+    return "".join(f'<a href="{esc(base)}/{p}"{(" aria-current=\"page\"" if p==period else "")}>{label}</a>'
+                   for p,label in (("day","Hôm nay"),("week","Tuần này")))
+
+
+def report_page(data, *, parent, csrf=None):
+    zone = ZoneInfo(data["timezone"])
+    base = "/ui/parent/"+data["child_id"]+"/reports" if parent else "/ui/child/reports"
+    path = base+"/"+data["period"]
+    title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
+    remaining = data["remaining_seconds"]
+    values = {"home": esc(path), "role": "Phụ huynh" if parent else "Góc của em",
+              "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ của trẻ." if parent else
+              "Xem thời gian và những hoạt động đã đồng bộ của em. Dữ liệu chưa gửi không được tính ở đây.",
+              "tabs": nav(base,data["period"]), "freshness": esc(date_time(data["server_time_utc"],zone)),
+              "app_seconds": data["app_duration_sec"], "app_duration": duration(data["app_duration_sec"]),
+              "dns_count": data["domain_query_count"], "blocked_app_count": data["blocked_app_count"],
+              "blocked_domain_count": data["blocked_domain_count"], "daily": daily_chart(data["days"]),
+              "apps": table(data["top_apps"],"duration_sec","Thời lượng",duration),
+              "domains": table(data["top_domains"],"query_count","Số truy vấn DNS"),
+              "blocked_apps": table(data["blocked_apps"],"blocked_count","Số lần chặn"),
+              "blocked_domains": table(data["blocked_domains"],"blocked_count","Số lần chặn"),
+              "expiry": expiry_markup(data["next_expiry_utc"],zone), "remaining": "" if remaining is None else remaining,
+              "countdown": countdown(remaining), "parent_controls": controls(data,csrf,path,zone) if parent else "",
+              "scope": "Tất cả thiết bị của trẻ", "timezone": esc(data["timezone"])}
+    return Template((ROOT/"templates"/"reports.html").read_text(encoding="utf-8")).substitute(values)
