@@ -49,3 +49,17 @@ def register_devices(app, devices):
         data = await read_object(request)
         status, value = devices.heartbeat(token, data)
         return reply(value, status)
+
+def register_policy(app, policies):
+    @app.get("/policy")
+    async def policy(request: Request):
+        if request.url.scheme != "https":
+            return reply(status=403)
+        if request.url.query:
+            return reply(status=400)
+        token = bearer(request)
+        if token is None:
+            return reply(status=401)
+        status, value = policies.latest(token)
+        return reply(value, status)
+
