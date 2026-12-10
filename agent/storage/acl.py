@@ -10,9 +10,12 @@ def current_sid():
     import win32con
     import win32security
 
-    with win32security.OpenProcessToken(win32api.GetCurrentProcess(),win32con.TOKEN_QUERY) as token:
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(),win32con.TOKEN_QUERY)
+    try:
         return win32security.ConvertSidToStringSid(
             win32security.GetTokenInformation(token,win32security.TokenUser)[0])
+    finally:
+        token.Close()
 
 
 def attributes(sddl):
