@@ -5,6 +5,7 @@ import uuid
 from contextlib import closing
 
 from shared.commands import valid_command_id
+from shared.deletion import deletion_ack
 from shared.events import (ANCHOR_US, BATCH_MAX, QUEUE_MAX, RETENTION_US, domain_allowlist,
                            event_eligible, receipt_for, validate_event, validate_state)
 from shared.policy import canonical, valid_id, valid_key
@@ -29,7 +30,9 @@ class Outbox:
                 slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
             db.execute("INSERT OR IGNORE INTO sync_state VALUES (1,?)",
                        (seal_json(None, self.key, self._aad("state")),))
-            self._state(db)
+            state = self._state(db)
+            if state is not None:
+                self._prune(db, state["server_time_utc"], state["deleted_through"])
             db.commit()
 
     def _connect(self):
@@ -93,6 +96,28 @@ class Outbox:
         tick = self.clock()
         self.anchor, self.last_tick = (state["server_time_utc"], tick), tick
         return removed
+
+    def deletion_ack(self):
+        """Derive ACK from durable local state, never a merely received request."""
+        now = self.estimated_now()
+        if now is None:
+            raise ValueError("trusted deletion state unavailable")
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            state = self._state(db)
+            if state is None:
+                raise ValueError("authenticated deletion state required")
+            ack = deletion_ack(state)
+            if ack is None:
+                return None
+            self._prune(db, now, state["deleted_through"])
+            rows = db.execute("SELECT event_key,ts,interval_start,sealed FROM outbox_event").fetchall()
+            for row in rows:
+                value, start = self._read_event(row)
+                if not event_eligible(value, start, now, state["deleted_through"]):
+                    raise ValueError("unreconciled local activity")
+            db.commit()
+            return ack
 
     def _prune(self, db, now, cutoff):
         removed = db.execute("DELETE FROM outbox_event WHERE ts<=?", (now-RETENTION_US,)).rowcount
