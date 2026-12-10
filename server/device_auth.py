@@ -32,7 +32,7 @@ class DeviceAuth:
                 AND c.revoked_at IS NULL AND d.status='active'""",
                 (digest(token), self.clock(), self.clock())).fetchone()
 
-    def refresh(self, token):
+    def refresh(self, token, expected_device=None):
         if not token or len(token) > 256:
             return None
         now = self.clock()
@@ -44,7 +44,7 @@ class DeviceAuth:
                 ON d.device_id=c.device_id WHERE c.refresh_digest=?
                 AND c.expiry>? AND c.revoked_at IS NULL AND d.status='active'""",
                 (digest(token), now)).fetchone()
-            if row is None:
+            if row is None or (expected_device is not None and row[0] != expected_device):
                 db.rollback()
                 return None
             device = row[0]
@@ -54,4 +54,5 @@ class DeviceAuth:
             db.execute("INSERT INTO device_access VALUES (?,?,?)",
                        (digest(access), device, now + 900_000_000))
             db.commit()
-            return {"device_id": device, "access_token": access, "refresh_token": refresh}
+            return {"device_id": device, "access_token": access, "refresh_token": refresh,
+                    "expires_in": 900}
