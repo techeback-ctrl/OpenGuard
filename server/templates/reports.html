@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$page_title | OpenGuard Kids</title>
+<link rel="stylesheet" href="/ui/assets/reports.css">
+<script src="/ui/assets/reports.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="$home">OGK <span>OpenGuard Kids</span></a><span class="role">$role</span></header>
+<main>
+<section class="intro">
+<div><p class="eyebrow">BÁO CÁO HOẠT ĐỘNG</p><h1>$page_title</h1><p>$description</p></div>
+<nav aria-label="Kỳ báo cáo" class="tabs">$tabs</nav>
+</section>
+<p id="notice" role="status" aria-live="polite" class="notice">Dữ liệu đã đồng bộ · $freshness</p>
+<div id="report-content">
+<section class="metrics" aria-label="Chỉ số chính">
+<article><p>Thời gian dùng ứng dụng</p><strong id="app-duration" data-value="$app_seconds">$app_duration</strong><small>Thời lượng foreground đã ghi nhận</small></article>
+<article><p>Truy vấn DNS</p><strong id="dns-count" data-value="$dns_count">$dns_count</strong><small>Không phải lượt truy cập website</small></article>
+<article><p>Lần chặn ứng dụng</p><strong id="blocked-app-count" data-value="$blocked_app_count">$blocked_app_count</strong><small>Sự kiện blocked_app</small></article>
+<article><p>Lần chặn tên miền</p><strong id="blocked-domain-count" data-value="$blocked_domain_count">$blocked_domain_count</strong><small>Sự kiện blocked_domain</small></article>
+</section>
+<section class="panel"><h2>Hoạt động theo ngày</h2><p class="muted">Thời gian sử dụng và số truy vấn có thang đo riêng.</p>$daily</section>
+<div class="two-col">
+<section class="panel"><h2>Top 10 ứng dụng</h2>$apps</section>
+<section class="panel"><h2>Top 10 tên miền</h2>$domains</section>
+<section class="panel"><h2>Ứng dụng bị chặn</h2>$blocked_apps</section>
+<section class="panel"><h2>Tên miền bị chặn</h2>$blocked_domains</section>
+</div>
+<section class="panel retention"><div><p class="eyebrow">QUYỀN RIÊNG TƯ</p><h2>Lưu trữ tối đa 90 ngày</h2><p>Thời hạn tính từ lúc sự kiện phát sinh, không tính lại khi đồng bộ.</p></div><div><p>Dữ liệu tiếp theo hết hạn</p>$expiry<p>Còn lại: <output id="countdown" data-seconds="$remaining">$countdown</output></p></div></section>
+</div>
+$parent_controls
+</main>
+<footer>OpenGuard Kids · $scope · Múi giờ $timezone · Không lưu bản sao báo cáo trong trình duyệt.</footer>
+</body>
+</html>
