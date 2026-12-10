@@ -4,6 +4,7 @@ An authorized installer must provide the already validated runtime factory;
 this module does not register a service or change machine settings.
 """
 import threading
+from agent.storage.acl import own_created_objects
 
 
 def service_class(runtime_factory):
@@ -24,7 +25,8 @@ def service_class(runtime_factory):
             self.stop.set()
 
         def SvcDoRun(self):
-            runtime = runtime_factory()
-            runtime.run(self.stop,self.ready)
+            with own_created_objects():
+                runtime = runtime_factory()
+                runtime.run(self.stop,self.ready)
 
     return OpenGuardService
