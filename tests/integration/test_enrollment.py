@@ -269,5 +269,6 @@ def test_consent_actor_cannot_change(lab):
     with closing(connect(path)) as db:
         db.execute("UPDATE child SET parent_id='p2' WHERE id='p1-child'")
         db.execute("UPDATE enrollment SET parent_id='p2'")
-    assert svc.enroll(issued["pairing_code"], FINGERPRINT) is None
+    if svc.enroll(issued["pairing_code"], FINGERPRINT) is not None:
+        pytest.fail("consent actor mismatch issued credentials", pytrace=False)
 
