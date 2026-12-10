@@ -16,6 +16,7 @@ from server.event_api import register_events
 from server.deletion import Deletions
 from server.deletion_api import register_deletions
 from server.reports import Reports
+from server.retention_scheduler import retention_lifespan, server_retention
 from server.enrollment import Enrollment, BINDING_MIGRATION
 from server.auth_schema import ACCESS_MIGRATION
 from server.schema import MIGRATIONS
@@ -26,11 +27,12 @@ from server.privacy import create_private_app
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
                policy_keys=None, policy_storage_key=None, command_storage_key=None,
-               event_storage_key=None, event_domains=None):
+               event_storage_key=None, event_domains=None, retention_interval=60):
     _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,
                      command_storage_key, event_storage_key, event_domains)
     commands = None
-    app = create_private_app(docs_url=None, redoc_url=None, openapi_url=None)
+    app = create_private_app(docs_url=None, redoc_url=None, openapi_url=None,
+                             lifespan=retention_lifespan)
 
     @app.get("/health")
     async def health():
@@ -47,6 +49,7 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         register_devices(app, Devices(db_path))
         if event_storage_key is not None:
             events = Events(db_path, event_storage_key, event_domains)
+            app.state.retention_scheduler = server_retention(events, retention_interval)
             register_events(app, events)
             register_deletions(app, Deletions(events, enrollment), Reports(events))
         if policy_keys is not None:
