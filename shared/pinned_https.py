@@ -31,7 +31,7 @@ class PinnedHTTPS:
         self.cafile, self.pin = cafile, pin
 
     def request(self, route, token, data=None):
-        if route not in ("/heartbeat", "/policy"):
+        if route not in ("/heartbeat", "/policy", "/events", "/events/state"):
             raise ValueError("unsupported device endpoint")
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             raise ValueError("invalid access credential")
@@ -42,7 +42,7 @@ class PinnedHTTPS:
             if data is not None:
                 headers["Content-Type"] = "application/json"
             conn.request("POST" if data is not None else "GET", route,
-                         None if data is None else json.dumps(data, allow_nan=False), headers)
+                         None if data is None else json.dumps(data, allow_nan=False, separators=(",", ":")), headers)
             response = conn.getresponse()
             if response.status != 200:
                 raise RemoteRejected(response.status)
