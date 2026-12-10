@@ -5,6 +5,7 @@ import sqlite3
 
 from shared.pinned_https import InvalidResponse, RemoteRejected
 from agent.sync.deletion import sync_deletion
+from agent.sync.outbox import StaleBatch
 
 
 class EventSync:
@@ -23,6 +24,8 @@ class EventSync:
             receipt = self.transport.request("/events", token, batch)
             self.outbox.confirm(receipt, batch)
             return "accepted"
+        except StaleBatch:
+            return "reconcile_required"
         except RemoteRejected as error:
             if error.status in (401, 403):
                 return "unauthorized"
