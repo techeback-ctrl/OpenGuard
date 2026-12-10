@@ -1,5 +1,8 @@
 """Transactional scoped retention/deletion helpers; no scheduling or OS side effects."""
-from server.events import deletion_state
+def deletion_state(db, child):
+    row = db.execute("SELECT current_generation,deleted_through FROM deletion_state WHERE child_id=?",
+                     (child,)).fetchone()
+    return row if row is not None else (0, None)
 
 
 def erase_child_activity(db, child, now):
