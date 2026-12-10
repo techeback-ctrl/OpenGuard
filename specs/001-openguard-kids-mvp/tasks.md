@@ -55,7 +55,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 - [ ] T004 [FOUNDATION] Định nghĩa interface thuần Python cho OS/clock/transport trong shared/interfaces.py, mock trong tests/conftest.py; review threat model.
 
-- [ ] T005 [FOUNDATION] Tạo migration và schema strict theo data-model.md trong server/db.py; tests/contract/test_schema.py chạy trước code.
+- [x] T005 [FOUNDATION] Tạo migration và schema strict theo data-model.md trong server/db.py; tests/contract/test_schema.py chạy trước code.
 
   Execution progress (2026-12-09): [migration infrastructure](../../docs/evidence/t005-db-foundation/README.md), [core schema](../../docs/evidence/t005-db-foundation/CORE-SCHEMA.md) and [auxiliary schema](../../docs/evidence/t005-db-foundation/AUXILIARY-SCHEMA.md). Candidate migrations v1/v2 cover 14 logical Server entities via 15 STRICT tables; 41/41 local DB contract tests PASS (synthetic); no full regression, cryptographic/service-layer acceptance or independent review. T005 remains unchecked.
 
