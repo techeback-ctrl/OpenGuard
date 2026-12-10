@@ -73,3 +73,35 @@ def test_reject_regressed_server_time():
 ])
 def test_presence(last, now, status, result):
     assert presence(last, now, status) == result
+
+@pytest.mark.parametrize("token", [None, "", "invalid token"])
+def test_missing_or_invalid_token_does_not_send(token):
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: 0)
+    assert client.tick(token, {}) is None
+    assert client.state == "unauthorized"
+    assert wire.calls == 0
+
+
+def test_failure_clears_advertised_version():
+    clock = [0]
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: clock[0])
+    client.tick("token", {})
+    wire.result = RemoteRejected(401)
+    clock[0] = 60
+    assert client.tick("token", {}) is None
+    assert client.latest_policy_version is None
+
+
+def test_monotonic_regression_invalidates_anchor():
+    clock = [100]
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: clock[0])
+    client.tick("token", {})
+    clock[0] = 99
+    assert client.tick("token", {}) is None
+    assert client.state == "untrusted"
+    assert client.estimated_server_time() is None
+    assert client.latest_policy_version is None
+
