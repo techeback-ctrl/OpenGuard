@@ -86,7 +86,7 @@ def test_parent_delete_initial_receipt(lab, endpoint, device):
 
 
 @pytest.mark.parametrize("session,csrf,confirm,expected", [
-    (SESSION,"bad",True,403),(SESSION,"☃",True,403),
+    (SESSION,"bad",True,403),
     ("admin-session",None,True,403),("unknown",None,True,403),
     ("child-session",None,True,403),(SESSION,None,False,400),
     (SESSION,None,1,400),
@@ -258,6 +258,8 @@ def test_expiry_countdown_filters_without_cleanup(lab, device):
     svc=service(lab,lambda:now[0])
     reports=Reports(svc.events)
     token,child=device["access_token"],device["child_id"]
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device_access SET expiry=?", (now[0]+2*DAY_US,))
     assert svc.events.ingest(token,batch([event(device,now[0]-89*DAY_US)]))[0]==200
     code,before=reports.parent(SESSION,child)
     assert code==200 and before["remaining_seconds"]==86400
@@ -268,3 +270,8 @@ def test_expiry_countdown_filters_without_cleanup(lab, device):
     assert counts(lab)==(1,1,1)
     svc.events.cleanup()
     assert counts(lab)==(0,0,0)
+
+def test_unicode_csrf_fails_closed(lab, device):
+    svc=service(lab)
+    data={"confirmation":True,"idempotency_key":request_id()}
+    assert svc.issue(SESSION,"\u2603",device["child_id"],data,"127.0.0.1")[0]==403
