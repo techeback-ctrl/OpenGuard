@@ -17,7 +17,7 @@ concurrency:
 jobs:
   windows-native:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       OGK_WINDOWS_LAB: '1'
       PYTHONUTF8: '1'
@@ -50,6 +50,9 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-lab.lock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Seven Windows native checks
+        shell: pwsh
+        run: python -m tools.windows_lab_pytest -q tests/integration/test_windows_native.py
       - name: Windows loopback regression
         shell: pwsh
         run: |
