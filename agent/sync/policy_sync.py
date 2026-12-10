@@ -1,4 +1,8 @@
 """Fetch only an authenticated, advertised policy revision; never activate it."""
+import http.client
+import sqlite3
+
+from shared.pinned_https import InvalidResponse, RemoteRejected
 
 
 class PolicySync:
@@ -26,7 +30,11 @@ class SyncCycle:
         self.policy_state = "not_synced"
 
     def tick(self, token, payload):
-        current = self.policy.cache.current()
+        try:
+            current = self.policy.cache.current()
+        except (ValueError, sqlite3.Error, OSError):
+            self.policy_state = "rejected"
+            return None
         request = {**payload, "device_id": self.policy.cache.device,
                    "policy_version": current["version"] if current else 0}
         reply = self.heartbeat.tick(token, request)
@@ -36,13 +44,8 @@ class SyncCycle:
             return None
         try:
             changed = self.policy.sync(token, reply["latest_policy_version"])
-        except (ValueError, OSError):
-            self.policy_state = "rejected"
-            return reply
-        except Exception as error:
-            from shared.pinned_https import InvalidResponse, RemoteRejected
-            if not isinstance(error, (InvalidResponse, RemoteRejected)):
-                raise
+        except (ValueError, OSError, sqlite3.Error, http.client.HTTPException,
+                InvalidResponse, RemoteRejected):
             self.policy_state = "rejected"
             return reply
         self.policy_state = "updated" if changed else "current"
