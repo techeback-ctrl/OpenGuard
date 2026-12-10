@@ -50,7 +50,7 @@ class Browser:
         self.process = subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             port_file = self.profile/"DevToolsActivePort"
-            wait_until(lambda:port_file.is_file() or self.process.poll() is not None)
+            wait_until(lambda:port_file.is_file() or self.process.poll() is not None,timeout=40)
             if self.process.poll() is not None:
                 raise AssertionError("browser process exited")
             port = int(port_file.read_text().splitlines()[0])
