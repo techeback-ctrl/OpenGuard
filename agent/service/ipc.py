@@ -48,7 +48,7 @@ def pipe_caller(handle):
     import win32pipe
     import win32security
 
-    win32pipe.ImpersonateNamedPipeClient(handle)
+    win32security.ImpersonateNamedPipeClient(handle)
     try:
         token = win32security.OpenThreadToken(win32api.GetCurrentThread(),win32con.TOKEN_QUERY,True)
         try:
@@ -149,7 +149,13 @@ class ReportPipe:
             except pywintypes.error as error:
                 if error.winerror == 535:
                     return True
-                if error.winerror not in (536,232):
+                if error.winerror == 232:
+                    try:
+                        win32pipe.DisconnectNamedPipe(handle)
+                    except pywintypes.error as disconnected:
+                        if disconnected.winerror not in (232,233):
+                            raise
+                elif error.winerror != 536:
                     raise
             stop.wait(0.02)
         return False
