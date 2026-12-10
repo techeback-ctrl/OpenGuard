@@ -107,7 +107,12 @@ class ReportPanel:
             self.refresh()
             return
         self._show(text)
-        self.job = self.parent.after(15000,self.refresh)
+        delay = 15000
+        if 'value' in locals() and value.get("report") is not None:
+            remaining = value["report"].get("remaining_seconds")
+            if type(remaining) is int:
+                delay = max(50,min(delay,remaining*1000-1000))
+        self.job = self.parent.after(delay,self.refresh)
 
     def _destroy(self,event):
         if event.widget is not self.frame or self.closed:
