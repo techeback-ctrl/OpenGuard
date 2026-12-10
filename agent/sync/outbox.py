@@ -76,8 +76,10 @@ class Outbox:
         if (a == b and before != after) or (before is not None and (after is None or after < before)):
             raise ValueError("deletion cutoff regressed")
 
-    def reconcile(self, state):
+    def reconcile(self, state, *, not_before=None):
         validate_state(state, self.device, self.child)
+        if not_before is not None and state["server_time_utc"] < not_before:
+            raise ValueError("server time regressed against current anchor")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             old = self._state(db)
@@ -183,7 +185,9 @@ class Outbox:
             return batch
 
     def confirm(self, receipt, batch):
-        if receipt != receipt_for(batch) or type(receipt.get("accepted_count")) is not int:
+        if (not isinstance(receipt, dict) or receipt != receipt_for(batch)
+                or type(receipt.get("accepted_count")) is not int
+                or type(receipt.get("deletion_generation")) is not int):
             raise ValueError("unmatched durable ACK")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
