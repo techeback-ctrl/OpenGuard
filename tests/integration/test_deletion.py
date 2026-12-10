@@ -275,3 +275,84 @@ def test_unicode_csrf_fails_closed(lab, device):
     svc=service(lab)
     data={"confirmation":True,"idempotency_key":request_id()}
     assert svc.issue(SESSION,"\u2603",device["child_id"],data,"127.0.0.1")[0]==403
+
+def test_local_delete_failure_never_acks(lab, endpoint, device, tmp_path):
+    token,child=device["access_token"],device["child_id"]
+    transport=wire(endpoint,tmp_path)
+    outbox=local(tmp_path,device,"fault.db")
+    sync=EventSync(transport,outbox)
+    assert sync.tick(token)=="empty"
+    add(outbox,device)
+    old=outbox.prepare()
+    rid=request_id()
+    assert submit(lab,endpoint,child,rid)[0]==200
+    with closing(sqlite3.connect(outbox.path,isolation_level=None)) as db:
+        db.execute("""CREATE TRIGGER fail_purge BEFORE DELETE ON outbox_event
+          BEGIN SELECT RAISE(ABORT,'synthetic local delete fault'); END""")
+    assert sync.tick(token)=="storage_error"
+    assert outbox.count()==1 and outbox.prepare()==old
+    assert status(endpoint,rid)[1]["server_status"]=="agent_pending"
+    with closing(sqlite3.connect(outbox.path,isolation_level=None)) as db:
+        db.execute("DROP TRIGGER fail_purge")
+    assert sync.tick(token)=="empty" and outbox.count()==0
+    assert status(endpoint,rid)[1]["server_status"]=="confirmed"
+
+
+def test_old_agent_snapshot_cannot_repopulate_server(lab, endpoint, device, tmp_path):
+    token,child=device["access_token"],device["child_id"]
+    transport=wire(endpoint,tmp_path)
+    outbox=local(tmp_path,device,"original.db")
+    sync=EventSync(transport,outbox)
+    assert sync.tick(token)=="empty"
+    add(outbox,device)
+    old=outbox.prepare()
+    # Disposable fixture, not a product backup/restore capability.
+    with closing(sqlite3.connect(outbox.path)) as original:
+        with closing(sqlite3.connect(tmp_path/"stale.db")) as stale:
+            original.backup(stale)
+    rid=request_id()
+    assert submit(lab,endpoint,child,rid)[0]==200
+    assert sync.tick(token)=="empty"
+    assert status(endpoint,rid)[1]["server_status"]=="confirmed"
+    restored=local(tmp_path,device,"stale.db")
+    assert restored.count()==1
+    with pytest.raises(ValueError):
+        restored.prepare()
+    assert service(lab).events.ingest(token,old)[0]==409
+    assert EventSync(transport,restored).tick(token)=="empty"
+    assert restored.count()==0 and counts(lab)==(0,0,0)
+    assert report(endpoint,child)[1]["event_count"]==0
+
+
+def test_no_device_scope_can_confirm_immediately(lab, endpoint):
+    with closing(connect(lab[0])) as db:
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("other-session"),"p2",lab[1].clock()+10**12))
+    code,value=submit(lab,endpoint,"p2-child",session="other-session")
+    assert code==200 and value["devices"]==[]
+    assert value["server_status"]=="confirmed" and value["confirmed_at"] is not None
+
+
+def test_delete_preserves_other_child_and_policy(lab, endpoint, device):
+    from test_enrollment import issue, enroll
+
+    with closing(connect(lab[0])) as db:
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("other-session"),"p2",lab[1].clock()+10**12))
+    code,issued=issue(lab,endpoint,"p2-child",session="other-session")
+    assert code==200
+    code,tokens=enroll(endpoint,issued["pairing_code"])
+    assert code==200
+    policy=candidate(tokens,1)
+    Policies(lab[0],lambda _:b"q"*32,b"s"*32).publish(policy)
+    other={**tokens,"policy_id":policy["policy_id"]}
+    svc=service(lab)
+    for value in (device,other):
+        assert svc.events.ingest(value["access_token"],batch([event(value,svc.clock())]))[0]==200
+    assert submit(lab,endpoint,device["child_id"])[0]==200
+    assert report(endpoint,device["child_id"])[1]["event_count"]==0
+    assert report(endpoint,other["child_id"],"other-session")[1]["event_count"]==1
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM policy_version").fetchone()[0]==2
+        assert db.execute("SELECT count(*) FROM device").fetchone()[0]==2
+
