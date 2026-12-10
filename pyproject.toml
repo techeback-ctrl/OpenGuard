@@ -17,6 +17,9 @@ where = ["."]
 include = ["agent", "agent.*", "server", "server.*", "shared", "shared.*"]
 namespaces = false
 
+[tool.setuptools.package-data]
+server = ["templates/*.html", "static/*.css", "static/*.js"]
+
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
