@@ -48,6 +48,11 @@ jobs:
           PY
           python -m pip install --no-index --find-links "$RUNNER_TEMP/ogk-crypto" --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/ogk-crypto/requirements.lock"
           python -m pip check
+      - name: Resolve and install exact Enrollment lab candidates
+        run: |
+          python tools/enrollment_candidate_lock.py
+          python -m pip install --require-hashes --only-binary=:all: -r /tmp/ogk-enrollment-candidate.lock
+          python -m pip check
       - name: Isolated regression
         run: |
           python -VV
