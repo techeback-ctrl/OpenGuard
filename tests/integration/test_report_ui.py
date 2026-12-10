@@ -177,3 +177,31 @@ def test_corrupt_encrypted_activity_does_not_render(lab,endpoint,device,tmp_path
         db.execute("UPDATE activity_event SET subject=? WHERE type='app_stop'",(bytes(40),))
     code,_,body = read_page(endpoint,parent_path(device))
     assert code==503 and "notepad.exe" not in body and "school.test" not in body
+
+def test_parent_index_only_lists_owned_children(lab,endpoint,device):
+    child_session(lab,device)
+    code,headers,body = read_page(endpoint,"/ui/parent/reports")
+    assert code==200 and headers["cache-control"]=="no-store"
+    assert parent_path(device) in body
+    assert "p2-child" not in body and "admin-child" not in body
+    assert read_page(endpoint,"/ui/parent/reports",CHILD_SESSION)[0]==403
+    assert read_page(endpoint,"/ui/parent/reports","admin-session")[0]==403
+
+
+def test_expired_rows_filtered_before_scheduler_runs(lab,endpoint,device,tmp_path):
+    from server.events import Events
+    from test_offline_sync import SERVER_KEY, DOMAINS
+
+    transport,_ = seed(lab,endpoint,device,tmp_path)
+    now = lab[1].clock()
+    events = Events(lab[0],SERVER_KEY,DOMAINS,lambda:now-2_000_000)
+    expired = event(device,now-RETENTION_US-1_000_000,"blocked_app","expired.exe")
+    assert events.ingest(device["access_token"],batch([expired]))[0]==200
+    assert counts(lab)[0]==8
+    parent = read_page(endpoint,parent_path(device))[2]
+    child = read_page(endpoint,"/ui/child/reports/day",CHILD_SESSION)[2]
+    assert "expired.exe" not in parent and "expired.exe" not in child
+    assert metric(parent,"blocked-app-count",1) and metric(child,"blocked-app-count",1)
+    report = transport.request("/events/report/day",device["access_token"])
+    assert report["blocked_apps"]==[{"subject":"game.exe","blocked_count":1}]
+
