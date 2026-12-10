@@ -19,7 +19,7 @@ from server.reports import Reports
 from shared.deletion import deletion_ack
 from shared.events import DAY_US, RETENTION_US
 from test_offline_sync import lab, device, event, batch, wire, counts, DOMAINS, SERVER_KEY, LOCAL_KEY
-from test_enrollment import endpoint, post, SESSION, enrolled
+from test_enrollment import lab as base_lab, endpoint, post, SESSION, enrolled
 from test_propagation import candidate
 
 
