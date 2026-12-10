@@ -272,3 +272,82 @@ def test_consent_actor_cannot_change(lab):
     if svc.enroll(issued["pairing_code"], FINGERPRINT) is not None:
         pytest.fail("consent actor mismatch issued credentials", pytrace=False)
 
+@pytest.fixture
+def observed_upgrade(lab):
+    """Record only presence of an auth header, never its value."""
+    calls = []
+
+    class Observe:
+        def __init__(self, app):
+            self.app = app
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] == "websocket":
+                calls.append(any(k == b"authorization" for k, _ in scope["headers"]))
+            await self.app(scope, receive, send)
+
+    lab[2].add_middleware(Observe)
+    return calls
+
+
+def test_enrolled_device_pinned_wss(lab, endpoint, tmp_path):
+    from shared.pinned_wss import open_pinned_wss
+    from tools.lab_tls import certificate_pin
+
+    tokens = enrolled(lab, endpoint)
+    root = tmp_path / "certs"
+    uri = f"wss://localhost:{endpoint[0]}/commands"
+    with open_pinned_wss(uri, root / "ca.pem", certificate_pin(root).hex(),
+                         tokens["access_token"]) as ws:
+        assert json.loads(ws.recv(timeout=5)) == {"type": "policy_version", "version": 0}
+
+
+@pytest.mark.parametrize("failure", ["pin", "ca", "hostname"])
+def test_pinned_wss_no_upgrade_before_peer_verification(observed_upgrade, lab, endpoint,
+                                                        tmp_path, monkeypatch, failure):
+    from shared.pinned_wss import open_pinned_wss
+    from tools.lab_tls import certificate_pin
+
+    tokens = enrolled(lab, endpoint)
+    root = tmp_path / "certs"
+    pin, ca, host = certificate_pin(root).hex(), root / "ca.pem", "localhost"
+    if failure == "pin":
+        pin = "0" * 64
+    elif failure == "ca":
+        ca = generate(tmp_path / "untrusted") / "ca.pem"
+    else:
+        original = socket.getaddrinfo
+        host = "mismatch.invalid"
+
+        def resolve(name, *args, **kwargs):
+            return original("127.0.0.1" if name == host else name, *args, **kwargs)
+
+        monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    with pytest.raises(ssl.SSLCertVerificationError):
+        with open_pinned_wss(f"wss://{host}:{endpoint[0]}/commands", ca, pin,
+                             tokens["access_token"]):
+            pytest.fail("unverified peer accepted", pytrace=False)
+    assert observed_upgrade == []
+
+
+def test_pinned_wss_valid_peer_rejects_invalid_credential(observed_upgrade, endpoint, tmp_path):
+    from shared.pinned_wss import open_pinned_wss
+    from tools.lab_tls import certificate_pin
+
+    root = tmp_path / "certs"
+    with pytest.raises(InvalidStatus) as error:
+        with open_pinned_wss(f"wss://localhost:{endpoint[0]}/commands",
+                             root / "ca.pem", certificate_pin(root).hex(), "wrong-token"):
+            pytest.fail("unauthorized upgrade", pytrace=False)
+    assert error.value.response.status_code == 403
+    assert observed_upgrade == [True]
+
+
+@pytest.mark.parametrize("uri", ["ws://localhost/commands", "wss://localhost/other",
+                                 "wss://user@localhost/commands", "wss://localhost/commands?q=x"])
+def test_pinned_wss_rejects_unapproved_endpoint(uri):
+    from shared.pinned_wss import open_pinned_wss
+
+    with pytest.raises(ValueError):
+        open_pinned_wss(uri, "unused.pem", "0" * 64, "synthetic-token")
+
