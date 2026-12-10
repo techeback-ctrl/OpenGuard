@@ -4,6 +4,7 @@ import ssl
 import sqlite3
 
 from shared.pinned_https import InvalidResponse, RemoteRejected
+from agent.sync.deletion import sync_deletion
 
 
 class EventSync:
@@ -15,6 +16,7 @@ class EventSync:
             lower = self.outbox.estimated_now()
             state = self.transport.request("/events/state", token)
             self.outbox.reconcile(state, not_before=lower)
+            sync_deletion(self.transport, self.outbox, token)
             batch = self.outbox.prepare()
             if batch is None:
                 return "empty"
