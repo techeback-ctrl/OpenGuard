@@ -98,8 +98,8 @@ def report_page(data, *, parent, csrf=None):
     path = base+"/"+data["period"]
     title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
     remaining = data["remaining_seconds"]
-    values = {"home": esc(path), "role": "Phụ huynh" if parent else "Góc của em",
-              "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ của trẻ." if parent else
+    values = {"home": "/ui/parent/reports" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
+              "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ · Hồ sơ "+esc(data["child_id"]) if parent else
               "Xem thời gian và những hoạt động đã đồng bộ của em. Dữ liệu chưa gửi không được tính ở đây.",
               "tabs": nav(base,data["period"]), "freshness": esc(date_time(data["server_time_utc"],zone)),
               "app_seconds": data["app_duration_sec"], "app_duration": duration(data["app_duration_sec"]),
@@ -113,3 +113,10 @@ def report_page(data, *, parent, csrf=None):
               "countdown": countdown(remaining), "parent_controls": controls(data,csrf,path,zone) if parent else "",
               "scope": "Tất cả thiết bị của trẻ", "timezone": esc(data["timezone"])}
     return Template((ROOT/"templates"/"reports.html").read_text(encoding="utf-8")).substitute(values)
+
+
+def parent_index(children):
+    links = "".join(f'<li><a href="/ui/parent/{esc(child)}/reports/day">Hồ sơ {esc(child)}</a></li>'
+                    for child in children)
+    body = f"<ul>{links}</ul>" if links else "<p>Chưa có hồ sơ trẻ được liên kết.</p>"
+    return Template((ROOT/"templates"/"report_index.html").read_text(encoding="utf-8")).substitute(children=body)
