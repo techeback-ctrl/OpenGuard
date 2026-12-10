@@ -6,6 +6,9 @@ on:
       - 'tools/scm_lab/**'
       - 'agent/service/**'
       - 'agent/storage/**'
+      - 'agent/tray/**'
+      - 'tests/integration/test_scm_security.py'
+      - 'tests/unit/test_scm_client.py'
       - '.github/workflows/windows-scm-lab.yml'
 permissions:
   contents: read
@@ -13,9 +16,10 @@ jobs:
   scm-lifecycle:
     if: github.repository == 'techeback-ctrl/OpenGuard'
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       OGK_WINDOWS_LAB: '1'
+      OGK_SCM_SECURITY_LAB: '1'
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -25,6 +29,14 @@ jobs:
         with:
           python-version: '3.13'
           architecture: x64
+      - name: Prepare loopback TLS tooling
+        shell: pwsh
+        run: |
+          if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
+            $gitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+            if (-not (Test-Path (Join-Path $gitBin 'openssl.exe'))) { throw 'OpenSSL unavailable' }
+            $gitBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
       - name: Install exact Lab candidates
         shell: pwsh
         run: |
@@ -37,3 +49,5 @@ jobs:
           python -m pip check
       - name: Disposable manual LocalSystem SCM lifecycle
         run: python -m tools.windows_lab_pytest -q tools/scm_lab/test_scm_lifecycle.py
+      - name: Live LocalSystem and Standard User recovery acceptance
+        run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
