@@ -10,6 +10,9 @@ from server.commands import Commands
 from server.command_schema import COMMAND_MIGRATION
 from server.command_api import register_command_api
 from server.command_channel import register_command_channel
+from server.event_schema import EVENT_MIGRATION
+from server.events import Events
+from server.event_api import register_events
 from server.enrollment import Enrollment, BINDING_MIGRATION
 from server.auth_schema import ACCESS_MIGRATION
 from server.schema import MIGRATIONS
@@ -19,7 +22,12 @@ from server.privacy import create_private_app
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
-               policy_keys=None, policy_storage_key=None, command_storage_key=None):
+               policy_keys=None, policy_storage_key=None, command_storage_key=None,
+               event_storage_key=None, event_domains=None):
+    if (event_storage_key is None) != (event_domains is None) or (event_storage_key is not None and db_path is None):
+        raise ValueError("complete event Lab configuration required")
+    if event_storage_key is not None and event_storage_key in (enrollment_key, policy_storage_key, command_storage_key):
+        raise ValueError("distinct event storage key required")
     if (policy_keys is None) != (policy_storage_key is None) or (db_path is None and policy_keys is not None):
         raise ValueError("complete database policy configuration required")
     if command_storage_key is not None and db_path is None:
@@ -36,10 +44,12 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
             raise ValueError("external lookup cannot override database identity")
         enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
         with closing(connect(db_path)) as db:
-            migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION, COMMAND_MIGRATION))
+            migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION, COMMAND_MIGRATION, EVENT_MIGRATION))
         auth = DeviceAuth(db_path)
         register_enrollment(app, enrollment, auth)
         register_devices(app, Devices(db_path))
+        if event_storage_key is not None:
+            register_events(app, Events(db_path, event_storage_key, event_domains))
         if policy_keys is not None:
             register_policy(app, Policies(db_path, policy_keys, policy_storage_key))
         device_lookup = auth.lookup
