@@ -59,7 +59,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
   Execution progress (2026-12-09): [migration infrastructure](../../docs/evidence/t005-db-foundation/README.md), [core schema](../../docs/evidence/t005-db-foundation/CORE-SCHEMA.md) and [auxiliary schema](../../docs/evidence/t005-db-foundation/AUXILIARY-SCHEMA.md). Candidate migrations v1/v2 cover 14 logical Server entities via 15 STRICT tables; 41/41 local DB contract tests PASS (synthetic); no full regression, cryptographic/service-layer acceptance or independent review. T005 remains unchecked.
 
-- [ ] T006 [FOUNDATION] Thiết kế môi trường lab, TLS test certificate và cách rollback/gỡ cài đặt bình thường; docs/lab-safety.md. Chưa kích hoạt hạn chế.
+- [x] T006 [FOUNDATION] Thiết kế môi trường lab, TLS test certificate và cách rollback/gỡ cài đặt bình thường; docs/lab-safety.md. Chưa kích hoạt hạn chế.
 
 ## US1 — Ghép đôi có đồng ý và nền tảng an toàn
 
