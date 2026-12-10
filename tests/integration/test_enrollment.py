@@ -1,0 +1,246 @@
+"""Real SQLite enrollment and HTTPS/WSS integration, synthetic lab only."""
+import http.client
+import json
+import socket
+import ssl
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+
+import pytest
+import uvicorn
+from websockets.exceptions import InvalidStatus
+from websockets.sync.client import connect as websocket_connect
+
+from server.app import create_app
+from server.consent_crypto import ConsentCipher
+from server.db import connect
+from server.device_auth import DeviceAuth, digest
+from server.enrollment import Enrollment, CODE_US, REFRESH_US, ACCESS_US
+from tools.lab_tls import generate
+
+SESSION = "synthetic-parent-session"
+FINGERPRINT = "a" * 64
+
+
+@pytest.fixture
+def lab(tmp_path):
+    path = tmp_path / "enrollment.db"
+    key = b"k" * 32
+    cipher = ConsentCipher(b"c" * 32)
+    app = create_app(db_path=path, enrollment_key=key, consent_cipher=cipher)
+    service = Enrollment(path, key, cipher)
+    with closing(connect(path)) as db:
+        for parent, role in [("p1", "parent"), ("p2", "parent"), ("admin", "admin")]:
+            db.execute("INSERT INTO parent VALUES (?,?,?,?,?)",
+                       (parent, digest(parent), "$argon2id$fixture", role, None))
+            db.execute("INSERT INTO child VALUES (?,?,?,?,?)",
+                       (parent + "-child", parent, bytes(29), "lab", "UTC"))
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest(SESSION), "p1", service.clock() + REFRESH_US))
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("admin-session"), "admin", service.clock() + REFRESH_US))
+    return path, service, app
+
+
+@pytest.fixture
+def endpoint(lab, tmp_path):
+    root = generate(tmp_path / "certs")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        config = uvicorn.Config(lab[2], ssl_certfile=str(root / "server.pem"),
+                                ssl_keyfile=str(root / "server.key"),
+                                lifespan="off", access_log=False)
+        server = uvicorn.Server(config)
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 5
+            while not server.started and worker.is_alive() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            assert server.started
+            ctx = ssl.create_default_context(cafile=str(root / "ca.pem"))
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            yield listener.getsockname()[1], ctx
+        finally:
+            server.should_exit = True
+            worker.join(6)
+            assert not worker.is_alive()
+
+
+def post(endpoint, route, payload, headers=None):
+    port, ctx = endpoint
+    conn = http.client.HTTPSConnection("localhost", port, context=ctx, timeout=5)
+    try:
+        conn.request("POST", route, json.dumps(payload),
+                     {"Content-Type": "application/json", **(headers or {})})
+        response = conn.getresponse()
+        assert response.getheader("Cache-Control") == "no-store"
+        return response.status, json.loads(response.read())
+    finally:
+        conn.close()
+
+
+def issue(lab, endpoint, child="p1-child", consent=True, session=SESSION, csrf=None):
+    headers = {"Cookie": "session=" + session,
+               "X-CSRF-Token": lab[1].csrf(session) if csrf is None else csrf}
+    return post(endpoint, "/enroll/code",
+                {"child_id": child, "consent_confirmation": consent}, headers)
+
+
+def enroll(endpoint, code):
+    return post(endpoint, "/enroll",
+                {"pairing_code": code, "device_fingerprint": FINGERPRINT})
+
+
+def enrolled(lab, endpoint):
+    status, code = issue(lab, endpoint)
+    assert status == 200
+    status, tokens = enroll(endpoint, code["pairing_code"])
+    assert status == 200
+    return tokens
+
+
+def wss(endpoint, token, accepted):
+    port, ctx = endpoint
+    options = {"ssl": ctx, "additional_headers": {"Authorization": "Bearer " + token},
+               "proxy": None, "open_timeout": 5}
+    if accepted:
+        with websocket_connect(f"wss://localhost:{port}/commands", **options) as ws:
+            assert json.loads(ws.recv(timeout=5)) == {"type": "policy_version", "version": 0}
+    else:
+        with pytest.raises(InvalidStatus) as error:
+            with websocket_connect(f"wss://localhost:{port}/commands", **options):
+                pytest.fail("unauthorized WSS")
+        assert error.value.response.status_code == 403
+
+
+def test_enrollment_wire_and_encrypted_receipt(lab, endpoint):
+    status, issued = issue(lab, endpoint)
+    assert status == 200 and len(issued["pairing_code"]) == 8
+    assert 0 < issued["expires_at"] - lab[1].clock() <= CODE_US
+    status, tokens = enroll(endpoint, issued["pairing_code"])
+    assert status == 200 and tokens["child_id"] == "p1-child"
+    assert tokens["expires_in"] == 900
+    assert enroll(endpoint, issued["pairing_code"])[0] == 403
+    with closing(connect(lab[0])) as db:
+        hashed, receipt, consumed = db.execute(
+            "SELECT code_digest,consent_receipt,consumed_at FROM enrollment").fetchone()
+        context = lab[1].cipher.open(receipt, hashed)
+        assert context["actor"] == "p1" and context["target"] == "p1-child"
+        assert context["scope"] == "device_enrollment" and context["timestamp"] <= consumed
+        assert db.execute("SELECT digest FROM device_access").fetchone()[0] == digest(tokens["access_token"])
+        assert db.execute("SELECT refresh_digest FROM device_credential").fetchone()[0] == digest(tokens["refresh_token"])
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    raw = lab[0].read_bytes()
+    for secret in [issued["pairing_code"], tokens["access_token"], tokens["refresh_token"], FINGERPRINT]:
+        assert secret.encode() not in raw
+    wss(endpoint, tokens["access_token"], True)
+
+
+@pytest.mark.parametrize("child,consent,session,csrf", [
+    ("p2-child", True, SESSION, None),
+    ("p1-child", False, SESSION, None),
+    ("p1-child", True, "unknown", None),
+    ("p1-child", True, SESSION, "wrong"),
+    ("admin-child", True, "admin-session", None),
+])
+def test_issue_denied(lab, endpoint, child, consent, session, csrf):
+    assert issue(lab, endpoint, child, consent, session, csrf)[0] == 403
+
+
+def test_wrong_expired_and_scope_input(lab, endpoint):
+    assert enroll(endpoint, "!!!!!!!!")[0] == 403
+    _, issued = issue(lab, endpoint)
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE enrollment SET expires_at=0")
+    assert enroll(endpoint, issued["pairing_code"])[0] == 403
+    assert post(endpoint, "/enroll", {"pairing_code": "ABCDEFGH",
+                "device_fingerprint": FINGERPRINT, "child_id": "p2-child"})[0] == 400
+
+
+def test_revoked_and_expired_parent_session(lab, endpoint):
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE session SET revoked_at=0 WHERE session_id_digest=?", (digest(SESSION),))
+    assert issue(lab, endpoint)[0] == 403
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE session SET revoked_at=NULL, expires_at=0 WHERE session_id_digest=?", (digest(SESSION),))
+    assert issue(lab, endpoint)[0] == 403
+
+
+def test_single_consumer_concurrent(lab):
+    _, svc, _ = lab
+    code = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)["pairing_code"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: svc.enroll(code, FINGERPRINT), range(4)))
+    assert sum(value is not None for value in results) == 1
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM device").fetchone()[0] == 1
+
+
+def test_transaction_rolls_back_on_insert_failure(lab):
+    path, svc, _ = lab
+    code = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)["pairing_code"]
+    with closing(connect(path)) as db:
+        db.execute("""CREATE TRIGGER test_abort BEFORE INSERT ON device_access
+                       BEGIN SELECT RAISE(ABORT,'synthetic fault'); END""")
+    import sqlite3
+    with pytest.raises(sqlite3.IntegrityError):
+        svc.enroll(code, FINGERPRINT)
+    with closing(connect(path)) as db:
+        assert db.execute("SELECT count(*) FROM device").fetchone()[0] == 0
+        assert db.execute("SELECT consumed_at FROM enrollment").fetchone()[0] is None
+        db.execute("DROP TRIGGER test_abort")
+    assert svc.enroll(code, FINGERPRINT) is not None
+
+
+def test_refresh_rotation_and_wss_revocation(lab, endpoint):
+    tokens = enrolled(lab, endpoint)
+    route = "/auth/device/refresh"
+    payload = {"refresh_token": tokens["refresh_token"], "device_id": "wrong"}
+    assert post(endpoint, route, payload)[0] == 401
+    payload["device_id"] = tokens["device_id"]
+    status, second = post(endpoint, route, payload)
+    assert status == 200 and second["expires_in"] == 900
+    assert post(endpoint, route, payload)[0] == 401
+    wss(endpoint, tokens["access_token"], False)
+    wss(endpoint, second["access_token"], True)
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device_credential SET revoked_at=0")
+    wss(endpoint, second["access_token"], False)
+    assert post(endpoint, route, {"refresh_token": second["refresh_token"]})[0] == 401
+
+
+def test_access_and_refresh_exact_expiry(lab):
+    path, svc, _ = lab
+    now = [svc.clock()]
+    svc.clock = lambda: now[0]
+    auth = DeviceAuth(path, lambda: now[0])
+    issued = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)
+    tokens = svc.enroll(issued["pairing_code"], FINGERPRINT)
+    now[0] += ACCESS_US - 1
+    assert auth.lookup(tokens["access_token"]) is not None
+    now[0] += 1
+    assert auth.lookup(tokens["access_token"]) is None
+    now[0] += REFRESH_US - ACCESS_US
+    assert auth.refresh(tokens["refresh_token"]) is None
+
+
+def test_pairing_exact_expiry(lab):
+    _, svc, _ = lab
+    now = [svc.clock()]
+    svc.clock = lambda: now[0]
+    issued = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)
+    now[0] += CODE_US
+    assert svc.enroll(issued["pairing_code"], FINGERPRINT) is None
+
+
+def test_cipher_wrong_binding_and_tamper(lab):
+    cipher = lab[1].cipher
+    sealed = cipher.seal({"scope": "synthetic"}, b"binding")
+    from cryptography.exceptions import InvalidTag
+    with pytest.raises((InvalidTag, ValueError)):
+        cipher.open(sealed, b"wrong")
+    with pytest.raises((InvalidTag, ValueError)):
+        cipher.open(sealed[:-1] + bytes([sealed[-1] ^ 1]), b"binding")
