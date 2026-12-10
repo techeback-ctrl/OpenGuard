@@ -244,3 +244,30 @@ def test_cipher_wrong_binding_and_tamper(lab):
         cipher.open(sealed, b"wrong")
     with pytest.raises((InvalidTag, ValueError)):
         cipher.open(sealed[:-1] + bytes([sealed[-1] ^ 1]), b"binding")
+
+def test_non_ascii_csrf_fails_closed(lab):
+    _, svc, _ = lab
+    assert svc.issue(SESSION, "\u2603", "p1-child", True) is None
+
+
+def test_corrupt_pending_consent_fails_closed(lab, endpoint):
+    status, issued = issue(lab, endpoint)
+    assert status == 200
+    with closing(connect(lab[0])) as db:
+        receipt = db.execute("SELECT pending_consent FROM enrollment_binding").fetchone()[0]
+        db.execute("UPDATE enrollment_binding SET pending_consent=?",
+                   (receipt[:-1] + bytes([receipt[-1] ^ 1]),))
+    assert enroll(endpoint, issued["pairing_code"])[0] == 403
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM device").fetchone()[0] == 0
+        assert db.execute("SELECT consumed_at FROM enrollment").fetchone()[0] is None
+
+
+def test_consent_actor_cannot_change(lab):
+    path, svc, _ = lab
+    issued = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)
+    with closing(connect(path)) as db:
+        db.execute("UPDATE child SET parent_id='p2' WHERE id='p1-child'")
+        db.execute("UPDATE enrollment SET parent_id='p2'")
+    assert svc.enroll(issued["pairing_code"], FINGERPRINT) is None
+
