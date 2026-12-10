@@ -356,3 +356,34 @@ def test_delete_preserves_other_child_and_policy(lab, endpoint, device):
         assert db.execute("SELECT count(*) FROM policy_version").fetchone()[0]==2
         assert db.execute("SELECT count(*) FROM device").fetchone()[0]==2
 
+def test_real_delete_upload_race_never_resurrects(lab, device):
+    svc=service(lab)
+    token,child=device["access_token"],device["child_id"]
+    data=batch([event(device,svc.clock())])
+    args=(SESSION,lab[1].csrf(SESSION),child,
+          {"confirmation":True,"idempotency_key":request_id()},"127.0.0.1")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        upload=pool.submit(svc.events.ingest,token,data)
+        deletion=pool.submit(svc.issue,*args)
+        assert upload.result()[0] in (200,409)
+        assert deletion.result()[0]==200
+    assert counts(lab)==(0,0,0)
+    assert svc.events.ingest(token,data)[0]==409
+    assert Reports(svc.events).parent(SESSION,child)[1]["event_count"]==0
+
+
+def test_new_enrollment_does_not_falsely_confirm_existing_target(lab, endpoint, device, tmp_path):
+    rid,child=request_id(),device["child_id"]
+    assert submit(lab,endpoint,child,rid)[0]==200
+    other=second_device(lab,endpoint)
+    transport=wire(endpoint,tmp_path)
+    outbox=local(tmp_path,other,"new.db")
+    sync=EventSync(transport,outbox)
+    assert sync.tick(other["access_token"])=="empty"
+    add(outbox,other)
+    assert sync.tick(other["access_token"])=="accepted"
+    result=status(endpoint,rid)[1]
+    assert result["server_status"]=="agent_pending" and len(result["devices"])==1
+    assert result["devices"][0]["device_id"]==device["device_id"]
+    assert result["devices"][0]["ack_at"] is None
+
