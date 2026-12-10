@@ -8,7 +8,10 @@ def running_pid(name):
     import pywintypes
     import win32service as svc
 
-    manager = svc.OpenSCManager(None,None,svc.SC_MANAGER_CONNECT)
+    try:
+        manager = svc.OpenSCManager(None,None,svc.SC_MANAGER_CONNECT)
+    except pywintypes.error:
+        return None
     try:
         try:
             handle = svc.OpenService(manager,name,svc.SERVICE_QUERY_STATUS|svc.SERVICE_QUERY_CONFIG)
@@ -22,6 +25,8 @@ def running_pid(name):
                     or state["CurrentState"]!=svc.SERVICE_RUNNING):
                 return None
             return state["ProcessId"] or None
+        except pywintypes.error:
+            return None
         finally:
             svc.CloseServiceHandle(handle)
     finally:
