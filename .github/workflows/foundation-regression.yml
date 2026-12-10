@@ -18,6 +18,9 @@ jobs:
       - name: Install locked test tooling
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/tooling/requirements.lock
+      - name: Install locked server runtime
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/runtime/requirements.lock
       - name: Isolated regression
         run: |
           python -VV
