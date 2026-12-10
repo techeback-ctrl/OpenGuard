@@ -1,0 +1,109 @@
+"""Isolated headless Chromium driver using existing WebSocket dependency."""
+import base64
+import hashlib
+import json
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from urllib.request import build_opener, ProxyHandler
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from websockets.sync.client import connect
+
+
+def wait_until(check, timeout=12):
+    deadline = time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        if check():
+            return
+        time.sleep(0.05)
+    raise AssertionError("browser condition not reached")
+
+
+def find_browser():
+    return next((shutil.which(name) for name in ("google-chrome","chromium","chromium-browser")
+                 if shutil.which(name)),None)
+
+
+def certificate_spki(cert):
+    key = x509.load_pem_x509_certificate(cert.read_bytes()).public_key()
+    raw = key.public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
+    return base64.b64encode(hashlib.sha256(raw).digest()).decode("ascii")
+
+
+class Browser:
+    def __init__(self, binary, profile, cert):
+        self.binary, self.profile, self.cert = binary, profile, cert
+        self.process, self.ws, self.seq = None,None,0
+
+    def __enter__(self):
+        # Lab runner is non-root, network namespace only loopback, disposable
+        # profile, no real data. Explicit SPKI exception only for fixture cert.
+        args = [self.binary,"--headless=new","--no-sandbox","--disable-dev-shm-usage",
+                "--disable-background-networking","--disable-component-update",
+                "--disable-extensions","--disable-sync","--no-first-run",
+                "--no-default-browser-check","--remote-debugging-address=127.0.0.1",
+                "--remote-debugging-port=0","--user-data-dir="+str(self.profile),
+                "--ignore-certificate-errors-spki-list="+certificate_spki(self.cert),"about:blank"]
+        self.process = subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        try:
+            port_file = self.profile/"DevToolsActivePort"
+            wait_until(lambda:port_file.is_file() or self.process.poll() is not None)
+            if self.process.poll() is not None:
+                raise AssertionError("browser process exited")
+            port = int(port_file.read_text().splitlines()[0])
+            opener = build_opener(ProxyHandler({}))
+            with opener.open(f"http://127.0.0.1:{port}/json/list",timeout=5) as result:
+                targets = json.load(result)
+            target = next(t for t in targets if t["type"]=="page")
+            self.ws = connect(target["webSocketDebuggerUrl"],proxy=None,open_timeout=5,max_size=4*1024*1024)
+            self.call("Page.enable")
+            self.call("Network.enable")
+            return self
+        except BaseException:
+            self.__exit__(None,None,None)
+            raise
+
+    def __exit__(self,*_):
+        if self.ws is not None:
+            self.ws.close()
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=5)
+
+    def call(self, method, **params):
+        self.seq += 1
+        request_id = self.seq
+        self.ws.send(json.dumps({"id":request_id,"method":method,"params":params}))
+        while True:
+            message = json.loads(self.ws.recv(timeout=10))
+            if message.get("id")==request_id:
+                if "error" in message:
+                    raise AssertionError("browser command failed: "+method)
+                return message.get("result",{})
+
+    def value(self, expression):
+        result = self.call("Runtime.evaluate",expression=expression,returnByValue=True)
+        if "exceptionDetails" in result:
+            raise AssertionError("browser evaluation failed")
+        return result["result"].get("value")
+
+    def wait(self, expression):
+        wait_until(lambda:self.value("Boolean("+expression+")"))
+
+    def visit(self, url, session):
+        result = self.call("Network.setCookie",name="session",value=session,url=url,
+                           secure=True,httpOnly=True,sameSite="Lax")
+        assert result["success"]
+        self.call("Page.navigate",url=url)
+        self.wait("location.href==="+json.dumps(url)+" && document.readyState==='complete' && document.querySelector('#app-duration')")
+
+    def mobile(self):
+        self.call("Emulation.setDeviceMetricsOverride",width=390,height=844,
+                  deviceScaleFactor=1,mobile=True)
