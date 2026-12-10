@@ -1,0 +1,61 @@
+"""Current device presence only; no heartbeat history or quota grants."""
+from contextlib import closing
+from datetime import date
+
+from server.db import connect
+from server.device_auth import lookup_device, now_us
+
+HEARTBEAT_SECONDS = 60
+# Lab presence tolerance: three missed periods. Not a policy validity TTL.
+OFFLINE_US = 3 * HEARTBEAT_SECONDS * 1_000_000
+
+
+def presence(last_seen, now, status="active"):
+    if status != "active":
+        return "revoked"
+    if last_seen is None or not 0 <= now - last_seen < OFFLINE_US:
+        return "offline"
+    return "online"
+
+
+def valid_heartbeat(data):
+    required = {"status", "policy_version", "quota_period", "quota_used_sec"}
+    if not isinstance(data, dict) or not required <= data.keys() <= required | {"device_id"}:
+        return False
+    if "device_id" in data and (not isinstance(data["device_id"], str)
+                                or not 1 <= len(data["device_id"]) <= 128):
+        return False
+    if not isinstance(data["status"], str) or data["status"] not in ("online", "idle", "locked"):
+        return False
+    if type(data["policy_version"]) is not int or not 0 <= data["policy_version"] < 2**63:
+        return False
+    if type(data["quota_used_sec"]) is not int or not 0 <= data["quota_used_sec"] <= 86400:
+        return False
+    try:
+        period = data["quota_period"]
+        return isinstance(period, str) and len(period) == 10 and date.fromisoformat(period).isoformat() == period
+    except ValueError:
+        return False
+
+
+class Devices:
+    def __init__(self, path, clock=now_us):
+        self.path, self.clock = path, clock
+
+    def heartbeat(self, token, data):
+        if not valid_heartbeat(data):
+            return 400, None
+        with closing(connect(self.path)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = self.clock()
+            row = lookup_device(db, token, now)
+            if row is None:
+                return 401, None
+            device, _, latest, last_seen = row
+            if data.get("device_id", device) != device:
+                return 403, None
+            if data["policy_version"] > latest or (last_seen is not None and now < last_seen):
+                return 409, None
+            db.execute("UPDATE device SET last_seen=? WHERE device_id=?", (now, device))
+            db.commit()
+            return 200, {"server_time_utc": now, "latest_policy_version": latest}
