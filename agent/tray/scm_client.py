@@ -1,0 +1,49 @@
+"""Read-only SCM identity discovery; never start, stop or configure a service."""
+import re
+
+from agent.service.ipc import ReportPipeClient, UNAVAILABLE
+
+
+def running_pid(name):
+    import pywintypes
+    import win32service as svc
+
+    manager = svc.OpenSCManager(None,None,svc.SC_MANAGER_CONNECT)
+    try:
+        try:
+            handle = svc.OpenService(manager,name,svc.SERVICE_QUERY_STATUS|svc.SERVICE_QUERY_CONFIG)
+        except pywintypes.error:
+            return None
+        try:
+            config = svc.QueryServiceConfig(handle)
+            state = svc.QueryServiceStatusEx(handle)
+            if (config[0]!=svc.SERVICE_WIN32_OWN_PROCESS
+                    or config[7].lower() not in ("localsystem","nt authority\\system")
+                    or state["CurrentState"]!=svc.SERVICE_RUNNING):
+                return None
+            return state["ProcessId"] or None
+        finally:
+            svc.CloseServiceHandle(handle)
+    finally:
+        svc.CloseServiceHandle(manager)
+
+
+class ScmReportClient:
+    """Resolve PID on each read and reject a reply if SCM identity changed."""
+    def __init__(self,name,pipe,*,lookup=running_pid,client=ReportPipeClient):
+        if not isinstance(name,str) or not re.fullmatch(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?",name):
+            raise ValueError("explicit OGK Lab service name required")
+        expected = "ogk-report-"+(name.split("-")[-1] if "-" in name else "lab")
+        if pipe!=expected:
+            raise ValueError("pipe does not match configured service")
+        self.name,self.pipe,self.lookup,self.client = name,pipe,lookup,client
+
+    def read(self,period):
+        try:
+            pid = self.lookup(self.name)
+            if type(pid) is not int or pid<=0:
+                return UNAVAILABLE.copy()
+            value = self.client(self.pipe,pid).read(period)
+            return value if self.lookup(self.name)==pid else UNAVAILABLE.copy()
+        except (OSError,ValueError):
+            return UNAVAILABLE.copy()
