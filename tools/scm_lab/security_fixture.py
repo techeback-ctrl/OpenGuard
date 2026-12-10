@@ -47,7 +47,7 @@ def configuration(root,endpoint,device,tmp_path,account,session):
     private = private_directory(root/"fixture")
     name = "OpenGuardKidsLab-"+root.name.removeprefix("ogk-security-")
     config = {"marker":LIVE_MARKER,"name":name,"sid":account[2],"owner":owner,
-              "session":session,"require_existing":False,"cleanup":True,"recovery":True,
+              "session":session,"require_existing":False,"cleanup":True,
               "network":{"port":endpoint[0],"pin":certificate_pin(tmp_path/"certs").hex(),
                          "token":device["access_token"],"device_id":device["device_id"],
                          "child_id":device["child_id"],"policy_version":1}}
