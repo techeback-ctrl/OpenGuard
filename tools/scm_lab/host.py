@@ -1,11 +1,9 @@
 """Disposable hosted SCM fixture: actual adapter, DPAPI, Outbox and read-only IPC.
 
-No real enrollment, network access, enforcement, persistent service or autostart.
+No real enrollment, external network access, enforcement, persistent service or autostart.
 Only the separate, explicitly authorized GitHub Windows Lab test invokes this.
 """
 import json
-import os
-import threading
 import re
 import shutil
 import sys
@@ -25,7 +23,7 @@ from agent.sync.outbox import Outbox
 
 FIELDS = {"marker","name","sid","session","require_existing","cleanup"}
 MARKER = "OGK-disposable-SCM-lab-v1"
-LIVE_FIELDS = FIELDS | {"owner","network","recovery"}
+LIVE_FIELDS = FIELDS | {"owner","network"}
 LIVE_MARKER = "OGK-disposable-SCM-lab-v2"
 
 
@@ -49,7 +47,6 @@ class FixtureRuntime:
         self.state = private_directory(root/"service-state")
         if config["marker"]==LIVE_MARKER:
             self.runtime = live_runtime(root,self.state,config)
-            self.root = root
             self._canary(root)
             return
         key = load_key(self.state,"activity",initialize=not config["require_existing"])
@@ -66,28 +63,10 @@ class FixtureRuntime:
             with path.open("xb") as stream:
                 stream.write(protect_key(b"z"*32,"lab-canary"))
 
-    def _fault(self,stop,ready):
-        # Private, one-shot fault injection for this disposable test host only.
-        if not ready.wait(10):
-            return
-        path = self.root/"simulate-crash"
-        while not stop.wait(0.05):
-            if path.is_file():
-                verify_private(path,self.config["owner"])
-                path.unlink()
-                os._exit(23)
-
     def run(self,stop,ready):
-        worker = None
-        if self.config.get("recovery") is True:
-            worker = threading.Thread(target=self._fault,args=(stop,ready),daemon=True)
-            worker.start()
         try:
             return self.runtime.run(stop,ready)
         finally:
-            stop.set()
-            if worker is not None:
-                worker.join(2)
             if self.config["cleanup"]:
                 verify_private(self.state,SYSTEM,directory=True)
                 shutil.rmtree(self.state)
@@ -111,7 +90,7 @@ def read_fixture(path):
     owner = value["owner"] if live else value["sid"]
     if live:
         validate_network(value["network"])
-        if type(value["recovery"]) is not bool or not path.parent.parent.name.startswith("ogk-security-"):
+        if not path.parent.parent.name.startswith("ogk-security-"):
             raise ValueError("invalid recovery fixture")
     verify_private(path.parent,owner,directory=True)
     verify_private(path,owner)
