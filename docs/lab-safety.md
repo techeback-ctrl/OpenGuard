@@ -15,3 +15,20 @@
 Use the existing [evidence ledger](evidence/README.md): one concise receipt per meaningful increment, exact task/FR/AC when applicable, source SHA/blob and fixture version, timestamp, platform, command, expected/actual, result and sanitized log; reviewer/Owner decision only when real and required. RED/GREEN and regression are distinct from native/product acceptance. Do not add a second checklist or duplicate the same evidence for every gate. Preserve all mandatory gates. No PASS for skipped, blocked or unrun tests.
 
 For T003, no native or enforcement run is needed to prepare synthetic fixtures. Other tasks may progress only within the Owner-authorized scope and applicable dependencies. Treat tooling/admin blockers as scoped; keep unresolved release-critical conditions visible without re-reviewing accepted designs.
+
+
+## T006 disposable TLS lab recovery
+
+Run the foundation regression on the authorized isolated Linux runner. Generate
+a fresh one-day CA and localhost leaf in a private temporary directory; never
+install the CA globally or commit keys. Verify CA, hostname and SHA-256 leaf
+pin before application bytes. On failure close sockets, stop the test worker,
+remove the temporary directory and generate fresh credentials before retrying.
+No production certificate or host network settings are changed.
+
+For a future authorized Windows client VM, use an independent administrator
+session and snapshot before activation. Stop the OGK service through normal
+SCM controls, uninstall through the supported installer, remove only recorded
+OGK-owned settings, and verify baseline DNS, connectivity and access. If
+verification fails, revert the disposable VM snapshot. These native steps
+are a runbook, not executed acceptance; no service is activated by this lab.
