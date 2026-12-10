@@ -76,3 +76,33 @@ def test_heartbeat_credentials_fail_closed(lab, endpoint, reason):
 def test_no_credential_no_heartbeat(lab, endpoint):
     tokens = enrolled(lab, endpoint)
     assert post(endpoint, "/heartbeat", payload(tokens))[0] == 401
+
+def test_real_pinned_heartbeat(lab, endpoint, tmp_path):
+    from agent.sync.heartbeat import Heartbeat
+    from shared.pinned_https import PinnedHTTPS
+    from tools.lab_tls import certificate_pin
+
+    tokens = enrolled(lab, endpoint)
+    root = tmp_path / "certs"
+    transport = PinnedHTTPS(f"https://localhost:{endpoint[0]}", root / "ca.pem",
+                            certificate_pin(root).hex())
+    client = Heartbeat(transport)
+    value = client.tick(tokens["access_token"], payload(tokens))
+    assert value and client.state == "online"
+    assert client.estimated_server_time() >= value["server_time_utc"]
+    assert client.tick(tokens["access_token"], payload(tokens)) is None
+
+
+def test_wrong_pin_never_updates_presence(lab, endpoint, tmp_path):
+    from agent.sync.heartbeat import Heartbeat
+    from shared.pinned_https import PinnedHTTPS
+
+    tokens = enrolled(lab, endpoint)
+    transport = PinnedHTTPS(f"https://localhost:{endpoint[0]}",
+                            tmp_path / "certs" / "ca.pem", "0"*64)
+    client = Heartbeat(transport)
+    assert client.tick(tokens["access_token"], payload(tokens)) is None
+    assert client.state == "untrusted"
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT last_seen FROM device").fetchone()[0] is None
+
