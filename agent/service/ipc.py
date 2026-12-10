@@ -1,0 +1,211 @@
+"""Local read-only named-pipe protocol with Windows SID and session verification."""
+import ctypes
+import json
+import os
+import re
+import threading
+import time
+from ctypes import wintypes
+
+from agent.storage.acl import SYSTEM, attributes, current_sid, safe_sid
+from shared.commands import decode_message
+
+REQUEST_MAX = 1024
+REPLY_MAX = 131072
+CLIENT_ACCESS = 0x120183  # data read/write, attributes, READ_CONTROL, SYNCHRONIZE
+UNAVAILABLE = {"status":"unavailable","report":None,"last_success":None,"local_pending":None}
+
+
+def pipe_name(name):
+    if not isinstance(name,str) or not re.fullmatch(r"ogk-report-[a-z0-9-]{1,64}",name):
+        raise ValueError("explicit local OGK pipe name required")
+    return "\\\\.\\pipe\\"+name
+
+
+def identity(token):
+    import win32security
+
+    user = win32security.GetTokenInformation(token,win32security.TokenUser)[0]
+    return (win32security.ConvertSidToStringSid(user),
+            win32security.GetTokenInformation(token,win32security.TokenSessionId))
+
+
+def caller():
+    import win32api
+    import win32con
+    import win32security
+
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(),win32con.TOKEN_QUERY)
+    try:
+        return identity(token)
+    finally:
+        token.Close()
+
+
+def pipe_caller(handle):
+    import win32api
+    import win32con
+    import win32pipe
+    import win32security
+
+    win32pipe.ImpersonateNamedPipeClient(handle)
+    try:
+        token = win32security.OpenThreadToken(win32api.GetCurrentThread(),win32con.TOKEN_QUERY,True)
+        try:
+            return identity(token)
+        finally:
+            token.Close()
+    finally:
+        win32security.RevertToSelf()
+
+
+def read_message(handle, limit, stop, timeout=8):
+    import win32pipe
+    import win32file
+
+    deadline = time.monotonic()+timeout
+    while not stop.is_set() and time.monotonic()<deadline:
+        _, available, remaining = win32pipe.PeekNamedPipe(handle,0)
+        if available:
+            if available > limit or remaining > limit:
+                raise ValueError("IPC frame too large")
+            code, data = win32file.ReadFile(handle,limit)
+            if code != 0 or not data:
+                raise ValueError("incomplete IPC frame")
+            return json.loads(data.decode("utf-8"),object_pairs_hook=unique_pairs)
+        stop.wait(0.02)
+    raise TimeoutError("IPC read unavailable")
+
+
+def unique_pairs(pairs):
+    result = {}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("duplicate IPC field")
+        result[key] = value
+    return result
+
+
+def send(handle, value, limit):
+    import win32file
+
+    raw = json.dumps(value,ensure_ascii=True,separators=(",",":"),allow_nan=False).encode("ascii")
+    if len(raw)>limit:
+        raise ValueError("IPC reply too large")
+    code,count = win32file.WriteFile(handle,raw)
+    if code != 0 or count != len(raw):
+        raise ValueError("incomplete IPC write")
+
+
+def server_pid(handle):
+    pid = wintypes.ULONG()
+    function = ctypes.WinDLL("kernel32",use_last_error=True).GetNamedPipeServerProcessId
+    function.argtypes = [wintypes.HANDLE,ctypes.POINTER(wintypes.ULONG)]
+    function.restype = wintypes.BOOL
+    if not function(int(handle),ctypes.byref(pid)):
+        raise OSError("IPC server identity unavailable")
+    return pid.value
+
+
+def report_request(request, actual, expected, read_report):
+    if actual != expected:
+        return UNAVAILABLE.copy()
+    if (not isinstance(request,dict) or set(request)!={"operation","period"}
+            or request["operation"]!="report" or request["period"] not in ("day","week")):
+        return UNAVAILABLE.copy()
+    result = read_report(request["period"])
+    if not isinstance(result,dict) or set(result)!=set(UNAVAILABLE):
+        return UNAVAILABLE.copy()
+    return result
+
+
+def create_pipe(name, user_sid):
+    import win32pipe
+
+    service = current_sid()
+    sddl = "D:P"+"".join(f"(A;;GA;;;{sid})" for sid in sorted({service,SYSTEM}))
+    if user_sid not in (service,SYSTEM):
+        sddl += f"(A;;0x{CLIENT_ACCESS:x};;;{user_sid})"
+    return win32pipe.CreateNamedPipe(pipe_name(name),3|0x80000,4|2|1|8,
+                                     1,REPLY_MAX,REQUEST_MAX,0,attributes(sddl))
+
+
+class ReportPipe:
+    def __init__(self,name,user_sid,session,read_report):
+        self.name,self.user_sid = name,safe_sid(user_sid)
+        if type(session) is not int or session<0 or not callable(read_report):
+            raise ValueError("explicit Windows user/session binding required")
+        self.expected,self.read_report = (self.user_sid,session),read_report
+
+    def _connected(self, handle, stop):
+        import pywintypes
+        import win32pipe
+
+        while not stop.is_set():
+            try:
+                result = win32pipe.ConnectNamedPipe(handle,None)
+                if result in (0,535):
+                    return True
+            except pywintypes.error as error:
+                if error.winerror == 535:
+                    return True
+                if error.winerror not in (536,232):
+                    raise
+            stop.wait(0.02)
+        return False
+
+    def serve(self, stop, ready):
+        import pywintypes
+        import win32pipe
+
+        handle = create_pipe(self.name,self.user_sid)
+        try:
+            ready.set()
+            while self._connected(handle,stop):
+                try:
+                    request = read_message(handle,REQUEST_MAX,stop)
+                    result = report_request(request,pipe_caller(handle),self.expected,self.read_report)
+                    send(handle,result,REPLY_MAX)
+                    # Wait for the client to read/close, bounded by the read timeout.
+                    try:
+                        read_message(handle,REQUEST_MAX,stop,timeout=2)
+                    except (pywintypes.error,TimeoutError,ValueError):
+                        pass
+                except (pywintypes.error,TimeoutError,ValueError,OSError):
+                    pass
+                finally:
+                    try:
+                        win32pipe.DisconnectNamedPipe(handle)
+                    except pywintypes.error:
+                        pass
+        finally:
+            handle.Close()
+
+
+class ReportPipeClient:
+    def __init__(self,name,expected_pid):
+        if type(expected_pid) is not int or expected_pid<=0:
+            raise ValueError("trusted service PID required")
+        self.path,self.expected_pid = pipe_name(name),expected_pid
+
+    def read(self,period):
+        import win32file
+        import win32pipe
+        import pywintypes
+
+        if period not in ("day","week"):
+            raise ValueError("invalid report period")
+        try:
+            win32pipe.WaitNamedPipe(self.path,2000)
+            handle = win32file.CreateFile(self.path,CLIENT_ACCESS,0,None,3,0x110000,None)
+            try:
+                if server_pid(handle)!=self.expected_pid:
+                    return UNAVAILABLE.copy()
+                win32pipe.SetNamedPipeHandleState(handle,3,None,None)
+                send(handle,{"operation":"report","period":period},REQUEST_MAX)
+                result = read_message(handle,REPLY_MAX,threading.Event())
+                return result if isinstance(result,dict) and set(result)==set(UNAVAILABLE) else UNAVAILABLE.copy()
+            finally:
+                handle.Close()
+        except (pywintypes.error,ValueError,OSError,TimeoutError):
+            return UNAVAILABLE.copy()
