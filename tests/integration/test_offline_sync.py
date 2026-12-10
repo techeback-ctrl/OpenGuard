@@ -255,3 +255,44 @@ def test_retention_and_receipt_cleanup(lab, device):
     now[0] += DAY_US
     svc.cleanup()
     assert counts(lab) == (0,0,0)
+
+def test_rebatch_after_partial_expiry_does_not_duplicate_survivor(lab, device, tmp_path):
+    now, mono = [lab[1].clock()], [0]
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda: now[0])
+    token = device["access_token"]
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device_access SET expiry=?", (now[0]+100*DAY_US,))
+        db.execute("UPDATE device_credential SET expiry=?", (now[0]+100*DAY_US,))
+    outbox = queue(tmp_path, device, clock=lambda:mono[0])
+    base = now[0]
+    outbox.reconcile(svc.state(token)[1])
+    first, second = [str(uuid.uuid4()) for _ in range(2)]
+    outbox.enqueue(first,event(device,base),base)
+    mono[0] = 1
+    outbox.enqueue(second,event(device,base+1_000_000),base+1_000_000)
+    original = outbox.prepare()
+    now[0] = base+RETENTION_US-1
+    assert svc.ingest(token,original)[0] == 200
+    assert counts(lab) == (2,1,2)
+    # Lost ACK; first event expires while the second is still retained.
+    now[0] += 1
+    assert outbox.reconcile(svc.state(token)[1]) == 1
+    rebatch = outbox.prepare()
+    assert rebatch["idempotency_key"] != original["idempotency_key"]
+    assert [m["event_key"] for m in rebatch["reconciliation_context"]] == [second]
+    code, receipt = svc.ingest(token,rebatch)
+    assert code == 200
+    outbox.confirm(receipt,rebatch)
+    assert outbox.count() == 0 and counts(lab) == (1,1,1)
+
+
+def test_authenticated_state_triggers_retention_cleanup(lab, device):
+    now = [lab[1].clock()]
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda:now[0])
+    token = device["access_token"]
+    value = event(device,now[0]-RETENTION_US+1)
+    assert svc.ingest(token,batch([value]))[0] == 200
+    now[0] += 1
+    assert svc.state(token)[0] == 200
+    assert counts(lab) == (0,0,0)
+
