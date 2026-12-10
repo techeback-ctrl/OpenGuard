@@ -16,7 +16,7 @@ import pytest
 
 from agent.service.ipc import ReportPipe, ReportPipeClient, caller, report_request, UNAVAILABLE
 from agent.service.runtime import ServiceRuntime
-from agent.storage.acl import current_sid, private_directory, verify_private
+from agent.storage.acl import current_sid, private_directory, verify_private, own_created_objects
 from agent.storage.crypto import protect_key, unprotect_key
 from agent.storage.keys import load_key
 from agent.sync.event_sync import EventSync
@@ -28,6 +28,12 @@ from test_report_ui import seed
 
 pytestmark = pytest.mark.skipif(sys.platform!="win32" or os.getenv("OGK_WINDOWS_LAB")!="1",
                                reason="explicit Windows synthetic Lab only")
+
+
+@pytest.fixture(autouse=True)
+def dedicated_process_owner():
+    with own_created_objects():
+        yield
 
 
 def test_dpapi_roundtrip_restart_and_wrong_purpose(tmp_path):
@@ -91,7 +97,7 @@ def running_pipe(server):
         try:
             server.serve(stop,ready)
         except Exception as error:
-            errors.append(type(error).__name__)
+            errors.append((type(error).__name__,getattr(error,'name',None)))
             ready.set()
 
     worker = threading.Thread(target=serve)
