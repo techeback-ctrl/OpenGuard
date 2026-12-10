@@ -1,0 +1,62 @@
+"""Direct, bounded HTTPS using the same pre-request certificate pin policy."""
+import http.client
+import json
+import re
+import ssl
+from urllib.parse import urlsplit
+
+from shared.pinned_wss import PinnedContext
+
+
+class RemoteRejected(Exception):
+    def __init__(self, status):
+        super().__init__(f"device request rejected ({status})")
+        self.status = status
+
+
+class InvalidResponse(Exception):
+    pass
+
+
+class PinnedHTTPS:
+    def __init__(self, origin, cafile, pin):
+        target = urlsplit(origin)
+        if (target.scheme != "https" or not target.hostname or target.username is not None
+                or target.password is not None or target.path not in ("", "/")
+                or target.query or target.fragment):
+            raise ValueError("explicit HTTPS origin required")
+        if not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin):
+            raise ssl.SSLCertVerificationError("invalid configured certificate pin")
+        self.host, self.port = target.hostname, target.port or 443
+        self.cafile, self.pin = cafile, pin
+
+    def request(self, route, token, data=None):
+        if route not in ("/heartbeat", "/policy"):
+            raise ValueError("unsupported device endpoint")
+        if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
+            raise ValueError("invalid access credential")
+        context = PinnedContext(self.cafile, self.pin)
+        conn = http.client.HTTPSConnection(self.host, self.port, context=context, timeout=5)
+        try:
+            headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+            if data is not None:
+                headers["Content-Type"] = "application/json"
+            conn.request("POST" if data is not None else "GET", route,
+                         None if data is None else json.dumps(data, allow_nan=False), headers)
+            response = conn.getresponse()
+            if response.status != 200:
+                raise RemoteRejected(response.status)
+            if response.getheader("Cache-Control") != "no-store":
+                raise InvalidResponse("missing no-store")
+            raw = response.read(131073)
+            if len(raw) > 131072:
+                raise InvalidResponse("oversized response")
+            try:
+                result = json.loads(raw)
+            except (ValueError, UnicodeError, RecursionError):
+                raise InvalidResponse("invalid JSON response") from None
+            if not isinstance(result, dict):
+                raise InvalidResponse("expected object")
+            return result
+        finally:
+            conn.close()
