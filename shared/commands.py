@@ -7,6 +7,8 @@ from shared.policy import valid_id
 
 TTL_US = 300_000_000
 RETENTION_US = 90 * 86400 * 1_000_000
+DAY_US = 86400 * 1_000_000
+VN_OFFSET_US = 7 * 3600 * 1_000_000
 KINDS = ("lock", "unlock", "add15")
 COMMAND_FIELDS = {"command_id", "device_id", "kind", "issued_at", "expires_at"}
 ACK_FIELDS = {"command_id", "device_id", "status", "applied_at",
@@ -27,12 +29,21 @@ def timestamp(value):
     return type(value) is int and 0 <= value < 2**63
 
 
+def command_expiry(kind, issued):
+    ttl = issued + TTL_US
+    if kind == "add15":
+        midnight = ((issued + VN_OFFSET_US) // DAY_US + 1) * DAY_US - VN_OFFSET_US
+        return min(ttl, midnight)
+    return ttl
+
+
 def valid_command(value):
     return (isinstance(value, dict) and set(value) == COMMAND_FIELDS
             and valid_command_id(value["command_id"]) and valid_id(value["device_id"])
             and value["kind"] in KINDS and timestamp(value["issued_at"])
             and timestamp(value["expires_at"])
-            and 0 < value["expires_at"] - value["issued_at"] <= TTL_US)
+            and value["issued_at"] < value["expires_at"]
+            <= command_expiry(value["kind"], value["issued_at"]))
 
 
 def valid_ack(value):
