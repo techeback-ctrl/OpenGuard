@@ -76,6 +76,15 @@ class ReportDetails:
     def __init__(self, events):
         self.events = events
 
+    def children(self, session):
+        with closing(self.events._connect()) as db:
+            db.execute("BEGIN")
+            parent = parent_identity(db,session,self.events.clock())
+            if parent is None:
+                return 403,None
+            rows = db.execute("SELECT id FROM child WHERE parent_id=? ORDER BY id",(parent,)).fetchall()
+            return 200,[row[0] for row in rows]
+
     def parent(self, session, child, period, device=None):
         if period not in PERIODS or not valid_id(child) or (device is not None and not valid_id(device)):
             return 400,None
