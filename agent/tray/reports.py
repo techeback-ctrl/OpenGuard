@@ -97,6 +97,7 @@ class ReportPanel:
         if not self.future.done():
             self.job = self.parent.after(50,lambda:self._poll(period))
             return
+        value = None
         try:
             value = self.future.result()
             text = report_text(value)
@@ -108,7 +109,7 @@ class ReportPanel:
             return
         self._show(text)
         delay = 15000
-        if 'value' in locals() and value.get("report") is not None:
+        if isinstance(value, dict) and value.get("report") is not None:
             remaining = value["report"].get("remaining_seconds")
             if type(remaining) is int:
                 delay = max(50,min(delay,remaining*1000-1000))
