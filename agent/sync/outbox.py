@@ -2,6 +2,7 @@
 import sqlite3
 import time
 import uuid
+from threading import RLock
 from contextlib import closing
 
 from shared.commands import valid_command_id
@@ -12,6 +13,10 @@ from shared.policy import canonical, valid_id, valid_key
 from shared.policy_crypto import open_json, seal_json
 
 
+class StaleBatch(ValueError):
+    """A valid ACK arrived after local retention invalidated the pending batch."""
+
+
 class Outbox:
     def __init__(self, path, device, child, storage_key, domains, *, synthetic=False, clock=time.monotonic):
         if synthetic is not True or not valid_id(device) or not valid_id(child) or not valid_key(storage_key):
@@ -19,6 +24,7 @@ class Outbox:
         self.path, self.device, self.child, self.key = path, device, child, storage_key
         self.domains, self.clock = domain_allowlist(domains), clock
         self.anchor, self.last_tick = None, None
+        self._time_lock = RLock()
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""CREATE TABLE IF NOT EXISTS sync_state (
@@ -27,6 +33,8 @@ class Outbox:
                 event_key TEXT PRIMARY KEY NOT NULL, ts INTEGER NOT NULL,
                 interval_start INTEGER NOT NULL, sealed BLOB NOT NULL) STRICT""")
             db.execute("""CREATE TABLE IF NOT EXISTS pending_batch (
+                slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
+            db.execute("""CREATE TABLE IF NOT EXISTS retention_floor (
                 slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
             db.execute("INSERT OR IGNORE INTO sync_state VALUES (1,?)",
                        (seal_json(None, self.key, self._aad("state")),))
@@ -56,6 +64,10 @@ class Outbox:
         return None if value is None else validate_state(value, self.device, self.child)
 
     def estimated_now(self):
+        with self._time_lock:
+            return self._estimated_now()
+
+    def _estimated_now(self):
         tick = self.clock()
         if self.last_tick is not None and tick < self.last_tick:
             self.anchor = None
@@ -80,6 +92,10 @@ class Outbox:
             raise ValueError("deletion cutoff regressed")
 
     def reconcile(self, state, *, not_before=None):
+        with self._time_lock:
+            return self._reconcile(state, not_before=not_before)
+
+    def _reconcile(self, state, *, not_before=None):
         validate_state(state, self.device, self.child)
         if not_before is not None and state["server_time_utc"] < not_before:
             raise ValueError("server time regressed against current anchor")
@@ -119,7 +135,21 @@ class Outbox:
             db.commit()
             return ack
 
+    def _floor(self, db, now):
+        """Persist the greatest previously trusted cleanup time; not a reboot clock."""
+        row = db.execute("SELECT sealed FROM retention_floor WHERE slot=1").fetchone()
+        old = None if row is None else open_json(row[0], self.key, self._aad("retention_floor"))
+        if old is not None and (type(old) is not int or old < 0 or old >= 2**63):
+            raise ValueError("invalid retention floor")
+        if old is not None and old >= now:
+            return old
+        db.execute("""INSERT INTO retention_floor VALUES (1,?)
+                       ON CONFLICT(slot) DO UPDATE SET sealed=excluded.sealed""",
+                   (seal_json(now, self.key, self._aad("retention_floor")),))
+        return now
+
     def _prune(self, db, now, cutoff):
+        now = self._floor(db, now)
         removed = db.execute("DELETE FROM outbox_event WHERE ts<=?", (now-RETENTION_US,)).rowcount
         if cutoff is not None:
             removed += db.execute("DELETE FROM outbox_event WHERE interval_start<=?", (cutoff,)).rowcount
@@ -131,9 +161,10 @@ class Outbox:
         if not valid_command_id(event_key):
             raise ValueError("stable event UUID required")
         value = validate_event(event, interval_start, self.domains, self.device, self.child)
-        now = self.estimated_now()
-        if now is None or interval_start < self.anchor[0]:
-            raise ValueError("trusted collection interval unavailable")
+        with self._time_lock:
+            now = self._estimated_now()
+            if now is None or interval_start < self.anchor[0]:
+                raise ValueError("trusted collection interval unavailable")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             state = self._state(db)
@@ -218,7 +249,7 @@ class Outbox:
             db.execute("BEGIN IMMEDIATE")
             meta = self._batch_meta(db)
             if meta is None or self._build(db, meta) != batch:
-                raise ValueError("ACK no longer matches pending batch")
+                raise StaleBatch("ACK no longer matches pending batch")
             for key in meta[2]:
                 db.execute("DELETE FROM outbox_event WHERE event_key=?", (key,))
             db.execute("DELETE FROM pending_batch")
@@ -234,6 +265,19 @@ class Outbox:
             removed = self._prune(db, now, state["deleted_through"])
             db.commit()
             return removed
+
+    def retention_cleanup(self):
+        """Independent sweep; never trust OS wall time after loss of anchor."""
+        with self._time_lock, closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            state = self._state(db)
+            now = self._estimated_now()
+            if state is None:
+                return "deferred"
+            self._prune(db, now if now is not None else state["server_time_utc"],
+                        state["deleted_through"])
+            db.commit()
+            return "ok" if now is not None else "deferred"
 
     def count(self):
         with closing(self._connect()) as db:
