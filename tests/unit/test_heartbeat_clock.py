@@ -1,0 +1,75 @@
+"""Clock and presence logic with deterministic fake network, no sleeps."""
+import pytest
+
+from agent.sync.heartbeat import Heartbeat
+from server.devices import OFFLINE_US, presence
+from shared.pinned_https import InvalidResponse, RemoteRejected
+
+
+class FakeTransport:
+    def __init__(self):
+        self.calls = 0
+        self.result = {"server_time_utc": 1000000000, "latest_policy_version": 3}
+
+    def request(self, route, token, payload):
+        self.calls += 1
+        assert route == "/heartbeat"
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def test_schedule_and_time_anchor():
+    clock = [10]
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: clock[0])
+    assert client.tick("token", {}) == wire.result
+    clock[0] = 69.999
+    assert client.tick("token", {}) is None
+    assert wire.calls == 1
+    clock[0] = 70
+    assert client.estimated_server_time() == 1060000000
+    assert client.tick("token", {}) == wire.result
+    clock[0] = 300
+    assert client.tick("token", {}) == wire.result
+    assert wire.calls == 3
+    assert client.tick("token", {}) is None
+
+
+@pytest.mark.parametrize("failure,state", [
+    (OSError(), "offline"), (RemoteRejected(401), "unauthorized"),
+    (RemoteRejected(403), "unauthorized"), (RemoteRejected(500), "offline"),
+    (InvalidResponse(), "untrusted"), ({"bad": True}, "untrusted"),
+])
+def test_failure_invalidates_time_anchor(failure, state):
+    clock = [0]
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: clock[0])
+    client.tick("token", {})
+    wire.result = failure
+    clock[0] = 60
+    assert client.tick("token", {}) is None
+    assert client.state == state
+    assert client.estimated_server_time() is None
+
+
+def test_reject_regressed_server_time():
+    clock = [0]
+    wire = FakeTransport()
+    client = Heartbeat(wire, lambda: clock[0])
+    client.tick("token", {})
+    clock[0] = 60
+    wire.result = {"server_time_utc": 999, "latest_policy_version": 3}
+    assert client.tick("token", {}) is None
+    assert client.state == "untrusted"
+    assert client.estimated_server_time() is None
+
+
+@pytest.mark.parametrize("last,now,status,result", [
+    (None, 100, "active", "offline"), (100, 100, "active", "online"),
+    (100, 100+OFFLINE_US-1, "active", "online"),
+    (100, 100+OFFLINE_US, "active", "offline"),
+    (100, 99, "active", "offline"), (100, 100, "revoked", "revoked"),
+])
+def test_presence(last, now, status, result):
+    assert presence(last, now, status) == result
