@@ -1,8 +1,11 @@
 """Protected Windows directory creation and DACL validation for private Agent data."""
 import sys
 from pathlib import Path
+from contextlib import contextmanager
+from threading import RLock
 
 SYSTEM = "S-1-5-18"
+_OWNER_LOCK = RLock()
 
 
 def current_sid():
@@ -16,6 +19,33 @@ def current_sid():
             win32security.GetTokenInformation(token,win32security.TokenUser)[0])
     finally:
         token.Close()
+
+
+@contextmanager
+def own_created_objects():
+    """Set only this dedicated process token's default owner to its own user.
+
+    SQLite creates WAL/SHM itself; elevated Windows tokens may otherwise use
+    Administrators as default owner. Keep the exact private DACL and restore
+    the prior owner on exit. Never enable privileges or grant a new principal.
+    """
+    import win32api
+    import win32con
+    import win32security
+
+    with _OWNER_LOCK:
+        token = win32security.OpenProcessToken(win32api.GetCurrentProcess(),
+                    win32con.TOKEN_QUERY | win32con.TOKEN_ADJUST_DEFAULT)
+        try:
+            before = win32security.GetTokenInformation(token,win32security.TokenOwner)
+            user = win32security.GetTokenInformation(token,win32security.TokenUser)[0]
+            win32security.SetTokenInformation(token,win32security.TokenOwner,user)
+            try:
+                yield
+            finally:
+                win32security.SetTokenInformation(token,win32security.TokenOwner,before)
+        finally:
+            token.Close()
 
 
 def attributes(sddl):
