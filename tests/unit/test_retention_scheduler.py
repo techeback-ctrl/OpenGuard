@@ -163,3 +163,36 @@ def test_ack_racing_retention_is_safe_to_retry(queue):
 
     assert EventSync(Wire(),outbox).tick("token") == "reconcile_required"
     assert outbox.count() == 0
+
+def test_runtime_retention_survives_network_authorization_failure(queue):
+    from agent.sync.runtime import AgentSyncRuntime
+
+    outbox, clock = queue
+    outbox.reconcile(state())
+    outbox.enqueue(str(uuid.uuid4()),event(),BASE)
+    outbox.reconcile(state(BASE+89*DAY_US))
+    failed = threading.Event()
+
+    class Sync:
+        def __init__(self):
+            self.outbox = outbox
+
+        def run(self, stop, credentials):
+            failed.set()
+            return "unauthorized"
+
+    runtime = AgentSyncRuntime(Sync(), retention_interval=0.02)
+    stop, result = threading.Event(), []
+    worker = threading.Thread(target=lambda: result.append(runtime.run(stop,lambda:"token")))
+    worker.start()
+    try:
+        assert failed.wait(5)
+        clock[0] = 86400
+        eventually(lambda: outbox.count() == 0)
+        assert worker.is_alive()
+    finally:
+        stop.set()
+        worker.join(5)
+    assert not worker.is_alive()
+    assert result == ["unauthorized"]
+
