@@ -3,6 +3,8 @@ from contextlib import closing
 
 from server.device_channel import register_channel
 from server.device_auth import DeviceAuth
+from server.devices import Devices
+from server.device_api import register_devices
 from server.enrollment import Enrollment, BINDING_MIGRATION
 from server.auth_schema import ACCESS_MIGRATION
 from server.schema import MIGRATIONS
@@ -26,6 +28,7 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
             migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION))
         auth = DeviceAuth(db_path)
         register_enrollment(app, enrollment, auth)
+        register_devices(app, Devices(db_path))
         device_lookup = auth.lookup
     register_channel(app, device_lookup)
     return app
