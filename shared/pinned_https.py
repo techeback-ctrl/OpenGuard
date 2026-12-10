@@ -31,7 +31,8 @@ class PinnedHTTPS:
         self.cafile, self.pin = cafile, pin
 
     def request(self, route, token, data=None):
-        if route not in ("/heartbeat", "/policy", "/events", "/events/state", "/deletion/ack", "/events/report"):
+        if route not in ("/heartbeat", "/policy", "/events", "/events/state", "/deletion/ack", "/events/report",
+                         "/events/report/day", "/events/report/week"):
             raise ValueError("unsupported device endpoint")
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             raise ValueError("invalid access credential")
