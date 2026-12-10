@@ -85,8 +85,11 @@ def controls(data, csrf, path, zone):
 
 
 def nav(base, period):
-    return "".join(f'<a href="{esc(base)}/{p}"{(" aria-current=\"page\"" if p==period else "")}>{label}</a>'
-                   for p,label in (("day","Hôm nay"),("week","Tuần này")))
+    links = []
+    for p,label in (("day","Hôm nay"),("week","Tuần này")):
+        current = ' aria-current="page"' if p == period else ""
+        links.append(f'<a href="{esc(base)}/{p}"{current}>{label}</a>')
+    return "".join(links)
 
 
 def report_page(data, *, parent, csrf=None):
