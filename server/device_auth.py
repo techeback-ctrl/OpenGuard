@@ -15,22 +15,28 @@ def now_us():
     return time.time_ns() // 1000
 
 
+def lookup_device(db, token, now):
+    """Resolve credentials and scope in the caller's current transaction."""
+    if not isinstance(token, str) or not token or len(token) > 256 or not token.isascii():
+        return None
+    return db.execute(
+        """SELECT d.device_id,d.child_id,d.policy_version,d.last_seen FROM device_access a
+        JOIN device d ON d.device_id=a.device_id
+        JOIN device_credential c ON c.device_id=d.device_id
+        WHERE a.digest=? AND a.expiry>? AND c.expiry>?
+        AND c.revoked_at IS NULL AND d.status='active'""",
+        (digest(token), now, now)).fetchone()
+
+
 class DeviceAuth:
     def __init__(self, path, clock=now_us):
         self.path = path
         self.clock = clock
 
     def lookup(self, token):
-        if not token or len(token) > 256:
-            return None
         with closing(connect(self.path)) as db:
-            return db.execute(
-                """SELECT d.device_id,d.policy_version FROM device_access a
-                JOIN device d ON d.device_id=a.device_id
-                JOIN device_credential c ON c.device_id=d.device_id
-                WHERE a.digest=? AND a.expiry>? AND c.expiry>?
-                AND c.revoked_at IS NULL AND d.status='active'""",
-                (digest(token), self.clock(), self.clock())).fetchone()
+            row = lookup_device(db, token, self.clock())
+            return (row[0], row[2]) if row else None
 
     def refresh(self, token, expected_device=None):
         if not token or len(token) > 256:
