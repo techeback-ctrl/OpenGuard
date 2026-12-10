@@ -3,6 +3,9 @@ from fastapi import Request
 
 from server.device_api import bearer, read_object
 from server.enrollment_api import reply
+from server.report_details import ReportDetails
+from server.report_api import register_report_details
+from server.report_ui import register_report_ui
 
 
 def safe(request):
@@ -38,6 +41,9 @@ def register_deletions(app, deletions, reports):
         return reply(value, code)
 
     register_reports(app, reports)
+    details = ReportDetails(reports.events)
+    register_report_details(app, details)
+    register_report_ui(app, details, deletions)
 
 
 def register_reports(app, reports):
