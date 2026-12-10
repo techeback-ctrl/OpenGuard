@@ -126,3 +126,12 @@ def test_journal_requires_explicit_synthetic_scope(tmp_path, journal):
         CommandJournal(journal.path, "other", "child", KEY, synthetic=True)
     with pytest.raises(ValueError):
         CommandJournal(journal.path, "device", "child", b"x"*32, synthetic=True)
+
+def test_add15_cannot_cross_local_midnight(journal):
+    day_us, offset = 86400*1_000_000, 7*3600*1_000_000
+    boundary = ((NOW+offset)//day_us+1)*day_us-offset
+    data = command(issued=boundary-1_000_000)
+    with pytest.raises(ValueError):
+        journal.apply(data, boundary+1, eligible=True)
+    assert journal.state()["bonus_sec"] == 0
+
