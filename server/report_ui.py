@@ -5,7 +5,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from server.enrollment_api import reply
-from server.report_views import ROOT, report_page
+from server.report_views import ROOT, report_page, parent_index
 
 HEADERS = {"Cache-Control":"no-store", "Referrer-Policy":"no-referrer",
            "X-Content-Type-Options":"nosniff", "X-Frame-Options":"DENY",
@@ -46,6 +46,7 @@ def register_report_assets(app):
 
 
 def register_report_ui(app, details, deletions):
+    register_parent_index(app,details)
     @app.get("/ui/parent/{child_id}/reports/{period}")
     async def parent_page(request: Request, child_id: str, period: str):
         if not safe(request):
@@ -83,3 +84,13 @@ def register_delete_form(app,deletions):
         if code != 200:
             return reply(status=code)
         return RedirectResponse("/ui/parent/"+child_id+"/reports/"+period,status_code=303,headers=HEADERS)
+
+def register_parent_index(app,details):
+    @app.get("/ui/parent/reports")
+    async def index(request: Request):
+        if not safe(request):
+            return reply(status=403)
+        code,children = details.children(request.cookies.get("session"))
+        if code != 200:
+            return reply(status=code)
+        return HTMLResponse(parent_index(children),headers=HEADERS)
