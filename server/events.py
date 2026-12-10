@@ -43,9 +43,19 @@ class Events:
     def _digest(self, purpose, data):
         return hmac.digest(self.mac, purpose+b"\0"+canonical(data), "sha256")
 
+    def _connect(self):
+        db = connect(self.path)
+        try:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("PRAGMA secure_delete=ON")
+            return db
+        except BaseException:
+            db.close()
+            raise
+
     def state(self, token):
-        with closing(connect(self.path)) as db:
-            db.execute("BEGIN")
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             row = lookup_device(db, token, now)
             if row is None:
@@ -54,11 +64,13 @@ class Events:
             gen, cutoff = deletion_state(db, child)
             if cutoff is not None and cutoff > now:
                 return 503, None
+            purge_expired(db, now)
+            db.commit()
             return 200, {"device_id": device, "child_id": child, "server_time_utc": now,
                          "current_generation": gen, "deleted_through": cutoff}
 
     def ingest(self, token, batch):
-        with closing(connect(self.path)) as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             identity = lookup_device(db, token, now)
@@ -127,14 +139,14 @@ class Events:
         return 200
 
     def cleanup(self):
-        with closing(connect(self.path)) as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             purge_expired(db, self.clock())
             db.commit()
 
     def advance_deletion(self, child):
         """Internal synthetic fixture only; NOT a parent delete API or device ACK."""
-        with closing(connect(self.path)) as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             gen, old = deletion_state(db, child)
