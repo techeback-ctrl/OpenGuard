@@ -4,16 +4,11 @@ from contextlib import closing
 
 from server.db import connect
 from server.device_auth import lookup_device, now_us
+from server.retention import deletion_state, erase_child_activity, pending_for_device
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
 from shared.policy import canonical, valid_key
 from shared.policy_crypto import seal_json
-
-
-def deletion_state(db, child):
-    row = db.execute("SELECT current_generation,deleted_through FROM deletion_state WHERE child_id=?",
-                     (child,)).fetchone()
-    return row if row is not None else (0, None)
 
 
 def subject_aad(event):
@@ -84,7 +79,7 @@ class Events:
             gen, cutoff = deletion_state(db, child)
             if cutoff is not None and cutoff > now:
                 return 503, None
-            if batch["deletion_generation"] != gen:
+            if batch["deletion_generation"] != gen or pending_for_device(db, child, device, gen):
                 return 409, None
             if any(not event_eligible(e, start, now, cutoff) for _, start, e in checked):
                 return 422, None
@@ -149,18 +144,6 @@ class Events:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            gen, old = deletion_state(db, child)
-            future = db.execute("SELECT 1 FROM activity_event WHERE child_id=? AND ts>? LIMIT 1",
-                                (child, now)).fetchone()
-            if future or (old is not None and now < old):
-                raise ValueError("deletion clock regressed")
-            db.execute("""INSERT INTO deletion_state VALUES (?,?,?)
-                       ON CONFLICT(child_id) DO UPDATE SET current_generation=excluded.current_generation,
-                       deleted_through=excluded.deleted_through""", (child, gen+1, now))
-            db.execute("DELETE FROM activity_event WHERE child_id=?", (child,))
-            db.execute("DELETE FROM event_key_receipt WHERE device_id IN (SELECT device_id FROM device WHERE child_id=?)",
-                       (child,))
-            db.execute("DELETE FROM event_batch_receipt WHERE device_id IN (SELECT device_id FROM device WHERE child_id=?)",
-                       (child,))
+            generation = erase_child_activity(db, child, now)
             db.commit()
-            return gen+1, now
+            return generation, now
