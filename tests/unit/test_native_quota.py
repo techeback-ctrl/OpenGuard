@@ -170,3 +170,74 @@ def test_pre_suspend_network_reply_cannot_reanchor(tmp_path):
     from test_quota_engine import ACTIVE
     assert not runtime.synchronize("synthetic",ACTIVE,"2026-12-07")
     assert engine.clock.read() is None
+
+
+@pytest.mark.parametrize("before,after",[(False,True),(True,False)])
+def test_command_eligibility_checked_at_delivery(tmp_path,before,after):
+    import json
+    import uuid
+    from agent.sync.commands import CommandConnection
+    from shared.commands import command_expiry
+
+    clock = Clock()
+    engine = make(tmp_path,clock)
+    runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(object()),PolicySync(object(),engine.cache)))
+    quota = NativeQuota(runtime,1,clock=lambda:clock.tick*1000,active=lambda _:True)
+    quota.observe(signal(0,visible=before))
+    assert quota.eligible() is before
+    checked = []
+    command = {"command_id":str(uuid.uuid4()),"device_id":engine.journal.device,
+               "kind":"lock","issued_at":BASE,"expires_at":command_expiry("lock",BASE)}
+
+    class Socket:
+        def recv(self,timeout):
+            clock.advance()
+            quota.observe(signal(clock.tick*1000,visible=after))
+            return json.dumps({"type":"command","command":command,"server_time_utc":BASE+SECOND})
+
+    def eligible():
+        checked.append(quota.eligible())
+        return checked[-1]
+
+    channel = CommandConnection(Socket(),engine.journal,lambda:clock.tick/SECOND,0,BASE,0)
+    receipt = channel.receive(eligible=eligible)
+    assert checked==[after]
+    assert receipt["status"]==("applied" if after else "rejected")
+    assert engine.journal.state()["manual_locked"] is after
+
+
+def test_idle_wss_receive_does_not_sample_eligibility():
+    from agent.sync.commands import CommandConnection
+
+    class Socket:
+        def recv(self,timeout):
+            raise TimeoutError
+
+    def forbidden():
+        pytest.fail("eligibility checked without an offer")
+
+    channel = CommandConnection(Socket(),None,lambda:0,0,BASE,0)
+    assert channel.receive(eligible=forbidden) is None
+
+
+def test_hidden_panel_drops_inflight_status_after_resume():
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+    from agent.tray.quota import QuotaPanel
+
+    panel = QuotaPanel.__new__(QuotaPanel)
+    panel.inactive,panel.generation = False,0
+    panel.future_generation,panel.started = 0,10
+    panel.future = Future()
+    seen = []
+    panel.show = lambda value:seen.append(value)
+    sample = signal(0)
+    panel.sampler = SimpleNamespace(read=lambda:sample.copy())
+    sample["visible"] = False
+    panel._sample()
+    assert seen[-1]["mode"]=="safe_stop"
+    sample["visible"] = True
+    panel._sample()
+    panel.future.set_result({**safe_stop("fixture"),"mode":"allowed","remaining_sec":90})
+    panel._complete(10.5)
+    assert seen[-1]["mode"]=="safe_stop" and panel.future is None
