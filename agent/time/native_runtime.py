@@ -104,7 +104,8 @@ class NativeQuota:
         with self.lock:
             sample = self._sample(self.clock())
         # Network operations never hold the session lock or debit usage.
-        self.runtime.synchronize(token,sample,local_day(time.time_ns()//1000))
+        if not self.runtime.synchronize(token,sample,local_day(time.time_ns()//1000)):
+            self.clear("policy_confirmation_failed")
 
     def eligible(self):
         with self.lock:
