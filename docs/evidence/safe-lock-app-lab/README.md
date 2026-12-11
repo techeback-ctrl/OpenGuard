@@ -31,3 +31,11 @@ Code inspection: 11 changed Python files, max 201 lines/file, max 28 lines/funct
 ## Remaining gates
 
 This is a constrained application Lab, not full Safe Lock or product acceptance. Full gate OPEN pending actual completed CI logs. Real arbitrary-app identification/termination and race/privilege/consent review, trusted identity and rule authorship, actual operating-system enforcement, independently verified WSS effective-state ACK (existing ACK still synthetic), permanent NT6 resources and accessibility on physical Windows client, native notification-area visibility, approved network/firewall/DNS scope, rollback and fail-open cleanup, physical Windows 10/11 acceptance, Privacy/Safety/Architecture and independent review remain OPEN. Do not close AC-021/022 or S04/QA07/R04 based on fixture exit alone. No machine-wide blocking or internet changes. Never test on real emergency or system/admin processes. Do not infer a native effective-action <5s guarantee from prior synthetic ACK/Tray latency.
+
+### Verified progress update
+
+- Windows run 48735203203, job 149813835487: Focused Safe Lock and owned application acceptance SUCCESS, fast quota command/stopwatch repro SUCCESS. Full Windows regression not yet complete; exact focused case counts and logs pending.
+- SCM run 48735203247, job 149813835039: SUCCESS; 1 manual lifecycle passed in 1.50s, 1 recovery/security passed in 58.09s, 1 quota/separate-account idle passed in 17.84s.
+- Linux run 48735203213, job 149813835148: success: 421 passed, 14 skipped, 1 warning in 107.53s (0:01:47).
+
+The step conclusion verifies the focused step passed, not the physical client or full enforcement gates.
