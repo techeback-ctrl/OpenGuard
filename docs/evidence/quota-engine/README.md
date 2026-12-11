@@ -21,8 +21,8 @@ WSS lifecycle source a4cbefe: Windows 158 PASS, Linux 361 PASS (8 platform/opt-i
 
 | Workflow | Run | Observed status |
 |---|---|---|
-| Linux | [48704300706](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300706) | in_progress; Isolated regression=in_progress |
-| Windows | [48704300791](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300791) | in_progress; Resolve exact Windows wheel hashes and install=success; Focused WSS lifecycle regression (three repetitions)=success; Seven Windows native checks=in_progress; Focused synthetic quota regression=pending; Windows loopback regression=pending |
+| Linux | [48704300706](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300706) | SUCCESS: 387 passed, 8 skipped, 1 warning in 101.45s |
+| Windows | [48704300791](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300791) | IN PROGRESS; dependency install, WSS focused regression and native gate SUCCESS; focused quota regression running, selected full regression pending |
 | SCM | [48704300774](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300774) | success: No broken requirements found.; 1 passed in 1.19s; 1 passed in 61.80s (0:01:01) |
 
 Expected distinct case totals if all collected: Linux 387 passing + existing 8 platform/opt-in skips; selected Windows 184 passing; SCM 2 separate. Do not count focused repeats twice. Actual totals require completed CI logs. No verified behavioral RED claimed in this increment. Scoped source indentation inspection: max 281 lines/file, max 23 lines/function, not full A09.
