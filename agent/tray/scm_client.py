@@ -2,6 +2,8 @@
 import re
 
 from agent.service.ipc import ReportPipeClient, UNAVAILABLE
+from agent.service.quota_ipc import QuotaPipeClient
+from agent.time.quota import safe_stop
 
 
 def running_pid(name):
@@ -52,3 +54,17 @@ class ScmReportClient:
             return value if self.lookup(self.name)==pid else UNAVAILABLE.copy()
         except (OSError,ValueError):
             return UNAVAILABLE.copy()
+
+class ScmQuotaClient(ScmReportClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=QuotaPipeClient):
+        super().__init__(name,pipe,lookup=lookup,client=client)
+
+    def observe(self,sample):
+        try:
+            pid = self.lookup(self.name)
+            if type(pid) is not int or pid<=0:
+                return safe_stop("ipc_unavailable")
+            view = self.client(self.pipe+"-quota",pid).observe(sample)
+            return view if self.lookup(self.name)==pid else safe_stop("ipc_unavailable")
+        except (OSError,ValueError):
+            return safe_stop("ipc_unavailable")
