@@ -104,10 +104,12 @@ def running(service):
         assert not worker.is_alive() and not errors, errors
 
 
-def compose_service(lab,endpoint,tmp_path):
+def compose_service(lab,endpoint,tmp_path,*,app_rules=None):
     device = enrolled(lab,endpoint)
     policy = candidate(device,1)
     policy["quota"] = {"weekday_sec":61,"weekend_sec":61}
+    if app_rules is not None:
+        policy["app_rules"] = app_rules
     Policies(lab[0],lambda _:SIGN,SERVER_STORAGE).publish(policy)
     wire = transport(endpoint,tmp_path)
     state = private_directory(tmp_path/"private")
