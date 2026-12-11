@@ -8,6 +8,7 @@ on:
       - 'server/**'
       - 'tests/**'
       - 'tools/windows_lab_*.py'
+      - 'tools/app_lab/**'
       - '.github/workflows/windows-native-foundation.yml'
 permissions:
   contents: read
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   windows-native:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       OGK_WINDOWS_LAB: '1'
       PYTHONUTF8: '1'
@@ -50,6 +51,8 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-lab.lock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Focused Safe Lock and owned application acceptance
+        run: python -m tools.windows_lab_pytest -q -s tests/unit/test_app_rules.py tests/integration/test_windows_app_lab.py
       - name: Fast native quota command and stopwatch repro
         run: python -m tools.windows_lab_pytest -q -s tests/integration/test_windows_quota_native.py::test_native_service_quota_panel_and_real_stopwatch
       - name: Focused WSS lifecycle regression (three repetitions)
@@ -71,4 +74,4 @@ jobs:
         shell: pwsh
         run: |
           openssl version
-          python -m tools.windows_lab_pytest -q tests/integration/test_enrollment.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_commands.py tests/integration/test_offline_sync.py tests/integration/test_deletion.py tests/integration/test_retention_lifecycle.py tests/integration/test_report_ui.py tests/unit/test_retention_scheduler.py tests/unit/test_event_outbox.py tests/unit/test_scm_client.py tests/integration/test_windows_native.py tests/unit/test_quota_engine.py tests/integration/test_quota_live.py tests/unit/test_native_quota.py tests/integration/test_windows_quota_native.py
+          python -m tools.windows_lab_pytest -q tests/integration/test_enrollment.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_commands.py tests/integration/test_offline_sync.py tests/integration/test_deletion.py tests/integration/test_retention_lifecycle.py tests/integration/test_report_ui.py tests/unit/test_retention_scheduler.py tests/unit/test_event_outbox.py tests/unit/test_scm_client.py tests/integration/test_windows_native.py tests/unit/test_quota_engine.py tests/integration/test_quota_live.py tests/unit/test_native_quota.py tests/integration/test_windows_quota_native.py tests/unit/test_app_rules.py tests/integration/test_windows_app_lab.py
