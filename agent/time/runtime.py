@@ -74,8 +74,8 @@ class QuotaRuntime:
             self.engine.clock.invalidate()
             self.latest = safe_stop(reason)
 
-    def application_decision(self,identity,sample):
-        # In-process, read-only policy decision: not an IPC operation or actuator.
+    def verified_view(self,sample):
+        """Snapshot while holding the runtime lock; no accounting side effects."""
         with self.lock:
             try:
                 stamp = self.engine.clock.read()
@@ -86,7 +86,13 @@ class QuotaRuntime:
                               and not sample.sleeping and not sample.nt6 and stamp is not None
                               and policy is not None and self.latest_version==stamp[1]==policy["version"]
                               and type(deadline) is int and stamp[0]<deadline)
-                return evaluate(identity,policy["app_rules"] if authorized else [],view,
-                                authorized=authorized)
+                if authorized:
+                    return policy,view.copy()
             except (ValueError,sqlite3.Error,OSError):
-                return evaluate(identity,[],safe_stop("untrusted_state"),authorized=False)
+                pass
+            return None,safe_stop("untrusted_state")
+
+    def application_decision(self,identity,sample):
+        policy,view = self.verified_view(sample)
+        return evaluate(identity,policy["app_rules"] if policy else [],view,
+                        authorized=policy is not None)
