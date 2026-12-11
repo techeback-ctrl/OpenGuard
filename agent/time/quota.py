@@ -155,3 +155,27 @@ class QuotaEngine:
                 "used_sec":state["used_sec"],"quota_period":day,"warning_sec":notify,
                 "grace_sec":grace,"clock_anomaly":state["clock_anomaly"],
                 "valid_until_us":(now//SECOND+1)*SECOND}
+
+    def policy_view(self,sample):
+        """Read-only network decision, independent of the per-second UI lease."""
+        if (not isinstance(sample,Sample) or not sample.managed or not sample.visible
+                or sample.locked or sample.sleeping or sample.nt6):
+            return None,safe_stop("scope_unavailable")
+        try:
+            stamp = self.clock.read()
+            policy = self.cache.current()
+            if stamp is None or policy is None or stamp[1]!=policy["version"]:
+                return None,safe_stop("policy_unconfirmed")
+            now = stamp[0]
+            with closing(self.journal._connect()) as db:
+                db.execute("BEGIN")
+                state,commands = self.store.read(db),self.journal._state(db)
+                if now<state["floor_us"] or now<commands["last_time"]:
+                    return None,safe_stop("trusted_time_not_caught_up")
+                day,limit,scheduled = rule(policy,now)
+                advance_day(state,day)  # local copy only, no new persisted allowance
+                remaining = balance(state,commands,limit)
+                mode,reason,grace = decision(state,commands,limit,now,sample,scheduled,remaining)
+                return policy,{"mode":mode,"reason":reason}
+        except (ValueError,OverflowError,sqlite3.Error,OSError):
+            return None,safe_stop("untrusted_state")
