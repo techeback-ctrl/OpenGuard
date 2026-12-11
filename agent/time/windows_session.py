@@ -1,0 +1,106 @@
+"""Visible same-session Windows observations. Never inspect input or window contents."""
+import ctypes
+import time
+from ctypes import wintypes
+
+from agent.service.ipc import caller, identity
+from agent.storage.acl import SYSTEM
+
+
+class LastInput(ctypes.Structure):
+    _fields_ = [("cbSize",wintypes.UINT),("dwTime",wintypes.DWORD)]
+
+
+def idle_seconds(now_ms,last_ms):
+    # LASTINPUTINFO is a DWORD. Saturate at the accounting threshold.
+    return min(300,((now_ms-last_ms)&0xffffffff)//1000)
+
+
+def read_idle():
+    user = ctypes.WinDLL("user32",use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32",use_last_error=True)
+    kernel.GetTickCount64.restype = ctypes.c_ulonglong
+    value = LastInput(ctypes.sizeof(LastInput),0)
+    if not user.GetLastInputInfo(ctypes.byref(value)):
+        raise OSError("session idle unavailable")
+    return idle_seconds(kernel.GetTickCount64(),value.dwTime)
+
+
+def default_input_desktop():
+    user = ctypes.WinDLL("user32",use_last_error=True)
+    user.OpenInputDesktop.argtypes = [wintypes.DWORD,wintypes.BOOL,wintypes.DWORD]
+    user.OpenInputDesktop.restype = wintypes.HANDLE
+    user.CloseDesktop.argtypes = [wintypes.HANDLE]
+    user.GetUserObjectInformationW.argtypes = [wintypes.HANDLE,ctypes.c_int,
+                                               ctypes.c_void_p,wintypes.DWORD,ctypes.c_void_p]
+    desktop = user.OpenInputDesktop(0,False,1)
+    if not desktop:
+        return False
+    try:
+        name = ctypes.create_unicode_buffer(64)
+        ok = user.GetUserObjectInformationW(desktop,2,name,ctypes.sizeof(name),None)
+        return bool(ok and name.value.lower()=="default")
+    finally:
+        user.CloseDesktop(desktop)
+
+
+def foreground_in_scope(expected):
+    import pywintypes
+    import win32api
+    import win32con
+    import win32gui
+    import win32process
+    import win32security
+
+    hwnd = win32gui.GetForegroundWindow()
+    if not hwnd:
+        return False
+    try:
+        _,pid = win32process.GetWindowThreadProcessId(hwnd)
+        process = win32api.OpenProcess(0x1000,False,pid)
+        try:
+            token = win32security.OpenProcessToken(process,win32con.TOKEN_QUERY)
+            try:
+                return identity(token)==expected
+            finally:
+                token.Close()
+        finally:
+            process.Close()
+    except pywintypes.error:
+        return False
+
+
+def session_active(session):
+    import pywintypes
+    import win32ts
+
+    try:
+        return win32ts.WTSQuerySessionInformation(None,session,win32ts.WTSConnectState)==win32ts.WTSActive
+    except (pywintypes.error,TypeError,ValueError):
+        return False
+
+
+def visible_window(hwnd):
+    import win32gui
+
+    root = win32gui.GetAncestor(hwnd,2)
+    return bool(root and win32gui.IsWindowVisible(root) and not win32gui.IsIconic(root))
+
+
+class WindowsSampler:
+    """Only the explicitly shown, closable status window enables this Lab sampler."""
+    def __init__(self,hwnd):
+        self.hwnd,self.expected = hwnd,caller()
+        if self.expected[0]==SYSTEM or self.expected[1]==0:
+            raise ValueError("interactive non-SYSTEM user session required")
+
+    def read(self):
+        try:
+            visible = visible_window(self.hwnd)
+            locked = not (session_active(self.expected[1]) and default_input_desktop())
+            foreground = not locked and visible and foreground_in_scope(self.expected)
+            idle = read_idle() if foreground else 300
+        except (OSError,ValueError):
+            visible,locked,foreground,idle = False,True,False,300
+        return {"visible":visible,"locked":locked,"foreground":foreground,
+                "idle_sec":idle,"sampled_ns":time.monotonic_ns()}
