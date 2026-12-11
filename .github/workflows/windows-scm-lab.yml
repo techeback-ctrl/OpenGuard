@@ -17,6 +17,9 @@ on:
       - 'agent/sync/command_journal.py'
       - 'tests/integration/test_quota_live.py'
       - 'tests/integration/test_scm_quota.py'
+      - 'tests/integration/test_scm_dns.py'
+      - 'tests/integration/test_dns_service.py'
+      - 'tests/integration/dns_fixture.py'
       - 'tests/integration/test_scm_security.py'
       - 'tests/integration/test_enrollment.py'
       - 'tests/integration/tls_fixture.py'
@@ -59,9 +62,16 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-scm.lock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Install pinned DNS Lab candidate
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
       - name: Disposable manual LocalSystem SCM lifecycle
         run: python -m tools.windows_lab_pytest -q tools/scm_lab/test_scm_lifecycle.py
       - name: Live LocalSystem and Standard User recovery acceptance
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
       - name: LocalSystem quota and separate Standard User idle signal
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_quota.py
+      - name: LocalSystem DNS worker restart and unchanged network configuration
+        run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py
