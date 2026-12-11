@@ -34,6 +34,8 @@ class CommandJournal:
         try:
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise RuntimeError("journal WAL required")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("PRAGMA secure_delete=ON")
             return db
         except BaseException:
             db.close()
