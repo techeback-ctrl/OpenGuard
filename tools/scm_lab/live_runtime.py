@@ -18,7 +18,7 @@ FIELDS = {"port","pin","token","device_id","child_id","policy_version"}
 
 
 def validate_network(value):
-    if (not isinstance(value,dict) or set(value) not in (FIELDS,FIELDS|{"quota_lab"})
+    if (not isinstance(value,dict) or set(value) not in (FIELDS,FIELDS|{"quota_lab"},FIELDS|{"quota_lab","dns_lab_port"})
             or type(value["port"]) is not int or not 1<=value["port"]<=65535
             or not isinstance(value["pin"],str) or not re.fullmatch(r"[a-f0-9]{64}",value["pin"])
             or not isinstance(value["token"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}",value["token"])
@@ -27,6 +27,9 @@ def validate_network(value):
         raise ValueError("invalid synthetic loopback network scope")
     if "quota_lab" in value and value["quota_lab"] is not True:
         raise ValueError("invalid explicit quota Lab opt-in")
+    if "dns_lab_port" in value and (value.get("quota_lab") is not True
+            or type(value["dns_lab_port"]) is not int or not 1024<=value["dns_lab_port"]<=65535):
+        raise ValueError("invalid DNS Lab upstream")
     return value
 
 
@@ -54,6 +57,22 @@ def probe(network,cafile):
     return PinnedHTTPS(origin,cafile,pin)
 
 
+def build_dns(root,network,quota):
+    if "dns_lab_port" not in network:
+        return None
+    from agent.dns.service import DnsService
+
+    def publish(endpoint):
+        # Fixture directory is writable by SYSTEM/runner only. No secrets.
+        path = root.parent/"dns-endpoint.json"
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(list(endpoint)),encoding="utf-8")
+        temporary.replace(path)
+
+    return DnsService(("127.0.0.1",network["dns_lab_port"]),quota.domain_state,
+                      synthetic=True,on_ready=publish)
+
+
 def live_runtime(root,state,config):
     network = validate_network(config["network"])
     cafile = root/"ca.pem"
@@ -65,4 +84,4 @@ def live_runtime(root,state,config):
     quota = build_quota(state,network,transport,config["session"],not config["require_existing"]) if network.get("quota_lab") else None
     return ServiceRuntime(EventSync(transport,outbox),transport,lambda:network["token"],
                           "ogk-report-"+config["name"].split("-")[-1],
-                          config["sid"],config["session"],0.1,quota=quota)
+                          config["sid"],config["session"],0.1,quota=quota,dns=build_dns(root,network,quota))
