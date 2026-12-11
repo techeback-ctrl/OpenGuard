@@ -1,0 +1,115 @@
+"""Bounded native-session Lab controller; no restriction actuator or activity upload."""
+import threading
+import time
+
+from agent.time.quota import safe_stop
+from agent.time.usage import Sample
+from agent.time.windows_session import session_active
+from shared.commands import local_day
+
+LEASE_NS = 900_000_000
+TICK_SECONDS = 0.2
+SAMPLE_FIELDS = {"visible","locked","foreground","idle_sec","sampled_ns"}
+
+
+def valid_sample(value,now):
+    return (isinstance(value,dict) and set(value)==SAMPLE_FIELDS
+            and all(type(value[k]) is bool for k in ("visible","locked","foreground"))
+            and type(value["idle_sec"]) is int and 0<=value["idle_sec"]<=300
+            and type(value["sampled_ns"]) is int and 0<=now-value["sampled_ns"]<LEASE_NS)
+
+
+class NativeQuota:
+    def __init__(self,runtime,session,*,clock=time.monotonic_ns,active=session_active):
+        self.runtime,self.session,self.clock,self.active = runtime,session,clock,active
+        self.lock = threading.RLock()
+        self.sample = None
+        self.last_stamp = -1
+        self.blocked,self.sleeping = False,False
+        self.view = safe_stop("no_visible_session")
+        self.view_at,self.warning_until = -1,-1
+
+    def clear(self,reason):
+        with self.lock:
+            self.sample = None
+            self.view = safe_stop(reason)
+            self.view_at,self.warning_until = -1,-1
+
+    def session_event(self,session,event):
+        if session!=self.session:
+            return
+        with self.lock:
+            # WTS connect/logon/unlock do not restore a stale observation.
+            self.blocked = event not in (1,3,5,8)
+            self.clear("session_transition")
+
+    def power_event(self,event):
+        if event not in (4,6,7,18):
+            return
+        with self.lock:
+            self.sleeping = event==4
+            self.clear("power_transition")
+
+    def observe(self,value):
+        with self.lock:
+            now = self.clock()
+            if not valid_sample(value,now) or value["sampled_ns"]<=self.last_stamp:
+                return safe_stop("invalid_observation")
+            self.last_stamp = value["sampled_ns"]
+            self.sample = value.copy()
+            if not value["visible"] or value["locked"] or self.blocked or self.sleeping:
+                self.clear("session_inactive")
+                return self.view.copy()
+            return self.status()
+
+    def status(self):
+        with self.lock:
+            now = self.clock()
+            if not self._fresh(now) or not 0<=now-self.view_at<LEASE_NS:
+                return safe_stop("observation_unavailable")
+            return self.view.copy()
+
+    def _fresh(self,now):
+        return (not self.blocked and not self.sleeping and self.sample is not None
+                and self.sample["visible"] and not self.sample["locked"]
+                and valid_sample(self.sample,now))
+
+    def _sample(self,now):
+        if not self._fresh(now) or not self.active(self.session):
+            return Sample(False,False,True,self.sleeping,False,300)
+        value = self.sample
+        return Sample(True,value["foreground"],False,False,True,value["idle_sec"])
+
+    def tick(self):
+        with self.lock:
+            now = self.clock()
+            sample = self._sample(now)
+            view = self.runtime.observe(sample)
+            if view["warning_sec"] is not None:
+                self.warning_until = now+5_000_000_000
+            elif now<self.warning_until and view["mode"]=="allowed":
+                view = {**view,"warning_sec":self.view["warning_sec"]}
+            self.view,self.view_at = view,now
+            return view.copy()
+
+    def network(self,token):
+        with self.lock:
+            sample = self._sample(self.clock())
+        # Network operations never hold the session lock or debit usage.
+        self.runtime.synchronize(token,sample,local_day(time.time_ns()//1000))
+
+    def eligible(self):
+        with self.lock:
+            return self.runtime.eligible(self._sample(self.clock()))
+
+    def run(self,stop):
+        while not stop.is_set():
+            start = time.monotonic()
+            self.tick()
+            stop.wait(max(0,TICK_SECONDS-(time.monotonic()-start)))
+        self.clear("service_stopped")
+
+    def sync(self,stop,credentials):
+        while not stop.is_set():
+            self.network(credentials())
+            stop.wait(1)
