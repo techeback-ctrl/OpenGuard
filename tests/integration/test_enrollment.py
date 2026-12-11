@@ -3,14 +3,11 @@ import http.client
 import json
 import socket
 import ssl
-import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import pytest
-import uvicorn
-from websockets.exceptions import InvalidStatus
+from websockets.exceptions import ConnectionClosedOK, InvalidStatus
 from websockets.sync.client import connect as websocket_connect
 
 from server.app import create_app
@@ -19,6 +16,7 @@ from server.db import connect
 from server.device_auth import DeviceAuth, digest
 from server.enrollment import Enrollment, CODE_US, REFRESH_US, ACCESS_US
 from tools.lab_tls import generate
+from tls_fixture import tls_endpoint
 
 SESSION = "synthetic-parent-session"
 FINGERPRINT = "a" * 64
@@ -47,27 +45,8 @@ def lab(tmp_path):
 @pytest.fixture
 def endpoint(lab, tmp_path):
     root = generate(tmp_path / "certs")
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        config = uvicorn.Config(lab[2], ssl_certfile=str(root / "server.pem"),
-                                ssl_keyfile=str(root / "server.key"),
-                                lifespan="off", access_log=False)
-        server = uvicorn.Server(config)
-        worker = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
-        worker.start()
-        try:
-            deadline = time.monotonic() + 5
-            while not server.started and worker.is_alive() and time.monotonic() < deadline:
-                time.sleep(0.02)
-            assert server.started
-            ctx = ssl.create_default_context(cafile=str(root / "ca.pem"))
-            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-            yield listener.getsockname()[1], ctx
-        finally:
-            server.should_exit = True
-            worker.join(6)
-            assert not worker.is_alive()
-
+    with tls_endpoint(lab[2],root) as endpoint_value:
+        yield endpoint_value
 
 def post(endpoint, route, payload, headers=None):
     port, ctx = endpoint
@@ -109,6 +88,9 @@ def wss(endpoint, token, accepted):
     if accepted:
         with websocket_connect(f"wss://localhost:{port}/commands", **options) as ws:
             assert json.loads(ws.recv(timeout=5)) == {"type": "policy_version", "version": 0}
+            with pytest.raises(ConnectionClosedOK):
+                ws.recv(timeout=5)
+            assert ws.close_code == 1000
     else:
         with pytest.raises(InvalidStatus) as error:
             with websocket_connect(f"wss://localhost:{port}/commands", **options):
