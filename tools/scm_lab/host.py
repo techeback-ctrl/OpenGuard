@@ -63,6 +63,12 @@ class FixtureRuntime:
             with path.open("xb") as stream:
                 stream.write(protect_key(b"z"*32,"lab-canary"))
 
+    def on_session_event(self,session,event):
+        self.runtime.on_session_event(session,event)
+
+    def on_power_event(self,event):
+        self.runtime.on_power_event(event)
+
     def run(self,stop,ready):
         try:
             return self.runtime.run(stop,ready)
