@@ -3,6 +3,7 @@ import sqlite3
 from threading import RLock
 
 from agent.time.quota import safe_stop
+from agent.policy.app_rules import evaluate
 from agent.sync.policy_sync import SyncCycle
 
 
@@ -12,6 +13,7 @@ class QuotaRuntime:
             raise ValueError("matching authenticated policy cycle required")
         self.engine,self.cycle = engine,cycle
         self.latest = None
+        self.latest_version = None
         self.lock = RLock()
         self.epoch = 0
 
@@ -58,6 +60,8 @@ class QuotaRuntime:
     def observe(self,sample):
         with self.lock:
             self.latest = self.engine.tick(sample)
+            stamp = self.engine.clock.read()
+            self.latest_version = stamp[1] if stamp is not None else None
             return self.latest
 
     def eligible(self,sample):
@@ -69,3 +73,20 @@ class QuotaRuntime:
             self.epoch += 1
             self.engine.clock.invalidate()
             self.latest = safe_stop(reason)
+
+    def application_decision(self,identity,sample):
+        # In-process, read-only policy decision: not an IPC operation or actuator.
+        with self.lock:
+            try:
+                stamp = self.engine.clock.read()
+                policy = self.engine.cache.current()
+                view = self.latest or safe_stop("startup")
+                deadline = view.get("valid_until_us")
+                authorized = (sample.managed and sample.visible and not sample.locked
+                              and not sample.sleeping and stamp is not None
+                              and policy is not None and self.latest_version==stamp[1]==policy["version"]
+                              and type(deadline) is int and stamp[0]<deadline)
+                return evaluate(identity,policy["app_rules"] if authorized else [],view,
+                                authorized=authorized)
+            except (ValueError,sqlite3.Error,OSError):
+                return evaluate(identity,[],safe_stop("untrusted_state"),authorized=False)
