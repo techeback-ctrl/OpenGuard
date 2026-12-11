@@ -30,6 +30,13 @@ class ServiceRuntime:
         if self.quota is not None:
             self.quota.power_event(event)
 
+    def _run_commands(self,stop):
+        result = self.command_client.run(stop,self.credentials,self.quota.eligible)
+        if not stop.is_set():
+            self.quota.clear("command_channel_rejected")
+            self.quota.runtime.invalidate("command_channel_rejected")
+            raise RuntimeError("command worker exited before stop: "+str(result))
+
     def _workers(self,stop,ready):
         jobs = [("report-ipc",lambda:self.pipe.serve(stop,ready))]
         quota_ready = threading.Event()
@@ -38,7 +45,7 @@ class ServiceRuntime:
                          ("quota-sampler",lambda:self.quota.run(stop)),
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
         if self.command_client is not None:
-            jobs.append(("commands",lambda:self.command_client.run(stop,self.credentials,self.quota.eligible)))
+            jobs.append(("commands",lambda:self._run_commands(stop)))
         return jobs,quota_ready
 
     def run(self,stop,ready):
