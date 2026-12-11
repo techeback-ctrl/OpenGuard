@@ -39,8 +39,6 @@ class ServiceRuntime:
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
         if self.command_client is not None:
             jobs.append(("commands",lambda:self.command_client.run(stop,self.credentials,self.quota.eligible)))
-        else:
-            pass
         return jobs,quota_ready
 
     def run(self,stop,ready):
