@@ -22,7 +22,6 @@ def provider(native,visible):
         # Synthetic fixture observations, never real browsing or child data.
         native.observe({"visible":visible[0],"locked":False,"foreground":False,
                         "idle_sec":300,"sampled_ns":time.monotonic_ns()})
-        native.tick()
         return native.domain_state()
     return state
 
@@ -47,7 +46,7 @@ def web_fixture(calls):
         query = DNSRecord.parse(data)
         response = query.reply()
         response.add_answer(RR(query.q.qname,QTYPE.A,ttl=1,rdata=A("127.0.0.1")))
-        return Response(response.pack(),media_type="application/dns-message")
+        return Response(bytes(response.pack()),media_type="application/dns-message")
 
     return app
 
