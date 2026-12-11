@@ -10,7 +10,7 @@ from agent.time.native_runtime import NativeQuota
 
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
-                 *,quota=None,command_client=None):
+                 *,quota=None,command_client=None,dns=None):
         self.sync = AgentSyncRuntime(sync,retention_interval)
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
@@ -21,6 +21,11 @@ class ServiceRuntime:
         if command_client is not None and (quota is None or command_client.journal is not quota.runtime.engine.journal):
             raise ValueError("matching quota command journal required")
         self.quota_pipe = None if quota is None else QuotaPipe(pipe+"-quota",user_sid,session,quota.observe)
+        if dns is not None:
+            from agent.dns.service import DnsService
+            if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
+                raise ValueError("DNS worker requires matching bound quota scope")
+        self.dns = dns
 
     def on_session_event(self,session,event):
         if self.quota is not None:
@@ -46,11 +51,18 @@ class ServiceRuntime:
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
         if self.command_client is not None:
             jobs.append(("commands",lambda:self._run_commands(stop)))
-        return jobs,quota_ready
+        events = [report_ready]
+        if self.quota is not None:
+            events.append(quota_ready)
+        if self.dns is not None:
+            dns_ready = threading.Event()
+            jobs.append(("dns",lambda:self.dns.run(stop,dns_ready)))
+            events.append(dns_ready)
+        return jobs,events
 
     def run(self,stop,ready):
         report_ready = threading.Event()
-        jobs,quota_ready = self._workers(stop,report_ready)
+        jobs,events = self._workers(stop,report_ready)
         errors,workers = [],[]
 
         def execute(name,job):
@@ -59,16 +71,16 @@ class ServiceRuntime:
             except Exception:
                 errors.append(name)
                 stop.set()
-                report_ready.set()
-                quota_ready.set()
+                for event in events:
+                    event.set()
 
         for name,job in jobs:
             worker = threading.Thread(target=execute,args=(name,job),name="ogk-"+name)
             worker.start()
             workers.append(worker)
         try:
-            if not report_ready.wait(5) or (self.quota is not None and not quota_ready.wait(5)) or errors:
-                raise RuntimeError("local IPC unavailable")
+            if not all(event.wait(5) for event in events) or errors or stop.is_set():
+                raise RuntimeError("local service listeners unavailable")
             ready.set()
             result = self.sync.run(stop,self.credentials)
             if errors:
