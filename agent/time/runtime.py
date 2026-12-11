@@ -14,11 +14,13 @@ class QuotaRuntime:
         if not isinstance(cycle,SyncCycle) or cycle.policy.cache is not engine.cache:
             raise ValueError("matching authenticated policy cycle required")
         self.engine,self.cycle = engine,cycle
+        self.latest = None
 
     def heartbeat_payload(self,sample,bootstrap_day):
         saved = self.engine.store.snapshot()
         commands = self.engine.journal.state()
-        status = "locked" if commands["manual_locked"] or sample.locked else "online" if sample.active else "idle"
+        restricted = self.latest is not None and self.latest["restricted"]
+        status = "locked" if commands["manual_locked"] or sample.locked or restricted else "online" if sample.active else "idle"
         return {"status":status,"quota_period":saved["day"] or bootstrap_day,
                 "quota_used_sec":saved["used_sec"]}
 
@@ -35,4 +37,5 @@ class QuotaRuntime:
         except (ValueError,KeyError,sqlite3.Error,OSError):
             self.engine.clock.invalidate()
             return safe_stop("policy_confirmation_failed",self.engine.clock.anomaly)
-        return self.engine.tick(sample)
+        self.latest = self.engine.tick(sample)
+        return self.latest
