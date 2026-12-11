@@ -31,7 +31,7 @@ def valid_view(value):
         return False
     if value["mode"] not in ("allowed","grace","restricted","exempt","safe_stop"):
         return False
-    if type(value["restricted"]) is not bool or type(value["collection"]) is not bool:
+    if any(type(value[k]) is not bool for k in ("restricted","collection","clock_anomaly")):
         return False
     for field in ("remaining_sec","used_sec","warning_sec","valid_until_us"):
         v = value[field]
