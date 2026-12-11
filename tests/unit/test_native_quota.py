@@ -1,0 +1,154 @@
+"""Synthetic lifecycle cases; accelerated one-hour independent usage reference."""
+from dataclasses import replace
+
+import pytest
+
+from agent.service.quota_ipc import quota_request
+from agent.time.native_runtime import NativeQuota,LEASE_NS,valid_sample
+from agent.time.quota import safe_stop
+from agent.time.windows_session import idle_seconds
+from agent.tray.quota import countdown,quota_text
+from agent.sync.heartbeat import Heartbeat
+from agent.sync.policy_sync import PolicySync,SyncCycle
+from agent.time.runtime import QuotaRuntime
+from test_quota_engine import make,Clock,BASE,SECOND
+
+
+class Recorder:
+    def __init__(self):
+        self.last = None
+        self.invalidated = False
+
+    def observe(self,sample):
+        self.last = sample
+        return {**safe_stop("fixture"),"mode":"allowed" if sample.active else "safe_stop"}
+
+    def invalidate(self,reason):
+        self.invalidated = True
+
+
+def signal(stamp,**changes):
+    return {"visible":True,"locked":False,"foreground":True,"idle_sec":0,
+            "sampled_ns":stamp,**changes}
+
+
+@pytest.mark.parametrize("change",[{"idle_sec":301},{"idle_sec":True},{"foreground":1},
+    {"managed":True},{"nt6":True},{"sampled_ns":-1}])
+def test_strict_observation_allowlist(change):
+    assert not valid_sample(signal(100,**change),100) if change!={"sampled_ns":-1} else not valid_sample(signal(-1),LEASE_NS)
+
+
+def test_idle_dword_wrap_and_threshold():
+    assert idle_seconds(1000,0)==1
+    assert idle_seconds(299999,0)==299
+    assert idle_seconds(300000,0)==300
+    assert idle_seconds(0x100000064,0xffffff00)==0
+    assert idle_seconds(0x100001000,0xfffff000)==8
+
+
+def test_lease_replay_and_missing_visibility():
+    now = [1_000_000_000]
+    runtime = Recorder()
+    quota = NativeQuota(runtime,1,clock=lambda:now[0],active=lambda _:True)
+    quota.observe(signal(now[0]))
+    quota.tick()
+    assert runtime.last.active
+    now[0]+=LEASE_NS
+    assert quota.status()["mode"]=="safe_stop"
+    quota.tick()
+    assert not runtime.last.active
+    assert quota.observe(signal(now[0]-LEASE_NS))["mode"]=="safe_stop"
+    now[0]+=1
+    quota.observe(signal(now[0],visible=False))
+    quota.tick()
+    assert not runtime.last.active
+
+
+def test_session_lock_resume_and_foreign_session():
+    now = [100]
+    runtime = Recorder()
+    quota = NativeQuota(runtime,2,clock=lambda:now[0],active=lambda _:True)
+    quota.observe(signal(now[0]))
+    quota.session_event(3,7)
+    quota.tick()
+    assert runtime.last.active
+    quota.session_event(2,7)
+    now[0]+=1
+    quota.observe(signal(now[0]))
+    quota.tick()
+    assert not runtime.last.active
+    quota.session_event(2,8)
+    assert quota.observe(signal(now[0]))["mode"]=="safe_stop"
+    now[0]+=1
+    quota.observe(signal(now[0]))
+    quota.tick()
+    assert runtime.last.active
+
+
+def test_suspend_resume_needs_fresh_sample_and_time():
+    now = [100]
+    runtime = Recorder()
+    quota = NativeQuota(runtime,2,clock=lambda:now[0],active=lambda _:True)
+    quota.observe(signal(now[0]))
+    quota.power_event(4)
+    now[0]+=1
+    quota.observe(signal(now[0]))
+    quota.tick()
+    assert runtime.last.sleeping and not runtime.last.active
+    quota.power_event(18)
+    assert runtime.invalidated and quota.status()["mode"]=="safe_stop"
+    quota.tick()
+    assert not runtime.last.active
+    now[0]+=1
+    quota.observe(signal(now[0]))
+    quota.tick()
+    assert runtime.last.active
+
+
+def test_no_ipc_command_or_foreign_session():
+    called = []
+    observer = lambda data:called.append(data) or safe_stop("fixture")
+    valid = {"operation":"quota_observe","sample":signal(1)}
+    for request,identity in [(valid,("sid",2)),({"operation":"unlock"},("sid",1)),
+                            ({**valid,"device_id":"other"},("sid",1))]:
+        assert quota_request(request,identity,("sid",1),observer)["mode"]=="safe_stop"
+    assert not called
+    quota_request(valid,("sid",1),("sid",1),observer)
+    assert called==[valid["sample"]]
+
+
+def test_countdown_and_warning_text():
+    assert countdown(3661)=="01:01:01" and countdown(None)=="--:--"
+    assert quota_text(safe_stop("offline"))[0]=="--:--"
+    view = {**safe_stop("quota_available"),"mode":"allowed","remaining_sec":60,"warning_sec":60}
+    assert quota_text(view)[0]=="01:00" and "1 phút" in quota_text(view)[2]
+
+
+def scenario(second,stamp):
+    if second<600:
+        return signal(stamp,idle_sec=min(second,300))
+    if second<1200:
+        return signal(stamp,locked=True,foreground=False)
+    if second<1800:
+        return signal(stamp,visible=False,foreground=False)
+    if second<2400 or second>=3000:
+        return signal(stamp)
+    return signal(stamp,foreground=False)
+
+
+def test_accelerated_sixty_minute_usage_accuracy(tmp_path):
+    clock = Clock()
+    engine = make(tmp_path,clock,weekday=7200,weekend=7200)
+    transport = object()
+    runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(transport),PolicySync(transport,engine.cache)))
+    quota = NativeQuota(runtime,1,clock=lambda:clock.tick*1000,active=lambda _:True)
+    for second in range(3600):
+        quota.observe(scenario(second,clock.tick*1000))
+        quota.tick()
+        clock.advance()
+    # Independent interval lengths: 5 + 10 + 10 minutes; all others excluded.
+    reference = 1500
+    measured = engine.store.snapshot()["used_sec"]
+    print(f"Accelerated 3600s trace: expected={reference}s measured={measured}s absolute_error={abs(measured-reference)}s")
+    assert abs(measured-reference)<=30
+    assert measured==reference
