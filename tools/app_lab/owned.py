@@ -101,3 +101,14 @@ def owned_window(role="ordinary"):
         finally:
             process.stdin.close()
             process.stdout.close()
+
+@contextmanager
+def admitted_window(controller,role="ordinary"):
+    """Launch gate for this one fixed Lab program, not a Windows-wide hook."""
+    identity = fixture_identity(role)
+    outcome = controller.admission(identity)
+    if outcome.state!="not_restricted":
+        yield outcome,None
+        return
+    with owned_window(role) as target:
+        yield outcome,target
