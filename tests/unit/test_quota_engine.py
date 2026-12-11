@@ -238,3 +238,44 @@ def test_schedule_slot_boundary_and_weekend():
     assert rule(value,BASE+1800*SECOND-1)[2]
     assert not rule(value,BASE+1800*SECOND)[2]
     assert rule(value,BASE+5*86400*SECOND)==("2026-12-12",360,False)
+
+
+def test_persisted_warning_rearmed_after_add15(tmp_path):
+    clock = Clock()
+    quota = make(tmp_path,clock,weekday=61)
+    assert quota.tick(ACTIVE)["warning_sec"]==60
+    assert quota.tick(ACTIVE)["warning_sec"] is None
+    clock.advance()
+    _,ack = command(quota,"add15",BASE+clock.tick)
+    assert ack["added_sec"]==900
+    assert quota.tick(ACTIVE)["remaining_sec"]==959
+    # Consume only reserved seconds; clock jumps alone cannot invent usage.
+    for _ in range(359):
+        clock.advance()
+        view = quota.tick(ACTIVE)
+    assert view["remaining_sec"]==600 and view["warning_sec"]==600
+    assert quota.tick(ACTIVE)["warning_sec"] is None
+
+
+def test_three_minute_quota_full_countdown(tmp_path):
+    clock = Clock()
+    quota = make(tmp_path,clock)
+    notices = []
+    for i in range(180):
+        view = quota.tick(ACTIVE)
+        assert view["used_sec"]==i+1 and view["mode"]=="allowed"
+        if view["warning_sec"] is not None:
+            notices.append(view["warning_sec"])
+        clock.advance()
+    assert notices==[60]
+    assert quota.tick(ACTIVE)["grace_sec"]==60
+    clock.advance(60)
+    assert quota.tick(ACTIVE)["restricted"]
+
+
+def test_untrusted_visibility_never_reserves(engine):
+    quota,clock = engine
+    view = quota.tick(replace(ACTIVE,visible=False))
+    assert view["mode"]=="safe_stop" and not view["collection"]
+    assert view["valid_until_us"] is None
+    assert not quota.command_eligible(replace(ACTIVE,visible=False))
