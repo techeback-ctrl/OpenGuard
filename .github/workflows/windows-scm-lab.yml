@@ -8,6 +8,8 @@ on:
       - 'agent/storage/**'
       - 'agent/tray/**'
       - 'tests/integration/test_scm_security.py'
+      - 'tests/integration/test_enrollment.py'
+      - 'tests/integration/tls_fixture.py'
       - 'tests/unit/test_scm_client.py'
       - '.github/workflows/windows-scm-lab.yml'
 permissions:
