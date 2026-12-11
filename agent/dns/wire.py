@@ -73,7 +73,10 @@ def frame(wire):
 def exchange(query,endpoint,tcp=False):
     raw = query.pack()
     kind = socket.SOCK_STREAM if tcp else socket.SOCK_DGRAM
-    with socket.socket(socket.AF_INET,kind) as sock:
+    if endpoint[0] not in ("127.0.0.1","::1"):
+        raise ValueError("explicit loopback DNS exchange required")
+    family = socket.AF_INET6 if endpoint[0]=="::1" else socket.AF_INET
+    with socket.socket(family,kind) as sock:
         sock.settimeout(TIMEOUT)
         sock.connect(endpoint)
         if tcp:
