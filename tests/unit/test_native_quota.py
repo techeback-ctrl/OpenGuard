@@ -241,3 +241,25 @@ def test_hidden_panel_drops_inflight_status_after_resume():
     panel.future.set_result({**safe_stop("fixture"),"mode":"allowed","remaining_sec":90})
     panel._complete(10.5)
     assert seen[-1]["mode"]=="safe_stop" and panel.future is None
+
+
+def test_sampling_session_keeps_transactions_durable(tmp_path):
+    from test_quota_engine import ACTIVE,IDLE
+
+    clock = Clock()
+    engine = make(tmp_path,clock)
+    wire = object()
+    runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(wire),PolicySync(wire,engine.cache)))
+    with runtime.sampling_session():
+        assert runtime.observe(ACTIVE)["used_sec"]==1
+        assert runtime.observe(ACTIVE)["used_sec"]==1
+        assert engine.store.snapshot()["used_sec"]==1
+        clock.advance()
+        assert runtime.observe(IDLE)["used_sec"]==1
+        clock.advance()
+        assert runtime.observe(ACTIVE)["used_sec"]==2
+    assert engine.store.snapshot()["used_sec"]==2
+    from agent.time.quota import QuotaEngine
+    restored = QuotaEngine(engine.journal,engine.cache,clock.make(),synthetic=True)
+    assert restored.tick(ACTIVE)["mode"]=="safe_stop"
+    assert restored.store.snapshot()["used_sec"]==2

@@ -1,5 +1,6 @@
 """Caller-owned quota sampling and independently scheduled authenticated sync."""
 import sqlite3
+from contextlib import closing, contextmanager
 from threading import RLock
 
 from agent.time.quota import safe_stop
@@ -16,6 +17,17 @@ class QuotaRuntime:
         self.latest_version = None
         self.lock = RLock()
         self.epoch = 0
+
+    @contextmanager
+    def sampling_session(self):
+        """Keep WAL files open for the sampler lifetime, without a transaction.
+
+        Each operation still opens its own connection, verifies encrypted
+        state and commits with the original durability settings. The two idle
+        handles are owned and closed by the sampler thread.
+        """
+        with closing(self.engine.journal._connect()), closing(self.engine.cache._connect()):
+            yield
 
     def heartbeat_payload(self,sample,bootstrap_day):
         with self.lock:

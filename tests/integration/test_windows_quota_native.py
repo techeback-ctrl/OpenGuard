@@ -26,6 +26,7 @@ from server.policy import Policies
 from test_commands import payload,submit,status
 from agent.sync.commands import CommandClient
 from tools.lab_tls import certificate_pin
+from quota_timing import read_counter, stopwatch_error, Latency
 
 pytestmark = pytest.mark.skipif(sys.platform!="win32" or os.getenv("OGK_WINDOWS_LAB")!="1",
                                reason="explicit Windows synthetic Lab only")
@@ -164,17 +165,23 @@ def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
     print(f"Native quota command {kind}: ACK and UI in {time.monotonic()-start:.3f}s",flush=True)
 
 
-def stopwatch(window,quota):
-    start = time.monotonic()
-    used = quota.runtime.engine.store.snapshot()["used_sec"]
-    wait_ui(window,lambda:time.monotonic()-start>=20,timeout=24,stage="20s stopwatch")
-    measured = quota.runtime.engine.store.snapshot()["used_sec"]-used
-    elapsed = time.monotonic()-start
-    print(f"Real stopwatch, synthetic active signal: elapsed={elapsed:.3f}s measured={measured}s absolute_error={abs(measured-elapsed):.3f}s",flush=True)
-    assert abs(measured-elapsed)<=2
+def stopwatch(window,quota,metrics):
+    store = quota.runtime.engine.store
+    before = read_counter(store)
+    wait_ui(window,lambda:time.monotonic()-before.midpoint>=20,
+            timeout=24,stage="20s stopwatch")
+    after = read_counter(store)
+    elapsed,measured,worst_error = stopwatch_error(before,after)
+    print(f"Real stopwatch, synthetic active signal: elapsed={elapsed:.3f}s measured={measured}s absolute_error={abs(measured-elapsed):.3f}s upper_error={worst_error:.3f}s",flush=True)
+    for label,reading in (("start",before),("end",after)):
+        print(label+" counter read: "+reading.latencies(),flush=True)
+    for label,metric in metrics.items():
+        print(label+" timing (whole exercise): "+metric.summary(),flush=True)
+    assert elapsed>=20
+    assert worst_error<=2
 
 
-def exercise(window,panel,quota,lab,endpoint,device):
+def exercise(window,panel,quota,lab,endpoint,device,metrics):
     wait_ui(window,lambda:panel.timer.cget("text")!="--:--" and quota.eligible(),stage="first confirmed visible quota")
     wait_ui(window,lambda:"1 phút" in panel.warning.cget("text"),stage="one-minute warning")
     issue_command(lab,endpoint,device,window,panel,quota,"lock","manual")
@@ -183,7 +190,7 @@ def exercise(window,panel,quota,lab,endpoint,device):
     wait_ui(window,lambda:panel.view["remaining_sec"]==locked_remaining+900,stage="ADD15 countdown")
     assert quota.runtime.engine.journal.state()["bonus_sec"]==900
     issue_command(lab,endpoint,device,window,panel,quota,"unlock","quota_available")
-    stopwatch(window,quota)
+    stopwatch(window,quota,metrics)
     window.withdraw()
     wait_ui(window,lambda:panel.timer.cget("text")=="--:--" and not quota.eligible(),stage="hidden UI and expired lease")
     previous = quota.runtime.engine.store.snapshot()["used_sec"]
@@ -195,11 +202,14 @@ def exercise(window,panel,quota,lab,endpoint,device):
 def test_native_service_quota_panel_and_real_stopwatch(lab,endpoint,tmp_path,window):
     with own_created_objects():
         device,name,quota,service = compose_service(lab,endpoint,tmp_path)
+        metrics = {"sampler":Latency(),"quota IPC":Latency()}
+        quota.tick = metrics["sampler"].wrap(quota.tick)
         with running(service):
             client = QuotaPipeClient(name+"-quota",os.getpid())
-            panel = QuotaPanel(window,client.observe,VisibleLabSignal(window.winfo_id()))
+            panel = QuotaPanel(window,metrics["quota IPC"].wrap(client.observe),
+                               VisibleLabSignal(window.winfo_id()))
             panel.frame.pack(fill="x")
             try:
-                exercise(window,panel,quota,lab,endpoint,device)
+                exercise(window,panel,quota,lab,endpoint,device,metrics)
             finally:
                 panel.frame.destroy()

@@ -122,11 +122,14 @@ class NativeQuota:
             return self.runtime.eligible(self._sample(self.clock()))
 
     def run(self,stop):
-        while not stop.is_set():
-            start = time.monotonic()
-            self.tick()
-            stop.wait(max(0,TICK_SECONDS-(time.monotonic()-start)))
-        self.clear("service_stopped")
+        try:
+            with self.runtime.sampling_session():
+                while not stop.is_set():
+                    start = time.monotonic()
+                    self.tick()
+                    stop.wait(max(0,TICK_SECONDS-(time.monotonic()-start)))
+        finally:
+            self.clear("service_stopped")
 
     def sync(self,stop,credentials):
         while not stop.is_set():
