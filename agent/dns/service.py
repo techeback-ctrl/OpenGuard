@@ -9,10 +9,12 @@ from agent.dns.wire import parse_query,error_reply,malformed_reply
 
 
 class DnsService:
-    def __init__(self,upstream,state,*,synthetic=False,host="127.0.0.1",port=0):
+    def __init__(self,upstream,state,*,synthetic=False,host="127.0.0.1",port=0,on_ready=None):
         validate_bind(host,port)
         self.proxy = DnsProxy(upstream,state,synthetic=synthetic)
-        self.host,self.port = host,port
+        if on_ready is not None and not callable(on_ready):
+            raise ValueError("invalid Lab readiness callback")
+        self.host,self.port,self.on_ready = host,port,on_ready
         self.endpoint = None
         self.lock = threading.Lock()
 
@@ -33,9 +35,13 @@ class DnsService:
                 with bound_listeners(lambda wire,tcp:self._resolve(wire,tcp,stop),
                                      host=self.host,port=self.port) as pair:
                     self.endpoint = pair.endpoint
+                    if self.on_ready is not None:
+                        self.on_ready(self.endpoint)
                     ready.set()
-                    while not stop.wait(0.1):
+                    while not stop.wait(0.25):
                         pair.check()
+                        self.proxy.refresh()
+                    pair.check()
             finally:
                 self.endpoint = None
                 self.proxy.close()
