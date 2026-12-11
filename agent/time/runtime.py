@@ -1,9 +1,6 @@
-"""Caller-owned composition: run local sampling separately from network I/O.
-
-The convenience step is for the synchronous synthetic Lab; production
-scheduling must not block local sampling on a network round trip.
-"""
+"""Caller-owned quota sampling and independently scheduled authenticated sync."""
 import sqlite3
+from threading import RLock
 
 from agent.time.quota import safe_stop
 from agent.sync.policy_sync import SyncCycle
@@ -15,32 +12,46 @@ class QuotaRuntime:
             raise ValueError("matching authenticated policy cycle required")
         self.engine,self.cycle = engine,cycle
         self.latest = None
+        self.lock = RLock()
 
     def heartbeat_payload(self,sample,bootstrap_day):
-        saved = self.engine.store.snapshot()
-        commands = self.engine.journal.state()
-        restricted = self.latest is not None and self.latest["restricted"]
-        status = "locked" if commands["manual_locked"] or sample.locked or restricted else "online" if sample.active else "idle"
-        return {"status":status,"quota_period":saved["day"] or bootstrap_day,
-                "quota_used_sec":saved["used_sec"]}
+        with self.lock:
+            saved = self.engine.store.snapshot()
+            commands = self.engine.journal.state()
+            restricted = self.latest is not None and self.latest["restricted"]
+            status = "locked" if commands["manual_locked"] or sample.locked or restricted else "online" if sample.active else "idle"
+            return {"status":status,"quota_period":saved["day"] or bootstrap_day,
+                    "quota_used_sec":saved["used_sec"]}
+
+    def synchronize(self,token,sample,bootstrap_day):
+        try:
+            # The request and policy fetch must not block local observation.
+            reply = self.cycle.tick(token,self.heartbeat_payload(sample,bootstrap_day))
+            with self.lock:
+                if reply is not None:
+                    if self.cycle.policy_state not in ("updated","current"):
+                        raise ValueError("unverified policy")
+                    self.engine.confirm(reply)
+                elif (self.cycle.heartbeat.state in ("unauthorized","untrusted")
+                      or self.cycle.policy_state=="rejected"):
+                    raise ValueError("authentication or policy rejected")
+            return True
+        except (ValueError,KeyError,sqlite3.Error,OSError):
+            with self.lock:
+                self.engine.clock.invalidate()
+                self.latest = safe_stop("policy_confirmation_failed",self.engine.clock.anomaly)
+            return False
 
     def step(self,token,sample,bootstrap_day):
-        try:
-            reply = self.cycle.tick(token,self.heartbeat_payload(sample,bootstrap_day))
-            if reply is not None:
-                if self.cycle.policy_state not in ("updated","current"):
-                    raise ValueError("unverified policy")
-                self.engine.confirm(reply)
-            elif (self.cycle.heartbeat.state in ("unauthorized","untrusted")
-                  or self.cycle.policy_state=="rejected"):
-                raise ValueError("authentication or policy rejected")
-        except (ValueError,KeyError,sqlite3.Error,OSError):
-            self.engine.clock.invalidate()
-            self.latest = safe_stop("policy_confirmation_failed",self.engine.clock.anomaly)
+        if not self.synchronize(token,sample,bootstrap_day):
             return self.latest
         return self.observe(sample)
 
     def observe(self,sample):
-        """Caller samples locally without waiting for a network request."""
-        self.latest = self.engine.tick(sample)
-        return self.latest
+        with self.lock:
+            self.latest = self.engine.tick(sample)
+            return self.latest
+
+    def eligible(self,sample):
+        with self.lock:
+            return self.engine.command_eligible(sample)
