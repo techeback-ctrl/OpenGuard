@@ -50,6 +50,14 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-lab.lock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Focused WSS lifecycle regression (three repetitions)
+        shell: pwsh
+        run: |
+          for ($iteration = 1; $iteration -le 3; $iteration++) {
+            Write-Host "WSS lifecycle repetition $iteration"
+            python -m tools.windows_lab_pytest -q tests/integration/test_enrollment.py::test_refresh_rotation_and_wss_revocation tests/integration/test_enrollment.py::test_pinned_wss_valid_peer_rejects_invalid_credential
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Seven Windows native checks
         shell: pwsh
         run: python -m tools.windows_lab_pytest -q tests/integration/test_windows_native.py
