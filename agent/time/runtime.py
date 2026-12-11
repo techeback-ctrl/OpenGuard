@@ -83,7 +83,7 @@ class QuotaRuntime:
                 view = self.latest or safe_stop("startup")
                 deadline = view.get("valid_until_us")
                 authorized = (sample.managed and sample.visible and not sample.locked
-                              and not sample.sleeping and stamp is not None
+                              and not sample.sleeping and not sample.nt6 and stamp is not None
                               and policy is not None and self.latest_version==stamp[1]==policy["version"]
                               and type(deadline) is int and stamp[0]<deadline)
                 return evaluate(identity,policy["app_rules"] if authorized else [],view,
