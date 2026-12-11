@@ -46,35 +46,58 @@ class QuotaPanel:
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.started = None,None,0
         self.closed = False
+        self.generation = 0
+        self.inactive = True
+        self.future_generation = -1
         self.show(safe_stop("startup"))
         self.job = parent.after(100,self.poll)
 
     def show(self,view):
+        self.view = view.copy()
         timer,status,note = quota_text(view)
         self.timer.configure(text=timer)
         self.status.configure(text=status)
         self.warning.configure(text=note)
 
+    def _sample(self):
+        try:
+            sample = self.sampler.read()
+            inactive = not sample["visible"] or sample["locked"]
+        except Exception:
+            sample,inactive = None,True
+        if inactive!=self.inactive:
+            self.generation += 1
+            self.inactive = inactive
+        if inactive:
+            self.show(safe_stop("session_inactive"))
+        return sample
+
+    def _complete(self,now):
+        if self.future is None:
+            return
+        if not self.future.done():
+            if now-self.started>=0.9:
+                self.show(safe_stop("stale"))
+            return
+        try:
+            value = self.future.result()
+            current = (not self.inactive and self.future_generation==self.generation
+                       and now-self.started<0.9)
+            self.show(value if current else safe_stop("stale"))
+        except Exception:
+            self.show(safe_stop("ipc_unavailable"))
+        self.future = None
+
     def poll(self):
         if self.closed:
             return
         now = time.monotonic()
-        if self.future is not None and self.future.done():
-            try:
-                value = self.future.result()
-                self.show(value if now-self.started<0.9 else safe_stop("stale"))
-            except Exception:
-                self.show(safe_stop("ipc_unavailable"))
-            self.future = None
-        if self.future is not None and now-self.started>=0.9:
-            self.show(safe_stop("stale"))
-        if self.future is None:
-            try:
-                value = self.sampler.read()
-                self.started = now
-                self.future = self.executor.submit(self.observe,value)
-            except Exception:
-                self.show(safe_stop("sensor_unavailable"))
+        sample = self._sample()
+        self._complete(now)
+        if self.future is None and sample is not None:
+            self.started = now
+            self.future_generation = self.generation
+            self.future = self.executor.submit(self.observe,sample)
         self.job = self.parent.after(200,self.poll)
 
     def close(self,event):
