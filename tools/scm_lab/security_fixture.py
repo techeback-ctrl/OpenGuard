@@ -33,7 +33,8 @@ def workspace(sid):
             shutil.copytree(source/part,path/part,ignore=shutil.ignore_patterns("__pycache__"))
         (path/"tools").mkdir()
         shutil.copy2(source/"tools"/"windows_lab_pytest.py",path/"tools"/"windows_lab_pytest.py")
-        shutil.copy2(Path(__file__).with_name("standard_probe.py"),path/"standard_probe.py")
+        for probe in ("standard_probe.py","quota_probe.py"):
+            shutil.copy2(Path(__file__).with_name(probe),path/probe)
         yield path
     finally:
         # SYSTEM private fixture state is removed by graceful service shutdown.
