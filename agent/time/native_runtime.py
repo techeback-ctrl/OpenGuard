@@ -16,7 +16,8 @@ def valid_sample(value,now):
     return (isinstance(value,dict) and set(value)==SAMPLE_FIELDS
             and all(type(value[k]) is bool for k in ("visible","locked","foreground"))
             and type(value["idle_sec"]) is int and 0<=value["idle_sec"]<=300
-            and type(value["sampled_ns"]) is int and 0<=now-value["sampled_ns"]<LEASE_NS)
+            and type(value["sampled_ns"]) is int and value["sampled_ns"]>=0
+            and 0<=now-value["sampled_ns"]<LEASE_NS)
 
 
 class NativeQuota:
