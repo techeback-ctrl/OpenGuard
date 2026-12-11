@@ -55,3 +55,8 @@ class QuotaRuntime:
     def eligible(self,sample):
         with self.lock:
             return self.engine.command_eligible(sample)
+
+    def invalidate(self,reason):
+        with self.lock:
+            self.engine.clock.invalidate()
+            self.latest = safe_stop(reason)
