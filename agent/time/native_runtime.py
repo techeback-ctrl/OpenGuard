@@ -3,6 +3,7 @@ import threading
 import time
 
 from agent.time.quota import safe_stop
+from agent.policy.domain_rules import DomainState
 from agent.time.usage import Sample
 from agent.time.windows_session import session_active
 from shared.commands import local_day
@@ -110,6 +111,11 @@ class NativeQuota:
     def application_decision(self,identity):
         with self.lock:
             return self.runtime.application_decision(identity,self._sample(self.clock()))
+
+    def domain_state(self):
+        with self.lock:
+            policy,view = self.runtime.verified_view(self._sample(self.clock()))
+            return DomainState.verified(policy,view)
 
     def eligible(self):
         with self.lock:
