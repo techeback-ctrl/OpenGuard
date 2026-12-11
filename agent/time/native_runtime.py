@@ -21,6 +21,8 @@ def valid_sample(value,now):
 
 class NativeQuota:
     def __init__(self,runtime,session,*,clock=time.monotonic_ns,active=session_active):
+        if type(session) is not int or session<=0:
+            raise ValueError("explicit interactive session required")
         self.runtime,self.session,self.clock,self.active = runtime,session,clock,active
         self.lock = threading.RLock()
         self.sample = None
@@ -36,11 +38,12 @@ class NativeQuota:
             self.view_at,self.warning_until = -1,-1
 
     def session_event(self,session,event):
-        if session!=self.session:
+        if session!=self.session or event not in range(1,9):
             return
         with self.lock:
             # WTS connect/logon/unlock do not restore a stale observation.
             self.blocked = event not in (1,3,5,8)
+            self.last_stamp = max(self.last_stamp,self.clock())
             self.clear("session_transition")
 
     def power_event(self,event):
@@ -48,7 +51,9 @@ class NativeQuota:
             return
         with self.lock:
             self.sleeping = event==4
+            self.last_stamp = max(self.last_stamp,self.clock())
             self.clear("power_transition")
+        self.runtime.invalidate("power_transition")
 
     def observe(self,value):
         with self.lock:
@@ -65,7 +70,7 @@ class NativeQuota:
     def status(self):
         with self.lock:
             now = self.clock()
-            if not self._fresh(now) or not 0<=now-self.view_at<LEASE_NS:
+            if not self._fresh(now) or not 0<=now-self.view_at<LEASE_NS or not self.active(self.session):
                 return safe_stop("observation_unavailable")
             return self.view.copy()
 
@@ -87,7 +92,9 @@ class NativeQuota:
             view = self.runtime.observe(sample)
             if view["warning_sec"] is not None:
                 self.warning_until = now+5_000_000_000
-            elif now<self.warning_until and view["mode"]=="allowed":
+            elif (now<self.warning_until and view["mode"]=="allowed"
+                  and self.view["warning_sec"] is not None
+                  and view["remaining_sec"]<=self.view["warning_sec"]):
                 view = {**view,"warning_sec":self.view["warning_sec"]}
             self.view,self.view_at = view,now
             return view.copy()
