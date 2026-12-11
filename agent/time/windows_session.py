@@ -84,7 +84,10 @@ def session_active(session):
 def visible_window(hwnd):
     import win32gui
 
-    root = win32gui.GetAncestor(hwnd,2)
+    user = ctypes.WinDLL("user32",use_last_error=True)
+    user.GetAncestor.argtypes = [wintypes.HWND,wintypes.UINT]
+    user.GetAncestor.restype = wintypes.HWND
+    root = user.GetAncestor(hwnd,2)
     return bool(root and win32gui.IsWindowVisible(root) and not win32gui.IsIconic(root))
 
 
