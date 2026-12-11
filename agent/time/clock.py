@@ -35,9 +35,10 @@ class TrustedClock:
         return server+elapsed,version
 
     def confirm(self,server,version,*,floor=-1):
-        prior = self.read()
+        self.read()
+        prior_server = self.anchor[0] if self.anchor is not None else -1
         if (not timestamp(server) or type(version) is not int or version<1
-                or server<floor or (prior is not None and server<prior[0])):
+                or server<floor or server<prior_server):
             self.invalidate()
             self.anomaly = True
             raise ValueError("regressed or invalid authenticated time")
