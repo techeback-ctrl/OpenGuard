@@ -36,6 +36,11 @@ class QuotaRuntime:
                 raise ValueError("authentication or policy rejected")
         except (ValueError,KeyError,sqlite3.Error,OSError):
             self.engine.clock.invalidate()
-            return safe_stop("policy_confirmation_failed",self.engine.clock.anomaly)
+            self.latest = safe_stop("policy_confirmation_failed",self.engine.clock.anomaly)
+            return self.latest
+        return self.observe(sample)
+
+    def observe(self,sample):
+        """Caller samples locally without waiting for a network request."""
         self.latest = self.engine.tick(sample)
         return self.latest
