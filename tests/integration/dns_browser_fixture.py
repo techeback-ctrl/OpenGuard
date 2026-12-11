@@ -6,7 +6,7 @@ The two .test browser routes exercise the actual DNS SafeSearch response.
 import html
 import threading
 from contextlib import contextmanager
-from http.server import HTTPServer,BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 
 from dnslib import QTYPE,RCODE
 from dns_fixture import ask
@@ -16,6 +16,10 @@ ROUTES = {"http://google.search.test/":"www.google.com",
 
 
 class SearchHandler(BaseHTTPRequestHandler):
+    # Chromium may preconnect without sending a request. Bound idle sockets
+    # without serializing independent Lab navigations behind them.
+    timeout = 5
+
     def log_message(self,*args):
         pass
 
@@ -44,7 +48,7 @@ class SearchHandler(BaseHTTPRequestHandler):
 
 @contextmanager
 def search_proxy(dns):
-    with HTTPServer(("127.0.0.1",0),SearchHandler) as server:
+    with ThreadingHTTPServer(("127.0.0.1",0),SearchHandler) as server:
         server.dns,server.receipts = dns,[]
         worker = threading.Thread(target=server.serve_forever,
                                   kwargs={"poll_interval":0.05},daemon=True)

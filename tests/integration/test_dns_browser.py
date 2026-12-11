@@ -2,6 +2,7 @@
 import os
 import sys
 import socket
+from http.client import HTTPConnection
 
 import pytest
 
@@ -12,6 +13,21 @@ from dns_browser_fixture import search_proxy
 from tools.lab_tls import generate
 
 pytestmark = pytest.mark.skipif(sys.platform!="linux",reason="isolated Linux browser Lab")
+
+
+def test_idle_preconnect_does_not_block_search_proxy():
+    with dns_lab() as (dns,proxy,resolver,state):
+        with search_proxy(dns) as (port,receipts):
+            with socket.create_connection(("127.0.0.1",port),timeout=2):
+                client = HTTPConnection("127.0.0.1",port,timeout=2)
+                try:
+                    client.request("GET","http://bing.search.test/")
+                    response = client.getresponse()
+                    assert response.status==200
+                    assert b'data-mode="safe"' in response.read()
+                finally:
+                    client.close()
+            assert ("www.bing.com","safe","strict.bing.com") in receipts
 
 
 def visit(browser,url,mode,alias=""):
