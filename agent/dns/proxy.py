@@ -88,6 +88,9 @@ class DnsProxy:
         key = (name,query.q.qtype)
         cached = self.cache.get(key)
         if cached is not None:
+            if self.state()!=state:
+                self.cache.clear()
+                return error_reply(query,RCODE.SERVFAIL)
             cached.header.id = query.header.id
             cached.questions = query.questions[:]
             return cached
@@ -106,6 +109,8 @@ class DnsProxy:
         target = safe_target(name,state)
         upstream_name = target or name
         qtype = query.q.qtype
+        if target and blocked(evaluate(target,state,self.catalog)):
+            return error_reply(query,RCODE.REFUSED)
         if target and qtype==QTYPE.CNAME:
             response = query.reply(ra=1,aa=0)
             response.add_answer(RR(name,QTYPE.CNAME,ttl=60,rdata=CNAME(target)))
