@@ -39,3 +39,28 @@ References: [GetLastInputInfo](https://learn.microsoft.com/en-us/windows/win32/a
 - [Linux 48727536316](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48727536316), job 149788613171: SUCCESS, 401 passed, 11 skipped, 1 warning in 108.62s.
 - [SCM 48727536397](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48727536397), job 149788613788: SUCCESS, manual lifecycle 1 passed in 1.66s, security/recovery 1 passed in 57.04s, LocalSystem quota/separate Standard User idle 1 passed in 18.74s.
 - [Windows 48727536349](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48727536349), job 149788652372: WSS focused and seven native checks SUCCESS; focused quota still in progress, new native focused and full regression pending at last observation. Final Windows gate remains OPEN.
+
+## Native Quota UI & Command Synchronization — follow-up closure
+
+Prior exact source `7097337`: [Windows 48727536349](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48727536349), job 149788652372 FAILURE. WSS focused 6/6, native foundation 7/7, synthetic quota 26/26. Native focused group: 15 passed, 1 failed in 97.20s. Accelerated trace explicitly logged expected 1500s, measured 1500s, absolute error 0s. Failed `test_native_service_quota_panel_and_real_stopwatch` at generic UI/IPC state wait; actual enrollment, heartbeat, policy fetch, WSS connection and POST /commands HTTP 202 observed. No final command receipt or real stopwatch success established by that run. Full selected 200-test regression skipped. Linux 401 and SCM 3 passed on that revision.
+
+Source review identified a concrete race: CommandClient.run evaluated eligibility before awaiting a WSS frame. A visible/authorized session becoming eligible during receive could be rejected based on the old boolean, and a session losing eligibility could use a stale positive. The old timeout log does not establish this as the sole cause. Fix evaluates the callable only after validating the received command offer, retaining scope, expiry, authenticated time and deduplicated journal checks. No widening of eligibility, reapplication of rejected commands or native restriction actuator.
+
+Code [2ce3b3b](https://github.com/techeback-ctrl/OpenGuard/commit/2ce3b3bdc629884333c8f06586ac75586d8e8bdb):
+- Report and quota IPC readiness barrier uses private listener events and publishes ready only after both required listeners start.
+- Unexpected command worker termination is surfaced and stops the Lab runtime; no silently dead command channel.
+- Tray rechecks visibility/lock every poll, invalidates old in-flight replies across visibility transitions, clears stale countdown immediately, and retains only the current minimal view in memory.
+- Parent command requests and receipt polling run separately from Tk event pumping. Test asserts parent applied receipt, synthetic effect, actual Service view, matching Tray state and ADD15 countdown increase. Named stages and elapsed times identify failure point. No test-body or teardown exception suppression.
+- Added four portable cases: two delivery-time eligibility directions, no eligibility evaluation for idle WSS receive, stale UI response rejected across hide/resume. Existing 16 focused cases retained. Expected 20 focused, 204 selected Windows, 405 Linux passes (+11 platform/opt-in skips), 3 SCM tests.
+- Run the formerly failing actual UI/IPC/stopwatch test first, then all existing gates and expanded regression. Repeated test invocations not unique counts. Real-time 20s stopwatch target absolute error <=2s; accelerated 60-minute target <=30s/hour. Neither is a physical 60-minute Windows 10/11 acceptance. No genuine runtime RED replay on old code claimed; prior actual failure is recorded above.
+- Scoped source inspection across five changed Python files: max 243 lines/file, 32 lines/function. Main verified unchanged at 47a6b41d8b26de4d8ec6c261bc47eda95212da49. No new dependencies, no deployment or API key.
+
+### CI for revised source
+
+| Workflow | Run |
+|---|---|
+| Linux | [48730841003](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841003) |
+| Windows | [48730841043](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841043) |
+| SCM | [48730841067](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841067) |
+
+All launched; final acceptance OPEN pending verified job results. Keep Windows 10/11 client, native sensor provenance/anti-tamper, physical lifecycle, notification-area, NT6 and actual enforcement gates OPEN. The delivery-time check narrows the stale eligibility window, not proof of atomic eligibility through arbitrary real OS effects.
