@@ -39,3 +39,12 @@ This is a constrained application Lab, not full Safe Lock or product acceptance.
 - Linux run 48735203213, job 149813835148: success: 421 passed, 14 skipped, 1 warning in 107.53s (0:01:47).
 
 The step conclusion verifies the focused step passed, not the physical client or full enforcement gates.
+
+### Verified final application Lab regression
+
+Source `4a7a92cd7dd5446034db22da8e4d979b00d0f1a3`, 2026-12-11 UTC+7:
+- [Linux 48735203213](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48735203213), job 149813835148: 421 passed, 14 platform/opt-in skips, 1 warning in 107.53s.
+- [Windows 48735203203](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48735203203), job 149813835487: 19 focused passed in 35.70s; real foreground matched registered fixture; actual cooperative exit verified for app_rule and manual LOCK; synthetic command ACK/Tray times 4.956s LOCK and 4.927s UNLOCK. Full selected regression 223 passed in 1135.83s. Native and quota gates also SUCCESS. Stopwatch errors .007s and .004s; accelerated trace error zero. No false assertion of machine-wide restriction.
+- [SCM 48735203247](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48735203247), job 149813835039: manual lifecycle 1 passed in 1.50s, recovery/security 1 passed in 58.09s, quota/separate Standard User 1 passed in 17.84s.
+
+Scoped application Lab regression PASS. Full OS enforcement, actual NT6 resources, authorship, effective-state ACK, Windows 10/11 physical client and independent review still open. DNS/network increment requires its own evidence.
