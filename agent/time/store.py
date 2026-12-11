@@ -1,5 +1,6 @@
 """One encrypted operational counter, sharing the existing command journal transaction."""
 from contextlib import closing
+from datetime import date
 
 from shared.policy_crypto import open_json,seal_json
 
@@ -36,6 +37,13 @@ class QuotaStore:
                 or any(state[k] is not None and (type(state[k]) is not int or state[k]<0)
                        for k in ("grace_until","last_remaining"))):
             raise ValueError("invalid operational counter")
+        day = state["day"]
+        if day is not None and (not isinstance(day,str) or date.fromisoformat(day).isoformat()!=day):
+            raise ValueError("invalid quota period")
+        if day is None and state!=INITIAL:
+            raise ValueError("invalid initial counter")
+        if state["paid_second"]>state["floor_us"]//1_000_000:
+            raise ValueError("reservation ahead of trusted time")
         return state
 
     def snapshot(self):
