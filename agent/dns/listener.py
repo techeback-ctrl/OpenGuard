@@ -111,6 +111,7 @@ def bound_listeners(resolve,*,host="127.0.0.1",port=0):
                 pair.start()
                 pair.check()
                 yield pair
+                pair.check()
             finally:
                 pair.close()
 
