@@ -11,12 +11,16 @@ from agent.time.schedule import rule
 from agent.time.store import INITIAL,QuotaStore
 from agent.time.usage import Sample
 from agent.sync.command_journal import CommandJournal
+from agent.policy.verify import PolicyCache
+from agent.sync.heartbeat import valid_reply
 
 THRESHOLDS = (60,300,600)
 GRACE = 60*SECOND
 
 
 def warning(previous,remaining):
+    if remaining<=0:
+        return None
     if previous is None:
         return remaining if remaining in THRESHOLDS else None
     return next((n for n in THRESHOLDS if remaining<=n<previous),None)
@@ -75,7 +79,8 @@ def decision(state,commands,limit,now,sample,schedule,remaining):
 
 class QuotaEngine:
     def __init__(self,journal,cache,clock=None,*,synthetic=False,initialize=False):
-        if synthetic is not True or not isinstance(journal,CommandJournal):
+        if (synthetic is not True or not isinstance(journal,CommandJournal)
+                or not isinstance(cache,PolicyCache)):
             raise ValueError("explicit synthetic quota scope required")
         if (journal.device,journal.child)!=(cache.device,cache.child):
             raise ValueError("quota and verified policy scopes differ")
@@ -86,11 +91,23 @@ class QuotaEngine:
     def confirm(self,reply):
         """Caller must supply only the pinned authenticated SyncCycle reply."""
         policy = self.cache.current()
-        if policy is None or reply["latest_policy_version"]!=policy["version"]:
+        if not valid_reply(reply) or policy is None or reply["latest_policy_version"]!=policy["version"]:
             self.clock.invalidate()
             raise ValueError("current authenticated policy required")
         floor = self.store.snapshot()["floor_us"]
         self.clock.confirm(reply["server_time_utc"],policy["version"],floor=floor)
+
+    def command_eligible(self,sample):
+        """Only a trusted managed/visible session and confirmed policy allow commands."""
+        if not isinstance(sample,Sample) or not sample.managed or not sample.visible:
+            return False
+        try:
+            stamp = self.clock.read()
+            policy = self.cache.current()
+            return (stamp is not None and policy is not None and stamp[1]==policy["version"]
+                    and stamp[0]>=self.store.snapshot()["floor_us"])
+        except (ValueError,sqlite3.Error,OSError):
+            return False
 
     def tick(self,sample):
         if not isinstance(sample,Sample):
@@ -113,7 +130,7 @@ class QuotaEngine:
             db.execute("BEGIN IMMEDIATE")
             state,commands = self.store.read(db),self.journal._state(db)
             if now<state["floor_us"] or now<commands["last_time"]:
-                raise ValueError("trusted time regressed")
+                return safe_stop("trusted_time_not_caught_up",self.clock.anomaly)
             result = self._step(state,commands,policy,now,sample)
             self.store.save(db,state)
             db.commit()
