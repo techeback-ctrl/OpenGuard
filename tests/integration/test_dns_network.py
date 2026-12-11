@@ -1,10 +1,13 @@
 """Live WSS, authenticated quota, DNS proxy and cooperative HTTPS Lab routes."""
 import time
+import http.client
 
 from dnslib import DNSRecord,QTYPE,RCODE,RR,A
 from fastapi import FastAPI,Request,Response
 
 from agent.time.native_runtime import NativeQuota
+from agent.policy.domain_rules import DomainState
+from agent.dns.wire import clean_query
 from shared.commands import local_day
 from tools.dns_lab.network import ManagedLabClient
 from tools.lab_tls import generate
@@ -92,3 +95,27 @@ def test_live_dns_safe_lock_and_https_routes(lab,endpoint,tmp_path):
             client = ManagedLabClient(web,dns,state,synthetic=True)
             exercise(lab,endpoint,tokens,command,engine,native,dns,client,calls,visible)
         assert all(name.endswith(".test") for name,*_ in resolver.received)
+
+
+def test_dns_only_boundary_on_disposable_tls_endpoint(tmp_path):
+    # A negative control, not an enforcement claim: a DNS refusal alone
+    # cannot affect an independent already-addressed local TLS connection.
+    calls = []
+    with dns_lab(provider=lambda:DomainState(1,"restricted",())) as (dns,proxy,resolver,state):
+        assert ask(dns,"ordinary.test").header.rcode==RCODE.REFUSED
+        with tls_endpoint(web_fixture(calls),generate(tmp_path/"negative-certs")) as (port,context):
+            connection = http.client.HTTPSConnection("127.0.0.1",port,context=context,timeout=3)
+            try:
+                connection.request("GET","/ordinary")
+                response = connection.getresponse()
+                assert response.status==200
+                response.read()
+                body = clean_query("ordinary.test",QTYPE.A).pack()
+                connection.request("POST","/dns-query",body,{"Content-Type":"application/dns-message"})
+                response = connection.getresponse()
+                assert response.status==200
+                assert DNSRecord.parse(response.read(4096)).rr[0].rtype==QTYPE.A
+            finally:
+                connection.close()
+        assert calls==["ordinary","doh"] and not resolver.received
+    print("DNS-only boundary verified: independent local TLS endpoints unaffected",flush=True)
