@@ -37,8 +37,8 @@ class ServiceRuntime:
             self.quota.runtime.invalidate("command_channel_rejected")
             raise RuntimeError("command worker exited before stop: "+str(result))
 
-    def _workers(self,stop,ready):
-        jobs = [("report-ipc",lambda:self.pipe.serve(stop,ready))]
+    def _workers(self,stop,report_ready):
+        jobs = [("report-ipc",lambda:self.pipe.serve(stop,report_ready))]
         quota_ready = threading.Event()
         if self.quota is not None:
             jobs.extend([("quota-ipc",lambda:self.quota_pipe.serve(stop,quota_ready)),
@@ -49,7 +49,8 @@ class ServiceRuntime:
         return jobs,quota_ready
 
     def run(self,stop,ready):
-        jobs,quota_ready = self._workers(stop,ready)
+        report_ready = threading.Event()
+        jobs,quota_ready = self._workers(stop,report_ready)
         errors,workers = [],[]
 
         def execute(name,job):
@@ -58,7 +59,7 @@ class ServiceRuntime:
             except Exception:
                 errors.append(name)
                 stop.set()
-                ready.set()
+                report_ready.set()
                 quota_ready.set()
 
         for name,job in jobs:
@@ -66,8 +67,9 @@ class ServiceRuntime:
             worker.start()
             workers.append(worker)
         try:
-            if not ready.wait(5) or (self.quota is not None and not quota_ready.wait(5)) or errors:
+            if not report_ready.wait(5) or (self.quota is not None and not quota_ready.wait(5)) or errors:
                 raise RuntimeError("local IPC unavailable")
+            ready.set()
             result = self.sync.run(stop,self.credentials)
             if errors:
                 raise RuntimeError("agent worker failed: "+",".join(errors))
