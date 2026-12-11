@@ -43,13 +43,21 @@ class Resolver:
 
 
 @contextmanager
-def dns_lab(*,provider=None,clock=None):
+def dns_lab(*,provider=None,clock=None,trace=None):
     resolver = Resolver()
     state = [DomainState(1,"allowed",())]
     with listening(resolver.handle) as upstream:
         proxy = DnsProxy(upstream,provider or (lambda:state[0]),synthetic=True,clock=clock)
         try:
-            with listening(proxy.handle) as endpoint:
+            def handle(wire,tcp):
+                reply = proxy.handle(wire,tcp)
+                if trace is not None:
+                    query = DNSRecord.parse(wire)
+                    result = DNSRecord.parse(reply)
+                    trace.append((str(query.q.qname),query.q.qtype,tcp,result.header.rcode))
+                return reply
+
+            with listening(handle) as endpoint:
                 yield endpoint,proxy,resolver,state
         finally:
             proxy.close()
