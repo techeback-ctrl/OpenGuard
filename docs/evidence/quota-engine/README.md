@@ -30,3 +30,13 @@ Expected distinct case totals if all collected: Linux 387 passing + existing 8 p
 ## Limits and next acceptance
 
 Lab only. No native Windows session/foreground/idle sensor, independent periodic production Service scheduler, actual Tray countdown/status/warning wiring, quota-generated app events, OS/app/network restriction actuator, group quota (SHOULD), or persistent WSS command worker wired into native Service yet. The caller must enforce the decision validity deadline and reliable sampling; one-second reservation can overcount a partial final second and miss unobserved intervals. Actual stopwatch <=30s/hour, <=5s native schedule application and online command-to-effective-restriction latency still require licensed Windows 10/11 Lab. Current grace and accounting treat only ordinary eligible use; no actual emergency call. Full database rollback/deletion by privileged operator, native DPAPI/ACL integration of new quota state, protected installer, real reboot time proof and native NT6 acceptance remain open. Operational counter is encrypted current device state, not a history; production retention/removal on unenrollment and privacy inventory review still required. Normal restart must use initialize=False; explicit initialize=True is enrollment-only in Lab, not authorization for replacing missing state. No production deployment, main change, OpenAI API key, or restriction of a real machine. Keep formal acceptance gates and independent review open.
+
+## Final synthetic Quota Engine regression
+
+Verified on source commit `42b35e3bcc2f9f1329b5b85ae302ce8a7fc881ee`, 2026-12-11 (UTC+7).
+
+- [Linux 48704300706](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300706): 387 passed, 8 platform/opt-in skips, 1 warning in 101.45s.
+- [Windows 48704300791](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300791): WSS focused 6/6, 7 native checks in 14.68s, quota focused 26/26 in 37.73s, full selected regression 184 passed in 975.99s.
+- [SCM 48704300774](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48704300774): 1 passed in 1.19s and 1 passed in 61.80s.
+
+Synthetic hosted Lab increment PASS for this source revision. No native Windows sensor, actual lock/network enforcement, Windows 10/11 client or production acceptance implied. The next native session integration requires its own evidence.
