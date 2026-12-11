@@ -114,7 +114,7 @@ class NativeQuota:
 
     def domain_state(self):
         with self.lock:
-            policy,view = self.runtime.verified_view(self._sample(self.clock()))
+            policy,view = self.runtime.domain_snapshot(self._sample(self.clock()))
             return DomainState.verified(policy,view)
 
     def eligible(self):
