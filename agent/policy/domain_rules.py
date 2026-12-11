@@ -1,0 +1,54 @@
+"""Q3 domain decisions, restricted to a synthetic registered Lab namespace."""
+from dataclasses import dataclass
+
+from shared.domain_categories import normalize,matches,classify,DEFAULT_BLOCK
+from shared.policy import valid_rules,valid_domain_rule
+
+SAFETY = ("school.test","emergency.test","ogk-server.test","ogk-status.test")
+SEARCH = {"www.google.com":"forcesafesearch.google.com",
+          "www.bing.com":"strict.bing.com",
+          "edgeservices.bing.com":"strict.bing.com"}
+
+
+def lab_domain(name):
+    return name.endswith(".test") or name in SEARCH or name in SEARCH.values()
+
+
+@dataclass(frozen=True)
+class DomainState:
+    version: int
+    mode: str
+    rules: tuple
+
+    @classmethod
+    def verified(cls,policy,view):
+        if (not policy or not view or view.get("mode") not in ("allowed","grace","restricted")
+                or not valid_rules(policy["domain_rules"],valid_domain_rule)):
+            return cls(0,"safe_stop",())
+        return cls(policy["version"],view["mode"],
+                   tuple((r["domain"],r["include_subdomains"],r["action"])
+                         for r in policy["domain_rules"]))
+
+
+def evaluate(name,state,catalog):
+    name = normalize(name)
+    if not lab_domain(name):
+        return "outside_lab"
+    if any(matches(name,base) for base in SAFETY):
+        return "safety"
+    if state.mode=="safe_stop":
+        return "safe_stop"
+    if state.mode=="restricted":
+        return "block_lock"
+    actions = {action for base,sub,action in state.rules if matches(name,base,sub)}
+    if "block" in actions:
+        return "block_parent"
+    if "allow" in actions:
+        return "allow_parent"
+    if classify(name,catalog) in DEFAULT_BLOCK:
+        return "block_category"
+    return "allow_default"
+
+
+def blocked(reason):
+    return reason.startswith("block_") or reason=="outside_lab"
