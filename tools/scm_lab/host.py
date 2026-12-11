@@ -73,6 +73,9 @@ class FixtureRuntime:
         try:
             return self.runtime.run(stop,ready)
         finally:
+            if self.config.get("network",{}).get("dns_lab_port") is not None:
+                (self.state.parent.parent/"dns-endpoint.json").unlink(missing_ok=True)
+                (self.state.parent.parent/"dns-endpoint.tmp").unlink(missing_ok=True)
             if self.config["cleanup"]:
                 verify_private(self.state,SYSTEM,directory=True)
                 shutil.rmtree(self.state)
