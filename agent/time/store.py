@@ -5,7 +5,7 @@ from datetime import date
 from shared.policy_crypto import open_json,seal_json
 
 INITIAL = {"day":None,"used_sec":0,"floor_us":-1,"paid_second":-1,
-           "grace_until":None,"last_remaining":None}
+           "grace_until":None,"last_remaining":None,"clock_anomaly":False}
 
 
 class QuotaStore:
@@ -32,6 +32,7 @@ class QuotaStore:
             raise ValueError("missing operational counter")
         state = open_json(row[0],self.journal.key,self.journal._aad("quota-state-v1"))
         if (not isinstance(state,dict) or set(state)!=set(INITIAL)
+                or type(state["clock_anomaly"]) is not bool
                 or type(state["used_sec"]) is not int or not 0<=state["used_sec"]<=86400
                 or any(type(state[k]) is not int or state[k]<-1 for k in ("floor_us","paid_second"))
                 or any(state[k] is not None and (type(state[k]) is not int or state[k]<0)
