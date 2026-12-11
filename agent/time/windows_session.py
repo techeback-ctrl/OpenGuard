@@ -38,7 +38,8 @@ def default_input_desktop():
         return False
     try:
         name = ctypes.create_unicode_buffer(64)
-        ok = user.GetUserObjectInformationW(desktop,2,name,ctypes.sizeof(name),None)
+        needed = wintypes.DWORD()
+        ok = user.GetUserObjectInformationW(desktop,2,name,ctypes.sizeof(name),ctypes.byref(needed))
         return bool(ok and name.value.lower()=="default")
     finally:
         user.CloseDesktop(desktop)
@@ -75,7 +76,7 @@ def session_active(session):
     import win32ts
 
     try:
-        return win32ts.WTSQuerySessionInformation(None,session,win32ts.WTSConnectState)==win32ts.WTSActive
+        return win32ts.WTSQuerySessionInformation(0,session,win32ts.WTSConnectState)==win32ts.WTSActive
     except (pywintypes.error,TypeError,ValueError):
         return False
 
@@ -95,12 +96,14 @@ class WindowsSampler:
             raise ValueError("interactive non-SYSTEM user session required")
 
     def read(self):
+        import pywintypes
+
         try:
             visible = visible_window(self.hwnd)
             locked = not (session_active(self.expected[1]) and default_input_desktop())
             foreground = not locked and visible and foreground_in_scope(self.expected)
             idle = read_idle() if foreground else 300
-        except (OSError,ValueError):
+        except (pywintypes.error,OSError,ValueError):
             visible,locked,foreground,idle = False,True,False,300
         return {"visible":visible,"locked":locked,"foreground":foreground,
                 "idle_sec":idle,"sampled_ns":time.monotonic_ns()}
