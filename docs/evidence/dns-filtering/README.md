@@ -58,3 +58,13 @@ The final source 2e38112 Windows focused DNS step has been observed SUCCESS. Bot
 - Run [48741122294](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122294), job 149833352185: in_progress; Install pinned DNS Lab candidate=success; Focused DNS UDP TCP, SafeSearch and network acceptance=success; Focused Safe Lock and owned application acceptance=success; Fast native quota command and stopwatch repro=in_progress; Focused WSS lifecycle regression (three repetitions)=pending; Focused synthetic quota regression=pending; Focused native session and quota UI acceptance=pending; Windows loopback regression=pending
 - Run [48741122610](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122610), job 149833352772: success; No broken requirements found.; 1 passed in 1.47s; 1 passed in 57.82s; 1 passed in 17.87s
 Scoped source inspection: max Python file 203 lines, max function 32 lines in changed scope; static line/indentation inspection only, not whole-repo acceptance. Main unchanged 47a6b41d8b26de4d8ec6c261bc47eda95212da49. Final gate remains OPEN until all required exact-revision logs verified.
+
+### Verified final DNS filtering regression
+
+Source `2e38112b41a6d5ff4d4502e4eb37544c53301f08`, 2026-12-11 UTC+7.
+- [Linux 48741122305](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122305), job 149833352909: 453 passed, 16 platform/opt-in skips, 1 warning in 118.65s.
+- [Windows 48741122294](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122294), job 149833352185: 34 DNS focused passed in 31.42s. UDP blocked 50/50, education false positive 0/20 in .042s; TCP same in .654s. Both Windows nslookup CNAME checks succeeded on loopback port 53. Safe Lock/NT6 and independent TLS negative controls passed. Application focused 19, fast quota UI 1, WSS focused 6, native 7, quota 26, native UI 20 all passed. Selected full regression 257 passed in 1139.69s. No failures or errors.
+- [SCM 48741122610](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122610), job 149833352772: 1.47s + 57.82s + 17.87s, all three tests PASS.
+- Existing stopwatch 20.015s/20.020s elapsed, both 20s measured. Synthetic command ACK+UI all under 5s in logged focused tests. No assertion of real Windows-wide enforcement.
+
+Hosted DNS Lab increment PASS for this source only. Physical Windows 10/11, actual browser provider, curated real catalog, OS network configuration/attribution/enforcement, effective-state ACK and independent review remain open. Next Service integration has separate evidence.
