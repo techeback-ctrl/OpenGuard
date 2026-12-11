@@ -120,3 +120,12 @@ def test_requires_explicit_local_resolver():
         DnsProxy(("127.0.0.1",5300),lambda:None)
     with pytest.raises(ValueError):
         DnsProxy(("192.0.2.1",5300),lambda:None,synthetic=True)
+
+
+def test_loopback_ptr_diagnostic_local_only():
+    with dns_lab() as (endpoint,proxy,resolver,state):
+        answer = ask(endpoint,"1.0.0.127.in-addr.arpa",QTYPE.PTR)
+        assert answer.header.rcode==RCODE.NOERROR
+        assert str(answer.rr[0].rdata)=="ogk-resolver.test."
+        assert ask(endpoint,"2.0.0.127.in-addr.arpa",QTYPE.PTR).header.rcode==RCODE.REFUSED
+        assert not resolver.received
