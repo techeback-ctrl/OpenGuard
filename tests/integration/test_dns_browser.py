@@ -1,7 +1,7 @@
 """Real Chromium navigation through an isolated synthetic SafeSearch proxy."""
 import os
 import sys
-from pathlib import Path
+import socket
 
 import pytest
 
@@ -23,7 +23,7 @@ def visit(browser,url,mode,alias=""):
 
 
 def test_browser_synthetic_safesearch_and_lock(tmp_path):
-    isolated = {path.name for path in Path("/sys/class/net").iterdir()}=={"lo"}
+    isolated = {name for _,name in socket.if_nameindex()}=={"lo"}
     if not isolated:
         if os.getenv("GITHUB_ACTIONS")=="true":
             pytest.fail("loopback-only network namespace required")
