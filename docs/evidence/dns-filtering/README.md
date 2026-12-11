@@ -39,3 +39,14 @@ Source [37b3c27](https://github.com/techeback-ctrl/OpenGuard/commit/37b3c27dd715
 ## Remaining acceptance
 
 Formal AC-023/024/025, safety/privacy/architecture, physical Windows 10/11 and independent review OPEN. Need real per-account DNS attribution, local service port 53, configured approved resolver, browser and nslookup evidence, privacy-minimal blocked explanation with actual rule author, real NT6 access and safe dependencies, scoped firewall/DNS/DoH/DoT/IPv6/direct-IP/existing-session behavior and rollback. No production release or provider approval. No real emergency calls. Do not infer browsing duration from DNS. Current synthetic catalog tests cannot establish production filtering accuracy. No code on main or deployment.
+
+## Second-round results and final native diagnostic correction
+
+Source 37b3c27: Linux [48740766973](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740766973) SUCCESS, 452 passed, 16 skipped, 1 warning in 100.35s. Windows [48740767025](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740767025) focused 31 passed, 2 failed in 38.61s. All prior portable failures fixed in this run: actual WSS LOCK/UNLOCK + school NT6 fixture connectivity, DoH and direct-IP cooperative gates and independent TLS negative control passed. UDP 50/50 blocked, 0/20 educational false positive in .030s; TCP same counts in .639s. Only nslookup failed, trace empty for both high-port TCP queries. No proof of the exact Windows tool/transport root cause.
+
+Final code [2e38112](https://github.com/techeback-ctrl/OpenGuard/commit/2e38112b41a6d5ff4d4502e4eb37544c53301f08) retains both native cases and adds local loopback-only PTR diagnostic response, never forwards reverse queries. Listener now permits port 53 exclusively for explicit GITHUB_ACTIONS=true/OGK_WINDOWS_LAB=1 on Windows, otherwise ephemeral; Windows exclusive socket bind, fail on conflict, no stopping other services or changing DNS configuration. Nslookup uses the standard port on 127.0.0.1 and exact FQDN. Require actual CNAME text AND observed matching synthetic query/NOERROR trace. Added portable fixed PTR positive and outside reverse negative test. No public names forwarded outside fixture, no live browser or real resolver claims.
+- [Linux 48741122305](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122305)
+- [Windows 48741122294](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122294)
+- [SCM 48741122610](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122610)
+
+All launched on exact final code. Expected 453 Linux passes (+16 skips), 257 selected Windows, 34 focused DNS cases, 3 SCM. Final gate OPEN until completed receipts. No actual packet firewall or host DNS redirection, and no relaxation of scoped Lab or synthetic requirements.
