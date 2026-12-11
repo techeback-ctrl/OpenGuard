@@ -1,7 +1,7 @@
 """Explicit loopback synthetic DNS proxy; never changes host network configuration."""
 from threading import RLock
 
-from dnslib import DNSRecord,DNSError,RCODE,QTYPE,RR,CNAME
+from dnslib import DNSRecord,DNSError,RCODE,QTYPE,RR,CNAME,PTR
 
 from agent.dns.cache import DnsCache,MAX_TTL
 from agent.dns.safesearch import safe_target
@@ -78,6 +78,11 @@ class DnsProxy:
             return result
 
     def _resolve(self,query,name):
+        # Fixed loopback reverse label for native DNS diagnostic clients only.
+        if name=="1.0.0.127.in-addr.arpa" and query.q.qtype==QTYPE.PTR:
+            reply = query.reply(ra=1,aa=0)
+            reply.add_answer(RR(name,QTYPE.PTR,ttl=30,rdata=PTR("ogk-resolver.test")))
+            return reply
         state = self.state()
         self.cache.scope(state)
         reason = evaluate(name,state,self.catalog)
