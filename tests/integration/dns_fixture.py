@@ -43,7 +43,7 @@ class Resolver:
 
 
 @contextmanager
-def dns_lab(*,provider=None,clock=None,trace=None):
+def dns_lab(*,provider=None,clock=None,trace=None,port=0):
     resolver = Resolver()
     state = [DomainState(1,"allowed",())]
     with listening(resolver.handle) as upstream:
@@ -57,7 +57,7 @@ def dns_lab(*,provider=None,clock=None,trace=None):
                     trace.append((str(query.q.qname),query.q.qtype,tcp,result.header.rcode))
                 return reply
 
-            with listening(handle) as endpoint:
+            with listening(handle,port=port) as endpoint:
                 yield endpoint,proxy,resolver,state
         finally:
             proxy.close()
