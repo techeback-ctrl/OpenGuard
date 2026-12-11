@@ -62,3 +62,12 @@ Code commit [a4cbefe](https://github.com/techeback-ctrl/OpenGuard/commit/a4cbefe
 | Linux | [48699317638](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317638) | in_progress; Isolated regression=in_progress; no final PASS claimed |
 
 Retain final regression gate OPEN until all three jobs complete successfully with actual logs. Focused repeats and native gate overlap with full regression; do not count them as additional unique tests. Hosted Lab evidence does not close Windows 10/11 client acceptance or independent review.
+
+### Verified final WSS lifecycle regression
+
+Source commit `a4cbefe087eff5114ffbb4c4c0ff3774702199f5`, 2026-12-11 (UTC+7). All three workflows completed successfully:
+- Windows [48699317634](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317634), job 149694586079: focused repetitions 2 passed in 23.04s, 2 passed in 22.03s, 2 passed in 21.80s; seven native checks in 15.44s; 158 passed in 957.47s; zero teardown errors.
+- Linux [48699317638](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317638), job 149694585347: 361 passed, 8 skipped, 1 warning in 97.21s.
+- SCM [48699317693](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317693), job 149694586091: manual lifecycle 1 passed in 1.21s; security/recovery 1 passed in 59.49s.
+
+Hosted regression closure: LAB PASS for this source revision. No production Windows loop decision, Windows 10/11 client acceptance, independent review or product release approval. The subsequent quota increment requires its own CI receipts.
