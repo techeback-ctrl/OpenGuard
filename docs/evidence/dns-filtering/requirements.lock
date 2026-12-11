@@ -1,0 +1,2 @@
+# Lab candidate only; universal wheel SHA-256 from PyPI 0.9.26 release.
+dnslib==0.9.26 --hash=sha256:e68719e633d761747c7e91bd241019ef5a2b61a63f56025939e144c841a70e0d
