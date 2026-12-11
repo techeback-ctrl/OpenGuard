@@ -17,7 +17,7 @@ from agent.service.quota_ipc import QuotaPipeClient
 from agent.storage.acl import own_created_objects
 from agent.tray.quota import QuotaPanel
 from agent.tray.explanations import ExplanationPanel
-from tools.app_lab.owned import fixture_identity,owned_window,executable_hash,foreground_owned
+from tools.app_lab.owned import fixture_identity,owned_window,executable_hash,foreground_owned,admitted_window
 from test_enrollment import lab as base_lab,endpoint
 from test_quota_live import lab
 from test_windows_quota_native import window,compose_service,running,VisibleLabSignal,wait_ui,issue_command
@@ -100,7 +100,9 @@ def test_signed_app_block_and_safe_roles(lab,endpoint,tmp_path,window):
     with owned_window() as ordinary,owned_window("school") as school,owned_window("unknown") as outside:
         with live_controller(lab,endpoint,tmp_path,window,"block") as (_,quota,panel,notice,controller):
             close_target(window,controller,ordinary,notice,"app_rule")
-            assert controller.admission(ordinary.identity).state=="launch_denied"
+            wait_admission(window,controller,ordinary.identity,"launch_denied")
+            with admitted_window(controller) as (outcome,target):
+                assert outcome.state=="launch_denied" and target is None
             assert controller.reconcile(school.identity,school).state=="not_restricted"
             assert controller.reconcile(outside.identity,outside).state=="not_restricted"
             assert school.running() and outside.running()
@@ -117,11 +119,14 @@ def test_wss_safe_lock_and_unlock_owned_apps(lab,endpoint,tmp_path,window):
                 wait_admission(window,controller,ordinary.identity,"not_restricted")
                 issue_command(lab,endpoint,device,window,panel,quota,"lock","manual")
                 close_target(window,controller,ordinary,notice,"manual")
-                assert controller.admission(ordinary.identity).state=="launch_denied"
+                wait_admission(window,controller,ordinary.identity,"launch_denied")
+                with admitted_window(controller) as (outcome,target):
+                    assert outcome.state=="launch_denied" and target is None
                 assert controller.reconcile(safe.identity,safe).state=="not_restricted"
                 assert safe.running() and outside.running()
             issue_command(lab,endpoint,device,window,panel,quota,"unlock","quota_available")
             wait_ui(window,lambda:quota.application_decision(fixture_identity()).mode=="allow",
                     stage="unlock restores ordinary admission")
-            with owned_window() as reopened:
+            with admitted_window(controller) as (outcome,reopened):
+                assert outcome.state=="not_restricted" and reopened is not None
                 assert reopened.running() and safe.running() and outside.running()
