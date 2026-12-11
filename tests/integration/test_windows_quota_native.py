@@ -104,7 +104,7 @@ def running(service):
         assert not worker.is_alive() and not errors, errors
 
 
-def compose_service(lab,endpoint,tmp_path,*,app_rules=None,domain_rules=None):
+def compose_service(lab,endpoint,tmp_path,*,app_rules=None,domain_rules=None,dns_upstream=None):
     device = enrolled(lab,endpoint)
     policy = candidate(device,1)
     policy["quota"] = {"weekday_sec":61,"weekend_sec":61}
@@ -126,8 +126,10 @@ def compose_service(lab,endpoint,tmp_path,*,app_rules=None,domain_rules=None):
     commands = CommandClient(f"wss://localhost:{endpoint[0]}/commands",root/"ca.pem",
                              certificate_pin(root).hex(),quota.runtime.engine.journal)
     name = "ogk-report-"+uuid.uuid4().hex
+    from agent.dns.service import DnsService
+    dns = DnsService(dns_upstream,quota.domain_state,synthetic=True) if dns_upstream else None
     service = ServiceRuntime(EventSync(wire,outbox),wire,lambda:device["access_token"],
-                             name,sid,session,0.1,quota=quota,command_client=commands)
+                             name,sid,session,0.1,quota=quota,command_client=commands,dns=dns)
     return device,name,quota,service
 
 
