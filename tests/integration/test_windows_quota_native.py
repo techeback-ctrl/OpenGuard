@@ -18,7 +18,7 @@ from agent.sync.outbox import Outbox
 from agent.time.windows_session import WindowsSampler,read_idle,visible_window,foreground_in_scope,session_active
 from agent.tray.quota import QuotaPanel
 from tools.scm_lab.quota_runtime import build_quota
-from test_enrollment import endpoint,enrolled
+from test_enrollment import lab as base_lab,endpoint,enrolled
 from test_quota_live import lab,SIGN,SERVER_STORAGE
 from test_propagation import candidate,transport
 from server.policy import Policies
