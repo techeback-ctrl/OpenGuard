@@ -25,6 +25,10 @@ jobs:
         run: |
           python -m pip install --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r docs/evidence/device-enrollment/requirements-linux-cp313.lock
           python -m pip check
+      - name: Install pinned DNS Lab candidate
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
+          python -m pip check
       - name: Isolated regression
         run: |
           python -VV
