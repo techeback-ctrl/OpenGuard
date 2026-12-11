@@ -64,3 +64,15 @@ Code [2ce3b3b](https://github.com/techeback-ctrl/OpenGuard/commit/2ce3b3bdc62988
 | SCM | [48730841067](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841067) |
 
 All launched; final acceptance OPEN pending verified job results. Keep Windows 10/11 client, native sensor provenance/anti-tamper, physical lifecycle, notification-area, NT6 and actual enforcement gates OPEN. The delivery-time check narrows the stale eligibility window, not proof of atomic eligibility through arbitrary real OS effects.
+
+### Closure progress: fast UI repro PASS
+
+The previously failing Windows test node `test_native_service_quota_panel_and_real_stopwatch` ran as its own dedicated first step, **Fast native quota command and stopwatch repro**, on job 149799501208, run 48730841043. GitHub step conclusion SUCCESS observed. This establishes the test assertions passed, including LOCK/ADD15/UNLOCK parent receipts and Tray state, 20-second synthetic active signal stopwatch within 2 seconds absolute error, and hidden-window accounting stop. Raw timing values require completed job logs; no numeric stopwatch error invented. The exact cause of the original intermittent failure is not conclusively isolated by this single green retest.
+
+| Workflow | Verified at capture |
+|---|---|
+| [48730841003](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841003) | in_progress; Isolated regression=in_progress |
+| [48730841043](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841043) | in_progress; Fast native quota command and stopwatch repro=success; Focused WSS lifecycle regression (three repetitions)=in_progress; Seven Windows native checks=pending; Focused synthetic quota regression=pending; Focused native session and quota UI acceptance=pending; Windows loopback regression=pending |
+| [48730841067](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841067) | in_progress; Disposable manual LocalSystem SCM lifecycle=success; Live LocalSystem and Standard User recovery acceptance=success; LocalSystem quota and separate Standard User idle signal=in_progress |
+
+Keep final gate OPEN until all required expanded regression runs complete. No native enforcement, actual child input monitoring, or physical client acceptance.
