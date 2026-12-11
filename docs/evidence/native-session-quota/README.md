@@ -76,3 +76,13 @@ The previously failing Windows test node `test_native_service_quota_panel_and_re
 | [48730841067](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841067) | in_progress; Disposable manual LocalSystem SCM lifecycle=success; Live LocalSystem and Standard User recovery acceptance=success; LocalSystem quota and separate Standard User idle signal=in_progress |
 
 Keep final gate OPEN until all required expanded regression runs complete. No native enforcement, actual child input monitoring, or physical client acceptance.
+
+### Verified final Native Quota UI & Command Synchronization regression
+
+Source `2ce3b3bdc629884333c8f06586ac75586d8e8bdb`, 2026-12-11 (UTC+7).
+
+- [Linux 48730841003](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841003), job 149799500849: 405 passed, 11 platform/opt-in skips, 1 warning in 113.46s.
+- [Windows 48730841043](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841043), job 149799501208: 1 fast UI case in 48.91s; focused WSS 6/6; 7 native checks; 26 synthetic quota checks; 20 native focused in 99.51s; full selected 204 passed in 1092.03s. Zero failed or errors. Two stopwatch runs: 20.022s and 20.012s elapsed, both 20s measured; absolute errors .022s/.012s. Accelerated one-hour scenario 1500s expected and measured. Parent command-to-ACK-and-Tray times in two runs: LOCK 4.537/4.956s, ADD15 4.745/4.952s, UNLOCK 4.753/4.553s. These are synthetic state changes, not OS restriction effects.
+- [SCM 48730841067](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48730841067), job 149799501377: 1 manual lifecycle in 1.50s, 1 recovery/security in 58.09s, 1 LocalSystem quota idle in 17.63s.
+
+Hosted Lab closure PASS for the above source. No actual 60-minute Windows client measurement, production release, native actuator acceptance or independent review claimed. The subsequent owned-application Lab increment has separate evidence.
