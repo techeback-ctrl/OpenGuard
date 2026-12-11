@@ -28,6 +28,7 @@ class DnsService:
 
     def run(self,stop,ready):
         with self.lock:
+            ready.clear()
             try:
                 self.proxy.close()
                 if stop.is_set():
