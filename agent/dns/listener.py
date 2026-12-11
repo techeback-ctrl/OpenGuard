@@ -1,5 +1,8 @@
 """Disposable UDP/TCP listeners sharing one explicit Lab port; bounded lifetime."""
+import os
+import socket
 import socketserver
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -28,19 +31,29 @@ class TcpHandler(socketserver.BaseRequestHandler):
             return
 
 
-class LabTCP(socketserver.TCPServer):
+class ExclusiveBind:
+    def server_bind(self):
+        if sys.platform=="win32":
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+
+
+class LabTCP(ExclusiveBind,socketserver.TCPServer):
     allow_reuse_address = False
     request_queue_size = 8
 
 
-class LabUDP(socketserver.UDPServer):
+class LabUDP(ExclusiveBind,socketserver.UDPServer):
     max_packet_size = MAX_WIRE+1
 
 
 @contextmanager
-def listening(resolve):
-    """No privileged port, public bind, startup registration or OS DNS setting."""
-    with LabTCP(("127.0.0.1",0),TcpHandler) as tcp:
+def listening(resolve,*,port=0):
+    """Ephemeral by default; port 53 only in explicitly opted-in hosted Windows Lab."""
+    if port!=0 and not (port==53 and sys.platform=="win32"
+            and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1"):
+        raise ValueError("explicit disposable listener required")
+    with LabTCP(("127.0.0.1",port),TcpHandler) as tcp:
         with LabUDP(tcp.server_address,UdpHandler) as udp:
             servers = (tcp,udp)
             workers = []
