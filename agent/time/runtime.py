@@ -13,21 +13,29 @@ class QuotaRuntime:
         self.engine,self.cycle = engine,cycle
         self.latest = None
         self.lock = RLock()
+        self.epoch = 0
 
     def heartbeat_payload(self,sample,bootstrap_day):
         with self.lock:
             saved = self.engine.store.snapshot()
             commands = self.engine.journal.state()
             restricted = self.latest is not None and self.latest["restricted"]
-            status = "locked" if commands["manual_locked"] or sample.locked or restricted else "online" if sample.active else "idle"
+            status = "idle" if not sample.managed or not sample.visible else (
+                "locked" if commands["manual_locked"] or sample.locked or restricted else
+                "online" if sample.active else "idle")
             return {"status":status,"quota_period":saved["day"] or bootstrap_day,
                     "quota_used_sec":saved["used_sec"]}
 
     def synchronize(self,token,sample,bootstrap_day):
         try:
             # The request and policy fetch must not block local observation.
-            reply = self.cycle.tick(token,self.heartbeat_payload(sample,bootstrap_day))
             with self.lock:
+                epoch = self.epoch
+                payload = self.heartbeat_payload(sample,bootstrap_day)
+            reply = self.cycle.tick(token,payload)
+            with self.lock:
+                if epoch!=self.epoch:
+                    return False
                 if reply is not None:
                     if self.cycle.policy_state not in ("updated","current"):
                         raise ValueError("unverified policy")
@@ -58,5 +66,6 @@ class QuotaRuntime:
 
     def invalidate(self,reason):
         with self.lock:
+            self.epoch += 1
             self.engine.clock.invalidate()
             self.latest = safe_stop(reason)
