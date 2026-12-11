@@ -20,6 +20,18 @@ class DomainState:
     mode: str
     rules: tuple
 
+    def __post_init__(self):
+        if (type(self.version) is not int or self.version<0
+                or self.mode not in ("allowed","grace","restricted","safe_stop")
+                or (self.mode=="safe_stop")!=(self.version==0)
+                or not isinstance(self.rules,tuple)
+                or any(not isinstance(row,tuple) or len(row)!=3 for row in self.rules)):
+            raise ValueError("invalid DNS policy snapshot")
+        values = [{"domain":name,"include_subdomains":sub,"action":action}
+                  for name,sub,action in self.rules]
+        if not valid_rules(values,valid_domain_rule) or (self.mode=="safe_stop" and self.rules):
+            raise ValueError("invalid DNS rule snapshot")
+
     @classmethod
     def verified(cls,policy,view):
         if (not policy or not view or view.get("mode") not in ("allowed","grace","restricted")
