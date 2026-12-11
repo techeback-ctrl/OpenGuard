@@ -8,6 +8,8 @@ on:
       - 'agent/storage/**'
       - 'agent/tray/**'
       - 'agent/time/**'
+      - 'agent/policy/**'
+      - 'shared/safety.py'
       - 'agent/sync/command_journal.py'
       - 'tests/integration/test_quota_live.py'
       - 'tests/integration/test_scm_quota.py'
