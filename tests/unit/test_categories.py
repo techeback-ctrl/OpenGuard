@@ -65,3 +65,22 @@ def test_catalog_duplicate_and_missing_group(tmp_path):
     path.write_text("domain,category\na.test,education\n",encoding="utf-8")
     with pytest.raises(ValueError):
         load_catalog(path)
+
+
+def test_dns_policy_read_independent_of_ui_lease_and_no_debit(tmp_path):
+    from test_quota_engine import Clock,make,ACTIVE,BASE,command
+    clock = Clock()
+    engine = make(tmp_path,clock,weekday=180,weekend=180)
+    engine.tick(ACTIVE)
+    before = engine.store.snapshot()
+    clock.advance()
+    assert engine.policy_view(ACTIVE)[1]["mode"]=="allowed"
+    assert engine.store.snapshot()==before
+    command(engine,"lock",BASE+clock.tick)
+    assert engine.policy_view(ACTIVE)[1]["reason"]=="manual"
+    command(engine,"unlock",BASE+clock.tick+1)
+    clock.tick+=1
+    assert engine.policy_view(ACTIVE)[1]["mode"]=="allowed"
+    assert engine.store.snapshot()==before
+    engine.clock.invalidate()
+    assert engine.policy_view(ACTIVE)[0] is None
