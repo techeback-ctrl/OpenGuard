@@ -1,0 +1,41 @@
+# DNS Filtering & Network Enforcement — isolated Lab increment
+
+Date 2026-12-11 UTC+7. Branch `001-openguard-kids-mvp`.
+Related existing FR-006/023–025, AC-006/023–025, T045–T047 and T050–T052; no new normative task IDs. Preserve Q3 and other dependent acceptance gates.
+
+## Baseline and scope
+
+[Application Lab evidence](../safe-lock-app-lab/README.md) source 4a7a92c: 421 Linux, 223 selected Windows, 3 SCM PASS. DNS work is restricted to explicit disposable loopback listeners and synthetic names. No system DNS configuration, external resolver, firewall, browser registry/policy, OS lockdown, HTTPS interception or collection of actual user activity. DoH/direct IP gates apply only to the cooperative fixed-route Lab client; they are not machine-wide network enforcement.
+
+## Architecture and protocol
+
+- [domain_rules.py](../../../agent/policy/domain_rules.py): NT6 synthetic school/emergency/status/server namespaces first, valid-operation/visibility and Safe Lock gates, parent deny before allow, category then default. Label-boundary subdomain matching and strict normalized ASCII/IDN names. Unknown public namespaces refused by this Lab-only boundary. Real NT6 access and dependencies not established.
+- [domain_categories.csv](../../../fixtures/domain_categories.csv): 216 unique neutral .test entries, 36 per education, entertainment, social, games, age-inappropriate, unclassified group. Age 6–11 defaults deny social/games/age-inappropriate. All catalog items synthetic, not a curated production website list. Per-domain signed parent overrides; real category configuration UI and independently curated production list remain open.
+- [listener.py](../../../agent/dns/listener.py): explicit 127.0.0.1 ephemeral TCP and UDP sharing the same port, bounded socket lifetime and TCP message framing, maximum eight frames per connection. No auto-start or host DNS changes. The intended production 127.0.0.1:53 binding/attribution is not accepted.
+- [wire.py](../../../agent/dns/wire.py): dnslib 0.9.26 exact universal wheel lock; one IN question, A/AAAA/CNAME subset, ordinary clean query with fresh transaction ID, configured loopback upstream only, question/ID and response validation, TCP fallback after UDP TC, 512-byte UDP reply limit, 4096-byte message bound. EDNS options stripped, no ECS/child/device/credential/history forwarded. No general recursive resolver, DNSSEC, negative caching or full RR support claimed. dnslib wheel [PyPI](https://pypi.org/project/dnslib/0.9.26/) SHA-256 e68719e633d761747c7e91bd241019ef5a2b61a63f56025939e144c841a70e0d, no publisher attestation; Lab candidate only, dependency review still open.
+- [proxy.py](../../../agent/dns/proxy.py): local REFUSED before any upstream connection; no fallback outside configured resolver; validates answer owner/CNAME chain and rejects blocked or unrelated aliases, strips extra authority/additional data. Only positive results cached. Revalidate policy snapshot before returning cached/upstream data. SERVFAIL if state changes during resolution. No fake success or logging of actual queries.
+- [cache.py](../../../agent/dns/cache.py): memory LRU 128, positive TTL max 300s, age by monotonic clock, clear on state/policy changes, rollback and explicit close; no caching while safe stop. Cache exists for transient synthetic DNS only, no persisted history.
+- [safesearch.py](../../../agent/dns/safesearch.py): CNAME maps www.google.com to forcesafesearch.google.com, www.bing.com and edgeservices.bing.com to strict.bing.com; target lookup only via synthetic resolver. A/AAAA/CNAME tested; no live provider or public search content. [Google guidance](https://support.google.com/websearch/answer/186669); [Bing guidance](https://support.microsoft.com/en-us/bing/blocking-explicit-content-with-safesearch); [RFC 7766](https://www.rfc-editor.org/rfc/rfc7766.html).
+- NativeQuota exposes read-only domain state based on authenticated policy and committed quota/commands, without extra accounting. Fixed-route [network fixture](../../../tools/dns_lab/network.py) uses real loopback TLS, blocks unauthorized DoH/direct IP requests at its own admission boundary, respects school safety and releases its restrictions at safe stop. No external DoH or direct-IP targets. Independent TLS negative control demonstrates DNS refusal alone cannot block already-addressed connections.
+- Existing WSS ACK still synthetic journal effect, not verified OS firewall effect. No claim of controlling existing connections or browser-level encrypted DNS throughout Windows.
+
+## First actual CI — RED / partial success
+
+Source [a342807](https://github.com/techeback-ctrl/OpenGuard/commit/a342807ed3fd10811e4def975c6f5fe2219e9ec4).
+- [Windows 48740328108](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740328108) job 149830703576: focused 27 passed, 5 failed in 22.82s. UDP blocked 50/50, education false-positive 0/20 in .043s; TCP blocked 50/50, education false-positive 0/20 in .528s. Upstream and TTL tests passed. Overall Windows FAILURE, full regression skipped.
+- [Linux 48740328165](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740328165) job 149830703114: 448 passed, 3 failed, 16 skipped, 1 warning in 109.63s.
+- [SCM 48740328106](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740328106) job 149830703097: SUCCESS, 1.53s + 55.15s + 17.19s.
+- Errors: invalid synthetic safe-stop revision (version 1 instead of 0); Windows school route DNS unavailable after LOCK, plausible race with per-second UI deadline (sole cause not proven); DoH fixture HTTP 500 with actual bytearray .encode AttributeError; two Windows nslookup no-response cases. Linux integration reached safe-stop DoH and failed there. No false green claimed.
+
+## Correction and revised CI
+
+Source [37b3c27](https://github.com/techeback-ctrl/OpenGuard/commit/37b3c27dd7153b301795b1420dbc843a364c7f8b).
+- Correct test safe-stop version to 0; keep strict validator.
+- QuotaEngine.policy_view reads trusted current time, signed policy, transactional counter and committed command state directly. Independent of UI one-second lease; read-only day/balance/decision, never reserves a second, never persists new quota or extends trust. NativeQuota.domain_state uses this path. Added portable regression for no extra debit, immediate LOCK/UNLOCK, expired proof.
+- Convert DoH DNSRecord.pack bytearray into bytes before constructing Response.
+- Keep both nslookup cases; use exact FQDN, no search suffix, TCP and bounded timeout, collect synthetic request/response trace. No system DNS edits or retries to other resolvers.
+- [Linux 48740766973](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740766973), [Windows 48740767025](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48740767025) running. Expected 452 Linux passing +16 skips and 256 selected Windows, 33 DNS focused. SCM first source green but revised source SCM not triggered by final test-only push; exact final-source rerun still required.
+
+## Remaining acceptance
+
+Formal AC-023/024/025, safety/privacy/architecture, physical Windows 10/11 and independent review OPEN. Need real per-account DNS attribution, local service port 53, configured approved resolver, browser and nslookup evidence, privacy-minimal blocked explanation with actual rule author, real NT6 access and safe dependencies, scoped firewall/DNS/DoH/DoT/IPv6/direct-IP/existing-session behavior and rollback. No production release or provider approval. No real emergency calls. Do not infer browsing duration from DNS. Current synthetic catalog tests cannot establish production filtering accuracy. No code on main or deployment.
