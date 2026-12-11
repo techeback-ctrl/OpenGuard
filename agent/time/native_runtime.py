@@ -54,7 +54,7 @@ class NativeQuota:
             self.sleeping = event==4
             self.last_stamp = max(self.last_stamp,self.clock())
             self.clear("power_transition")
-        self.runtime.invalidate("power_transition")
+            self.runtime.invalidate("power_transition")
 
     def observe(self,value):
         with self.lock:
