@@ -50,3 +50,11 @@ Final code [2e38112](https://github.com/techeback-ctrl/OpenGuard/commit/2e38112b
 - [SCM 48741122610](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122610)
 
 All launched on exact final code. Expected 453 Linux passes (+16 skips), 257 selected Windows, 34 focused DNS cases, 3 SCM. Final gate OPEN until completed receipts. No actual packet firewall or host DNS redirection, and no relaxation of scoped Lab or synthetic requirements.
+
+### Final-code progress receipt
+
+The final source 2e38112 Windows focused DNS step has been observed SUCCESS. Both retained nslookup cases and local PTR case are part of this gate. Exact counts and textual logs require the completed Windows job; no full Windows PASS claimed early.
+- Run [48741122305](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122305), job 149833352909: in_progress; Install pinned DNS Lab candidate=success; Isolated regression=in_progress
+- Run [48741122294](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122294), job 149833352185: in_progress; Install pinned DNS Lab candidate=success; Focused DNS UDP TCP, SafeSearch and network acceptance=success; Focused Safe Lock and owned application acceptance=success; Fast native quota command and stopwatch repro=in_progress; Focused WSS lifecycle regression (three repetitions)=pending; Focused synthetic quota regression=pending; Focused native session and quota UI acceptance=pending; Windows loopback regression=pending
+- Run [48741122610](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48741122610), job 149833352772: success; No broken requirements found.; 1 passed in 1.47s; 1 passed in 57.82s; 1 passed in 17.87s
+Scoped source inspection: max Python file 203 lines, max function 32 lines in changed scope; static line/indentation inspection only, not whole-repo acceptance. Main unchanged 47a6b41d8b26de4d8ec6c261bc47eda95212da49. Final gate remains OPEN until all required exact-revision logs verified.
