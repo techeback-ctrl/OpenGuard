@@ -50,8 +50,8 @@ class LabUDP(ExclusiveBind,socketserver.UDPServer):
 @contextmanager
 def listening(resolve,*,port=0):
     """Ephemeral by default; port 53 only in explicitly opted-in hosted Windows Lab."""
-    if port!=0 and not (port==53 and sys.platform=="win32"
-            and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1"):
+    if type(port) is not int or (port!=0 and not (port==53 and sys.platform=="win32"
+            and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1")):
         raise ValueError("explicit disposable listener required")
     with LabTCP(("127.0.0.1",port),TcpHandler) as tcp:
         with LabUDP(tcp.server_address,UdpHandler) as udp:
