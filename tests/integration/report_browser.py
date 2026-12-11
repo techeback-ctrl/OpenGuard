@@ -34,9 +34,12 @@ def certificate_spki(cert):
 
 
 class Browser:
-    def __init__(self, binary, profile, cert):
+    def __init__(self, binary, profile, cert, *,proxy_port=None):
         self.binary, self.profile, self.cert = binary, profile, cert
         self.process, self.ws, self.seq = None,None,0
+        if proxy_port is not None and (type(proxy_port) is not int or not 1024<=proxy_port<=65535):
+            raise ValueError("explicit loopback browser proxy port required")
+        self.proxy_port = proxy_port
 
     def __enter__(self):
         # Lab runner is non-root, network namespace only loopback, disposable
@@ -47,6 +50,10 @@ class Browser:
                 "--no-default-browser-check","--remote-debugging-address=127.0.0.1",
                 "--remote-debugging-port=0","--user-data-dir="+str(self.profile),
                 "--ignore-certificate-errors-spki-list="+certificate_spki(self.cert),"about:blank"]
+        if self.proxy_port is not None:
+            args[-1:-1] = [f"--proxy-server=http://127.0.0.1:{self.proxy_port}",
+                          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                          "--disable-quic","--disable-features=HttpsUpgrades"]
         self.process = subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
             port_file = self.profile/"DevToolsActivePort"
