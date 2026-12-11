@@ -1,37 +1,75 @@
-"""Compose a caller-owned Agent network/retention runtime and read-only local IPC."""
+"""Compose bounded network, retention, report and optional native quota Lab workers."""
 import threading
 
 from agent.service.ipc import ReportPipe
+from agent.service.quota_ipc import QuotaPipe
 from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
+from agent.time.native_runtime import NativeQuota
 
 
 class ServiceRuntime:
-    def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60):
+    def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
+                 *,quota=None,command_client=None):
         self.sync = AgentSyncRuntime(sync,retention_interval)
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
         self.pipe = ReportPipe(pipe,user_sid,session,source.read)
+        self.quota,self.command_client = quota,command_client
+        if quota is not None and (not isinstance(quota,NativeQuota) or quota.session!=session):
+            raise ValueError("explicit bound native quota Lab required")
+        if command_client is not None and (quota is None or command_client.journal is not quota.runtime.engine.journal):
+            raise ValueError("matching quota command journal required")
+        self.quota_pipe = None if quota is None else QuotaPipe(pipe+"-quota",user_sid,session,quota.observe)
+
+    def on_session_event(self,session,event):
+        if self.quota is not None:
+            self.quota.session_event(session,event)
+
+    def on_power_event(self,event):
+        if self.quota is not None:
+            self.quota.power_event(event)
+
+    def _workers(self,stop,ready):
+        jobs = [("report-ipc",lambda:self.pipe.serve(stop,ready))]
+        quota_ready = threading.Event()
+        if self.quota is not None:
+            jobs.extend([("quota-ipc",lambda:self.quota_pipe.serve(stop,quota_ready)),
+                         ("quota-sampler",lambda:self.quota.run(stop)),
+                         ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
+        if self.command_client is not None:
+            jobs.append(("commands",lambda:self.command_client.run(stop,self.credentials,self.quota.eligible)))
+        else:
+            pass
+        return jobs,quota_ready
 
     def run(self,stop,ready):
-        errors = []
+        jobs,quota_ready = self._workers(stop,ready)
+        errors,workers = [],[]
 
-        def serve():
+        def execute(name,job):
             try:
-                self.pipe.serve(stop,ready)
+                job()
             except Exception:
-                errors.append("IPC startup/runtime failed")
+                errors.append(name)
                 stop.set()
                 ready.set()
+                quota_ready.set()
 
-        worker = threading.Thread(target=serve,name="ogk-readonly-ipc")
-        worker.start()
+        for name,job in jobs:
+            worker = threading.Thread(target=execute,args=(name,job),name="ogk-"+name)
+            worker.start()
+            workers.append(worker)
         try:
-            if not ready.wait(5) or errors:
-                raise RuntimeError("read-only IPC unavailable")
-            return self.sync.run(stop,self.credentials)
+            if not ready.wait(5) or (self.quota is not None and not quota_ready.wait(5)) or errors:
+                raise RuntimeError("local IPC unavailable")
+            result = self.sync.run(stop,self.credentials)
+            if errors:
+                raise RuntimeError("agent worker failed: "+",".join(errors))
+            return result
         finally:
             stop.set()
-            worker.join(15)
-            if worker.is_alive():
-                raise RuntimeError("IPC shutdown incomplete")
+            for worker in workers:
+                worker.join(15)
+            if any(worker.is_alive() for worker in workers):
+                raise RuntimeError("agent worker shutdown incomplete")
