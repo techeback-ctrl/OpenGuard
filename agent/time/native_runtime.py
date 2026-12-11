@@ -107,6 +107,10 @@ class NativeQuota:
         if not self.runtime.synchronize(token,sample,local_day(time.time_ns()//1000)):
             self.clear("policy_confirmation_failed")
 
+    def application_decision(self,identity):
+        with self.lock:
+            return self.runtime.application_decision(identity,self._sample(self.clock()))
+
     def eligible(self):
         with self.lock:
             return self.runtime.eligible(self._sample(self.clock()))
