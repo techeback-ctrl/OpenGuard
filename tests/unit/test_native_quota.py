@@ -152,3 +152,21 @@ def test_accelerated_sixty_minute_usage_accuracy(tmp_path):
     print(f"Accelerated 3600s trace: expected={reference}s measured={measured}s absolute_error={abs(measured-reference)}s")
     assert abs(measured-reference)<=30
     assert measured==reference
+
+
+def test_pre_suspend_network_reply_cannot_reanchor(tmp_path):
+    clock = Clock()
+    engine = make(tmp_path,clock)
+    runtime = None
+
+    class InterruptedTransport:
+        def request(self,route,token,payload=None):
+            assert route=="/heartbeat"
+            runtime.invalidate("power_transition")
+            return {"server_time_utc":BASE,"latest_policy_version":1}
+
+    wire = InterruptedTransport()
+    runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(wire),PolicySync(wire,engine.cache)))
+    from test_quota_engine import ACTIVE
+    assert not runtime.synchronize("synthetic",ACTIVE,"2026-12-07")
+    assert engine.clock.read() is None
