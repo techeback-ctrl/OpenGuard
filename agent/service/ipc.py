@@ -144,7 +144,7 @@ class ReportPipe:
         while not stop.is_set():
             try:
                 result = win32pipe.ConnectNamedPipe(handle,None)
-                if result in (0,535):
+                if result in (None,0,535):
                     return True
             except pywintypes.error as error:
                 if error.winerror == 535:
@@ -160,6 +160,9 @@ class ReportPipe:
             stop.wait(0.02)
         return False
 
+    def dispatch(self,request,actual):
+        return report_request(request,actual,self.expected,self.read_report)
+
     def serve(self, stop, ready):
         import pywintypes
         import win32pipe
@@ -170,14 +173,14 @@ class ReportPipe:
             while self._connected(handle,stop):
                 try:
                     request = read_message(handle,REQUEST_MAX,stop)
-                    result = report_request(request,pipe_caller(handle),self.expected,self.read_report)
+                    result = self.dispatch(request,pipe_caller(handle))
                     send(handle,result,REPLY_MAX)
                     # Wait for the client to read/close, bounded by the read timeout.
                     try:
                         read_message(handle,REQUEST_MAX,stop,timeout=2)
                     except (pywintypes.error,TimeoutError,ValueError):
                         pass
-                except (pywintypes.error,TimeoutError,ValueError,OSError):
+                except (pywintypes.error,TimeoutError,ValueError,OSError,RecursionError):
                     pass
                 finally:
                     try:
@@ -195,12 +198,16 @@ class ReportPipeClient:
         self.path,self.expected_pid = pipe_name(name),expected_pid
 
     def read(self,period):
+        if period not in ("day","week"):
+            raise ValueError("invalid report period")
+        result = self.exchange({"operation":"report","period":period})
+        return result if isinstance(result,dict) and set(result)==set(UNAVAILABLE) else UNAVAILABLE.copy()
+
+    def exchange(self,request):
         import win32file
         import win32pipe
         import pywintypes
 
-        if period not in ("day","week"):
-            raise ValueError("invalid report period")
         try:
             win32pipe.WaitNamedPipe(self.path,2000)
             handle = win32file.CreateFile(self.path,CLIENT_ACCESS,0,None,3,0x110000,None)
@@ -208,10 +215,9 @@ class ReportPipeClient:
                 if server_pid(handle)!=self.expected_pid:
                     return UNAVAILABLE.copy()
                 win32pipe.SetNamedPipeHandleState(handle,3,None,None)
-                send(handle,{"operation":"report","period":period},REQUEST_MAX)
-                result = read_message(handle,REPLY_MAX,threading.Event())
-                return result if isinstance(result,dict) and set(result)==set(UNAVAILABLE) else UNAVAILABLE.copy()
+                send(handle,request,REQUEST_MAX)
+                return read_message(handle,REPLY_MAX,threading.Event())
             finally:
                 handle.Close()
-        except (pywintypes.error,ValueError,OSError,TimeoutError):
+        except (pywintypes.error,ValueError,OSError,TimeoutError,RecursionError):
             return UNAVAILABLE.copy()
