@@ -21,7 +21,7 @@ concurrency:
 jobs:
   windows-native:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 50
     env:
       OGK_WINDOWS_LAB: '1'
       PYTHONUTF8: '1'
@@ -59,6 +59,8 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Focused DNS service lifecycle, IPv6 and owned TLS sessions
+        run: python -m tools.windows_lab_pytest -q -s tests/integration/test_dns_service.py tests/integration/test_dns_existing_session.py tests/integration/test_windows_service_dns.py
       - name: Focused DNS UDP TCP, SafeSearch and network acceptance
         run: python -m tools.windows_lab_pytest -q -s tests/unit/test_categories.py tests/integration/test_dns_proxy.py tests/integration/test_dns_safesearch.py tests/integration/test_dns_network.py tests/integration/test_dns_nslookup.py
       - name: Focused Safe Lock and owned application acceptance
@@ -84,4 +86,4 @@ jobs:
         shell: pwsh
         run: |
           openssl version
-          python -m tools.windows_lab_pytest -q tests/integration/test_enrollment.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_commands.py tests/integration/test_offline_sync.py tests/integration/test_deletion.py tests/integration/test_retention_lifecycle.py tests/integration/test_report_ui.py tests/unit/test_retention_scheduler.py tests/unit/test_event_outbox.py tests/unit/test_scm_client.py tests/integration/test_windows_native.py tests/unit/test_quota_engine.py tests/integration/test_quota_live.py tests/unit/test_native_quota.py tests/integration/test_windows_quota_native.py tests/unit/test_app_rules.py tests/integration/test_windows_app_lab.py tests/unit/test_categories.py tests/integration/test_dns_proxy.py tests/integration/test_dns_safesearch.py tests/integration/test_dns_network.py tests/integration/test_dns_nslookup.py
+          python -m tools.windows_lab_pytest -q tests/integration/test_enrollment.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_commands.py tests/integration/test_offline_sync.py tests/integration/test_deletion.py tests/integration/test_retention_lifecycle.py tests/integration/test_report_ui.py tests/unit/test_retention_scheduler.py tests/unit/test_event_outbox.py tests/unit/test_scm_client.py tests/integration/test_windows_native.py tests/unit/test_quota_engine.py tests/integration/test_quota_live.py tests/unit/test_native_quota.py tests/integration/test_windows_quota_native.py tests/unit/test_app_rules.py tests/integration/test_windows_app_lab.py tests/unit/test_categories.py tests/integration/test_dns_proxy.py tests/integration/test_dns_safesearch.py tests/integration/test_dns_network.py tests/integration/test_dns_nslookup.py tests/integration/test_dns_service.py tests/integration/test_dns_existing_session.py tests/integration/test_windows_service_dns.py
