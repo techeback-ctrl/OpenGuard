@@ -5,6 +5,7 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -16,7 +17,7 @@ from agent.storage.keys import load_key
 from agent.sync.event_sync import EventSync
 from agent.sync.outbox import Outbox
 from agent.time.windows_session import WindowsSampler,read_idle,visible_window,foreground_in_scope,session_active
-from agent.tray.quota import QuotaPanel
+from agent.tray.quota import QuotaPanel,quota_text
 from tools.scm_lab.quota_runtime import build_quota
 from test_enrollment import lab as base_lab,endpoint,enrolled
 from test_quota_live import lab,SIGN,SERVER_STORAGE
@@ -69,14 +70,15 @@ class VisibleLabSignal:
                 "sampled_ns":time.monotonic_ns()}
 
 
-def wait_ui(window,predicate,timeout=15):
+def wait_ui(window,predicate,timeout=15,*,stage="unspecified"):
     deadline = time.monotonic()+timeout
     while time.monotonic()<deadline:
         window.update()
         if predicate():
+            print("Native quota stage PASS: "+stage,flush=True)
             return
         time.sleep(0.02)
-    pytest.fail("native quota UI/IPC state not reached",pytrace=False)
+    pytest.fail("native quota stage timeout: "+stage,pytrace=False)
 
 
 @contextmanager
@@ -88,7 +90,7 @@ def running(service):
         try:
             service.run(stop,ready)
         except Exception as error:
-            errors.append(type(error).__name__)
+            errors.append((type(error).__name__,str(error)))
             ready.set()
 
     worker = threading.Thread(target=run)
@@ -99,7 +101,7 @@ def running(service):
     finally:
         stop.set()
         worker.join(22)
-        assert not worker.is_alive() and not errors
+        assert not worker.is_alive() and not errors, errors
 
 
 def compose_service(lab,endpoint,tmp_path):
@@ -125,32 +127,62 @@ def compose_service(lab,endpoint,tmp_path):
     return device,name,quota,service
 
 
-def issue_command(lab,endpoint,device,window,quota,kind,reason):
-    data = payload(device,kind)
+def parent_receipt(lab,endpoint,data):
     assert submit(lab,endpoint,data)[0]==202
-    wait_ui(window,lambda:quota.status()["reason"]==reason)
-    wait_ui(window,lambda:status(endpoint,data["command_id"])[1]["status"]=="applied")
+    deadline = time.monotonic()+8
+    while time.monotonic()<deadline:
+        code,value = status(endpoint,data["command_id"])
+        assert code==200
+        if value["status"]!="queued":
+            assert value["status"]=="applied", ("command terminal status",data["kind"],value["status"])
+            assert value["receipt"]["mode"]=="synthetic"
+            return value["receipt"]
+        time.sleep(0.1)
+    pytest.fail("command ACK missing: "+data["kind"],pytrace=False)
+
+
+def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
+    data = payload(device,kind)
+    start = time.monotonic()
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        future = worker.submit(parent_receipt,lab,endpoint,data)
+        wait_ui(window,future.done,timeout=10,stage=kind+" parent receipt")
+        receipt = future.result()
+    assert receipt["manual_locked"]==(reason=="manual")
+    assert receipt["added_sec"]==(900 if kind=="add15" else 0)
+    wait_ui(window,lambda:quota.status()["reason"]==reason
+            and panel.view["reason"]==reason and panel.timer.cget("text")!="--:--",
+            timeout=5,stage=kind+" service and Tray")
+    assert panel.status.cget("text")==quota_text(panel.view)[1]
+    assert panel.timer.cget("text")==quota_text(panel.view)[0]
+    print(f"Native quota command {kind}: ACK and UI in {time.monotonic()-start:.3f}s",flush=True)
+
+
+def stopwatch(window,quota):
+    start = time.monotonic()
+    used = quota.runtime.engine.store.snapshot()["used_sec"]
+    wait_ui(window,lambda:time.monotonic()-start>=20,timeout=24,stage="20s stopwatch")
+    measured = quota.runtime.engine.store.snapshot()["used_sec"]-used
+    elapsed = time.monotonic()-start
+    print(f"Real stopwatch, synthetic active signal: elapsed={elapsed:.3f}s measured={measured}s absolute_error={abs(measured-elapsed):.3f}s",flush=True)
+    assert abs(measured-elapsed)<=2
 
 
 def exercise(window,panel,quota,lab,endpoint,device):
-    wait_ui(window,lambda:panel.timer.cget("text")!="--:--")
-    wait_ui(window,lambda:"1 phút" in panel.warning.cget("text"))
-    issue_command(lab,endpoint,device,window,quota,"lock","manual")
-    issue_command(lab,endpoint,device,window,quota,"add15","manual")
+    wait_ui(window,lambda:panel.timer.cget("text")!="--:--" and quota.eligible(),stage="first confirmed visible quota")
+    wait_ui(window,lambda:"1 phút" in panel.warning.cget("text"),stage="one-minute warning")
+    issue_command(lab,endpoint,device,window,panel,quota,"lock","manual")
+    locked_remaining = panel.view["remaining_sec"]
+    issue_command(lab,endpoint,device,window,panel,quota,"add15","manual")
+    wait_ui(window,lambda:panel.view["remaining_sec"]==locked_remaining+900,stage="ADD15 countdown")
     assert quota.runtime.engine.journal.state()["bonus_sec"]==900
-    issue_command(lab,endpoint,device,window,quota,"unlock","quota_available")
-    start = time.monotonic()
-    used = quota.runtime.engine.store.snapshot()["used_sec"]
-    wait_ui(window,lambda:time.monotonic()-start>=20,timeout=24)
-    measured = quota.runtime.engine.store.snapshot()["used_sec"]-used
-    elapsed = time.monotonic()-start
-    print(f"Real stopwatch, synthetic active signal: elapsed={elapsed:.3f}s measured={measured}s")
-    assert abs(measured-elapsed)<=2
+    issue_command(lab,endpoint,device,window,panel,quota,"unlock","quota_available")
+    stopwatch(window,quota)
     window.withdraw()
-    wait_ui(window,lambda:panel.timer.cget("text")=="--:--")
+    wait_ui(window,lambda:panel.timer.cget("text")=="--:--" and not quota.eligible(),stage="hidden UI and expired lease")
     previous = quota.runtime.engine.store.snapshot()["used_sec"]
     deadline = time.monotonic()+1.3
-    wait_ui(window,lambda:time.monotonic()>=deadline,timeout=3)
+    wait_ui(window,lambda:time.monotonic()>=deadline,timeout=3,stage="hidden session no charge")
     assert quota.runtime.engine.store.snapshot()["used_sec"]==previous
 
 
