@@ -10,6 +10,7 @@ on:
       - 'agent/time/**'
       - 'agent/sync/command_journal.py'
       - 'tests/integration/test_quota_live.py'
+      - 'tests/integration/test_scm_quota.py'
       - 'tests/integration/test_scm_security.py'
       - 'tests/integration/test_enrollment.py'
       - 'tests/integration/tls_fixture.py'
@@ -56,3 +57,5 @@ jobs:
         run: python -m tools.windows_lab_pytest -q tools/scm_lab/test_scm_lifecycle.py
       - name: Live LocalSystem and Standard User recovery acceptance
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
+      - name: LocalSystem quota and separate Standard User idle signal
+        run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_quota.py
