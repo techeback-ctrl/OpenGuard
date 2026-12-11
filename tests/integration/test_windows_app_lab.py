@@ -116,7 +116,8 @@ def test_wss_safe_lock_and_unlock_owned_apps(lab,endpoint,tmp_path,window):
     with live_controller(lab,endpoint,tmp_path,window,"allow") as (device,quota,panel,notice,controller):
         with owned_window("emergency") as safe,owned_window("unknown") as outside:
             with owned_window() as ordinary:
-                wait_admission(window,controller,ordinary.identity,"not_restricted")
+                wait_ui(window,lambda:quota.eligible() and quota.application_decision(ordinary.identity).mode=="allow",
+                        stage="fresh active application scope")
                 issue_command(lab,endpoint,device,window,panel,quota,"lock","manual")
                 close_target(window,controller,ordinary,notice,"manual")
                 wait_admission(window,controller,ordinary.identity,"launch_denied")
