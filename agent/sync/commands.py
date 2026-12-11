@@ -39,6 +39,8 @@ class CommandConnection:
             raise ValueError("command clock regressed")
         if not command["issued_at"] <= server < command["expires_at"]:
             raise ValueError("expired command offer")
+        # Evaluate eligibility only after the authenticated offer is received.
+        allowed = eligible() if callable(eligible) else eligible
         now = self.clock()
         if now < received:
             raise ValueError("monotonic clock regressed")
@@ -48,7 +50,7 @@ class CommandConnection:
             raise ValueError("command validity cannot be established")
         self.last_server, self.received = server, now
         observed = server + int((now-received)*1_000_000)
-        return self.journal.apply(command, observed, eligible=eligible)
+        return self.journal.apply(command, observed, eligible=allowed)
 
     def ack(self, receipt):
         self.ws.send(json.dumps({"type": "ack", "receipt": receipt}))
@@ -90,7 +92,7 @@ class CommandClient:
             try:
                 with self.session(credentials()) as channel:
                     while not stop.is_set():
-                        receipt = channel.receive(eligible=eligible(), timeout=0.5)
+                        receipt = channel.receive(eligible=eligible, timeout=0.5)
                         if receipt is not None:
                             channel.ack(receipt)
             except (ssl.SSLError, InvalidStatus, ValueError):
