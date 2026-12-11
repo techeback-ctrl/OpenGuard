@@ -30,3 +30,11 @@ def test_locked_search_refused_and_nt6_preserved():
         assert ask(endpoint,"www.google.com").header.rcode==RCODE.REFUSED
         assert ask(endpoint,"emergency.test").header.rcode==RCODE.NOERROR
         assert [r[0] for r in resolver.received]==["emergency.test"]
+
+
+def test_safe_search_alias_cannot_override_parent_target_deny():
+    with dns_lab() as (endpoint,proxy,resolver,state):
+        state[0]=DomainState(2,"allowed",(("strict.bing.com",False,"block"),))
+        for qtype in (QTYPE.A,QTYPE.AAAA,QTYPE.CNAME):
+            assert ask(endpoint,"www.bing.com",qtype).header.rcode==RCODE.REFUSED
+        assert not resolver.received
