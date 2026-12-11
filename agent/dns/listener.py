@@ -1,4 +1,4 @@
-"""Disposable UDP/TCP listeners sharing one explicit Lab port; bounded lifetime."""
+"""Scoped loopback DNS listeners with bounded shutdown and worker health."""
 import os
 import socket
 import socketserver
@@ -15,7 +15,10 @@ class UdpHandler(socketserver.BaseRequestHandler):
         wire,sock = self.request
         if len(wire)<=MAX_WIRE:
             reply = self.server.resolve(wire,False)
-            sock.sendto(reply,self.client_address)
+            try:
+                sock.sendto(reply,self.client_address)
+            except OSError:
+                return
 
 
 class TcpHandler(socketserver.BaseRequestHandler):
@@ -33,9 +36,15 @@ class TcpHandler(socketserver.BaseRequestHandler):
 
 class ExclusiveBind:
     def server_bind(self):
+        if self.address_family==socket.AF_INET6:
+            self.socket.setsockopt(socket.IPPROTO_IPV6,socket.IPV6_V6ONLY,1)
         if sys.platform=="win32":
             self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         super().server_bind()
+
+    def handle_error(self,request,address):
+        # Never persist query names, source addresses, payloads or traceback.
+        self.failed.set()
 
 
 class LabTCP(ExclusiveBind,socketserver.TCPServer):
@@ -47,27 +56,66 @@ class LabUDP(ExclusiveBind,socketserver.UDPServer):
     max_packet_size = MAX_WIRE+1
 
 
-@contextmanager
-def listening(resolve,*,port=0):
-    """Ephemeral by default; port 53 only in explicitly opted-in hosted Windows Lab."""
-    if type(port) is not int or (port!=0 and not (port==53 and sys.platform=="win32"
-            and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1")):
+class LabTCP6(LabTCP):
+    address_family = socket.AF_INET6
+
+
+class LabUDP6(LabUDP):
+    address_family = socket.AF_INET6
+
+
+def validate_bind(host,port):
+    if host not in ("127.0.0.1","::1") or type(port) is not int:
+        raise ValueError("loopback-only DNS listener required")
+    if port!=0 and not (port==53 and host=="127.0.0.1" and sys.platform=="win32"
+            and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1"):
         raise ValueError("explicit disposable listener required")
-    with LabTCP(("127.0.0.1",port),TcpHandler) as tcp:
-        with LabUDP(tcp.server_address,UdpHandler) as udp:
-            servers = (tcp,udp)
-            workers = []
+
+
+class ListenerPair:
+    def __init__(self,tcp,udp,resolve):
+        self.endpoint = tcp.server_address[:2]
+        self.servers = (tcp,udp)
+        self.failed = threading.Event()
+        self.workers = []
+        for server in self.servers:
+            server.resolve,server.failed = resolve,self.failed
+
+    def start(self):
+        for server in self.servers:
+            worker = threading.Thread(target=server.serve_forever,
+                                      kwargs={"poll_interval":0.05},daemon=True)
+            worker.start()
+            self.workers.append((server,worker))
+
+    def check(self):
+        if self.failed.is_set() or any(not worker.is_alive() for _,worker in self.workers):
+            raise RuntimeError("DNS listener failed")
+
+    def close(self):
+        for server,worker in self.workers:
+            server.shutdown()
+            worker.join(5)
+        if any(worker.is_alive() for _,worker in self.workers):
+            raise RuntimeError("DNS Lab shutdown incomplete")
+
+
+@contextmanager
+def bound_listeners(resolve,*,host="127.0.0.1",port=0):
+    validate_bind(host,port)
+    tcp_type,udp_type = (LabTCP6,LabUDP6) if host=="::1" else (LabTCP,LabUDP)
+    with tcp_type((host,port),TcpHandler) as tcp:
+        with udp_type(tcp.server_address,UdpHandler) as udp:
+            pair = ListenerPair(tcp,udp,resolve)
             try:
-                for server in servers:
-                    server.resolve = resolve
-                    thread = threading.Thread(target=server.serve_forever,
-                                              kwargs={"poll_interval":0.05},daemon=True)
-                    thread.start()
-                    workers.append((server,thread))
-                yield tcp.server_address
+                pair.start()
+                pair.check()
+                yield pair
             finally:
-                for server,thread in workers:
-                    server.shutdown()
-                    thread.join(5)
-                    if thread.is_alive():
-                        raise RuntimeError("DNS Lab shutdown incomplete")
+                pair.close()
+
+
+@contextmanager
+def listening(resolve,*,host="127.0.0.1",port=0):
+    with bound_listeners(resolve,host=host,port=port) as pair:
+        yield pair.endpoint
