@@ -29,15 +29,15 @@ def warning(previous,remaining):
 def safe_stop(reason,anomaly=False):
     return {"mode":"safe_stop","reason":reason,"restricted":False,"collection":False,
             "remaining_sec":None,"used_sec":None,"quota_period":None,"warning_sec":None,
-            "grace_sec":0,"clock_anomaly":anomaly}
+            "grace_sec":0,"clock_anomaly":anomaly,"valid_until_us":None}
 
 
 def advance_day(state,day):
     if state["day"] is not None and day<state["day"]:
         raise ValueError("quota day regressed")
     if day!=state["day"]:
-        floor = state["floor_us"]
-        state.update(INITIAL,day=day,floor_us=floor)
+        floor,anomaly = state["floor_us"],state["clock_anomaly"]
+        state.update(INITIAL,day=day,floor_us=floor,clock_anomaly=anomaly)
 
 
 def balance(state,commands,limit):
@@ -140,6 +140,7 @@ class QuotaEngine:
         day,limit,scheduled = rule(policy,now)
         advance_day(state,day)
         state["floor_us"] = now
+        state["clock_anomaly"] = state["clock_anomaly"] or self.clock.anomaly
         allowed = scheduled and not commands["manual_locked"]
         previous = state["last_remaining"]
         before = balance(state,commands,limit)
@@ -152,4 +153,5 @@ class QuotaEngine:
         return {"mode":mode,"reason":reason,"restricted":mode=="restricted",
                 "collection":sample.managed and not sample.nt6,"remaining_sec":remaining,
                 "used_sec":state["used_sec"],"quota_period":day,"warning_sec":notify,
-                "grace_sec":grace,"clock_anomaly":self.clock.anomaly}
+                "grace_sec":grace,"clock_anomaly":state["clock_anomaly"],
+                "valid_until_us":(now//SECOND+1)*SECOND}
