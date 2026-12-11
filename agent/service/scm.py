@@ -19,14 +19,36 @@ def service_class(runtime_factory):
             super().__init__(args)
             self.stop = threading.Event()
             self.ready = threading.Event()
+            self.runtime = None
 
         def SvcStop(self):
             self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
             self.stop.set()
 
+        def GetAcceptedControls(self):
+            return (super().GetAcceptedControls() | win32service.SERVICE_ACCEPT_SESSIONCHANGE
+                    | win32service.SERVICE_ACCEPT_POWEREVENT)
+
+        def SvcOtherEx(self,control,event_type,data):
+            runtime = self.runtime
+            if runtime is None:
+                return 0
+            if control==win32service.SERVICE_CONTROL_SESSIONCHANGE and data:
+                callback = getattr(runtime,"on_session_event",None)
+                if callback is not None:
+                    callback(data[0],event_type)
+            elif control==win32service.SERVICE_CONTROL_POWEREVENT:
+                callback = getattr(runtime,"on_power_event",None)
+                if callback is not None:
+                    callback(event_type)
+            return 0
+
         def SvcDoRun(self):
             with own_created_objects():
-                runtime = runtime_factory()
-                runtime.run(self.stop,self.ready)
+                self.runtime = runtime_factory()
+                try:
+                    self.runtime.run(self.stop,self.ready)
+                finally:
+                    self.runtime = None
 
     return OpenGuardService
