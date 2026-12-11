@@ -7,7 +7,7 @@ from agent.dns.safesearch import safe_target
 
 
 def state(*rules,mode="allowed",version=1):
-    return DomainState(version,mode,tuple(rules))
+    return DomainState(0 if mode=="safe_stop" else version,mode,tuple(rules))
 
 
 def test_catalog_counts_and_defaults():
