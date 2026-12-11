@@ -96,3 +96,7 @@ class QuotaRuntime:
         policy,view = self.verified_view(sample)
         return evaluate(identity,policy["app_rules"] if policy else [],view,
                         authorized=policy is not None)
+
+    def domain_snapshot(self,sample):
+        with self.lock:
+            return self.engine.policy_view(sample)
