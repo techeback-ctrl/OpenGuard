@@ -73,5 +73,5 @@ jobs:
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
       - name: LocalSystem quota and separate Standard User idle signal
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_quota.py
-      - name: LocalSystem DNS worker restart and unchanged network configuration
+      - name: LocalSystem DNS restart, active-process crash recovery and unchanged network configuration
         run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py

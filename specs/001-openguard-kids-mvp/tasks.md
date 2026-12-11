@@ -1,5 +1,18 @@
 # Tasks: OpenGuard Kids MVP
 
+## Runtime evidence update — 2026-12-11 (hosted Lab, not final acceptance)
+
+Exact source [a6b7543](https://github.com/techeback-ctrl/OpenGuard/commit/a6b7543f58ee49b3b316f79360f253f3a238a5cf) verified: 465 Linux, 268 selected Windows, 4 SCM tests PASS; see [Network Safety receipt](../../docs/evidence/network-safety-closure/README.md) and [Quota timing receipt](../../docs/evidence/native-quota-timing/README.md). Existing IDs and formal checkboxes are retained: implementation/hosted evidence is not proof of all acceptance criteria, genuine per-task RED or independent reviewer sign-off.
+
+| Existing tasks | Current scoped execution evidence | Remaining gate |
+|---|---|---|
+| T030/T036 | NT6 synthetic school/server, LOCK/UNLOCK and safe stop PASS | Physical emergency dependencies and real authorized OS safety scope |
+| T045/T050 | DNS UDP/TCP, 50/50 blocked and 0/20 education false positives each, cache/TTL, IPv6, SCM restart PASS | Per-account OS enforcement, adapter configuration rollback, new active-process crash and port-53 rollback tests pending |
+| T046/T051 | 216 unique synthetic entries, 6 groups x 36, defaults PASS | Curated product catalog / final independent acceptance |
+| T047/T052 | SafeSearch CNAME, Windows nslookup, real isolated Chromium synthetic route PASS | Managed client browser/provider runtime acceptance |
+| T037–T041/T081/T086 | Hosted quota timing <=2s, Linux and selected Windows regression PASS | Physical client and remaining product acceptance gates |
+
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](../../docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](../../AGENTS.md) · [Integrator plan](../../specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > **Historical amendment snapshot (superseded as to status) v0.1.27 (SC01–SC16):** [Owner decision](https://github.com/techeback-ctrl/OpenGuard/blob/001-openguard-kids-mvp/docs/decisions.md). Independent daily quota per managed device supersedes Q5 B shared budget and offline aggregate-overrun semantics. ADD15 targets selected authorized device. Existing conflicting draft mappings/tests require reconciliation, retain IDs and blockers; no acceptance claimed. No staffing/time design constraint. Cutoff retained pending Q4. SS03 unresolved; Q1–Q5 OPEN; all gates unchanged; no implementation authorized.

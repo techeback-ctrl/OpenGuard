@@ -1,5 +1,14 @@
 # Evidence ledger — OpenGuard Kids
 
+## Current runtime evidence index — 2026-12-11
+
+- [Network Safety & DNS integration](network-safety-closure/README.md): exact source a6b7543, Linux 465/0 failed (18 skipped), selected Windows 268/0 failed, SCM 4/4 PASS. Includes DNS, IPv6, nslookup, isolated Chromium SafeSearch, NT6 and pinned HTTPS/WSS. New active DNS service-process crash and actual owned port-53 conflict rollback cases are pending CI; no final product gate PASS.
+- [Native quota timing](native-quota-timing/README.md): 3 dedicated stopwatch runs plus grouped run PASS, maximum observed upper error 0.021s against 2s threshold, accelerated trace 1500/1500s. Exact source a6b7543.
+- [DNS filtering baseline](dns-filtering/README.md) and [native session quota baseline](native-session-quota/README.md) contain preceding-revision receipts. Do not add focused repetitions to unique regression counts.
+
+Primary AC-006/023/024/025: PARTIAL — scoped hosted Lab PASS; formal product acceptance and independent review OPEN. Existing task IDs, approved design and release gates unchanged. Historical design-only and NOT RUN statements below do not erase the dated scoped execution evidence above. No actual Windows adapter DNS configuration mutation/rollback, production browser/provider, physical Windows 10/11 client or OS-wide enforcement accepted.
+
+
 **2026-12-09 — T003 started:** [synthetic fixtures / lab safety starter](t003-fixtures/README.md). Six local fixture integrity tests passed; full repository regression/native/independent review pending. Reuse this ledger for concise receipts, no duplicate approval workflow, no mandatory gate waived.
 
 Current execution index: [Pre-Development Readiness](pre-development-2026-12-08/README.md); [T002 bootstrap increment 01](t002-bootstrap-01/README.md); [T002 dependency/environment increment 02](t002-dependencies-02/README.md); [T002 lock validator increment 03A](t002-dependencies-03a/README.md); [T002 advisory screening increment 03B](t002-dependencies-03b/README.md); [T002 authorized hosted runner](t002-runner/run-48273938657/README.md); [T002 final dependency review](t002-final-review/README.md); [T002 privacy and provenance execution](t002-privacy-provenance/README.md); [T002 residual risk and lab handover](t002-residual-handover/README.md); [T002 network transport closure](t002-network-transport/README.md); [T002 final readiness consolidation](t002-readiness-consolidation/README.md). All primary product ACs remain NOT RUN; the dated blank templates and historical statements below are retained. The bootstrap receipt is local unit/packaging and BA regression evidence, not native or independent acceptance.

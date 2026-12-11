@@ -1,5 +1,17 @@
 # Traceability & Acceptance Matrix
 
+## Scoped runtime trace — 2026-12-11
+
+See [Network Safety evidence](../../docs/evidence/network-safety-closure/README.md) and [Quota timing](../../docs/evidence/native-quota-timing/README.md) for actual logs at a6b7543. PARTIAL means hosted Lab tests PASS, not a formal product AC pass. No FR/AC/task IDs added. Existing reviewed case tables are historical planned mappings.
+
+| FR / AC / Tasks | Actual test paths | Scoped result / limit |
+|---|---|---|
+| FR-006 / AC-006 / T030,T036 | `tests/integration/test_dns_network.py`, `test_windows_service_dns.py`, `test_scm_dns.py` | NT6 school/server routes, safe stop and preserved HTTPS/WSS in synthetic Lab PASS; actual OS emergency dependencies OPEN |
+| FR-023 / AC-023 / T045,T050 | `tests/integration/test_dns_proxy.py`, `test_dns_service.py`, `test_dns_existing_session.py`, `test_dns_network.py`, `test_dns_nslookup.py`, `test_scm_dns.py` | UDP/TCP 50/50 and 0/20, TTL, IPv6, owned sessions and demand-start SCM restart PASS; new crash/port collision rollback pending; actual DNS adapter changes, per-account attribution and wider enforcement OPEN |
+| FR-024 / AC-024 / T046,T051 | `tests/unit/test_categories.py` | 216 unique neutral entries, 6 groups x 36 and default policy PASS; production catalog and final review OPEN |
+| FR-025 / AC-025 / T047,T052 | `tests/integration/test_dns_safesearch.py`, `test_dns_nslookup.py`, `test_dns_browser.py` | DNS CNAME, nslookup, isolated Chromium synthetic SafeSearch PASS; actual managed-browser/provider content filtering OPEN |
+
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](../../docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](../../AGENTS.md) · [Integrator plan](../../specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > **Historical amendment snapshot (superseded as to status) v0.1.27 (SC01–SC16):** [Owner decision](https://github.com/techeback-ctrl/OpenGuard/blob/001-openguard-kids-mvp/docs/decisions.md). Independent daily quota per managed device supersedes Q5 B shared budget and offline aggregate-overrun semantics. ADD15 targets selected authorized device. Existing conflicting draft mappings/tests require reconciliation, retain IDs and blockers; no acceptance claimed. No staffing/time design constraint. Cutoff retained pending Q4. SS03 unresolved; Q1–Q5 OPEN; all gates unchanged; no implementation authorized.
@@ -18,7 +30,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-003 | NT3 | MUST | US4 | AC-003 | `tests/integration/test_requests.py` | T054, T062 | NOT RUN |
 | FR-004 | NT4 | MUST | US3 | AC-004 | `tests/lab/test_explanations.py` | T043, T048 | NOT RUN |
 | FR-005 | NT5 | MUST | US5 | AC-005 | `tests/integration/test_report_parity.py` | T072, T079 | NOT RUN |
-| FR-006 | NT6 | MUST | US2 | AC-006 | `tests/lab/test_safety.py` | T030, T036 | NOT RUN |
+| FR-006 | NT6 | MUST | US2 | AC-006 | `tests/lab/test_safety.py` | T030, T036 | PARTIAL — hosted Lab PASS; final OPEN |
 | FR-007 | Danh mục cấm, tr.2 | MUST | US1 | AC-007 | `tests/lab/test_safety_scope.py` | T008, T019 | NOT RUN |
 | FR-008 | 2.2 | MUST | US1 | AC-008 | `tests/lab/test_runtime.py` | T009, T020 | NOT RUN |
 | FR-009 | 2.3 enrollment | MUST | US1 | AC-009 | `tests/integration/test_enrollment.py` | T010, T021 | NOT RUN |
@@ -35,9 +47,9 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-020 | F1 thưởng giờ | BONUS | US4 | AC-020 | `tests/integration/test_rewards.py` | T089 | NOT RUN |
 | FR-021 | F2 app rules | MUST | US3 | AC-021 | `tests/lab/test_app_rules.py` | T044, T049 | NOT RUN |
 | FR-022 | F2 blocked app | MUST | US3 | AC-022 | `tests/lab/test_app_rules.py` | T044, T049 | NOT RUN |
-| FR-023 | F2 DNS | MUST | US3 | AC-023 | `tests/lab/test_dns.py` | T045, T050 | NOT RUN |
-| FR-024 | F2 categories | MUST | US3 | AC-024 | `tests/unit/test_categories.py` | T046, T051 | NOT RUN |
-| FR-025 | F2 SafeSearch | MUST | US3 | AC-025 | `tests/lab/test_safesearch.py` | T047, T052 | NOT RUN |
+| FR-023 | F2 DNS | MUST | US3 | AC-023 | `tests/lab/test_dns.py` | T045, T050 | PARTIAL — hosted Lab PASS; final OPEN |
+| FR-024 | F2 categories | MUST | US3 | AC-024 | `tests/unit/test_categories.py` | T046, T051 | PARTIAL — hosted Lab PASS; final OPEN |
+| FR-025 | F2 SafeSearch | MUST | US3 | AC-025 | `tests/lab/test_safesearch.py` | T047, T052 | PARTIAL — hosted Lab PASS; final OPEN |
 | FR-026 | F3 schema | MUST | US5 | AC-026 | `tests/contract/test_events.py` | T071, T078 | NOT RUN |
 | FR-027 | F3 dashboard | MUST | US5 | AC-027 | `tests/integration/test_reports.py` | T073, T080 | NOT RUN |
 | FR-028 | F3 child UI | MUST | US5 | AC-028 | `tests/lab/test_child_reports.py` | T074, T081 | NOT RUN |
