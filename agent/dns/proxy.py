@@ -58,6 +58,13 @@ class DnsProxy:
         self.cache = DnsCache() if clock is None else DnsCache(clock)
         self.lock = RLock()
 
+    def refresh(self):
+        with self.lock:
+            state = self.state()
+            self.cache.scope(state)
+            if state.mode=="safe_stop":
+                self.cache.clear()
+
     def close(self):
         with self.lock:
             self.cache.clear()
