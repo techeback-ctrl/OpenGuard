@@ -50,6 +50,8 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-lab.lock"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Fast native quota command and stopwatch repro
+        run: python -m tools.windows_lab_pytest -q -s tests/integration/test_windows_quota_native.py::test_native_service_quota_panel_and_real_stopwatch
       - name: Focused WSS lifecycle regression (three repetitions)
         shell: pwsh
         run: |
