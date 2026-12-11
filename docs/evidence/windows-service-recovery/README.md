@@ -33,3 +33,32 @@ References: [SCM service access rights](https://learn.microsoft.com/en-us/window
 - Follow-up source commit [53610cf](https://github.com/techeback-ctrl/OpenGuard/commit/53610cf3e8c8ded489bfba5065e6a38bb1239eb2) removes the file-triggered fault from the host and replaces it with test-side termination of the exact test-created demand-start service PID, with identity validation and no privilege adjustment. Adds labeled stage waits and waits for the synthetic DPAPI canary before starting the separate user process. Normal stop and removal still required.
 - [SCM rerun](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309335), [Linux](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309461), [Windows](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309627) initially returned failure with no job steps; SCM job log returned HTTP 404 BlobNotFound. Cause not established. SCM failed-job rerun request accepted; observed job status at this capture: completed/failure. Do not claim new test success or assume billing failure without evidence.
 - Increment remains OPEN until actual hosted test and regression evidence. Previous description of one-shot fault injection applies to the first run only. The revised test explicitly targets the isolated fixture process; no crash trigger in shipped service.
+
+## 2026-12-11 — verified rerun and WSS lifecycle hardening
+
+Same branch. Source before fix: [53610cf](https://github.com/techeback-ctrl/OpenGuard/commit/53610cf3e8c8ded489bfba5065e6a38bb1239eb2). GitHub hosted runners subsequently executed all three formerly blocked jobs. Root cause of the earlier missing job logs / initialization failure remains unverified.
+
+| Job | Run | Verified result |
+|---|---|---|
+| SCM recovery/security, job 149656800545 | [48566309335](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309335) | SUCCESS; 1 manual lifecycle test in 1.56s, 1 integrated LocalSystem/Standard User recovery test in 63.78s |
+| Linux regression, job 149656809388 | [48566309461](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309461) | SUCCESS; 361 passed, 8 platform/opt-in skips, 1 warning in 106.72s |
+| Windows regression, job 149656826250 | [48566309627](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48566309627) | FAILURE; 7 native checks passed in 16.23s; 158 passed, 2 teardown errors in 963.54s |
+
+The two Windows errors are at fixture teardown for `test_refresh_rotation_and_wss_revocation` and `test_pinned_wss_valid_peer_rejects_invalid_credential`. Actual log: `ConnectionResetError: [WinError 10054]` in asyncio Proactor connection-lost callback, followed by the Uvicorn worker still alive after join(6). All test-body assertions passed; this is not an all-green regression. The integrated SCM test genuinely passed, including bounded crash recovery, real HTTPS and read-only WSS, separate Standard User access checks, cross-account synthetic DPAPI negative control, IPC reconnect, normal stop/uninstall. Windows Server remains distinct from Windows 10/11 client.
+
+### Scoped fix and retest
+
+Code commit [a4cbefe](https://github.com/techeback-ctrl/OpenGuard/commit/a4cbefe087eff5114ffbb4c4c0ff3774702199f5). Shared [TLS test fixture](../../../tests/integration/tls_fixture.py) uses asyncio.Runner and explicit thread-local SelectorEventLoop on Windows (socket-only test server). Linux retains default loop. No process-wide loop-policy changes, exception filtering that allows PASS, private asyncio monkey patches, dependency changes, or authentication/pin weakening. Graceful timeout 8s; outer join 15s; startup 8s; assertions require stopped worker, no callback/server-thread errors, no timeout cancellation, no tracked ASGI tasks or connections. Positive WSS helper additionally asserts normal close code 1000. This is a bounded Lab server mitigation, not an upstream CPython bug fix or production loop decision.
+
+- Windows CI repeats both previously failing test nodes three times before the 7 native gate and unchanged 158-case selected regression.
+- SCM workflow triggers on changes to the shared endpoint and TLS fixture, ensuring fresh SCM evidence for the same code commit.
+- Scoped source inspection: maximum 334 lines/file and 25 lines/function across the changed Python files. No new tasks, no deploy, no main changes. Existing synthetic/loopback and hash-check boundaries retained.
+- [Python asyncio platform limitations](https://docs.python.org/3.13/library/asyncio-platforms.html); [Runner API](https://docs.python.org/3.13/library/asyncio-runner.html).
+
+| Code a4cbefe | Run | Actual result at capture |
+|---|---|---|
+| Windows | [48699317634](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317634) | in_progress; Resolve exact Windows wheel hashes and install=success; Focused WSS lifecycle regression (three repetitions)=in_progress; Seven Windows native checks=pending; Windows loopback regression=pending; no final PASS claimed |
+| SCM | [48699317693](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317693) | in_progress; Install exact Lab candidates=success; Disposable manual LocalSystem SCM lifecycle=success; Live LocalSystem and Standard User recovery acceptance=in_progress; no final PASS claimed |
+| Linux | [48699317638](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48699317638) | in_progress; Isolated regression=in_progress; no final PASS claimed |
+
+Retain final regression gate OPEN until all three jobs complete successfully with actual logs. Focused repeats and native gate overlap with full regression; do not count them as additional unique tests. Hosted Lab evidence does not close Windows 10/11 client acceptance or independent review.
