@@ -35,7 +35,7 @@ def signal(stamp,**changes):
 @pytest.mark.parametrize("change",[{"idle_sec":301},{"idle_sec":True},{"foreground":1},
     {"managed":True},{"nt6":True},{"sampled_ns":-1}])
 def test_strict_observation_allowlist(change):
-    assert not valid_sample(signal(100,**change),100) if change!={"sampled_ns":-1} else not valid_sample(signal(-1),LEASE_NS)
+    assert not valid_sample(signal(100,**change),100)
 
 
 def test_idle_dword_wrap_and_threshold():
