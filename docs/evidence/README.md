@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**Current hosted closure:** [03d6cd0 verified receipts](network-safety-closure/README.md#hosted-network-regression-closure--verified-2026-12-11): 465 Linux (20 skipped), 269 selected Windows, 5 SCM PASS. New active DNS process recovery and owned port 53 rollback PASS; real Windows Client conditions consolidated in [final product acceptance](final-product-acceptance.md). Parent Dashboard development proceeds without another design approval. Formal product ACs and independent review remain OPEN.
+
 ## Current runtime evidence index — 2026-12-11
 
 - [Network Safety & DNS integration](network-safety-closure/README.md): exact source a6b7543, Linux 465/0 failed (18 skipped), selected Windows 268/0 failed, SCM 4/4 PASS. Includes DNS, IPv6, nslookup, isolated Chromium SafeSearch, NT6 and pinned HTTPS/WSS. New active DNS service-process crash and actual owned port-53 conflict rollback cases are pending CI; no final product gate PASS.

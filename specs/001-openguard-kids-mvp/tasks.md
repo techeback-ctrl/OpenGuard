@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+**Current development handoff:** 03d6cd0 hosted regression 465 Linux/269 Windows/5 SCM PASS; new DNS process recovery and owned port-53 rollback PASS. [Verified receipt](../../docs/evidence/network-safety-closure/README.md#hosted-network-regression-closure--verified-2026-12-11). Consolidate remaining Windows Client Lab gates under T086/T087 using [final acceptance checklist](../../docs/evidence/final-product-acceptance.md). Continue Parent Dashboard (T059/T061/T067/T069, T056/T064, T073/T080 and dependencies); no normative task IDs added, no unchecked formal task auto-approved.
+
 ## Runtime evidence update — 2026-12-11 (hosted Lab, not final acceptance)
 
 Exact source [a6b7543](https://github.com/techeback-ctrl/OpenGuard/commit/a6b7543f58ee49b3b316f79360f253f3a238a5cf) verified: 465 Linux, 268 selected Windows, 4 SCM tests PASS; see [Network Safety receipt](../../docs/evidence/network-safety-closure/README.md) and [Quota timing receipt](../../docs/evidence/native-quota-timing/README.md). Existing IDs and formal checkboxes are retained: implementation/hosted evidence is not proof of all acceptance criteria, genuine per-task RED or independent reviewer sign-off.

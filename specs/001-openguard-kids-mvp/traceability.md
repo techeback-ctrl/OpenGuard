@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**Latest scoped evidence:** [03d6cd0](https://github.com/techeback-ctrl/OpenGuard/commit/03d6cd025b7123509dcc2a3c92ac47bb48efc94c) PASS 465 Linux/269 Windows/5 SCM. FR-006/023/024/025 remain PARTIAL; active DNS process recovery and owned port-53 rollback now verified. Physical Windows Client gates remain in [final acceptance](../../docs/evidence/final-product-acceptance.md). Historical planned tables are not current runtime receipts.
+
 ## Scoped runtime trace — 2026-12-11
 
 See [Network Safety evidence](../../docs/evidence/network-safety-closure/README.md) and [Quota timing](../../docs/evidence/native-quota-timing/README.md) for actual logs at a6b7543. PARTIAL means hosted Lab tests PASS, not a formal product AC pass. No FR/AC/task IDs added. Existing reviewed case tables are historical planned mappings.
