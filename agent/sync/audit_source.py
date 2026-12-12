@@ -14,7 +14,7 @@ MODEL_FIELDS={"child_id","device_id","page","next_page","entries","server_time_u
 def valid_model(model,scope,page):
     if (not isinstance(model,dict) or set(model)!=MODEL_FIELDS
             or model["child_id"]!=scope.child or model["device_id"]!=scope.device
-            or model["page"]!=page or not timestamp(model["server_time_utc"])
+            or not valid_page(model["page"]) or model["page"]!=page or not timestamp(model["server_time_utc"])
             or not isinstance(model["entries"],list) or len(model["entries"])>PAGE_SIZE):
         return False
     rows=model["entries"]

@@ -11,6 +11,7 @@ from server.enrollment_api import reply
 from server.report_ui import HEADERS,safe
 from server.report_views import ROOT,esc,date_time
 from shared.events import RETENTION_US
+from shared.audit import valid_page
 
 LABELS={"policy":"Thay đổi chính sách","command":"Lệnh từ xa đã tạo",
         "request":"Phản hồi yêu cầu","deletion":"Yêu cầu xóa dữ liệu"}
@@ -46,6 +47,11 @@ def page_html(model,role):
 def read_response(request,service,role,page,child=None,html=False):
     if not safe(request):
         return reply(status=403)
+    if not isinstance(page,str) or not page.isascii() or not page.isdecimal() or len(page)>5 or page.startswith("0"):
+        return reply(status=400)
+    page=int(page)
+    if not valid_page(page):
+        return reply(status=400)
     credential=bearer(request) if role=="device" else request.cookies.get("session")
     code,value=service.read(role,credential,page,child)
     if code==200 and html:
@@ -55,21 +61,21 @@ def read_response(request,service,role,page,child=None,html=False):
 
 def register_audit(app,service):
     @app.get("/parent/{child_id}/audit/{page}")
-    async def parent(request: Request,child_id: str,page: int):
+    async def parent(request: Request,child_id: str,page: str):
         return read_response(request,service,"parent",page,child_id)
 
     @app.get("/child/audit/{page}")
-    async def child(request: Request,page: int):
+    async def child(request: Request,page: str):
         return read_response(request,service,"child",page)
 
     @app.get("/device/audit/{page}")
-    async def device(request: Request,page: int):
+    async def device(request: Request,page: str):
         return read_response(request,service,"device",page)
 
     @app.get("/ui/parent/{child_id}/audit/{page}")
-    async def parent_page(request: Request,child_id: str,page: int):
+    async def parent_page(request: Request,child_id: str,page: str):
         return read_response(request,service,"parent",page,child_id,True)
 
     @app.get("/ui/child/audit/{page}")
-    async def child_page(request: Request,page: int):
+    async def child_page(request: Request,page: str):
         return read_response(request,service,"child",page,html=True)

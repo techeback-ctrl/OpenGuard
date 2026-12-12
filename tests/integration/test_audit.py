@@ -77,3 +77,30 @@ def test_audit_retention_and_tamper(lab,endpoint,device):
     with closing(connect(lab[0])) as db:
         assert db.execute("SELECT count(*) FROM audit_entry").fetchone()==(0,)
     assert get(endpoint,route)[1]["entries"]==[]
+
+
+def test_deletion_audit_scope_and_read_only(lab,endpoint,device,tmp_path):
+    import uuid
+    from test_enrollment import post
+    from test_offline_sync import event,batch
+    from test_dashboard_policy import view
+    token=device["access_token"]
+    transport=wire(endpoint,tmp_path)
+    transport.request("/events",token,batch([event({**device,"policy_id":
+        view(endpoint,device)[1]["policy"]["policy_id"]},
+        lab[1].clock())]))
+    route="/children/"+device["child_id"]+"/delete-data"
+    headers={"Cookie":"session="+SESSION,"X-CSRF-Token":lab[1].csrf(SESSION)}
+    code,_=post(endpoint,route,{"confirmation":True,"idempotency_key":str(uuid.uuid4())},headers)
+    assert code==200
+    _,model=get(endpoint,"/child/audit/1",CHILD_SESSION)
+    entry=next(row for row in model["entries"] if row["kind"]=="deletion")
+    assert entry["old_values"]["generation"]==0 and entry["new_values"]["generation"]==1
+    assert entry["target_scope"]["device_id"] is None
+    assert any(row==entry for row in transport.request("/device/audit/1",token)["entries"])
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM activity_event").fetchone()==(0,)
+    assert get(endpoint,"/child/audit/10001",CHILD_SESSION)[0]==400
+    assert get(endpoint,"/child/audit/01",CHILD_SESSION)[0]==400
+    assert get(endpoint,"/child/audit/canary",CHILD_SESSION)[0]==400
+    assert read_page(endpoint,"/child/audit/1",CHILD_SESSION,"")[0] in (403,405)

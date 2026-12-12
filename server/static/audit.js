@@ -10,5 +10,5 @@
   window.addEventListener("offline",()=>clear("Mất kết nối. Không hiển thị lịch sử cũ."));
   window.addEventListener("online",refresh);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clear("Lịch sử đã tạm ẩn.");else if(hidden)refresh();});
-  window.setTimeout(()=>{clear("Đang xác minh lịch sử hiện hành.");refresh();},Number(content.dataset.expiryMs));
+  window.setTimeout(()=>{clear("Đang xác minh lịch sử hiện hành.");window.setTimeout(refresh,1000);},Number(content.dataset.expiryMs));
 })();

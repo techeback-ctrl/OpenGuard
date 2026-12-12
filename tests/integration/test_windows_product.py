@@ -11,6 +11,7 @@ from agent.service.setup_ipc import SetupClient
 from agent.service.product import ProductRuntime
 from agent.service.quota_ipc import QuotaPipeClient
 from agent.service.request_ipc import RequestPipeClient
+from agent.service.audit_ipc import AuditPipeClient
 from agent.storage.acl import own_created_objects
 from agent.tray.product import ProductWindow
 from test_enrollment import lab as base_lab,endpoint,issue
@@ -33,7 +34,7 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                                initialize=True,synthetic=True)
         clients=SimpleNamespace(setup=SetupClient(pipe+"-setup",os.getpid()),
             report=ReportPipeClient(pipe,os.getpid()),quota=QuotaPipeClient(pipe+"-quota",os.getpid()),
-            requests=RequestPipeClient(pipe,os.getpid()))
+            requests=RequestPipeClient(pipe,os.getpid()),audit=AuditPipeClient(pipe,os.getpid()))
         with running(product):
             ui=ProductWindow(window,clients)
             try:
@@ -50,6 +51,8 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                 assert ui.setup.code.get()=="" and not ui.setup.consent.get()
                 assert set(clients.setup.status())==set(ui.setup.model)
                 wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
+                wait_ui(window,lambda:clients.audit.read_audit(1)["status"]=="online",stage="live child audit source")
+                assert len(ui.child_panels)==3
                 exercise_child_windows(window,ui)
                 assert ui.child is None and window.winfo_viewable()
                 window.withdraw()
@@ -74,9 +77,10 @@ def exercise_child_windows(window,ui):
     assert ui.child is None
     ui.child_button.invoke()
     assert ui.child is not None and ui.child is not first
-    reports,requests=ui.child_panels
+    reports,requests,*audit=ui.child_panels
     ui.close_child()
     assert reports.closed and requests.closed
+    assert all(panel.closed and panel.future is None and panel.job is None for panel in audit)
     assert reports.period is None and requests.kind is None
     assert reports.future is None and requests.future is None
     assert reports.job is None and requests.job is None
@@ -105,6 +109,7 @@ def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     wait_ui(window,lambda:quota.eligible() and panel.view["mode"]=="allowed",stage="integrated quota policy")
     assert service.lab_application_admission(ordinary).state=="not_restricted"
     assert ask(dns,"ordinary.test").header.rcode==RCODE.NOERROR
+    verify_activity_source(service,window)
     issue_command(lab,endpoint,scope,window,panel,quota,"lock","manual")
     assert service.lab_application_admission(ordinary).state=="launch_denied"
     assert service.lab_application_admission(safety).state=="not_restricted"
@@ -113,11 +118,41 @@ def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     issue_command(lab,endpoint,scope,window,panel,quota,"unlock","quota_available")
     assert service.lab_application_admission(ordinary).state=="not_restricted"
     assert ask(dns,"ordinary.test",tcp=True).header.rcode==RCODE.NOERROR
+    verify_activity_delivery(product,window)
     window.withdraw()
     wait_ui(window,lambda:not quota.eligible(),stage="integrated scope loss")
     assert service.lab_application_admission(ordinary).state=="not_restricted"
     assert ask(dns,"game-01.games.test").header.rcode==RCODE.NOERROR
     return dns,ordinary
+
+
+
+def verify_activity_source(service,window):
+    from dnslib import DNSRecord,RCODE
+
+    quota=service.quota
+    wait_ui(window,lambda:quota.activity.outbox.collection_stamp() is not None
+            and quota.activity_policy() is not None,stage="trusted activity source scope")
+    # Only the explicit owned fixture ingress attributes these queries.
+    for name,expected in (("school.test",RCODE.NOERROR),("game.test",RCODE.REFUSED)):
+        answer=service.lab_dns_query(DNSRecord.question(name).pack())
+        assert DNSRecord.parse(answer).header.rcode==expected
+
+
+def verify_activity_delivery(product,window):
+    report=ReportPipeClient(product.pipe,os.getpid())
+    audit=AuditPipeClient(product.pipe,os.getpid())
+    def delivered():
+        data=report.read("day")
+        if data["status"]!="online" or not data["report"]:
+            return False
+        view=data["report"]
+        return view["domain_query_count"]>=1 and view["blocked_domain_count"]>=1 and view["blocked_app_count"]>=1
+    wait_ui(window,delivered,stage="owned runtime events in synchronized report")
+    model=audit.read_audit(1)
+    assert model["status"]=="online"
+    assert any(row["kind"]=="policy" for row in model["audit"]["entries"])
+    assert AuditPipeClient(product.pipe,os.getpid()+1000).read_audit(1)["status"]=="unavailable"
 
 
 def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_path,window):
