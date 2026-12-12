@@ -46,3 +46,51 @@ def test_pending_after_audit_expiry_and_completed_ttl(lab,device):
     assert svc.issue(*args)[0]==409
     with closing(connect(lab[0])) as db:
         assert db.execute("SELECT count(*) FROM activity_event").fetchone()==(1,)
+
+
+def test_legacy_reference_migration_and_restart(lab,device):
+    from server.app import create_app
+    from server.device_auth import digest
+    from test_offline_sync import DOMAINS,SERVER_KEY
+
+    svc=service(lab)
+    child=device["child_id"]
+    rid=str(uuid.uuid4())
+    args=(SESSION,lab[1].csrf(SESSION),child,
+          {"confirmation":True,"idempotency_key":rid,"expected_generation":0},"127.0.0.1")
+    code,receipt=svc.issue(*args)
+    assert code==200
+    with closing(connect(lab[0])) as db:
+        # Synthetic v7 snapshot, with old audit-backed lookup and no ref table.
+        db.execute("DROP TABLE child_web_binding")
+        db.execute("DROP TABLE child_web_ticket")
+        db.execute("DROP TABLE deletion_receipt_ref")
+        db.execute("PRAGMA user_version=7")
+        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",(digest("legacy-child"),child,svc.clock()+10**9))
+    create_app(db_path=lab[0],enrollment_key=lab[1].key,consent_cipher=lab[1].cipher,
+               event_storage_key=SERVER_KEY,event_domains=DOMAINS)
+    with closing(connect(lab[0])) as db:
+        assert db.execute("PRAGMA user_version").fetchone()==(8,)
+        assert db.execute("SELECT count(*) FROM deletion_receipt_ref").fetchone()==(1,)
+        assert db.execute("SELECT 1 FROM session WHERE session_id_digest=?",(digest("legacy-child"),)).fetchone() is None
+        assert db.execute("PRAGMA foreign_key_check").fetchall()==[]
+        db.execute("DELETE FROM audit_entry") # retention removes F4 independently
+    reopened=service(lab)
+    assert reopened.status(SESSION,rid)==(200,receipt)
+    assert reopened.issue(*args)==(200,receipt)
+
+
+def test_stale_confirmation_cannot_delete_new_generation(lab,device):
+    svc=service(lab)
+    child=device["child_id"]
+    rid=str(uuid.uuid4())
+    def issue(ident,generation):
+        return svc.issue(SESSION,lab[1].csrf(SESSION),child,
+            {"confirmation":True,"idempotency_key":ident,"expected_generation":generation},"127.0.0.1")
+    assert issue(rid,0)[0]==200
+    assert issue(rid,1)[0]==409
+    assert issue(str(uuid.uuid4()),0)[0]==409
+    assert issue(str(uuid.uuid4()),1)[0]==200
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT current_generation FROM deletion_state").fetchone()==(2,)
+        assert db.execute("SELECT count(*) FROM deletion_receipt_ref").fetchone()==(2,)

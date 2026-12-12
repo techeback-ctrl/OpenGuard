@@ -22,8 +22,8 @@ def bind(db,events,receipt_id,actor,child,generation):
 
 def visible(db,child,generation,now):
     return db.execute("""SELECT 1 FROM deletion_receipt WHERE child_id=? AND generation=?
-        AND requested_at<=? AND (confirmed_at IS NULL OR confirmed_at>?)""",
-                      (child,generation,now,now-RETENTION_US)).fetchone() is not None
+        AND requested_at<=? AND (confirmed_at IS NULL OR (confirmed_at<=? AND confirmed_at>?))""",
+                      (child,generation,now,now,now-RETENTION_US)).fetchone() is not None
 
 
 def migrate_refs(db,events,key,aad):

@@ -67,3 +67,59 @@ def test_agent_ticket_expiry_and_device_revocation(lab,endpoint,device):
     assert request(endpoint,"/child/requests",cookies=session)[0]==403
     assert request(endpoint,"/child/audit/1",cookies=session)[0]==403
     assert issue_ticket(endpoint,device)[0]==401
+
+
+def test_ticket_rotation_concurrent_redeem_and_parent_revocation(lab,endpoint,device):
+    from concurrent.futures import ThreadPoolExecutor
+
+    _,first=issue_ticket(endpoint,device)
+    _,replacement=issue_ticket(endpoint,device)
+    assert redeem(endpoint,first["ticket"])[0]==403
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results=list(pool.map(lambda _:redeem(endpoint,replacement["ticket"]),range(2)))
+    assert sorted(result[0] for result in results)==[303,403]
+    session=next(result[3]["session"].value for result in results if result[0]==303)
+    _,next_ticket=issue_ticket(endpoint,device)
+    code,_,_,cookies=redeem(endpoint,next_ticket["ticket"],previous=session)
+    assert code==303
+    new=cookies["session"].value
+    assert request(endpoint,"/child/requests",cookies={"session":session})[0]==403
+    assert request(endpoint,"/child/requests",cookies={"session":new})[0]==200
+    _,outstanding=issue_ticket(endpoint,device)
+    path="/ui/parent/"+device["child_id"]+"/child-sessions"
+    parent={"session":SESSION}
+    assert request(endpoint,path,cookies=parent)[0]==200
+    assert request(endpoint,path,method="POST",cookies=parent,
+                   form={"csrf":"wrong","confirmation":"yes"})[0]==403
+    assert request(endpoint,"/ui/parent/p2-child/child-sessions",cookies=parent)[0]==403
+    assert request(endpoint,path,method="POST",cookies={"session":new},
+                   form={"csrf":lab[1].csrf(new),"confirmation":"yes"})[0]==403
+    assert request(endpoint,path,method="POST",cookies=parent,
+                   form={"csrf":lab[1].csrf(SESSION),"confirmation":"yes"})[0]==303
+    assert request(endpoint,"/child/audit/1",cookies={"session":new})[0]==403
+    assert redeem(endpoint,outstanding["ticket"])[0]==403
+
+
+def test_session_expiry_binding_and_cleanup(lab,endpoint,device):
+    from server.events import Events
+    from test_requests import DOMAINS
+
+    _,issued=issue_ticket(endpoint,device)
+    code,_,_,cookies=redeem(endpoint,issued["ticket"])
+    assert code==303
+    token=cookies["session"].value
+    auth={"session":token}
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_web_ticket").fetchone()==(0,)
+        assert db.execute("SELECT device_id,child_id,parent_id FROM child_web_binding WHERE session_digest=?",
+                          (digest(token),)).fetchone()==(device["device_id"],device["child_id"],"p1")
+        # No web route can create a child session without its device binding.
+        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",
+                   (digest("unbound-fixture"),device["child_id"],lab[1].clock()+10**9))
+        db.execute("UPDATE session SET expires_at=? WHERE session_id_digest=?",(lab[1].clock(),digest(token)))
+    assert request(endpoint,"/child/requests",cookies={"session":"unbound-fixture"})[0]==403
+    assert request(endpoint,"/child/requests",cookies=auth)[0]==403
+    Events(lab[0],b"v"*32,DOMAINS).cleanup()
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT 1 FROM session WHERE session_id_digest=?",(digest(token),)).fetchone() is None
+        assert db.execute("SELECT 1 FROM child_web_binding WHERE session_digest=?",(digest(token),)).fetchone() is None
