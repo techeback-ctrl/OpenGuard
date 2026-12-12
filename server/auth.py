@@ -83,7 +83,7 @@ class ParentAuth:
         verified = verify_password(self.engine,row[1] if candidate else self.dummy,password)
         if row is None:
             return 401,None
-        return self._finish(identity,row,candidate and verified,previous)
+        return self._finish(identity,row,candidate and verified and valid_password(password,10),previous)
 
     def _finish(self,identity,original,verified,previous):
         with closing(connect(self.path)) as db:

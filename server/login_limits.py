@@ -26,10 +26,10 @@ class LoginLimiter:
             return False
         identity = hmac.digest(self.key,b"OGK-LOGIN-RATE-V1\0"+address.packed,"sha256")
         with self.lock:
-            window = int(self.clock()//WINDOW_SEC)
-            if self.window is None or window>self.window:
-                self.window,self.total,self.counts = window,0,{}
-            if window!=self.window or self.total>=GLOBAL_LIMIT:
+            now = self.clock()
+            if self.window is None or now-self.window>=WINDOW_SEC:
+                self.window,self.total,self.counts = now,0,{}
+            if now<self.window or self.total>=GLOBAL_LIMIT:
                 return False
             count = self.counts.get(identity,0)
             if count>=IP_LIMIT:

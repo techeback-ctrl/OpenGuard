@@ -21,9 +21,14 @@ PASSWORD = "synthetic password 2026"
 def lab(base_lab):
     path,svc,_ = base_lab
     app = create_app(db_path=path,enrollment_key=svc.key,consent_cipher=svc.cipher,
-                     parent_auth_key=AUTH_KEY)
+                     parent_auth_key=AUTH_KEY,policy_keys=lambda _:b"p"*32,
+                     policy_storage_key=b"s"*32,command_storage_key=b"m"*32,
+                     event_storage_key=b"v"*32,event_domains=("school.test",))
     from server.auth import provision_parent
     parent = provision_parent(path,AUTH_KEY,LOGIN,PASSWORD)
+    with closing(connect(path)) as db:
+        db.execute("INSERT INTO child VALUES (?,?,?,?,?)",("login-child",parent,
+                   svc.cipher.seal({"alias":"Synthetic child"},b"login-child"),"lab","UTC"))
     return path,svc,app,parent
 
 
@@ -135,7 +140,40 @@ def test_session_expiry_and_revoke_all(lab,endpoint):
 
 
 def test_ip_rate_limit_ignores_untrusted_forwarding(lab,endpoint):
+    lab[2].state.parent_auth.limiter.clock=lambda:1000
     for index in range(20):
         assert attempt(endpoint,login="unknown-user",
                        headers={"X-Forwarded-For":f"192.0.2.{index+1}"})[0]==401
     assert attempt(endpoint,headers={"X-Forwarded-For":"192.0.2.250"})[0]==429
+
+
+def test_login_challenge_expired_and_malformed(lab,endpoint):
+    auth = lab[2].state.parent_auth
+    now = [auth.clock()]
+    auth.clock = lambda:now[0]
+    _,_,page,cookie = request(endpoint,"/ui/login")
+    payload = {"identifier":LOGIN,"password":PASSWORD,"csrf":field(page,"csrf")}
+    headers = {"ogk_login":cookie["ogk_login"].value}
+    now[0] += 600_000_000
+    assert request(endpoint,"/auth/login",method="POST",cookies=headers,form=payload)[0]==403
+    assert request(endpoint,"/auth/login",method="POST",cookies={"ogk_login":"tampered"},form=payload)[0]==403
+    assert request(endpoint,"/ui/parent")[0]==303
+
+
+def test_durable_failure_counter_and_reset(lab,endpoint):
+    from server.auth import ParentAuth
+    auth = lab[2].state.parent_auth
+    now = auth.clock()
+    first = ParentAuth(lab[0],AUTH_KEY,lambda:now)
+    for _ in range(4):
+        assert first.authenticate(LOGIN,"wrong password","127.0.0.1")[0]==401
+    restarted = ParentAuth(lab[0],AUTH_KEY,lambda:now)
+    assert restarted.authenticate(LOGIN,"wrong password","127.0.0.1")[0]==401
+    assert restarted.authenticate(LOGIN,PASSWORD,"127.0.0.1")[0]==401
+    restarted.clock=lambda:now+900_000_000
+    code,token=restarted.authenticate(LOGIN,PASSWORD,"127.0.0.1")
+    assert code==200
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT lock_until FROM parent WHERE id=?",(lab[3],)).fetchone()==(None,)
+        assert db.execute("SELECT count(*) FROM parent_login_state").fetchone()==(0,)
+        assert db.execute("SELECT expires_at FROM session WHERE session_id_digest=?",(digest(token),)).fetchone()==(now+900_000_000+43_200_000_000,)

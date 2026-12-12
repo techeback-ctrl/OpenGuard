@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 from pathlib import Path
+from contextlib import closing
 
 from server.auth import provision_parent
 from server.db import connect
@@ -25,7 +26,7 @@ def main():
         if password!=getpass.getpass("Confirm password: "):
             raise ValueError("password mismatch")
         # Check schema without creating or upgrading a database behind the operator.
-        with connect(args.db) as db:
+        with closing(connect(args.db)) as db:
             if db.execute("PRAGMA user_version").fetchone()!=(7,):
                 raise ValueError("authentication schema required")
         parent = provision_parent(args.db,key,identifier,password)

@@ -26,10 +26,11 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
         session = request.cookies.get("session")
         code,value = dashboard.snapshot(session)
         if code!=200:
-            if code==403 and auth_enabled and session is None:
+            if code==403 and auth_enabled:
                 return RedirectResponse("/ui/login",status_code=303,headers=HEADERS)
             return reply(status=code)
-        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled,auth_enabled),headers=HEADERS)
+        headers = {**HEADERS,"Referrer-Policy":"same-origin"} if auth_enabled else HEADERS
+        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled,auth_enabled),headers=headers)
 
     register_dashboard_assets(app)
 
