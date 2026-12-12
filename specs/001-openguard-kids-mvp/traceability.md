@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+> Activity/Audit implementation checkpoint (FR-002/005/016/026/028/029/034/041): [source, scope, limitations and CI evidence](../../docs/evidence/activity-audit-integration/README.md). Test-first and incremental integration evidence recorded; no final Windows client or independent privacy PASS inferred.
+
 **Windows Agent scoped integration trace:** FR-009 -> test_agent_credentials.py/test_windows_credentials.py; FR-001/004/005/008/042 -> test_setup_ipc.py/test_product_ui.py/test_windows_product.py/test_scm_product.py; FR-011/038/040/044 -> test_managed_commands.py/test_managed_quota.py and credential vault tests. [Receipt](../../docs/evidence/windows-agent-integration/README.md). Core hosted GREEN; full product AC remains OPEN.
 
 

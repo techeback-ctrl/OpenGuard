@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> Activity/Audit checkpoint: [implementation evidence](../../docs/evidence/activity-audit-integration/README.md), T071/T072/T075/T077/T078/T082/T084. Seven scoped Lab producers and F4 views implemented; final regression and full F3 producer closure pending. No independent acceptance checked off here.
+
 **Windows Agent integration:** T007/T009/T010/T018/T020/T021/T025/T027/T028/T063/T064/T079 relevant code/test increments; [receipt](../../docs/evidence/windows-agent-integration/README.md). Child requests prior 505 Linux/303 Windows/5 SCM PASS. Credential RED/GREEN and composition core verified; final native, SCM, UI and package results pending. No formal acceptance/checklist auto-approved.
 
 

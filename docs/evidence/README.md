@@ -1,5 +1,8 @@
 # Evidence ledger — OpenGuard Kids
 
+## Activity & Audit Integration
+[Implementation and exact CI receipts](activity-audit-integration/README.md). Seven scoped activity sources, encrypted F4 history, read-only web/IPC. Final hosted regression pending; actual client acceptance open.
+
 **Windows Agent UI closure:** [verified hosted receipts](windows-agent-integration/README.md#verified-hosted-ui-lifecycle-closure--2026-12-12), 520 Linux / 322 Windows / 6 SCM PASS; exact source revisions documented. Final client gates OPEN.
 
 **Windows Agent UI/native regression incident:** 1f40759 Linux 514 PASS, SCM 6/6 PASS, Windows loopback 314 PASS / 1 FAILED and one focused ADD15/Tray repetition FAILED. [Repair receipt](windows-agent-integration/README.md#ui-lifecycle-and-quota-repair): test-first e5b3e4b, receipt-clock fix 56bd436, ttk/UI lifecycle fix fbededb, held-worker regression. Final exact revision CI pending; client acceptance OPEN.
