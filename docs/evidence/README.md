@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## M12 — Khởi tạo gia đình từ cơ sở dữ liệu trống
+
+[Biên bản kiểm thử](family-onboarding/README.md) nối T010/T021, T011/T022, T012/T023, T013/T024, T016/T027 và T077/T084. Phạm vi gồm tài khoản phụ huynh, tạo hồ sơ giả lập, chọn hồ sơ trước khi ghép nối và nhật ký F4 trên HTTPS loopback. Nghiệm thu hai máy độc lập và Windows Client vẫn mở.
+
 ## T016/T027 and T076/T083 — 2026-12-12
 
 [Verified CI and cross-revision replay at 428135d](private-fields/README.md#verified-revision-and-ci) recorded 587 Linux passes with 26 skips, 341 Windows loopback passes and six SCM passes. The four synthetic audit entries and pending deletion receipt survived an upgrade from the previous commit and a second restart. Windows client, key lifecycle and independent privacy acceptance remain open.

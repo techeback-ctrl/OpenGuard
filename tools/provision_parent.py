@@ -28,7 +28,8 @@ def main():
             raise ValueError("password mismatch")
         # Check schema without creating or upgrading a database behind the operator.
         with closing(connect(args.db)) as db:
-            if db.execute("PRAGMA user_version").fetchone() != (PROTECTED[7],):
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version not in (PROTECTED[7], PROTECTED[8]):
                 raise ValueError("authentication schema required")
         parent = provision_parent(args.db,key,identifier,password)
     except (ValueError,sqlite3.Error,EOFError):

@@ -20,7 +20,7 @@ Use a disposable synthetic database with the original secrets and a single start
 | Parent authentication | 7 | 10 | 21 | 108 |
 | Activity and deletion | 8 | 11 | 24 | 121 |
 
-1. Use the existing [Lab factory](../../../server/app.py) with the intended configuration. Provisioning uses the auth-only version 10. The optional modules remain gated by their keys. Downgrades are rejected. The old schema definitions are required to reproduce and upgrade old snapshots. Do not edit the version header by hand.
+1. Use the existing [Lab factory](../../../server/app.py) with the intended configuration. The [updated operator CLI](../family-onboarding/README.md) supports both protected versions 10 and 11. The optional modules remain gated by their keys. Downgrades are rejected. The old schema definitions are required to reproduce and upgrade old snapshots. Do not edit the version header by hand.
 2. [Migration code](../../../server/private_schema.py) compares table definitions and checks for extra indexes or triggers before replacing tables. SQLite FK enforcement is suspended only on the private rebuild connection. It checks links before and after conversion and restores enforcement even on exceptions. The transaction includes verification of legacy deletion references and removal of unbound child sessions when entering the activity schema.
 3. A failure before commit rolls back DDL, rows and version. Inspect mismatched schema or restore the correct Lab configuration before retrying. A busy WAL checkpoint occurs **after** commit and stops startup. Close other database users and retry with unchanged keys. Reopen verifies the protected schema and retries the checkpoint without encrypting the rows again.
 

@@ -15,7 +15,7 @@ class Dashboard:
     def __init__(self,enrollment,clock=now_us):
         self.enrollment,self.clock = enrollment,clock
 
-    def snapshot(self,session):
+    def snapshot(self,session,*,labels=False):
         with closing(connect(self.enrollment.path)) as db:
             db.execute("BEGIN")
             now = self.clock()
@@ -32,7 +32,20 @@ class Dashboard:
                                  (parent,MAX_DEVICES+1)).fetchall()
             if len(children)>MAX_CHILDREN or len(devices)>MAX_DEVICES:
                 return 503,None
-            return self._view(children,devices,now)
+            code, model = self._view(children,devices,now)
+            if code == 200 and labels:
+                self._labels(db, parent, model)
+            return code, model
+
+    def _labels(self, db, parent, model):
+        owned = dict(db.execute("SELECT id,display_alias FROM child WHERE parent_id=?", (parent,)))
+        for child in model["children"]:
+            ident = child["child_id"]
+            try:
+                child["alias"] = self.enrollment.fields.open_alias(ident, parent, owned[ident])
+            except ValueError:
+                # Opaque historical fixture or failed authentication. Display only the scoped ID.
+                continue
 
     def _view(self,children,devices,now):
         result = {child:{"child_id":child,"devices":[]} for child, in children if valid_id(child)}

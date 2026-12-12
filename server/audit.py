@@ -7,6 +7,7 @@ from server.commands import parent_identity,aad as command_aad
 from server.deletion import owns_child,aad as deletion_aad
 from server.device_auth import lookup_device
 from server.parent_policy import audit_aad
+from server.profiles import profile_aad, profile_key
 from server.report_details import child_identity
 from server.request_views import request_aad,request_key
 from shared.audit import PAGE_SIZE,valid_entry,valid_page,MAX_PAGE
@@ -22,6 +23,7 @@ class AuditHistory:
         self.events=events
         self.private_fields = private_fields
         self.keys={"policy":policy_key,"command":command_key,"request":request_key(events),
+                   "profile":profile_key(events),
                    "deletion":hmac.digest(events.mac,b"OGK-DELETION-AUDIT-V1","sha256")}
 
     def decode(self,row):
@@ -73,6 +75,8 @@ class AuditHistory:
 
 
 def bindings(ident,child,device):
+    if ident.startswith("profile:"):
+        return "profile",lambda part:profile_aad(ident,child,part)
     if ident.startswith("policy-"):
         return "policy",lambda part:audit_aad(ident,part.encode("ascii"))
     if ident.startswith("request:"):

@@ -8,6 +8,7 @@ from shared.events import RETENTION_US
 from shared.reporting import from_us
 
 LABELS={"policy":"Thay đổi chính sách","command":"Lệnh từ xa đã tạo",
+        "profile":"Tạo hồ sơ trẻ",
         "request":"Phản hồi yêu cầu","deletion":"Yêu cầu xóa dữ liệu"}
 
 
@@ -17,7 +18,7 @@ def audit_text(view):
     if view.get("status")!="online" or view.get("audit") is None:
         return "Chưa xác minh được lịch sử. Không hiển thị bản sao cũ."
     model=view["audit"]
-    lines=["Lịch sử thiết bị này và thao tác xóa cấp hồ sơ · tối đa 90 ngày.",
+    lines=["Lịch sử thiết bị này và thay đổi cấp hồ sơ · tối đa 90 ngày.",
            "Lệnh đã tạo / policy đã xuất bản chưa phải xác nhận áp dụng.",
            "Máy chủ: "+from_us(model["server_time_utc"],timezone.utc).isoformat()]
     for row in model["entries"]:

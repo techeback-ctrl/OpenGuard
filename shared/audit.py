@@ -79,6 +79,9 @@ def _valid_entry(row,child,device):
     ident,kind,old,new=row["audit_id"],row["kind"],row["old_values"],row["new_values"]
     if not isinstance(ident,str):
         return False
+    if kind=="profile":
+        return (scope["device_id"] is None and ident.startswith("profile:")
+                and valid_command_id(ident[8:]) and old is None and new=={"status":"created"})
     if kind=="policy":
         return (scope["device_id"] is not None and ident.startswith("policy-")
                 and valid_command_id(ident[7:]) and policy_values(old,new,scope))

@@ -1,6 +1,7 @@
 """Escaped HTML for actual authorized inventory."""
 from string import Template
 from datetime import datetime,timezone
+from uuid import uuid4
 
 from server.report_views import ROOT,esc
 
@@ -33,15 +34,25 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
         report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
     if audit_enabled:
         report+=f'<a href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
-    return (f'<section class="panel"><h2>Hồ sơ {ident}</h2><div class="toolbar">{report}'
+    title = f'<h2>Hồ sơ {ident}</h2>'
+    if "alias" in child:
+        title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><p class="identifier">Mã hồ sơ {ident}</p>'
+    return (f'<section class="panel">{title}<div class="toolbar">{report}'
             f'<button type="button" data-pair-child="{ident}" disabled>Tạo mã ghép nối</button></div>'
             f'<div class="devices">{devices}</div></section>')
 
 
-def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,requests_enabled=False,audit_enabled=False):
+def profile_form(csrf, empty):
+    template = Template((ROOT/"templates"/"profile_form.html").read_text(encoding="utf-8"))
+    return template.substitute(csrf=esc(csrf), creation_id=uuid4(), expanded="open" if empty else "")
+
+
+def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,
+                   requests_enabled=False,audit_enabled=False,profiles_enabled=False):
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
+        profile_form=profile_form(csrf, not children) if profiles_enabled else "",
         requests_link='<a href="/ui/parent/requests">Yêu cầu của trẻ</a>' if requests_enabled else "",
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),

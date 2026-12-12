@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+.panel h2{overflow-wrap:anywhere}
 :root{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f6f7;color:#18333e}
 body{margin:0}[hidden]{display:none!important}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#103743;color:#fff;padding:17px max(4vw,16px)}

@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> **M12 — P1 bàn giao.** [Khởi tạo gia đình](../../docs/evidence/family-onboarding/README.md) bổ sung đường đi từ SQLite mới đến thiết bị đã ghép nối cho T010/T021 và T011/T022, dùng T012/T023, T013/T024, T016/T027 và T077/T084. Chỉ kiểm thử tích hợp cục bộ. Chưa đóng task, chưa nghiệm thu Windows hoặc toàn bộ M12.
+
 > T016/T027, FR-040/AC-040 and T076/T083, FR-030/AC-030. [Server SQLite inventory](../../docs/evidence/privacy-inventory/README.md) and [protected-field migration](../../docs/evidence/private-fields/README.md) cover fresh, upgraded and reopened Lab databases. Synthetic evidence only. Key lifecycle, full inventory, Windows client and independent review remain open.
 
 > [Activity and audit integration results](../../docs/evidence/activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12) cover T054/T062/T071/T078 nine scoped producers, T013/T024 device-bound child browser handoff, T075/T082 receipt lifecycle and stale-generation rejection, T077/T084 audit retention. Linux passed 540 tests at d4ad5fe with 26 skips and 11 warnings. Hosted Windows passed 340 loopback tests at 04c0208 and six SCM tests at 4615c65. T076/T083 independent privacy review and T086/T087 actual client and final deliverables remain OPEN.

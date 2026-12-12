@@ -3,13 +3,14 @@
   const root = document.getElementById("dashboard");
   if (!root) return;
   const panel = document.getElementById("pair-panel");
+  const target = document.getElementById("pair-target");
   const consent = document.getElementById("pair-consent");
   const result = document.getElementById("pair-result");
   const submit = document.getElementById("pair-submit");
   const close = document.getElementById("pair-close");
   const readiness = document.getElementById("pair-readiness");
   const buttons = [...root.querySelectorAll("[data-pair-child]")];
-  if (!panel || !consent || !result || !submit || !close || !readiness) return;
+  if (!panel || !target || !consent || !result || !submit || !close || !readiness) return;
 
   let child = null, busy = false, ready = false, epoch = 0, timer;
   function controls() {
@@ -24,6 +25,7 @@
   function clear() {
     epoch++;
     child = null;
+    target.textContent = "";
     panel.hidden = true;
     consent.checked = false;
     showResult("idle");
@@ -34,6 +36,8 @@
     if (!ready || root.hidden || busy || button.disabled) return;
     clear();
     child = button.dataset.pairChild;
+    const label = button.closest("section").querySelector("h2").textContent;
+    target.textContent = label.includes(child) ? label : label + " · Mã hồ sơ " + child;
     panel.hidden = false;
     controls();
     consent.focus();
@@ -72,6 +76,9 @@
     root.dataset.pairReady = "false";
     root.hidden = true;
     clear();
+    const alias = root.querySelector("[name=alias]");
+    if (alias) alias.value = "";
+    root.querySelectorAll("[data-profile-label]").forEach(node => { node.textContent = ""; });
   }
 
   buttons.forEach(button => button.addEventListener("click", () => selectChild(button)));

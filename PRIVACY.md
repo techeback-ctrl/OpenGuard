@@ -151,6 +151,8 @@ Flow: Dashboard auth → S; no Agent copy. Retention/deletion: Account lifecycle
 ### Child — NT2/F2/F4
 Flow: Parent → S; A only minimum scoped policy/profile. Retention/deletion: Profile lifecycle and deletion Q4; activity deletion is separate.
 
+The [M12 Lab form](docs/evidence/family-onboarding/README.md) accepts a synthetic alias and only the 6–11 test band. The server sets the Vietnam calendar. A random form UUID is used transiently with the authenticated parent and a purpose-separated MAC to derive the opaque child ID for retries. No raw form UUID or extra lookup is stored. Alias ciphertext is bound to parent and child. Age band ciphertext is bound to child. Only the scoped HTML view decrypts the label, with no alias in the inventory JSON or audit. The profile-level F4 entry records absence → created, direct peer IP, issuer, time and scope under the existing audit retention. No ActivityEvent is generated.
+
 | Inventory ID | Field | Purpose | Protection | Access | Retention/deletion | DM classification |
 |---|---|---|---|---|---|---|
 | `SERVER.Child.id` | `id` | child scope | ACL | S,P,C | Entity lifecycle above; Q4 | K |

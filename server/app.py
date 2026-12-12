@@ -25,6 +25,8 @@ from server.private_schema import migrate_private
 from server.enrollment_api import register_enrollment
 from server.privacy import create_private_app
 from server.dashboard_ui import register_dashboard
+from server.profile_ui import register_profiles
+from server.profiles import Profiles
 from server.parent_policy import ParentPolicies
 from server.parent_policy_api import register_parent_policy
 from server.parent_auth_schema import PARENT_AUTH_MIGRATION
@@ -92,6 +94,8 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         register_parent_auth(app,app.state.parent_auth,enrollment)
     commands = register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
                                    command_storage_key,deletions)
+    if parent_auth_key is not None and getattr(app.state, "audit_enabled", False):
+        register_profiles(app, Profiles(enrollment, deletions.events))
     return auth.lookup,commands
 
 

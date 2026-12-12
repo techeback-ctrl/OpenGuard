@@ -1,5 +1,15 @@
 # Traceability & Acceptance Matrix
 
+## M12 — Bằng chứng thực thi luồng tạo hồ sơ
+
+[tests/integration/test_ownership.py](../../tests/integration/test_ownership.py) · [biên bản và giới hạn](../../docs/evidence/family-onboarding/README.md). Các dòng dưới đây bổ sung đường dẫn chạy thực tế, giữ nguyên tiêu chí nghiệm thu và ID.
+
+| FR và AC | Task | Hành vi đã kiểm tra trong Lab |
+|---|---|---|
+| 009, 031, 041 | T010/T021, T011/T022 | Hai hồ sơ, hai phụ huynh, chọn đúng trẻ, mã một lần và từ chối truy cập chéo |
+| 035, 037 | T012/T023, T013/T024 | CLI với schema 11, đăng nhập bằng mật khẩu, Origin, CSRF, thu hồi phiên |
+| 040, 034 | T016/T027, T077/T084 | Biệt danh và nhóm tuổi được mã hóa, giao dịch có nhật ký, cùng bản ghi trên kênh phụ huynh và thiết bị |
+
 > Activity/Audit Final Integration Closure — [implementation and evidence](../../docs/evidence/activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12). FR-002/003/026 (AC-002/003/026; T054/T062/T071/T078) → test_request_activity.py, transactional events, retry/rollback/forgery; FR-037 (AC-037; T013/T024, M02) → test_child_web_session.py, test_child_web_browser.py, test_child_web_ipc.py, test_windows_product.py; FR-029 (AC-029; T075/T082) → test_deletion_receipt_lifecycle.py and existing deletion/report tests; FR-034 (AC-034; T077/T084) → retained scoped audit and independent receipt TTL. Hosted results cover Linux (540 passed, 26 skipped, 11 warnings at d4ad5fe), Windows loopback (340 passed at 04c0208) and SCM (six passed at 4615c65). Actual client and independent acceptance remain open.
 
 **Windows Agent scoped integration trace:** FR-009 -> test_agent_credentials.py/test_windows_credentials.py; FR-001/004/005/008/042 -> test_setup_ipc.py/test_product_ui.py/test_windows_product.py/test_scm_product.py; FR-011/038/040/044 -> test_managed_commands.py/test_managed_quota.py and credential vault tests. [Receipt](../../docs/evidence/windows-agent-integration/README.md). Core hosted GREEN; full product AC remains OPEN.
