@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Mở lại kho của Core trong Lab
+
+T031/T037, T035/T041, T056/T064 và T057/T065. Sau khi xác minh khóa chính sách, chỉ khởi tạo bộ kho cho lần dùng đầu tiên. Khi thư mục runtime đã tồn tại, phải có hàng đợi, sổ lệnh cùng bộ đếm quota và kho chính sách. Không tự thay thế kho thiếu, bảng đã mất hoặc bản ghi trạng thái bắt buộc bằng dữ liệu trống. Dừng trước các luồng đồng bộ nếu không mở lại được. Khi chạy, việc kết nối lại SQLite không tự tạo tệp đã mất. Yêu cầu mở lại của Service Lab (`require_existing`) bao gồm thư mục runtime của máy đã ghép.
+
+Giữ luồng ghép LAN đã có khi đang chờ cấp khóa riêng và chưa tạo thư mục runtime. Không khôi phục từ lịch sử, thay thế khóa, ghi thêm trường hay đặt lại quota. Kiểm tra cấu trúc hiện có không chứng minh được một bản sao đầy đủ đã cũ hoặc việc mất toàn bộ thư mục khi không có mốc độc lập.
+
 ## Quyết định đang xử lý khi quyền thay đổi trong Lab
 
 T044/T049, T045/T050, T056/T064 trong phạm vi Q1–Q3 và I-01. Trước khi yêu cầu ứng dụng thử tự đóng, kiểm tra lại danh tính đích, Service, phiên và chính sách sau khi hỏi trạng thái chạy. UNLOCK gỡ riêng khóa thủ công. Luật chặn riêng vẫn áp dụng. Không chờ thao tác của ứng dụng trong khi giữ khóa phiên.

@@ -2,7 +2,9 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
-> **P2 bàn giao · T044/T049, T045/T050 và T056/T064.** [Kiểm tra lại quyền trong lúc xử lý](../../docs/evidence/safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) ở ứng dụng thử, DNS và lệnh WSS. Dùng [gói r10](../../docs/evidence/windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) cho lượt thử tiếp theo. Chưa có kết quả tác động và khôi phục trên Windows Client.
+> **P2 và P3 bàn giao · T031/T037, T035/T041, T056/T064 và T057/T065.** [Mở lại kho Core](../../docs/evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) từ chối kho thiếu và giữ nguyên hạn mức đã hết khi trả lại đúng tệp thử. [Gói r11](../../docs/evidence/windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) cho VM được phép. Còn kiểm tra Windows Client, khởi động lại máy và phát hiện snapshot cũ.
+
+> **P2 bàn giao · T044/T049, T045/T050 và T056/T064.** [Kiểm tra lại quyền trong lúc xử lý](../../docs/evidence/safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) ở ứng dụng thử, DNS và lệnh WSS. [Gói r10](../../docs/evidence/windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) đã được kiểm tra ngoại tuyến. Chưa có kết quả tác động và khôi phục trên Windows Client.
 
 > **M12 và Q4-I · T011/T022, T015/T026, T075/T082 và T077/T084.** [Thu hồi riêng một thiết bị](../../docs/evidence/device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) đã thử với phiên trẻ, mất quyền WSS, khôi phục logic ứng dụng/DNS trong Core và giữ trạng thái xóa chờ. [Gói r9](../../docs/evidence/windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) đã được kiểm tra ngoại tuyến. Chưa nghiệm thu phục hồi hệ điều hành hoặc tái ghép.
 

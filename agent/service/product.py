@@ -38,7 +38,9 @@ class ProductRuntime:
         if type(transport) is LabServer:
             state = local_path(state)
         self.root=private_directory(state)
-        self.credentials=Credentials(transport,CredentialVault(self.root/"credentials",transport,initialize=initialize))
+        self._runtime_exists = (self.root/"runtime").exists()
+        first_use = initialize is True and not self._runtime_exists
+        self.credentials=Credentials(transport,CredentialVault(self.root/"credentials",transport,initialize=first_use))
         self.transport,self.pipe,self.identity=transport,pipe,identity
         self.signing_key,self.domains,self.dns_upstream=signing_key,tuple(domains),dns_upstream
         self.runtime=None
@@ -84,7 +86,9 @@ class ProductRuntime:
     def _run_agent(self,stop):
         self.phase="starting"
         self.runtime=build_agent(self.root,self.credentials.scope(),self.transport,self.credentials,
-                                 self.pipe,self.identity,self.signing_key,self.domains,self.dns_upstream)
+                                 self.pipe,self.identity,self.signing_key,self.domains,self.dns_upstream,
+                                 self._runtime_exists)
+        self._runtime_exists = True
         self.phase="running"
         return self.runtime.run(stop,self.agent_ready)
 

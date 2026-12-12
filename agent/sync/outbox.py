@@ -1,10 +1,10 @@
 """Encrypted, bounded SQLite outbox with one durable immutable pending batch."""
-import sqlite3
 import time
 import uuid
 from threading import RLock
 from contextlib import closing
 
+from agent.storage.database import connect_store, create_store, require_tables
 from shared.commands import timestamp, valid_command_id
 from shared.deletion import deletion_ack
 from shared.events import (ANCHOR_US, BATCH_MAX, QUEUE_MAX, RETENTION_US, domain_allowlist,
@@ -18,7 +18,8 @@ class StaleBatch(ValueError):
 
 
 class Outbox:
-    def __init__(self, path, device, child, storage_key, domains, *, synthetic=False, clock=time.monotonic):
+    def __init__(self, path, device, child, storage_key, domains, *, synthetic=False,
+                 clock=time.monotonic, initialize=None):
         if synthetic is not True or not valid_id(device) or not valid_id(child) or not valid_key(storage_key):
             raise ValueError("explicit synthetic outbox scope and key required")
         self.path, self.device, self.child, self.key = path, device, child, storage_key
@@ -26,26 +27,39 @@ class Outbox:
         self.anchor, self.last_tick = None, None
         self.generation,self.collection_floor = None,None
         self._time_lock = RLock()
-        with closing(self._connect()) as db:
+        create = create_store(path, initialize)
+        with closing(self._connect(create=create)) as db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("""CREATE TABLE IF NOT EXISTS sync_state (
-                slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
-            db.execute("""CREATE TABLE IF NOT EXISTS outbox_event (
-                event_key TEXT PRIMARY KEY NOT NULL, ts INTEGER NOT NULL,
-                interval_start INTEGER NOT NULL, sealed BLOB NOT NULL) STRICT""")
-            db.execute("""CREATE TABLE IF NOT EXISTS pending_batch (
-                slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
-            db.execute("""CREATE TABLE IF NOT EXISTS retention_floor (
-                slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
-            db.execute("INSERT OR IGNORE INTO sync_state VALUES (1,?)",
-                       (seal_json(None, self.key, self._aad("state")),))
+            if create:
+                self._initialize(db)
+            else:
+                require_tables(db, "sync_state", "outbox_event", "pending_batch", "retention_floor")
             state = self._state(db)
             if state is not None:
+                if db.execute("SELECT 1 FROM retention_floor WHERE slot=1").fetchone() is None:
+                    raise ValueError("missing outbox retention floor")
+                pending = self._batch_meta(db)
+                if pending is not None:
+                    for key in pending[2]:
+                        if db.execute("SELECT 1 FROM outbox_event WHERE event_key=?", (key,)).fetchone() is None:
+                            raise ValueError("pending batch lost an event")
                 self._prune(db, state["server_time_utc"], state["deleted_through"])
             db.commit()
 
-    def _connect(self):
-        db = sqlite3.connect(self.path, isolation_level=None)
+    def _initialize(self, db):
+        db.execute("""CREATE TABLE sync_state (
+            slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
+        db.execute("""CREATE TABLE outbox_event (
+            event_key TEXT PRIMARY KEY NOT NULL, ts INTEGER NOT NULL,
+            interval_start INTEGER NOT NULL, sealed BLOB NOT NULL) STRICT""")
+        db.execute("""CREATE TABLE pending_batch (
+            slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
+        db.execute("""CREATE TABLE retention_floor (
+            slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
+        db.execute("INSERT INTO sync_state VALUES (1,?)", (seal_json(None, self.key, self._aad("state")),))
+
+    def _connect(self, *, create=False):
+        db = connect_store(self.path, create=create)
         try:
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise RuntimeError("outbox WAL required")
@@ -60,8 +74,10 @@ class Outbox:
         return b"OGK-OUTBOX-LAB-V1\0" + canonical([self.device, self.child, purpose])
 
     def _state(self, db):
-        sealed = db.execute("SELECT sealed FROM sync_state WHERE slot=1").fetchone()[0]
-        value = open_json(sealed, self.key, self._aad("state"))
+        row = db.execute("SELECT sealed FROM sync_state WHERE slot=1").fetchone()
+        if row is None:
+            raise ValueError("missing synchronization state")
+        value = open_json(row[0], self.key, self._aad("state"))
         return None if value is None else validate_state(value, self.device, self.child)
 
     def estimated_now(self):

@@ -72,6 +72,12 @@ def await_start(server, worker, errors):
 
 
 def shutdown(server, worker, errors):
+    # A client context may have finished its close handshake while the TLS
+    # transport is still awaiting connection_lost on the server loop.
+    deadline = time.monotonic() + 1
+    while (server.server_state.connections and worker.is_alive()
+           and not errors and time.monotonic() < deadline):
+        time.sleep(.01)
     server.should_exit = True
     worker.join(JOIN_SECONDS)
     assert not worker.is_alive(), "TLS fixture thread did not stop"

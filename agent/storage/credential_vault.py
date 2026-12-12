@@ -1,9 +1,9 @@
 """Core-owned Windows credential vault: DPAPI key, private ACL, encrypted SQLite."""
 import secrets
-import sqlite3
 from contextlib import closing
 
 from agent.storage.acl import current_sid,private_directory,verify_private
+from agent.storage.database import connect_store
 from agent.storage.keys import load_key
 from agent.sync.credentials import valid_record
 from shared.policy import canonical,valid_hash
@@ -26,7 +26,7 @@ class CredentialVault:
         if exists:
             verify_private(self.path,self.owner)
         self.key=load_key(self.root,"credential-vault",initialize=initialize and not exists)
-        with closing(self._connect()) as db:
+        with closing(self._connect(create=not exists)) as db:
             db.execute("BEGIN IMMEDIATE")
             if not exists:
                 db.execute("CREATE TABLE credential_state(slot INTEGER PRIMARY KEY CHECK(slot=1),sealed BLOB NOT NULL) STRICT")
@@ -36,8 +36,8 @@ class CredentialVault:
             self.fingerprint=state["fingerprint"]
             db.commit()
 
-    def _connect(self):
-        db=sqlite3.connect(self.path,isolation_level=None)
+    def _connect(self, *, create=False):
+        db=connect_store(self.path, create=create)
         try:
             verify_private(self.path,self.owner)
             if db.execute("PRAGMA journal_mode=WAL").fetchone()!=("wal",):

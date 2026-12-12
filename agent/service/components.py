@@ -5,7 +5,7 @@ from agent.storage.acl import current_sid,private_directory,verify_private
 from agent.storage.keys import load_key
 from agent.sync.command_journal import CommandJournal
 from agent.sync.heartbeat import Heartbeat
-from agent.sync.lab_server import LabServer, scoped_key
+from agent.sync.lab_server import scoped_key
 from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
 from agent.sync.activity import ActivityProducer
@@ -15,40 +15,47 @@ from agent.time.quota import QuotaEngine
 from agent.time.runtime import QuotaRuntime
 
 
-def build_quota(state,scope,transport,session,signing_key):
+def build_quota(state,scope,transport,session,signing_key,*,initialize):
+    if not initialize and not (state/"quota").is_dir():
+        raise ValueError("missing quota storage")
     root=private_directory(state/"quota")
     paths=(root/"command.db",root/"policy.db")
-    exists=[path.exists() for path in paths]
-    if any(exists) and not all(exists):
-        raise ValueError("incomplete quota storage")
-    initialize=not any(exists)
     for path in paths:
-        if path.exists():
+        if not initialize:
+            if not path.is_file():
+                raise ValueError("incomplete quota storage")
             verify_private(path,current_sid())
     journal_key=load_key(root,"quota-journal",initialize=initialize)
     cache_key=load_key(root,"quota-policy",initialize=initialize)
     device,child=scope["device_id"],scope["child_id"]
-    journal=CommandJournal(paths[0],device,child,journal_key,synthetic=True)
-    cache=PolicyCache(paths[1],device,child,signing_key,cache_key)
-    if type(transport) is LabServer and not initialize:
-        # Verify the saved signature before any network or upload worker can start.
-        cache.current()
+    journal=CommandJournal(paths[0],device,child,journal_key,synthetic=True,initialize=initialize)
+    cache=PolicyCache(paths[1],device,child,signing_key,cache_key,initialize=initialize)
     engine=QuotaEngine(journal,cache,synthetic=True,initialize=initialize)
+    if not initialize and cache.current() is None and engine.store.snapshot()["day"] is not None:
+        # The first verified quota tick can only occur after storing a policy.
+        raise ValueError("missing previously active policy")
     for path in paths:
         verify_private(path,current_sid())
     return ManagedQuota(QuotaRuntime(engine,SyncCycle(Heartbeat(transport),PolicySync(transport,cache))),session)
 
 
-def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None):
+def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None,
+                require_existing=False):
     signing_key = scoped_key(transport, credentials, scope, signing_key)
+    initialize = not (state/"runtime").exists()
+    if require_existing and initialize:
+        raise ValueError("existing runtime missing")
     root=private_directory(state/"runtime")
     path=root/"outbox.db"
-    if path.exists():
+    if not initialize:
+        if not path.is_file():
+            raise ValueError("incomplete runtime storage")
         verify_private(path,current_sid())
-    activity=load_key(root,"activity",initialize=not path.exists())
-    outbox=Outbox(path,scope["device_id"],scope["child_id"],activity,domains,synthetic=True)
+    activity=load_key(root,"activity",initialize=initialize)
+    quota=build_quota(root,scope,transport,identity[1],signing_key,initialize=initialize)
+    outbox=Outbox(path,scope["device_id"],scope["child_id"],activity,domains,
+                  synthetic=True,initialize=initialize)
     verify_private(path,current_sid())
-    quota=build_quota(root,scope,transport,identity[1],signing_key)
     quota.activity=ActivityProducer(outbox)
     uri=f"wss://{transport.host}:{transport.port}/commands"
     command=RotatingCommandClient(uri,transport.cafile,transport.pin,quota.runtime.engine.journal)

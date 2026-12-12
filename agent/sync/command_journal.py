@@ -1,9 +1,9 @@
 """Durable synthetic command effects and receipt journal; no native enforcement."""
-import sqlite3
 from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
-from pathlib import Path
+
+from agent.storage.database import connect_store, create_store, require_tables
 
 from shared.commands import (RETENTION_US, ack_matches, local_day, timestamp,
                              valid_command, valid_command_id)
@@ -22,26 +22,28 @@ class CommandLease:
 
 
 class CommandJournal:
-    def __init__(self, path, device, child, key, *, synthetic=False):
+    def __init__(self, path, device, child, key, *, synthetic=False, initialize=None):
         if synthetic is not True or not valid_id(device) or not valid_id(child) or not valid_key(key):
             raise ValueError("explicit scoped synthetic journal configuration required")
         self.path, self.device, self.child, self.key = path, device, child, key
-        initialize = not Path(path).exists()
-        with closing(self._connect()) as db:
+        initialize = create_store(path, initialize)
+        with closing(self._connect(create=initialize)) as db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("""CREATE TABLE IF NOT EXISTS lab_command_state (
-                slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
-            db.execute("""CREATE TABLE IF NOT EXISTS lab_command_receipt (
-                command_id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL,
-                sealed BLOB NOT NULL, confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1))) STRICT""")
             if initialize:
+                db.execute("""CREATE TABLE lab_command_state (
+                    slot INTEGER PRIMARY KEY CHECK(slot=1), sealed BLOB NOT NULL) STRICT""")
+                db.execute("""CREATE TABLE lab_command_receipt (
+                    command_id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL,
+                    sealed BLOB NOT NULL, confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1))) STRICT""")
                 db.execute("INSERT INTO lab_command_state VALUES (1,?)",
                            (seal_json(INITIAL, key, self._aad("state")),))
+            else:
+                require_tables(db, "lab_command_state", "lab_command_receipt")
             self._state(db)
             db.commit()
 
-    def _connect(self):
-        db = sqlite3.connect(self.path, isolation_level=None)
+    def _connect(self, *, create=False):
+        db = connect_store(self.path, create=create)
         try:
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise RuntimeError("journal WAL required")

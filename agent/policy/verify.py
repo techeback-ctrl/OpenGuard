@@ -1,27 +1,31 @@
 """Encrypted single-current-policy cache; monotonic revision across normal restart."""
 import hmac
-import sqlite3
 from contextlib import closing
 
+from agent.storage.database import connect_store, create_store, require_tables
 from shared.policy import canonical, valid_id, valid_key, verify_policy
 from shared.policy_crypto import open_json, seal_json
 
 
 class PolicyCache:
-    def __init__(self, path, device_id, child_id, signing_key, storage_key):
+    def __init__(self, path, device_id, child_id, signing_key, storage_key, *, initialize=None):
         if not valid_id(device_id) or not valid_id(child_id):
             raise ValueError("explicit device and child scope required")
         if not valid_key(signing_key) or not valid_key(storage_key) or signing_key == storage_key:
             raise ValueError("distinct explicit policy and storage keys required")
         self.path, self.device, self.child = path, device_id, child_id
         self.signing_key, self.storage_key = signing_key, storage_key
-        with closing(self._connect()) as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS current_policy (
+        create = create_store(path, initialize)
+        with closing(self._connect(create=create)) as db:
+            if not create:
+                require_tables(db, "current_policy")
+                return
+            db.execute("""CREATE TABLE current_policy (
                 slot INTEGER PRIMARY KEY CHECK(slot=1), version INTEGER NOT NULL CHECK(version>0),
                 sealed BLOB NOT NULL CHECK(length(sealed)>=29)) STRICT""")
 
-    def _connect(self):
-        db = sqlite3.connect(self.path, isolation_level=None)
+    def _connect(self, *, create=False):
+        db = connect_store(self.path, create=create)
         try:
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise RuntimeError("policy cache WAL required")

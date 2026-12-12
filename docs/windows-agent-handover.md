@@ -28,6 +28,12 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ## Lab operation (existing disposable SCM harness)
 
+### Restart with existing state
+
+An explicitly reopened, paired SCM Lab fixture needs the original runtime directory. If the credential vault, quota counters, command receipts, policy store or outbox are missing or inconsistent, stop the run. Preserve the protected files and let the authorized lab administrator investigate. Never delete the remaining state, copy a database from another device or request a fresh quota to get past the error.
+
+Before resuming, check that an existing LOCK, exhausted quota, expired grace period and the pending batch survive together. UNLOCK alone must leave an exhausted device restricted. Simulate missing files only in disposable synthetic fixtures. A LAN client awaiting its first policy key can still lack a runtime directory. Without an independent record, a missing directory alone cannot establish first use. See [the restart evidence](evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) in the checkout.
+
 ### Separate LAN integration check
 
 The Windows SCM v3 fixture below remains loopback-only. The source API `ProductRuntime.for_lan_lab` connects Core components to the [isolated Lab Server](evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) with an explicit private IPv4 address, port, local CA certificate and one or two preapproved leaf digests. Only a trusted Core caller can supply the device key lookup. It receives the paired device and child IDs. It must return only that device's 32-byte policy key, never a Server master key. A missing key stops startup. Preserve the paired vault and investigate provisioning before restarting.

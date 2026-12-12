@@ -536,6 +536,8 @@ Storage: RAM preferred; optional encrypted SQLite if needed. Flow: Scoped Server
 
 ### Agent SQLite columns in the Lab
 
+Khi mở lại, Core [kiểm tra tính đầy đủ của kho](docs/evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) trước khi chạy đồng bộ. Với lô chờ, đọc metadata đã xác thực và kiểm tra khóa hàng còn tồn tại bằng `SELECT 1`. Bước kiểm tra này không giải mã nội dung sự kiện. Không thêm tệp đánh dấu, cột hay lịch sử để xác nhận lần khởi tạo.
+
 Đường dẫn tương đối từ thư mục riêng của ProductRuntime. [Kiểm tra các kho đang mở](tests/contract/test_agent_inventory.py) dùng SQLite thật với lớp Windows và phản hồi ghép nối giả lập. Chỉ Core Service được thao tác trực tiếp. Mỗi cột `sealed` dùng AES-256-GCM, các cột còn lại cần ACL trên DB, WAL và SHM. Tên nhóm là tham chiếu tới mục đích đã duyệt. Bảng này mô tả những gì có trong mã, không phê duyệt trường mới.
 
 | Tệp | Bảng | Nhóm | Cột và kiểu | Mục đích và nội dung bên trong | Bảo vệ và quyền truy cập | Vòng đời |

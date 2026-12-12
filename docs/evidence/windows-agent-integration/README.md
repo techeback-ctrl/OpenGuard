@@ -1,5 +1,42 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Mở lại kho khi thiếu dữ liệu
+
+**PARTIAL · P2 và P3 bàn giao.** Đầu vào [d7fdc43](https://github.com/techeback-ctrl/OpenGuard/commit/d7fdc43d360462ad3044fce18c25489203750dfe), nhánh `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam, macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Theo Q1-A/B, Q2, Q4-E/G/H và Q5. T031/T037, T035/T041, T056/T064, T057/T065, liên quan T076/T083, FR/AC-014, 018, 011, 012, 030. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#mở-lại-kho-của-core-trong-lab) và [hướng dẫn](../../windows-agent-handover.md#restart-with-existing-state).
+
+### Hành vi và phép thử
+
+[Kiểm thử khởi động lại](../../../tests/integration/test_core_storage_restart.py) dùng tệp thật trong thư mục tạm, đường dẫn tiếng Việt có dấu cách, ký tự # và %. Chính sách có chữ ký. Quota thử một giây, sau đó tiến đồng hồ đến khi hết 60 giây ân hạn. Ghi LOCK và một lô đang chờ. Kiểm tra độc lập với bài demo ba phút. Mô phỏng trạng thái đăng nhập, ACL, DPAPI, phản hồi ghép máy, đồng hồ và điểm bắt đầu worker. Không thay đổi máy thật.
+
+- Trước khi sửa, [Core](../../../agent/service/components.py) có thể tạo lại cặp `command.db` và `policy.db` đã mất dù kho ghép và hàng đợi vẫn còn. [Bộ thử khóa](../../../tests/conftest.py) trước đó từ chối mở lại khóa nếu cho phép tạo. Đã sửa để phản ánh đúng [hành vi mở khóa đã có](../../../agent/storage/keys.py).
+- [Bộ mở SQLite](../../../agent/storage/database.py) dùng URI mã hóa đường dẫn và chế độ rw khi mở lại. Chỉ khởi tạo lúc tạo kho mới. Từ chối mất tệp trong quá trình chạy ở cả bốn DB. Không tự tạo kho thông tin xác thực mới trên runtime cũ. Khi Service Lab yêu cầu mở lại trạng thái đã ghép, [kiểm tra cả thư mục runtime](../../../tools/scm_lab/product_runtime.py).
+- Thử tách riêng từng tệp, cả cặp quota, cả ba DB runtime, cả thư mục quota, tám bảng và các bản ghi bắt buộc. Khi thiếu kho, không khởi động đồng bộ. Trả lại đúng tệp thử rồi mở lại, bộ đếm, khóa, biên nhận và lô chờ khớp dữ liệu cũ kể cả khóa chống trùng. Phải xác minh lại giờ trước khi dùng. UNLOCK gỡ khóa thủ công và quota vẫn hết.
+- [Hàng đợi](../../../agent/sync/outbox.py) từ chối lô mất sự kiện, chỉ kiểm tra tồn tại theo khóa hàng ở bước này. Bài thử buộc thất bại nếu giải mã sự kiện trước khi tái xác thực. Giữ nguyên [kiểm kê bốn kho](../../../PRIVACY.md#agent-sqlite-columns-in-the-lab). Không quét tệp ngoài thư mục thử hoặc tạo bảng đánh dấu lần mở.
+
+### Nhật ký kỹ thuật
+
+| Lượt | Kết quả |
+|---|---|
+| RED lần đầu | 16 lỗi, 5 đạt trong 1,11 giây. Mất hai tệp quota vẫn gọi điểm khởi động. Mất hàng đợi, bảng hoặc tệp đang dùng có thể tạo lại kho rỗng. |
+| GREEN và kiểm tra bổ sung | 113/113 đạt trong 4,62 giây. Thêm trường hợp mất mốc dọn, mất chính sách sau khi đã tính quota, mất kho thông tin xác thực và thiếu sự kiện. 4 lỗi và 22 đạt trong 1,06 giây. Sau sửa 118/118 đạt trong 2,77 giây. |
+| RED và GREEN lần cuối | Hai lỗi trong 0,34 giây khi kiểm tra lô giải mã nội dung không cần thiết và thư mục biến mất sau mở kho. Tệp kiểm thử đạt 28/28 trong 1,14 giây sau sửa. |
+| Hồi quy trước chỉnh bộ thử | Lượt nhóm 205 đạt, một lỗi khi dừng TLS trong 37,07 giây. Hồi quy 1.149 đạt, 28 bỏ qua, một lỗi khi dừng TLS trong 225,47 giây. Cả hai lượt trả mã 1. |
+| Dừng máy chủ thử | [Điều phối kết thúc](../../../tests/integration/tls_fixture.py) từng yêu cầu dừng lúc kết nối còn đang đóng. Quan sát InvalidState từ luồng Server ở hai ca stop và hidden. [Thử thứ tự](../../../tests/integration/test_tls_teardown.py) có 1 lỗi, 2 đạt trong 0,06 giây. Thêm thời gian chờ kết nối tối đa một giây trước yêu cầu dừng. Giữ nguyên các kiểm tra lỗi, rò kết nối và tác vụ. Đạt 3/3 trong 0,04 giây. Chỉ điều chỉnh fixture, không thay máy chủ sản phẩm hay phụ thuộc. |
+| Thử lại | 208/208 đạt trong 37,83 giây. Ba tiến trình chạy riêng ba ca `-k rechecks_before_owned_close` của test_product_journey đều đạt trong 23,38, 16,31 và 18,68 giây. Truy vết và Spec Kit 5/5 đạt trong 1,94 giây. |
+| Hồi quy sau sửa bộ thử TLS | 1.151 đạt, 28 bỏ qua, một lỗi trong 400,86 giây, mã 1. Không lặp lỗi TLS. Trong test_loopback_ptr_diagnostic_local_only, cổng TCP tạm được cấp nhưng UDP cùng số đang bận, errno 48. Chạy riêng test_dns_proxy.py và test_dns_service.py đạt 24/24 trong 4,00 giây. Không đổi ngưỡng hoặc bỏ ca kiểm tra. |
+| Đối chiếu sau cập nhật hồ sơ | 41/41 ca kiểm kê, truy vết, Spec Kit và gói nguồn đạt trong 7,75 giây. |
+| Hồi quy cuối | Chạy riêng sau nhóm DNS, 1.152 đạt, 0 lỗi và 28 bỏ qua trong 314,67 giây, mã 0. Có 26 ca Windows và 2 ca trình duyệt Linux cô lập. Xung đột giữa cổng tạm UDP/TCP chưa được xử lý ở mốc này. |
+| Đóng gói | Wheel SHA-256 `d1aa0c4131f000e9452be981acf7c736cc3790fb5b6018962fa6edb6eb03558b`, đối chiếu 180 tệp, hai cảnh báo bỏ qua biên dịch bytecode do -B. [Gói r11](../windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) khớp checkout. |
+| Tĩnh | 12 tệp Python, tối đa 339 dòng/tệp và 33 dòng/hàm. SHA-256 của danh sách băm mã và kiểm thử theo LC_ALL=C là `d7a1f403142a7bcab7e6d4db442c231bc0cb674770225472f5bdd41a671ba4d4`. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_core_storage_restart.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_tls_teardown.py tests/integration/test_core_storage_restart.py tests/integration/test_product_lan.py tests/integration/test_product_journey.py tests/integration/test_pin_rotation.py tests/integration/test_offline_sync.py tests/unit/test_event_outbox.py tests/unit/test_quota_engine.py tests/unit/test_command_journal.py tests/unit/test_retention_scheduler.py tests/contract/test_policy_integrity.py tests/contract/test_agent_inventory.py tests/unit/test_agent_bundle.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+**Còn mở.** Mất cả thư mục runtime trước khi mở Core LAN vẫn có thể trùng với tình trạng ghép mới đang đợi khóa. Khi không có dấu mốc độc lập chưa phân biệt được hai trường hợp này hoặc snapshot cũ nhất quán. Không phục hồi từ bản sao thật, không tự dọn khi khởi tạo dở. Kiểm thử kiểm tra tệp, một số liên kết và mốc, không phát hiện mọi dạng mất dữ liệu. Chưa có thử mất điện, WAL và ACL thực, hiệu lực qua reboot hoặc dừng WSS sản phẩm trên Windows Client. Cần nghiệm thu độc lập. Không đóng AC, task hay gate.
+
 ## Kết nối Core với Server LAN
 
 **PARTIAL · P1 bàn giao.** Đầu vào [8f17452](https://github.com/techeback-ctrl/OpenGuard/commit/8f17452ab2f39bf6e95a316b6de6a7b4a2f07b7d), nhánh `codex/ogk-handover-19899db`. Chạy ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72 với CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1 và Uvicorn 0.56.0. Dùng DB trống, tài khoản tổng hợp và CA tạm. Không mở cổng LAN, không sử dụng tài khoản trẻ hoặc điều khiển hệ điều hành.

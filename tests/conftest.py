@@ -70,8 +70,8 @@ def synthetic_agent_storage(monkeypatch):
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
         return path
     def load(path, name, *, initialize):
-        if initialize:
-            assert name not in keys
+        # Match load_key: initialize allows creation but reopens an existing key.
+        if initialize and name not in keys:
             keys[name] = secrets.token_bytes(32)
         return keys[name]
     monkeypatch.setattr(ipc, "safe_sid", lambda value: value)

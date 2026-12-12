@@ -30,6 +30,9 @@ def product_runtime(root,state,config):
     transport=PinnedHTTPS(f"https://localhost:{network['port']}",cafile,network["pin"])
     pipe="ogk-report-"+config["name"].split("-")[-1]
     upstream=("127.0.0.1",network["dns_lab_port"]) if "dns_lab_port" in network else None
-    return ProductRuntime(state/"product",transport,pipe,(config["sid"],config["session"]),
+    core = ProductRuntime(state/"product",transport,pipe,(config["sid"],config["session"]),
                           SIGNING_FIXTURE,("school.test",),dns_upstream=upstream,
                           initialize=not config["require_existing"],synthetic=True)
+    if config["require_existing"] and core.credentials.scope() and not (core.root/"runtime").is_dir():
+        raise ValueError("paired runtime missing on Service restart")
+    return core

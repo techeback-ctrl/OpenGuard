@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 và P3 bàn giao · Giữ hạn mức khi khởi động lại
+
+[Kiểm thử 28 ca mất hoặc hỏng kho](windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) gồm mất cặp DB quota và chính sách, mất lô chờ, mất kho thông tin xác thực và kiểm tra không giải mã nội dung lúc đối chiếu. [Gói r11](windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) và hướng dẫn đã cập nhật. Còn thiếu kiểm chứng thời gian sau khi mất điện, ACL và DPAPI trên Windows.
+
 ## P2 bàn giao · Đổi quyền trong lúc xử lý ứng dụng, DNS và lệnh
 
 [Biên bản và lệnh tái hiện](safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) gồm 32 ca mới, nhóm 205/205 đạt. Thử UNLOCK đến giữa bước kiểm tra ứng dụng, DNS thay chính sách trong khi ghi sự kiện, lệnh hết hạn và phiên mất quyền trong khi chờ SQLite. [Gói r10](windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) đã kiểm tra ngoại tuyến. Còn phép đo tác động và khôi phục trên Windows 10/11.
