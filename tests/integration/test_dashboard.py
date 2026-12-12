@@ -64,3 +64,29 @@ def test_dashboard_revoked_session_and_assets(lab,endpoint):
     with closing(connect(lab[0])) as db:
         db.execute("UPDATE session SET revoked_at=0 WHERE session_id_digest=?",(digest(SESSION),))
     assert snapshot(endpoint)[0]==403
+
+
+def test_pairing_initial_markup_is_fail_closed(lab,endpoint):
+    from html.parser import HTMLParser
+
+    class Buttons(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.root,self.pair,self.submit = None,[],None
+
+        def handle_starttag(self,tag,attrs):
+            values=dict(attrs)
+            if values.get("id")=="dashboard":
+                self.root=values
+            if tag=="button" and "data-pair-child" in values:
+                self.pair.append(values)
+            if tag=="button" and values.get("id")=="pair-submit":
+                self.submit=values
+
+    code,_,page=read_page(endpoint,"/ui/parent")
+    assert code==200
+    parsed=Buttons()
+    parsed.feed(page)
+    assert parsed.root["data-pair-ready"]=="false"
+    assert parsed.pair and all("disabled" in b for b in parsed.pair)
+    assert "disabled" in parsed.submit

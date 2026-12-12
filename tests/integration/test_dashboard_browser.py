@@ -80,7 +80,7 @@ def test_mobile_pairing_from_dashboard(lab,endpoint,tmp_path):
     origin = f"https://localhost:{endpoint[0]}"
     with Browser(binary,tmp_path/"pairing-profile",tmp_path/"certs"/"server.pem") as browser:
         browser.mobile()
-        visit(browser,origin+"/ui/parent","document.querySelector('[data-pair-child]')")
+        visit(browser,origin+"/ui/parent","document.querySelector('#dashboard')?.dataset.pairReady==='true' && !document.querySelector('[data-pair-child]').disabled")
         browser.value("document.querySelector('[data-pair-child]').click();document.querySelector('#pair-consent').click();document.querySelector('#pair-submit').click()")
         browser.wait("document.querySelector('#pair-result').textContent.startsWith('Mã: ')")
         code = browser.value("document.querySelector('#pair-result').textContent.split(' ')[1]")
