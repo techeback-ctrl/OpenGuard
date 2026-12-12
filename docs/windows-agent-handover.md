@@ -21,8 +21,14 @@ For the visible UI of an already registered and explicitly authorized Lab servic
 
 1. Parent logs into Server Dashboard, selects the child and consents to create a one-time eight-character code. Child/operator sees the Status UI, enters code and explicitly consents. Pairing is performed in the Service, not UI. Never put code or credentials in a command line, log or shared file.
 2. Once the product runtime is ready, the Status UI shows credential state, verified heartbeat, confirmed policy version when available, and DNS Lab listener readiness; these are separate from effective OS enforcement. Parent publishes a policy; the existing pinned heartbeat/sync obtains it. An unavailable Status UI or notification icon prevents the product sampler from granting visible scope.
-3. Open the separate Góc của em window to see reports or send a structured request. Closing it leaves the Status UI visible. Closing/minimizing Status UI or losing notification readiness releases the short observation lease; no hidden quota monitoring. Normal close removes the icon.
+3. Open Góc của em from the visible Status UI using a dedicated interactive Standard User account. The CLI checks membership in Administrators, including filtered tokens, and refuses session zero. The child dashboard runs in a separate Python process. A second click focuses the same instance. Close it and verify the Status UI and its notification icon remain visible. Closing or minimizing Status UI or losing notification readiness releases the short observation lease. Normal close removes the icon.
 4. Operator stops the explicitly owned service using normal SCM controls, waits for all workers and sockets to exit, verifies no residual OGK-owned service or test state, and performs approved cleanup. No service self-start, forced reboot, process-hiding, host DNS/firewall/registry change, or automatic uninstall of unrelated software.
+
+## Verify the child process on an authorized client
+
+Record the three distinct process IDs and roles for Core, Status UI and Góc của em. Verify the two UIs run as the intended standard account in the same interactive session. Never include pairing codes, tickets or credentials in evidence. Inspect the four dashboard tabs. Test closing, reopening and losing the child process while Status UI remains visible. Verify no automatic relaunch. Close Status UI and verify the dashboard and any in-flight requests have ended. Repeat with loss of authorization and a Service restart. A stale dashboard must close before a new one opens on the new Service. A transient disconnect alone should not reassign the device.
+
+The UI panel fixture in `tests/integration/test_windows_product.py` uses one Tk interpreter so it can inspect widget callbacks. Only the actual CLI above exercises the two UI processes with SCM. See [current evidence and limits](evidence/windows-agent-integration/README.md#tiến-trình-góc-của-em).
 
 ## Final installer and client acceptance still required
 

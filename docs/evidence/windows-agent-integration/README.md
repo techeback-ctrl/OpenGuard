@@ -1,5 +1,24 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Tiến trình Góc của em
+
+T009/T020, FR-008/AC-008 và FR-042/AC-042, I-01 và III.8. Đầu vào [93a3645](https://github.com/techeback-ctrl/OpenGuard/commit/93a3645b98d925bfeac592995343b91ee8ce2e79), nhánh `codex/ogk-handover-19899db`. 12-12-2026 UTC, macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, tài khoản và dữ liệu tổng hợp.
+
+[Điểm vào Status UI](../../../agent/tray/product.py) chỉ khởi tạo hai client cho ghép nối/trạng thái và quota. Cả hai UI kiểm tra phiên tương tác và từ chối token chứa nhóm Administrators, kể cả khi nhóm chỉ dùng để từ chối quyền. [Bộ điều khiển](../../../agent/tray/dashboard_process.py) dùng spawn với tên dịch vụ lab đã kiểm tra, PID Service đối chiếu từ SCM và hai tín hiệu đóng/đưa lên trước. Không chuyển mã, khóa, dữ liệu báo cáo hoặc đối tượng Tk từ cha. [Góc của em](../../../agent/tray/child_dashboard.py) tự tạo bốn client theo phạm vi, kiểm tra đúng Service trước và sau IPC. Việc tách client không thay cơ chế xác thực SID, phiên và thao tác tại Core.
+
+Chỉ mở từ thao tác người dùng sau ghép nối. Nhấn lại đưa cửa sổ đã có lên trước. Khi mất phiên, nhận trạng thái từ chối, đổi thiết bị hoặc PID Service, Status UI yêu cầu đóng cửa sổ cũ. Mất mạng đơn thuần với thiết bị đã ghép không đổi chủ thể. Vòng lặp giao diện con kiểm tra tín hiệu đóng và tình trạng tiến trình cha mỗi 150 ms khi vòng lặp có thể chạy. Gỡ callback, đóng bốn bảng và xóa mã web khi thoát. Không buộc kết thúc tiến trình, không tự mở lại. Worker đang chờ IPC có thể cần chờ hết thời gian chờ trước khi tiến trình thoát.
+
+| Bước | Kết quả |
+|---|---|
+| RED · [test_dashboard_process.py](../../../tests/unit/test_dashboard_process.py) | Sau khi tách lỗi môi trường thiếu Tk khỏi fixture, 11 lỗi hành vi trong 0,13 giây, gồm tự tạo Toplevel, cho phép mở sau khi mất quyền và thiếu phản hồi lỗi. |
+| GREEN · thêm [test_dashboard_lifecycle.py](../../../tests/unit/test_dashboard_lifecycle.py), test_product_ui.py và test_scm_client.py trong tests/unit | 30 đạt trong 0,57 giây. Hai lần spawn thật để kiểm tra mở trùng, đổi thiết bị và đóng. |
+| RED bổ sung, GREEN | 2 lỗi trong 0,10 giây vì chưa giữ PID từ lần xác minh Service. Sau sửa 32 đạt, sau khi thêm vòng lặp con mô phỏng và thoát lỗi đạt 34 trong 0,95 giây. Cùng kiểm tra truy xuất tài liệu đạt 37 trong 1,35 giây. |
+| Hồi quy · `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` | 714 đạt, 0 lỗi, 28 bỏ qua trong 119,95 giây. 26 ca Windows và hai bài DNS cần trình duyệt trên Linux cô lập. |
+| [Cài wheel ngoại tuyến](../wheel-install/README.md) | 174 tệp khớp. SHA-256 `f3b0128d730e3f67d7546521e2dae0ea52dff39da661ebef8efd65e3bf6cf40a`. Hai cảnh báo không biên dịch bytecode vì -B. |
+| Tĩnh | Bảy tệp Python, tối đa 299 dòng/tệp và 39 dòng/hàm. SHA-256 danh sách `shasum -a 256` theo đường dẫn là `eb0470d4f2e428b1fc37ec3a3e19562667cdca323317ccf554d73e97cddba1d0`. |
+
+**PARTIAL.** Python tạo tiến trình thật với Tk và Win32 mô phỏng. [Bài Windows cũ](../../../tests/integration/test_windows_product.py) dùng adapter trong tiến trình kiểm thử để tiếp tục kiểm tra widget, chưa chạy lại. [Quy trình Client](../../windows-agent-handover.md#verify-the-child-process-on-an-authorized-client) yêu cầu kiểm tra riêng ba tiến trình, Standard User, xử lý mất cha, restart, khay hệ thống, ACL và xóa dữ liệu hiển thị. Còn thiếu kiểm tra nhận dạng khi tái sử dụng PID, chính sách offline, bản cài và đánh giá độc lập. Không chạy CI, cài Service hoặc bật hạn chế.
+
 ## Ghép nối có xác nhận trên Status UI
 
 T010/T021 và T009/T020, FR-009/AC-009 và FR-008/AC-008, phạm vi nhập mã và IPC. Nhánh `codex/ogk-handover-19899db`, đầu vào [4b04450](https://github.com/techeback-ctrl/OpenGuard/commit/4b04450f2ef38a02c8608cd87a7aacf94d25f9db), 12-12-2026 UTC. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Tài khoản và mã thử tổng hợp.

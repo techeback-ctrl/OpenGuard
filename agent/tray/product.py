@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
-from agent.tray.reports import ReportPanel
-from agent.tray.requests import RequestPanel
-from agent.tray.scm_client import ScmSetupClient,ScmReportClient,ScmQuotaClient,ScmRequestClient,ScmAuditClient,ScmChildWebClient
+from agent.tray.child_dashboard import require_standard_user
+from agent.tray.dashboard_process import DashboardProcess
+from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, service_pipe
 from agent.tray.setup import SetupPanel
 from agent.time.windows_session import WindowsSampler
 
@@ -16,7 +16,7 @@ def child_enabled(button):
 
 
 class ProductWindow:
-    def __init__(self,window,clients):
+    def __init__(self,window,clients,dashboard):
         from tkinter import ttk
 
         self.window,self.clients=window,clients
@@ -24,8 +24,8 @@ class ProductWindow:
         window.geometry("660x420")
         window.minsize(420,320)
         self.icon=NotificationIcon()
-        self.quota,self.child,self.job=None,None,None
-        self.child_panels=()
+        self.quota,self.job=None,None
+        self.dashboard=dashboard
         self.closed=False
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
@@ -33,6 +33,8 @@ class ProductWindow:
         self.icon_notice.pack(fill="x",padx=12)
         self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
         self.child_button.pack(pady=8)
+        self.dashboard_notice=ttk.Label(window,wraplength=400)
+        self.dashboard_notice.pack(anchor="w",padx=12)
         window.protocol("WM_DELETE_WINDOW",self.close)
         window.bind("<Destroy>",self.destroyed,add="+")
         self.tick()
@@ -41,7 +43,10 @@ class ProductWindow:
         if not hasattr(self,"child_button") or self.closed:
             return
         running=model["runtime"]=="running" and model["paired"]
-        self.child_button.state(("!disabled",) if running else ("disabled",))
+        allowed=(running and model["state"] in ("connected","offline")
+                 and model["heartbeat"] not in ("untrusted","unauthorized"))
+        self.dashboard.bind_device(model["device_id"] if allowed else None)
+        self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if running and self.quota is None:
             sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler)
@@ -51,59 +56,18 @@ class ProductWindow:
                 self.quota.dispose()
                 self.quota.frame.destroy()
                 self.quota=None
-            self.close_child()
 
     def open_child(self):
-        import tkinter as tk
-        from tkinter import ttk
-
         if self.closed or not child_enabled(self.child_button):
             return
-        if self.child is not None:
-            self.child.lift()
-            return
-        child=tk.Toplevel(self.window)
-        self.child=child
-        child.title("OpenGuard Kids - Góc của em")
-        child.geometry("660x620")
-        child.protocol("WM_DELETE_WINDOW",self.close_child)
-        child.bind("<Destroy>",self.child_destroyed,add="+")
-        tabs=ttk.Notebook(child)
-        reports=ReportPanel(tabs,self.clients.report.read)
-        requests=RequestPanel(tabs,self.clients.requests)
-        self.child_panels=(reports,requests)
-        tabs.add(reports.frame,text="Báo cáo")
-        tabs.add(requests.frame,text="Yêu cầu")
-        if getattr(self.clients,"audit",None) is not None:
-            from agent.tray.audit import AuditPanel
-            audit=AuditPanel(tabs,self.clients.audit.read_audit)
-            self.child_panels=(*self.child_panels,audit)
-            tabs.add(audit.frame,text="Lịch sử")
-        if getattr(self.clients,"web",None) is not None:
-            from agent.tray.child_web import WebSessionPanel
-            web=WebSessionPanel(tabs,self.clients.web)
-            self.child_panels=(*self.child_panels,web)
-            tabs.add(web.frame,text="Phiên web")
-        tabs.pack(fill="both",expand=True)
-
-    def child_destroyed(self,event):
-        if event.widget is self.child:
-            self.child=None
-            for panel in self.child_panels:
-                panel.dispose()
-            self.child_panels=()
-
-    def close_child(self):
-        child,self.child=self.child,None
-        panels,self.child_panels=self.child_panels,()
-        for panel in panels:
-            panel.dispose()
-        if child is not None:
-            child.destroy()
+        message="" if self.dashboard.open() else "Chưa mở được Góc của em. Vui lòng thử lại."
+        self.dashboard_notice.configure(text=message)
 
     def tick(self):
         if self.closed:
             return
+        if self.dashboard.reap() not in (None,0):
+            self.dashboard_notice.configure(text="Góc của em đã dừng. Bạn có thể mở lại.")
         if self.icon.poll():
             self.window.deiconify()
             self.window.lift()
@@ -119,14 +83,14 @@ class ProductWindow:
         job,self.job=self.job,None
         if job is not None:
             self.window.after_cancel(job)
-        self.close_child()
+        self.dashboard.bind_device(None)
         self.setup.dispose()
         quota,self.quota=self.quota,None
         if quota is not None:
             quota.dispose()
         self.icon.close()
         if destroy_widgets:
-            for widget in (self.setup.frame,self.icon_notice,self.child_button):
+            for widget in (self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()
@@ -141,13 +105,9 @@ class ProductWindow:
 
 
 def clients_for(service_name):
-    pipe="ogk-report-"+(service_name.split("-")[-1] if "-" in service_name else "lab")
+    pipe=service_pipe(service_name)
     return SimpleNamespace(setup=ScmSetupClient(service_name,pipe),
-                           report=ScmReportClient(service_name,pipe),
-                           quota=ScmQuotaClient(service_name,pipe),
-                           requests=ScmRequestClient(service_name,pipe),
-                           audit=ScmAuditClient(service_name,pipe),
-                           web=ScmChildWebClient(service_name,pipe))
+                           quota=ScmQuotaClient(service_name,pipe))
 
 
 def main():
@@ -156,11 +116,21 @@ def main():
     parser=argparse.ArgumentParser(description="Visible authorized OpenGuard Windows Lab UI")
     parser.add_argument("--service",required=True)
     args=parser.parse_args()
+    try:
+        require_standard_user()
+    except Exception:
+        parser.error("Cần tài khoản Windows Standard User trong phiên tương tác.")
     clients=clients_for(args.service)
     root=tk.Tk()
-    ProductWindow(root,clients)
-    root.mainloop()
+    ui=ProductWindow(root,clients,DashboardProcess(args.service,clients.setup))
+    try:
+        root.mainloop()
+    finally:
+        ui.dispose()
 
 
 if __name__=="__main__":
+    from multiprocessing import freeze_support
+
+    freeze_support()
     main()

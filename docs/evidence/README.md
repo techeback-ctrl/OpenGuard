@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Tách tiến trình giao diện
+
+[T009/T020, FR-008 và FR-042](windows-agent-integration/README.md#tiến-trình-góc-của-em) đã tách Góc của em khỏi tiến trình Status UI khi chạy CLI. Kiểm tra với Python spawn và tín hiệu thật, mô phỏng Tk và SCM. Hồi quy 714 đạt, 28 bỏ qua. Chưa có nghiệm thu ba tiến trình Windows Client.
+
 ## P1 bàn giao · Nhập mã ghép nối
 
 [Biên bản T010/T021 và T009/T020](windows-agent-integration/README.md#ghép-nối-có-xác-nhận-trên-status-ui) kiểm tra đồng ý, bảng ký tự, ngăn gửi lặp, thông báo và thử lại. Hồi quy trên macOS có 688 bài đạt và 28 bỏ qua. Giao diện Windows thật vẫn chờ kiểm tra.

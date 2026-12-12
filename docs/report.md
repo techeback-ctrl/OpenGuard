@@ -21,7 +21,7 @@ Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai 
 | Dashboard phụ huynh | [Đăng nhập](../server/auth_ui.py), [hồ sơ](../server/profile_ui.py), [chính sách](../server/parent_policy_api.py), [yêu cầu](../server/request_ui.py) và [báo cáo](../server/report_ui.py) | Server kiểm tra phiên, quyền sở hữu ở truy vấn và CSRF khi ghi. Chọn một máy để cấp thêm thời gian. |
 | OGK-Server | [FastAPI và Uvicorn](../server/runtime.py), [SQLite WAL và migration](../server/db.py) | Một tiến trình phục vụ HTTPS và WSS. Bản lab chỉ nghe tại 127.0.0.1, cổng mặc định 8443. Lớp DB này dùng trực tiếp sqlite3. |
 | Core Service | [Ghép nối và vòng đời](../agent/service/product.py), [đồng bộ](../agent/sync/), [đếm giờ](../agent/time/), [DNS](../agent/dns/) | Thiết kế đặt Core dưới LocalSystem. Phần thử SCM chỉ dùng dịch vụ của lab và đầu mối mạng cục bộ. |
-| Status UI và Góc của em | [Ứng dụng Windows](../agent/tray/product.py), giao tiếp với Core qua Named Pipe | Kiến trúc yêu cầu hai tiến trình Standard User riêng. Hiện Góc của em là cửa sổ Tk Toplevel trong tiến trình Status UI. Đóng cửa sổ và tách tiến trình cần kiểm tra riêng. |
+| Status UI và Góc của em | [Ứng dụng Windows](../agent/tray/product.py), giao tiếp với Core qua Named Pipe | Tại mốc 0530f65 hai cửa sổ còn chung tiến trình. [Bản cập nhật I-01](evidence/windows-agent-integration/README.md#tiến-trình-góc-của-em) tách Góc của em bằng spawn. Cần xác minh cả ba tiến trình và quyền Standard User trên Windows Client. |
 
 ### 2.2. Luồng dữ liệu
 

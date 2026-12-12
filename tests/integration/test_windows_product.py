@@ -1,5 +1,7 @@
 """Actual Windows UI pairing over setup pipe, private vault and integrated runtime."""
 import os
+import gc
+import threading
 import sys
 import uuid
 from types import SimpleNamespace
@@ -15,6 +17,10 @@ from agent.service.audit_ipc import AuditPipeClient
 from agent.service.child_web_ipc import ChildWebPipeClient
 from agent.storage.acl import own_created_objects
 from agent.tray.product import ProductWindow
+from agent.tray.child_dashboard import DashboardWindow
+from agent.tray.setup import SetupPanel
+from agent.tray.reports import ReportPanel
+from agent.tray.requests import RequestPanel
 from test_enrollment import lab as base_lab,endpoint,issue
 from test_requests import lab,DOMAINS
 from test_agent_credentials import wire
@@ -22,6 +28,46 @@ from test_windows_quota_native import window,running,wait_ui
 
 pytestmark=pytest.mark.skipif(sys.platform!="win32" or os.getenv("OGK_WINDOWS_LAB")!="1",
                               reason="explicit hosted Windows synthetic Lab only")
+
+
+class PanelFixture:
+    """Inspect real Tk panels against this process's synthetic pipe, outside the SCM CLI."""
+    def __init__(self, parent, clients):
+        self.parent, self.clients, self.board = parent, clients, None
+        self.device = None
+
+    def bind_device(self, device):
+        if self.device != device and self.child is not None:
+            self.board.close()
+        self.device = device
+
+    def open(self):
+        import tkinter as tk
+
+        if self.device is None:
+            return False
+        if self.child is None:
+            self.board = DashboardWindow(tk.Toplevel(self.parent), self.clients)
+        else:
+            self.child.lift()
+        return True
+
+    @property
+    def child(self):
+        if self.board is not None and not self.board.closed:
+            return self.board.window
+        return None
+
+    def reap(self):
+        return None
+
+
+def fixture_clients(pipe):
+    pid=os.getpid()
+    return SimpleNamespace(setup=SetupClient(pipe+"-setup",pid),
+        report=ReportPipeClient(pipe,pid),quota=QuotaPipeClient(pipe+"-quota",pid),
+        requests=RequestPipeClient(pipe,pid),audit=AuditPipeClient(pipe,pid),
+        web=ChildWebPipeClient(pipe,pid))
 
 
 def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkeypatch):
@@ -33,12 +79,9 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
     with own_created_objects():
         product=ProductRuntime(tmp_path/"product-private",transport,pipe,caller(),b"p"*32,DOMAINS,
                                initialize=True,synthetic=True)
-        clients=SimpleNamespace(setup=SetupClient(pipe+"-setup",os.getpid()),
-            report=ReportPipeClient(pipe,os.getpid()),quota=QuotaPipeClient(pipe+"-quota",os.getpid()),
-            requests=RequestPipeClient(pipe,os.getpid()),audit=AuditPipeClient(pipe,os.getpid()),
-            web=ChildWebPipeClient(pipe,os.getpid()))
+        clients=fixture_clients(pipe)
         with running(product):
-            ui=ProductWindow(window,clients)
+            ui=ProductWindow(window,clients,PanelFixture(window,clients))
             try:
                 wait_ui(window,lambda:ui.setup.model["state"]=="unpaired" and ui.setup.future is None,stage="pairing UI")
                 ui.setup.code.insert(0,issued["pairing_code"])
@@ -49,15 +92,15 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                 wait_ui(window,lambda:ui.setup.model["paired"] and product.agent_ready.is_set(),stage="paired product runtime")
                 wait_ui(window,lambda:ui.child_button.instate(("!disabled",)),stage="child dashboard entry")
                 ui.child_button.invoke()
-                assert ui.child is not None and ui.child!=window
+                assert ui.dashboard.child is not None and ui.dashboard.child!=window
                 assert ui.setup.code.get()=="" and not ui.setup.consent.get()
                 assert set(clients.setup.status())==set(ui.setup.model)
                 wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
                 wait_ui(window,lambda:clients.audit.read_audit(1)["status"]=="online",stage="live child audit source")
-                assert len(ui.child_panels)==4
+                assert len(ui.dashboard.board.panels)==4
                 verify_web_handoff(window,ui,endpoint,pipe)
                 exercise_child_windows(window,ui)
-                assert ui.child is None and window.winfo_viewable()
+                assert ui.dashboard.child is None and window.winfo_viewable()
                 window.withdraw()
                 wait_ui(window,lambda:product.runtime.quota.status()["mode"]=="safe_stop",stage="hidden status releases Lab scope")
             finally:
@@ -77,7 +120,7 @@ def verify_web_handoff(window,ui,endpoint,pipe):
 
     assert ChildWebPipeClient(pipe,os.getpid()+1000).issue_web(True)==UNAVAILABLE
     assert ui.clients.web.issue_web(False)==UNAVAILABLE
-    web=ui.child_panels[-1]
+    web=ui.dashboard.board.panels[-1]
     web.frame.master.select(web.frame)
     window.update()
     web.generate.invoke()
@@ -88,7 +131,7 @@ def verify_web_handoff(window,ui,endpoint,pipe):
     assert code==303
     assert request(endpoint,"/child/requests",cookies={"session":cookies["session"].value})[0]==200
     assert redeem(endpoint,ticket)[0]==403
-    web.frame.master.select(ui.child_panels[0].frame)
+    web.frame.master.select(ui.dashboard.board.panels[0].frame)
     window.update()
     assert web.code.get()==""
     print("Child web handoff: scoped native IPC, single-use HTTPS redemption and hidden-code clear PASS",flush=True)
@@ -98,21 +141,21 @@ def exercise_child_windows(window,ui):
     import win32gui
     import win32con
 
-    first=ui.child
+    first=ui.dashboard.child
     ui.child_button.invoke()
-    assert ui.child is first  # one child window, not a second instance
+    assert ui.dashboard.child is first  # one child window, not a second instance
     first.destroy()  # native window teardown, not only the normal close path
-    assert ui.child is None
+    assert ui.dashboard.child is None
     ui.child_button.invoke()
-    assert ui.child is not None and ui.child is not first
-    reports,requests,*audit=ui.child_panels
-    ui.close_child()
+    assert ui.dashboard.child is not None and ui.dashboard.child is not first
+    reports,requests,*audit=ui.dashboard.board.panels
+    ui.dashboard.board.close()
     assert reports.closed and requests.closed
     assert all(panel.closed and panel.future is None and panel.job is None for panel in audit)
     assert reports.period is None and requests.kind is None
     assert reports.future is None and requests.future is None
     assert reports.job is None and requests.job is None
-    assert ui.child is None and window.winfo_viewable()
+    assert ui.dashboard.child is None and window.winfo_viewable()
     if ui.icon.ready:
         window.withdraw()
         # Send the documented callback only to our own fixture window.
@@ -218,12 +261,7 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
 
 def test_dispose_panels_with_inflight_ipc(window,monkeypatch):
     """Actual Tk teardown while plain-data worker results are still pending."""
-    import gc
-    import threading
     import tkinter as tk
-    from agent.tray.setup import SetupPanel
-    from agent.tray.reports import ReportPanel
-    from agent.tray.requests import RequestPanel
     from agent.service.setup_ipc import UNAVAILABLE as SETUP
     from agent.service.ipc import UNAVAILABLE as REPORT
     from agent.sync.request_source import UNAVAILABLE as REQUEST

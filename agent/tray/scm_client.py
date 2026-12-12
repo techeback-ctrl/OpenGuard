@@ -35,12 +35,16 @@ def running_pid(name):
         svc.CloseServiceHandle(manager)
 
 
+def service_pipe(name):
+    if not isinstance(name,str) or not re.fullmatch(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?",name):
+        raise ValueError("explicit OGK Lab service name required")
+    return "ogk-report-"+(name.split("-")[-1] if "-" in name else "lab")
+
+
 class ScmReportClient:
     """Resolve PID on each read and reject a reply if SCM identity changed."""
     def __init__(self,name,pipe,*,lookup=running_pid,client=ReportPipeClient):
-        if not isinstance(name,str) or not re.fullmatch(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?",name):
-            raise ValueError("explicit OGK Lab service name required")
-        expected = "ogk-report-"+(name.split("-")[-1] if "-" in name else "lab")
+        expected = service_pipe(name)
         if pipe!=expected:
             raise ValueError("pipe does not match configured service")
         self.name,self.pipe,self.lookup,self.client = name,pipe,lookup,client
@@ -102,16 +106,21 @@ class ScmSetupClient(ScmReportClient):
         from agent.service.setup_ipc import SetupClient
 
         super().__init__(name,pipe,lookup=lookup,client=client or SetupClient)
+        self.verified_pid = None
 
     def _call(self,operation,*args):
         from agent.service.setup_ipc import UNAVAILABLE
 
+        self.verified_pid = None
         try:
             pid=self.lookup(self.name)
             if type(pid) is not int or pid<=0:
                 return UNAVAILABLE.copy()
             value=getattr(self.client(self.pipe+"-setup",pid),operation)(*args)
-            return value if self.lookup(self.name)==pid else UNAVAILABLE.copy()
+            if self.lookup(self.name)!=pid:
+                return UNAVAILABLE.copy()
+            self.verified_pid = pid
+            return value
         except (OSError,ValueError):
             return UNAVAILABLE.copy()
 
