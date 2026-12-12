@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**Child request hosted closure:** [verified receipts](child-request-approval/README.md#verified-hosted-closure--2026-12-12), Linux 505 / Windows 303 / SCM 5 PASS at respective source revisions. Windows Agent integration next; final client gates OPEN.
+
 **Child Request & Parent Approval:** [implementation receipt](child-request-approval/README.md). T054/T062 tests-first RED 5 failures/493 baseline PASS at fe21021; core GREEN 498 PASS at 5e05fd6. Encrypted request API, atomic ADD15/policy decision, child and parent web UI, opt-in native request channel and integration tests on branch. Final CI pending; final acceptance OPEN.
 
 

@@ -25,3 +25,11 @@ Request subject and structured response sealed AES-GCM with domain-separated key
 Native Lab: ServiceRuntime(..., requests_lab=True) and show_reports(..., requests_lab=True) explicitly opt into request panel; default report-only path unchanged. Actual Windows Runner pipe test is configured for synthetic scoped account and server; physical Windows 10/11, full installation/SCM product enablement, native tray panel interaction and independent review remain final acceptance. No deployment or main modification.
 
 Tests: tests/integration/test_requests.py, test_requests_browser.py, test_requests_auth_browser.py, test_windows_requests.py, tests/unit/test_request_ipc.py. Linux full regression and selected Windows API/IPC/native regression configured; SCM triggered by optional runtime changes. Exact-source final CI not yet verified.
+
+
+## Verified hosted closure — 2026-12-12
+
+- [Linux 48936144742](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48936144742), job 150509818039, source 5183f51: 505 passed, 21 skipped, 9 warnings in 147.67s; both Chromium request/decision and actual password login -> device request -> WSS ACK tests passed.
+- [Windows 48936078527](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48936078527), job 150509631331, source 31d9a99: 303 selected passed in 1890.77s, actual scoped request pipe included; DNS 50/50 each protocol and 0/20 education false positives, Safe Lock 19/19, max stopwatch upper error 1.013s <=2s, accelerated 1500/1500s.
+- [SCM 48935967197](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48935967197), job 150509246355, source 721b2de: 5/5 passed, active DNS process recovery and unchanged DNS configuration; new request IPC is opt-in, not active in legacy SCM fixture.
+- Linux 31d9a99 505 PASS; 721b2de 501 PASS; earlier 72648f0 499 PASS. No failed latest workflow. Windows Server 2022 hosted evidence, not actual Windows 10/11 acceptance. Continue T018/T020/T021 Agent product integration with final T086/T087 gates retained.
