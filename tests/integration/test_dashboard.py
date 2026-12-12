@@ -7,7 +7,7 @@ import pytest
 from server.db import connect
 from server.device_auth import digest
 from test_enrollment import lab, endpoint, enrolled, SESSION, issue, enroll
-from test_report_ui import read_page, child_session, CHILD_SESSION
+from test_report_ui import read_page, CHILD_SESSION
 
 
 def snapshot(endpoint, session=SESSION):
@@ -18,8 +18,11 @@ def snapshot(endpoint, session=SESSION):
 
 def test_owned_device_dashboard(lab,endpoint):
     first = enrolled(lab,endpoint)
-    child_session(lab,first)
     with closing(connect(lab[0])) as db:
+        # Enrollment-only schema has no child web feature. A legacy child
+        # session still must never confer parent access.
+        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",
+                   (digest(CHILD_SESSION),first["child_id"],lab[1].clock()+10**12))
         db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
                    (digest("other-parent"),"p2",lab[1].clock()+10**12))
     code,pair = issue(lab,endpoint,"p2-child",session="other-parent")
