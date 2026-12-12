@@ -8,6 +8,7 @@ from ipaddress import ip_address
 from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.db import connect
+from server.device_auth import managed_target
 from shared.policy import valid_id,validate_policy
 from shared.policy_crypto import seal_json
 
@@ -30,22 +31,16 @@ def public_policy(value,device,version):
             "policy":None if value is None else {k:value[k] for k in EDIT|{"policy_id","safety_constraints"}}}
 
 
-def target(db,parent,device,now):
-    return db.execute("""SELECT d.child_id,d.policy_version FROM device d
-                JOIN child c ON c.id=d.child_id
-                JOIN device_credential k ON k.device_id=d.device_id
-                WHERE d.device_id=? AND c.parent_id=? AND d.status='active'
-                AND k.revoked_at IS NULL AND k.expiry>?""",(device,parent,now)).fetchone()
-
-
 class ParentPolicies:
     def __init__(self,policies,enrollment):
         self.policies,self.enrollment = policies,enrollment
 
     def _authorize(self,db,session,device,now):
         parent = parent_identity(db,session,now)
-        row = target(db,parent,device,now) if parent and valid_id(device) else None
-        return (parent,*row) if row else None
+        if not parent or not valid_id(device):
+            return None
+        row = managed_target(db, parent, device, now, self.enrollment.has_consent)
+        return (parent, *row) if row else None
 
     def read(self,session,device):
         with closing(connect(self.policies.path)) as db:

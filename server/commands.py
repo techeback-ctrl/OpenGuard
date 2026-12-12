@@ -10,7 +10,7 @@ from itertools import islice
 
 from server.audit_store import append_audit, device_command, issued_command, offered_command, recent_commands
 from server.db import connect
-from server.device_auth import digest, lookup_device, now_us
+from server.device_auth import consented_device, digest, managed_target, now_us
 from server.retention import purge_command_history
 from shared.commands import KINDS, ack_matches, command_expiry, valid_ack, valid_command_id
 from shared.policy import valid_id, valid_key
@@ -89,7 +89,7 @@ class Commands:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             parent = parent_identity(db, session, now)
-            target = owner(db, device, parent) if parent else None
+            target = managed_target(db, parent, device, now, self.enrollment.has_consent) if parent else None
             if target is None:
                 return 403, None
             return self._issue(db, cid, device, kind, parent, target[0], source, now)
@@ -164,8 +164,9 @@ class Commands:
 
     def identity(self, token):
         with closing(connect(self.path)) as db:
+            db.execute("BEGIN")
             now = self.clock()
-            row = lookup_device(db, token, now)
+            row = consented_device(db, token, now, self.enrollment.has_consent)
             return None if row is None else {"device_id": row[0], "child_id": row[1],
                                             "server_time_utc": now}
 
@@ -173,7 +174,7 @@ class Commands:
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            identity = lookup_device(db, token, now)
+            identity = consented_device(db, token, now, self.enrollment.has_consent)
             if identity is None:
                 return 401, None
             device, child = identity[:2]
@@ -190,7 +191,7 @@ class Commands:
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            identity = lookup_device(db, token, now)
+            identity = consented_device(db, token, now, self.enrollment.has_consent)
             if identity is None:
                 return 401
             return self._ack(db, identity, receipt, now)

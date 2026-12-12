@@ -23,6 +23,8 @@ async def resume(ws, commands, token):
     receipts = message["receipts"]
     if not isinstance(receipts, list) or len(receipts) > MAX_RESUME:
         raise ValueError("invalid receipt batch")
+    if not receipts and commands.identity(token) is None:
+        raise ValueError("session no longer authorized")
     confirmed = []
     for receipt in receipts:
         if commands.acknowledge(token, receipt) != 200:
@@ -76,6 +78,6 @@ def register_command_channel(app, commands):
         except WebSocketDisconnect:
             return
         except asyncio.TimeoutError:
-            await ws.close(code=1013)
+            await ws.close(code=1008 if commands.identity(token) is None else 1013)
         except (ValueError, KeyError, TypeError):
             await ws.close(code=1008)

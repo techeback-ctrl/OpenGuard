@@ -2,7 +2,8 @@
 import uuid
 
 from server.audit_store import append_audit
-from server.parent_policy import draft_value,target
+from server.device_auth import managed_target
+from server.parent_policy import draft_value
 from shared.domain_categories import matches
 from shared.policy_crypto import seal_json
 from server.request_views import request_aad
@@ -52,8 +53,8 @@ def publish_grant(db,editor,row,subject,parent,source,now,version):
 
 def grant(db,service,row,subject,parent,source,now,expected):
     child,device,kind=row[1:4]
-    scope=target(db,parent,device,now)
-    if scope is None or scope[0]!=child or not service.enrollment.has_consent(db, device, child, now):
+    scope = managed_target(db, parent, device, now, service.enrollment.has_consent)
+    if scope is None or scope[0]!=child:
         raise DecisionConflict
     if kind=="extra_time":
         if expected is not None:

@@ -3,7 +3,7 @@ import hmac
 from contextlib import closing
 
 from server.db import connect
-from server.device_auth import lookup_device, now_us
+from server.device_auth import consented_device, now_us
 from server.retention import deletion_state, erase_child_activity, pending_for_device, purge_command_history
 from shared.commands import timestamp
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
@@ -60,10 +60,7 @@ class Events:
 
     def device_identity(self, db, token, now):
         """Check both access and enrollment in the caller's current transaction."""
-        row = lookup_device(db, token, now)
-        if row is None or self.consent is None or not self.consent(db, row[0], row[1], now):
-            return None
-        return row
+        return consented_device(db, token, now, self.consent)
 
     def state(self, token):
         with closing(self._connect()) as db:

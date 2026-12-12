@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Quyền điều khiển trong Lab · FR-009, FR-010, FR-011, FR-039 và FR-041
+
+[Kiểm tra quyền](../../../docs/evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở) áp dụng cho các đường dẫn đã có. Khi thiết bị mất quyền quản lý, `POST /heartbeat` và `GET /policy` trả 401. Kênh WSS từ chối nâng cấp với 403. Trong phiên đang mở, kiểm tra lại khi tiếp tục phiên, lấy lệnh và nhận ACK. Đóng với 1008 nếu mất quyền. Khi chờ khung hết hạn mà quyền vẫn hợp lệ, dùng 1013. Agent chỉ ghi nhận Server đã xác nhận khi nhận đúng phản hồi. Phiên chỉ thông báo phiên bản cũng yêu cầu WSS, một Authorization hợp lệ và không có chuỗi truy vấn.
+
+Ở phía phụ huynh, đọc hoặc thay đổi chính sách và phát lệnh chỉ cho phép khi thiết bị còn hoạt động, thông tin xác thực để làm mới còn hiệu lực, đúng chủ và có biên nhận đồng ý hợp lệ. Từ chối với 403 khi không đủ quyền. Giữ riêng đường đối chiếu ACK xóa và lịch sử lệnh đã phát. Không thêm trường hoặc thay đổi thời hạn.
+
 ## Heartbeat trong Lab · FR-010
 
 `POST /heartbeat` qua HTTPS đã xác thực trả đúng `server_time_utc`, `latest_policy_version`, `pending_commands`. Hai số nguyên đầu là giờ UTC tính bằng microgiây và phiên bản mới nhất. Danh sách tóm tắt có tối đa 32 lệnh queued đầu tiên theo issued_at của thiết bị đang hoạt động, từ đúng chủ sở hữu và còn hạn tại thời điểm đọc. Mỗi mục chỉ có `command_id` UUIDv4, `kind` thuộc lock/unlock/add15 và `expires_at` UTC tính bằng microgiây. Lệnh tiếp theo vẫn ở hàng đợi. Khi không có lệnh hoặc cấu hình không bật kênh lệnh, danh sách rỗng.

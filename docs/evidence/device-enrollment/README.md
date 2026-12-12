@@ -1,5 +1,41 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Quyền điều khiển trong phiên đang mở
+
+**PARTIAL · P1 và P4 bàn giao.** Mốc đầu [8257f59](https://github.com/techeback-ctrl/OpenGuard/commit/8257f594a394ca049afe5977f8f4d4191af4be9a), nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. T010/T021 (FR/AC-009), T011/T022 (041), T015/T026 (039), T055/T063 (010), T056/T064 (011), T059/T067 (032). Q2, Q4-B/C/D/E/I, các phần liên quan của 2C-09/10/13/18, 2D.1-05/06/09 và 2D.2-23. Đo hành vi từ chối và đối chiếu lệnh. Chưa đo ngưỡng áp dụng chính sách hoặc lệnh trên máy đích.
+
+### Quyền điều khiển và xác nhận
+
+[Kiểm tra danh tính](../../../server/device_auth.py) dùng cùng giao dịch với thao tác được bảo vệ. Thiết bị cần đúng token, trạng thái, thời hạn và biên nhận ghép máy. Phụ huynh cần đúng quyền sở hữu, thiết bị hoạt động, thông tin xác thực làm mới còn hiệu lực và biên nhận hợp lệ khi đọc hoặc cập nhật chính sách, phát lệnh hoặc duyệt cấp thêm quyền. Dùng lại liên kết đã có. Không thay TTL, schema hay quy tắc lưu trữ.
+
+- [Heartbeat](../../../server/devices.py) và [chính sách](../../../server/policy.py) trả 401 khi mất liên kết, sai xác thực AES-GCM hoặc đổi chủ trong DB thử. Không cập nhật lần cuối trực tuyến, trả lệnh chờ hay giải mã chính sách. Phụ huynh thiếu quyền nhận 403, không có phiên bản, lệnh hoặc nhật ký mới. Máy khác cùng hồ sơ còn quyền tiếp tục hoạt động.
+- [Kênh phiên bản](../../../server/device_channel.py) và [kênh lệnh](../../../server/command_channel.py) từ chối nâng cấp WSS khi thiếu quyền. Kênh phiên bản cũng chặn Authorization lặp và chuỗi truy vấn. Sau lời chào, kiểm tra lại cả khi tiếp tục với danh sách trống. [Giao lệnh và nhận ACK](../../../server/commands.py) kiểm tra riêng từng giao dịch. Mất quyền khi chờ hoặc không có lưu lượng dẫn tới mã đóng 1008 khi kiểm tra lại. Nếu chỉ hết hạn chờ phản hồi trong phiên hợp lệ, mã đóng là 1013.
+- Khi biên nhận bị mất sau khi hiệu lực cộng 900 giây đã ghi trên Agent, ACK lệnh bị từ chối. Server vẫn ghi queued, ACK trống và báo kết quả chưa chắc chắn. Sau khi bộ thử đặt lại **đúng bản ghi gốc**, phiên tiếp theo đối chiếu lệnh cũ. Agent hết ACK chờ và tổng cộng vẫn là 900 giây. Đây là phép tiêm lỗi trên dữ liệu tổng hợp. Không có cơ chế tự khôi phục sự đồng ý.
+- Giữ đường [ACK xóa dữ liệu](../../../server/deletion.py) tách biệt. Thử đối chiếu một ACK tổng hợp đã cam kết khi mất liên kết quản lý nhưng token vẫn hợp lệ. Kiểm tra riêng thu hồi, sai thiết bị và sai mốc trong [bộ thử xóa](../../../tests/integration/test_deletion.py). Không tuyên bố Agent đã xóa dữ liệu trên Windows.
+
+### Bằng chứng chạy cục bộ
+
+macOS 26.6 arm64 25G72, Python 3.14.5, SQLite 3.54.1, pytest 9.2.0, Uvicorn 0.56.0, cryptography 51.0.1. HTTPS/WSS và SQLite thật trên loopback. Tài khoản, khóa, đồng hồ cho ca biên và tác động lệnh là dữ liệu thử. [Kiểm thử mới](../../../tests/integration/test_control_consent.py) cùng nhóm liên quan chạy bằng lệnh sau.
+
+```bash
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{control_consent,commands,server_command_retention,agent_credentials,heartbeat,child_consent,dashboard_policy,requests,consent_reconnect,deletion,product_journey}.py tests/contract/test_device_auth.py tests/lab/test_asgi_wss.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+| Lượt | Quan sát |
+|---|---|
+| RED ban đầu | 18 lỗi, 3 đối chứng đạt trong 10,65 giây. Server vẫn trả 200, tạo chính sách 201, nhận lệnh 202, cho phép kết nối hoặc xác nhận lệnh khi phải từ chối. |
+| RED khi chờ tiếp tục phiên và ACK | 2 lỗi, 2 đối chứng đạt trong 22,97 giây. Mất quyền vẫn trả 1013. |
+| GREEN ban đầu | 25/25 trong 33,15 giây. Nhóm liên quan 162/162 trong 83,87 giây. Hồi quy bắt đầu trước phần bổ sung có 1.072 đạt, 28 bỏ qua, không dùng làm kết quả cuối. |
+| RED, GREEN bổ sung | Khi thông tin xác thực làm mới hết hạn hoặc bị thu hồi, hai ca đều nhận 202 thay vì 403. Sau khi dùng chung kiểm tra đích, cả hai đạt trong 1,80 giây. |
+| Nhóm sau chỉnh sửa | 164/164 trong 153,71 giây, gồm 27 ca mới. |
+| Hồi quy cuối | 1.074 đạt trong 286,33 giây, 0 lỗi. Bỏ qua 26 ca cần Windows và 2 ca DNS cần trình duyệt Linux cô lập. Chạy riêng `tests/contract/test_delivery_trace.py` và `tests/contract/test_spec_kit_checkout.py` đạt 5/5. |
+| Đóng gói Python | `tests/lab/check_installed_wheel.py` xác minh 177 tệp và cài ngoại tuyến. SHA-256 wheel `0b3bb85c402600c2e7c85d7b2abc8e325af8a47867b483cfe7c63ff79c3df38d`. |
+
+Các phép thử cũ nay truyền bộ xác minh thật. Khi đổi chủ, [lệnh và heartbeat](../../../tests/integration/test_commands.py) phải từ chối ngay trước khi tra lịch sử phát lệnh. Sau khi phục hồi chủ gốc, vẫn kiểm tra chữ ký người phát bị tráo. [Bộ thử lưu trữ](../../../tests/integration/test_server_command_retention.py) trước đây phát lệnh trước ngày ghép. Nay ghép trước lúc phát lệnh và làm mới hợp lệ bốn lần để kiểm tra ACK ở sát mốc 90 ngày. Giữ nguyên phép đo lệch một microgiây. Trong lần RED, pytest hiển thị một token giả lập của DB tạm ở biểu thức thất bại. Đã tách biểu thức ra khỏi câu khẳng định, không lưu giá trị hoặc log thô.
+
+Mười bốn tệp Python thay đổi, tối đa 333 dòng/tệp và 36 dòng/hàm. SHA-256 của danh sách SHA-256 các tệp Python thay đổi xếp theo đường dẫn bằng `LC_ALL=C` là `cd1975cc39e33269b57b9df96ccd85b7b93d3110fddaa4d397f6292b87c58c73`. Còn nghiệm thu trên Windows Client, quyền khi mất mạng và thu hồi thực, khả năng khôi phục, vòng đời khóa và đánh giá độc lập. Không mở LAN, chạy CI, triển khai hoặc bật hạn chế hệ điều hành.
+
 ## Quyền đọc của trẻ và thiết bị
 
 **PARTIAL · P4 bàn giao.** Bản gốc [634254c](https://github.com/techeback-ctrl/OpenGuard/commit/634254c27392f8a4285d673b0801dcc40a9aec23), nhánh `codex/ogk-handover-19899db`, 13-12-2026 giờ Việt Nam. Q4-B/C/E, các phần liên quan của 2C-06/30 và 2D.1-05/06/07/08. T010/T021 (FR/AC-009), T011/T022 (041), T013/T024 (037), T015/T026 (039), T016/T027 (040), T054/T062 (003), T072/T079 (005), T074/T081 (028), T076/T083 (030) và T077/T084 (034). Chỉ dùng dữ liệu, khóa và tài khoản tổng hợp, DB tạm, HTTPS và WSS trên loopback. macOS 26.6 arm64 25G72, Python 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1, Uvicorn 0.56.0.

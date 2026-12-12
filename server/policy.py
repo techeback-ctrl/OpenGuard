@@ -3,17 +3,18 @@ import json
 from contextlib import closing
 
 from server.db import connect
-from server.device_auth import lookup_device, now_us
+from server.device_auth import consented_device, now_us
 from shared.policy import binding, canonical, sign_policy, valid_key, verify_policy
 from shared.policy_crypto import open_json, seal_json
 
 
 class Policies:
-    def __init__(self, path, key_for_device, storage_key, clock=now_us):
+    def __init__(self, path, key_for_device, storage_key, clock=now_us, *, consent=None):
         if not callable(key_for_device) or not valid_key(storage_key):
             raise ValueError("explicit policy key provider and storage key required")
         self.path, self.key_for_device = path, key_for_device
         self.storage_key, self.clock = storage_key, clock
+        self.consent = consent
 
     def _key(self, device):
         key = self.key_for_device(device)
@@ -82,7 +83,7 @@ class Policies:
     def latest(self, token):
         with closing(connect(self.path)) as db:
             db.execute("BEGIN")
-            identity = lookup_device(db, token, self.clock())
+            identity = consented_device(db, token, self.clock(), self.consent)
             if identity is None:
                 return 401, None
             device, child, version, _ = identity

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Kiểm tra lại quyền điều khiển
+
+[Biên bản HTTPS và WSS](device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở) ghi nhận lỗi tiếp tục phân phối chính sách và nhận ACK khi mất biên nhận đồng ý. Sau khi sửa, 27/27 ca mới và 164/164 ca trong nhóm liên quan đạt. Đã đối chiếu lại biên nhận sau khi thiết bị cộng giờ và mất quyền trước ACK. Chưa nghiệm thu liên máy hoặc Windows Client.
+
 ## P3 bàn giao · Trình cài giao diện r8
 
 [Bản r8](windows-agent-package/README.md#bản-r8-kiểm-tra-thư-viện-và-ngăn-gỡ-khi-đang-dùng) thay thế r7 khi thử trên VM được phép. Đã kiểm tra thư viện thiếu tệp, xung đột giữa hai tiến trình và cảnh báo trên giao diện. Nhóm 123/123 đạt. Cần kiểm tra Windows Client thực và bộ cài Service.

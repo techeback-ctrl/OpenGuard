@@ -1,5 +1,9 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Quyền điều khiển sau khi ghép thiết bị
+
+Server kiểm tra [danh tính và biên nhận đồng ý](server/device_auth.py) trong cùng giao dịch trước khi cập nhật hiện diện, trả lệnh chờ, phiên bản hoặc chính sách, giao lệnh và nhận ACK lệnh. Phụ huynh cần đúng quyền sở hữu và biên nhận còn hợp lệ để đọc, sửa chính sách hoặc phát lệnh. Mất liên kết hoặc xác thực biên nhận thất bại sẽ chặn quản lý. Việc đọc lịch sử lệnh của chính người phát vẫn tuân theo phạm vi và thời hạn hiện hành. [Xác nhận xóa](server/deletion.py) đã cam kết trên máy vẫn có thể đối chiếu bằng token còn hiệu lực cho đúng thiết bị, trẻ, thế hệ và mốc xóa. Không tạo thêm trường, loại sự kiện hoặc thời hạn lưu. [Kết quả kiểm thử cục bộ](docs/evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở).
+
 ## Quyền đọc sau khi ghép thiết bị
 
 Khi [cấp và đổi mã web của trẻ](server/child_web.py), đọc báo cáo, yêu cầu hoặc nhật ký bằng phiên trẻ hay thiết bị, Server xác minh [biên nhận đồng ý](server/enrollment.py) cùng giao dịch với việc kiểm tra danh tính. Phiên web dùng liên kết của đúng thiết bị đã cấp phiên. Thiết bị khác cùng hồ sơ còn hợp lệ không thể thay thế liên kết này. Dữ liệu nghiệp vụ chỉ được giải mã sau khi kiểm tra quyền. Vẫn cho phép đăng xuất phiên còn đúng danh tính khi mất biên nhận. [Bằng chứng cục bộ](docs/evidence/device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị) không thêm trường, người nhận hoặc thay đổi thời hạn lưu.

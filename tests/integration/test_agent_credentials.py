@@ -44,7 +44,8 @@ def test_pair_refresh_restart_and_revoke(lab,endpoint,tmp_path):
     assert manager.pair(code["pairing_code"],True)["state"]=="connected"
     scope=vault.read()
     first=manager()
-    assert DeviceAuth(lab[0]).lookup(first)[0]==scope["device_id"]
+    auth = DeviceAuth(lab[0], consent=lab[1].has_consent)
+    assert auth.lookup(first)[0]==scope["device_id"]
     assert set(scope)=={"device_id","child_id","refresh_token"}
     assert first not in str(scope) and first not in str(manager.status())
     now[0]+=779
@@ -53,12 +54,12 @@ def test_pair_refresh_restart_and_revoke(lab,endpoint,tmp_path):
     with ThreadPoolExecutor(max_workers=4) as pool:
         values=list(pool.map(lambda _:manager(),range(4)))
     assert len(set(values))==1 and values[0]!=first
-    assert DeviceAuth(lab[0]).lookup(first) is None
+    assert auth.lookup(first) is None
     assert vault.read()["refresh_token"]!=scope["refresh_token"]
     assert manager.pair(code["pairing_code"],True)["state"]=="connected"
     restarted=Credentials(transport,vault,clock=lambda:now[0])
     third=restarted()
-    assert third and third!=values[0] and DeviceAuth(lab[0]).lookup(values[0]) is None
+    assert third and third!=values[0] and auth.lookup(values[0]) is None
     with closing(connect(lab[0])) as db:
         db.execute("UPDATE device_credential SET revoked_at=0 WHERE device_id=?",(scope["device_id"],))
         assert db.execute("SELECT count(*) FROM device").fetchone()==(1,)

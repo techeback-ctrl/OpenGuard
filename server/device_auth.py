@@ -32,6 +32,30 @@ def lookup_device(db, token, now):
         (digest(token), now, now)).fetchone()
 
 
+def consented_device(db, token, now, consent):
+    """Authorize ongoing management in the caller's transaction."""
+    if not db.in_transaction:
+        raise ValueError("device authorization requires a transaction")
+    row = lookup_device(db, token, now)
+    if row is None or consent is None or not consent(db, row[0], row[1], now):
+        return None
+    return row
+
+
+def managed_target(db, parent, device, now, consent):
+    """Resolve an owned, enrolled target before a parent can change its state."""
+    if not db.in_transaction:
+        raise ValueError("target authorization requires a transaction")
+    row = db.execute("""SELECT d.child_id,d.policy_version FROM device d
+        JOIN child c ON c.id=d.child_id
+        JOIN device_credential k ON k.device_id=d.device_id
+        WHERE d.device_id=? AND c.parent_id=? AND d.status='active'
+        AND k.revoked_at IS NULL AND k.expiry>?""", (device, parent, now)).fetchone()
+    if row is None or consent is None or not consent(db, device, row[0], now):
+        return None
+    return row
+
+
 class DeviceAuth:
     def __init__(self, path, clock=now_us, *, consent=None):
         self.path = path
@@ -40,7 +64,8 @@ class DeviceAuth:
 
     def lookup(self, token):
         with closing(connect(self.path)) as db:
-            row = lookup_device(db, token, self.clock())
+            db.execute("BEGIN")
+            row = consented_device(db, token, self.clock(), self.consent)
             return (row[0], row[2]) if row else None
 
     def refresh(self, token, expected_device=None):

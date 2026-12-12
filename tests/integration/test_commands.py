@@ -97,13 +97,13 @@ def test_heartbeat_omits_expired_future_and_unverified_command(lab, endpoint):
     _, queued = submit(lab, endpoint, payload(tokens, "lock"))
     stamp = queued["issued_at"]
     for when, size in ((stamp-1, 0), (stamp, 1), (queued["expires_at"], 0)):
-        svc = Devices(lab[0], clock=lambda: when, fields=lab[1].fields)
+        svc = Devices(lab[0], clock=lambda: when, fields=lab[1].fields, consent=lab[1].has_consent)
         code, model = svc.heartbeat(tokens["access_token"], beat(tokens))
         assert code == 200 and len(model["pending_commands"]) == size
     with closing(connect(lab[0])) as db:
         db.execute("UPDATE device SET last_seen=NULL")
         db.execute("UPDATE audit_entry SET actor=zeroblob(45)")
-    svc = Devices(lab[0], clock=lambda: stamp, fields=lab[1].fields)
+    svc = Devices(lab[0], clock=lambda: stamp, fields=lab[1].fields, consent=lab[1].has_consent)
     assert svc.heartbeat(tokens["access_token"], beat(tokens))[1]["pending_commands"] == []
 
 
@@ -119,7 +119,7 @@ def test_preview_limit_never_truncates_the_actual_command_queue(lab, endpoint):
         assert db.execute("SELECT count(*) FROM remote_command WHERE status='queued'").fetchone() == (33,)
         assert db.execute("SELECT count(*) FROM command_offer").fetchone() == (0,)
         db.execute("UPDATE child SET parent_id='p2' WHERE id=?", (tokens["child_id"],))
-    assert heartbeat(endpoint, tokens)[1]["pending_commands"] == []
+    assert heartbeat(endpoint, tokens) == (401, {"error": "request rejected"})
 
 
 def test_reconnect_drops_expired_receipt_before_wss_resume(lab, endpoint, tmp_path):
@@ -201,9 +201,9 @@ def test_sealed_issuer_cannot_move_between_commands_or_owners(lab, endpoint, tmp
         for session in (SESSION, "new-owner"):
             assert svc.status(session, command["command_id"])[0] == 403
         assert svc.recent("new-owner", did)[1]["commands"] == []
-        assert submit(lab, endpoint, first, session="new-owner")[0] == 409
-        assert svc.offer(token) == (200, None)
-        assert svc.acknowledge(token, receipt) == 403
+        assert submit(lab, endpoint, first, session="new-owner")[0] == 403
+        assert svc.offer(token) == (401, None)
+        assert svc.acknowledge(token, receipt) == 401
         db.execute("UPDATE child SET parent_id='p1' WHERE id=?", (device["child_id"],))
         db.execute("UPDATE audit_entry SET actor=? WHERE audit_id=?", (actors[1][0], first["command_id"]))
         assert svc.status(SESSION, first["command_id"])[0] == 403

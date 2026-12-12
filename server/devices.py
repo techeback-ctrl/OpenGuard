@@ -4,7 +4,7 @@ from datetime import date
 
 from server.db import connect
 from server.audit_store import pending_previews
-from server.device_auth import lookup_device, now_us
+from server.device_auth import consented_device, now_us
 
 HEARTBEAT_SECONDS = 60
 # Lab presence tolerance: three missed periods. Not a policy validity TTL.
@@ -40,8 +40,9 @@ def valid_heartbeat(data):
 
 
 class Devices:
-    def __init__(self, path, clock=now_us, *, fields=None):
+    def __init__(self, path, clock=now_us, *, fields=None, consent=None):
         self.path, self.clock, self.fields = path, clock, fields
+        self.consent = consent
 
     def heartbeat(self, token, data):
         if not valid_heartbeat(data):
@@ -49,7 +50,7 @@ class Devices:
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            row = lookup_device(db, token, now)
+            row = consented_device(db, token, now, self.consent)
             if row is None:
                 return 401, None
             device, child, latest, last_seen = row

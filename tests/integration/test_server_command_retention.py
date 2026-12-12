@@ -8,6 +8,8 @@ import pytest
 from server.app import create_app
 from server.commands import Commands
 from server.db import connect
+from server.device_auth import DeviceAuth
+from server.enrollment import Enrollment
 from server.events import Events
 from server.retention import erase_child_activity
 from shared.commands import RETENTION_US, TTL_US
@@ -25,9 +27,23 @@ def application(base_lab, full):
                       command_storage_key=KEY, retention_interval=0.025, **extra)
 
 
-def pair(service, char):
+def pair(service, char, *, historical=True):
+    if historical:
+        stamp = service.clock() - RETENTION_US - 5_000_000
+        service = Enrollment(service.path, service.key, service.cipher, lambda: stamp)
     code = service.issue(SESSION, service.csrf(SESSION), "p1-child", True)
     return service.enroll(code["pairing_code"], char * 64)
+
+
+def renew_through_retention(service, device, now):
+    # Exercise the 90-day boundary with a valid credential, rotating before each 30-day expiry.
+    current = device
+    for offset in (3, 2, 1, 0):
+        stamp = now - offset * (RETENTION_US // 4)
+        auth = DeviceAuth(service.path, lambda: stamp, consent=service.has_consent)
+        current = auth.refresh(current["refresh_token"], device["device_id"])
+        assert current is not None
+    return current["access_token"]
 
 
 def issue_at(service, device, stamp, state):
@@ -88,6 +104,7 @@ def test_expired_metadata_is_unreadable_before_next_sweep(base_lab, action, monk
     device = pair(service, "a")
     now = service.clock()
     data, ack = issue_at(service, device, now-RETENTION_US, "applied")
+    access = renew_through_retention(service, device, now)
     command_id = data["command_id"]
     queue = Commands(path, service, KEY, lambda: now)
     before = records(path)
@@ -103,7 +120,7 @@ def test_expired_metadata_is_unreadable_before_next_sweep(base_lab, action, monk
     if action == "duplicate":
         assert queue.issue(SESSION, service.csrf(SESSION), data, "127.0.0.1") == (409, None)
     if action == "ack":
-        assert queue.acknowledge(device["access_token"], ack) == 403
+        assert queue.acknowledge(access, ack) == 403
     assert before == records(path) == ({command_id}, {command_id}, {command_id})
 
 
@@ -113,9 +130,10 @@ def test_offered_before_expiry_reconciles_until_last_microsecond(base_lab):
     device = pair(service, "a")
     now = service.clock()
     data, ack = issue_at(service, device, now-RETENTION_US+1, "expired")
+    access = renew_through_retention(service, device, now)
     queue = Commands(path, service, KEY, lambda: now)
-    assert queue.acknowledge(device["access_token"], ack) == 200
-    assert queue.acknowledge(device["access_token"], ack) == 200
+    assert queue.acknowledge(access, ack) == 200
+    assert queue.acknowledge(access, ack) == 200
     assert queue.status(SESSION, data["command_id"])[1]["receipt"] == ack
     assert queue.recent(SESSION, device["device_id"])[1]["commands"][0]["receipt"] == ack
     with closing(connect(path)) as db:
@@ -124,7 +142,7 @@ def test_offered_before_expiry_reconciles_until_last_microsecond(base_lab):
         db.commit()
     assert queue.status(SESSION, data["command_id"])[1]["receipt"] == ack
     now += 1
-    code = queue.acknowledge(device["access_token"], ack)
+    code = queue.acknowledge(access, ack)
     assert code == 403
 
 
@@ -178,7 +196,7 @@ def test_orphaned_command_is_purged_even_if_an_earlier_sweep_removed_audit(base_
 def test_clock_before_issue_never_exposes_receipt_or_future_offer(base_lab):
     path, service, _ = base_lab
     application(base_lab, False)
-    device = pair(service, "a")
+    device = pair(service, "a", historical=False)
     now = service.clock()
     data, ack = issue_at(service, device, now+100, "applied")
     issue_at(service, device, now+200, "queued")

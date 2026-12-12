@@ -84,7 +84,8 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         migrate_private(db, chain, enrollment.fields, deletions.backfill if deletions else None)
     auth = DeviceAuth(db_path, consent=enrollment.has_consent)
     register_enrollment(app, enrollment, auth)
-    register_devices(app, Devices(db_path, fields=enrollment.fields if command_storage_key is not None else None))
+    fields = enrollment.fields if command_storage_key is not None else None
+    register_devices(app, Devices(db_path, fields=fields, consent=enrollment.has_consent))
     register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
                        policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None,
                        auth_enabled=parent_auth_key is not None)
@@ -114,7 +115,7 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         app.state.child_web=ChildWeb(events,enrollment)
         register_child_web(app,app.state.child_web)
     if policy_keys is not None:
-        policies = Policies(db_path,policy_keys,policy_storage_key)
+        policies = Policies(db_path, policy_keys, policy_storage_key, consent=enrollment.has_consent)
         register_policy(app,policies)
         editor = ParentPolicies(policies,enrollment)
         register_parent_policy(app,editor)
