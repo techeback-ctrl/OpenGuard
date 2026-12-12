@@ -1,0 +1,150 @@
+"""T054/T062: scoped child request and atomic parent decision over actual HTTPS."""
+import json
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+
+import pytest
+
+from server.app import create_app
+from server.db import connect
+from server.device_auth import digest
+from test_enrollment import lab as base_lab,endpoint,enrolled,issue,enroll,post,SESSION
+from test_report_ui import child_session,CHILD_SESSION,read_page
+from test_dashboard_policy import draft,publish
+from test_commands import make_client
+from shared.policy_crypto import open_json
+
+DOMAINS=("game.test","school.test")
+
+
+@pytest.fixture
+def lab(base_lab):
+    path,svc,_=base_lab
+    app=create_app(db_path=path,enrollment_key=svc.key,consent_cipher=svc.cipher,
+                   policy_keys=lambda _:b"p"*32,policy_storage_key=b"s"*32,
+                   command_storage_key=b"m"*32,event_storage_key=b"v"*32,event_domains=DOMAINS)
+    return path,svc,app
+
+
+@pytest.fixture
+def device(lab,endpoint):
+    value=enrolled(lab,endpoint)
+    child_session(lab,value)
+    value_draft=draft()
+    value_draft["domain_rules"][0]["include_subdomains"]=False
+    assert publish(lab,endpoint,value,value_draft)[0]==201
+    return value
+
+
+def payload(device,kind="extra_time",subject_type=None,subject=None):
+    return {"request_id":str(uuid.uuid4()),"device_id":device["device_id"],"kind":kind,
+            "subject_type":subject_type,"subject":subject}
+
+
+def create(lab,endpoint,data,session=CHILD_SESSION,csrf=None):
+    return post(endpoint,"/child/requests",data,{"Cookie":"session="+session,
+                "X-CSRF-Token":lab[1].csrf(session) if csrf is None else csrf})
+
+
+def decide(lab,endpoint,request_id,decision="grant",version=None,session=SESSION,csrf=None):
+    return post(endpoint,"/parent/requests/"+request_id+"/decision",
+                {"decision":decision,"expected_version":version},
+                {"Cookie":"session="+session,"X-CSRF-Token":lab[1].csrf(session) if csrf is None else csrf})
+
+
+def listing(endpoint,role,session):
+    code,headers,body=read_page(endpoint,"/"+role+"/requests",session)
+    assert headers["cache-control"]=="no-store"
+    return code,json.loads(body)
+
+
+def one(endpoint,role,session,ident):
+    code,data=listing(endpoint,role,session)
+    assert code==200
+    return next(row for row in data["requests"] if row["request_id"]==ident)
+
+
+def test_extra_time_approval_wss_once(lab,endpoint,device,tmp_path):
+    data=payload(device)
+    ident=data["request_id"]
+    assert create(lab,endpoint,data)[0]==200
+    assert create(lab,endpoint,data)[0]==200
+    assert one(endpoint,"parent",SESSION,ident)["status"]=="pending"
+    client,journal=make_client(device,endpoint,tmp_path)
+    with client.session(device["access_token"]) as channel:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _:decide(lab,endpoint,ident),range(2)))
+        assert all(code==200 for code,_ in results)
+        assert results[0][1]["response"]==results[1][1]["response"]
+        effect=one(endpoint,"child",CHILD_SESSION,ident)["effect"]
+        assert effect["status"]=="queued" and effect["type"]=="add15"
+        receipt=channel.receive(eligible=True,timeout=5)
+        assert receipt["status"]=="applied" and receipt["added_sec"]==900
+        channel.ack(receipt)
+        assert one(endpoint,"child",CHILD_SESSION,ident)["effect"]["status"]=="applied"
+    assert journal.state()["bonus_sec"]==900
+    assert decide(lab,endpoint,ident,"deny")[0]==409
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_request").fetchone()==(1,)
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone()==(1,)
+        assert db.execute("SELECT count(*) FROM audit_entry WHERE audit_id LIKE 'request:%'").fetchone()==(1,)
+
+
+@pytest.mark.parametrize("subject_type,subject",[("app","game.exe"),("domain","game.test")])
+def test_mistaken_block_scoped_policy_revision(lab,endpoint,device,subject_type,subject):
+    from server.policy import Policies
+    data=payload(device,"mistaken_block",subject_type,subject)
+    assert create(lab,endpoint,data)[0]==200
+    ident=data["request_id"]
+    assert decide(lab,endpoint,ident,version=0)[0]==409
+    assert decide(lab,endpoint,ident,version=1)[0]==200
+    assert decide(lab,endpoint,ident,version=1)[0]==200
+    with closing(connect(lab[0])) as db:
+        policies=Policies(lab[0],lambda _:b"p"*32,b"s"*32)
+        before=policies.read_revision(db,device["device_id"],device["child_id"],1)
+        after=policies.read_revision(db,device["device_id"],device["child_id"],2)
+        assert db.execute("SELECT count(*) FROM policy_version").fetchone()==(2,)
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone()==(0,)
+        assert after["safety_constraints"]==before["safety_constraints"]=={"nt6_required":True}
+        assert after["quota"]==before["quota"] and after["schedule"]==before["schedule"]
+        key="app_rules" if subject_type=="app" else "domain_rules"
+        other="domain_rules" if subject_type=="app" else "app_rules"
+        assert after[other]==before[other]
+        assert after[key][0]["action"]=="allow"
+    assert one(endpoint,"child",CHILD_SESSION,ident)["effect"]=={"type":"policy","version":2,"status":"published"}
+
+
+def test_request_scope_validation_and_denial(lab,endpoint,device):
+    data=payload(device)
+    for session in (SESSION,"admin-session","unknown"):
+        assert create(lab,endpoint,data,session)[0]==403
+    assert create(lab,endpoint,data,csrf="bad")[0]==403
+    assert create(lab,endpoint,{**data,"device_id":"foreign"})[0]==403
+    for subject in ("https://game.test/private","sub.game.test","private.com"):
+        assert create(lab,endpoint,payload(device,"mistaken_block","domain",subject))[0]==400
+    assert create(lab,endpoint,{**data,"notes":"not allowed"})[0]==400
+    assert create(lab,endpoint,data)[0]==200
+    assert create(lab,endpoint,{**data,"kind":"mistaken_block","subject_type":"app","subject":"game.exe"})[0]==409
+    for session in (CHILD_SESSION,"admin-session","unknown"):
+        assert decide(lab,endpoint,data["request_id"],session=session)[0]==403
+    assert decide(lab,endpoint,data["request_id"],csrf="bad")[0]==403
+    assert decide(lab,endpoint,data["request_id"],"deny")[0]==200
+    assert one(endpoint,"child",CHILD_SESSION,data["request_id"])["status"]=="denied"
+    assert decide(lab,endpoint,data["request_id"])[0]==409
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone()==(0,)
+
+
+def test_atomic_request_approval_rollback(lab,endpoint,device):
+    data=payload(device)
+    assert create(lab,endpoint,data)[0]==200
+    with closing(connect(lab[0])) as db:
+        db.execute("CREATE TRIGGER reject_decision BEFORE UPDATE ON child_request BEGIN SELECT RAISE(ABORT,'fixture'); END")
+    assert decide(lab,endpoint,data["request_id"])[0]==503
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT status FROM child_request").fetchone()==("pending",)
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone()==(0,)
+        assert db.execute("SELECT count(*) FROM audit_entry WHERE audit_id LIKE 'request:%'").fetchone()==(0,)
+        db.execute("DROP TRIGGER reject_decision")
+    assert decide(lab,endpoint,data["request_id"])[0]==200
