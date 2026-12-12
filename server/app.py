@@ -24,6 +24,8 @@ from server.db import connect, migrate
 from server.enrollment_api import register_enrollment
 from server.privacy import create_private_app
 from server.dashboard_ui import register_dashboard
+from server.parent_policy import ParentPolicies
+from server.parent_policy_api import register_parent_policy
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -55,7 +57,9 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
             register_events(app, events)
             register_deletions(app, Deletions(events, enrollment), Reports(events))
         if policy_keys is not None:
-            register_policy(app, Policies(db_path, policy_keys, policy_storage_key))
+            policies = Policies(db_path,policy_keys,policy_storage_key)
+            register_policy(app,policies)
+            register_parent_policy(app,ParentPolicies(policies,enrollment))
         device_lookup = auth.lookup
         if command_storage_key is not None:
             commands = Commands(db_path, enrollment, command_storage_key)

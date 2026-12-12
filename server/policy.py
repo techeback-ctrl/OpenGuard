@@ -27,24 +27,43 @@ class Policies:
 
         validate_policy(value)
         device, child = value["scope"]["device_id"], value["scope"]["child_id"]
-        signed = sign_policy(value, self._key(device))
-        version, aad = value["version"], binding(value)
-        rules = {k: value[k] for k in ("app_rules", "domain_rules")}
+        version = value["version"]
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("""SELECT policy_version FROM device WHERE device_id=?
                                 AND child_id=? AND status='active'""", (device, child)).fetchone()
             if row is None or version <= row[0]:
                 raise ValueError("invalid publication scope or stale revision")
-            db.execute("""INSERT INTO policy_version VALUES (?,?,?,?,?,?,?,?,?)""",
-                       (value["policy_id"], device, child, version,
-                        canonical(value["quota"]).decode("ascii"), value["schedule"],
-                        seal_json(rules, self.storage_key, aad + b"rules"),
-                        seal_json(value["safety_constraints"], self.storage_key, aad + b"safety"),
-                        bytes.fromhex(signed["integrity_marker"])))
-            db.execute("UPDATE device SET policy_version=? WHERE device_id=?", (version, device))
+            signed = self.store_revision(db,value)
             db.commit()
             return signed
+
+    def store_revision(self,db,value):
+        """Shared signed write; caller owns the transaction and authorization."""
+        if not db.in_transaction:
+            raise ValueError("policy publication requires a transaction")
+        device,child = value["scope"]["device_id"],value["scope"]["child_id"]
+        signed = sign_policy(value,self._key(device))
+        version,aad = value["version"],binding(value)
+        rules = {k:value[k] for k in ("app_rules","domain_rules")}
+        db.execute("""INSERT INTO policy_version VALUES (?,?,?,?,?,?,?,?,?)""",
+                   (value["policy_id"],device,child,version,
+                    canonical(value["quota"]).decode("ascii"),value["schedule"],
+                    seal_json(rules,self.storage_key,aad+b"rules"),
+                    seal_json(value["safety_constraints"],self.storage_key,aad+b"safety"),
+                    bytes.fromhex(signed["integrity_marker"])))
+        db.execute("UPDATE device SET policy_version=? WHERE device_id=?",(version,device))
+        return signed
+
+    def read_revision(self,db,device,child,version):
+        if version==0:
+            return None
+        row = db.execute("""SELECT * FROM policy_version
+                            WHERE device_id=? AND child_id=? AND version=?""",
+                         (device,child,version)).fetchone()
+        if row is None:
+            raise ValueError("missing policy revision")
+        return self._envelope(row)
 
     def _envelope(self, row):
         pid, device, child, version, quota, schedule, rules, safety, marker = row
