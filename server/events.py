@@ -10,6 +10,7 @@ from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
 from shared.policy import canonical, valid_key
 from shared.policy_crypto import seal_json
+from server.request_activity import TYPES as SERVER_EVENT_TYPES
 
 
 def subject_aad(event):
@@ -79,6 +80,8 @@ class Events:
                 checked = validate_batch(batch, self.domains, device, child)
             except ValueError:
                 return 400, None
+            if any(e["type"] in SERVER_EVENT_TYPES for _,_,e in checked):
+                return 403,None
             gen, cutoff = deletion_state(db, child)
             if cutoff is not None and cutoff > now:
                 return 503, None

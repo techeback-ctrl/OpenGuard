@@ -8,6 +8,7 @@ from server.commands import parent_identity
 from server.device_auth import lookup_device,now_us
 from server.report_details import child_identity
 from server.request_effects import DecisionConflict,audit,grant
+from server.request_activity import record_transition
 from server.request_views import (decision_value,matches_creation,public_view,recent,
                                   request_aad,request_key,row_for,seal_subject,subject_value)
 from shared.commands import valid_command_id
@@ -77,6 +78,7 @@ class Requests:
         subject=seal_subject(self.key,data,child)
         db.execute("INSERT INTO child_request VALUES (?,?,?,?,?,'pending',NULL,?,NULL)",
                    (data["request_id"],child,data["device_id"],data["kind"],subject,now))
+        record_transition(self.events,db,data["request_id"],child,data["device_id"],"unlock_request",now)
         row=row_for(db,data["request_id"])
         result=public_view(db,row,self.key,now)
         db.commit()
@@ -131,7 +133,10 @@ class Requests:
     def _decide(self,db,row,parent,data,source,now):
         effect=None
         if data["decision"]=="grant":
-            effect=grant(db,self,row,subject_value(row,self.key),parent,source,now,data["expected_version"])
+            subject=subject_value(row,self.key)
+            effect=grant(db,self,row,subject,parent,source,now,data["expected_version"])
+            record_transition(self.events,db,row[0],row[1],row[2],"override_granted",now,
+                              subject["value"] if subject is not None else None)
         response={**data,"effect":effect}
         encrypted=seal_json(response,self.key,request_aad(*row[:3],"response"))
         status="granted" if data["decision"]=="grant" else "denied"
