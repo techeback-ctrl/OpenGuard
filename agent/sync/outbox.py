@@ -24,6 +24,7 @@ class Outbox:
         self.path, self.device, self.child, self.key = path, device, child, storage_key
         self.domains, self.clock = domain_allowlist(domains), clock
         self.anchor, self.last_tick = None, None
+        self.generation = None
         self._time_lock = RLock()
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -111,6 +112,7 @@ class Outbox:
             db.commit()
         tick = self.clock()
         self.anchor, self.last_tick = (state["server_time_utc"], tick), tick
+        self.generation = state["current_generation"]
         return removed
 
     def deletion_ack(self):
@@ -157,18 +159,38 @@ class Outbox:
             db.execute("DELETE FROM pending_batch")
         return removed
 
+    def collection_stamp(self):
+        """Transient authenticated generation/time, never a wall-clock fallback."""
+        with self._time_lock:
+            now = self._estimated_now()
+            return None if now is None or self.generation is None else (self.generation, now)
+
     def enqueue(self, event_key, event, interval_start):
+        return self._enqueue(event_key,event,interval_start,None)
+
+    def enqueue_observed(self,event_key,event,interval_start,generation):
+        """Internal producer only: interval started under this authenticated generation."""
+        if type(generation) is not int or generation<0:
+            raise ValueError("invalid collection generation")
+        return self._enqueue(event_key,event,interval_start,generation)
+
+    def _enqueue(self,event_key,event,interval_start,generation):
         if not valid_command_id(event_key):
             raise ValueError("stable event UUID required")
         value = validate_event(event, interval_start, self.domains, self.device, self.child)
         with self._time_lock:
             now = self._estimated_now()
-            if now is None or interval_start < self.anchor[0]:
+            if (now is None or generation is None and interval_start<self.anchor[0]
+                    or generation is not None and generation!=self.generation):
                 raise ValueError("trusted collection interval unavailable")
+            return self._enqueue_transaction(event_key,value,interval_start,now,generation)
+
+    def _enqueue_transaction(self,event_key,value,interval_start,now,generation):
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             state = self._state(db)
-            if state is None or not event_eligible(value, interval_start, now, state["deleted_through"]):
+            if (state is None or generation is not None and generation!=state["current_generation"]
+                    or not event_eligible(value, interval_start, now, state["deleted_through"])):
                 raise ValueError("activity outside trusted retention or deletion scope")
             self._prune(db, now, state["deleted_through"])
             row = db.execute("SELECT event_key,ts,interval_start,sealed FROM outbox_event WHERE event_key=?",

@@ -69,14 +69,14 @@ class DnsProxy:
         with self.lock:
             self.cache.clear()
 
-    def handle(self,wire,tcp=False):
+    def handle(self,wire,tcp=False,*,activity=None):
         try:
             query = parse_query(wire)
             name = normalize(str(query.q.qname))
         except (DNSError,ValueError,UnicodeError,IndexError):
             return malformed_reply(wire)
         with self.lock:
-            reply = self._resolve(query,name)
+            reply = self._resolve(query,name,activity=activity)
             result = reply.pack()
             if len(result)>(MAX_WIRE if tcp else UDP_MAX):
                 reply = query.reply(ra=1,aa=0)
@@ -84,7 +84,7 @@ class DnsProxy:
                 result = reply.pack()
             return result
 
-    def _resolve(self,query,name):
+    def _resolve(self,query,name,*,activity=None):
         # Fixed loopback reverse label for native DNS diagnostic clients only.
         if name=="1.0.0.127.in-addr.arpa" and query.q.qtype==QTYPE.PTR:
             reply = query.reply(ra=1,aa=0)
@@ -93,6 +93,11 @@ class DnsProxy:
         state = self.state()
         self.cache.scope(state)
         reason = evaluate(name,state,self.catalog)
+        # Only the explicit owned Lab ingress supplies an observer. The public
+        # loopback listener does not prove the querying user's identity.
+        if (activity is not None and state.mode!="safe_stop" and reason!="outside_lab"
+                and query.q.qtype in TYPES):
+            activity(name,blocked(reason),state)
         if blocked(reason):
             return error_reply(query,RCODE.REFUSED)
         if query.q.qtype not in TYPES:

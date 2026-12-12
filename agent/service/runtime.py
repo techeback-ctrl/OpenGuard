@@ -39,7 +39,38 @@ class ServiceRuntime:
     def lab_application_admission(self,identity):
         if not self.running.is_set() or self.app_controller is None:
             return AppOutcome("not_restricted","scope_unavailable")
-        return self.app_controller.admission(identity)
+        with self.quota.lock:
+            outcome=self.app_controller.admission(identity)
+            producer=getattr(self.quota,"activity",None)
+            if producer is not None and outcome.state=="launch_denied":
+                policy=self.quota.activity_policy()
+                if policy is not None:
+                    producer.blocked_app(policy["policy_id"],identity)
+            return outcome
+
+    def lab_foreground(self,identity):
+        """Explicit owned Lab foreground source; not exposed through IPC or HTTP."""
+        if not self.running.is_set() or self.quota is None:
+            return
+        producer=getattr(self.quota,"activity",None)
+        if producer is not None:
+            with self.quota.lock:
+                policy=self.quota.activity_policy(active=True)
+                allowed=identity is not None and self.quota.application_decision(identity).mode=="allow"
+                producer.foreground(policy["policy_id"] if policy else None,identity,bool(policy and allowed))
+
+    def lab_dns_query(self,wire,tcp=False):
+        """Owned fixture ingress only; no attribution of arbitrary listener clients."""
+        if not self.running.is_set() or self.dns is None:
+            raise RuntimeError("owned DNS Lab unavailable")
+        def collect(name,blocked,snapshot):
+            producer=getattr(self.quota,"activity",None)
+            if producer is not None:
+                with self.quota.lock:
+                    policy=self.quota.activity_policy()
+                    if policy is not None and policy["version"]==snapshot.version and self.quota.domain_state()==snapshot:
+                        producer.dns(policy["policy_id"],name,blocked)
+        return self.dns.proxy.handle(wire,tcp,activity=collect)
 
     def lab_application_reconcile(self,identity,owned):
         if not self.running.is_set() or self.app_controller is None:

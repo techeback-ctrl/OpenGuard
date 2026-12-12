@@ -7,6 +7,7 @@ from agent.sync.command_journal import CommandJournal
 from agent.sync.heartbeat import Heartbeat
 from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
+from agent.sync.activity import ActivityProducer
 from agent.sync.policy_sync import PolicySync,SyncCycle
 from agent.time.managed_quota import ManagedQuota
 from agent.time.quota import QuotaEngine
@@ -46,6 +47,7 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
     outbox=Outbox(path,scope["device_id"],scope["child_id"],activity,domains,synthetic=True)
     verify_private(path,current_sid())
     quota=build_quota(root,scope,transport,identity[1],signing_key)
+    quota.activity=ActivityProducer(outbox)
     uri=f"wss://{transport.host}:{transport.port}/commands"
     command=RotatingCommandClient(uri,transport.cafile,transport.pin,quota.runtime.engine.journal)
     dns=None
