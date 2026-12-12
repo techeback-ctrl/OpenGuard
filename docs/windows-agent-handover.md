@@ -4,6 +4,24 @@
 
 ## Prepare an inspectable package
 
+### Windows AMD64 offline Lab kit
+
+For a lab review, start from a trusted checkout. Use **CPython 3.13 x64 with Tcl/Tk** on Windows 10/11. The optional offline ZIP contains the Agent and shared source, a neutral category fixture, this guide, the single `requirements/agent-lab-windows-amd64-cp313.lock`, the corresponding Windows-compatible wheels under `wheels/` and `MANIFEST.json`. It does not contain a Python interpreter, credentials, parent Server, real endpoint, configured Service or a product installer.
+
+Before extraction verify the entire ZIP SHA-256 against the value delivered separately. Use a new empty lab directory. Do not trust an embedded hash list by itself. The 13 candidate wheels cover the runtime Python dependencies. They still require independent review and native validation. Do not point the existing SCM fixture at an untrusted checkout, run these files elevated, or install from unpinned package names.
+
+From a checkout with the existing packaging tools, reproduce the offline checks on the build host. Use new destinations outside the repository. These commands are for staging only.
+
+```sh
+python -m pip download --only-binary=:all: --no-deps --require-hashes --platform win_amd64 --implementation cp --python-version 3.13.17 --abi cp313 --dest "$WHEELS" -r requirements/agent-lab-windows-amd64-cp313.lock
+python tools/check_dependency_lock.py --profile agent-lab --windows-cp313 --wheelhouse "$WHEELS" --lock requirements/agent-lab-windows-amd64-cp313.lock
+python -m tools.agent_bundle --wheelhouse "$WHEELS" --output "$ARCHIVE"
+```
+
+Download does not follow additional dependencies. The second and third commands independently require all transitive dependencies according to Windows package metadata. The cross-check cannot certify the Windows client OS, successful imports, signature provenance or a working installation. See the [candidate evidence](evidence/windows-agent-package/README.md) in the project checkout.
+
+### Python wheel and source-only ZIP
+
 The [offline wheel installation check](evidence/wheel-install/README.md) tests Python packaging, including the DNS service, the 216-entry synthetic catalog and the Server UI. The wheel contains both Agent and Server code, has no declared runtime dependencies and does not configure or register Windows services. Use an isolated environment with no other package named `fixtures`. The independent source ZIP below is still available for inspection.
 
 From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-source.zip`. It writes a new source-only ZIP and SHA-256 manifest from an explicit allowlist (Agent, shared modules, category fixture, this runbook and existing dependency candidate locks). No private state, tokens, keys, CA private material, generated logs, arbitrary files or scripts for automatic installation are included. Do not mistake the ZIP for an MSI/EXE or dependency bundle. Python x64 / pywin32 / Tk and platform-specific dependency closure must be prepared and verified in the authorized client VM; inherit the pinned candidate lock procedure, do not install from an unpinned list.

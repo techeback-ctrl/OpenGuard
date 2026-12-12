@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Gói Agent ngoại tuyến
+
+[Lock, nguồn và kết quả đóng gói](windows-agent-package/README.md) cho CPython 3.13 Windows x64. Kiểm tra 13 wheel theo SHA-256 và phụ thuộc, hai lần đóng gói khớp từng byte. Hồi quy 727 đạt, 28 bỏ qua. Gói dành cho lab, chưa cài đặt native hoặc được phê duyệt phát hành.
+
 ## P1 bàn giao · Tách tiến trình giao diện
 
 [T009/T020, FR-008 và FR-042](windows-agent-integration/README.md#tiến-trình-góc-của-em) đã tách Góc của em khỏi tiến trình Status UI khi chạy CLI. Kiểm tra với Python spawn và tín hiệu thật, mô phỏng Tk và SCM. Hồi quy 714 đạt, 28 bỏ qua. Chưa có nghiệm thu ba tiến trình Windows Client.

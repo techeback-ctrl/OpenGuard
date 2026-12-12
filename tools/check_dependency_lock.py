@@ -13,13 +13,15 @@ from zipfile import BadZipFile, ZipFile
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
-from packaging.tags import sys_tags
+from packaging.tags import compatible_tags, cpython_tags, sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 
 ROOTS = {"server": {"fastapi", "uvicorn", "sqlalchemy"},
-         "agent": {"psutil", "pywin32"}}
-PLATFORMS = {"server": "linux-x86_64", "agent": "windows-amd64"}
+         "agent": {"psutil", "pywin32"},
+         "agent-lab": {"psutil", "pywin32", "websockets", "dnslib", "cryptography",
+                       "pydantic", "tzdata"}}
+PLATFORMS = {"server": "linux-x86_64", "agent": "windows-amd64", "agent-lab": "windows-amd64"}
 LINE = re.compile(r"([A-Za-z0-9][A-Za-z0-9_.-]*)==([A-Za-z0-9.!+_-]+) --hash=sha256:([a-f0-9]{64})")
 EXIT = {"PASS": 0, "FAIL": 1, "BLOCKED": 2}
 SCOPE = "wheel integrity and metadata closure only; no product acceptance"
@@ -55,6 +57,19 @@ def host_target():
     if struct.calcsize("P") == 8 and machine in {"x86_64", "amd64"}:
         platform = {"linux": "linux-x86_64", "win32": "windows-amd64"}.get(sys.platform, platform)
     return Target(platform, env["python_version"], frozenset(sys_tags()), env)
+
+
+def windows_agent_target():
+    """Static metadata target from the 428135d runner, not a native execution."""
+    platforms = ["win_amd64"]
+    tags = set(cpython_tags((3, 13), abis=["cp313"], platforms=platforms))
+    tags.update(compatible_tags((3, 13), interpreter="cp313", platforms=platforms))
+    env = {"implementation_name": "cpython", "implementation_version": "3.13.17",
+           "os_name": "nt", "platform_machine": "AMD64", "platform_system": "Windows",
+           "platform_release": "2022Server", "platform_version": "10.0.20348",
+           "platform_python_implementation": "CPython", "python_version": "3.13",
+           "python_full_version": "3.13.17", "sys_platform": "win32"}
+    return Target("windows-amd64", "3.13", frozenset(tags), env)
 
 
 def target_header(profile, target):
@@ -240,8 +255,15 @@ def main():
     parser.add_argument("--lock", type=Path, required=True)
     parser.add_argument("--wheelhouse", type=Path, required=True)
     parser.add_argument("--transport", action="store_true", help="Require WebSocket transport root")
+    parser.add_argument("--windows-cp313", action="store_true",
+                        help="Inspect Windows x64 Lab wheel metadata without running it")
     args = parser.parse_args()
-    result = evaluate(args.profile, args.lock, args.wheelhouse, host_target(), args.transport)
+    if args.windows_cp313 and args.profile != "agent-lab":
+        parser.error("--windows-cp313 requires the agent-lab profile")
+    target = windows_agent_target() if args.windows_cp313 else host_target()
+    result = evaluate(args.profile, args.lock, args.wheelhouse, target, args.transport)
+    if args.windows_cp313:
+        result["metadata_target"] = "Windows AMD64 CPython 3.13.17, cross-check only"
     print(json.dumps(result, indent=2))
     return EXIT[result["status"]]
 

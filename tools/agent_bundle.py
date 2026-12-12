@@ -1,12 +1,15 @@
-"""Create deterministic source-only Windows Agent handover ZIP; never install."""
+"""Create deterministic Agent source or offline Lab kits without installing them."""
 import argparse
 import hashlib
 import json
+import re
 import stat
 import zipfile
 from pathlib import Path
 
+LAB_LOCK = "requirements/agent-lab-windows-amd64-cp313.lock"
 FIXED = (
+    LAB_LOCK,
     "fixtures/domain_categories.csv",
     "docs/windows-agent-handover.md",
     "docs/evidence/t002-network-transport/agent/runtime/requirements.lock",
@@ -43,11 +46,44 @@ def write_entry(archive,name,raw):
     archive.writestr(info,raw)
 
 
-def build(root,destination):
+def offline_entries(root, wheelhouse, sources):
+    from tools import check_dependency_lock as check
+    from packaging.utils import parse_wheel_filename
+
+    target = check.windows_agent_target()
+    lock = root / LAB_LOCK
+    report = check.evaluate("agent-lab", lock, wheelhouse, target)
+    if report["status"] != "PASS":
+        raise ValueError(report["issues"][0])
+    pins = check.read_pins(lock, check.target_header("agent-lab", target))
+    if lock.read_bytes() != sources[LAB_LOCK]:
+        raise ValueError("lab_lock_changed")
+    data = {k:v for k,v in sources.items() if not k.endswith(".lock") or k == LAB_LOCK}
+    for path in sorted(wheelhouse.iterdir()):
+        if (not re.fullmatch(r"[A-Za-z0-9_.+-]+\.whl", path.name) or path.is_symlink()
+                or not path.is_file() or path.stat().st_size > 32_000_000):
+            raise ValueError("unsafe_wheel")
+        name, version, _, tags = parse_wheel_filename(path.name)
+        raw = path.read_bytes()
+        pin = pins.pop(name, None)
+        if (pin is None or version != pin.version or not tags & target.tags
+                or hashlib.sha256(raw).hexdigest() != pin.digest):
+            raise ValueError("wheel_changed")
+        data["wheels/" + path.name] = raw
+    if pins:
+        raise ValueError("wheel_missing")
+    return data
+
+
+def build(root,destination,*,wheelhouse=None):
     root=Path(root).resolve(strict=True)
     destination=Path(destination).absolute()
     values=entries(root)
-    manifest={"kind":"windows-agent-source-handover","installable":False,
+    kind="windows-agent-source-handover"
+    if wheelhouse is not None:
+        values=offline_entries(root,Path(wheelhouse),values)
+        kind="windows-agent-offline-lab"
+    manifest={"kind":kind,"installable":False,
               "files":[{"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
                        for name,raw in sorted(values.items())]}
     with destination.open("xb") as stream:
@@ -59,11 +95,12 @@ def build(root,destination):
 
 
 def main():
-    parser=argparse.ArgumentParser(description="Stage source bundle for Windows Agent review (not installer).")
+    parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--wheelhouse",type=Path,help="Include the verified CPython 3.13 x64 Lab wheels")
     args=parser.parse_args()
-    manifest=build(Path(__file__).resolve().parents[1],args.output)
-    print("Source-only bundle: "+str(len(manifest["files"]))+" files; no service registration.")
+    manifest=build(Path(__file__).resolve().parents[1],args.output,wheelhouse=args.wheelhouse)
+    print(manifest["kind"],len(manifest["files"]),"files, no service registration.")
 
 
 if __name__=="__main__":
