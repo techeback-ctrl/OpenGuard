@@ -1,5 +1,24 @@
 # T001 / QA06 — isolated official CLI check
 
+## Đối chiếu task và bài kiểm thử
+
+Ngày 12-12-2026 UTC, từ [0530f65](https://github.com/techeback-ctrl/OpenGuard/commit/0530f65b4d4186956dad96f82dd69da708d23abf) trên `codex/ogk-handover-19899db`. T001/QA06 và T086/T087, kiểm tra hồ sơ của FR/AC-001–044. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Dữ liệu tổng hợp, không truy cập VM hoặc kích hoạt CI.
+
+- Chạy bước chuẩn bị của skill Codex `speckit-tasks` 1.4.8 trong bản sao tạm. Kiểm tra 22/22 tệp theo manifest trước khi chép 11 tệp từ Git. Biến feature giống biên bản phía dưới. `.specify/scripts/bash/setup-tasks.sh --json` trả mã 0, đúng thư mục tuyệt đối, bốn đầu vào bổ sung và template khớp nội dung theo đường dẫn. SHA-256 template `b0f527d41e546af0c31903e04f9b20965b6b497b573792198f663a64ce128863`. Không có tệp hooks trước hoặc sau. Cả 11 đầu vào giữ nguyên sau lệnh, không sinh feature.json.
+- Theo [prompt tinh chỉnh](../../../prompts.md), tích hợp thủ công vào [checklist hiện có](../../../specs/001-openguard-kids-mvp/tasks.md). Giữ nguyên tiền tố đầy đủ của từng dòng gốc gồm ID, checkbox, nhãn và nội dung. Bổ sung liên kết cho 80 thuộc tính của 15 thực thể vào 13 task hiện thực. Giữ nguyên tên logic và khoảng trắng. Có mục tiêu, phép thử độc lập, ví dụ chia fixture cho cả năm story và thứ tự tích hợp trong Plan. Không dùng template ghi đè dự án.
+- Có 27 dòng MUST nhắc 24 tệp dự kiến chưa có. [Chỉ mục](../../../specs/001-openguard-kids-mvp/traceability.md) bổ sung 63 tệp thật cho 41 MUST. Tên tệp được kiểm tra bằng AST, phạm vi được đối chiếu với nội dung bài. Phần tùy chọn vẫn hoãn. [Báo cáo](../../report.md) ghi kết quả runtime theo revision, không thay thế video hay nghiệm thu.
+
+| Bước với `python -B -m pytest -p no:cacheprovider -q` | Kết quả |
+|---|---|
+| RED · [tests/contract/test_delivery_trace.py](../../../tests/contract/test_delivery_trace.py) | Lần đầu 3 lỗi, trong đó một giả định sai về thứ tự AC theo số thay vì theo story. Sau khi sửa phép so sánh, 1 đạt và 2 lỗi đúng mục tiêu do thiếu chỉ mục và trích dẫn trường. |
+| GREEN · cùng tệp | 3 đạt trong 0,17 giây. Kiểm tra hai chiều, đường dẫn thật và trích dẫn không dùng bí danh. |
+| Hồi quy · `-ra --tb=short --show-capture=no` | 662 đạt, 0 lỗi, 28 bỏ qua trong 118,93 giây. 26 ca cần Windows, 2 ca cần trình duyệt Linux cô lập. |
+| Kiểm tra tĩnh | 90/90 dòng checklist có đường dẫn hoặc thư mục đích. T005 và T006 giữ dấu đã xong. Tệp kiểm thử mới có 71 dòng, hàm dài nhất 20 dòng. SHA-256 `e319fb927c13a56aab05e39b630faf79c674ab7d029a7200bb0e3ded6e449e4b`. |
+
+Phạm vi là tinh chỉnh và kiểm tra liên kết. Không có xác nhận Converged, reviewer độc lập hay thay đổi gate. Các kết quả chạy CLI ban đầu dưới đây thuộc lần kiểm tra trước.
+
+## Lần cài CLI ban đầu
+
 On 2026-12-12 at 11:36–11:38 UTC the [2026-12-08 DNS failure](../pre-development-2026-12-08/README.md#3-p1--official-spec-kit-activation-blocked) no longer reproduced. The input was [OpenGuard c649404](https://github.com/techeback-ctrl/OpenGuard/commit/c6494047ae3edb81f08517c814bb6e86e1acb2aa), Constitution v0.1.34 and the existing 001 feature. This is tooling evidence with no product FR/AC result.
 
 ## Source and execution

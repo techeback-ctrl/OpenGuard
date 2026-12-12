@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · T001, T086 và T087
+
+[Đối chiếu Spec Kit và kiểm thử](spec-kit-activation/README.md#đối-chiếu-task-và-bài-kiểm-thử) giữ nguyên 90 task, kiểm tra 44 cặp FR/AC, 80 tên trường logic và 63 tệp kiểm thử. [Báo cáo kỹ thuật](../report.md) trình bày giao thức mục 2.3 và các phép đo theo đúng phiên bản. Chưa có video hoặc nghiệm thu Windows Client.
+
 ## P1 bàn giao — Lệnh chờ trong heartbeat
 
 [FR-010/AC-010, T055/T063](heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ) bổ sung tóm tắt hàng đợi được xác thực theo thiết bị. Xác minh HTTPS không phát lệnh hoặc tạo ACK và luồng WSS vẫn xử lý đúng thứ tự.

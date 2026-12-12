@@ -1,5 +1,7 @@
 # OpenGuard Kids — Spec Kit SDD starter overlay
 
+[Báo cáo kỹ thuật và giao thức](docs/report.md) · [Kiểm thử theo từng yêu cầu](specs/001-openguard-kids-mvp/traceability.md) · [Bốn tình huống chờ nghiệm thu Windows Client](docs/evidence/final-product-acceptance.md)
+
 > **Bản đang kiểm thử từ mốc 19899db.** [Khởi chạy Server HTTPS/WSS trong Lab](docs/evidence/server-runtime/README.md) · [Tạo hồ sơ và ghép nối](docs/evidence/family-onboarding/README.md) · [Bốn tình huống cần nghiệm thu](docs/evidence/final-product-acceptance.md). Hai client giả lập chạy trên cùng một máy. Hiện [danh sách task](specs/001-openguard-kids-mvp/tasks.md) đánh dấu T005 và T006, tức 2/90. Số liệu trong các mốc thiết kế bên dưới là lịch sử.
 
 > **Cập nhật P1 ngày 2026-12-12.** [Biên bản T001/QA06](docs/evidence/spec-kit-activation/README.md) ghi nhận Specify CLI 1.4.8, Codex và đường dẫn feature đã được kiểm tra trong thư mục tạm. Lỗi DNS ngày 08-12 là trạng thái lịch sử. Checkout chính chưa cài bộ script và skill này. T001, QA06 và T087 còn mở.

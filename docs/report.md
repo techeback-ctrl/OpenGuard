@@ -1,0 +1,84 @@
+# OpenGuard Kids · Báo cáo kỹ thuật đồ án Mạng máy tính
+
+**Bản làm việc trước nghiệm thu Windows 10/11 x64**
+
+Mã nguồn đối chiếu [0530f65](https://github.com/techeback-ctrl/OpenGuard/commit/0530f65b4d4186956dad96f82dd69da708d23abf), sau mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
+
+## 1. Bài toán và kết quả hiện tại
+
+Phụ huynh cần quản lý thời gian theo từng máy, nhận yêu cầu của trẻ và thấy tác động của quyết định từ xa. Trẻ cần biết khi nào giới hạn có hiệu lực, ai đặt luật, cách xin thêm giờ và dữ liệu nào được ghi nhận. Hệ thống phải duy trì các đường truy cập an toàn ngay cả khi hết giờ.
+
+Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai thiết bị giả lập thuộc cùng một hồ sơ dùng khóa chính sách khác nhau. Phụ huynh duyệt lại cùng một yêu cầu hai lần. Thiết bị đích chỉ nhận thêm **900 giây một lần** trong sổ lệnh thử. Báo cáo tuần ghi một truy vấn cho thiết bị thứ nhất và không có truy vấn cho thiết bị thứ hai. Sau khi Server khởi động lại, hai thiết bị, chính sách và năm mục nhật ký vẫn đọc được.
+
+Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
+
+## 2. Thiết kế hệ thống và giao thức
+
+### 2.1. Thành phần và ranh giới tin cậy
+
+| Thành phần | Trách nhiệm và mã nguồn | Điểm cần phân biệt khi thử |
+|---|---|---|
+| Dashboard phụ huynh | [Đăng nhập](../server/auth_ui.py), [hồ sơ](../server/profile_ui.py), [chính sách](../server/parent_policy_api.py), [yêu cầu](../server/request_ui.py) và [báo cáo](../server/report_ui.py) | Server kiểm tra phiên, quyền sở hữu ở truy vấn và CSRF khi ghi. Chọn một máy để cấp thêm thời gian. |
+| OGK-Server | [FastAPI và Uvicorn](../server/runtime.py), [SQLite WAL và migration](../server/db.py) | Một tiến trình phục vụ HTTPS và WSS. Bản lab chỉ nghe tại 127.0.0.1, cổng mặc định 8443. Lớp DB này dùng trực tiếp sqlite3. |
+| Core Service | [Ghép nối và vòng đời](../agent/service/product.py), [đồng bộ](../agent/sync/), [đếm giờ](../agent/time/), [DNS](../agent/dns/) | Thiết kế đặt Core dưới LocalSystem. Phần thử SCM chỉ dùng dịch vụ của lab và đầu mối mạng cục bộ. |
+| Status UI và Góc của em | [Ứng dụng Windows](../agent/tray/product.py), giao tiếp với Core qua Named Pipe | Kiến trúc yêu cầu hai tiến trình Standard User riêng. Hiện Góc của em là cửa sổ Tk Toplevel trong tiến trình Status UI. Đóng cửa sổ và tách tiến trình cần kiểm tra riêng. |
+
+### 2.2. Luồng dữ liệu
+
+Dashboard gửi yêu cầu qua HTTPS. Server ghi thay đổi cùng thông tin kiểm toán và công bố phiên bản chính sách cho thiết bị. Agent lấy bản có chữ ký, xác thực và đánh giá các điều kiện tại máy trẻ. Lệnh khẩn có kênh WSS riêng. Báo cáo lấy dữ liệu đã đồng bộ theo quyền của từng bên. Trình duyệt và tiến trình giao diện không được cấp khóa gốc của Server.
+
+Phiên kết nối còn sống chỉ cho biết kênh truyền đang hoạt động. Để đo hiệu lực một lệnh, cần ghi thời điểm phụ huynh gửi, Agent nhận, tác động quan sát được trên hệ điều hành và ACK tương ứng. Lúc mất mạng, giao diện phải phân biệt lệnh đang chờ với lệnh đã áp dụng.
+
+### 2.3. Vòng đời và giao thức bắt buộc
+
+| Bước | Giao tiếp trong bản lab | Điều kiện đúng và cách xử lý lỗi |
+|---|---|---|
+| 1. Ghép đôi | Phụ huynh chọn hồ sơ, xác nhận đồng ý và gửi [POST /enroll/code](../server/enrollment_api.py). Agent gửi mã cùng dấu nhận dạng cài đặt qua `POST /enroll`. | Mã 8 ký tự, dùng một lần trong 10 phút. Server ràng buộc chủ sở hữu và trẻ, trả định danh thiết bị, định danh trẻ, access token 15 phút và refresh token. Mã hết hạn, đã dùng hoặc sai phạm vi bị từ chối. |
+| 2. Làm mới phiên | [Agent](../agent/sync/credentials.py) giữ access token trong RAM, làm mới qua `POST /auth/device/refresh`. | Refresh token có hạn 30 ngày và được thay khi dùng. Không lấy lại quyền từ token cũ sau khi bị từ chối. Cần thử cấp và xoay khóa trên máy cài thật. |
+| 3. Nhịp tim | Mỗi 60 giây, [POST /heartbeat](../server/devices.py) gửi trạng thái, phiên bản, ngày quota và số giây đã dùng. Server trả giờ UTC, phiên bản mới nhất và tối đa 32 tóm tắt lệnh chờ đầu hàng. | Khi lệch phiên bản, Agent gọi [GET /policy](../server/device_api.py), kiểm tra phạm vi, HMAC-SHA256 và phiên bản trước khi dùng. Tóm tắt chỉ có mã lệnh, loại, hạn. WSS vẫn giao lệnh. Cần cập nhật đồng thời hai đầu cho hợp đồng này. |
+| 4. Điều khiển | Phụ huynh tạo lệnh bằng [POST /commands](../server/command_api.py). Agent nhận qua [WSS /commands](../server/device_channel.py). | Theo dõi bằng mã lệnh, đối chiếu biên nhận khi mất ACK, không phát lại lệnh quá 5 phút. Mục tiêu online dưới 5 giây đến tác động thật. |
+| 5. Ngoại tuyến | Lưu chính sách hợp lệ và số đã dùng theo thiết bị. [Outbox](../agent/sync/outbox.py) giữ tham chiếu lô. Khi kết nối lại, kiểm tra phiên, quyền và mốc xóa qua [GET /events/state](../server/event_api.py) trước khi gửi `POST /events`. | Giữ khóa chống trùng cho cùng lô. Server ghi giao dịch trước ACK. Agent chỉ dọn lô sau ACK hợp lệ. Kiểm tra cả trường hợp Server đã ghi nhưng phản hồi bị mất. |
+| 6. Hết hiệu lực | [Thử mất mạng khi làm mới phiên](evidence/offline-refresh/README.md) dùng mốc xác nhận chính sách gần nhất và đồng hồ đơn điệu. | Hết **72 giờ**, ngừng hạn chế của OGK và thu thập mới. Không tự gia hạn khi thử kết nối lại hoặc lùi đồng hồ. Dừng an toàn sớm nếu mất hiển thị, mất quyền hoặc không chứng minh được hiệu lực. |
+
+Chọn fail-open sau 72 giờ để một chính sách cũ không khóa máy vô thời hạn khi gia đình mất đường điều khiển. Đổi lại, thiết bị có thể hoạt động ngoài giới hạn khi mất mạng kéo dài. Cần thông báo rõ tình trạng này. Phép thử tại 72 giờ trừ một microgiây và đúng 72 giờ dùng thời gian mô phỏng.
+
+## 3. Thời gian, ứng dụng và mạng
+
+**F1.** Mỗi thiết bị có hạn mức riêng cho ngày thường và cuối tuần, lịch 7 × 48 ô theo giờ Việt Nam. Chỉ tính hoạt động foreground trong phạm vi. Tính tối đa 300 giây đầu của khoảng không thao tác, loại thời gian máy bị khóa hoặc ngủ. Cảnh báo ở mốc 10, 5 và 1 phút còn lại, bỏ qua mốc đã qua. Khi hết quota có 60 giây lưu bài một lần. Ngoài lịch không có ân hạn này. Thay đổi chính sách không làm mất số giây đã dùng.
+
+**Khôi phục sau hạn chế.** Nếu chỉ khóa thủ công, dùng UNLOCK. Nếu hết quota trong khung giờ cho phép, duyệt yêu cầu thêm giờ hoặc dùng ADD15. Nếu có cả hai nguyên nhân thì xử lý cả hai. Ngoài lịch, các lệnh đó không tự mở khung giờ. Khi thử lại, kiểm tra riêng ứng dụng, kết nối cũ, kết nối mới và kênh quản lý.
+
+**F2.** Bộ luật đối chiếu tên và SHA-256 của ứng dụng. [Bài thử ứng dụng](evidence/safe-lock-app-lab/README.md) quan sát tiến trình thử tự thoát theo yêu cầu. Chưa chứng minh tác động với ứng dụng thông thường trên máy trẻ. Nguy cơ mất công việc chưa lưu đòi hỏi kiểm tra ân hạn, thông báo, phạm vi phiên và ngoại lệ trước khi nghiệm thu.
+
+[DNS Proxy](evidence/dns-filtering/README.md) nhận UDP/TCP, chuẩn hóa tên và so khớp theo ranh giới nhãn. Thứ tự xét là NT6, chặn riêng, cho phép riêng, nhóm và mặc định. Miền bị chặn nhận REFUSED, không chuyển tiếp. SafeSearch dùng bản ghi DNS cho nhà cung cấp hỗ trợ. Không giải mã HTTPS. Kết nối dùng IP trực tiếp, cache, DNS mã hóa hoặc phiên đã mở cần được thử riêng. Listener trên loopback không tự xác định được tài khoản gửi truy vấn.
+
+## 4. Báo cáo, bảo mật và minh bạch
+
+- **F3 và NT2.** Mỗi sự kiện chỉ gồm `ts`, `device_id`, `child_id`, `type`, `subject`, `duration_sec`, `policy_id`. [Chín loại sự kiện](../specs/001-openguard-kids-mvp/data-model.md#activityevent-types-exact-list-from-f3) tách biệt với nhật ký kỹ thuật. Không thu nội dung nhập, tiêu đề cửa sổ, URL đầy đủ hoặc ảnh màn hình.
+- **F3 và NT5.** Đối chiếu ngày và tuần từ thứ hai theo UTC+7 trên cùng tập dữ liệu. Top 10 ứng dụng theo thời lượng và top 10 miền theo số truy vấn. DNS không đo được thời gian xem trang. Tổng nhiều máy là phút thiết bị. Cần phân biệt phần đã đồng bộ và phần còn chờ.
+- **F4, NT3 và NT4.** Trẻ có thể gửi yêu cầu thêm giờ hoặc báo chặn nhầm và xem phản hồi. Nhật ký thay đổi cần có người thực hiện, thời điểm, địa chỉ nguồn, giá trị trước và sau trong phạm vi được xem. Còn thiếu kiểm tra thông báo tức thời với đúng lý do và người đặt luật cho mọi trường hợp chặn.
+- **F5 và NT1.** Mật khẩu tối thiểu 10 ký tự, Argon2id, khóa 15 phút sau 5 lần sai, giới hạn theo IP. Phiên phụ huynh 12 giờ, cookie HttpOnly, Secure, SameSite=Lax, thu hồi khi đăng xuất. Kết nối yêu cầu TLS 1.2 trở lên, xác minh CA, hostname và pin phía Agent. Kiểm tra riêng biểu tượng, thông báo khởi động và tự dừng khi mất hiển thị.
+- **NT6.** Bảo vệ cổng trường, 111, cứu hộ, đường khẩn cấp của hệ điều hành, kênh quản lý và giao diện. Trong lab chỉ dùng đích giả lập cho các dịch vụ khẩn cấp. Nếu không bảo đảm an toàn thì dừng phần hạn chế có rủi ro.
+
+[Kiểm kê SQLite](evidence/privacy-inventory/README.md) đối chiếu bốn DB Agent, chín bảng và 23 cột, cùng các bảng Server trong lab. AES-GCM bảo vệ các trường nhạy cảm. Thử tìm một số giá trị tổng hợp trong DB, WAL và SHM chỉ cho biết kết quả tại thời điểm đọc. Còn phải kiểm tra cấp, xoay, mất và thay sai bộ khóa, DPAPI/ACL, IPC, cấu hình, nhật ký và lưu lượng. Xem [danh mục riêng tư](../PRIVACY.md).
+
+Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, Server tăng thế hệ và ghi mốc UTC không lùi. Agent dọn dữ liệu thuộc phạm vi trước khi ACK hoặc tải lô mới. Thiết bị ngoại tuyến vẫn hiện đang chờ. Gỡ cài đặt không thay cho biên nhận xóa. Vòng đời dữ liệu lệnh phía Server và kiểm tra độc lập vẫn mở.
+
+## 5. Kết quả thực nghiệm và giới hạn
+
+| Mốc mã nguồn | Phép đo | Giới hạn suy luận |
+|---|---|---|
+| [4a7a92c](evidence/safe-lock-app-lab/README.md) | 19 bài ứng dụng trên Windows Server 2022 đạt. ACK và giao diện cho LOCK 4,956 giây, UNLOCK 4,927 giây. | Chỉ dùng ứng dụng thử hợp tác. Chưa đo đến lúc ứng dụng thông thường và Internet bị hạn chế. |
+| [a6b7543](evidence/native-quota-timing/README.md) | Mỗi giao thức DNS chặn 50/50 mẫu, không chặn nhầm 20 miền giáo dục. Bốn lượt đo quota khoảng 20 giây có sai số biên trên tối đa 0,021 giây. | Mẫu lab có kiểm soát. Cần đo một giờ trên Client để đối chiếu sai số tối đa 30 giây, không ngoại suy từ 20 giây. |
+| [428135d](evidence/private-fields/README.md#verified-revision-and-ci) | 341 bài Windows loopback và 6 bài SCM đạt. | Runner là Windows Server 2022. Chưa kiểm thử Windows 10/11 Client. |
+| [0530f65](evidence/heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ) | Hồi quy cục bộ 659 đạt, 28 bỏ qua. Lần cài wheel ngoại tuyến đối chiếu 171 tệp. | 26 ca cần Windows, hai ca cần Linux cô lập. [Wheel](evidence/wheel-install/README.md) chưa cung cấp trình cài và gỡ Service. |
+
+Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
+
+## 6. Tái lập và nghiệm thu cuối
+
+Có thể tái lập phần liên kết giữa các thành phần bằng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_runtime.py` trong [môi trường lab](evidence/server-runtime/README.md). Bài này tự tạo CA, khóa và dữ liệu tổng hợp, không cần nhập bí mật vào báo cáo.
+
+Trên mỗi bản Windows 10 và 11 x64 được phép, dùng VM có snapshot, người lớn đóng vai và tài khoản Standard User. Ghi mã bản dựng, SHA-256 bộ cài và trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. Đối chiếu DNS, firewall, chính sách trình duyệt, Service và thay đổi của quản trị viên. Chỉ dọn tài nguyên do OGK tạo.
+
+[Bốn cảnh cần ghi từ phần mềm thật](evidence/final-product-acceptance.md) gồm quản lý từ máy thứ hai, hết giờ và ngoại lệ an toàn, khôi phục từ xa, đối chiếu báo cáo với yêu cầu và lịch sử. Không ghi mật khẩu, mã ghép nối, token hoặc thông tin thật. **Chưa có video nghiệm thu, bộ cài hoàn chỉnh hoặc biên bản độc lập.** Đây là các điều kiện còn thiếu trước khi nộp bản cuối.
