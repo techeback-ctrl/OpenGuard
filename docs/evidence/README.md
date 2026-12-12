@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## Regression tooling — 2026-12-12
+
+[Browser driver lifecycle](parent-child-report-ui/README.md#browser-driver-lifecycle--t086-2026-12-12) at aed3e9f passed [Linux Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48967598125/job/150610832412) with 542 passes, 26 skips and no pytest warnings in 182.77s. [T006 certificate generation](t006-lab-tls/README.md#strict-certificate-generation-across-openssl-versions-2026-12-12) covers the separate strict-validation failure on macOS and the verified OpenSSL 3 and 4 fix.
+
 ## Activity & Audit Integration
 [Implementation and CI receipts](activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12) cover nine scoped event producers, the Agent-to-child web session and independent deletion receipts. Linux at d4ad5fe had 540 passes, 26 skips and 11 warnings. Windows Server 2022 had 340 loopback passes at 04c0208 and six SCM passes at 4615c65. Windows client and independent acceptance remain open.
 

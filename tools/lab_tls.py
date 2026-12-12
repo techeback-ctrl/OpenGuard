@@ -16,12 +16,15 @@ def generate(directory):
     openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes",
             "-keyout", "ca.key", "-out", "ca.pem", "-days", "1",
             "-subj", "/CN=OGK disposable lab CA",
+            "-addext", "subjectKeyIdentifier=hash",
             "-addext", "basicConstraints=critical,CA:TRUE",
             "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     openssl("req", "-new", "-newkey", "rsa:2048", "-nodes",
             "-keyout", "server.key", "-out", "server.csr",
             "-subj", "/CN=localhost")
+    # Strict clients need the issuer key ID even when the CLI omits defaults.
     (root / "extensions").write_text(
+        "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n"
         "subjectAltName=DNS:localhost,IP:127.0.0.1\n"
         "basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n")
     openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem",
