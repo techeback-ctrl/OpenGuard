@@ -24,3 +24,7 @@ Scope: explicit synthetic, consented, owned Lab only. No real child observation,
 - tests/integration/test_audit_browser.py: actual mobile Chromium parent/child history, offline clear, revoked session.
 - tests/integration/test_windows_product.py: native owned fixture producer/report convergence, read-only audit IPC and third-tab lifecycle.
 - Evidence statuses are hosted/synthetic Lab only. Actual Windows 10/11 client, production installer, full collector/attribution and outstanding F3 types, final privacy review, child session lifecycle and receipt retention boundary remain OPEN. T071/T072/T075/T077/T078/T082/T084 implementation evidence in progress; T076/T083 independent review and final T086/T087 acceptance not closed.
+
+## Verified hosted integration checkpoint — 2026-12-12
+
+Linux [48954856392](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48954856392) job 150570360285 at c3e2114: 529 passed, 26 skipped, 10 warnings, 162.12s. Windows [48954714216](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48954714216) job 150569915218 at 8a81b71: 330 passed in 2049.50s, focused product UI + audit 3/3, WSS 3/3, stopwatch .011/.005/.014/.011s versus 2s threshold. SCM [48954504279](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48954504279) job 150569198005 at a7220e5: 6/6. Hosted core verified, actual client acceptance OPEN. Follow-up test-first: business events, child web handoff, receipt lifecycle.
