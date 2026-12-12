@@ -1,5 +1,38 @@
 # Gói Agent ngoại tuyến cho lab Windows x64
 
+## Trình cài giao diện Lab
+
+**T002, T009/T020, T086 · FR/AC-008, 040 và 042 · PARTIAL.** Bản dựng ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, từ [ae3b8e3](https://github.com/techeback-ctrl/OpenGuard/commit/ae3b8e325788f6a73bdab1b59409f6cf247ceb88) và phần mã cài đặt cùng biên bản này. Chỉ dùng tệp tổng hợp, không có tài khoản trẻ, không mở Service hay đổi cấu hình hệ điều hành.
+
+[Trình đóng gói](../../../tools/agent_bundle.py) tạo zipapp `OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz` gồm mã khởi động, [logic cài gỡ](../../../tools/lab_setup.py), [giao diện tiếng Việt](../../../tools/lab_setup_ui.py) và bộ ZIP bên dưới. Tạo lại từ checkout đúng phiên bản với thư mục chứa đúng 13 wheel đã được kiểm tra và đích mới nằm ngoài checkout.
+
+```text
+python -B -m tools.agent_bundle --ui-setup --wheelhouse WHEELHOUSE --output OUTPUT.pyz
+```
+
+Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-256 `8005738efec29a242222e3697e8a675f817537369898fe889f7070a4fc58bb8c`. Kiểm tra CRC bốn mục ngoài, 105 mục bên trong, đối chiếu hash của ZIP với bản gốc. Gói không có chữ ký nhà phát hành. Mã băm bên trong không thể xác minh nguồn của chính trình cài.
+
+### Sử dụng trong VM được phép
+
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
+4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
+
+### Kết quả kiểm thử trình cài
+
+| Bước | Kết quả |
+|---|---|
+| RED · [test_lab_setup.py](../../../tests/unit/test_lab_setup.py) | Thiếu đích dựng gói chạy được và 15 ca cài gỡ chưa đạt khi mới có khung. Sau đó 3 lỗi về tệp lạ khi hoàn tác, nguồn bị sửa cùng biên nhận và pip thiếu `--no-deps`. Tái hiện thêm 1 lỗi mở lặp trong cùng cửa sổ. |
+| GREEN | `python -B -m pytest -p no:cacheprovider -q tests/unit/test_lab_setup.py tests/unit/test_windows_agent_lock.py tests/unit/test_agent_bundle.py` đạt 51/51 trong 0,36 giây. Hệ thống tệp thật, tiến trình UI, venv và điều kiện phiên Windows dùng mô phỏng. |
+| Gói chạy thử | Trên macOS, chạy gói bằng `-I -B` trong thư mục trống. `--check` trả 0, mở cài đặt hoặc truyền `--admin` đều trả 2. Không tạo thêm tệp ở thư mục đó. |
+| Hồi quy | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` đạt 764 trong 120,23 giây, 0 lỗi. Bỏ qua 26 ca Windows và hai ca DNS cần trình duyệt trong Linux cô lập. |
+| Tĩnh | Bốn tệp Python, tối đa 264 dòng/tệp và 33 dòng/hàm. SHA-256 danh sách mã băm theo đường dẫn `db876425dd614cb5654f46fe1baf999095fc1f5b28ad5eb2152f05ff8cd61ab8`. |
+
+**NOT RUN trên Windows Client.** Chưa nghiệm thu cài/gỡ native, Service, cấu hình Server liên máy, khóa ghép nối, hoàn nguyên DNS và firewall, khởi động lại hoặc các cổng đánh giá độc lập. Quá trình gỡ giao diện không thay đổi dịch vụ và dữ liệu quản lý, cũng không tạo ACK xóa. Gói chỉ dùng cho phần giao diện trong lab. Không phát hành.
+
+## Bộ ZIP nguồn và phụ thuộc
+
 **T002, T009/T020 và T086, FR/AC-008, 038, 040, 042, 044.** Chỉ kiểm tra sự hiện diện và tính toàn vẹn của mã cùng phụ thuộc. Ngày 12-12-2026 UTC, bản nguồn [ebc1f05](https://github.com/techeback-ctrl/OpenGuard/commit/ebc1f05dcc5e05fc60fa131b55845f73c0e92fdb), nhánh `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pip 26.1.1, pytest 9.2.0. Không chạy wheel Windows, không dùng thông tin ghép nối, không cài Service hay thay đổi máy thật.
 
 ## Đầu vào và cách kiểm tra

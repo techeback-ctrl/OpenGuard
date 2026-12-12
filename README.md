@@ -1,5 +1,7 @@
 # OpenGuard Kids — Spec Kit SDD starter overlay
 
+[Cài và gỡ giao diện Windows trong Lab](docs/evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) · Gói ngoại tuyến dành cho Standard User, cần Python 3.13 x64 và dịch vụ được chuẩn bị riêng. Chưa nghiệm thu Windows Client.
+
 [Báo cáo kỹ thuật và giao thức](docs/report.md) · [Kiểm thử theo từng yêu cầu](specs/001-openguard-kids-mvp/traceability.md) · [Bốn tình huống chờ nghiệm thu Windows Client](docs/evidence/final-product-acceptance.md)
 
 > **Bản đang kiểm thử từ mốc 19899db.** [Khởi chạy Server HTTPS/WSS trong Lab](docs/evidence/server-runtime/README.md) · [Tạo hồ sơ và ghép nối](docs/evidence/family-onboarding/README.md) · [Bốn tình huống cần nghiệm thu](docs/evidence/final-product-acceptance.md). Hai client giả lập chạy trên cùng một máy. Hiện [danh sách task](specs/001-openguard-kids-mvp/tasks.md) đánh dấu T005 và T006, tức 2/90. Số liệu trong các mốc thiết kế bên dưới là lịch sử.

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Cài và gỡ giao diện Lab
+
+[Hướng dẫn và biên bản T002, T009/T020, T086](windows-agent-package/README.md#trình-cài-giao-diện-lab) cho gói ngoại tuyến của từng người dùng. Hai bản dựng khớp từng byte. Hồi quy 764 đạt, 28 bỏ qua. Chưa chạy trên Windows Client, chưa cài Service hay đổi cấu hình mạng.
+
 ## P3 bàn giao · Gói Agent ngoại tuyến
 
 [Lock, nguồn và kết quả đóng gói](windows-agent-package/README.md) cho CPython 3.13 Windows x64. Kiểm tra 13 wheel theo SHA-256 và phụ thuộc, hai lần đóng gói khớp từng byte. Hồi quy 727 đạt, 28 bỏ qua. Gói dành cho lab, chưa cài đặt native hoặc được phê duyệt phát hành.

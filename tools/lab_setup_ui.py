@@ -1,0 +1,137 @@
+"""Interactive per-user setup. Operates only on the UI files in one fixed Lab folder."""
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+import ogk_setup_core as core
+
+
+class SetupWindow:
+    def __init__(self, window, root, data):
+        from tkinter import ttk
+
+        self.window, self.root, self.data = window, root, data
+        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.future = self.ui = None
+        window.title("OpenGuard Kids · Cài đặt giao diện Lab")
+        pane = ttk.Frame(window, padding=24)
+        pane.pack(fill="both", expand=True)
+        ttk.Label(pane, text="OpenGuard Kids", font=("Segoe UI", 18, "bold")).pack(anchor="w")
+        intro = ("Gói ngoại tuyến cho Windows 10/11 x64 trong phòng thực hành được phép. "
+                 "Chỉ cài giao diện cho tài khoản hiện tại. Dịch vụ quản lý cần được chuẩn bị riêng. "
+                 "Trình cài không chỉnh DNS, tường lửa hoặc cài dịch vụ.")
+        ttk.Label(pane, text=intro, wraplength=460).pack(anchor="w", pady=10)
+        ttk.Label(pane, text="Thư mục riêng trong LocalAppData · OpenGuardKidsLabUI").pack(anchor="w")
+        ttk.Label(pane, text="Tên dịch vụ Lab đã được cấp (chỉ cần khi mở giao diện)").pack(anchor="w", pady=(18,4))
+        self.service = ttk.Entry(pane, width=50)
+        self.service.pack(fill="x")
+        actions = ttk.Frame(pane)
+        actions.pack(anchor="w", pady=16)
+        self.buttons = []
+        for action, label in (("install", "Cài giao diện"), ("check", "Kiểm tra"),
+                              ("open", "Mở giao diện"), ("remove", "Gỡ giao diện")):
+            button = ttk.Button(actions, text=label, command=lambda op=action:self.start(op))
+            button.pack(side="left", padx=(0,6))
+            self.buttons.append(button)
+        self.notice = ttk.Label(pane, text="Chọn thao tác để bắt đầu.", wraplength=460)
+        self.notice.pack(anchor="w", fill="x")
+        window.protocol("WM_DELETE_WINDOW", self.close)
+
+    def start(self, operation):
+        from tkinter import messagebox
+
+        if self.future is not None:
+            return
+        if operation in ("open", "remove") and self.ui is not None and self.ui.poll() is None:
+            message = ("Giao diện đang mở. Hãy kiểm tra cửa sổ Trạng thái." if operation == "open"
+                       else "Hãy đóng cửa sổ Trạng thái và Góc của em trước khi gỡ.")
+            self.notice.configure(text=message)
+            return
+        if operation == "remove":
+            if not messagebox.askyesno("Gỡ giao diện", "Đã đóng mọi cửa sổ OpenGuard Kids? "
+                                      "Chỉ xóa các tệp giao diện đã kiểm tra. Dịch vụ và dữ liệu quản lý vẫn giữ nguyên.",
+                                      parent=self.window):
+                return
+        for button in self.buttons:
+            button.configure(state="disabled")
+        self.notice.configure(text="Đang xử lý. Vui lòng chờ…")
+        self.future = self.executor.submit(operate, self.root, self.data, operation, self.service.get().strip())
+        self.window.after(120, self.poll)
+
+    def poll(self):
+        if not self.future.done():
+            self.window.after(120, self.poll)
+            return
+        try:
+            text, process = self.future.result()
+            if process is not None:
+                self.ui = process
+        except FileExistsError:
+            text = "Thư mục đã tồn tại. Không ghi đè. Hãy kiểm tra bản đã cài."
+        except FileNotFoundError:
+            text = "Thiếu tệp cài đặt. Kiểm tra bản cài và môi trường Python."
+        except Exception:
+            text = ("Không thể hoàn tất. Kiểm tra đúng bản cài, quyền, tệp thay đổi và các cửa sổ đang mở. "
+                    "Nếu còn tệp sau lỗi hãy giữ nguyên để quản trị viên kiểm tra.")
+        self.notice.configure(text=text)
+        self.future = None
+        for button in self.buttons:
+            button.configure(state="normal")
+
+    def close(self):
+        if self.future is None:
+            self.executor.shutdown(wait=False, cancel_futures=True)
+            self.window.destroy()
+
+
+def operate(root, data, action, name):
+    if action == "install":
+        core.install(root, data)
+        return "Đã cài và kiểm tra giao diện. Nhập tên dịch vụ được cấp để mở.", None
+    if action == "check":
+        core.verify(root, trusted=data)
+        core.probe_runtime(root)
+        return "Tệp và thư viện hợp lệ. Chưa kiểm tra kết nối dịch vụ.", None
+    if action == "open":
+        return "Đã gửi yêu cầu mở. Kiểm tra kết nối trong cửa sổ Trạng thái.", core.launch(root, name, trusted=data)
+    if action == "remove":
+        core.uninstall(root, trusted=data)
+        return "Đã gỡ giao diện và môi trường Python riêng.", None
+    raise ValueError("Unknown operation")
+
+
+def main(expected):
+    with ZipFile(sys.argv[0]) as archive:
+        data = core.read_kit(archive.read("payload.zip"), expected)
+    if sys.argv[1:] == ["--check"]:
+        print("Lab UI payload verified. No native installation or acceptance.")
+        return 0
+    if sys.argv[1:]:
+        return 2
+    if sys.platform != "win32":
+        print("Windows 10/11 x64 and CPython 3.13 required.")
+        return 2
+    import tkinter as tk
+    from tkinter import messagebox
+
+    window = tk.Tk()
+    window.withdraw()
+    try:
+        core.require_client()
+        base = Path(os.environ["LOCALAPPDATA"])
+        if not base.is_absolute() or base.drive.startswith("\\\\") or not base.is_dir():
+            raise ValueError("Missing local application data folder")
+        root = base / "OpenGuardKidsLabUI"
+        core.check_parent(root)
+    except Exception:
+        messagebox.showerror("OpenGuard Kids", "Cần Windows 10/11 x64, Python 3.13 x64, "
+                             "thư mục cục bộ và phiên Standard User. Không chạy với quyền quản trị.",
+                             parent=window)
+        window.destroy()
+        return 2
+    SetupWindow(window, root, data)
+    window.deiconify()
+    window.mainloop()
+    return 0

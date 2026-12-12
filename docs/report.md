@@ -75,6 +75,8 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 
+Từ bản nguồn [ae3b8e3](https://github.com/techeback-ctrl/OpenGuard/commit/ae3b8e325788f6a73bdab1b59409f6cf247ceb88), [trình cài giao diện Lab](evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) đóng gói 13 wheel và mã Agent để cài ngoại tuyến cho từng tài khoản. Đã thử trên thư mục tạm với môi trường Windows mô phỏng, 51 kiểm tra tập trung đạt. Bản cài này cần dịch vụ chuẩn bị riêng. Vẫn phải kiểm tra cài, gỡ và khôi phục trên cả hai Windows Client.
+
 ## 6. Tái lập và nghiệm thu cuối
 
 Có thể tái lập phần liên kết giữa các thành phần bằng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_runtime.py` trong [môi trường lab](evidence/server-runtime/README.md). Bài này tự tạo CA, khóa và dữ liệu tổng hợp, không cần nhập bí mật vào báo cáo.

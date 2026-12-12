@@ -1,5 +1,6 @@
 """Create deterministic Agent source or offline Lab kits without installing them."""
 import argparse
+import io
 import hashlib
 import json
 import re
@@ -83,14 +84,39 @@ def build(root,destination,*,wheelhouse=None):
     if wheelhouse is not None:
         values=offline_entries(root,Path(wheelhouse),values)
         kind="windows-agent-offline-lab"
+    with destination.open("xb") as stream:
+        return write_bundle(stream, values, kind)
+
+
+def write_bundle(stream, values, kind):
     manifest={"kind":kind,"installable":False,
               "files":[{"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
                        for name,raw in sorted(values.items())]}
-    with destination.open("xb") as stream:
-        with zipfile.ZipFile(stream,"w") as archive:
-            for name,raw in sorted(values.items()):
-                write_entry(archive,name,raw)
-            write_entry(archive,"MANIFEST.json",(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode())
+    with zipfile.ZipFile(stream,"w") as archive:
+        for name,raw in sorted(values.items()):
+            write_entry(archive,name,raw)
+        write_entry(archive,"MANIFEST.json",(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode())
+    return manifest
+
+
+def build_setup(root, destination, wheelhouse):
+    from tools.lab_setup import read_kit
+
+    root = Path(root).resolve(strict=True)
+    data = offline_entries(root, Path(wheelhouse), entries(root))
+    buffer = io.BytesIO()
+    manifest = write_bundle(buffer, data, "windows-agent-offline-lab")
+    payload = buffer.getvalue()
+    expected = hashlib.sha256(payload).hexdigest()
+    read_kit(payload, expected)
+    main = f'from ogk_setup_ui import main\nraise SystemExit(main("{expected}"))\n'
+    core = safe_source(root, root / "tools/lab_setup.py")[1]
+    ui = safe_source(root, root / "tools/lab_setup_ui.py")[1]
+    with Path(destination).open("xb") as stream, zipfile.ZipFile(stream,"w") as archive:
+        write_entry(archive, "__main__.py", main.encode())
+        write_entry(archive, "ogk_setup_core.py", core)
+        write_entry(archive, "ogk_setup_ui.py", ui)
+        write_entry(archive, "payload.zip", payload)
     return manifest
 
 
@@ -98,8 +124,16 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",required=True,type=Path)
     parser.add_argument("--wheelhouse",type=Path,help="Include the verified CPython 3.13 x64 Lab wheels")
+    parser.add_argument("--ui-setup",action="store_true",help="Build the per-user Windows Lab UI setup .pyz")
     args=parser.parse_args()
-    manifest=build(Path(__file__).resolve().parents[1],args.output,wheelhouse=args.wheelhouse)
+    root=Path(__file__).resolve().parents[1]
+    if args.ui_setup:
+        if args.wheelhouse is None or args.output.suffix != ".pyz":
+            parser.error("--ui-setup requires --wheelhouse and a new .pyz path")
+        build_setup(root,args.output,args.wheelhouse)
+        print("Lab UI setup built. No service registration.")
+        return
+    manifest=build(root,args.output,wheelhouse=args.wheelhouse)
     print(manifest["kind"],len(manifest["files"]),"files, no service registration.")
 
 
