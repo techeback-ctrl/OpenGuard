@@ -29,6 +29,18 @@ class SyncCycle:
         self.heartbeat, self.policy = heartbeat, policy
         self.policy_state = "not_synced"
 
+    def _confirm_download(self, token, request, reply, on_receipt):
+        cached = self.policy.cache.current()
+        if cached is None or cached["version"] < reply["latest_policy_version"]:
+            raise ValueError("verified policy unavailable")
+        if cached["version"] == reply["latest_policy_version"]:
+            return reply
+        check = {**request, "policy_version": cached["version"]}
+        confirmed = self.heartbeat.confirm_newer(token, check)
+        if confirmed is not None and on_receipt is not None:
+            on_receipt()
+        return confirmed
+
     def tick(self, token, payload, *, on_receipt=None):
         try:
             current = self.policy.cache.current()
@@ -46,6 +58,10 @@ class SyncCycle:
             on_receipt()
         try:
             changed = self.policy.sync(token, reply["latest_policy_version"])
+            if changed:
+                reply = self._confirm_download(token, request, reply, on_receipt)
+                if reply is None:
+                    raise ValueError("revision not confirmed")
         except (ValueError, OSError, sqlite3.Error, http.client.HTTPException,
                 InvalidResponse, RemoteRejected):
             self.policy_state = "rejected"

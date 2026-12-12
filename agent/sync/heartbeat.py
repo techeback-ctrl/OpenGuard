@@ -51,6 +51,23 @@ class Heartbeat:
         if self.next_due is not None and now < self.next_due:
             return None
         self.next_due = now + INTERVAL_SECONDS
+        return self._exchange(token, payload)
+
+    def confirm_newer(self, token, payload):
+        """Recheck a signed revision that overtook the scheduled heartbeat."""
+        version = payload.get("policy_version")
+        now = self.clock()
+        if (self.anchor is None or self.last_tick is None or now < max(self.last_tick, self.anchor[1])
+                or type(version) is not int or self.latest_policy_version is None
+                or version <= self.latest_policy_version):
+            return self._fail("untrusted")
+        self.last_tick = now
+        value = self._exchange(token, payload)
+        if value is not None and value["latest_policy_version"] != version:
+            return self._fail("untrusted")
+        return value
+
+    def _exchange(self, token, payload):
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             return self._fail("unauthorized")
         try:
@@ -65,7 +82,10 @@ class Heartbeat:
             return self._fail("untrusted")
         except (OSError, http.client.HTTPException):
             return self._fail("offline")
-        self.anchor = value["server_time_utc"], self.clock()
+        received = self.clock()
+        if received < self.last_tick:
+            return self._fail("untrusted")
+        self.anchor = value["server_time_utc"], received
         self.latest_policy_version = value["latest_policy_version"]
         self.state = "online"
         return value

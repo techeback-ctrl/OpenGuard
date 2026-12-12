@@ -81,3 +81,35 @@ def test_quota_live_policy_commands_and_delete(lab,endpoint,tmp_path):
     assert restored.tick(ACTIVE)["mode"]=="safe_stop"
     assert restored.store.snapshot()["used_sec"]==1
     assert restored.journal.state()["bonus_sec"]==900
+
+
+def test_parent_revises_policy_between_heartbeat_and_download(lab, endpoint, tmp_path, monkeypatch):
+    from test_dashboard_policy import draft, publish
+
+    device, _, engine, runtime = compose(lab, endpoint, tmp_path)
+    token = device["access_token"]
+    day = local_day(lab[1].clock())
+    heartbeat = runtime.cycle.heartbeat
+    now = [0]
+    heartbeat.clock = lambda: now[0]
+    assert runtime.step(token, ACTIVE, day)["used_sec"] == 1
+    assert publish(lab, endpoint, device, draft(1))[0] == 201
+    now[0] = 60
+    request = heartbeat.transport.request
+    seen = []
+
+    def interleave(route, access, data=None):
+        seen.append((route, data and data["policy_version"]))
+        if route == "/policy":
+            revised = {**draft(2), "quota": {"weekday_sec": 0, "weekend_sec": 0}}
+            assert publish(lab, endpoint, device, revised)[0] == 201
+        return request(route, access, data)
+
+    monkeypatch.setattr(heartbeat.transport, "request", interleave)
+    view = runtime.step(token, ACTIVE, day)
+    assert engine.cache.current()["version"] == 3
+    assert view["mode"] == "restricted" and view["reason"] == "quota_exhausted"
+    assert runtime.latest_version == 3 and view["used_sec"] == 1
+    assert engine.journal.state()["bonus_sec"] == 0
+    assert seen == [("/heartbeat", 1), ("/policy", None), ("/heartbeat", 3)]
+    assert heartbeat.next_due == 120 and runtime.cycle.policy_state == "updated"

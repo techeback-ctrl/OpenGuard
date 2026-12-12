@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Xác nhận chính sách khi có hai lần sửa sát nhau
+
+[Biên bản T055/T063, T059/T067, T060/T068](heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) ghi kết quả HTTPS, quota và thay đổi phiên trong lúc tải. Hồi quy 776 đạt, 28 bỏ qua. Đã dựng lại [gói giao diện](windows-agent-package/README.md#trình-cài-giao-diện-lab). Chưa đo thời gian tác động trên Windows Client.
+
 ## P3 bàn giao · Cài và gỡ giao diện Lab
 
 [Hướng dẫn và biên bản T002, T009/T020, T086](windows-agent-package/README.md#trình-cài-giao-diện-lab) cho gói ngoại tuyến của từng người dùng. Hai bản dựng khớp từng byte. Hồi quy 764 đạt, 28 bỏ qua. Chưa chạy trên Windows Client, chưa cài Service hay đổi cấu hình mạng.

@@ -1,5 +1,22 @@
 # Authenticated heartbeat and policy synchronization — scoped lab evidence
 
+## Hai lần sửa chính sách liên tiếp
+
+T055/T063, T059/T067, T060/T068 · FR/AC-010, 032, 033. Ngày 12-12-2026 UTC, từ [6944627](https://github.com/techeback-ctrl/OpenGuard/commit/6944627da9a6b426988afd2284a5e02c2c96c232), nhánh `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Dữ liệu giả lập, HTTPS và SQLite thật trên cùng máy.
+
+[Ca tích hợp](../../../tests/integration/test_quota_live.py) bắt đầu với bản 1 và một giây đã dùng. Phụ huynh lưu bản 2 qua HTTPS. Sau heartbeat và trước GET /policy, phụ huynh lưu bản 3 với quota bằng 0. Trước khi sửa, Agent ghi đúng bản 3 nhưng xác thực theo bản 2 nên dừng quản lý. [SyncCycle](../../../agent/sync/policy_sync.py) nay kiểm tra lại phiên bản đã xác minh trong cache. Khi bản tải về mới hơn thông báo, [Heartbeat](../../../agent/sync/heartbeat.py) xác nhận thêm đúng một lần, không dời lịch định kỳ. Chỉ dùng giờ của phản hồi đã xác thực khớp bản 3. Khi phản hồi không khớp, không cho phép thu thập hay hạn chế. Không thay đổi kết cấu API hoặc hạ yêu cầu HMAC.
+
+| Bước với `python -B -m pytest -p no:cacheprovider -q` | Kết quả |
+|---|---|
+| RED · `tests/unit/test_policy_confirmation.py tests/integration/test_quota_live.py::test_parent_revises_policy_between_heartbeat_and_download` | 8 lỗi, 2 đạt trong 1,21 giây. Lỗi tích hợp trả safe_stop thay vì quota_exhausted. Ca sai chữ ký và sai thiết bị đã được từ chối từ trước. |
+| GREEN | 10 đạt trong 1,04 giây. Chỉ ba lần trao đổi của Agent trong chu kỳ gồm heartbeat bản 1, tải policy rồi heartbeat xác nhận bản 3. Giữ nguyên một giây đã dùng, không cộng giờ. |
+| Sau khi tách hàm · `tests/unit/test_policy_confirmation.py tests/unit/test_heartbeat_clock.py tests/unit/test_quota_refresh_outage.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_dashboard_policy.py tests/integration/test_quota_live.py tests/unit/test_native_quota.py::test_delayed_policy_fetch_preserves_authenticated_receipt_clock tests/unit/test_native_quota.py::test_pre_suspend_network_reply_cannot_reanchor` | 89 đạt trong 13,11 giây. [Các ca đồng hồ giả](../../../tests/unit/test_policy_confirmation.py) gồm phản hồi đến trễ, đồng hồ lùi, thu hồi phiên, mất mạng, đăng xuất khi đang chờ, phiên bản tiếp tục đổi, sai chữ ký và sai phạm vi. |
+| Cài thử và tĩnh | Đối chiếu 174 tệp sau khi cài wheel ngoại tuyến, SHA-256 `282dd84eb9d4d7c6df97f0b31cd1db5fbb5eee08b32262c9b9b67df86a1d2979`. Hai cảnh báo bỏ qua bytecode do chạy -B. Bốn tệp Python, tối đa 115 dòng/tệp, 30 dòng/hàm. SHA-256 danh sách mã băm theo đường dẫn `a2fd5b3a82162c6da662fce59ad99e38770117f38e33cc33e402fd9a048142e5`. |
+
+Hồi quy `-ra --tb=short --show-capture=no` đạt 776 trong 118,95 giây, 0 lỗi, bỏ qua 26 ca Windows và 2 ca DNS cần trình duyệt trong Linux cô lập. Sau khi bổ sung liên kết trong traceability, chạy lại `tests/contract/test_delivery_trace.py` đạt 3/3 trong 0,17 giây. Đã dựng lại [gói Agent và trình cài giao diện](../windows-agent-package/README.md#trình-cài-giao-diện-lab) với mã đồng bộ mới.
+
+**PARTIAL.** Đã thử quyết định quota nội bộ. Chưa đo đến tác động trên Windows, chưa chứng minh mọi thay đổi qua mạng đều tới trong 60 giây. Thay đổi ngay sau một heartbeat vẫn có thể phải chờ hết chu kỳ cộng độ trễ đường truyền. Quyền lab, nghiệm thu liên máy và reviewer độc lập còn mở.
+
 ## Tóm tắt lệnh chờ
 
 Ngày 13-12-2026 giờ Việt Nam, từ [c294b6b](https://github.com/techeback-ctrl/OpenGuard/commit/c294b6b0eaaf0bfaa6dfd37ed98fce8d467dd465), nhánh `codex/ogk-handover-19899db`. T055/T063 và T056/T064, FR/AC-010 và 011. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, tài khoản tổng hợp, hai thiết bị cùng hồ sơ, HTTPS/WSS loopback. [Đề bài mục 2.3](../../source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) và [hợp đồng Lab](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#heartbeat-trong-lab--fr-010).

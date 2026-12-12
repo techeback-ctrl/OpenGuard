@@ -2,6 +2,15 @@
 
 ## Trình cài giao diện Lab
 
+**Bản cập nhật đồng bộ chính sách.** Dùng cùng cách kiểm tra và cài dưới đây với tên tệp mới. [Mã thay đổi](../heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) được dựng lại hai lần. Mỗi cặp giống nhau từng byte. Kiểm tra CRC, danh mục ZIP 105 mục, 13 wheel và nội dung zipapp. Trên macOS, `--check` trả 0, mở trình cài và tùy chọn không hợp lệ cùng trả 2. Gói mới dùng trên VM sạch, không ghi đè bản trước và không thay cho nghiệm thu Windows Client.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-policy-sync.pyz` | 14.628.067 | `1d9828a90ae49a6562411fd84baeda1aad5c63d5c33649c734a45d81635dd9e2` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-policy-sync.zip` | 14.624.490 | `1eb763cdbbced99f06561c1e6af6093acf7589d22c8177bd0150a3eafb509c59` |
+
+### Bản dựng ban đầu
+
 **T002, T009/T020, T086 · FR/AC-008, 040 và 042 · PARTIAL.** Bản dựng ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, từ [ae3b8e3](https://github.com/techeback-ctrl/OpenGuard/commit/ae3b8e325788f6a73bdab1b59409f6cf247ceb88) và phần mã cài đặt cùng biên bản này. Chỉ dùng tệp tổng hợp, không có tài khoản trẻ, không mở Service hay đổi cấu hình hệ điều hành.
 
 [Trình đóng gói](../../../tools/agent_bundle.py) tạo zipapp `OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz` gồm mã khởi động, [logic cài gỡ](../../../tools/lab_setup.py), [giao diện tiếng Việt](../../../tools/lab_setup_ui.py) và bộ ZIP bên dưới. Tạo lại từ checkout đúng phiên bản với thư mục chứa đúng 13 wheel đã được kiểm tra và đích mới nằm ngoài checkout.
