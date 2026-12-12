@@ -1,0 +1,9 @@
+# Preserve Spec Kit manifest hashes and executable Bash line endings on Windows.
+.agents/skills/speckit-*/SKILL.md text eol=lf
+.specify/.gitignore text eol=lf
+.specify/LICENSE text eol=lf
+.specify/*.json text eol=lf
+.specify/integrations/*.json text eol=lf
+.specify/memory/.constitution-template.json text eol=lf
+.specify/scripts/bash/* text eol=lf
+.specify/templates/* text eol=lf

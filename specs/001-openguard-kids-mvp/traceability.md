@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**IV.9 và IV.15 · T001/QA06, T087.** [Biên bản công cụ](../../docs/evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout) dẫn đến [kiểm tra bản cài và đường dẫn](../../tests/contract/test_spec_kit_checkout.py) cùng [đối chiếu FR/AC, task và trường dữ liệu](../../tests/contract/test_delivery_trace.py). Kết quả cục bộ bổ sung cho các bảng lịch sử bên dưới. Chưa có kết luận hội tụ hay nghiệm thu sản phẩm.
+
 ## Kiểm thử hiện có cho 41 yêu cầu bắt buộc
 
 Dùng số AC để tra FR cùng số và cặp task trong ma trận gốc. Cột kiểm thử dưới đây dẫn tới mã có thể chạy theo từng môi trường, kể cả các bài cần Windows hoặc Linux cô lập. Đường dẫn dự kiến và kết quả lịch sử bên dưới vẫn được giữ để đối chiếu. Việc tìm thấy mã kiểm thử không xác nhận bài đã chạy hay AC đã đạt. Xem [biên bản từng lần chạy](../../docs/evidence/README.md) và [bốn tình huống trên Windows Client](../../docs/evidence/final-product-acceptance.md).

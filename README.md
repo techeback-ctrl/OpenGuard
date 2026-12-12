@@ -1,4 +1,4 @@
-# OpenGuard Kids — Spec Kit SDD starter overlay
+# OpenGuard Kids
 
 [Cài và gỡ giao diện Windows trong Lab](docs/evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) · Gói ngoại tuyến dành cho Standard User, cần Python 3.13 x64 và dịch vụ được chuẩn bị riêng. Chưa nghiệm thu Windows Client.
 
@@ -6,7 +6,7 @@
 
 > **Bản đang kiểm thử từ mốc 19899db.** [Khởi chạy Server HTTPS/WSS trong Lab](docs/evidence/server-runtime/README.md) · [Tạo hồ sơ và ghép nối](docs/evidence/family-onboarding/README.md) · [Bốn tình huống cần nghiệm thu](docs/evidence/final-product-acceptance.md). [Chế độ Server LAN](docs/evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) có kiểm tra IP, Host và Origin. Hai client giả lập vẫn chạy trên cùng một máy. Hiện [danh sách task](specs/001-openguard-kids-mvp/tasks.md) đánh dấu T005 và T006, tức 2/90. Số liệu trong các mốc thiết kế bên dưới là lịch sử.
 
-> **Cập nhật P1 ngày 2026-12-12.** [Biên bản T001/QA06](docs/evidence/spec-kit-activation/README.md) ghi nhận Specify CLI 1.4.8, Codex và đường dẫn feature đã được kiểm tra trong thư mục tạm. Lỗi DNS ngày 08-12 là trạng thái lịch sử. Checkout chính chưa cài bộ script và skill này. T001, QA06 và T087 còn mở.
+> **Spec Kit 1.4.8 trong checkout.** [Biên bản T001/QA06](docs/evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout) ghi nhận Codex tìm thấy 9/9 skill trong kho mã. T001, QA06 và T087 còn mở. Trạng thái chưa cài và lỗi DNS bên dưới thuộc các mốc lịch sử.
 
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](AGENTS.md) · [Integrator plan](specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
@@ -23,8 +23,22 @@ Earlier dated review/approval snapshots and verbatim decisions are historical. P
 
 Hồ sơ hiện tại đã được Owner duyệt cấp thiết kế v0.1.34. Kết quả kiểm tra CLI được ghi riêng ở trên. SC01 bỏ ràng buộc thiết kế 7 tuần/3 sinh viên.
 
-## Cài official Spec Kit bằng Codex
-Tạo thư mục/repository riêng, cài uv/Python 3.11+ và Codex CLI; chọn tài khoản ChatGPT có quyền dùng Codex. Không tạo OpenAI API key. Việc xác thực Codex và quota là tùy tài khoản; chưa xác minh từ môi trường này.
+## Kiểm tra Spec Kit trong checkout
+
+Checkout đã có script Bash, template và skill Codex. Từ thư mục gốc, chạy các lệnh sau để kiểm tra hồ sơ hiện hành. Cần Bash trên môi trường POSIX. Không cần khởi tạo lại dự án.
+
+```bash
+unset SPECIFY_INIT_DIR SPECIFY_FEATURE
+export SPECIFY_FEATURE_DIRECTORY=specs/001-openguard-kids-mvp
+export SPECIFY_FEATURE_NO_PERSIST=1
+.specify/scripts/bash/check-prerequisites.sh --json --paths-only
+.specify/scripts/bash/check-prerequisites.sh --json --require-spec --require-tasks --include-tasks
+python -B -m pytest -p no:cacheprovider -q tests/contract/test_spec_kit_checkout.py tests/contract/test_delivery_trace.py
+```
+
+### Tái tạo bộ công cụ trong thư mục tạm riêng
+
+Chỉ dùng phần này khi cần kiểm tra nguồn hoặc tái tạo các tệp đã cài. Cần uv, Python 3.11+ và Codex CLI. Dùng phiên Codex được cấp quyền. Không tạo OpenAI API key.
 
 ```bash
 uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.8
@@ -36,7 +50,7 @@ cd openguard-kids
 Trên macOS, chạy ví dụ trên từ thư mục tạm mới. Xem diff trước khi đưa bản sao hồ sơ Git vào đó. Giữ scripts/skills do CLI cài và Constitution của dự án. Dùng [lệnh kiểm tra đường dẫn](docs/evidence/spec-kit-activation/README.md#feature-check) với `SPECIFY_FEATURE_DIRECTORY=specs/001-openguard-kids-mvp`. Chỉ đặt tên nhánh sẽ không đủ với v1.4.8. Không chạy init trên checkout đang làm việc. Tài liệu `docs/source/` chứa bản trích xuất 8 trang và provenance. DOCX gốc chưa chuyển được lên repo.
 
 ## Workflow in Codex chat (not terminal)
-Dùng các skills đã được CLI cài. Xem prompts.md. Chúng chưa được gọi thực tế trong phiên này; các file là dự thảo đầu vào để review, không phải output đã chạy của official agent skills. Giữ ID và traceability; nếu skill tạo thư mục feature khác thì reconcile, không nhân bản spec hoặc đánh mất nguồn.
+Xem [hướng dẫn dùng từng skill](prompts.md). Giữ đúng feature hiện tại và 90 task. Bản 1.4.8 của `speckit-converge` có thể tự thêm task khi gặp thiếu sót. Chưa chạy bước này trong checkout.
 
 - Constitution: `.specify/memory/constitution.md`
 - Spec / clarifications / plan / research / data-model / contracts / quickstart / checklist / tasks / traceability: `specs/001-openguard-kids-mvp/`

@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+## T001 / QA06 · Tích hợp công cụ ngày 13-12-2026
+
+[Biên bản kiểm tra](evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout) cập nhật kết quả cài trong thư mục tạm. Đã đưa script, template và skill Codex từ bản 1.4.8 vào nhánh bàn giao. Chọn đường dẫn feature bằng biến môi trường để giữ nguyên hồ sơ hiện có. Không cài workflow, không thay đổi Q1–Q5 hoặc Constitution. T001/QA06 và T087 còn mở cho phần thực thi, đối chiếu cuối và xét duyệt liên quan. Đây là ghi nhận kỹ thuật, không cấp thêm quyền.
+
 ## T016/T027, T076/T083 — Bảo vệ nhóm tuổi và người thực hiện trên SQLite Lab, 2026-12-12
 
 Owner cho phép chuẩn bị migration và kiểm thử trên SQLite giả lập, đồng thời yêu cầu ghi lại lý do thay đổi DB để Agent sau tiếp nhận. Phạm vi này giữ nguyên quyền truy cập, lịch sử và điều kiện sở hữu. Không có phê duyệt áp dụng lên dữ liệu thật, thay đổi thời hạn lưu, kích hoạt hạn chế hoặc triển khai.
@@ -622,7 +626,7 @@ Retained scope: 4A IV.1–IV.4 TDD; 4B IV.5–IV.8 test strategy/safe lab; 4C IV
 | QA03 | KPI measurement protocol, fixtures, repetitions, conditions. | OPEN — affected scope blocked | Q1–Q5/Plan; no threshold or protocol changed. |
 | QA04 | No native test/evidence. | OPEN — affected scope blocked | Windows Lab. |
 | QA05 | No independent reviewer assignment/acceptance. | OPEN — affected scope blocked | PQG10/R12/S12. |
-| QA06 | Official Spec Kit CLI/analyze/convergence not executed. | OPEN — affected scope blocked | T001/T087. |
+| QA06 | [CLI and checkout integration verified](evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout). Final analysis, convergence and review pending. | OPEN — affected scope blocked | T001/T087. |
 | QA07 | FR-022 wording versus F2 MUST. | OPEN — affected scope blocked | S04/Spec/Plan; FR-022 and AC-022 unchanged. |
 | QA08 | AC-030 contains historical 'final II.9 not approved'. | Annotated — DOC ONLY | Adjacent explicit current-status note, original AC exact; AC-030/T076/T083 NOT RUN. |
 

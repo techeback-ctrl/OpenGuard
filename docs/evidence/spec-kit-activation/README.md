@@ -1,4 +1,32 @@
-# T001 / QA06 — isolated official CLI check
+# T001 / QA06 — Spec Kit 1.4.8 và Codex
+
+## Tích hợp vào checkout
+
+**PARTIAL · T001/QA06 và T087.** Ngày 13-12-2026 giờ Việt Nam, từ [d23fcaa](https://github.com/techeback-ctrl/OpenGuard/commit/d23fcaa352259f37421858e5cafd251f591ed40e) trên `codex/ogk-handover-19899db`. Đây là công cụ cho IV.9 và IV.15, không có FR/AC sản phẩm nào được nghiệm thu. macOS 26.6 arm64 25G72, Python 3.14.5, pytest 9.2.0, Git 2.50.1, Codex CLI 0.167.0. Không có dữ liệu người dùng.
+
+### Phạm vi và nguồn
+
+Từ [lần cài trong thư mục tạm](#source-and-execution), kiểm tra lại upstream sạch tại `4ffb98d96e958f51492544e31a6edeee2f029cfd`. Đọc danh sách sau khi đối chiếu SHA-256 của cả hai manifest. Chỉ tạo tệp mới nếu đường dẫn chưa tồn tại, không đi qua symlink và nội dung đúng mã băm.
+
+| Thành phần | Kết quả |
+|---|---|
+| [Manifest Codex](../../../.specify/integrations/codex.manifest.json) | 9/9 skill khớp. SHA-256 manifest `949b208db122373fd132229ad6354005e289619c26adbbe2f08aadaacef7fdb9`. |
+| [Manifest dùng chung](../../../.specify/integrations/speckit.manifest.json) | 13/13 tệp khớp. SHA-256 manifest `e44ad22d8ec7758c2f4190f06b6d966a23e1edc18541188e786d2d4273c494fe`. Sáu tệp Bash có quyền thực thi. |
+| Cấu hình và giấy phép | Hai manifest, hai tệp cấu hình, mã băm template gốc và [giấy phép MIT](../../../.specify/LICENSE). Tổng cộng 28 tệp, 247.741 byte. SHA-256 danh sách `shasum -a 256` xếp theo đường dẫn bằng `LC_ALL=C` là `75e49814dd26f6bdcee06d9a90288301f8f6f952a1b3da5200d277f49ef41ff1`. |
+| Hồ sơ đã duyệt | Không chép thư mục specs hoặc Constitution từ bản tạm. SHA-256 Constitution dự án `1b86497c739b3a4642cb6b24ada85440877c565e1e1de4bf3c51cce87d969146`. Tệp `.constitution-template.json` chỉ định mã băm của mẫu gốc. |
+
+Theo V.8, `common.sh` (974 dòng), `create-new-feature.sh` (510 dòng) và `markdown_sections.py` (hàm dài nhất 87 dòng) là công cụ bên thứ ba nguyên bản được đối chiếu bằng manifest. Quy tắc LF trong [thuộc tính Git](../../../.gitattributes) chỉ áp dụng cho bộ công cụ, tránh thay đổi mã băm khi checkout có chuyển đổi CRLF. Chưa thử Git trên Windows Client.
+
+### Kiểm tra tại thư mục gốc
+
+1. RED với [kiểm thử bản cài](../../../tests/contract/test_spec_kit_checkout.py) cho hai lỗi do thiếu `codex.manifest.json`. GREEN với cùng tệp và [đối chiếu hồ sơ](../../../tests/contract/test_delivery_trace.py) đạt 5/5 trong 1,65 giây. Chạy lại sau khi cập nhật liên kết hồ sơ đạt 5/5 trong 0,41 giây. Tệp kiểm thử mới có 84 dòng, hàm dài nhất 18 dòng, SHA-256 `9392031ad82ab10dab1ba3d322653517aac34daeffad6ae6d91a298aa99364ac`.
+2. `specify integration list` trả về Codex đã cài và là mặc định. Dùng [lệnh tại thư mục gốc](../../../README.md#kiểm-tra-spec-kit-trong-checkout) cùng `.specify/scripts/bash/setup-tasks.sh --json`. Cả ba lệnh Bash trả mã 0. Trường BRANCH trả về tên feature `001-openguard-kids-mvp` dù nhánh Git là nhánh bàn giao. Đúng đường dẫn tuyệt đối của spec, plan, tasks, bốn tài liệu bổ sung và nội dung template. Khi yêu cầu tasks, danh sách có thêm tasks.md.
+3. Trước khi cập nhật trạng thái bằng tay, `git diff --exit-code HEAD -- .specify/memory/constitution.md specs` trả mã 0. Cả 11 tệp đầu vào giữ nguyên qua các lệnh. Không sinh feature.json, hook, extension hay workflow. Phần tài liệu sau đó chỉ thêm trạng thái và liên kết trong tasks và traceability, giữ nguyên 90 dòng checklist.
+4. Kiểm tra bằng `codex app-server --stdio` cục bộ với HOME và CODEX_HOME tạm biệt lập. Chỉ gửi `initialize`, `initialized` và `skills/list` với thư mục checkout và `forceReload=true`. Cả 9 skill đều có `scope=repo`, `enabled=true`, đường dẫn khớp manifest, không lỗi đọc, tiến trình kết thúc mã 0. CLI cảnh báo không tạo bí danh PATH trong thư mục tạm. Không gửi prompt, không cần API key hoặc xác thực người dùng. Phép này chỉ chứng minh Codex tìm thấy skill.
+
+**Hồi quy.** `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` đạt 999, lỗi 0, bỏ qua 28 trong 166,60 giây. Trong đó 26 bài cần Windows và hai bài DNS cần trình duyệt Linux cô lập. Không chạy CI.
+
+**Giới hạn.** Không chạy lại init trên checkout. Chưa có bằng chứng chạy Implement trên danh sách hiện hành. [Converge 1.4.8](../../../.agents/skills/speckit-converge/SKILL.md) yêu cầu bước này và sẽ ghi thêm ID khi còn thiếu chức năng. Giữ 90 ID theo chỉ đạo của Owner. Cần hoàn tất phân tích trên bản cuối, xử lý phát hiện và đối chiếu bằng chứng với reviewer. Không đánh dấu hội tụ, T001, QA06 hoặc T087.
 
 ## Đối chiếu task và bài kiểm thử
 

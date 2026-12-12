@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Spec Kit trong checkout
+
+[T001/QA06 và T087](spec-kit-activation/README.md#tích-hợp-vào-checkout) ghi nhận 22/22 tệp khớp manifest và Codex nhận 9/9 skill trong repo. Các lệnh kiểm tra đọc đúng feature, không thay đổi 11 đầu vào. Chưa chạy Converge hoặc đóng gate.
+
 ## Bàn giao · Bốn tình huống trong một lần chạy Core
 
 [Biên bản tổng hợp](final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core) ghi nhận một lần ghép, một kết nối WSS và năm lần heartbeat. Đã kiểm tra hết giờ, UNLOCK, duyệt thêm giờ, khóa thủ công khi còn giờ, mất hiển thị, báo cáo và lịch sử. Nhóm 118/118 đạt, hồi quy 997 đạt và 28 bỏ qua. T029/T042/T053/T070/T085 và T086 còn mở cho các phần thiếu trên máy đích.

@@ -95,6 +95,8 @@ Từ bản nguồn [ae3b8e3](https://github.com/techeback-ctrl/OpenGuard/commit/
 
 ## 6. Tái lập và nghiệm thu cuối
 
+Để đối chiếu yêu cầu, chạy [kiểm tra Spec Kit 1.4.8](../README.md#kiểm-tra-spec-kit-trong-checkout) trong kho mã. [Kết quả tích hợp](evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout) xác nhận Codex tìm đúng chín skill và script đọc đúng feature. Đối chiếu cuối với sản phẩm đã cài trên Windows và kết luận của người nghiệm thu vẫn còn thiếu.
+
 Chạy `python -B -m pytest -p no:cacheprovider -q tests/integration/test_product_journey.py` để tái lập [bốn tình huống trong cùng một lần chạy Core](evidence/final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core). Kiểm tra riêng Server với hai thiết bị bằng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_runtime.py` trong [môi trường lab](evidence/server-runtime/README.md). Bài này tự tạo CA, khóa và dữ liệu tổng hợp, không cần nhập bí mật vào báo cáo.
 
 Trên mỗi bản Windows 10 và 11 x64 được phép, dùng VM có snapshot, người lớn đóng vai và tài khoản Standard User. Ghi mã bản dựng, SHA-256 bộ cài và trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. Đối chiếu DNS, firewall, chính sách trình duyệt, Service và thay đổi của quản trị viên. Chỉ dọn tài nguyên do OGK tạo.

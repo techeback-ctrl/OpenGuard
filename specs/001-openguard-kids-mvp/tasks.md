@@ -85,7 +85,7 @@ Earlier dated review/approval snapshots and verbatim decisions are historical. P
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/interfaces.md.
 
-**Trạng thái checklist.** T005 và T006 đã được đánh dấu (2/90). Các mốc 0/90 trong bản chụp thiết kế là lịch sử. Q1–Q5 đã chốt thiết kế, các phụ thuộc nghiệm thu vẫn mở. [Spec Kit chạy trong thư mục tạm](../../docs/evidence/spec-kit-activation/README.md), T001/QA06 chưa đóng. Giữ TDD và quyền nghiệm thu của reviewer.
+**Trạng thái checklist.** T005 và T006 đã được đánh dấu (2/90). Các mốc 0/90 trong bản chụp thiết kế là lịch sử. Q1–Q5 đã chốt thiết kế, các phụ thuộc nghiệm thu vẫn mở. [Spec Kit 1.4.8 đã tích hợp trong checkout](../../docs/evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout). T001/QA06 và T087 chưa đóng. Giữ TDD và quyền nghiệm thu của reviewer.
 
 ## Execution order
 
