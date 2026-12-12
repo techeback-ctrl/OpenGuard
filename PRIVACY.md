@@ -1,5 +1,10 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Runtime supplement — ChildRequest (2026-12-12, Lab candidate)
+
+Existing NT3/F3 ChildRequest schema and Q4-G (requests/audit <=90 days) retained. [Receipt](docs/evidence/child-request-approval/README.md). No ActivityEvent expansion. Request ID UUID, scope from existing session/device identity, requested/decided times UTC, kind and status, encrypted safe_subject {type,value} and response {decision,expected_version,effect}. Effect only existing command UUID or published policy revision, no new sensitive content. UI reads current derived effect status; not a new persisted field. Request audit uses existing actor/child/device/time and encrypted source IP/old-new values with request-scoped AAD. No free text, attachments, paths/full URL, raw credentials or new logging. Subject restricted to .exe basename or preapproved registered .test domain; no subdomain collection. 90-day read/decision bound and independent scheduler purge requests from requested_at and request-specific audit from timestamp. Existing business record lifecycle/other audit cleanup and final independent review remain. Device-side request provider uses existing pinned credentials exclusively in core; request IPC allowlist with same SID/session/PID checks, UI never obtains token. Native retry payload only in memory, same UUID on explicit retry after uncertain outcome; not a durable offline queue. No browser storage. Only explicit parent grant creates effect; no direct child unlock or policy modification.
+
+
 ## Runtime inventory supplement — parent authentication (2026-12-12, Lab candidate)
 
 Parent authentication follows existing F5 Parent/Session purposes and scope. [Implementation receipt](docs/evidence/parent-authentication/README.md). No F3/ActivityEvent fields added; no login/credential data in Agent, activity history, reports, browser storage or logs. These are security/account state only; operator key management and final review remain open.

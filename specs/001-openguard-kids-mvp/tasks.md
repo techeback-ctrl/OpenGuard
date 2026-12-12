@@ -1,5 +1,8 @@
 # Tasks: OpenGuard Kids MVP
 
+**Child request increment:** T054/T062/T069 code/tests on branch, [receipt](../../docs/evidence/child-request-approval/README.md). Parent authentication hosted closure 493 Linux/292 Windows PASS at c8ac357; request core 498 Linux PASS at 5e05fd6. Final runtime validation pending; formal checkboxes retained. T086/T087 client Lab and independent review remain.
+
+
 **Parent Authentication:** T012/T013 tests-first, T023/T024 implementation and browser/API integration on branch; [receipt](../../docs/evidence/parent-authentication/README.md). Actual CI pending; no new task IDs, formal checkboxes remain until criteria fulfilled.
 
 

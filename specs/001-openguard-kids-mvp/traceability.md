@@ -1,5 +1,8 @@
 # Traceability & Acceptance Matrix
 
+**Child request scoped trace (core executed; final pending):** FR-003/AC-003/T054,T062 -> test_requests.py (both kinds, owner, duplicate, atomic effect/audit), test_requests_browser.py (child/parent UI), test_requests_auth_browser.py (actual parent login, device request, WSS ACK), test_windows_requests.py/test_request_ipc.py (scoped native IPC); FR-027/028/043 and F4/F5 integration. [Receipt](../../docs/evidence/child-request-approval/README.md). Core 498 Linux PASS, no formal AC elevated before final evidence.
+
+
 **Parent Authentication (pending execution):** FR-035/AC-035/T012,T023 and FR-037/AC-037/T013,T024 map to test_parent_password.py, test_parent_auth.py, test_parent_auth_browser.py (real HTTPS, SQLite, Argon2id, Chromium). See [receipt](../../docs/evidence/parent-authentication/README.md). No primary acceptance marked PASS before CI and review.
 
 

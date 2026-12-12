@@ -1,5 +1,8 @@
 # Evidence ledger — OpenGuard Kids
 
+**Child Request & Parent Approval:** [implementation receipt](child-request-approval/README.md). T054/T062 tests-first RED 5 failures/493 baseline PASS at fe21021; core GREEN 498 PASS at 5e05fd6. Encrypted request API, atomic ADD15/policy decision, child and parent web UI, opt-in native request channel and integration tests on branch. Final CI pending; final acceptance OPEN.
+
+
 **Parent authentication verified browser closure:** c8ac357 Linux 493 PASS / Windows 292 PASS, actual Chromium login-to-logout and held-script test PASS; [exact receipts](parent-authentication/README.md#verified-browser-readiness-closure--2026-12-12). SCM 5/5 at 9701c66. Next T054/T062 child requests. Final acceptance OPEN.
 
 **Parent auth browser incident:** 5fcc638 Linux 490 PASS / 1 browser FAILED / 20 skipped; Windows 291 PASS, SCM 5/5 on 9701c66. [Incident and readiness fix](parent-authentication/README.md#browser-regression-incident--2026-12-12). Pairing UI now disabled until listeners installed; deterministic held-script test and existing full login-to-logout test retained. New CI pending; formal acceptance OPEN.
