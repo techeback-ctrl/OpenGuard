@@ -23,17 +23,37 @@ class ManagedEventSync(EventSync):
 
 
 class RotatingCommandClient(CommandClient):
+    def __init__(self, *args, ready_for_offers=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ready_for_offers = ready_for_offers
+
+    def _ready(self):
+        return self.ready_for_offers is None or self.ready_for_offers() is True
+
+    def _wait_for_delivery(self, stop):
+        # The Server offers the queue head immediately after resume. Avoid
+        # opening that session early unless we have a durable ACK to reconcile.
+        if self._ready() or self.journal.needs_resume():
+            return
+        while not stop.wait(0.1):
+            if self._ready():
+                return
+
     def run(self,stop,credentials,eligible):
         from websockets.exceptions import ConnectionClosed,InvalidStatus
 
         while not stop.is_set():
+            self._wait_for_delivery(stop)
+            if stop.is_set():
+                break
             token=credentials()
             if token is None:
                 stop.wait(1)
                 continue
             try:
                 with self.session(token) as channel:
-                    self._consume(channel,stop,credentials,token,eligible)
+                    if self._ready():
+                        self._consume(channel,stop,credentials,token,eligible)
             except InvalidStatus as error:
                 if error.response.status_code!=403:
                     return "rejected"

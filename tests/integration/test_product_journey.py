@@ -125,6 +125,8 @@ def consume(family):
     for step in range(361):
         elapsed = step / 2
         view = sample(family, elapsed)
+        if step == 0:
+            wait_until(lambda: ("websocket", "/commands") in family.visits)
         if view["warning_sec"] is not None:
             warnings.add(view["warning_sec"])
         assert view["used_sec"] == min(int(elapsed) + 1, 180)
@@ -291,7 +293,6 @@ def test_single_core_from_enrollment_to_restored_access_and_consistent_history(j
         with running(core):
             assert core.agent_ready.wait(5)
             service = core.runtime
-            wait_until(lambda: ("websocket", "/commands") in journey.visits)
             endpoint = service.dns.endpoint
             with closing(OwnedHttpsSession(web, endpoint, service.quota.domain_state,
                                            "ordinary", synthetic=True)) as session:

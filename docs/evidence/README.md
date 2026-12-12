@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P3 bàn giao · Lệnh xếp hàng khi khởi động
+
+[Kiểm thử WSS và khởi động lại](remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) giữ lệnh đang chờ đến lúc có chính sách và phiên đã xác minh, đối chiếu ACK cũ trước khi áp dụng lệnh mới. [Gói r13](windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã kiểm tra ngoại tuyến. Còn nghiệm thu liên máy.
+
 ## P4 bàn giao · Vòng đời đồng ý trên Server
 
 [Dọn biên nhận sau thu hồi](device-enrollment/README.md#dọn-biên-nhận-đồng-ý-sau-thu-hồi) kiểm tra mốc 90 ngày, giữ máy khác cùng hồ sơ, không thay ACK còn chờ và hoàn tác khi giao dịch lỗi. Còn thiếu bảo đảm toàn vẹn liên kết khi sửa trực tiếp DB, nghiệm thu xóa vật lý và quyết định cho bản ghi mã chưa dùng.

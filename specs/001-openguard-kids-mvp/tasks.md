@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P3 bàn giao · T054/T062, T056/T064 và T086.** [Lệnh xếp hàng trước khi khởi động](../../docs/evidence/remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) gồm duyệt thêm giờ, giữ thứ tự, mất ACK và hết hạn trước khi xác thực xong. [Gói r13](../../docs/evidence/windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã thử ngoại tuyến. Còn xác minh phiên bản chính sách khi nối lại, tác động thực và độ trễ trên Windows Client.
+
 > **P4 bàn giao · T075/T082, T076/T083, FR/AC-029 và 030.** [Dọn biên nhận đã dùng](../../docs/evidence/device-enrollment/README.md#dọn-biên-nhận-đồng-ý-sau-thu-hồi) sau khi kết thúc quản lý thiết bị 90 ngày, giữ nguyên ACK xóa còn chờ. Xem [kiểm kê](../../PRIVACY.md#biên-nhận-đồng-ý-đã-dùng). Còn xác minh toàn vẹn liên kết, vòng đời bản ghi chưa ghép, WAL và nghiệm thu độc lập.
 
 > **P2 và P3 bàn giao · T045/T050 và T086.** [Thử xung đột cổng DNS tạm](../../docs/evidence/network-safety-closure/README.md#xung-đột-cổng-tạm-giữa-tcp-và-udp) trên IPv4 và IPv6 và cập nhật [gói r12](../../docs/evidence/windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns). Không thay đổi ràng buộc cổng cố định. Nghiệm thu mạng và phục hồi trên Windows Client còn mở.

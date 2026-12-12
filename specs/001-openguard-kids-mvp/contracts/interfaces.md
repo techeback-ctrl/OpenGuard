@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Lệnh đang chờ lúc khởi động Core
+
+T054/T062 và T056/T064, FR/AC-003 và 011, Q1, Q2, Q4 và M10. Khi Core khởi động hoặc nối lại kênh lệnh, chỉ bắt đầu nhận lệnh mới sau khi có mẫu phiên đang hiển thị, thời gian và chính sách đã xác thực đúng thiết bị. Chưa có mẫu hoặc chưa xác nhận chính sách không tạo kết quả từ chối vĩnh viễn cho lệnh đang xếp hàng. Giữ nguyên hạn năm phút, mốc cuối ngày của ADD15 và thứ tự giao lệnh. Kiểm tra lại quyền khi nhận lệnh và trước khi ghi tác động.
+
+Khi mất xác nhận sau commit, đối chiếu biên nhận đã lưu ngay cả khi chưa sẵn sàng nhận lệnh mới. Không cộng giờ lần hai hoặc chờ UI để xác nhận việc đã ghi. Trong phiên đang hoạt động, giữ cách xử lý mất hiển thị, dừng Service, thay token và hết hạn. Không thay gói tin, không dùng tóm tắt heartbeat để áp dụng lệnh.
+
 ## Biên nhận đồng ý sau thu hồi thiết bị
 
 Q4-G/I, M03 và M12 · T075/T082, T076/T083, FR/AC-029 và 030. Trong thời gian quản lý, giữ biên nhận đồng ý đã dùng của từng lần ghép. Khi thiết bị đã bị thu hồi và mốc thu hồi thông tin xác thực hợp lệ, dọn từ đúng mốc kết thúc quản lý cộng 90 ngày. Mốc phải dương, không trước lúc dùng mã và không được bỏ qua nhật ký thu hồi mới hơn còn hạn. Chỉ chọn một liên kết duy nhất, đúng mã đã dùng, thiết bị, trẻ, phụ huynh và vai trò. Không đọc nội dung biên nhận để dọn.

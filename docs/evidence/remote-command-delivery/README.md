@@ -1,5 +1,39 @@
 # Remote command delivery and durable ACK — synthetic lab evidence
 
+## Lệnh đang chờ khi khởi động lại
+
+**P1/P3 bàn giao · PARTIAL.** T054/T062 và T056/T064, FR/AC-003 và 011, 2D.2-23 và 2D.3-22, liên quan T086. Từ [d8ebf27](https://github.com/techeback-ctrl/OpenGuard/commit/d8ebf276a4605faa77cf398538f7380e881b8a07) trên nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#lệnh-đang-chờ-lúc-khởi-động-core).
+
+### Tái hiện và kết quả
+
+[Chín ca mới](../../../tests/integration/test_startup_commands.py) khởi động Core với lệnh đã xếp hàng, dùng HTTPS và WSS ghim chứng chỉ, Server và SQLite thật. Cả hai đầu cùng máy qua loopback, IP LAN mô phỏng, tài khoản và dữ liệu tổng hợp. Thay Named Pipe, ACL, DPAPI, người dùng, lịch gọi heartbeat và thời gian bằng fixture. Dùng tín hiệu từ luồng nhận lệnh để biết đã kiểm tra quyền, không suy ra từ thời gian ngủ.
+
+- Trước sửa, Core mở WSS khi chưa có chính sách đã xác nhận hoặc chưa thấy phiên người dùng. Việc từ chối được ghi bền vững ngay cả khi các điều kiện chỉ thiếu tạm thời do đang khởi động.
+- [Khi tạo Core](../../../agent/service/components.py), gắn kiểm tra phiên và chính sách vào [kênh WSS](../../../agent/sync/managed.py). Đợi trong luồng riêng, cho phép dừng. Vẫn đánh giá quyền trước tác động. Không mở kênh nhận lệnh mới khi chưa sẵn sàng và không có ACK cũ. Không kéo dài TTL hoặc dùng bản xem trước từ heartbeat để ra quyết định.
+- Khi đã có [biên nhận chờ](../../../agent/sync/command_journal.py), kiểm tra sự tồn tại trước khi mở kênh, đối chiếu nội dung sau xác thực. Nếu chưa sẵn sàng, đóng kênh sau bước đối chiếu. Server có thể đã ghi nhận giao lệnh kế tiếp, trạng thái vẫn là queued và có thể có delivery_uncertain. Kiểm tra lại số giây, khóa và mốc lệnh trong sổ cùng việc chưa có ACK mới.
+- Thử LOCK, UNLOCK, ADD15 và duyệt yêu cầu khi máy chưa sẵn sàng. Đúng giây 300, lệnh đã hết hạn không được giao. Mở lại kho qua một lần refresh, giữ thứ tự LOCK, ADD15, UNLOCK. Khi ngắt ACK sau commit, biên nhận được xác nhận lại trước mẫu đầu và tổng vẫn là 900 giây. Khi đổi token lúc mất hiển thị, đợi phiên mới trước khi nhận lệnh. [Hành trình bốn tình huống](../../../tests/integration/test_product_journey.py) đợi WSS sau mẫu đầu tiên và vẫn kiểm tra đúng một kết nối trong suốt hành trình.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 7 lỗi trong 9,55 giây. Năm lần đã trả rejected và hai lần Server đã giao lệnh khi chưa đủ điều kiện. |
+| GREEN | 7/7 đạt trong 12,26 giây. Bổ sung hai ca mất ACK và đổi token, cùng hành trình và kênh lệnh đạt 17/17 trong 34,90 giây. |
+| Hồi quy nhóm | 180/180 đạt trong 75,70 giây. Sau lượt này bổ sung đối chiếu toàn bộ trạng thái journal và ACK trống của lệnh kế khi chỉ xác nhận lệnh cũ. |
+| Hồi quy đầy đủ | 1.191 đạt, 0 lỗi, 28 bỏ qua trong 247,38 giây, mã 0. Có 26 ca cần Windows và hai ca DNS cần trình duyệt Linux cô lập. |
+| Đối chiếu sau chỉnh hồ sơ | 41 liên kết nội bộ mới và 5/5 ca test_delivery_trace.py, test_spec_kit_checkout.py đạt trong 0,47 giây. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_startup_commands.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_startup_commands.py tests/integration/test_product_journey.py tests/integration/test_managed_commands.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_startup_commands.py tests/integration/test_product_journey.py tests/integration/test_product_lan.py tests/integration/test_managed_commands.py tests/integration/test_commands.py tests/integration/test_pin_rotation.py tests/integration/test_dashboard_commands.py tests/integration/test_requests.py tests/integration/test_request_activity.py tests/integration/test_device_revocation.py tests/integration/test_quota_recovery.py tests/integration/test_core_storage_restart.py tests/unit/test_inflight_decisions.py tests/unit/test_command_journal.py tests/unit/test_command_retention.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách băm năm tệp Python đã thay đổi theo thứ tự đường dẫn LC_ALL=C là `60bc9df60be6b09ab6bddab7724542ff1c2f3759df248b2a9170a6f91677873d`. Wheel Python kiểm tra 180 tệp, SHA-256 `185151ab3454799cbcd038df9663dff4075d8140070c6d9d48b79232764e42de`. [Gói r13](../windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã kiểm tra ngoại tuyến.
+
+**Còn mở.** Khi chỉ WSS bị ngắt trong cùng tiến trình và chính sách đã xác thực vẫn còn hạn, kiểm tra này chưa bảo đảm phiên bản mới nhất đã về trước lúc nối lại. Chưa đo độ trễ từ xa, thử quyền hạn chế thật, phục hồi hệ điều hành, thử Windows Client hoặc nghiệm thu độc lập.
+
+## Historical hosted Lab receipt
+
 Date: 2026-12-10 (UTC+7). Branch: `001-openguard-kids-mvp`.
 Baseline [e0e297f](https://github.com/techeback-ctrl/OpenGuard/commit/e0e297f3c45e828aeee3d5254e5b566acf3fef49); existing T056/T064, FR-011/AC-011 and relevant FR-032/AC-032, M10, 2D.2-23, 2D.3-22 mappings. Scoped evidence only; task/AC closure and native acceptance are not claimed.
 

@@ -170,6 +170,11 @@ class CommandJournal:
                 receipts.append(record["receipt"])
         return receipts
 
+    def needs_resume(self):
+        """Check for work before authentication without opening any sealed receipt."""
+        with closing(self._connect()) as db:
+            return db.execute("SELECT 1 FROM lab_command_receipt WHERE confirmed=0 LIMIT 1").fetchone() is not None
+
     def pending(self, *, now=None):
         """Transport and periodic sweeps supply trusted time. No-time reads are local only."""
         with closing(self._connect()) as db:
