@@ -2,6 +2,37 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r7 kiểm tra tệp trước khi cài và gỡ
+
+**Chỉ dùng trình cài r7 cho bài thử tiếp theo trên VM được phép.** Các bản trình cài đến r6 có thể nhận nhầm tệp ngoài gói vào biên nhận rồi xóa khi hoàn tác hoặc gỡ. Các lệnh và SHA bên dưới của những bản đó chỉ lưu để đối chiếu. Không ghi đè bản đã cài hoặc xóa cả thư mục nếu còn tệp lạ. Giữ nguyên để quản trị viên kiểm tra.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r7.pyz` | 14.633.147 | `bf2009108227199abea3a680ef7c1681b2d2969a7c8e14ac01a197623d1b410e` |
+| ZIP ngoại tuyến r6 nhúng nguyên trạng | 14.628.163 | `e74e123baf8d7f9555fd427e6b8f70c0044a348540b168344a37c06701825108` |
+
+**P3 bàn giao · T009/T020, T086 · FR/AC-008 và 042 · PARTIAL.** Đầu vào [1e96d7c](https://github.com/techeback-ctrl/OpenGuard/commit/1e96d7cf24f89507d3017eff3679fd808b4347c7), nhánh `codex/ogk-handover-19899db`. Ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72, CPython 3.14.5, pip 26.1.1 và pytest 9.2.0. Thư mục tạm riêng, tệp giả lập, không tương tác Service hay sửa cấu hình hệ điều hành.
+
+- [Logic cài gỡ](../../../tools/lab_setup.py) tính danh sách đường dẫn trước khi chép mã từ gói đã xác minh, thư mục chuẩn của venv, pip đi kèm Python và nội dung 13 wheel. Kiểm tra thư mục cha, tệp liên kết, đường dẫn lạ và SHA-256 của mã, thư viện cùng hai trình chạy Python. Đối chiếu tệp gốc theo [cách CPython 3.13 tạo venv trên Windows](https://github.com/python/cpython/blob/3.13/Lib/venv/__init__.py#L296-L328). Kiểm tra thư mục Python gốc và tắt kế thừa thư viện hệ thống trong `pyvenv.cfg`.
+- Khi chép mã, chỉ chấp nhận bộ tệp đã kiểm tra cộng các tệp ứng dụng dự kiến. Kiểm tra lại trước và sau bước thử thư viện. Nếu việc tạo môi trường chưa hoàn thành thì chỉ dọn thư mục trống. Nếu cây hoặc biên nhận thay đổi, dừng hoàn tác và giữ tệp để kiểm tra. Trước khi gỡ, so lại cây và từng byte biên nhận. Kiểm tra lại thư mục cha và tệp trước từng lần xóa. Biên nhận tự sửa không thể mở rộng danh sách đường dẫn.
+- Vẫn phải tin cậy trình cài và bản Python gốc. Tệp sinh khi cài như launcher của pip, metadata và bytecode được giới hạn theo tên rồi so với biên nhận. Chưa chứng minh chống người cùng quyền thay thế đồng thời giữa hai thao tác hệ thống tệp. Tệp bị khóa hoặc thay đổi giữa chừng có thể để lại một phần bản cài. Chưa thử các biến thể môi trường venv, ổ chuyển hướng, ACL và junction thật trên Windows. Dùng đúng bản Python và gói đã cài khi kiểm tra và gỡ.
+
+#### Kiểm tra cài gỡ ngoại tuyến
+
+[Nhóm bảo toàn tệp](../../../tests/unit/test_setup_ownership.py) và [kiểm thử giao diện](../../../tests/unit/test_lab_setup.py) chạy trên hệ thống tệp thật với trình chạy Python giả, không gọi chương trình Windows. Dùng `python -B -m pytest -p no:cacheprovider -q` kèm `--tb=short --show-capture=no`.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 34 lỗi trong 0,43 giây. Tệp lạ được nhận vào biên nhận, hoàn tác làm mất ghi chú, liên kết chuyển hướng ghi ra ngoài đích, mở hoặc gỡ không có gói tin cậy. Thêm ca wheel sai nội dung, 2 lỗi, 1 đạt, 34 không chọn. |
+| GREEN và RED bổ sung | 88/88 đạt. Thêm 3 ca thay môi trường trong lúc chép mã hoặc đổi biên nhận, cả 3 lỗi. Sau khi sửa, 91/91 đạt. Thay thư mục đích hoặc biên nhận sau bước xác minh, 3 lỗi. Sửa và chạy lại đạt 94/94. Thay trình chạy hoặc cấu hình Python rồi ghi lại biên nhận đúng định dạng, cả 3 ca lỗi trước khi bổ sung đối chiếu nguồn tin cậy. |
+| GREEN cuối | `tests/unit/test_setup_ownership.py tests/unit/test_lab_setup.py tests/unit/test_windows_agent_lock.py tests/unit/test_agent_bundle.py` đạt 97/97 trong 0,75 giây. |
+| Hồi quy toàn bộ | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` đạt 996, bỏ qua 28 trong 205,19 giây. 26 ca cần Windows, 2 ca DNS qua trình duyệt cần Linux cô lập. |
+| Đóng gói | Dựng r7 hai lần từ cùng checkout bằng `python -B -m tools.agent_bundle --ui-setup --wheelhouse WHEELHOUSE --output OUTPUT.pyz`. Khớp từng byte, kiểm tra CRC, hai mô-đun cài đặt, ZIP nhúng, 107 mục gồm 94 tệp từ checkout và 13 wheel. Đường dẫn có dấu với `--check` trả 0, cài trên macOS hoặc truyền tham số ngoài danh sách trả 2. |
+
+Dùng pip ngoại tuyến với `--target` trong thư mục tạm, `--platform win_amd64 --implementation cp --python-version 3.13.17 --abi cp313 --no-index --no-compile --no-deps --ignore-installed --only-binary=:all: --require-hashes` và đúng lock cùng wheel trong ZIP. Pip tạo 13 thư mục dist-info. Chuyển sáu script từ `bin` sang `Scripts` trong cây giả lập, mô phỏng phần mở rộng của bốn launcher và hai trình chạy Python bằng tệp trơ. Không thực thi wheel Windows. Hai lần đầu xác minh 1.775 tệp và 197 thư mục. Sau khi bổ sung launcher console cùng cấu hình venv, lần cuối có 1.777 tệp và 197 thư mục. Không có đường dẫn thừa hoặc sai SHA-256 ở bước đối chiếu thư viện. Gỡ xong không còn thư mục đích.
+
+Ba tệp Python thay đổi có tối đa 392 dòng/tệp và 29 dòng/hàm. SHA-256 của danh sách mã băm theo đường dẫn `LC_ALL=C` là `c2359c69dee41f2355788434342d4408863c20c4109eb5b6106b3d7aa0945e79`. [Điều kiện dùng r7 trên VM](#sử-dụng-trong-vm-được-phép) vẫn yêu cầu Service đã chuẩn bị riêng. Chưa nghiệm thu cài gỡ trên Windows Client, cấp khóa, khôi phục mạng hay review độc lập.
+
 ### Bản r6 cho Core và giao diện Lab
 
 Bản r6 bổ sung [mã kết nối Core với Server LAN](../windows-agent-integration/README.md#kết-nối-core-với-server-lan) và [hướng dẫn phân biệt với Service thử nghiệm](../../windows-agent-handover.md#separate-lan-integration-check). ZIP ngoại tuyến và trình cài đều chứa cùng mã nguồn. Trình cài chỉ thiết lập giao diện cho Standard User. Kết nối Core với LAN chưa có trong cấu hình Service v3. Không có địa chỉ, CA riêng, khóa, token, DB hay cơ chế cấp khóa trong gói.
@@ -13,13 +44,7 @@ Bản r6 bổ sung [mã kết nối Core với Server LAN](../windows-agent-inte
 
 Dựng hai lần độc lập cho mỗi định dạng trên macOS. Từng cặp khớp từng byte, ZIP nhúng khớp tệp rời. Đã kiểm tra CRC, danh mục 107 tệp, SHA-256 từng tệp, 13 wheel, 94 tệp từ checkout và hai mô-đun cài đặt. Chạy qua đường dẫn tiếng Việt với `--check` trả 0. Trên macOS, mở cài đặt và thử tham số lạ đều trả 2. Chưa cài hay gỡ trên Windows Client.
 
-Trên [VM sạch được phép](#sử-dụng-trong-vm-được-phép), so sánh SHA-256 trước khi kiểm tra nội dung. Chỉ dùng dòng cuối nếu hai kiểm tra đều đạt và đã chuẩn bị Service Lab tương ứng.
-
-```powershell
-Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz -Algorithm SHA256
-py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz --check
-py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz
-```
+**Đã thay thế trình cài r6.** Chỉ giữ kết quả cũ để đối chiếu. ZIP nguồn ngoại tuyến r6 vẫn khớp gói bên trong trình cài r7.
 
 ### Bản r5 với hai chứng chỉ cấp trước
 
@@ -97,8 +122,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r7.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r7.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 

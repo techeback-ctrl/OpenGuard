@@ -11,6 +11,7 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+from functools import lru_cache
 from zipfile import ZipFile
 
 RECEIPT = ".ogk-ui-lab.json"
@@ -20,6 +21,8 @@ GUIDE = "docs/windows-agent-handover.md"
 KIND = "windows-agent-offline-lab"
 SERVICE = re.compile(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?")
 RESERVED = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", re.I)
+SITE = "Lib/site-packages/"
+GENERATED = object()
 
 
 def digest(data):
@@ -80,59 +83,187 @@ def check_parent(root):
             raise ValueError("Invalid Lab directory")
 
 
-def inventory(root):
+def wheel_layout(archive, *, bootstrap=False):
+    """Derive the installed files from trusted wheels, never from a writable RECORD."""
+    layout = {}
+    for member in archive.namelist():
+        if member.endswith("/"):
+            continue
+        if member.endswith(".dist-info/RECORD"):
+            base = SITE + member.rpartition("/")[0]
+            for name in ("RECORD", "INSTALLER", "REQUESTED"):
+                layout[base + "/" + name] = GENERATED
+            continue
+        if ".data/" in member:
+            prefix, separator, script = member.partition(".data/scripts/")
+            if not separator or "/" in prefix or "/" in script:
+                raise ValueError("Unexpected wheel layout")
+            path = "Scripts/" + script
+        else:
+            path = SITE + member
+        layout[path] = digest(archive.read(member))
+        if bootstrap and path.endswith(".py"):
+            folder, _, file = path.rpartition("/")
+            layout[f"{folder}/__pycache__/{file[:-3]}.{sys.implementation.cache_tag}.pyc"] = GENERATED
+    return layout
+
+
+@lru_cache(maxsize=1)
+def bootstrap_layout():
+    # venv uses the pip wheel bundled with the trusted host interpreter.
+    folder = Path(sysconfig.get_path("stdlib")) / "ensurepip/_bundled"
+    wheels = list(folder.glob("pip-*.whl"))
+    if len(wheels) != 1:
+        return {}
+    with ZipFile(wheels[0]) as archive:
+        return wheel_layout(archive, bootstrap=True)
+
+
+def runtime_layout(trusted):
+    import venv
+
+    if not isinstance(trusted, dict):
+        raise ValueError("Trusted Lab kit required")
+    check_names(list(trusted))
+    scripts = ("activate", "activate.bat", "Activate.ps1",
+               "deactivate.bat", "activate.fish", "pip.exe", "pip3.exe", "pip3.13.exe",
+               "websockets.exe", "cffi-gen-src.exe", "pywin32_postinstall.exe", "pywin32_testall.exe")
+    files = {"Scripts/" + name: GENERATED for name in scripts}
+    launchers = Path(venv.__file__).parent / "scripts/nt"
+    for name, launcher in (("python", "venvlauncher"), ("pythonw", "venvwlauncher")):
+        files[f"Scripts/{name}.exe"] = digest((launchers / (launcher + ".exe")).read_bytes())
+    files.update({"Include": None, "Lib": None, "Lib/site-packages": None, "Scripts": None})
+    files["pyvenv.cfg"] = GENERATED
+    files.update(bootstrap_layout())
+    for name, raw in trusted.items():
+        if name.startswith("wheels/"):
+            with ZipFile(io.BytesIO(raw)) as archive:
+                files.update(wheel_layout(archive))
+    return files
+
+
+def verify_interpreter(root, actual):
+    required = {"Scripts/python.exe", "Scripts/pythonw.exe", "pyvenv.cfg"}
+    if not required <= actual.keys():
+        raise ValueError("Incomplete Lab interpreter")
+    values = {}
+    for line in (root / "pyvenv.cfg").read_text(encoding="utf-8").splitlines():
+        key, separator, value = line.partition(" = ")
+        if not separator or key not in {"home", "include-system-site-packages", "version", "executable", "command"}:
+            raise ValueError("Unexpected interpreter setting")
+        if key in values or "\0" in value:
+            raise ValueError("Invalid interpreter setting")
+        values[key] = value
+    if (values.get("home") != str(Path(sys._base_executable).parent)
+            or values.get("include-system-site-packages") != "false"):
+        raise ValueError("Unexpected base interpreter")
+
+
+def source_layout(trusted):
+    return {SITE + name: digest(raw) for name, raw in trusted.items()
+            if name.startswith(("agent/", "shared/")) or name == CATALOG}
+
+
+def allowed_tree(files):
+    allowed = {}
+    for path in files:
+        parent = path.rpartition("/")[0]
+        while parent and parent not in allowed:
+            allowed[parent] = None
+            parent = parent.rpartition("/")[0]
+    return {**allowed, **files}
+
+
+def inspect_entry(path, key, kind, allowed):
+    if allowed is not None and (key not in allowed or (allowed[key] is None) != (kind == "directory")):
+        raise ValueError("Unexpected Lab entry")
+    if kind == "directory":
+        return None
+    actual = digest(path.read_bytes())
+    if allowed is not None and allowed[key] not in (GENERATED, actual):
+        raise ValueError("Installed content does not match the trusted package")
+    return actual
+
+
+def inventory(root, allowed=None):
     check_parent(root)
     if attributes(root) != "directory":
         raise ValueError("Invalid Lab root")
     pending, entries = [root], {}
     while pending:
-        for path in pending.pop().iterdir():
+        directory = pending.pop()
+        if attributes(directory) != "directory":
+            raise ValueError("Unexpected directory change")
+        for path in directory.iterdir():
             kind = attributes(path)
             key = path.relative_to(root).as_posix()
             if key == RECEIPT:
                 if kind != "file":
                     raise ValueError("Invalid receipt")
                 continue
+            entries[key] = inspect_entry(path, key, kind, allowed)
             if kind == "directory":
                 pending.append(path)
-                entries[key] = None
-            else:
-                entries[key] = digest(path.read_bytes())
     return entries
 
 
-def verify(root, *, trusted=None):
-    actual = inventory(root)
-    receipt = json.loads((root / RECEIPT).read_bytes())
-    if (not {"Scripts/pythonw.exe", "Lib/site-packages/agent/tray/product.py"} <= actual.keys()
-            or receipt != {"kind": KIND, "entries": actual}):
-        raise ValueError("Lab files changed. No removal authorized")
-    if trusted is not None:
-        for name, raw in trusted.items():
-            if name.startswith(("agent/", "shared/")) or name == CATALOG:
-                if actual.get("Lib/site-packages/" + name) != digest(raw):
-                    raise ValueError("Installed source does not match this setup")
+def encode_receipt(entries):
+    return json.dumps({"kind": KIND, "entries": entries}, sort_keys=True).encode()
+
+
+def require_receipt(root, expected):
+    path = root / RECEIPT
+    check_parent(path)
+    try:
+        kind = attributes(path)
+    except FileNotFoundError:
+        if expected is None:
+            return
+        raise ValueError("Missing Lab receipt") from None
+    if expected is None or kind != "file" or path.read_bytes() != expected:
+        raise ValueError("Unexpected Lab receipt")
+
+
+def verify(root, *, trusted):
+    runtime = runtime_layout(trusted)
+    sources = source_layout(trusted)
+    actual = inventory(root, allowed_tree(runtime | sources))
+    require_receipt(root, encode_receipt(actual))
+    verify_interpreter(root, actual)
+    if not sources.keys() <= actual.keys():
+        raise ValueError("Incomplete Lab source")
     return actual
 
 
-def remove_owned(root, entries):
+def remove_owned(root, entries, written):
     # Traverse only paths from the live inventory, never path strings supplied by the receipt.
+    require_receipt(root, written)
+    if inventory(root, entries) != entries:
+        raise ValueError("Lab directory changed before removal")
     for name in sorted(entries, key=lambda n: n.count("/"), reverse=True):
         path = root / name
         if entries[name] is None:
             continue
+        check_parent(path)
         if attributes(path) != "file" or digest(path.read_bytes()) != entries[name]:
             raise ValueError("Lab file changed during removal")
         path.unlink()
     for name in sorted(entries, key=lambda n: n.count("/"), reverse=True):
         if entries[name] is None:
-            (root / name).rmdir()
-    (root / RECEIPT).unlink(missing_ok=True)
+            path = root / name
+            check_parent(path)
+            if attributes(path) != "directory":
+                raise ValueError("Lab directory changed during removal")
+            path.rmdir()
+    require_receipt(root, written)
+    if written is not None:
+        (root / RECEIPT).unlink()
     root.rmdir()
 
 
 def uninstall(root, *, trusted):
-    remove_owned(root, verify(root, trusted=trusted))
+    entries = verify(root, trusted=trusted)
+    remove_owned(root, entries, encode_receipt(entries))
 
 
 def require_client():
@@ -192,40 +323,64 @@ def probe_runtime(root):
 
 def materialize(base, name, raw):
     path = base / name
-    path.parent.mkdir(exist_ok=True, parents=True)
+    folder = base
+    if attributes(folder) != "directory":
+        raise ValueError("Local directory required")
+    for part in name.split("/")[:-1]:
+        folder /= part
+        folder.mkdir(exist_ok=True)
+        if attributes(folder) != "directory":
+            raise ValueError("Invalid Lab destination")
     with path.open("xb") as stream:
         stream.write(raw)
 
 
+def copy_sources(root, data, runtime):
+    before = inventory(root, allowed_tree(runtime))
+    verify_interpreter(root, before)
+    if (root / RECEIPT).exists():
+        raise ValueError("Unexpected receipt")
+    expected = before | allowed_tree(source_layout(data))
+    for name, raw in data.items():
+        if name.startswith(("agent/", "shared/")) or name == CATALOG:
+            materialize(root / SITE, name, raw)
+    if inventory(root, expected) != expected:
+        raise ValueError("Unexpected changes during copy")
+    return expected
+
+
+def rollback(root, prepared, written):
+    if prepared is None:
+        try:
+            root.rmdir()  # Empty only. Never infer ownership from a partial tree.
+        except OSError:
+            pass
+        return
+    remove_owned(root, prepared, written)
+
+
 def install(root, data, *, provision=provision_runtime, probe=probe_runtime):
-    check_names(list(data))
+    runtime = runtime_layout(data)
     check_parent(root)
     root.mkdir(mode=0o700)
-    prepared = {}
-    receipt_written = False
+    prepared = None
+    written = None
     try:
         with tempfile.TemporaryDirectory(dir=root.parent, prefix=".ogk-wheels-") as tmp:
             for name, raw in data.items():
                 if name.startswith("wheels/") or name == LOCK:
                     materialize(Path(tmp), name, raw)
             provision(root, Path(tmp) / "wheels", Path(tmp) / LOCK)
-        if (root / RECEIPT).exists():
-            raise ValueError("Unexpected receipt")
-        site = root / "Lib/site-packages"
-        for name, raw in data.items():
-            if name.startswith(("agent/", "shared/")) or name == CATALOG:
-                materialize(site, name, raw)
-        prepared = inventory(root)
+        prepared = copy_sources(root, data, runtime)
         probe(root)
-        if prepared != inventory(root):
+        if prepared != inventory(root, prepared):
             raise ValueError("Unexpected changes during validation")
-        receipt = {"kind": KIND, "entries": prepared}
-        materialize(root, RECEIPT, json.dumps(receipt, sort_keys=True).encode())
-        receipt_written = True
+        receipt = encode_receipt(prepared)
+        materialize(root, RECEIPT, receipt)
+        written = receipt
         verify(root, trusted=data)
     except Exception:
-        if inventory(root) == prepared and ((root / RECEIPT).exists() == receipt_written):
-            remove_owned(root, prepared)
+        rollback(root, prepared, written)
         raise
 
 

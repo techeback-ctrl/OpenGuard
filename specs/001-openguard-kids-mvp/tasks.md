@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P3 bàn giao · T009/T020, T086, FR/AC-008 và 042.** [Trình cài giao diện r7](../../docs/evidence/windows-agent-package/README.md#bản-r7-kiểm-tra-tệp-trước-khi-cài-và-gỡ) đối chiếu quyền sở hữu tệp khi cài, kiểm tra, mở, hoàn tác và gỡ. Đã thử hệ thống tệp cục bộ với thư viện Windows được giải nén ngoại tuyến. Còn thiếu kiểm tra cài/gỡ Service, phục hồi hệ điều hành và nghiệm thu Windows 10/11.
+
 > **P1 bàn giao · T010/T021, T014/T025, T016/T027, T060/T068.** [Core dùng cấu hình Server LAN](../../docs/evidence/windows-agent-integration/README.md#kết-nối-core-với-server-lan) đã thử ghép nối, mở lại kho, kiểm tra chính sách, nhận lệnh, gửi yêu cầu và đọc báo cáo qua TLS trên loopback. Địa chỉ nguồn, phiên Windows và nguồn khóa là giả lập. Còn tích hợp với Service, cấp khóa từng thiết bị và nghiệm thu liên máy.
 
 > **P1 bàn giao · T014/T025, T010/T021, T013/T024, T060/T068.** [Cấu hình Server LAN](../../docs/evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cho IP riêng và máy khách được chỉ định. Đã thử bắt tay và hai địa chỉ giả lập qua loopback. Giao tiếp với Windows Client thật và cấp khóa riêng cho từng Agent còn mở.

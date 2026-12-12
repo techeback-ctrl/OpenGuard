@@ -1,4 +1,5 @@
 """T002/T020 Windows Lab setup tests. No real service, UI or system configuration."""
+import io
 import os
 import json
 from pathlib import Path
@@ -9,6 +10,19 @@ from zipfile import ZipFile
 import pytest
 
 from tools import agent_bundle
+
+
+@pytest.fixture(autouse=True)
+def trusted_venv(tmp_path_factory, monkeypatch):
+    import venv
+
+    folder = tmp_path_factory.mktemp("standard-library") / "venv"
+    scripts = folder / "scripts/nt"
+    scripts.mkdir(parents=True)
+    (scripts / "venvlauncher.exe").write_bytes(b"console fixture")
+    (scripts / "venvwlauncher.exe").write_bytes(b"inert")
+    monkeypatch.setattr(venv, "__file__", str(folder / "__init__.py"))
+    return scripts
 
 
 def test_setup_artifact_is_distinct_from_source_and_starts_in_inspection_mode(tmp_path):
@@ -24,18 +38,32 @@ def test_setup_artifact_is_distinct_from_source_and_starts_in_inspection_mode(tm
     assert not archive.exists()
 
 
+def fixture_wheel():
+    out = io.BytesIO()
+    with ZipFile(out, "w") as archive:
+        archive.writestr("fixture/__init__.py", b"# wheel")
+        archive.writestr("fixture-1.dist-info/RECORD", b"")
+        archive.writestr("fixture-1.data/scripts/tool.py", b"# script")
+    return out.getvalue()
+
+
 def payload():
     return {"agent/__init__.py": b"", "agent/tray/product.py": b"# fixture",
             "shared/__init__.py": b"", "fixtures/domain_categories.csv": b"domain,category",
-            agent_bundle.LAB_LOCK: b"# fixture", "wheels/fixture-1-py3-none-any.whl": b"wheel"}
+            agent_bundle.LAB_LOCK: b"# fixture", "wheels/fixture-1-py3-none-any.whl": fixture_wheel()}
 
 
 def fake_runtime(directory, wheels, lock):
-    assert (wheels / "fixture-1-py3-none-any.whl").read_bytes() == b"wheel"
+    with ZipFile(wheels / "fixture-1-py3-none-any.whl") as archive:
+        assert archive.read("fixture/__init__.py") == b"# wheel"
     assert lock.read_bytes() == b"# fixture"
     scripts = directory / "Scripts"
     scripts.mkdir()
     (scripts / "pythonw.exe").write_bytes(b"inert")
+    (scripts / "python.exe").write_bytes(b"console fixture")
+    (directory / "pyvenv.cfg").write_text(
+        f"home = {Path(sys._base_executable).parent}\ninclude-system-site-packages = false\n",
+        encoding="utf-8")
     (directory / "Lib/site-packages").mkdir(parents=True)
 
 
@@ -44,7 +72,7 @@ def test_new_private_folder_install_check_and_remove(tmp_path):
 
     root = tmp_path / "Góc của em"
     setup.install(root, payload(), provision=fake_runtime, probe=lambda _: None)
-    setup.verify(root)
+    setup.verify(root, trusted=payload())
     assert (root / "Lib/site-packages/agent/tray/product.py").read_bytes() == b"# fixture"
     assert not list(root.rglob("*.whl"))
     with pytest.raises(FileExistsError):
@@ -162,7 +190,7 @@ def test_uninstall_refuses_rewritten_receipt_and_changed_application(tmp_path):
     receipt = root / setup.RECEIPT
     result = json.loads(receipt.read_bytes())
     result["entries"] = setup.inventory(root)
-    receipt.write_text(json.dumps(result))
+    receipt.write_text(json.dumps(result, sort_keys=True))
     with pytest.raises(ValueError):
         setup.uninstall(root, trusted=payload())
     assert (root / "Scripts/pythonw.exe").exists()
