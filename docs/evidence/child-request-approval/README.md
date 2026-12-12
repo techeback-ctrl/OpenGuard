@@ -1,5 +1,33 @@
 # Child Request & Parent Approval — scoped implementation receipt
 
+## Xác nhận cộng giờ sau khi mất kết nối
+
+T054/T062 và T056/T064 · FR/AC-003, 011 · NT3, Q2. Thử ngày 12-12-2026 UTC trên nhánh `codex/ogk-handover-19899db` từ [972b0e0](https://github.com/techeback-ctrl/OpenGuard/commit/972b0e0a281efcceff77026c55e3485508f74258). macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, Chrome 158.0.8127.109, pytest 9.2.0. Chỉ dữ liệu tổng hợp, TLS và WSS loopback, không thay đổi hạn chế hệ điều hành.
+
+Khi Agent đã ghi ADD15 vào journal nhưng kết nối đóng trước ACK, hết cửa sổ gửi lệnh không chứng minh thiết bị chưa được cộng giờ. [Màn hình phản hồi](../../../server/request_views.py) đối chiếu loại lệnh, mã, thiết bị, thời điểm quyết định và giới hạn lưu trước khi trả trạng thái. Luồng mới vẫn dùng cấu trúc API và IPC hiện tại.
+
+| Tình huống | Trạng thái trong phản hồi |
+|---|---|
+| Còn cửa sổ thực thi, chưa có ACK | `queued`, đang chờ Agent |
+| Hết cửa sổ, chưa từng giao | `expired`, lệnh hết hạn |
+| Hết cửa sổ, đã giao nhưng chưa có ACK | `unavailable`, chưa thể xác minh việc cộng giờ. Cảnh báo không gửi lại |
+| Thiếu liên kết, không khớp thiết bị, loại lệnh hoặc thời điểm, hay thiếu bằng chứng giao cho lệnh báo đã xử lý | `unavailable`, không xác nhận nhầm |
+| Sau đối chiếu biên nhận hợp lệ trong thời gian lưu | `applied` hoặc `rejected` theo biên nhận, giữ một lệnh và một quyết định |
+
+[Web](../../../server/request_pages.py) và [giao diện trẻ](../../../agent/tray/requests.py) dùng chung [cảnh báo](../../../shared/requests.py). Không thay đổi quyết định chấp thuận, không tự cấp lại. [Kiểm thử](../../../tests/integration/test_requests.py) dùng thời gian điều khiển được để xét đúng ranh giới hết hạn và chuyển lệnh sang expired. Kết nối lại qua WSS thực để đối chiếu journal. Kiểm tra hai trang HTML, JSON phụ huynh, JSON trẻ, nguồn dữ liệu Agent và nội dung hiển thị Tk qua hàm định dạng. Không chờ năm phút thực hoặc chạy Tk trên Windows.
+
+| Bước với `python -B -m pytest -p no:cacheprovider -q` | Kết quả |
+|---|---|
+| RED · `tests/integration/test_requests.py -k 'grant_offered or grant_expired or unrelated_command'` | 4 lỗi, 1 đạt, 9 không được chọn trong 2,63 giây. Trước khi sửa, lệnh mất ACK hiển thị hết hạn. Thay loại lệnh, thiết bị hoặc thời điểm vẫn trả trạng thái chờ. |
+| GREEN · cùng nhóm | 5 đạt, 9 không được chọn trong 3,60 giây. Trước và sau lần kết nối lại, journal tăng đúng 900 giây. Không sinh lệnh mới khi duyệt lại cùng yêu cầu. |
+| Bổ sung phép thử thiếu lần giao · `tests/integration/test_requests.py tests/integration/test_requests_browser.py tests/integration/test_requests_auth_browser.py tests/integration/test_commands.py tests/integration/test_server_command_retention.py tests/unit/test_request_ipc.py tests/integration/test_server_runtime.py::test_separate_server_same_family_two_devices_and_restart` | 47 đạt trong 20,63 giây, gồm cả hai bài Chrome, API, WSS, IPC, retention và Server hai thiết bị giả lập. |
+| Cài thử và tĩnh | Wheel cài ngoại tuyến khớp 174 tệp, hai cảnh báo bỏ qua bytecode do -B, SHA-256 `b270df81292e80c08637d05e94392e6edb6377cd8c27c198d2cd99b188937eb4`. Tối đa 330 dòng/tệp và 32 dòng/hàm trong năm tệp Python. SHA-256 danh sách mã băm theo đường dẫn `96b0a87d08cb9bbd987087730ad1a22cfe21cf51b55b0931fbd2c75804660370`. |
+| Hồi quy · `-ra --tb=short --show-capture=no` | 796 đạt, 28 bỏ qua trong 159,96 giây, mã thoát 0. Gồm 26 ca cần Windows và 2 ca DNS cần Linux cô lập trong số bỏ qua. [Gói giao diện r3](../windows-agent-package/README.md#bản-r3-dùng-cho-bước-kiểm-tra-tiếp-theo) đã chứa cảnh báo mới. |
+
+**PARTIAL.** Chưa nghiệm thu Windows Client, kết nối liên máy hoặc tác động thực lên ứng dụng và mạng. [Video web](../final-product-acceptance.md#video-web-trong-lab) được ghi ở f6889ab với ACK thành công. Không dùng video để chứng minh ca mất ACK này.
+
+## Hồ sơ giai đoạn trước
+
 Baseline [c8ac357](https://github.com/techeback-ctrl/OpenGuard/commit/c8ac3570bbc2d0d2352c0dff518db81d84951975) 493 Linux / 292 Windows PASS, verified in [authentication receipt](../parent-authentication/README.md#verified-browser-readiness-closure--2026-12-12). Scope T054/T062 (FR-003/AC-003, NT3), T069, FR-027/028/043 and existing F4/F5 gates; no new FR/AC/task IDs.
 
 ## Increment history

@@ -7,6 +7,7 @@ CREATE_FIELDS = {"request_id","device_id","kind","subject_type","subject"}
 DECISION_FIELDS = {"decision","expected_version"}
 MAX_PENDING = 20
 MAX_LIST = 100
+UNVERIFIED_GRANT = "Chưa xác minh được việc cộng giờ. Không gửi lại yêu cầu này."
 
 
 def valid_create(data,domains):

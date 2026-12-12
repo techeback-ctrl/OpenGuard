@@ -242,3 +242,89 @@ def test_policy_grant_rollback_and_preserve_scope(lab,endpoint,device):
         assert db.execute("SELECT policy_version FROM device WHERE device_id=?",(device["device_id"],)).fetchone()==(1,)
         assert db.execute("SELECT status FROM child_request").fetchone()==("pending",)
         assert db.execute("SELECT count(*) FROM audit_entry").fetchone()==(1,)
+
+
+def assert_effect(endpoint, tmp_path, device, ident, expected):
+    from types import SimpleNamespace
+    from agent.sync.request_source import ChildRequestSource
+    from agent.tray.requests import request_text
+    from test_offline_sync import wire
+
+    scope = SimpleNamespace(device=device["device_id"], child=device["child_id"], domains=DOMAINS)
+    source = ChildRequestSource(wire(endpoint, tmp_path), lambda:device["access_token"], scope)
+    device_view = source.read()
+    assert device_view["status"] == "online"
+    row, = device_view["requests"]
+    assert row["request_id"] == ident and row["status"] == "granted"
+    assert row["effect"]["status"] == expected
+    for role, session in (("child", CHILD_SESSION), ("parent", SESSION)):
+        assert one(endpoint, role, session, ident)["effect"] == row["effect"]
+        code, _, page = read_page(endpoint, f"/ui/{role}/requests", session)
+        assert code == 200 and f'data-effect="{expected}"' in page
+        if expected == "unavailable":
+            assert "Lệnh hết hạn" not in page and "Không gửi lại" in page
+            assert "Không gửi lại" in request_text(device_view)
+
+
+def test_grant_offered_without_ack_remains_uncertain_until_reconciled(lab, endpoint, device, tmp_path):
+    from server.commands import Commands
+    from server.events import Events
+    from server.requests import Requests
+
+    data = payload(device)
+    ident = data["request_id"]
+    assert create(lab, endpoint, data)[0] == 200
+    assert decide(lab, endpoint, ident)[0] == 200
+    client, journal = make_client(device, endpoint, tmp_path)
+    with client.session(device["access_token"]) as channel:
+        ack = channel.receive(eligible=True, timeout=5)
+        assert ack["added_sec"] == 900
+    assert len(journal.pending()) == 1
+    assert_effect(endpoint, tmp_path, device, ident, "queued")
+    with closing(connect(lab[0])) as db:
+        expires, = db.execute("SELECT expires_at FROM remote_command").fetchone()
+    commands = Commands(lab[0], lab[1], b"m"*32, lambda: expires)
+    events = Events(lab[0], b"v"*32, DOMAINS)
+    service = Requests(events, lab[1], commands, None, clock=lambda: expires)
+    assert service.list("parent", SESSION)[1]["requests"][0]["effect"]["status"] == "unavailable"
+    assert commands.status(SESSION, ack["command_id"])[1]["delivery_uncertain"]
+    assert_effect(endpoint, tmp_path, device, ident, "unavailable")
+    assert decide(lab, endpoint, ident)[1]["effect"]["status"] == "unavailable"
+    with client.session(device["access_token"]):
+        assert journal.pending() == []
+    assert_effect(endpoint, tmp_path, device, ident, "applied")
+    assert journal.state()["bonus_sec"] == 900
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone() == (1,)
+        db.execute("DELETE FROM command_offer")
+    assert_effect(endpoint, tmp_path, device, ident, "unavailable")
+
+
+def test_grant_expired_without_an_offer_is_not_uncertain(lab, endpoint, device, tmp_path):
+    from server.commands import Commands
+
+    data = payload(device)
+    assert create(lab, endpoint, data)[0] == 200
+    assert decide(lab, endpoint, data["request_id"])[0] == 200
+    with closing(connect(lab[0])) as db:
+        cid, expires = db.execute("SELECT command_id,expires_at FROM remote_command").fetchone()
+    queue = Commands(lab[0], lab[1], b"m"*32, lambda: expires)
+    assert not queue.status(SESSION, cid)[1]["delivery_uncertain"]
+    assert_effect(endpoint, tmp_path, device, data["request_id"], "expired")
+
+
+@pytest.mark.parametrize("change", ["kind", "issued_at", "device"])
+def test_unrelated_command_cannot_supply_a_grant_status(lab, endpoint, device, tmp_path, change):
+    data = payload(device)
+    assert create(lab, endpoint, data)[0] == 200
+    assert decide(lab, endpoint, data["request_id"])[0] == 200
+    _, code = issue(lab, endpoint)
+    _, other = enroll(endpoint, code["pairing_code"])
+    with closing(connect(lab[0])) as db:
+        if change == "kind":
+            db.execute("UPDATE remote_command SET kind='lock'")
+        elif change == "device":
+            db.execute("UPDATE remote_command SET device_id=?", (other["device_id"],))
+        else:
+            db.execute("UPDATE remote_command SET issued_at=issued_at-1,expires_at=expires_at-1")
+    assert_effect(endpoint, tmp_path, device, data["request_id"], "unavailable")

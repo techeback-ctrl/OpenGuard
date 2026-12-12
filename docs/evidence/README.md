@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Mất xác nhận sau khi cộng giờ
+
+[Biên bản T054/T062, T056/T064](child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) phân biệt lệnh chưa từng giao và lệnh đã giao nhưng mất ACK. Sau khi kết nối lại, thiết bị giả lập vẫn chỉ được cộng 900 giây một lần. Hồi quy 796 đạt, 28 bỏ qua. [Gói giao diện r3](windows-agent-package/README.md#bản-r3-dùng-cho-bước-kiểm-tra-tiếp-theo) đã được dựng lại. Chưa thử trên Windows Client.
+
 ## P4 bàn giao · Video web trong Lab
 
 [Mười cảnh và biên bản T070, T085, T086](final-product-acceptance.md#video-web-trong-lab) của bản f6889ab. Hai phiên Chrome, HTTPS/WSS, phản hồi yêu cầu thêm giờ, ACK và báo cáo. Tệp MP4 dài 70,75 giây lưu ngoài Git. Cần quay lại trên Windows Client với ứng dụng và mạng thật.

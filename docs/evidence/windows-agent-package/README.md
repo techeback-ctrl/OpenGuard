@@ -2,6 +2,25 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r3 dùng cho bước kiểm tra tiếp theo
+
+Đã đưa [cảnh báo khi mất ACK](../child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) vào gói. Hai lần dựng độc lập từ cùng mã cho kết quả giống nhau từng byte. Kiểm tra CRC, 105 mục ZIP và 13 wheel, mở zipapp ở đường dẫn tiếng Việt để kiểm tra nội dung. Trên macOS, `--check` trả 0, mở cài đặt và tham số lạ đều trả 2. Không chạy mã Windows.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r3.pyz` | 14.628.205 | `e57fac6515cf71a1300eed549aad40d22ba7de9e1b467c0b406a708d6d03613f` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r3.zip` | 14.624.625 | `f89f85c05f50bdd5ed5443db6c1d8f77a5d73694c84fa2b7ec674451a476170e` |
+
+Trên VM sạch đã cấp quyền, áp dụng [điều kiện cài đặt](#sử-dụng-trong-vm-được-phép) bên dưới với **tên và mã băm r3**. Dừng nếu SHA-256 không khớp. Dùng lệnh thứ ba khi đã kiểm tra cả mã băm và nội dung. Hướng dẫn các bản trước được giữ để đối chiếu.
+
+```powershell
+Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r3.pyz -Algorithm SHA256
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r3.pyz --check
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r3.pyz
+```
+
+### Bản trước r3
+
 **Bản cập nhật đồng bộ chính sách.** Dùng cùng cách kiểm tra và cài dưới đây với tên tệp mới. [Mã thay đổi](../heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) được dựng lại hai lần. Mỗi cặp giống nhau từng byte. Kiểm tra CRC, danh mục ZIP 105 mục, 13 wheel và nội dung zipapp. Trên macOS, `--check` trả 0, mở trình cài và tùy chọn không hợp lệ cùng trả 2. Gói mới dùng trên VM sạch, không ghi đè bản trước và không thay cho nghiệm thu Windows Client.
 
 | Tệp | Byte | SHA-256 |

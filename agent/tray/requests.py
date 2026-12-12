@@ -3,10 +3,11 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.tray.lifecycle import dispose_polling
+from shared.requests import UNVERIFIED_GRANT
 
 STATUS={"pending":"Đang chờ","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận (Lab)",
-        "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":"Chưa xác minh",
+        "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
         "published":"Policy đã xuất bản; chưa xác nhận áp dụng","superseded":"Policy đã được thay thế"}
 
 

@@ -26,17 +26,31 @@ def decision_value(row,key):
     return None if row[6] is None else open_json(row[6],key,request_aad(*row[:3],"response"))
 
 
-def effect_view(db,response,version,now):
+def grant_status(db, ident, device, decided_at, now):
+    row = db.execute("""SELECT r.status,r.expires_at,o.offered_at
+        FROM remote_command r LEFT JOIN command_offer o ON o.command_id=r.command_id
+        WHERE r.command_id=? AND r.device_id=? AND r.kind='add15' AND r.issued_at=?
+        AND r.issued_at>? AND r.issued_at<=?""",
+        (ident, device, decided_at, now-RETENTION_US, now)).fetchone()
+    if row is None:
+        return "unavailable"
+    status, expires, offered = row
+    if status == "expired" or (status == "queued" and expires <= now):
+        # A delivery may have committed locally before the ACK was lost.
+        return "expired" if offered is None else "unavailable"
+    if status in ("applied", "rejected") and offered is None:
+        return "unavailable"
+    return status
+
+
+def effect_view(db,response,row,now):
     if response is None or response["effect"] is None:
         return None
     effect = dict(response["effect"])
     if effect["type"]=="policy":
-        effect["status"] = "published" if version==effect["version"] else "superseded"
+        effect["status"] = "published" if row[9]==effect["version"] else "superseded"
     elif effect["type"]=="add15":
-        row = db.execute("SELECT status,expires_at FROM remote_command WHERE command_id=?",
-                         (effect["command_id"],)).fetchone()
-        effect["status"] = "unavailable" if row is None else (
-            "expired" if row[0]=="queued" and row[1]<=now else row[0])
+        effect["status"] = grant_status(db, effect["command_id"], row[2], row[8], now)
         effect["mode"] = "synthetic"
     return effect
 
@@ -49,7 +63,7 @@ def public_view(db,row,key,now):
             "subject":None if subject is None else subject["value"],
             "status":row[5],"response":None if response is None else response["decision"],
             "requested_at":row[7],"decided_at":row[8],"current_version":row[9],
-            "effect":effect_view(db,response,row[9],now)}
+            "effect":effect_view(db,response,row,now)}
 
 
 def seal_subject(key,data,child):

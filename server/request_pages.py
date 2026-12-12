@@ -4,10 +4,11 @@ from uuid import uuid4
 from datetime import timezone
 
 from server.report_views import ROOT,esc,date_time
+from shared.requests import UNVERIFIED_GRANT
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận cộng 15 phút (Lab)",
-        "rejected":"Agent từ chối lệnh","expired":"Lệnh hết hạn","unavailable":"Chưa xác minh",
+        "rejected":"Agent từ chối lệnh","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
         "published":"Policy đã xuất bản; chưa xác nhận Agent áp dụng","superseded":"Policy đã được thay thế bởi revision mới"}
 
 
