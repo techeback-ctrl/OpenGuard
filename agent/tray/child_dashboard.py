@@ -1,5 +1,7 @@
 """Child-only Windows UI. No pairing, quota sampling or service control."""
 import multiprocessing
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from types import SimpleNamespace
 
 from agent.tray.scm_client import (
@@ -25,6 +27,11 @@ def require_standard_user():
 
 
 def dashboard_clients(name, pid, *, lookup=running_pid):
+    from agent.service.audit_ipc import AuditPipeClient
+    from agent.service.child_web_ipc import ChildWebPipeClient
+    from agent.service.ipc import ReportPipeClient
+    from agent.service.request_ipc import RequestPipeClient
+
     pipe = service_pipe(name)
     if type(pid) is not int or pid <= 0:
         raise ValueError("verified service required")
@@ -32,10 +39,14 @@ def dashboard_clients(name, pid, *, lookup=running_pid):
     def same_service(service):
         return pid if service == name and lookup(service) == pid else None
 
-    return SimpleNamespace(report=ScmReportClient(name, pipe, lookup=same_service),
-                           requests=ScmRequestClient(name, pipe, lookup=same_service),
-                           audit=ScmAuditClient(name, pipe, lookup=same_service),
-                           web=ScmChildWebClient(name, pipe, lookup=same_service))
+    def bound(provider, client):
+        guarded = partial(client, before_send=lambda: same_service(name) == pid)
+        return provider(name, pipe, lookup=same_service, client=guarded)
+
+    return SimpleNamespace(report=bound(ScmReportClient, ReportPipeClient),
+                           requests=bound(ScmRequestClient, RequestPipeClient),
+                           audit=bound(ScmAuditClient, AuditPipeClient),
+                           web=bound(ScmChildWebClient, ChildWebPipeClient))
 
 
 def active(parent, stop):
@@ -46,7 +57,7 @@ def active(parent, stop):
 
 
 class DashboardWindow:
-    def __init__(self, window, clients):
+    def __init__(self, window, clients, *, on_close=None):
         from tkinter import ttk
         from agent.tray.audit import AuditPanel
         from agent.tray.child_web import WebSessionPanel
@@ -60,6 +71,8 @@ class DashboardWindow:
         window.protocol("WM_DELETE_WINDOW", self.close)
         window.bind("<Destroy>", self.destroyed, add="+")
         tabs = ttk.Notebook(window)
+        self.on_close = on_close
+        self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ogk-dashboard-ipc")
         try:
             for name, panel, source in (
                 ("Báo cáo", ReportPanel, clients.report.read),
@@ -67,7 +80,7 @@ class DashboardWindow:
                 ("Lịch sử", AuditPanel, clients.audit.read_audit),
                 ("Phiên web", WebSessionPanel, clients.web),
             ):
-                view = panel(tabs, source)
+                view = panel(tabs, source, executor=self.worker)
                 self.panels.append(view)
                 tabs.add(view.frame, text=name)
             tabs.pack(fill="both", expand=True)
@@ -92,6 +105,9 @@ class DashboardWindow:
         if self.closed:
             return
         self.closed = True
+        if self.on_close is not None:
+            self.on_close()
+        self.worker.shutdown(wait=False, cancel_futures=True)
         if self.job is not None:
             self.window.after_cancel(self.job)
             self.job = None
@@ -111,7 +127,11 @@ def run_dashboard(name, pid, stop, focus):
         return
     try:
         require_standard_user()
-        clients = dashboard_clients(name, pid)
+
+        def live_pid(service):
+            return running_pid(service) if active(parent, stop) else None
+
+        clients = dashboard_clients(name, pid, lookup=live_pid)
         if clients.report.lookup(name) is None:
             raise PermissionError("service changed")
         import tkinter as tk
@@ -121,7 +141,7 @@ def run_dashboard(name, pid, stop, focus):
         if not active(parent, stop):
             root.destroy()
             return
-        board = DashboardWindow(root, clients)
+        board = DashboardWindow(root, clients, on_close=stop.set)
         try:
             board.tick(parent, stop, focus)
             if not board.closed:

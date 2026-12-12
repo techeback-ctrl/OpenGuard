@@ -76,12 +76,16 @@ def synthetic_dashboard(name, pid, stop, focus):
     ui.dashboard_clients = Mock(return_value=SimpleNamespace(report=Mock()))
     board = ui.DashboardWindow.__new__(ui.DashboardWindow)
     board.window, board.panels, board.closed, board.job = root, [Mock()], False, None
+    board.on_close, board.worker = stop.set, Mock()
     ui.DashboardWindow = Mock(return_value=board)
     if not focus.wait(8):
         raise RuntimeError("no parent focus")
     ui.run_dashboard(name, pid, stop, focus)
     ui.require_standard_user.assert_called_once()
-    ui.dashboard_clients.assert_called_once_with(name, pid)
+    ui.dashboard_clients.assert_called_once()
+    assert ui.dashboard_clients.call_args.args == (name, pid)
+    assert ui.dashboard_clients.call_args.kwargs["lookup"](name) is None
+    board.worker.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
     root.lift.assert_called_once()
     root.destroy.assert_called_once()
     board.panels[0].dispose.assert_called_once()
@@ -195,6 +199,7 @@ def test_shutdown_dominates_focus_and_disposes_all_panels(dead, stopped):
     focus.is_set.return_value = True
     board = DashboardWindow.__new__(DashboardWindow)
     board.window, board.panels, board.closed = root, (Mock(), Mock(), Mock(), Mock()), False
+    board.on_close, board.worker = Mock(), Mock()
     board.job = None
     panels = board.panels
     board.tick(parent, stop, focus)
@@ -202,6 +207,8 @@ def test_shutdown_dominates_focus_and_disposes_all_panels(dead, stopped):
     root.lift.assert_not_called()
     root.after.assert_not_called()
     root.destroy.assert_called_once()
+    board.on_close.assert_called_once()
+    board.worker.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
     for panel in panels:
         panel.dispose.assert_called_once()
 

@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P3 và P4 bàn giao · T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084.** [Các tab Góc của em](../../docs/evidence/windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em) dùng một hàng đợi cho cùng đường ống. Đã thử đổi PID, mất phản hồi, ẩn tab và đóng cửa sổ trong [gói nguồn r15](../../docs/evidence/windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) bằng mô phỏng. Còn thử [Named Pipe với báo cáo chậm](../../tests/integration/test_windows_product.py) và nghiệm thu hai vai trò trên Windows Client.
+
 > **P1 và P3 bàn giao · T055/T063, T056/T064, T059/T067 và T086.** [Xác nhận chính sách khi nối lại WSS](../../docs/evidence/remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) sau lỗi mở kênh, đổi lịch, mất hiển thị và mất ACK. Giữ nhịp heartbeat 60 giây trong bộ thử. Đã kiểm tra [gói r14](../../docs/evidence/windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) ngoại tuyến. Còn đo chỉ tiêu liên máy trên Windows 10/11.
 
 > **P1 và P3 bàn giao · T054/T062, T056/T064 và T086.** [Lệnh xếp hàng trước khi khởi động](../../docs/evidence/remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) gồm duyệt thêm giờ, giữ thứ tự, mất ACK và hết hạn trước khi xác thực xong. [Gói r13](../../docs/evidence/windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã thử ngoại tuyến. Phiên bản lúc nối lại được kiểm tra tiếp ở r14. Còn tác động thực và độ trễ trên Windows Client.

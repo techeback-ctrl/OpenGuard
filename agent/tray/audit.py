@@ -1,9 +1,8 @@
 """Fresh read-only audit tab, async IPC and deterministic UI disposal."""
 import json
-from concurrent.futures import ThreadPoolExecutor
 from datetime import timezone
 
-from agent.tray.lifecycle import dispose_polling
+from agent.tray.lifecycle import dispose_polling, panel_executor
 from shared.events import RETENTION_US
 from shared.reporting import from_us
 
@@ -35,12 +34,12 @@ def audit_text(view):
 
 
 class AuditPanel:
-    def __init__(self,parent,read):
+    def __init__(self,parent,read,*,executor=None):
         import tkinter as tk
         from tkinter import ttk
 
         self.parent,self.read=parent,read
-        self.executor=ThreadPoolExecutor(max_workers=1)
+        self.executor=panel_executor(self,executor)
         self.closed,self.job,self.future=False,None,None
         self.page,self.next_page=1,None
         self.frame=ttk.Frame(parent,padding=12)

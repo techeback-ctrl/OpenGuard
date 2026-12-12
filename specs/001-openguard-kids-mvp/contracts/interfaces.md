@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Một hàng đợi cho các tab Góc của em
+
+T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084, FR/AC-008, 003, 005, 028 và 034. Báo cáo, yêu cầu, lịch sử và cấp mã web dùng một Named Pipe phục vụ từng giao dịch. Trong mỗi cửa sổ Dashboard, chỉ một thao tác được dùng đường ống này tại một thời điểm, không chặn luồng giao diện. Phiên, PID Service, danh tính đầu ống và quyền vẫn phải được kiểm tra khi thực hiện. Giữ riêng kênh Status UI, ghép nối và lấy mẫu.
+
+Khi cửa sổ đóng, hủy công việc đang chờ, bỏ qua phản hồi đến muộn và không chờ mạng trên luồng giao diện. Không cấp mã đang xếp hàng sau khi ẩn tab web. Không tự thử lại thao tác ghi hoặc thông báo thành công khi không chắc kết quả. Sau khi mất xác nhận, chỉ người dùng mới có thể chọn gửi lại cùng mã yêu cầu. Không thay quyền IPC, thời hạn hoặc API.
+
 ## Chính sách khi kết nối lại kênh lệnh
 
 Q2-A–G, T055/T063, T056/T064 và T059/T067, FR/AC-010, 011 và 032. Sau khi kênh lệnh gián đoạn, kể cả lỗi khi mở kênh, Core phải nhận phản hồi heartbeat mới qua HTTPS đã ghim, kiểm tra phiên bản và chữ ký chính sách đúng thiết bị trước khi tiếp tục nhận lệnh mới. Giữ nguyên quyền đối chiếu biên nhận đã ghi khi chưa thể xác nhận chính sách. Không dùng dữ liệu xem trước để ghi tác động. Kiểm tra lại phiên, trạng thái dừng và thông tin xác thực trước khi nhận lệnh.

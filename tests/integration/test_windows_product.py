@@ -70,6 +70,44 @@ def fixture_clients(pipe):
         web=ChildWebPipeClient(pipe,pid))
 
 
+def test_dashboard_slow_initial_report_does_not_starve_other_tabs(window):
+    import tkinter as tk
+    import time
+    from agent.service.audit_ipc import AuditReportPipe
+    from shared.reporting import aggregate
+    from test_windows_native import running_pipe
+
+    pipe = "ogk-report-" + uuid.uuid4().hex
+    calls = []
+    now = 1796880000000000
+
+    def report(period):
+        calls.append(period)
+        time.sleep(2.25)  # Longer than the existing 2s WaitNamedPipe limit.
+        data = dict(aggregate([], [], None), next_expiry_utc=None, remaining_seconds=None)
+        return dict(status="online", report=data, last_success=now, local_pending=0)
+
+    def requests():
+        calls.append("requests")
+        return dict(status="online", requests=[], last_success=now)
+
+    def audit(page):
+        calls.append("audit")
+        return dict(status="online", audit=dict(next_page=None, entries=[], server_time_utc=now))
+
+    server = AuditReportPipe(pipe, *caller(), report, SimpleNamespace(read=requests), SimpleNamespace(read=audit))
+    with own_created_objects(), running_pipe(server):
+        board = DashboardWindow(tk.Toplevel(window), fixture_clients(pipe))
+        try:
+            panels = board.panels[:3]
+            wait_ui(window, lambda: all(p.future is None for p in panels), stage="slow initial report")
+            labels = ("Thời gian dùng ứng dụng", "Chưa có yêu cầu", "Chưa có thay đổi")
+            assert all(label in panel.text.get("1.0", "end") for panel, label in zip(panels, labels))
+            assert calls == ["day", "requests", "audit"]
+        finally:
+            board.close()
+
+
 def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkeypatch):
     callback_errors=[]
     monkeypatch.setattr(window,"report_callback_exception",lambda *args:callback_errors.append(args[0].__name__))

@@ -2,11 +2,10 @@
 
 A production authenticated IPC adapter and Windows Service binding are separate gates.
 """
-from concurrent.futures import ThreadPoolExecutor
 from datetime import timezone
 
 from shared.reporting import from_us
-from agent.tray.lifecycle import dispose_polling
+from agent.tray.lifecycle import dispose_polling, panel_executor
 
 
 def elapsed(seconds):
@@ -51,12 +50,12 @@ def report_text(view):
 
 class ReportPanel:
     """Embed in the Standard User Tray window; no delete or policy controls."""
-    def __init__(self, parent, read_report):
+    def __init__(self, parent, read_report, *, executor=None):
         import tkinter as tk
         from tkinter import ttk
 
         self.parent, self.read_report = parent, read_report
-        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.executor = panel_executor(self, executor)
         self.future, self.job, self.closed = None, None, False
         self.period = tk.StringVar(master=parent,value="day")
         self.frame = ttk.Frame(parent,padding=16)

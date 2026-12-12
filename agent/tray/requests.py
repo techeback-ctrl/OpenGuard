@@ -1,8 +1,7 @@
 """Visible child request panel; explicit consent to send, no credentials or unlock."""
 import uuid
-from concurrent.futures import ThreadPoolExecutor
 
-from agent.tray.lifecycle import dispose_polling
+from agent.tray.lifecycle import dispose_polling, panel_executor
 from shared.requests import UNVERIFIED_GRANT
 
 STATUS={"pending":"Đang chờ","granted":"Đã chấp thuận","denied":"Đã từ chối"}
@@ -23,12 +22,12 @@ def request_text(view):
 
 
 class RequestPanel:
-    def __init__(self,parent,client):
+    def __init__(self,parent,client,*,executor=None):
         import tkinter as tk
         from tkinter import ttk
 
         self.parent,self.client=parent,client
-        self.worker=ThreadPoolExecutor(max_workers=1)
+        self.worker=panel_executor(self,executor)
         self.future,self.job,self.pending,self.closed=None,None,None,False
         self.frame=ttk.Frame(parent,padding=12)
         ttk.Label(self.frame,text="Yêu cầu và phản hồi",font=("Segoe UI",14,"bold")).pack(anchor="w")

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 và P4 bàn giao · Giao diện Góc của em
+
+[Kiểm tra báo cáo tải chậm](windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em) bao gồm hủy công việc đang chờ, thay PID Service, ẩn tab web và thử lại thủ công cùng mã yêu cầu. [Gói r15](windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) đã được kiểm tra ngoại tuyến. Bài mới dùng Tk và Named Pipe thật cần Windows.
+
 ## P1 và P3 bàn giao · Chính sách khi kết nối lại
 
 [Kiểm thử chính sách khi ngắt riêng WSS](remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) đã xác nhận bản 2 hoặc bản 3 trước lệnh mới, giữ nguyên kỳ heartbeat và đối chiếu biên nhận cũ. Đã kiểm tra [gói r14](windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) ngoại tuyến. Chưa đo độ trễ và tác động trên Windows Client.

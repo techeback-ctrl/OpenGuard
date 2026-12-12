@@ -1,5 +1,42 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Hàng đợi cho các tab Góc của em
+
+**P3/P4 bàn giao · PARTIAL.** T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084. FR/AC-008, 003, 005, 028, 034. M02, M10, M11 và phần giao diện của 2C-24, 2C-25, 2C-26. Từ [d626f3b](https://github.com/techeback-ctrl/OpenGuard/commit/d626f3bcdcd31e07eeacfb52fd7436a210fe2bfc) trên nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#một-hàng-đợi-cho-các-tab-góc-của-em).
+
+### Mở cửa sổ khi báo cáo tải chậm
+
+[Named Pipe](../../../agent/service/ipc.py) dành cho Dashboard phục vụ một giao dịch mỗi lần. Khi ba tab vừa được tạo đã cùng mở ống, hai tab có thể hết hạn chờ 2 giây nếu báo cáo đang đợi HTTPS. [Bài kiểm tra cục bộ](../../../tests/unit/test_dashboard_queue.py) giữ lần đọc đầu bằng tín hiệu giữa các luồng. Dùng lớp cửa sổ, bốn panel và luồng Python thật, mô phỏng Tk, SCM, PID, Named Pipe và dữ liệu. Không cài dịch vụ hay gọi hệ điều hành Windows.
+
+- [DashboardWindow](../../../agent/tray/child_dashboard.py) xếp lần lượt báo cáo, danh sách yêu cầu, lịch sử và thao tác xin mã web của người dùng. Cửa sổ sở hữu luồng xử lý. Đóng một tab chỉ hủy việc chưa chạy của tab đó. Đóng cửa sổ, hủy giao diện, mất tiến trình cha hoặc nhận tín hiệu dừng đều hủy việc còn chờ và bỏ qua kết quả muộn. [Status UI, ghép nối và quota](../../../agent/tray/product.py) giữ kênh riêng.
+- [Danh tính Service](../../../agent/tray/scm_client.py) được kiểm tra khi đến lượt, trước lúc gửi sau khi mở ống và khi nhận phản hồi. Kiểm tra PID đầu ống và SID, session ở phía Service vẫn áp dụng. Với PID đổi trong lúc chờ mở ống, quan sát không có lần gửi. Đổi sau khi gửi cho kết quả chưa xác minh, đúng một lần ghi. Khi thử lại, [panel yêu cầu](../../../agent/tray/requests.py) dùng lại mã ban đầu sau thao tác rõ ràng của người dùng.
+- [Panel web](../../../agent/tray/child_web.py) hủy yêu cầu chưa chạy và báo mất hiển thị cho phía [gửi IPC](../../../agent/service/child_web_ipc.py) trong lúc chờ mở ống. Cờ kiểm tra chỉ ở bộ nhớ tiến trình. Không thêm trường truyền, mã web, trạng thái hay dữ liệu vào nhật ký. Sau khi đã gửi thì không thể thu hồi qua thao tác hủy cục bộ. Không hiển thị kết quả đến muộn của tab đã ẩn.
+
+### Bằng chứng kiểm thử
+
+| Lượt | Kết quả |
+|---|---|
+| RED lần đầu | 10 lỗi trong 0,22 giây. Hai lỗi do fixture thiếu trường requests nên không dùng hai lỗi này làm bằng chứng hành vi. |
+| RED sau sửa fixture | 11 lỗi, 1 đạt trong 0,15 giây, mã 1. Có giao dịch chồng nhau, việc vẫn chạy sau đóng và một lần gửi khi PID đã đổi trong lúc mở ống. |
+| GREEN | 12/12 trong 0,83 giây. Kiểm thử nhóm được 113 đạt, 4 bỏ qua trong 32,11 giây. Bốn ca Windows chưa chạy. |
+| RED bổ sung | Hai lỗi, một đạt, 12 không chọn trong 0,21 giây. Khi đã bắt đầu chờ mở ống, ẩn tab hoặc đóng cửa sổ vẫn phát yêu cầu xin mã. |
+| GREEN bổ sung | 15/15 đạt trong 0,90 giây. Bao gồm trường hợp người dùng tự thử lại sau phản hồi không chắc chắn. |
+| Chạy lại | Năm tiến trình độc lập đều 15/15 trong 0,84, 0,81, 0,79, 0,80 và 0,80 giây. Kiểm tra cùng các ca IPC, giao diện, Spec Kit và truy vết được 31/31 trong 1,38 giây, đối chiếu 67 liên kết mới. |
+| Hồi quy đầy đủ | 1.220 đạt, 0 lỗi, 29 bỏ qua trong 277,21 giây, mã 0. Có 27 ca cần Windows gồm bài mới về báo cáo chậm và hai ca DNS cần trình duyệt Linux cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_dashboard_queue.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_dashboard_queue.py --tb=line --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/unit/test_product_ui.py tests/unit/test_scm_client.py tests/unit/test_request_ipc.py tests/unit/test_audit_ipc.py tests/unit/test_child_web_ipc.py tests/unit/test_setup_ipc.py tests/integration/test_report_ui.py tests/integration/test_child_web_session.py tests/integration/test_child_consent.py tests/integration/test_request_activity.py tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_report_browser.py tests/integration/test_requests_browser.py tests/integration/test_child_web_browser.py tests/integration/test_audit_browser.py tests/integration/test_windows_product.py tests/unit/test_agent_bundle.py -ra --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_dashboard_queue.py -k 'disappears or manual_retry' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py tests/unit/test_dashboard_queue.py tests/unit/test_product_ui.py tests/unit/test_scm_client.py tests/unit/test_audit_ipc.py tests/unit/test_request_ipc.py tests/unit/test_child_web_ipc.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách băm của 12 tệp Python sửa và thêm theo thứ tự LC_ALL=C là `7b5425e9a36f3bc17e006e90b4f8440490b1df9d04d2c93f315b4b9e47d6c9ea`. Tối đa 337 dòng/tệp và 39 dòng/hàm. Wheel thử nghiệm khớp 180 tệp, SHA-256 `e583cf3c580493014a0404e44c8f2d375d77a834e3ac40383e64aa251fb14b76`. [Gói r15](../windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) đã kiểm tra ngoại tuyến.
+
+**Windows NOT RUN.** Trong [test_dashboard_slow_initial_report_does_not_starve_other_tabs](../../../tests/integration/test_windows_product.py), giữ báo cáo 2,25 giây trên Named Pipe, kiểm tra cả ba tab Tk hiển thị đúng kết quả. Cần Lab Windows được cấp quyền. Không thay timeout mạng hoặc giới hạn 8 giây đọc phản hồi, không ngăn ứng dụng khác đồng thời mở ống. Cần kiểm tra thời gian chờ tổng, khởi động lại Service, đối chiếu hai vai trò và quyền trên Windows Client. Chưa nghiệm thu độc lập.
+
 ## Mở lại kho khi thiếu dữ liệu
 
 **PARTIAL · P2 và P3 bàn giao.** Đầu vào [d7fdc43](https://github.com/techeback-ctrl/OpenGuard/commit/d7fdc43d360462ad3044fce18c25489203750dfe), nhánh `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam, macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Theo Q1-A/B, Q2, Q4-E/G/H và Q5. T031/T037, T035/T041, T056/T064, T057/T065, liên quan T076/T083, FR/AC-014, 018, 011, 012, 030. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#mở-lại-kho-của-core-trong-lab) và [hướng dẫn](../../windows-agent-handover.md#restart-with-existing-state).

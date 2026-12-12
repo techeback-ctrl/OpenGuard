@@ -192,10 +192,11 @@ class ReportPipe:
 
 
 class ReportPipeClient:
-    def __init__(self,name,expected_pid):
+    def __init__(self,name,expected_pid,*,before_send=None):
         if type(expected_pid) is not int or expected_pid<=0:
             raise ValueError("trusted service PID required")
         self.path,self.expected_pid = pipe_name(name),expected_pid
+        self.before_send = before_send
 
     def read(self,period):
         if period not in ("day","week"):
@@ -203,7 +204,7 @@ class ReportPipeClient:
         result = self.exchange({"operation":"report","period":period})
         return result if isinstance(result,dict) and set(result)==set(UNAVAILABLE) else UNAVAILABLE.copy()
 
-    def exchange(self,request):
+    def exchange(self,request,*,current=None):
         import win32file
         import win32pipe
         import pywintypes
@@ -215,6 +216,10 @@ class ReportPipeClient:
                 if server_pid(handle)!=self.expected_pid:
                     return UNAVAILABLE.copy()
                 win32pipe.SetNamedPipeHandleState(handle,3,None,None)
+                if self.before_send is not None and self.before_send() is not True:
+                    return UNAVAILABLE.copy()
+                if current is not None and current() is not True:
+                    return UNAVAILABLE.copy()
                 send(handle,request,REQUEST_MAX)
                 return read_message(handle,REPLY_MAX,threading.Event())
             finally:

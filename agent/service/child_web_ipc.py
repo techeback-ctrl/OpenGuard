@@ -24,8 +24,8 @@ class ChildWebReportPipe(AuditReportPipe):
 
 
 class ChildWebPipeClient(AuditPipeClient):
-    def issue_web(self,consent):
+    def issue_web(self,consent,current=None):
         if consent is not True:
             return UNAVAILABLE.copy()
-        value=self.exchange({"operation":"child_web_ticket","consent":True})
+        value=self.exchange({"operation":"child_web_ticket","consent":True},current=current)
         return value if valid_view(value) else UNAVAILABLE.copy()

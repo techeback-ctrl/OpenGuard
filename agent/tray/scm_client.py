@@ -147,6 +147,6 @@ class ScmChildWebClient(ScmAuditClient):
 
         super().__init__(name,pipe,lookup=lookup,client=client or ChildWebPipeClient)
 
-    def issue_web(self,consent):
+    def issue_web(self,consent,current=None):
         from shared.child_web import UNAVAILABLE
-        return self._call("issue_web",UNAVAILABLE,consent)
+        return self._call("issue_web",UNAVAILABLE,consent,current)

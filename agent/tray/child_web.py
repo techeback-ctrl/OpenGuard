@@ -1,19 +1,20 @@
 """Visible, explicitly requested one-time web ticket; never launch or log a secret."""
-from concurrent.futures import ThreadPoolExecutor
 import time
+from threading import Event
 
-from agent.tray.lifecycle import dispose_polling
+from agent.tray.lifecycle import dispose_polling, panel_executor
 from shared.child_web import TICKET_SECONDS,valid_view
 
 
 class WebSessionPanel:
-    def __init__(self,parent,client,clock=time.monotonic):
+    def __init__(self,parent,client,clock=time.monotonic,*,executor=None):
         from tkinter import ttk
 
         self.parent,self.client,self.clock=parent,client,clock
-        self.executor=ThreadPoolExecutor(max_workers=1)
+        self.executor=panel_executor(self,executor)
         self.closed,self.job,self.future=False,None,None
         self.generation,self.started,self.pending_generation=0,0.,None
+        self.visible_request=Event()
         self.frame=ttk.Frame(parent,padding=12)
         ttk.Label(self.frame,text="Đăng nhập web · Góc của em",font=("Segoe UI",14,"bold")).pack(anchor="w")
         ttk.Label(self.frame,wraplength=530,text="Mã một lần, tối đa 2 phút. Dùng trình duyệt riêng với phụ huynh, chỉ trên máy chủ HTTPS được cấp quyền.").pack(anchor="w")
@@ -46,7 +47,8 @@ class WebSessionPanel:
         self.notice.configure(text="Đang tạo mã...")
         self.started=self.clock()
         self.pending_generation=self.generation
-        self.future=self.executor.submit(self.client.issue_web,True)
+        self.visible_request.set()
+        self.future=self.executor.submit(self.client.issue_web,True,self.visible_request.is_set)
         self.job=self.parent.after(50,self.poll)
 
     def poll(self):
@@ -60,6 +62,7 @@ class WebSessionPanel:
         except Exception:
             value=None
         self.future,self.job=None,None
+        self.visible_request.clear()
         self.generate.configure(state="normal")
         elapsed=self.clock()-self.started
         if (not valid_view(value) or value["status"]!="online" or not 0<=elapsed<TICKET_SECONDS
@@ -83,9 +86,13 @@ class WebSessionPanel:
     def hidden(self,event):
         if event.widget is self.frame and not self.closed:
             self.generation+=1
+            self.visible_request.clear()
+            if self.future is not None:
+                self.future.cancel()
             self.clear()
 
     def dispose(self):
+        self.visible_request.clear()
         if dispose_polling(self,self.executor):
             self.clear()
 
