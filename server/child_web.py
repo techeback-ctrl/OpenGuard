@@ -1,6 +1,5 @@
 """One-time Agent-authorized handoff to a child-only browser session."""
 import hmac
-import re
 import secrets
 import sqlite3
 from contextlib import closing
@@ -11,8 +10,7 @@ from server.device_auth import digest,lookup_device,now_us
 from server.login_limits import LoginLimiter
 from server.session import SESSION_US
 
-TICKET_SECONDS=120
-TICKET=re.compile(r"[A-Za-z0-9_-]{43}")
+from shared.child_web import TICKET_SECONDS,valid_ticket
 
 
 class ChildWeb:
@@ -46,7 +44,7 @@ class ChildWeb:
     def redeem(self,ticket,previous,source):
         if not self.limiter.allow(source):
             return 429,None
-        if not isinstance(ticket,str) or TICKET.fullmatch(ticket) is None:
+        if not valid_ticket(ticket):
             return 403,None
         try:
             with closing(self.events._connect()) as db:

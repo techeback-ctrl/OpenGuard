@@ -6,7 +6,7 @@ from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
 from agent.tray.reports import ReportPanel
 from agent.tray.requests import RequestPanel
-from agent.tray.scm_client import ScmSetupClient,ScmReportClient,ScmQuotaClient,ScmRequestClient,ScmAuditClient
+from agent.tray.scm_client import ScmSetupClient,ScmReportClient,ScmQuotaClient,ScmRequestClient,ScmAuditClient,ScmChildWebClient
 from agent.tray.setup import SetupPanel
 from agent.time.windows_session import WindowsSampler
 
@@ -79,6 +79,11 @@ class ProductWindow:
             audit=AuditPanel(tabs,self.clients.audit.read_audit)
             self.child_panels=(*self.child_panels,audit)
             tabs.add(audit.frame,text="Lịch sử")
+        if getattr(self.clients,"web",None) is not None:
+            from agent.tray.child_web import WebSessionPanel
+            web=WebSessionPanel(tabs,self.clients.web)
+            self.child_panels=(*self.child_panels,web)
+            tabs.add(web.frame,text="Phiên web")
         tabs.pack(fill="both",expand=True)
 
     def child_destroyed(self,event):
@@ -141,7 +146,8 @@ def clients_for(service_name):
                            report=ScmReportClient(service_name,pipe),
                            quota=ScmQuotaClient(service_name,pipe),
                            requests=ScmRequestClient(service_name,pipe),
-                           audit=ScmAuditClient(service_name,pipe))
+                           audit=ScmAuditClient(service_name,pipe),
+                           web=ScmChildWebClient(service_name,pipe))
 
 
 def main():

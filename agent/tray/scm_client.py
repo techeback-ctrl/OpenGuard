@@ -130,3 +130,14 @@ class ScmAuditClient(ScmRequestClient):
     def read_audit(self,page):
         from agent.sync.audit_source import UNAVAILABLE
         return self._call("read_audit",UNAVAILABLE,page)
+
+
+class ScmChildWebClient(ScmAuditClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=None):
+        from agent.service.child_web_ipc import ChildWebPipeClient
+
+        super().__init__(name,pipe,lookup=lookup,client=client or ChildWebPipeClient)
+
+    def issue_web(self,consent):
+        from shared.child_web import UNAVAILABLE
+        return self._call("issue_web",UNAVAILABLE,consent)

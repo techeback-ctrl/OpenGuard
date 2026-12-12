@@ -12,6 +12,7 @@ from agent.service.product import ProductRuntime
 from agent.service.quota_ipc import QuotaPipeClient
 from agent.service.request_ipc import RequestPipeClient
 from agent.service.audit_ipc import AuditPipeClient
+from agent.service.child_web_ipc import ChildWebPipeClient
 from agent.storage.acl import own_created_objects
 from agent.tray.product import ProductWindow
 from test_enrollment import lab as base_lab,endpoint,issue
@@ -34,7 +35,8 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                                initialize=True,synthetic=True)
         clients=SimpleNamespace(setup=SetupClient(pipe+"-setup",os.getpid()),
             report=ReportPipeClient(pipe,os.getpid()),quota=QuotaPipeClient(pipe+"-quota",os.getpid()),
-            requests=RequestPipeClient(pipe,os.getpid()),audit=AuditPipeClient(pipe,os.getpid()))
+            requests=RequestPipeClient(pipe,os.getpid()),audit=AuditPipeClient(pipe,os.getpid()),
+            web=ChildWebPipeClient(pipe,os.getpid()))
         with running(product):
             ui=ProductWindow(window,clients)
             try:
@@ -52,7 +54,8 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                 assert set(clients.setup.status())==set(ui.setup.model)
                 wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
                 wait_ui(window,lambda:clients.audit.read_audit(1)["status"]=="online",stage="live child audit source")
-                assert len(ui.child_panels)==3
+                assert len(ui.child_panels)==4
+                verify_web_handoff(window,ui,endpoint,pipe)
                 exercise_child_windows(window,ui)
                 assert ui.child is None and window.winfo_viewable()
                 window.withdraw()
@@ -64,6 +67,31 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
         assert product.phase=="stopped" and not product.runtime.running.is_set()
     assert not callback_errors,callback_errors
 
+
+
+
+def verify_web_handoff(window,ui,endpoint,pipe):
+    from test_child_web_session import redeem
+    from test_parent_auth import request
+    from shared.child_web import UNAVAILABLE
+
+    assert ChildWebPipeClient(pipe,os.getpid()+1000).issue_web(True)==UNAVAILABLE
+    assert ui.clients.web.issue_web(False)==UNAVAILABLE
+    web=ui.child_panels[-1]
+    web.frame.master.select(web.frame)
+    window.update()
+    web.generate.invoke()
+    wait_ui(window,lambda:bool(web.code.get()),stage="visible web ticket")
+    ticket=web.code.get()
+    assert len(ticket)==43 and web.url.cget("text").endswith("/ui/child/login")
+    code,_,_,cookies=redeem(endpoint,ticket)
+    assert code==303
+    assert request(endpoint,"/child/requests",cookies={"session":cookies["session"].value})[0]==200
+    assert redeem(endpoint,ticket)[0]==403
+    web.frame.master.select(ui.child_panels[0].frame)
+    window.update()
+    assert web.code.get()==""
+    print("Child web handoff: scoped native IPC, single-use HTTPS redemption and hidden-code clear PASS",flush=True)
 
 
 def exercise_child_windows(window,ui):

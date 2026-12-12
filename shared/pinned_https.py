@@ -32,9 +32,11 @@ class PinnedHTTPS:
 
     def request(self, route, token, data=None):
         if route not in ("/heartbeat", "/policy", "/events", "/events/state", "/deletion/ack", "/events/report",
-                         "/events/report/day", "/events/report/week", "/device/requests") and not (
+                         "/events/report/day", "/events/report/week", "/device/requests","/auth/child/ticket") and not (
                 data is None and isinstance(route,str) and re.fullmatch(r"/device/audit/(?:[1-9][0-9]{0,3}|10000)",route)):
             raise ValueError("unsupported device endpoint")
+        if route=="/auth/child/ticket" and (not isinstance(data,dict) or set(data)!={"consent"} or data["consent"] is not True):
+            raise ValueError("explicit child web consent required")
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             raise ValueError("invalid access credential")
         return self._exchange(route,{"Authorization":"Bearer "+token,"Accept":"application/json"},data)
