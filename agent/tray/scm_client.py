@@ -95,3 +95,28 @@ class ScmRequestClient(ScmReportClient):
         from agent.sync.request_source import SUBMIT_UNAVAILABLE
 
         return self._call("submit",SUBMIT_UNAVAILABLE,data)
+
+
+class ScmSetupClient(ScmReportClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=None):
+        from agent.service.setup_ipc import SetupClient
+
+        super().__init__(name,pipe,lookup=lookup,client=client or SetupClient)
+
+    def _call(self,operation,*args):
+        from agent.service.setup_ipc import UNAVAILABLE
+
+        try:
+            pid=self.lookup(self.name)
+            if type(pid) is not int or pid<=0:
+                return UNAVAILABLE.copy()
+            value=getattr(self.client(self.pipe+"-setup",pid),operation)(*args)
+            return value if self.lookup(self.name)==pid else UNAVAILABLE.copy()
+        except (OSError,ValueError):
+            return UNAVAILABLE.copy()
+
+    def status(self):
+        return self._call("status")
+
+    def pair(self,code,consent):
+        return self._call("pair",code,consent)
