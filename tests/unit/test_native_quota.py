@@ -263,3 +263,43 @@ def test_sampling_session_keeps_transactions_durable(tmp_path):
     restored = QuotaEngine(engine.journal,engine.cache,clock.make(),synthetic=True)
     assert restored.tick(ACTIVE)["mode"]=="safe_stop"
     assert restored.store.snapshot()["used_sec"]==2
+
+
+def test_delayed_policy_fetch_preserves_authenticated_receipt_clock(tmp_path):
+    from test_quota_engine import ACTIVE,command,policy,SIGN
+    from shared.policy import sign_policy
+
+    clock = Clock()
+    engine = make(tmp_path,clock,weekday=180)
+    engine.clock.invalidate()
+
+    class DelayedPolicy:
+        def request(self,route,token,payload=None):
+            if route=="/heartbeat":
+                return {"server_time_utc":BASE,"latest_policy_version":2}
+            assert route=="/policy"
+            clock.advance(6)
+            return sign_policy(policy(version=2,weekday=180),SIGN)
+
+    wire=DelayedPolicy()
+    runtime=QuotaRuntime(engine,SyncCycle(Heartbeat(wire,lambda:clock.tick/SECOND),
+                                         PolicySync(wire,engine.cache)))
+    assert runtime.synchronize("synthetic",ACTIVE,"2026-12-07")
+    # The authenticated server timestamp belongs to the receipt, not the
+    # completion of the six-second policy download. Do not advance to a
+    # guessed command timestamp or weaken the durable floor.
+    assert engine.clock.read()==(BASE+6*SECOND,2)
+    quota=NativeQuota(runtime,1,clock=lambda:clock.tick*1000,active=lambda _:True)
+    quota.observe(signal(clock.tick*1000))
+    before=quota.tick()["remaining_sec"]
+    _,lock=command(engine,"lock",BASE+clock.tick)
+    assert lock["status"]=="applied"
+    assert quota.tick()["reason"]=="manual"
+    clock.advance()
+    quota.observe(signal(clock.tick*1000))
+    data,ack=command(engine,"add15",BASE+clock.tick)
+    assert ack["added_sec"]==900 and ack["manual_locked"]
+    view=quota.tick()
+    assert view["reason"]=="manual" and view["remaining_sec"]==before+900
+    assert engine.journal.apply(data,BASE+clock.tick,eligible=True)==ack
+    assert engine.journal.state()["bonus_sec"]==900

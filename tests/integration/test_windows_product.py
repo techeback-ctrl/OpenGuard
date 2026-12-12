@@ -42,26 +42,50 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window):
                 ui.setup.consent.set(True)
                 ui.setup.pair()
                 wait_ui(window,lambda:ui.setup.model["paired"] and product.agent_ready.is_set(),stage="paired product runtime")
-                wait_ui(window,lambda:ui.child_button.cget("state")=="normal",stage="child dashboard entry")
-                ui.open_child()
+                wait_ui(window,lambda:ui.child_button.instate(("!disabled",)),stage="child dashboard entry")
+                ui.child_button.invoke()
                 assert ui.child is not None and ui.child!=window
                 assert ui.setup.code.get()=="" and not ui.setup.consent.get()
                 assert set(clients.setup.status())==set(ui.setup.model)
                 wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
-                ui.close_child()
+                exercise_child_windows(window,ui)
                 assert ui.child is None and window.winfo_viewable()
                 window.withdraw()
                 wait_ui(window,lambda:product.runtime.quota.status()["mode"]=="safe_stop",stage="hidden status releases Lab scope")
             finally:
-                ui.close_child()
-                ui.setup.frame.destroy()
-                if ui.quota is not None:
-                    ui.quota.frame.destroy()
-                if ui.job is not None:
-                    window.after_cancel(ui.job)
-                ui.icon.close()
-                ui.closed=True
+                ui.dispose()
+                assert ui.closed and ui.job is None and ui.icon.hwnd is None
+                assert ui.setup.closed and ui.setup.future is None and ui.setup.consent is None
         assert product.phase=="stopped" and not product.runtime.running.is_set()
+
+
+
+def exercise_child_windows(window,ui):
+    import win32gui
+    import win32con
+
+    first=ui.child
+    ui.child_button.invoke()
+    assert ui.child is first  # one child window, not a second instance
+    first.destroy()  # native window teardown, not only the normal close path
+    assert ui.child is None
+    ui.child_button.invoke()
+    assert ui.child is not None and ui.child is not first
+    reports,requests=ui.child_panels
+    ui.close_child()
+    assert reports.closed and requests.closed
+    assert reports.period is None and requests.kind is None
+    assert reports.future is None and requests.future is None
+    assert reports.job is None and requests.job is None
+    assert ui.child is None and window.winfo_viewable()
+    if ui.icon.ready:
+        window.withdraw()
+        # Send the documented callback only to our own fixture window.
+        win32gui.SendMessage(ui.icon.hwnd,win32con.WM_USER+20,0,win32con.WM_LBUTTONUP)
+        wait_ui(window,window.winfo_viewable,stage="notification restores status")
+    else:
+        assert not ui.icon.ready
+        print("Notification Area shell unavailable; fail-safe branch only",flush=True)
 
 
 def verify_owned_gates(lab,endpoint,scope,window,product,panel):

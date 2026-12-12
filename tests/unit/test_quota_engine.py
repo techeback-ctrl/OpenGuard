@@ -279,3 +279,27 @@ def test_untrusted_visibility_never_reserves(engine):
     assert view["mode"]=="safe_stop" and not view["collection"]
     assert view["valid_until_us"] is None
     assert not quota.command_eligible(replace(ACTIVE,visible=False))
+
+
+def test_receipt_anchor_rejects_future_and_expired_ticks():
+    clock=Clock()
+    trusted=clock.make()
+    for received in (1,-1):
+        with pytest.raises(ValueError):
+            trusted.confirm(BASE,1,received_ns=received)
+        assert trusted.read() is None
+    clock.advance(MAX_AGE//SECOND)
+    with pytest.raises(ValueError):
+        trusted.confirm(BASE,1,received_ns=0)
+    assert trusted.read() is None
+
+
+def test_receipt_anchor_respects_projected_durable_floor():
+    clock=Clock()
+    trusted=clock.make()
+    clock.advance(6)
+    trusted.confirm(BASE,1,floor=BASE+5*SECOND,received_ns=0)
+    assert trusted.read()==(BASE+6*SECOND,1)
+    with pytest.raises(ValueError):
+        trusted.confirm(BASE,1,floor=BASE+7*SECOND,received_ns=0)
+    assert trusted.read() is None

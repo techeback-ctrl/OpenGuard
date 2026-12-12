@@ -22,3 +22,36 @@ def test_status_does_not_invent_policy_or_network():
     status,policy,reason=status_text(UNAVAILABLE)
     assert "Không kết nối" in status and "Policy xác nhận: --" in policy
     assert "chưa sẵn sàng" in policy and "Chưa có" in reason
+
+
+def test_child_window_uses_ttk_state_not_cget_string():
+    from agent.tray.product import child_enabled
+
+    class Button:
+        def __init__(self,disabled):
+            self.disabled=disabled
+        def cget(self,key):
+            # Native Tcl state objects are not required to compare equal to str.
+            raise AssertionError("state must use ttk.instate")
+        def instate(self,spec):
+            assert spec==("!disabled",)
+            return not self.disabled
+
+    assert child_enabled(Button(False))
+    assert not child_enabled(Button(True))
+
+
+def test_poll_dispose_cancels_callback_and_releases_future():
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+    from agent.tray.lifecycle import dispose_polling
+
+    calls=[]
+    future=Future()
+    panel=SimpleNamespace(closed=False,job="after-1",future=future,
+        parent=SimpleNamespace(after_cancel=lambda job:calls.append(("cancel",job))))
+    worker=SimpleNamespace(shutdown=lambda **kw:calls.append(("shutdown",kw)))
+    assert dispose_polling(panel,worker)
+    assert panel.closed and panel.job is None and panel.future is None
+    assert calls==[("cancel","after-1"),("shutdown",{"wait":False,"cancel_futures":True})]
+    assert not dispose_polling(panel,worker) and len(calls)==2
