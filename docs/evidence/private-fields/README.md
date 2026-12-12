@@ -55,3 +55,25 @@ python -m pytest -q -p no:cacheprovider --tb=short \
 Git blobs for reproduction include [migration](../../../server/private_schema.py) `cbbc9befbd8c4a31fd9577e6faafd6e2db63b10c`, [migration tests](../../../tests/contract/test_field_migration.py) `495c93f5752a550307e4dd0e173c66243de4fb40`, [crypto tests](../../../tests/unit/test_crypto.py) `5c32270d39496768797d6dbaee6160832d4f6e36`.
 
 Acceptance remains partial. The test does not certify all data sinks, global nonce uniqueness, operator key custody or rotation, an authorized Windows client, Agent DPAPI/ACL, independent review, PQG or release. No new task or design approval is claimed.
+
+## Verified revision and CI
+
+The branch head and all 29 changed GitHub blobs matched [428135d](https://github.com/techeback-ctrl/OpenGuard/commit/428135d26614a8ba73e3c65c09fa814720ab5291), tree `234a34fe5cc1cd5402bdb5a8699e840facafa1c9`. Existing push workflows ran automatically on 2026-12-12. No manual dispatch or deployment.
+
+| Workflow at 428135d | Observed result |
+|---|---|
+| [Foundation regression](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48973392551/job/150629145201) | SUCCESS. Isolated Ubuntu regression, 587 passed and 26 skipped in 171.48s. |
+| [Windows SCM lifecycle Lab](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48973392531/job/150629145321) | SUCCESS. Six passes across service lifecycle, recovery, quota, DNS and product bootstrap on the hosted runner. |
+| [Windows native foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48973392523/job/150629145312) | SUCCESS. 341 loopback tests passed in 2304.53s. All focused steps passed, including three repetitions each of UI, quota timing and WSS lifecycle. The whole job took 48m23s of its 50-minute limit. |
+
+The focused Windows selections overlap with loopback. Do not sum their counts. These runners use Windows Server 2022. Windows 10/11 client acceptance remains open. GitHub annotated the pinned checkout and setup-python actions for their Node 20 target and execution on Node 24. No workflow, permissions or timeout edits were made.
+
+For provenance, [Windows at aed3e9f](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48967598131) was cancelled by a newer push. The later [c649404 run](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48968895726/job/150614981570) finished successfully with 340 loopback passes before the migration push. The earlier intermittent DNS/WSS close did not recur in 20 separate local `python -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_dns_network.py::test_live_dns_safe_lock_and_https_routes` runs at 428135d. Root cause remains unconfirmed. ACK criteria were unchanged.
+
+## Cross-revision replay
+
+An additional one-time local check used separate processes with `server/` and `shared/` extracted by `git archive` at eef7cb2, then 428135d twice. The same disposable SQLite file went through 8 → 11 → 11. Random synthetic credentials and keys stayed in the test processes. No listener, production data or Agent effects were used.
+
+1. At eef7cb2, seed two synthetic parent sessions, pair one device, publish a policy, approve an extra-time request and leave its ADD15 command offered but unacknowledged. Create a pending deletion receipt.
+2. Read the authorized parent and device entries and compare the SHA-256 digest of their canonical JSON at each revision. All four entries (policy, command, request and deletion) matched. The other parent was denied audit, receipt and command access throughout. The pending receipt and published version remained unchanged.
+3. At 428135d, verify the encrypted age round trip and absence of its plaintext canary in the database. Confirm the previously offered command and repeat the identical ACK after reopen. Both ACKs returned 200, the original receipt matched and no command was reoffered. SQLite integrity and foreign-key checks passed at all three opens.

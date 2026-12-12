@@ -2,6 +2,8 @@
 
 ## T016/T027 and T076/T083 — 2026-12-12
 
+[Verified CI and cross-revision replay at 428135d](private-fields/README.md#verified-revision-and-ci) recorded 587 Linux passes with 26 skips, 341 Windows loopback passes and six SCM passes. The four synthetic audit entries and pending deletion receipt survived an upgrade from the previous commit and a second restart. Windows client, key lifecycle and independent privacy acceptance remain open.
+
 [Server field migration, rollback and ownership tests](private-fields/README.md) address the plaintext findings in the earlier SQLite inventory. The [Owner scope and rationale](../decisions.md#t016t027-t076t083--bảo-vệ-nhóm-tuổi-và-người-thực-hiện-trên-sqlite-lab-2026-12-12) apply to synthetic Lab databases. [Linux Foundation at eef7cb2](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48969769184/job/150617679897) passed 560 tests with 26 skips before this migration.
 
 ## T001 / QA06 — 2026-12-12
