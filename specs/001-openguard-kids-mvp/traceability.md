@@ -71,7 +71,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-027 | F3 dashboard | MUST | US5 | AC-027 | `tests/integration/test_reports.py` | T073, T080 | NOT RUN |
 | FR-028 | F3 child UI | MUST | US5 | AC-028 | `tests/lab/test_child_reports.py` | T074, T081 | NOT RUN |
 | FR-029 | F3 retention/deletion | MUST | US5 | AC-029 | `tests/integration/test_deletion.py` | T075, T082 | NOT RUN |
-| FR-030 | F3 PRIVACY.md | MUST | US5 | AC-030 | `tests/contract/test_privacy_inventory.py` | T076, T083 | NOT RUN |
+| FR-030 | F3 PRIVACY.md | MUST | US5 | AC-030 | `tests/contract/test_privacy_inventory.py` | T076, T083 | [PARTIAL, Server SQLite 2D.1-02/20](../../docs/evidence/privacy-inventory/README.md). Privacy gate OPEN |
 | FR-031 | F4 data model | MUST | US1 | AC-031 | `tests/integration/test_ownership.py` | T011, T022 | NOT RUN |
 | FR-032 | F4 propagation | MUST | US4 | AC-032 | `tests/integration/test_propagation.py` | T059, T067 | NOT RUN |
 | FR-033 | F4 integrity | MUST | US4 | AC-033 | `tests/contract/test_policy_integrity.py` | T060, T068 | NOT RUN |

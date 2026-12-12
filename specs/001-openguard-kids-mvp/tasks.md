@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> T076/T083, FR-030/AC-030. [Server SQLite inventory evidence](../../docs/evidence/privacy-inventory/README.md) covers fresh, upgraded and reopened Lab databases. The two storage protection findings, other implementation surfaces and independent privacy review remain open.
+
 > [Activity and audit integration results](../../docs/evidence/activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12) cover T054/T062/T071/T078 nine scoped producers, T013/T024 device-bound child browser handoff, T075/T082 receipt lifecycle and stale-generation rejection, T077/T084 audit retention. Linux passed 540 tests at d4ad5fe with 26 skips and 11 warnings. Hosted Windows passed 340 loopback tests at 04c0208 and six SCM tests at 4615c65. T076/T083 independent privacy review and T086/T087 actual client and final deliverables remain OPEN.
 
 **Windows Agent integration:** T007/T009/T010/T018/T020/T021/T025/T027/T028/T063/T064/T079 relevant code/test increments; [receipt](../../docs/evidence/windows-agent-integration/README.md). Child requests prior 505 Linux/303 Windows/5 SCM PASS. Credential RED/GREEN and composition core verified; final native, SCM, UI and package results pending. No formal acceptance/checklist auto-approved.

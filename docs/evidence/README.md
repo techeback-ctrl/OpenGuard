@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## Server SQLite inventory — T076/T083, 2026-12-12
+
+[Physical column verification and open protection findings](privacy-inventory/README.md) cover the Lab Server migrations. The [T006 Foundation run at e0ec0a3](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48967996140/job/150612095133) passed 542 tests with 26 skips in 212.13s.
+
 ## Regression tooling — 2026-12-12
 
 [Browser driver lifecycle](parent-child-report-ui/README.md#browser-driver-lifecycle--t086-2026-12-12) at aed3e9f passed [Linux Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48967598125/job/150610832412) with 542 passes, 26 skips and no pytest warnings in 182.77s. [T006 certificate generation](t006-lab-tls/README.md#strict-certificate-generation-across-openssl-versions-2026-12-12) covers the separate strict-validation failure on macOS and the verified OpenSSL 3 and 4 fix.
