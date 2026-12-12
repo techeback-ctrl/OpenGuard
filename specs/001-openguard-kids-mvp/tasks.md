@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> **P1 bàn giao · [Server HTTPS/WSS độc lập](../../docs/evidence/server-runtime/README.md).** T014/T025, T016/T027, T060/T068 đã có kiểm thử tích hợp với hai client giả lập và khởi động lại. Cấp khóa cho Agent, vận hành liên máy, vòng đời khóa và nghiệm thu độc lập còn mở.
+
 > **M12 — P1 bàn giao.** [Khởi tạo gia đình](../../docs/evidence/family-onboarding/README.md) bổ sung đường đi từ SQLite mới đến thiết bị đã ghép nối cho T010/T021 và T011/T022, dùng T012/T023, T013/T024, T016/T027 và T077/T084. Chỉ kiểm thử tích hợp cục bộ. Chưa đóng task, chưa nghiệm thu Windows hoặc toàn bộ M12.
 
 > T016/T027, FR-040/AC-040 and T076/T083, FR-030/AC-030. [Server SQLite inventory](../../docs/evidence/privacy-inventory/README.md) and [protected-field migration](../../docs/evidence/private-fields/README.md) cover fresh, upgraded and reopened Lab databases. Synthetic evidence only. Key lifecycle, full inventory, Windows client and independent review remain open.

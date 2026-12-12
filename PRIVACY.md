@@ -1,5 +1,9 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Khởi chạy Server trong Lab
+
+[Server cục bộ](docs/evidence/server-runtime/README.md) nhận bảy khóa độc lập qua môi trường của tiến trình. Khóa gốc ký chính sách chỉ dùng trên Server để dẫn xuất HMAC theo UUID thiết bị. Bộ kiểm thử mô phỏng bên xác minh trong cùng phạm vi lab. Không truyền khóa gốc qua API. Không thêm cột, loại sự kiện, thời hạn hoặc bên nhận dữ liệu. Chỉ chấp nhận hai miền sự kiện tổng hợp `school.test` và `game.test`. Tắt access log và log tiến trình Python của CLI, giữ nhật ký F4 trong DB. Chưa chứng minh tính liên tục của bộ khóa khi thay môi trường, cấp khóa bí mật cho Windows, luân chuyển và khôi phục khóa.
+
 ## Final Integration Closure — runtime metadata checkpoint
 - All nine ActivityEvent types have scoped Lab producers: seven existing observation producers plus authoritative request/approval transaction events. No additional fields, observation scope or raw activity. No event before valid policy, denial, identical retry, failed commit or historical backfill. Server-only business types cannot be forged in device batch.
 - Child web: explicit enrolled-device handoff; one random 256-bit ticket per device, digest only, 120s, no URL token or reusable Agent credential crosses the UI. Transient visible code, no logging/persistence in Tray. Atomic redeem and separate signed CSRF challenge; session digest/device/child/owner binding, maximum 12h, secure cookie, scope rechecked, rotation/logout/owner revocation. Expired/revoked child session metadata cleaned by scheduler. Parent revoke applies to outstanding sessions/tickets, not indefinite device disable. Existing old unbound child sessions invalidated on migration.

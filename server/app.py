@@ -36,6 +36,7 @@ from server.request_api import register_requests
 from server.request_ui import register_request_ui
 from server.audit import AuditHistory
 from server.audit_ui import register_audit
+from shared.policy import valid_key
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -139,3 +140,10 @@ def _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,
         raise ValueError("complete database policy configuration required")
     if command_storage_key is not None and db_path is None:
         raise ValueError("database required for lab commands")
+    if policy_keys is not None and not callable(policy_keys):
+        raise ValueError("device key provider required")
+    supplied = [key for key in (policy_storage_key, command_storage_key, event_storage_key)
+                if key is not None]
+    if (not all(valid_key(key) for key in supplied) or len(set(supplied)) != len(supplied)
+            or enrollment_key in supplied):
+        raise ValueError("distinct 256-bit storage keys required")

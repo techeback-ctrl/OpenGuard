@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao — Server HTTPS/WSS chạy độc lập
+
+[Lệnh vận hành và kết quả](server-runtime/README.md) kiểm tra từ khởi tạo đến khởi động lại, đăng nhập, hai thiết bị giả lập cùng hồ sơ, chữ ký riêng, xin thêm giờ, ACK và đối chiếu báo cáo. Chỉ có loopback. Xem [điều kiện nghiệm thu liên máy](final-product-acceptance.md).
+
 ## M12 — Khởi tạo gia đình từ cơ sở dữ liệu trống
 
 [Biên bản kiểm thử](family-onboarding/README.md) nối T010/T021, T011/T022, T012/T023, T013/T024, T016/T027 và T077/T084. Phạm vi gồm tài khoản phụ huynh, tạo hồ sơ giả lập, chọn hồ sơ trước khi ghép nối và nhật ký F4 trên HTTPS loopback. Nghiệm thu hai máy độc lập và Windows Client vẫn mở.

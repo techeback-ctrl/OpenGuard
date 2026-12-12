@@ -1,5 +1,15 @@
 # Traceability & Acceptance Matrix
 
+## P1 bàn giao — Server chạy ở tiến trình riêng
+
+[test_server_runtime.py](../../tests/integration/test_server_runtime.py) · [bằng chứng và giới hạn](../../docs/evidence/server-runtime/README.md). Các cặp FR/AC dưới đây chỉ được kiểm tra một phần bằng dữ liệu tổng hợp.
+
+| FR và AC | Task | Quan sát |
+|---|---|---|
+| 038, 040, 033 | T014/T025, T016/T027, T060/T068 | HTTPS/WSS loopback, CA sai, khóa lưu trữ dùng trùng, chữ ký hai thiết bị và khởi động lại cùng khóa |
+| 009, 003, 011 | T010/T021, T054/T062, T056/T064 | Ghép hai thiết bị, duyệt lại cùng yêu cầu, nhận một lần 900 giây ở nhật ký lệnh giả lập |
+| 027, 034 | T073/T080, T077/T084 | Đếm truy vấn theo phạm vi, lịch sử hồ sơ, hai chính sách, yêu cầu và lệnh sau khởi động lại |
+
 ## M12 — Bằng chứng thực thi luồng tạo hồ sơ
 
 [tests/integration/test_ownership.py](../../tests/integration/test_ownership.py) · [biên bản và giới hạn](../../docs/evidence/family-onboarding/README.md). Các dòng dưới đây bổ sung đường dẫn chạy thực tế, giữ nguyên tiêu chí nghiệm thu và ID.
