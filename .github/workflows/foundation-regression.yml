@@ -29,6 +29,10 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
           python -m pip check
+      - name: Install pinned parent authentication candidate
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
+          python -m pip check
       - name: Isolated regression
         run: |
           python -VV
