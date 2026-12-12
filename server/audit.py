@@ -5,10 +5,9 @@ from contextlib import closing
 
 from server.commands import parent_identity,aad as command_aad
 from server.deletion import owns_child,aad as deletion_aad
-from server.device_auth import lookup_device
+from server.child_web_state import child_identity
 from server.parent_policy import audit_aad
 from server.profiles import profile_aad, profile_key
-from server.report_details import child_identity
 from server.request_views import request_aad,request_key
 from shared.audit import PAGE_SIZE,valid_entry,valid_page,MAX_PAGE
 from shared.events import RETENTION_US
@@ -46,7 +45,7 @@ class AuditHistory:
             with closing(self.events._connect()) as db:
                 db.execute("BEGIN")
                 now=self.events.clock()
-                scope=authorize(db,role,credential,child,now)
+                scope = authorize(db, role, credential, child, now, self.events)
                 if scope is None:
                     return (401 if role=="device" else 403),None
                 return self._page(db,*scope,page,now,role=="device")
@@ -86,13 +85,13 @@ def bindings(ident,child,device):
     return "command",lambda part:command_aad(ident,part.encode("ascii"))
 
 
-def authorize(db,role,credential,child,now):
+def authorize(db, role, credential, child, now, events):
     if role=="parent":
         return (child,None) if owns_child(db,parent_identity(db,credential,now),child) else None
     if role=="child":
-        own=child_identity(db,credential,now)
+        own = child_identity(db, credential, now, events.consent)
         return (own,None) if own else None
     if role=="device":
-        own=lookup_device(db,credential,now)
+        own = events.device_identity(db, credential, now)
         return (own[1],own[0]) if own else None
     return None

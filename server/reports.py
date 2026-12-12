@@ -3,7 +3,6 @@ from contextlib import closing
 
 from server.commands import parent_identity
 from server.deletion import owns_child
-from server.device_auth import lookup_device
 from server.events import deletion_state
 from shared.events import RETENTION_US
 from shared.policy import valid_id
@@ -44,7 +43,7 @@ class Reports:
         with closing(self.events._connect()) as db:
             db.execute("BEGIN")
             now = self.events.clock()
-            identity = lookup_device(db, token, now)
+            identity = self.events.device_identity(db, token, now)
             if identity is None:
                 return 401, None
             return summary(db, identity[1], now, identity[0])

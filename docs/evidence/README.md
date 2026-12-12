@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Quyền đọc sau ghép nối
+
+[Biên bản kiểm tra quyền](device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị) ghi nhận lỗi cấp mã web sau khi hồ sơ đổi chủ và đọc dữ liệu khi mất biên nhận. Đã sửa cấp mã, đổi mã, kiểm tra phiên trẻ và quyền đọc thiết bị. Nhóm tích hợp 138/138 đạt, gồm 22 ca mới. Chưa có nghiệm thu độc lập.
+
 ## P4 bàn giao · Spec Kit trong checkout
 
 [T001/QA06 và T087](spec-kit-activation/README.md#tích-hợp-vào-checkout) ghi nhận 22/22 tệp khớp manifest và Codex nhận 9/9 skill trong repo. Các lệnh kiểm tra đọc đúng feature, không thay đổi 11 đầu vào. Chưa chạy Converge hoặc đóng gate.

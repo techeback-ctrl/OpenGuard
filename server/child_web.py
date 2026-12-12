@@ -4,9 +4,9 @@ import secrets
 import sqlite3
 from contextlib import closing
 
-from server.child_web_state import active_scope,child_identity,valid_token
+from server.child_web_state import active_scope, child_identity, session_scope, valid_token
 from server.commands import parent_identity
-from server.device_auth import digest,lookup_device,now_us
+from server.device_auth import digest, now_us
 from server.login_limits import LoginLimiter
 from server.session import SESSION_US
 
@@ -26,7 +26,7 @@ class ChildWeb:
             with closing(self.events._connect()) as db:
                 db.execute("BEGIN IMMEDIATE")
                 now=self.clock()
-                identity=lookup_device(db,token,now)
+                identity = self.events.device_identity(db, token, now)
                 if identity is None:
                     return 401,None
                 scope=active_scope(db,identity[0],now)
@@ -54,6 +54,8 @@ class ChildWeb:
                     WHERE ticket_digest=? AND expires_at>?""",(digest(ticket),now)).fetchone()
                 if row is None or active_scope(db,row[0],now)!=row:
                     return 403,None
+                if self.events.consent is None or not self.events.consent(db, row[0], row[1], now):
+                    return 403, None
                 if previous and existing_other_scope(db,previous,row[1],now):
                     return 409,None
                 token=issue_session(db,row,previous,now)
@@ -66,13 +68,13 @@ class ChildWeb:
     def child(self,session):
         with closing(self.events._connect()) as db:
             db.execute("BEGIN")
-            return child_identity(db,session,self.clock())
+            return child_identity(db, session, self.clock(), self.events.consent)
 
     def logout(self,session):
         with closing(self.events._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now=self.clock()
-            if child_identity(db,session,now) is None:
+            if session_scope(db, session, now) is None:
                 return False
             db.execute("UPDATE session SET revoked_at=? WHERE session_id_digest=?",(now,digest(session)))
             db.commit()

@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfoNotFoundError
 from server.commands import parent_identity
 from server.deletion import owns_child, receipt_view
 from server.deletion_refs import visible
-from server.device_auth import lookup_device
 from server.child_web_state import child_identity
 from server.events import deletion_state, subject_aad
 from shared.events import RETENTION_US, valid_subject
@@ -96,7 +95,7 @@ class ReportDetails:
         with closing(self.events._connect()) as db:
             db.execute("BEGIN")
             now = self.events.clock()
-            child = child_identity(db,session,now)
+            child = child_identity(db, session, now, self.events.consent)
             return (403,None) if child is None else detail(db,self.events,child,None,period,now)
 
     def device(self, token, period):
@@ -105,5 +104,5 @@ class ReportDetails:
         with closing(self.events._connect()) as db:
             db.execute("BEGIN")
             now = self.events.clock()
-            identity = lookup_device(db,token,now)
+            identity = self.events.device_identity(db, token, now)
             return (401,None) if identity is None else detail(db,self.events,identity[1],identity[0],period,now)

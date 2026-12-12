@@ -15,16 +15,24 @@ def active_scope(db,device,now):
     return db.execute(ACTIVE_SCOPE+" AND d.device_id=?",(now,device)).fetchone()
 
 
-def child_identity(db,session,now):
+def session_scope(db, session, now):
+    """Resolve an existing binding. Revoking one's own session needs no data access."""
     if not valid_token(session):
         return None
-    row=db.execute("""SELECT b.child_id,b.device_id,b.parent_id FROM session s
+    row=db.execute("""SELECT b.device_id,b.child_id,b.parent_id FROM session s
         JOIN child_web_binding b ON b.session_digest=s.session_id_digest
         WHERE s.session_id_digest=? AND s.parent_id IS NULL AND s.child_id=b.child_id
         AND s.expires_at>? AND s.revoked_at IS NULL""",(digest(session),now)).fetchone()
-    if row is None or active_scope(db,row[1],now)!=(row[1],row[0],row[2]):
+    if row is None or active_scope(db, row[0], now) != row:
         return None
-    return row[0]
+    return row
+
+
+def child_identity(db, session, now, consent):
+    scope = session_scope(db, session, now)
+    if scope is None or consent is None or not consent(db, scope[0], scope[1], now):
+        return None
+    return scope[1]
 
 
 def cleanup_web(db,now):

@@ -58,6 +58,8 @@ Trong [lần thử liên kết quota với ứng dụng và mạng](evidence/saf
 
 ## 4. Báo cáo, bảo mật và minh bạch
 
+Trong [kiểm thử quyền đọc](evidence/device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị), Server từ chối cấp mã web mới khi hồ sơ đã đổi chủ. Nếu mất biên nhận đồng ý sau khi cấp mã hoặc tạo phiên, Server kiểm tra lại trước khi đổi mã, đọc báo cáo, danh sách yêu cầu và nhật ký. Một thiết bị khác cùng hồ sơ vẫn dùng được nếu còn đủ quyền. Phép thử dùng tài khoản và dữ liệu tổng hợp trên HTTPS cục bộ.
+
 Trong [bài kiểm tra thay chứng chỉ TLS](evidence/windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước), Agent được cấp trước dấu vân tay của hai chứng chỉ. Sau khi máy chủ chuyển từ chứng chỉ thứ nhất sang chứng chỉ thứ hai trên cùng địa chỉ và cổng, Agent mở lại kho đã mã hóa, làm mới phiên, nhận chính sách phiên bản 2 và kết nối lại WSS mà không phải ghép nối lại. Khi gặp chứng chỉ thứ ba, sai CA, sai tên máy hoặc hết hạn, ứng dụng Server không nhận được yêu cầu HTTP hay WSS. Môi trường này mô phỏng danh tính Windows và nơi giữ khóa. Cần kiểm tra tiếp việc thu hồi pin, chuyển đổi cấu hình có kiểm soát và vòng đời khóa riêng từng máy.
 
 Trong [ca mất ACK sau khi cộng giờ](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối), Agent đã ghi thêm 900 giây nhưng Server chưa nhận được biên nhận. Khi hết cửa sổ thực thi, màn hình yêu cầu cảnh báo chưa xác minh kết quả và không gửi lại. Sau khi kết nối lại, cả hai giao diện hiển thị xác nhận. Thiết bị vẫn chỉ được cộng một lần. Phần kiểm tra này thực hiện sau lần ghi video web.

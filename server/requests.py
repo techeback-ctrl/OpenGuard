@@ -6,7 +6,7 @@ from ipaddress import ip_address
 from server.auth_ui import valid_session_csrf
 from server.commands import parent_identity
 from server.device_auth import lookup_device,now_us
-from server.report_details import child_identity
+from server.child_web_state import child_identity
 from server.request_effects import DecisionConflict,audit,grant
 from server.request_activity import record_transition
 from server.request_views import (decision_value,matches_creation,public_view,recent,
@@ -56,7 +56,7 @@ class Requests:
                         return 403,None
                     child=identity[1]
                 else:
-                    child=child_identity(db,session,now)
+                    child = child_identity(db, session, now, self.events.consent)
                 if child is None or not active_child_device(db,child,data["device_id"],now):
                     return 403,None
                 if not self.enrollment.has_consent(db, data["device_id"], child, now):
@@ -92,10 +92,14 @@ class Requests:
                 db.execute("BEGIN")
                 now=self.clock()
                 if role=="device":
-                    row=lookup_device(db,credential,now)
+                    row = self.events.device_identity(db, credential, now)
                     identity=row[0] if row else None
+                elif role == "child":
+                    identity = child_identity(db, credential, now, self.events.consent)
+                elif role == "parent":
+                    identity = parent_identity(db, credential, now)
                 else:
-                    identity=(child_identity if role=="child" else parent_identity)(db,credential,now)
+                    return 403, None
                 if identity is None:
                     return (401 if role=="device" else 403),None
                 values,truncated=recent(db,self.key,role,identity,now,MAX_LIST)

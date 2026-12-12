@@ -58,7 +58,8 @@ class Events:
             db.close()
             raise
 
-    def _identity(self, db, token, now):
+    def device_identity(self, db, token, now):
+        """Check both access and enrollment in the caller's current transaction."""
         row = lookup_device(db, token, now)
         if row is None or self.consent is None or not self.consent(db, row[0], row[1], now):
             return None
@@ -68,7 +69,7 @@ class Events:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            row = self._identity(db, token, now)
+            row = self.device_identity(db, token, now)
             if row is None:
                 return 401, None
             device, child = row[:2]
@@ -84,7 +85,7 @@ class Events:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            identity = self._identity(db, token, now)
+            identity = self.device_identity(db, token, now)
             if identity is None:
                 return 401, None
             device, child = identity[:2]

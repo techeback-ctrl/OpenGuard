@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P4 bàn giao · T010/T021, T011/T022, T013/T024, T015/T026 và T016/T027.** [Kiểm tra đồng ý trước khi trả dữ liệu](../../docs/evidence/device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị) cho phiên trẻ và thiết bị. Liên quan yêu cầu, báo cáo, nhật ký và quyền riêng tư T054/T062, T072/T079, T074/T081, T076/T083 và T077/T084. Còn nghiệm thu độc lập và Windows Client.
+
 > **Bàn giao · T029, T042, T053, T070, T085 và T086.** [Bốn tình huống trong một lần chạy Core](../../docs/evidence/final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core) gồm ghép nối, hết giờ, khôi phục và đối chiếu báo cáo. Dùng WSS, DNS và HTTPS trên loopback, phiên và đồng hồ giả lập. Các bài diễn giải từng story và nghiệm thu trên hai máy Windows còn mở.
 
 > **P3 bàn giao · T009/T020, T086, FR/AC-008 và 042.** [Trình cài giao diện r7](../../docs/evidence/windows-agent-package/README.md#bản-r7-kiểm-tra-tệp-trước-khi-cài-và-gỡ) đối chiếu quyền sở hữu tệp khi cài, kiểm tra, mở, hoàn tác và gỡ. Đã thử hệ thống tệp cục bộ với thư viện Windows được giải nén ngoại tuyến. Còn thiếu kiểm tra cài/gỡ Service, phục hồi hệ điều hành và nghiệm thu Windows 10/11.

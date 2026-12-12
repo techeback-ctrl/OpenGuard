@@ -1,5 +1,35 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Quyền đọc của trẻ và thiết bị
+
+**PARTIAL · P4 bàn giao.** Bản gốc [634254c](https://github.com/techeback-ctrl/OpenGuard/commit/634254c27392f8a4285d673b0801dcc40a9aec23), nhánh `codex/ogk-handover-19899db`, 13-12-2026 giờ Việt Nam. Q4-B/C/E, các phần liên quan của 2C-06/30 và 2D.1-05/06/07/08. T010/T021 (FR/AC-009), T011/T022 (041), T013/T024 (037), T015/T026 (039), T016/T027 (040), T054/T062 (003), T072/T079 (005), T074/T081 (028), T076/T083 (030) và T077/T084 (034). Chỉ dùng dữ liệu, khóa và tài khoản tổng hợp, DB tạm, HTTPS và WSS trên loopback. macOS 26.6 arm64 25G72, Python 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1, Uvicorn 0.56.0.
+
+### Lỗi và phạm vi sửa
+
+[Kiểm tra đồng bộ](#xác-minh-đồng-ý-khi-kết-nối-lại) đã từ chối lô khi hồ sơ đổi chủ. Tuy vậy, cùng thiết bị vẫn có thể xin mã web mới và đọc báo cáo. Khi bản ghi đồng ý mất hoặc sai dữ liệu xác thực AES-GCM, mã chờ vẫn đổi được thành phiên và phiên cũ vẫn đọc được dữ liệu. Một trình duyệt mất quyền còn có thể gửi yêu cầu nhắm đến thiết bị khác cùng hồ sơ đang có quyền.
+
+- [Cấp mã và đổi mã](../../../server/child_web.py) kiểm tra lại [biên nhận gốc](../../../server/enrollment.py) trong từng giao dịch. Khi từ chối đổi mã, không cấp cookie phiên và không thay thế phiên cũ. Không thay đổi hạn mã 120 giây hoặc phiên 12 giờ.
+- [Phiên web](../../../server/child_web_state.py) gắn với thiết bị đã cấp phiên, trẻ và phụ huynh. Kiểm tra liên kết và biên nhận trước khi đọc. Khi gửi yêu cầu, xác minh riêng cả máy cấp phiên và máy đích. Cho phép phiên còn đúng liên kết danh tính đăng xuất theo CSRF dù mất biên nhận.
+- [Báo cáo tổng hợp](../../../server/reports.py), [báo cáo chi tiết](../../../server/report_details.py), [lịch sử](../../../server/audit.py) và [yêu cầu](../../../server/requests.py) dùng cùng [kiểm tra thiết bị](../../../server/events.py) với đồng bộ khi nhận token thiết bị. Trả 401 cho token mất quyền, 403 cho phiên trẻ bị từ chối. Thiếu bộ xác minh cũng bị từ chối. Giữ nguyên quyền phụ huynh và luồng ACK xóa, không thêm trường, log hay dữ liệu lưu.
+
+### Lượt chạy
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` với `--tb=short --show-capture=no`. [Tệp kiểm thử mới](../../../tests/integration/test_child_consent.py) kiểm tra bảy đường đọc web của trẻ và năm API đọc từ thiết bị. Một phép đối chứng ghi nhận giải mã báo cáo, yêu cầu và nhật ký khi đúng quyền, sau đó kiểm tra cả ba không hề giải mã dữ liệu nghiệp vụ khi biên nhận hỏng.
+
+| Lượt | Kết quả |
+|---|---|
+| RED · 20 ca ban đầu | 18 lỗi, 2 đạt trong 7,95 giây. Nhận HTTP 200 hoặc chuyển hướng 303 ở các ca đáng lẽ từ chối. Đổi chủ sau khi đã cấp mã và đăng xuất khi mất biên nhận là hai đối chứng đạt sẵn. |
+| GREEN · cùng nhóm | 20/20 đạt trong 7,71 giây. |
+| Nhóm tích hợp bên dưới | 137 đạt và một lỗi fixture do thiếu policy_id trong phép đối chứng giải mã. Lấy ID đúng từ phiên bản đã lưu trong SQLite. Chạy lại riêng đạt 1/1, cả nhóm đạt 138/138 trong 65,61 giây. |
+| Đóng gói Python | `tests/lab/check_installed_wheel.py` kiểm tra đủ 177 tệp và cài ngoại tuyến trong môi trường riêng. SHA-256 wheel `014403ffb33d13cce6843d4821a83564792335f98a55b3d14ab7c862737764b3`. |
+| Hồi quy toàn bộ · thêm `-ra` | 1.021 đạt trong 165,72 giây, 0 lỗi. Bỏ qua 26 ca Windows và hai ca cần trình duyệt Linux cô lập. Kiểm tra riêng liên kết task và Spec Kit đạt 5/5. |
+
+```bash
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{child_consent,child_web_session,child_web_browser,consent_reconnect,report_ui,report_browser,requests,requests_browser,requests_auth_browser,request_activity,audit,audit_browser,offline_sync,deletion,server_runtime,product_journey}.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+```
+
+Tám tệp Python thay đổi, tối đa 171 dòng/tệp và 25 dòng/hàm. SHA-256 của danh sách SHA-256 xếp theo đường dẫn bằng `LC_ALL=C` là `d5015c48f254a23f12a672fddff5eed60abc4486cbb0d03fdfa7532a00a38d5f`. Việc đổi chủ trong bài thử là thay đổi dữ liệu tổng hợp để kiểm tra quyền, không cung cấp chức năng chuyển chủ. Chưa nghiệm thu toàn bộ kênh điều khiển, vòng đời thu hồi và cấp lại, Windows Client hoặc review độc lập. Không chạy CI hay triển khai.
+
 ## Thời hạn sau khi đổi token
 
 **PARTIAL · P1 và P4 bàn giao · T015/T026 · FR-039/AC-039.** Theo [Q4-B](../../../specs/001-openguard-kids-mvp/clarifications.md#q4-aj--owner-approved-design-2026-12-07), 2C-09/10/18, 2D.1-08 và phần liên quan 2D.3-16/21. Đầu vào [98bbafc](https://github.com/techeback-ctrl/OpenGuard/commit/98bbafc534bbd2c839360b4f951e43877929a3ca), nhánh `codex/ogk-handover-19899db`. Ngày 12-12-2026 UTC, macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Dữ liệu và khóa tổng hợp, đồng hồ điều khiển trong tiến trình thử, Uvicorn HTTPS/WSS trên loopback.
