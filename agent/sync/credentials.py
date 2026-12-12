@@ -11,9 +11,9 @@ import time
 from threading import RLock
 
 from shared.pinned_https import InvalidResponse,RemoteRejected
+from shared.pairing import valid_pairing_code
 from shared.policy import valid_id
 
-PAIR = re.compile(r"[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}")
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 REFRESH_EARLY=120
 RETRY_SECONDS=10
@@ -126,7 +126,7 @@ class Credentials:
 
     def pair(self,code,consent):
         with self.lock:
-            if self.record is not None or consent is not True or not isinstance(code,str) or not PAIR.fullmatch(code):
+            if self.record is not None or consent is not True or not valid_pairing_code(code):
                 return self.status()
             now=self.clock()
             if now<self.retry:

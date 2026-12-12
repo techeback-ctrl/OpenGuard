@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Nhập mã ghép nối
+
+[Biên bản T010/T021 và T009/T020](windows-agent-integration/README.md#ghép-nối-có-xác-nhận-trên-status-ui) kiểm tra đồng ý, bảng ký tự, ngăn gửi lặp, thông báo và thử lại. Hồi quy trên macOS có 688 bài đạt và 28 bỏ qua. Giao diện Windows thật vẫn chờ kiểm tra.
+
 ## P4 bàn giao · T001, T086 và T087
 
 [Đối chiếu Spec Kit và kiểm thử](spec-kit-activation/README.md#đối-chiếu-task-và-bài-kiểm-thử) giữ nguyên 90 task, kiểm tra 44 cặp FR/AC, 80 tên trường logic và 63 tệp kiểm thử. [Báo cáo kỹ thuật](../report.md) trình bày giao thức mục 2.3 và các phép đo theo đúng phiên bản. Chưa có video hoặc nghiệm thu Windows Client.

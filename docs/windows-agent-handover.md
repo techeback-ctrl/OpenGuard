@@ -10,6 +10,8 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ## Lab operation (existing disposable SCM harness)
 
+**Pairing.** Enter the eight characters shown by the parent. Letters are case-insensitive at entry. The alphabet excludes I, O, 0 and 1. The Service must be waiting, and the user must explicitly consent before submitting. Once submitted, the code and consent are cleared. After a rejection, wait for the countdown and use an unexpired, unused code. If the connection is lost, check the pairing status before retrying. [Callback and IPC checks](evidence/windows-agent-integration/README.md#ghép-nối-có-xác-nhận-trên-status-ui) still need native confirmation.
+
 The new product fixture marker OGK-disposable-SCM-lab-v3 is accepted by the existing LocalSystem host only with the private fixture configuration and approved loopback TLS. Unlike the previous v2 network fixture it contains no pre-issued access token, refresh token or device/child identity. The test harness uses a fixed synthetic signing key, not a production secret provisioning method.
 
 The dedicated hosted test `tests/integration/test_scm_product.py` registers a unique demand-start fixture, starts it, pairs via trusted SID/session/PID setup IPC, checks fresh request endpoint, stops, restarts using protected credential state, verifies refresh rotation and removes only its own service/state. Existing SCM runner permission and cleanup restrictions apply. Do not copy the fixture registration onto a real machine or reuse fixture keys.

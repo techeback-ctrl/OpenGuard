@@ -1,5 +1,6 @@
 """Enrollment/status pipe: trusted SID/session, no secrets in response."""
 from agent.service.ipc import ReportPipe,ReportPipeClient
+from shared.pairing import valid_pairing_code
 from shared.policy import valid_id
 
 UNAVAILABLE={"state":"unavailable","paired":False,"device_id":None,
@@ -25,7 +26,7 @@ def setup_dispatch(message,actual,expected,provider):
     if message=={"operation":"setup_status"}:
         value=provider.status()
     elif set(message)=={"operation","code","consent"} and message["operation"]=="pair":
-        if message["consent"] is not True:
+        if message["consent"] is not True or not valid_pairing_code(message["code"]):
             return UNAVAILABLE.copy()
         value=provider.pair(message["code"],True)
     else:

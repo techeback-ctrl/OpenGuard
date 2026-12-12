@@ -7,6 +7,7 @@ from contextlib import closing
 from server.crypto import PrivateFields
 from server.db import connect
 from server.device_auth import digest, now_us
+from shared.pairing import ALPHABET, CODE_LENGTH, valid_pairing_code
 
 BINDING_MIGRATION = (4, (
     """CREATE TABLE enrollment_binding (
@@ -19,7 +20,6 @@ BINDING_MIGRATION = (4, (
 ACCESS_US = 900_000_000
 REFRESH_US = 30 * 86400 * 1_000_000
 CODE_US = 600_000_000
-ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 
 class Enrollment:
@@ -49,7 +49,7 @@ class Enrollment:
                                (digest(session), now, child)).fetchone()
             if owner is None:
                 return None
-            code = "".join(secrets.choice(ALPHABET) for _ in range(8))
+            code = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
             hashed = self.keyed(b"pairing", code)
             receipt = self.cipher.seal({"actor": owner[0], "target": child,
                                         "scope": "device_enrollment", "timestamp": now}, hashed)
@@ -61,7 +61,7 @@ class Enrollment:
             return {"pairing_code": code, "expires_at": now + CODE_US}
 
     def enroll(self, code, fingerprint):
-        if not isinstance(code, str) or len(code) != 8 or any(c not in ALPHABET for c in code):
+        if not valid_pairing_code(code):
             return None
         if not isinstance(fingerprint, str) or len(fingerprint) != 64:
             return None

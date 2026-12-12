@@ -1,8 +1,12 @@
 """Visible pairing and fresh connection state; no token or hardware identity in UI."""
 from concurrent.futures import ThreadPoolExecutor
+from math import ceil
+from time import monotonic
 
 from agent.service.setup_ipc import UNAVAILABLE,valid_status
+from agent.sync.credentials import RETRY_SECONDS
 from agent.tray.lifecycle import dispose_polling
+from shared.pairing import valid_pairing_code
 
 LABELS={"unavailable":"Không kết nối được Service","unpaired":"Chưa ghép nối",
         "paired":"Đã ghép nối, chờ xác thực","connected":"Credential đã xác thực",
@@ -50,12 +54,15 @@ class SetupPanel:
         self.code.pack(fill="x")
         self.consent=tk.BooleanVar(master=parent,value=False)
         ttk.Checkbutton(self.form,text="Tôi đã được thông báo và đồng ý ghép nối.",
-                        variable=self.consent).pack(anchor="w")
+                        variable=self.consent,command=self._update_submit).pack(anchor="w")
         self.submit=ttk.Button(self.form,text="Ghép nối",command=self.pair,state="disabled")
         self.submit.pack(anchor="w")
+        self.feedback=ttk.Label(self.form,wraplength=380)
+        self.feedback.pack(anchor="w")
         self.form.pack(fill="x",pady=8)
         self.worker=ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.closed=None,None,False
+        self.pairing,self.retry_at=False,0
         self.model=UNAVAILABLE.copy()
         self.show(self.model)
         self.refresh()
@@ -67,14 +74,29 @@ class SetupPanel:
         self.policy.configure(text=policy)
         self.reason.configure(text=reason)
         if self.model["paired"]:
+            self.feedback.configure(text="")
+            self.retry_at=0
             self.code.delete(0,"end")
             self.consent.set(False)
             self.form.pack_forget()
         elif not self.form.winfo_ismapped():
             self.form.pack(fill="x",pady=8)
-        allowed=self.model["runtime"]=="waiting" and not self.model["paired"]
-        self.submit.configure(state="normal" if allowed and self.future is None else "disabled")
+        self._update_submit()
         self.on_state(self.model)
+
+    def _can_pair(self):
+        return (not self.closed and self.future is None and not self.model["paired"]
+                and self.model["runtime"]=="waiting" and self.consent.get()
+                and monotonic()>=self.retry_at)
+
+    def _update_submit(self):
+        if self.retry_at:
+            remaining=ceil(self.retry_at-monotonic())
+            reminder=f" Thử lại sau {remaining} giây." if remaining>0 else ""
+            self.feedback.configure(text=self.retry_message+reminder)
+            if remaining<=0:
+                self.retry_at=0
+        self.submit.configure(state="normal" if self._can_pair() else "disabled")
 
     def _start(self,fn,*args):
         if self.closed or self.future is not None:
@@ -89,15 +111,34 @@ class SetupPanel:
         self._start(self.client.status)
 
     def pair(self):
-        if self.closed or self.future is not None or not self.consent.get() or self.model["paired"]:
+        if not self._can_pair():
             return
-        code=self.code.get().strip().upper()
-        if len(code)!=8 or not code.isascii():
-            self.reason.configure(text="Mã ghép nối cần đúng 8 ký tự.")
+        raw=self.code.get()
+        code=raw.strip().upper() if raw.isascii() else ""
+        if not valid_pairing_code(code):
+            self.feedback.configure(text="Nhập 8 ký tự A–Z hoặc 2–9, không dùng I, O hay dấu cách ở giữa.")
             return
+        self.feedback.configure(text="Đang ghép nối…")
+        self.pairing=True
         self.code.delete(0,"end")
         self.consent.set(False)
         self._start(self.client.pair,code,True)
+
+    def _pair_result(self,model):
+        self.pairing=False
+        if model["paired"]:
+            return
+        messages={
+            "unpaired":"Chưa ghép được. Kiểm tra mã còn hạn, chưa dùng hoặc xin mã mới.",
+            "offline":"Không kết nối được máy chủ. Kiểm tra mạng.",
+            "untrusted":"Không xác minh được kết nối hoặc nơi lưu thông tin. Liên hệ quản trị viên.",
+        }
+        message=messages.get(model["state"],"Chưa xác nhận kết quả. Kiểm tra trạng thái dịch vụ.")
+        if model["runtime"]=="waiting":
+            self.retry_message=message
+            self.retry_at=monotonic()+RETRY_SECONDS
+        else:
+            self.feedback.configure(text=message)
 
     def poll(self):
         if self.closed or self.future is None:
@@ -111,6 +152,8 @@ class SetupPanel:
             value=UNAVAILABLE.copy()
         self.future,self.job=None,None
         try:
+            if self.pairing:
+                self._pair_result(value if valid_status(value) else UNAVAILABLE)
             self.show(value)
         finally:
             if not self.closed:

@@ -1,5 +1,22 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Ghép nối có xác nhận trên Status UI
+
+T010/T021 và T009/T020, FR-009/AC-009 và FR-008/AC-008, phạm vi nhập mã và IPC. Nhánh `codex/ogk-handover-19899db`, đầu vào [4b04450](https://github.com/techeback-ctrl/OpenGuard/commit/4b04450f2ef38a02c8608cd87a7aacf94d25f9db), 12-12-2026 UTC. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Tài khoản và mã thử tổng hợp.
+
+[Status UI](../../../agent/tray/setup.py) kiểm tra ASCII trước khi viết hoa để tránh biến ký tự Unicode thành mã khác. Chỉ gửi khi người dùng đồng ý và Service đang đợi ghép. Mỗi lần gửi xóa mã và bỏ chọn đồng ý. [Named Pipe](../../../agent/service/setup_ipc.py), Core và Server cùng dùng [quy tắc mã](../../../shared/pairing.py) cũ, không chấp nhận chữ thường trên đường truyền. Lỗi định dạng không bị nhịp cập nhật trạng thái xóa mất. Thời gian chờ UI bám theo khoảng thử lại 10 giây của Core sau phản hồi thất bại, tính từ khi UI nhận kết quả. Nếu mất IPC, yêu cầu kiểm tra lại trạng thái, không khẳng định mã sai hoặc lệnh thành công.
+
+| Phép thử | Kết quả |
+|---|---|
+| RED · [test_pairing_panel.py](../../../tests/unit/test_pairing_panel.py) | 24 lỗi, 1 đạt trong 0,53 giây. Giao diện chuyển mã sai xuống IPC, bỏ qua trạng thái dịch vụ hoặc thiếu phản hồi. |
+| GREEN · cùng tệp và test_product_ui.py, test_setup_ipc.py, test_scm_client.py trong tests/unit | 34 đạt trong 0,18 giây. |
+| RED bổ sung và GREEN | Thông báo chờ vẫn còn ở giây thứ 10, 3 lỗi và 23 đạt. Sau sửa, cả nhóm 35 đạt trong 0,16 giây, gồm rút lại đồng ý, nhập mã thứ hai ở 9,9 giây và thử lại đúng hạn. |
+| Hồi quy · `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` | 688 đạt, 0 lỗi, 28 bỏ qua trong 122,75 giây. 26 ca Windows và hai ca trình duyệt DNS trên Linux cô lập. Có kiểm tra ghép nối và xoay token qua HTTPS loopback. |
+| [Cài wheel ngoại tuyến](../wheel-install/README.md) | Khớp 172 tệp. SHA-256 `807b4bd9bbb9c1789402c1e7c256aa19c2754b81ff160462aa1633688f2f152d`. Hai cảnh báo không biên dịch bytecode với -B. |
+| Tĩnh | Sáu tệp Python, tối đa 170 dòng/tệp, 33 dòng/hàm. SHA-256 danh sách `shasum -a 256` theo đường dẫn là `df4faef1d0757785b62994947f661f6a4b2b6de1a6aca7c8aa94f99e42d8e960`. |
+
+**PARTIAL.** Kiểm tra callback bằng widget và IPC giả, không mở cửa sổ thật. Chưa nghiệm thu giao diện, SID, phiên và quyền Standard User trên Windows 10/11, ghép nối liên máy, cấp khóa chính sách hoặc review độc lập. Không bật CI hay triển khai.
+
 Baseline Child Request and Approval: [verified receipts](../child-request-approval/README.md#verified-hosted-closure--2026-12-12), Linux 505 / Windows 303 / SCM 5 PASS. T007/T009/T010/T018/T020/T021/T025/T027/T028/T063/T064/T079 and related FR-001/004/005/007/008/009/010/011/038/040/042/044; existing task IDs and client acceptance remain.
 
 ## Increment history and actual CI
