@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Video web trong Lab
+
+[Mười cảnh và biên bản T070, T085, T086](final-product-acceptance.md#video-web-trong-lab) của bản f6889ab. Hai phiên Chrome, HTTPS/WSS, phản hồi yêu cầu thêm giờ, ACK và báo cáo. Tệp MP4 dài 70,75 giây lưu ngoài Git. Cần quay lại trên Windows Client với ứng dụng và mạng thật.
+
 ## P4 bàn giao · Thời hạn của lệnh trên Server
 
 [T056/T064, T075/T082, T076/T083](command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) kiểm tra lệnh, ACK, lần giao và nhật ký tại mốc 90 ngày. Hồi quy 791 đạt, 28 bỏ qua. Còn giới hạn nhận diện lại UUID sau khi xóa dữ liệu, xác minh xóa vật lý và đánh giá độc lập.
@@ -26,7 +30,7 @@
 
 ## P4 bàn giao · T001, T086 và T087
 
-[Đối chiếu Spec Kit và kiểm thử](spec-kit-activation/README.md#đối-chiếu-task-và-bài-kiểm-thử) giữ nguyên 90 task, kiểm tra 44 cặp FR/AC, 80 tên trường logic và 63 tệp kiểm thử. [Báo cáo kỹ thuật](../report.md) trình bày giao thức mục 2.3 và các phép đo theo đúng phiên bản. Chưa có video hoặc nghiệm thu Windows Client.
+[Đối chiếu Spec Kit và kiểm thử](spec-kit-activation/README.md#đối-chiếu-task-và-bài-kiểm-thử) giữ nguyên 90 task, kiểm tra 44 cặp FR/AC, 80 tên trường logic và 63 tệp kiểm thử tại thời điểm rà soát. [Báo cáo kỹ thuật](../report.md) trình bày giao thức mục 2.3 và các phép đo theo đúng phiên bản. Chưa có video nghiệm thu Windows Client.
 
 ## P1 bàn giao — Lệnh chờ trong heartbeat
 

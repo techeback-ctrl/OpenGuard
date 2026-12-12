@@ -2,7 +2,7 @@
 
 **Bản làm việc trước nghiệm thu Windows 10/11 x64**
 
-Mã nguồn đối chiếu [0530f65](https://github.com/techeback-ctrl/OpenGuard/commit/0530f65b4d4186956dad96f82dd69da708d23abf), sau mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
+Mã nguồn đối chiếu [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87), sau mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
 
 ## 1. Bài toán và kết quả hiện tại
 
@@ -11,6 +11,8 @@ Phụ huynh cần quản lý thời gian theo từng máy, nhận yêu cầu c�
 Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai thiết bị giả lập thuộc cùng một hồ sơ dùng khóa chính sách khác nhau. Phụ huynh duyệt lại cùng một yêu cầu hai lần. Thiết bị đích chỉ nhận thêm **900 giây một lần** trong sổ lệnh thử. Báo cáo tuần ghi một truy vấn cho thiết bị thứ nhất và không có truy vấn cho thiết bị thứ hai. Sau khi Server khởi động lại, hai thiết bị, chính sách và năm mục nhật ký vẫn đọc được.
 
 Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
+
+[Video web và chỉ mục mười cảnh](evidence/final-product-acceptance.md#video-web-trong-lab) ghi một lần chạy riêng có hai phiên Chrome và một thiết bị giả lập. Sau khi phụ huynh duyệt yêu cầu, màn hình hiện chờ Agent xác nhận. Biên nhận WSS cho biết thiết bị được cộng 900 giây. Sau lệnh khóa và mở khóa thủ công, số giây đã cộng không thay đổi. Báo cáo của hai bên cùng ghi nhận 180 giây dùng ứng dụng, ba truy vấn DNS, một lần chặn ứng dụng và một lần chặn miền. Các chỉ số lấy từ sự kiện mẫu qua API.
 
 ## 2. Thiết kế hệ thống và giao thức
 
@@ -72,6 +74,8 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [a6b7543](evidence/native-quota-timing/README.md) | Mỗi giao thức DNS chặn 50/50 mẫu, không chặn nhầm 20 miền giáo dục. Bốn lượt đo quota khoảng 20 giây có sai số biên trên tối đa 0,021 giây. | Mẫu lab có kiểm soát. Cần đo một giờ trên Client để đối chiếu sai số tối đa 30 giây, không ngoại suy từ 20 giây. |
 | [428135d](evidence/private-fields/README.md#verified-revision-and-ci) | 341 bài Windows loopback và 6 bài SCM đạt. | Runner là Windows Server 2022. Chưa kiểm thử Windows 10/11 Client. |
 | [0530f65](evidence/heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ) | Hồi quy cục bộ 659 đạt, 28 bỏ qua. Lần cài wheel ngoại tuyến đối chiếu 171 tệp. | 26 ca cần Windows, hai ca cần Linux cô lập. [Wheel](evidence/wheel-install/README.md) chưa cung cấp trình cài và gỡ Service. |
+| [f7dd24a](evidence/heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) | Hai lần sửa chính sách sát nhau qua HTTPS. Agent xác nhận bản mới nhất và giữ nguyên thời gian đã dùng. | Chưa chứng minh mọi thay đổi có tác động thật trong 60 giây. |
+| [f6889ab](evidence/command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) | Hồi quy 791 đạt, 28 bỏ qua. Lệnh, lần giao và ACK được kiểm tra ở cả hai phía mốc 90 ngày. | 26 ca Windows, hai ca DNS trên Linux cô lập chưa chạy. Xóa vật lý và nhận diện ID đã dọn còn mở. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

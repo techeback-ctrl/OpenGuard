@@ -2,6 +2,35 @@
 
 Owner direction: consolidate client-only checks at final product acceptance while continuing independent implementation. This is not a release approval.
 
+## Video web trong Lab
+
+**PARTIAL · T070, T085 và T086.** Đã ghi giao diện web của [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87) ngày 12-12-2026 UTC. Tệp bàn giao cục bộ `OpenGuard-Kids-demo-web-Lab-f6889ab.mp4` được lưu ngoài Git. Không đưa video lên GitHub hoặc dịch vụ công cộng. Thời lượng 70,75 giây, H.264 1600 × 900, 12 hình/giây, 849 khung, 1.522.814 byte. Chú thích tiếng Việt, không thu âm. SHA-256 `66cbd8eacd5f1794e3ddf9b8c1ec279994b6954453d0496f15a287ca537f54d6`.
+
+| Giây bắt đầu | Thao tác và điều quan sát được | Đối chiếu |
+|---:|---|---|
+| 0,00 | Dashboard nhận heartbeat từ một thiết bị đã ghép, hiện hồ sơ Mây Xanh và chính sách bản 1. | T055/T063 · FR/AC-010 |
+| 6,00 | Từ Góc của em, gửi yêu cầu thêm 15 phút. Danh sách hiển thị đang chờ. | T054/T062 · FR/AC-003 |
+| 12,67 | Phụ huynh xác nhận và chấp thuận. Trang phản hồi còn chờ Agent xác nhận. | T054/T062 · FR/AC-003 |
+| 19,33 | Agent nhận ADD15 qua WSS, ghi 900 giây vào journal và gửi ACK. Phụ huynh đọc kết quả trên màn hình lệnh. | T056/T064 · FR/AC-011 |
+| 24,83 | Tải lại phản hồi ở phiên trẻ. Yêu cầu đã được chấp thuận và Agent đã xác nhận. | T054/T062 · FR/AC-003 |
+| 30,67 | Phụ huynh chọn khóa, xác nhận rồi gửi. Agent ghi trạng thái khóa thủ công, không cộng giờ. | T056/T064 · FR/AC-011 |
+| 38,42 | Phụ huynh gửi UNLOCK. Agent gỡ khóa thủ công. Journal vẫn có đúng 900 giây đã cộng. | T056/T064 · FR/AC-011 |
+| 46,17 | Báo cáo ngày của trẻ có 180 giây dùng ứng dụng, ba truy vấn DNS, một lần chặn ứng dụng và một lần chặn miền từ lô mẫu. | T072/T079, T074/T081 · FR/AC-005, 028 |
+| 53,92 | Đối chiếu đủ bốn chỉ số trên trang phụ huynh cùng ngày và cùng hồ sơ. | T072/T079, T073/T080 · FR/AC-005, 027 |
+| 61,67 | Hai phiên có cùng sáu mục nhật ký sau khi che định danh. Mở giá trị cũ và mới của quyết định cấp thêm giờ. | T077/T084 · FR/AC-034 |
+
+### Môi trường và cách ghi
+
+Trên macOS 26.6 arm64 25G72, dùng CPython 3.14.5, SQLite 3.54.1, Chrome 158.0.8127.109 và FFmpeg 9.0.2. [Khởi tạo Server](../../tests/integration/test_server_runtime.py) từ DB trống, CA tạm và bảy khóa ngẫu nhiên. Tạo tài khoản và hồ sơ tổng hợp. Ghép một thiết bị bằng mã dùng một lần, lấy chính sách qua HTTPS có pin. Bộ thử tự cấp khóa xác minh từ khóa gốc trong tiến trình thử nghiệm. Dùng heartbeat, kiểm tra chữ ký, journal và bộ tính quota với điều kiện phiên giả lập. Bảy sự kiện mẫu được gửi qua API có xác thực để kiểm tra báo cáo. Không quan sát ứng dụng hay mạng của người dùng.
+
+Dùng [hai hồ sơ Chrome tạm](../../tests/integration/report_browser.py), một phiên phụ huynh đăng nhập bằng mật khẩu, một phiên trẻ bằng [mã web dùng một lần](../../tests/integration/test_child_web_browser.py). Chỉ quay nội dung trang sau xác thực. Thao tác biểu mẫu bằng sự kiện chuột của trình duyệt. Che UUID, mã hồ sơ và IP trong các nút văn bản dùng để ghi hình. Kiểm tra nội dung hiển thị trước từng khung. Cột bên trái là chú thích biên tập. Giữ các trang, kết quả và quyết định thật của bản web. Ghép các đoạn theo trình tự, lược thời gian chuyển cảnh và tạo kết nối. Không dùng thời lượng video để đo ngưỡng độ trễ.
+
+Lần chạy thử đầu dừng vì cổng cô lập của bộ thử không hợp lệ. Lần sau không phân giải được tên localhost trong trình duyệt bị giới hạn mạng. Dùng cổng loopback dành riêng không nhận kết nối và địa chỉ 127.0.0.1 trong chứng chỉ, giữ kiểm tra pin của Agent. Bản chạy thử ngắn đã qua cả mười cảnh. Bản ghi cuối xác nhận lần lượt ADD15, LOCK và UNLOCK trong journal với trạng thái được phép, hạn chế rồi được phép. Hai báo cáo cùng trả `[180, 3, 1, 1]`. Script ghi hình một lần nằm ngoài dự án, SHA-256 `7b77fc9e0312c012216a11b11e5dc08e94e8fa1a9ea87d77ffb8afdd5770a24d`. Dùng ffprobe đếm khung, giải mã toàn bộ bằng `ffmpeg -v error -xerror -i VIDEO.mp4 -map 0:v:0 -f null -` không lỗi, kiểm tra hình đại diện của cả mười cảnh.
+
+Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không phát sinh thay đổi mã sản phẩm hoặc bước RED mới. Hồi quy của [bản nguồn](command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) có 791 bài đạt, 28 bỏ qua. Sau khi quay, đối chiếu lại bằng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_runtime.py::test_separate_server_same_family_two_devices_and_restart tests/integration/test_requests_auth_browser.py tests/integration/test_requests_browser.py tests/integration/test_child_web_browser.py tests/integration/test_report_browser.py tests/integration/test_audit_browser.py tests/integration/test_quota_live.py tests/contract/test_delivery_trace.py` đạt 11/11 trong 12,36 giây.
+
+**Còn thiếu.** Hai trình duyệt cùng máy, Agent dùng dữ liệu và điều kiện Lab. Việc khóa chỉ thể hiện trạng thái logic. Chưa có cảnh hết hạn mức, tác động lên ứng dụng hoặc Internet thật, khôi phục mạng, ghép nối liên máy hoặc cài/gỡ trên Windows. Cần quay bốn tình huống bên dưới trên máy được phép và có review độc lập.
+
 ## Bốn tình huống cần quay trên bản cài thực
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
