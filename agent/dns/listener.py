@@ -1,4 +1,5 @@
 """Scoped loopback DNS listeners with bounded shutdown and worker health."""
+import errno
 import os
 import socket
 import socketserver
@@ -8,6 +9,8 @@ import time
 from contextlib import contextmanager
 
 from agent.dns.wire import read_frame,frame,TIMEOUT,MAX_WIRE
+
+EPHEMERAL_ATTEMPTS = 4
 
 
 class UdpHandler(socketserver.BaseRequestHandler):
@@ -101,19 +104,36 @@ class ListenerPair:
 
 
 @contextmanager
+def _socket_pair(host,port):
+    tcp_type,udp_type = (LabTCP6,LabUDP6) if host=="::1" else (LabTCP,LabUDP)
+    attempts = EPHEMERAL_ATTEMPTS if port==0 else 1
+    for attempt in range(attempts):
+        with tcp_type((host,port),TcpHandler) as tcp:
+            # A port chosen by TCP may already be in use by another UDP owner.
+            try:
+                udp = udp_type(tcp.server_address,UdpHandler)
+            except OSError as error:
+                busy = error.errno==errno.EADDRINUSE or getattr(error,"winerror",None)==10048
+                if not busy or attempt+1==attempts:
+                    raise
+                continue
+            with udp:
+                yield tcp,udp
+            return
+
+
+@contextmanager
 def bound_listeners(resolve,*,host="127.0.0.1",port=0):
     validate_bind(host,port)
-    tcp_type,udp_type = (LabTCP6,LabUDP6) if host=="::1" else (LabTCP,LabUDP)
-    with tcp_type((host,port),TcpHandler) as tcp:
-        with udp_type(tcp.server_address,UdpHandler) as udp:
-            pair = ListenerPair(tcp,udp,resolve)
-            try:
-                pair.start()
-                pair.check()
-                yield pair
-                pair.check()
-            finally:
-                pair.close()
+    with _socket_pair(host,port) as (tcp,udp):
+        pair = ListenerPair(tcp,udp,resolve)
+        try:
+            pair.start()
+            pair.check()
+            yield pair
+            pair.check()
+        finally:
+            pair.close()
 
 
 @contextmanager

@@ -1,12 +1,15 @@
 """Disposable DNS worker lifecycle, real IPv6 transport and rollback."""
+import errno
 import socket
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
+from types import SimpleNamespace
 
 import pytest
 from dnslib import QTYPE,RCODE
 
+from agent.dns import listener
 from agent.dns.listener import LabUDP,listening,bound_listeners
 from agent.dns.service import DnsService
 from agent.policy.domain_rules import DomainState
@@ -132,3 +135,90 @@ def test_public_listener_and_unscoped_service_rejected():
             pytest.fail("non-loopback binding")
     with pytest.raises(ValueError):
         DnsService(("127.0.0.1",5300),lambda:None)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
+def test_ephemeral_bind_releases_partial_tcp_and_keeps_existing_udp(host, monkeypatch):
+    family = socket.AF_INET6 if host == "::1" else socket.AF_INET
+    udp = listener.LabUDP6 if host == "::1" else LabUDP
+    bind = udp.server_bind
+    tried = []
+    with socket.socket(family, socket.SOCK_DGRAM) as other:
+        def collide_once(server):
+            address = server.server_address[:2]
+            tried.append(address)
+            if len(tried) == 1:
+                other.bind(address)
+            bind(server)
+
+        monkeypatch.setattr(udp, "server_bind", collide_once)
+        with bound_listeners(Resolver().handle, host=host) as pair:
+            assert 2 <= len(tried) <= 4
+            assert pair.endpoint == tried[-1] and tried[0] != tried[-1]
+            assert other.getsockname()[:2] == tried[0]
+            with socket.socket(family, socket.SOCK_STREAM) as probe:
+                probe.bind(tried[0])
+            for tcp in (False, True):
+                assert ask(pair.endpoint, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
+        assert_closed(tried[-1])
+    assert_closed(tried[0])
+
+
+@pytest.mark.parametrize("code,expected", [(errno.EADDRINUSE, 4), (errno.EACCES, 1), (errno.EIO, 1)])
+def test_bounded_dns_bind_does_not_retry_other_failures(monkeypatch, code, expected):
+    tried = []
+    def fail(server):
+        tried.append(server.server_address[:2])
+        raise OSError(code, "controlled bind failure")
+
+    monkeypatch.setattr(LabUDP, "server_bind", fail)
+    with pytest.raises(OSError) as error:
+        with bound_listeners(Resolver().handle):
+            pytest.fail("unpaired sockets published")
+    assert error.value.errno == code and len(tried) == expected
+    for address in tried:
+        assert_closed(address)
+
+
+def test_no_retry_of_fixed_port_or_caller(monkeypatch):
+    # Simulate bind failure without ever opening a privileged or fixed port.
+    calls = []
+    def unavailable(address, handler):
+        calls.append(address)
+        raise OSError(errno.EADDRINUSE, "busy")
+    with monkeypatch.context() as patch:
+        patch.setattr(listener, "validate_bind", lambda *_: None)
+        patch.setattr(listener, "LabTCP", lambda address, _: nullcontext(SimpleNamespace(server_address=address)))
+        patch.setattr(listener, "LabUDP", unavailable)
+        with pytest.raises(OSError):
+            with bound_listeners(Resolver().handle, port=53):
+                pytest.fail("fixed port substituted")
+    assert calls == [("127.0.0.1", 53)]
+    with pytest.raises(OSError, match="caller fault"):
+        with bound_listeners(Resolver().handle) as pair:
+            raise OSError(errno.EADDRINUSE, "caller fault")
+    assert_closed(pair.endpoint)
+
+
+@pytest.mark.parametrize("winerror,expect_retry", [(10048, True), (10013, False)])
+def test_windows_simulated_udp_errors_respect_permissions(monkeypatch, winerror, expect_retry):
+    bind = LabUDP.server_bind
+    tried = []
+    def bind_on_retry(server):
+        tried.append(server.server_address[:2])
+        if len(tried) == 1:
+            error = OSError("simulated Windows bind failure")
+            error.winerror = winerror
+            raise error
+        bind(server)
+    monkeypatch.setattr(LabUDP, "server_bind", bind_on_retry)
+    if expect_retry:
+        with bound_listeners(Resolver().handle) as pair:
+            assert pair.endpoint == tried[-1] and len(tried) >= 2
+    else:
+        with pytest.raises(OSError) as error:
+            with bound_listeners(Resolver().handle):
+                pytest.fail("access failure must not be retried")
+        assert error.value.winerror == winerror and len(tried) == 1
+    for address in tried:
+        assert_closed(address)

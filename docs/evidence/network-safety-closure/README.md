@@ -1,5 +1,31 @@
 # Network Safety & DNS Integration Closure — scoped service Lab
 
+## Xung đột cổng tạm giữa TCP và UDP
+
+**P2 và P3 bàn giao · T045/T050, T086, FR/AC-023 · PARTIAL.** Ngày 13-12-2026 giờ Việt Nam, nhánh `codex/ogk-handover-19899db`, từ [a21deda](https://github.com/techeback-ctrl/OpenGuard/commit/a21dedacefa90cf1a119bffce06a5ea541ca6d04). macOS 26.6 arm64 25G72, CPython 3.14.5 và pytest 9.2.0. [Lượt hồi quy trước](../windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) ghi nhận errno 48 trong test_loopback_ptr_diagnostic_local_only. TCP được cấp một số cổng đã có socket UDP sử dụng.
+
+[Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#cổng-tạm-của-dns-lab--t045t050) giới hạn xử lý ở cổng tự chọn. [Listener](../../../agent/dns/listener.py) đóng TCP chưa công bố khi UDP báo EADDRINUSE hoặc WinError 10048, xin lại cổng tối đa ba lần. Không đổi cổng 53, không thử lại lỗi quyền hay thao tác của bên gọi. Hai worker chỉ khởi động khi có đủ cả hai socket.
+
+[Kiểm thử](../../../tests/integration/test_dns_service.py) chủ động giữ cổng UDP bằng socket của bài thử trước khi DNS mở UDP, với 127.0.0.1 và ::1. Xác minh socket giữ chỗ còn nguyên, cổng TCP đầu có thể mở lại, truy vấn school.test nhận NOERROR qua cả hai giao thức ở cổng mới và các socket đều đóng sau thử. Giả lập hai mã lỗi Windows và hai socket cho ca cổng 53. Không mở cổng 53, đổi DNS hệ thống, dùng dữ liệu trẻ hay liên hệ resolver ngoài.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 3 lỗi, 3 đạt, 5 không chọn trong 0,19 giây. Hai lần va chạm thật làm khởi động thất bại và kiểm tra giới hạn thấy chỉ thử một lần. |
+| GREEN | 6/6 đạt trong 0,26 giây. Bổ sung hai ca WinError 10048 và 10013, mô phỏng cả hai giao thức ở cổng cố định. |
+| Hồi quy nhóm | 67/67 đạt trong 26,76 giây, gồm tám ca mới, DNS, quota, tích hợp Core và truy vết. |
+| Hồi quy đầy đủ | 1.160 đạt, 0 lỗi, 28 bỏ qua trong 288,54 giây, mã 0. Cần môi trường Windows cho 26 ca và trình duyệt Linux cô lập cho hai ca. |
+| Kiểm tra sau cập nhật hồ sơ | 5/5 đạt trong 0,48 giây với test_delivery_trace.py và test_spec_kit_checkout.py. Đã kiểm tra 25 liên kết nội bộ mới. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_dns_service.py -k 'ephemeral_bind or bounded_dns_bind or no_retry_of_fixed' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_dns_service.py tests/integration/test_dns_network.py tests/integration/test_dns_existing_session.py tests/integration/test_dns_proxy.py tests/integration/test_dns_safesearch.py tests/integration/test_quota_recovery.py tests/integration/test_product_journey.py tests/integration/test_activity_sources.py tests/unit/test_categories.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách kết quả `shasum -a 256` cho hai tệp Python theo thứ tự đường dẫn ở trên là `e37fae262837e30ddd1619f6ee9e4a1d1df2e11b9375b4d026f3568fbc733bd2`. Đã kiểm tra [gói r12](../windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns). Chưa nghiệm thu trên Windows Client, chưa chứng minh kiểm soát Internet và phục hồi cấu hình mạng trên máy đích. Chưa có đánh giá độc lập.
+
+## Original Lab receipt
+
 Date: 2026-12-11 UTC+7. Branch `001-openguard-kids-mvp`. Source [f55bf93](https://github.com/techeback-ctrl/OpenGuard/commit/f55bf9377111f1368ba6fa06f01b4eb07e11ea9d).
 Related existing FR-006/023–025, AC-006/023–025 and T045–T052; no new normative requirement IDs or formal release approval. Baseline [DNS filtering](../dns-filtering/README.md) source 2e38112: 453 Linux, 257 selected Windows, 3 SCM PASS.
 

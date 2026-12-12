@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P2 và P3 bàn giao · T045/T050 và T086.** [Thử xung đột cổng DNS tạm](../../docs/evidence/network-safety-closure/README.md#xung-đột-cổng-tạm-giữa-tcp-và-udp) trên IPv4 và IPv6 và cập nhật [gói r12](../../docs/evidence/windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns). Không thay đổi ràng buộc cổng cố định. Nghiệm thu mạng và phục hồi trên Windows Client còn mở.
+
 > **P2 và P3 bàn giao · T031/T037, T035/T041, T056/T064 và T057/T065.** [Mở lại kho Core](../../docs/evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) từ chối kho thiếu và giữ nguyên hạn mức đã hết khi trả lại đúng tệp thử. [Gói r11](../../docs/evidence/windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) cho VM được phép. Còn kiểm tra Windows Client, khởi động lại máy và phát hiện snapshot cũ.
 
 > **P2 bàn giao · T044/T049, T045/T050 và T056/T064.** [Kiểm tra lại quyền trong lúc xử lý](../../docs/evidence/safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) ở ứng dụng thử, DNS và lệnh WSS. [Gói r10](../../docs/evidence/windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) đã được kiểm tra ngoại tuyến. Chưa có kết quả tác động và khôi phục trên Windows Client.

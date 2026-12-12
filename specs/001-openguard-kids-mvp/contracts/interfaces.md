@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Cổng tạm của DNS Lab · T045/T050
+
+Khi bộ thử yêu cầu cổng 0, hệ điều hành chọn cổng tạm cho TCP. Nếu UDP cùng địa chỉ và số cổng đang bận, đóng socket TCP chưa công bố rồi xin lại cổng tạm, tối đa bốn lần cấp tính cả lần đầu. Chỉ mở luồng phục vụ khi cả hai giao thức dùng chung địa chỉ và cổng. Không lặp lại thao tác của bên gọi sau khi đã trao quyền sử dụng socket.
+
+Giữ điều kiện hiện có với cổng 53, chỉ thử một lần trong phạm vi được cấp phép. Giữ nguyên lỗi về quyền truy cập, lỗi khác và giới hạn loopback. Không chiếm cổng, không thay đổi resolver hay cấu hình mạng của máy.
+
 ## Mở lại kho của Core trong Lab
 
 T031/T037, T035/T041, T056/T064 và T057/T065. Sau khi xác minh khóa chính sách, chỉ khởi tạo bộ kho cho lần dùng đầu tiên. Khi thư mục runtime đã tồn tại, phải có hàng đợi, sổ lệnh cùng bộ đếm quota và kho chính sách. Không tự thay thế kho thiếu, bảng đã mất hoặc bản ghi trạng thái bắt buộc bằng dữ liệu trống. Dừng trước các luồng đồng bộ nếu không mở lại được. Khi chạy, việc kết nối lại SQLite không tự tạo tệp đã mất. Yêu cầu mở lại của Service Lab (`require_existing`) bao gồm thư mục runtime của máy đã ghép.

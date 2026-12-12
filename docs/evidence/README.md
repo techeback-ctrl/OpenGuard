@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 và P3 bàn giao · Khởi động DNS trên cổng tạm
+
+[Biên bản và lệnh tái hiện](network-safety-closure/README.md#xung-đột-cổng-tạm-giữa-tcp-và-udp) ghi nhận 67/67 ca đạt, gồm va chạm thật trên loopback IPv4 và IPv6. [Gói r12](windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns) đã được xác minh ngoại tuyến. Cổng cố định và lỗi quyền được thử bằng mô phỏng. Còn thiếu nghiệm thu trên Windows Client.
+
 ## P2 và P3 bàn giao · Giữ hạn mức khi khởi động lại
 
 [Kiểm thử 28 ca mất hoặc hỏng kho](windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) gồm mất cặp DB quota và chính sách, mất lô chờ, mất kho thông tin xác thực và kiểm tra không giải mã nội dung lúc đối chiếu. [Gói r11](windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) và hướng dẫn đã cập nhật. Còn thiếu kiểm chứng thời gian sau khi mất điện, ACL và DPAPI trên Windows.
