@@ -78,7 +78,7 @@ jobs:
           $failed = $false
           for ($iteration = 1; $iteration -le 3; $iteration++) {
             Write-Host "Product lifecycle repetition $iteration"
-            python -m tools.windows_lab_pytest -q -s -W error::pytest.PytestUnraisableExceptionWarning tests/integration/test_windows_product.py::test_visible_pairing_and_child_dashboard
+            python -m tools.windows_lab_pytest -q -s -W error::pytest.PytestUnraisableExceptionWarning tests/integration/test_windows_product.py::test_visible_pairing_and_child_dashboard tests/integration/test_windows_product.py::test_dispose_panels_with_inflight_ipc
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }
           if ($failed) { exit 1 }

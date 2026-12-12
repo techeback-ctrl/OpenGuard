@@ -22,7 +22,9 @@ pytestmark=pytest.mark.skipif(sys.platform!="win32" or os.getenv("OGK_WINDOWS_LA
                               reason="explicit hosted Windows synthetic Lab only")
 
 
-def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window):
+def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkeypatch):
+    callback_errors=[]
+    monkeypatch.setattr(window,"report_callback_exception",lambda *args:callback_errors.append(args[0].__name__))
     transport=wire(endpoint,tmp_path)
     pipe="ogk-report-"+uuid.uuid4().hex
     _,issued=issue(lab,endpoint)
@@ -57,6 +59,7 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window):
                 assert ui.closed and ui.job is None and ui.icon.hwnd is None
                 assert ui.setup.closed and ui.setup.future is None and ui.setup.consent is None
         assert product.phase=="stopped" and not product.runtime.running.is_set()
+    assert not callback_errors,callback_errors
 
 
 
@@ -148,3 +151,48 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
         assert product.runtime.dns.endpoint is None
         assert product.runtime.lab_application_admission(ordinary).state=="not_restricted"
         assert_closed(dns)
+
+
+def test_dispose_panels_with_inflight_ipc(window,monkeypatch):
+    """Actual Tk teardown while plain-data worker results are still pending."""
+    import gc
+    import threading
+    import tkinter as tk
+    from agent.tray.setup import SetupPanel
+    from agent.tray.reports import ReportPanel
+    from agent.tray.requests import RequestPanel
+    from agent.service.setup_ipc import UNAVAILABLE as SETUP
+    from agent.service.ipc import UNAVAILABLE as REPORT
+    from agent.sync.request_source import UNAVAILABLE as REQUEST
+
+    errors=[]
+    monkeypatch.setattr(window,"report_callback_exception",lambda *args:errors.append(args[0].__name__))
+    release=threading.Event()
+    entered=[threading.Event() for _ in range(3)]
+    owner=threading.get_ident()
+
+    def held(index,value):
+        assert threading.get_ident()!=owner
+        entered[index].set()
+        if not release.wait(8):
+            raise AssertionError("fixture release not received")
+        return value.copy()
+
+    child=tk.Toplevel(window)
+    setup=SetupPanel(child,SimpleNamespace(status=lambda:held(0,SETUP)))
+    report=ReportPanel(child,lambda _:held(1,REPORT))
+    requests=RequestPanel(child,SimpleNamespace(list=lambda:held(2,REQUEST)))
+    panels=(setup,report,requests)
+    futures=[panel.future for panel in panels]
+    try:
+        wait_ui(window,lambda:all(event.is_set() for event in entered),stage="inflight IPC before UI teardown")
+        child.destroy()
+        assert all(panel.closed and panel.job is None and panel.future is None for panel in panels)
+        assert setup.consent is None and report.period is None and requests.kind is None
+    finally:
+        release.set()
+    wait_ui(window,lambda:all(future.done() for future in futures),stage="late worker replies after teardown")
+    assert [future.result() for future in futures]==[SETUP,REPORT,REQUEST]
+    gc.collect()
+    window.update()
+    assert not errors,errors
