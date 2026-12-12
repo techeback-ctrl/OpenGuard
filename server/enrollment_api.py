@@ -62,6 +62,8 @@ def register_enrollment(app, enrollment, auth):
 
     @app.post("/enroll")
     async def enroll(request: Request):
+        if request.url.scheme!="https" or request.url.query:
+            return reply(status=403)
         if not limiter.allow():
             return reply(status=429)
         fields = {"pairing_code", "device_fingerprint"}
@@ -73,6 +75,8 @@ def register_enrollment(app, enrollment, auth):
 
     @app.post("/auth/device/refresh")
     async def refresh(request: Request):
+        if request.url.scheme!="https" or request.url.query:
+            return reply(status=403)
         data = await body(request, {"refresh_token", "device_id"}, {"refresh_token"})
         if not data or not isinstance(data["refresh_token"], str):
             return reply(status=400)

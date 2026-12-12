@@ -36,10 +36,21 @@ class PinnedHTTPS:
             raise ValueError("unsupported device endpoint")
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             raise ValueError("invalid access credential")
+        return self._exchange(route,{"Authorization":"Bearer "+token,"Accept":"application/json"},data)
+
+    def enrollment(self,route,data):
+        fields={"/enroll":{"pairing_code","device_fingerprint"},
+                "/auth/device/refresh":{"device_id","refresh_token"}}
+        if route not in fields or not isinstance(data,dict) or set(data)!=fields[route]:
+            raise ValueError("unsupported credential exchange")
+        if not all(isinstance(v,str) and 0<len(v)<=256 and v.isascii() for v in data.values()):
+            raise ValueError("invalid credential exchange")
+        return self._exchange(route,{"Accept":"application/json"},data)
+
+    def _exchange(self,route,headers,data):
         context = PinnedContext(self.cafile, self.pin)
         conn = http.client.HTTPSConnection(self.host, self.port, context=context, timeout=5)
         try:
-            headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
             if data is not None:
                 headers["Content-Type"] = "application/json"
             conn.request("POST" if data is not None else "GET", route,
