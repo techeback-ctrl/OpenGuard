@@ -1,7 +1,7 @@
 """Caller-owned quota sampling and independently scheduled authenticated sync."""
 import sqlite3
 from contextlib import closing, contextmanager
-from threading import RLock
+from threading import Lock, RLock
 
 from agent.time.quota import safe_stop
 from agent.policy.app_rules import evaluate
@@ -16,6 +16,7 @@ class QuotaRuntime:
         self.latest = None
         self.latest_version = None
         self.lock = RLock()
+        self.sync_lock = Lock()
         self.epoch = 0
 
     @contextmanager
@@ -40,7 +41,15 @@ class QuotaRuntime:
             return {"status":status,"quota_period":saved["day"] or bootstrap_day,
                     "quota_used_sec":saved["used_sec"]}
 
-    def synchronize(self,token,sample,bootstrap_day):
+    def synchronize(self,token,sample,bootstrap_day,*,reconnect_guard=None):
+        # Only one exchange owns the heartbeat schedule and policy cache at a time.
+        # Never wait for this lock while holding a sampler or credential lock.
+        with self.lock:
+            epoch = self.epoch
+        with self.sync_lock:
+            return self._synchronize(token,sample,bootstrap_day,epoch,reconnect_guard)
+
+    def _synchronize(self,token,sample,bootstrap_day,epoch,guard):
         receipt_tick = None
 
         def received():
@@ -51,9 +60,10 @@ class QuotaRuntime:
         try:
             # The request and policy fetch must not block local observation.
             with self.lock:
-                epoch = self.epoch
+                if epoch != self.epoch or (guard is not None and not guard()):
+                    return False
                 payload = self.heartbeat_payload(sample,bootstrap_day)
-            reply = self.cycle.tick(token,payload,on_receipt=received)
+            reply = self.cycle.tick(token,payload,on_receipt=received,reconnect=guard is not None)
             with self.lock:
                 if epoch!=self.epoch:
                     return False
@@ -62,11 +72,13 @@ class QuotaRuntime:
                         raise ValueError("unverified policy")
                     if receipt_tick is None:
                         raise ValueError("missing authenticated receipt time")
+                    if guard is not None and not guard():
+                        return False
                     self.engine.confirm(reply,received_ns=receipt_tick)
                 elif (self.cycle.heartbeat.state in ("unauthorized","untrusted")
                       or self.cycle.policy_state=="rejected"):
                     raise ValueError("authentication or policy rejected")
-            return True
+            return reply is not None or guard is None
         except (ValueError,KeyError,sqlite3.Error,OSError):
             with self.lock:
                 self.engine.clock.invalidate()

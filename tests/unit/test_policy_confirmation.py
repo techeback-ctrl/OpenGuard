@@ -1,4 +1,8 @@
-"""A second edit while fetching must not turn a cached policy into an authorization."""
+"""Only confirmed policy revisions authorize the current session."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from threading import Event
+
 import pytest
 
 from agent.sync.heartbeat import Heartbeat
@@ -105,3 +109,68 @@ def test_monotonic_regression_while_waiting_for_second_response(tmp_path, monkey
     assert not runtime.synchronize("test", ACTIVE, "2026-12-07")
     assert runtime.cycle.heartbeat.state == "untrusted"
     assert runtime.engine.clock.read() is None
+
+
+@pytest.mark.parametrize("invalidate", [False, True])
+def test_old_inflight_heartbeat_cannot_satisfy_new_reconnect(tmp_path, monkeypatch, invalidate):
+    clock, peer, runtime = compose(tmp_path)
+    received, release, waiting = Event(), Event(), Event()
+    calls = []
+
+    def request(route, token, payload):
+        calls.append(token)
+        if token == "early":
+            received.set()
+            assert release.wait(5)
+        return {"server_time_utc": BASE, "latest_policy_version": 1, "pending_commands": []}
+
+    lock = runtime.sync_lock
+
+    @contextmanager
+    def queued():
+        waiting.set()
+        with lock:
+            yield
+
+    monkeypatch.setattr(peer, "request", request)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(runtime.synchronize, "early", ACTIVE, "2026-12-07")
+        try:
+            assert received.wait(5)
+            monkeypatch.setattr(runtime, "sync_lock", queued())
+            second = pool.submit(runtime.synchronize, "later", ACTIVE, "2026-12-07", reconnect_guard=lambda: True)
+            assert waiting.wait(5)
+            assert pool.submit(runtime.observe, ACTIVE).result(timeout=2)["used_sec"] == 1
+            assert calls == ["early"] and not second.done()
+            if invalidate:
+                runtime.invalidate("power_transition")
+        finally:
+            release.set()
+        assert first.result() is not invalidate
+        assert second.result() is not invalidate
+    assert calls == (["early"] if invalidate else ["early", "later"])
+    assert runtime.eligible(ACTIVE) is not invalidate
+
+
+def test_reconnect_crossing_periodic_boundary_and_monotonic_rollback(tmp_path, monkeypatch):
+    clock, peer, runtime = compose(tmp_path)
+    calls = []
+
+    def request(route, token, payload):
+        calls.append(clock.tick)
+        return {"server_time_utc": BASE + clock.tick, "latest_policy_version": 1, "pending_commands": []}
+
+    monkeypatch.setattr(peer, "request", request)
+    sync = runtime.synchronize
+    assert sync("test", ACTIVE, "2026-12-07")
+    clock.tick = 60*SECOND - 1
+    assert sync("test", ACTIVE, "2026-12-07", reconnect_guard=lambda: True)
+    assert runtime.cycle.heartbeat.next_due == 60
+    clock.tick += 1
+    assert sync("test", ACTIVE, "2026-12-07", reconnect_guard=lambda: True)
+    assert sync("test", ACTIVE, "2026-12-07")
+    assert runtime.cycle.heartbeat.next_due == 120
+    clock.tick -= 1
+    assert not sync("test", ACTIVE, "2026-12-07", reconnect_guard=lambda: True)
+    assert calls == [0, 60*SECOND - 1, 60*SECOND]
+    assert runtime.engine.clock.anchor is None and not runtime.eligible(ACTIVE)

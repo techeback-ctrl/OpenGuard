@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Chính sách khi kết nối lại kênh lệnh
+
+Q2-A–G, T055/T063, T056/T064 và T059/T067, FR/AC-010, 011 và 032. Sau khi kênh lệnh gián đoạn, kể cả lỗi khi mở kênh, Core phải nhận phản hồi heartbeat mới qua HTTPS đã ghim, kiểm tra phiên bản và chữ ký chính sách đúng thiết bị trước khi tiếp tục nhận lệnh mới. Giữ nguyên quyền đối chiếu biên nhận đã ghi khi chưa thể xác nhận chính sách. Không dùng dữ liệu xem trước để ghi tác động. Kiểm tra lại phiên, trạng thái dừng và thông tin xác thực trước khi nhận lệnh.
+
+Không dời kỳ heartbeat kế tiếp khi xác nhận sớm. Tuần tự hóa các lần đồng bộ mà vẫn cho phép lấy mẫu, dừng và thu hồi quyền trong lúc chờ mạng. Mất mạng tạm thời không cấp thêm hiệu lực cho cache 72 giờ. Phản hồi sai hoặc chính sách không xác minh được phải dừng an toàn. Không tự tính thêm quota, tạo sự kiện hoặc thay đổi gói tin trong lần xác nhận.
+
 ## Lệnh đang chờ lúc khởi động Core
 
 T054/T062 và T056/T064, FR/AC-003 và 011, Q1, Q2, Q4 và M10. Khi Core khởi động hoặc nối lại kênh lệnh, chỉ bắt đầu nhận lệnh mới sau khi có mẫu phiên đang hiển thị, thời gian và chính sách đã xác thực đúng thiết bị. Chưa có mẫu hoặc chưa xác nhận chính sách không tạo kết quả từ chối vĩnh viễn cho lệnh đang xếp hàng. Giữ nguyên hạn năm phút, mốc cuối ngày của ADD15 và thứ tự giao lệnh. Kiểm tra lại quyền khi nhận lệnh và trước khi ghi tác động.

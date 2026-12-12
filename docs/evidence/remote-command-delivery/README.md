@@ -1,5 +1,41 @@
 # Remote command delivery and durable ACK — synthetic lab evidence
 
+## Xác nhận chính sách khi nối lại WSS
+
+**P1/P3 bàn giao · PARTIAL.** Q2-A–G, T055/T063, T056/T064 và T059/T067, FR/AC-010, 011 và 032. M04, M10, 2D.1-09, 2D.3-17, 2D.2-23 và 2D.3-22. Từ [bc4ace9](https://github.com/techeback-ctrl/OpenGuard/commit/bc4ace98ae16ddab9876c3b0d8a103e42a913451) trên nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#chính-sách-khi-kết-nối-lại-kênh-lệnh).
+
+### Thử ngắt riêng kênh lệnh
+
+[Ca tích hợp](../../../tests/integration/test_reconnect_policy.py) dùng Core cùng Server và Dashboard API, HTTPS và WSS ghim chứng chỉ, SQLite thật trên loopback. IP LAN, phiên người dùng, Named Pipe, ACL, DPAPI, đồng hồ và lịch gọi các luồng định kỳ được mô phỏng. Chỉ dùng dữ liệu tổng hợp. Ngắt sau phiên WSS đầu và đổi lịch khi mới qua 0,25 giây trên đồng hồ thử. Trước khi ghi lệnh, đo riêng phiên bản cache, phiên bản gắn với giờ đã xác thực và quyết định truy cập mạng.
+
+- Trước sửa, Agent vẫn ghi ADD15 với bản 1 và trạng thái cho phép. Sau sửa, [kênh lệnh](../../../agent/sync/managed.py) yêu cầu [xác nhận mới](../../../agent/time/managed_quota.py) trước khi mở lại WSS. Khi Server đã ban hành bản 2, cả hai phiên bản đều là 2. Khi phụ huynh sửa thêm trong lúc tải, cả hai đều là 3 sau lượt xác nhận bổ sung. Đều giữ giới hạn theo lịch, ghi đúng 900 giây. Lần đồng bộ không thay số giây đã dùng hay tạo sự kiện.
+- [Vòng đồng bộ](../../../agent/time/runtime.py) tuần tự hóa hai luồng gọi mạng. [Kiểm thử đồng thời](../../../tests/unit/test_policy_confirmation.py) giữ phản hồi cũ đang chờ, cho phép lấy mẫu và thử thu hồi quyền trong lúc chờ. Không dùng phản hồi cũ để xác nhận lần mới. Kiểm tra tại 59,999999 giây vẫn giữ kỳ 60 giây, đúng kỳ chỉ trao đổi một lần. Đồng hồ quay lùi làm mất quyền.
+- Mất HTTPS trước phản hồi không kéo dài hiệu lực cũ. Chữ ký sai, mất hiển thị, thay thông tin xác thực, tạm ngưng máy hoặc dừng Service khi chờ không tạo biên nhận hay giao lệnh mới. Khi UI trở lại ở mốc 0,5 giây, bản đã tải phải được xác nhận trước khi ghi lệnh. Lỗi ngay khi mở WSS lần đầu cũng yêu cầu xác nhận trước lần thử tiếp.
+- Mất ACK sau khi ghi ADD15 thì dành một kết nối để đối chiếu trước khi kiểm tra lại chính sách. Lệnh kế tiếp chỉ được áp dụng sau khi đã xác nhận bản 2. Tổng vẫn là 900 giây. Server có thể đã đánh dấu lần giao kế tiếp chưa rõ kết quả trong lúc đối chiếu. Không đổi giao thức, TTL, lệnh hay loại sự kiện.
+
+### Kết quả từng bước
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 7 lỗi trong 18,89 giây. Hai lần ghi trên bản 1, năm lần bỏ qua xác nhận nên không gặp tình huống gián đoạn đã bố trí. |
+| GREEN ban đầu | 7/7 trong 16,23 giây. Bổ sung mất ACK, dừng Service, cạnh tranh đồng bộ và biên thời gian. Nhóm mở rộng đạt 280/280 trong 117,83 giây ở bản trung gian. |
+| RED bổ sung | 3 lỗi, 7 không chọn trong 12,85 giây. Hai lần mở WSS trước xác nhận, một lần chưa nhận ACK sau khi UI hiện lại. |
+| Sau sửa thứ tự | 41/41 trong 57,29 giây. Hoàn tất kiểm tra qua HTTPS trước khi mở kênh để tránh dùng thời hạn 5 giây của bước resume cho việc tải chính sách. Bổ sung ca lỗi mở kênh lần đầu cho lượt đầy đủ. |
+| Hồi quy đầy đủ | 1.205 đạt, 0 lỗi, 28 bỏ qua trong 275,10 giây, mã 0. Có 26 ca cần Windows và hai ca DNS cần trình duyệt Linux cô lập. |
+| Hồ sơ | 52 liên kết nội bộ mới đã đối chiếu. `tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py` đạt 5/5 trong 0,50 giây. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_reconnect_policy.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_reconnect_policy.py tests/unit/test_policy_confirmation.py tests/integration/test_heartbeat.py tests/unit/test_heartbeat_clock.py tests/integration/test_propagation.py tests/integration/test_agent_credentials.py tests/integration/test_offline_sync.py tests/integration/test_quota_live.py tests/unit/test_managed_quota.py tests/integration/test_startup_commands.py tests/integration/test_product_journey.py tests/integration/test_product_lan.py tests/integration/test_managed_commands.py tests/integration/test_commands.py tests/integration/test_pin_rotation.py tests/integration/test_dashboard_commands.py tests/integration/test_requests.py tests/integration/test_request_activity.py tests/integration/test_device_revocation.py tests/integration/test_quota_recovery.py tests/integration/test_core_storage_restart.py tests/unit/test_inflight_decisions.py tests/unit/test_command_journal.py tests/unit/test_command_retention.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_reconnect_policy.py -k 'current_revision or visible_again' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_reconnect_policy.py tests/unit/test_policy_confirmation.py tests/integration/test_startup_commands.py tests/integration/test_product_journey.py tests/integration/test_managed_commands.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+Tám tệp Python thay đổi, tối đa 253 dòng/tệp, 39 dòng/hàm. SHA-256 của danh sách băm theo đường dẫn LC_ALL=C là `31af7bb54fcc4f083c9df7c75db0dca2875d8403477e52e333b887be964f0358`. Wheel kiểm tra 180 tệp, SHA-256 `f8f5be3ec0f6c421370756ddc23de9b462e1e8cb97b23898ccefd2b5437fa8c4`. [Gói r14](../windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) đã kiểm tra ngoại tuyến.
+
+**Còn mở.** Xác nhận theo phiên bản Server trả trong lượt kiểm tra. Nếu thay đổi sau đó khi kênh đang hoạt động, đồng bộ định kỳ vẫn chịu độ trễ mạng. Chưa đo tải khi chỉ WSS lỗi kéo dài, SLA 60 giây và dưới 5 giây trên hai máy, tác động thực, kiểm tra Client hay review độc lập.
+
 ## Lệnh đang chờ khi khởi động lại
 
 **P1/P3 bàn giao · PARTIAL.** T054/T062 và T056/T064, FR/AC-003 và 011, 2D.2-23 và 2D.3-22, liên quan T086. Từ [d8ebf27](https://github.com/techeback-ctrl/OpenGuard/commit/d8ebf276a4605faa77cf398538f7380e881b8a07) trên nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#lệnh-đang-chờ-lúc-khởi-động-core).
@@ -30,7 +66,7 @@ python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
 
 SHA-256 danh sách băm năm tệp Python đã thay đổi theo thứ tự đường dẫn LC_ALL=C là `60bc9df60be6b09ab6bddab7724542ff1c2f3759df248b2a9170a6f91677873d`. Wheel Python kiểm tra 180 tệp, SHA-256 `185151ab3454799cbcd038df9663dff4075d8140070c6d9d48b79232764e42de`. [Gói r13](../windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã kiểm tra ngoại tuyến.
 
-**Còn mở.** Khi chỉ WSS bị ngắt trong cùng tiến trình và chính sách đã xác thực vẫn còn hạn, kiểm tra này chưa bảo đảm phiên bản mới nhất đã về trước lúc nối lại. Chưa đo độ trễ từ xa, thử quyền hạn chế thật, phục hồi hệ điều hành, thử Windows Client hoặc nghiệm thu độc lập.
+**Giới hạn ở r13.** Xem [lần thử tiếp theo](#xác-nhận-chính-sách-khi-nối-lại-wss). Khi chỉ WSS bị ngắt trong cùng tiến trình và chính sách đã xác thực vẫn còn hạn, kiểm tra này chưa bảo đảm phiên bản mới nhất đã về trước lúc nối lại. Chưa đo độ trễ từ xa, thử quyền hạn chế thật, phục hồi hệ điều hành, thử Windows Client hoặc nghiệm thu độc lập.
 
 ## Historical hosted Lab receipt
 

@@ -1,5 +1,7 @@
 # Authenticated heartbeat and policy synchronization — scoped lab evidence
 
+Xem [xác nhận chính sách khi nối lại WSS](../remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) cho lần kiểm tra ngoài lịch, hai yêu cầu đồng thời và thời điểm ngay trước kỳ 60 giây.
+
 ## Hai lần sửa chính sách liên tiếp
 
 T055/T063, T059/T067, T060/T068 · FR/AC-010, 032, 033. Ngày 12-12-2026 UTC, từ [6944627](https://github.com/techeback-ctrl/OpenGuard/commit/6944627da9a6b426988afd2284a5e02c2c96c232), nhánh `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Dữ liệu giả lập, HTTPS và SQLite thật trên cùng máy.

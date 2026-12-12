@@ -41,7 +41,7 @@ class SyncCycle:
             on_receipt()
         return confirmed
 
-    def tick(self, token, payload, *, on_receipt=None):
+    def tick(self, token, payload, *, on_receipt=None, reconnect=False):
         try:
             current = self.policy.cache.current()
         except (ValueError, sqlite3.Error, OSError):
@@ -49,7 +49,7 @@ class SyncCycle:
             return None
         request = {**payload, "device_id": self.policy.cache.device,
                    "policy_version": current["version"] if current else 0}
-        reply = self.heartbeat.tick(token, request)
+        reply = self.heartbeat.tick(token, request, reconnect=reconnect)
         if reply is None:
             if self.heartbeat.state != "online":
                 self.policy_state = "unavailable"

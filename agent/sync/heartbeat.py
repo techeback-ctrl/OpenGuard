@@ -41,16 +41,17 @@ class Heartbeat:
         self.latest_policy_version = None
         return None
 
-    def tick(self, token, payload):
+    def tick(self, token, payload, *, reconnect=False):
         now = self.clock()
         if self.last_tick is not None and now < self.last_tick:
             self.last_tick = now
             self.next_due = now + INTERVAL_SECONDS
             return self._fail("untrusted")
         self.last_tick = now
-        if self.next_due is not None and now < self.next_due:
+        if self.next_due is None or now >= self.next_due:
+            self.next_due = now + INTERVAL_SECONDS
+        elif not reconnect:
             return None
-        self.next_due = now + INTERVAL_SECONDS
         return self._exchange(token, payload)
 
     def confirm_newer(self, token, payload):

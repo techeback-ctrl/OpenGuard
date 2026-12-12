@@ -59,7 +59,8 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
     quota.activity=ActivityProducer(outbox)
     uri=f"wss://{transport.host}:{transport.port}/commands"
     command=RotatingCommandClient(uri,transport.cafile,transport.pin,quota.runtime.engine.journal,
-                                  ready_for_offers=quota.eligible)
+                                  ready_for_offers=quota.eligible,confirm_reconnect=quota.confirm_reconnect,
+                                  ready_for_recheck=quota.ready_for_recheck)
     dns=None
     if dns_upstream is not None:
         from agent.dns.service import DnsService

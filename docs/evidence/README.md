@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P3 bàn giao · Chính sách khi kết nối lại
+
+[Kiểm thử chính sách khi ngắt riêng WSS](remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) đã xác nhận bản 2 hoặc bản 3 trước lệnh mới, giữ nguyên kỳ heartbeat và đối chiếu biên nhận cũ. Đã kiểm tra [gói r14](windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) ngoại tuyến. Chưa đo độ trễ và tác động trên Windows Client.
+
 ## P1 và P3 bàn giao · Lệnh xếp hàng khi khởi động
 
 [Kiểm thử WSS và khởi động lại](remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) giữ lệnh đang chờ đến lúc có chính sách và phiên đã xác minh, đối chiếu ACK cũ trước khi áp dụng lệnh mới. [Gói r13](windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã kiểm tra ngoại tuyến. Còn nghiệm thu liên máy.

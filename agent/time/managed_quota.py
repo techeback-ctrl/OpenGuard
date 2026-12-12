@@ -1,8 +1,10 @@
 """Retain a verified offline policy only during a scoped refresh transport outage."""
 from contextlib import nullcontext
+import time
 
 from agent.sync.credentials import Credentials
 from agent.time.native_runtime import NativeQuota
+from shared.commands import local_day
 
 
 class ManagedQuota(NativeQuota):
@@ -40,6 +42,29 @@ class ManagedQuota(NativeQuota):
     def _trust_lost(self):
         self.runtime.invalidate("credential_unavailable")
         self.clear("credential_unavailable")
+
+    def ready_for_recheck(self):
+        # A signed download can outlive the sample that requested it. A fresh
+        # observation permits checking it again, never applying a command.
+        with self.lock:
+            return self._sample(self.clock()).managed
+
+    def confirm_reconnect(self, token, current):
+        with self.lock:
+            sample, generation = self._sample(self.clock()), self.generation
+            if not sample.managed:
+                return False
+
+        def guard():
+            # Called under the runtime lock. No OS lookup, lock wait or storage here.
+            return generation == self.generation and current()
+
+        day = local_day(time.time_ns() // 1000)
+        confirmed = self.runtime.synchronize(token, sample, day, reconnect_guard=guard)
+        with self.lock:
+            if not confirmed and self.runtime.engine.clock.anchor is None and generation == self.generation:
+                self.clear("policy_confirmation_failed")
+            return confirmed and guard() and self.eligible()
 
     def sync(self,stop,credentials):
         managed = isinstance(credentials, Credentials)

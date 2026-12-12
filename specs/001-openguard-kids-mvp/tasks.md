@@ -2,7 +2,9 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
-> **P1 và P3 bàn giao · T054/T062, T056/T064 và T086.** [Lệnh xếp hàng trước khi khởi động](../../docs/evidence/remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) gồm duyệt thêm giờ, giữ thứ tự, mất ACK và hết hạn trước khi xác thực xong. [Gói r13](../../docs/evidence/windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã thử ngoại tuyến. Còn xác minh phiên bản chính sách khi nối lại, tác động thực và độ trễ trên Windows Client.
+> **P1 và P3 bàn giao · T055/T063, T056/T064, T059/T067 và T086.** [Xác nhận chính sách khi nối lại WSS](../../docs/evidence/remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) sau lỗi mở kênh, đổi lịch, mất hiển thị và mất ACK. Giữ nhịp heartbeat 60 giây trong bộ thử. Đã kiểm tra [gói r14](../../docs/evidence/windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) ngoại tuyến. Còn đo chỉ tiêu liên máy trên Windows 10/11.
+
+> **P1 và P3 bàn giao · T054/T062, T056/T064 và T086.** [Lệnh xếp hàng trước khi khởi động](../../docs/evidence/remote-command-delivery/README.md#lệnh-đang-chờ-khi-khởi-động-lại) gồm duyệt thêm giờ, giữ thứ tự, mất ACK và hết hạn trước khi xác thực xong. [Gói r13](../../docs/evidence/windows-agent-package/README.md#bản-r13-giữ-lệnh-chờ-khi-khởi-động) đã thử ngoại tuyến. Phiên bản lúc nối lại được kiểm tra tiếp ở r14. Còn tác động thực và độ trễ trên Windows Client.
 
 > **P4 bàn giao · T075/T082, T076/T083, FR/AC-029 và 030.** [Dọn biên nhận đã dùng](../../docs/evidence/device-enrollment/README.md#dọn-biên-nhận-đồng-ý-sau-thu-hồi) sau khi kết thúc quản lý thiết bị 90 ngày, giữ nguyên ACK xóa còn chờ. Xem [kiểm kê](../../PRIVACY.md#biên-nhận-đồng-ý-đã-dùng). Còn xác minh toàn vẹn liên kết, vòng đời bản ghi chưa ghép, WAL và nghiệm thu độc lập.
 
