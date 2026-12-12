@@ -56,9 +56,9 @@ def daily_chart(days):
     return "".join(blocks)
 
 
-def receipt_markup(deletion, zone):
+def receipt_markup(deletion, zone,generation=0):
     if deletion is None:
-        return '<p>Chưa có yêu cầu xóa dữ liệu.</p>'
+        return '<p>Biên nhận cũ đã hết hạn hoặc không còn sẵn có.</p>' if generation else '<p>Chưa có yêu cầu xóa dữ liệu.</p>'
     confirmed = deletion["server_status"] == "confirmed"
     label = "Đã xác nhận toàn bộ thiết bị" if confirmed else "Server đã xóa · Còn chờ thiết bị xác nhận"
     rows = "".join(f'<tr><td>{esc(d["device_id"])}</td>'
@@ -76,10 +76,11 @@ def controls(data, csrf, path, zone):
     child = esc(data["child_id"])
     return (f'<section class="panel danger"><h2>Xóa toàn bộ dữ liệu hoạt động của trẻ</h2>'
             f'<p>Không xóa tài khoản, chính sách hoặc quota. Thiết bị offline cần xác nhận khi kết nối lại.</p>'
-            f'{receipt_markup(data["deletion"],zone)}'
+            f'{receipt_markup(data["deletion"],zone,data["generation"])}'
             f'<form id="delete-form" method="post" action="{esc(path)}/delete" data-api="/children/{child}/delete-data">'
             f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
             f'<input type="hidden" name="idempotency_key" value="{uuid4()}">'
+            f'<input type="hidden" name="expected_generation" value="{data["generation"]}">'
             f'<label><input type="checkbox" name="confirmation" value="yes" required> Tôi xác nhận xóa toàn bộ dữ liệu hoạt động hiện tại của trẻ này.</label>'
             f'<button type="submit">Xóa dữ liệu</button></form></section>')
 

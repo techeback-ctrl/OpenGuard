@@ -27,6 +27,7 @@ from server.dashboard_ui import register_dashboard
 from server.parent_policy import ParentPolicies
 from server.parent_policy_api import register_parent_policy
 from server.parent_auth_schema import PARENT_AUTH_MIGRATION
+from server.lifecycle_schema import LIFECYCLE_MIGRATION
 from server.requests import Requests
 from server.request_api import register_requests
 from server.request_ui import register_request_ui
@@ -67,7 +68,11 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
     enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
     with closing(connect(db_path)) as db:
         chain = MIGRATIONS + (ACCESS_MIGRATION,BINDING_MIGRATION,COMMAND_MIGRATION,EVENT_MIGRATION)
-        migrate(db,chain+(PARENT_AUTH_MIGRATION,) if parent_auth_key is not None else chain)
+        if parent_auth_key is not None or event_storage_key is not None:
+            chain+=(PARENT_AUTH_MIGRATION,)
+        if event_storage_key is not None:
+            chain+=(LIFECYCLE_MIGRATION,)
+        migrate(db,chain)
     auth = DeviceAuth(db_path)
     register_enrollment(app, enrollment, auth)
     register_devices(app, Devices(db_path))

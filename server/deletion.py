@@ -6,11 +6,12 @@ from ipaddress import ip_address
 from server.commands import parent_identity
 from server.device_auth import lookup_device, now_us
 from server.events import deletion_state
+from server.deletion_refs import bind,lookup,visible,migrate_refs
 from server.retention import erase_child_activity, create_receipt, complete_receipts
-from shared.commands import valid_command_id
+from shared.commands import valid_command_id,timestamp
 from shared.deletion import confirmation, valid_ack
 from shared.policy import valid_id
-from shared.policy_crypto import open_json, seal_json
+from shared.policy_crypto import seal_json
 
 
 def audit_id(receipt_id):
@@ -45,6 +46,10 @@ class Deletions:
     def __init__(self, events, enrollment, clock=now_us):
         self.events, self.enrollment, self.clock = events, enrollment, clock
         self.key = hmac.digest(events.mac, b"OGK-DELETION-AUDIT-V1", "sha256")
+        with closing(self.events._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            migrate_refs(db,events,self.key,aad)
+            db.commit()
 
     def _csrf(self, session, csrf):
         return (isinstance(session, str) and bool(session) and len(session)<=256 and session.isascii()
@@ -61,16 +66,12 @@ class Deletions:
                               self.key, aad(receipt_id, b"new"))))
 
     def _lookup(self, db, receipt_id):
-        row = db.execute("SELECT actor,child_id,new_values FROM audit_entry WHERE audit_id=?",
-                         (audit_id(receipt_id),)).fetchone()
-        if row is None:
-            return None
-        meta = open_json(row[2], self.key, aad(receipt_id, b"new"))
-        return row[0], row[1], meta["generation"]
+        return lookup(db,self.events,receipt_id)
 
     def issue(self, session, csrf, child, data, source):
         if (not valid_id(child) or not isinstance(data, dict)
-                or set(data)!={"confirmation", "idempotency_key"} or data["confirmation"] is not True
+                or set(data)!={"confirmation", "idempotency_key","expected_generation"} or data["confirmation"] is not True
+                or not timestamp(data["expected_generation"])
                 or not valid_command_id(data["idempotency_key"])):
             return 400, None
         if not self._csrf(session, csrf):
@@ -85,18 +86,26 @@ class Deletions:
             actor = parent_identity(db, session, now)
             if not owns_child(db, actor, child):
                 return 403, None
-            return self._issue(db, actor, child, data["idempotency_key"], source, now)
+            return self._issue(db, actor, child, data["idempotency_key"], source, now,data["expected_generation"])
 
-    def _issue(self, db, actor, child, receipt_id, source, now):
+    def _issue(self, db, actor, child, receipt_id, source, now,expected):
         try:
             old = self._lookup(db, receipt_id)
             if old is not None:
-                if old[:2] != (actor, child):
+                if (old[:2] != (actor, child) or expected!=old[2]-1
+                        or not visible(db,child,old[2],now)):
                     return 409, None
                 return 200, receipt_view(db, receipt_id, child, old[2])
             before = deletion_state(db, child)
+            if before[0]!=expected:
+                return 409,None
+            # If a legacy audit is still present but its receipt was purged,
+            # do not reinterpret this identity as a new deletion.
+            if db.execute("SELECT 1 FROM audit_entry WHERE audit_id=?",(audit_id(receipt_id),)).fetchone():
+                return 409,None
             generation = erase_child_activity(db, child, now)
             create_receipt(db, child, generation, now)
+            bind(db,self.events,receipt_id,actor,child,generation)
             self._audit(db, receipt_id, actor, child, source, now, before, generation)
             result = receipt_view(db, receipt_id, child, generation)
         except ValueError:
@@ -109,9 +118,11 @@ class Deletions:
             return 400, None
         with closing(self.events._connect()) as db:
             db.execute("BEGIN")
-            actor = parent_identity(db, session, self.clock())
+            now=self.clock()
+            actor = parent_identity(db, session, now)
             old = self._lookup(db, receipt_id)
-            if old is None or actor != old[0] or not owns_child(db, actor, old[1]):
+            if (old is None or actor != old[0] or not owns_child(db, actor, old[1])
+                    or not visible(db,old[1],old[2],now)):
                 return 403, None
             return 200, receipt_view(db, receipt_id, old[1], old[2])
 

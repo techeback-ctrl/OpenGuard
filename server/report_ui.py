@@ -26,9 +26,9 @@ async def form_data(request):
                 return None
             raw.extend(chunk)
         pairs = parse_qsl(raw.decode("ascii"), keep_blank_values=True, strict_parsing=True,
-                          max_num_fields=3, errors="strict")
+                          max_num_fields=4, errors="strict")
         result = dict(pairs)
-        if len(pairs)!=3 or set(result)!={"csrf","confirmation","idempotency_key"}:
+        if len(pairs)!=4 or set(result)!={"csrf","confirmation","idempotency_key","expected_generation"}:
             return None
         return result
     except (ValueError, UnicodeError):
@@ -78,7 +78,10 @@ def register_delete_form(app,deletions):
         form = await form_data(request)
         if form is None or form["confirmation"]!="yes":
             return reply(status=400)
-        data = {"confirmation":True,"idempotency_key":form["idempotency_key"]}
+        raw=form["expected_generation"]
+        if not raw.isascii() or not raw.isdecimal() or len(raw)>19:
+            return reply(status=400)
+        data = {"confirmation":True,"idempotency_key":form["idempotency_key"],"expected_generation":int(raw)}
         code,_ = deletions.issue(request.cookies.get("session"),form["csrf"],child_id,data,
                                  request.client.host if request.client else None)
         if code != 200:

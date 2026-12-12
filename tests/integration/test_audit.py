@@ -91,7 +91,7 @@ def test_deletion_audit_scope_and_read_only(lab,endpoint,device,tmp_path):
         lab[1].clock())]))
     route="/children/"+device["child_id"]+"/delete-data"
     headers={"Cookie":"session="+SESSION,"X-CSRF-Token":lab[1].csrf(SESSION)}
-    code,_=post(endpoint,route,{"confirmation":True,"idempotency_key":str(uuid.uuid4())},headers)
+    code,_=post(endpoint,route,{"confirmation":True,"idempotency_key":str(uuid.uuid4()),"expected_generation":0},headers)
     assert code==200
     _,model=get(endpoint,"/child/audit/1",CHILD_SESSION)
     entry=next(row for row in model["entries"] if row["kind"]=="deletion")

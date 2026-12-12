@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfoNotFoundError
 
 from server.commands import parent_identity
 from server.deletion import owns_child, receipt_view
+from server.deletion_refs import visible
 from server.device_auth import digest, lookup_device
 from server.events import deletion_state, subject_aad
 from shared.events import RETENTION_US, valid_subject
@@ -39,9 +40,8 @@ def records(db, service, child, device, lower, first, now):
         yield event
 
 
-def latest_deletion(db, child, generation):
-    if not db.execute("SELECT 1 FROM deletion_receipt WHERE child_id=? AND generation=?",
-                      (child,generation)).fetchone():
+def latest_deletion(db, child, generation,now):
+    if not visible(db,child,generation,now):
         return None
     view = receipt_view(db, None, child, generation)
     return {k:v for k,v in view.items() if k!="receipt_id"}
@@ -68,7 +68,7 @@ def detail(db, service, child, device, period, now, parent=False):
                 deleted_through=cutoff, server_time_utc=now, next_expiry_utc=expires,
                 remaining_seconds=None if expires is None else (expires-now+999999)//1000000)
     if parent:
-        data["deletion"] = latest_deletion(db,child,gen)
+        data["deletion"] = latest_deletion(db,child,gen,now)
     return 200,data
 
 

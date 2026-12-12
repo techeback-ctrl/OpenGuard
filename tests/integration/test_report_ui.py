@@ -66,7 +66,7 @@ def seed(lab, endpoint, device, tmp_path):
 
 def form_values(page):
     return {name:re.search('name="'+name+'" value="([^"]+)"',page).group(1)
-            for name in ("csrf","idempotency_key")}
+            for name in ("csrf","idempotency_key","expected_generation")}
 
 
 def metric(body, name, number):

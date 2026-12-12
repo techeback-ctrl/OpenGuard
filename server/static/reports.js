@@ -64,8 +64,13 @@
       const response = await fetch(form.dataset.api, {
         method: "POST", credentials: "same-origin", cache: "no-store",
         headers: {"Content-Type": "application/json", "X-CSRF-Token": form.elements.csrf.value},
-        body: JSON.stringify({confirmation: true, idempotency_key: form.elements.idempotency_key.value})
+        body: JSON.stringify({confirmation: true, idempotency_key: form.elements.idempotency_key.value,
+          expected_generation: Number(form.elements.expected_generation.value)})
       });
+      if (response.status === 409) {
+        notice.textContent = "Thế hệ xóa đã thay đổi hoặc biên nhận hết hạn. Tải lại trang để xác minh; không tự gửi lại.";
+        return;
+      }
       if (!response.ok) throw new Error("rejected");
       const value = await response.json();
       if (value.receipt_id !== form.elements.idempotency_key.value) throw new Error("receipt");

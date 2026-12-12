@@ -28,7 +28,14 @@ def request_id():
 
 
 def submit(lab, endpoint, child, rid=None, session=SESSION, csrf=None, confirm=True):
-    data = {"confirmation": confirm, "idempotency_key": rid or request_id()}
+    with closing(connect(lab[0])) as db:
+        from server.retention import deletion_state
+        generation=deletion_state(db,child)[0]
+    if rid:
+        code,old=status(endpoint,rid,session)
+        if code==200:
+            generation=old["generation"]-1
+    data = {"confirmation": confirm, "idempotency_key": rid or request_id(),"expected_generation":generation}
     headers = {"Cookie": "session="+session,
                "X-CSRF-Token": lab[1].csrf(session) if csrf is None else csrf}
     return post(endpoint, "/children/"+child+"/delete-data", data, headers)
@@ -229,7 +236,7 @@ def test_delete_transaction_rolls_back_on_audit_failure(lab, device):
     token,child=device["access_token"],device["child_id"]
     assert svc.events.ingest(token,batch([event(device,svc.clock())]))[0]==200
     rid=request_id()
-    args=(SESSION,lab[1].csrf(SESSION),child,{"confirmation":True,"idempotency_key":rid},"127.0.0.1")
+    args=(SESSION,lab[1].csrf(SESSION),child,{"confirmation":True,"idempotency_key":rid,"expected_generation":0},"127.0.0.1")
     with closing(connect(lab[0])) as db:
         db.execute("""CREATE TRIGGER fail_delete_audit BEFORE INSERT ON audit_entry
           WHEN NEW.audit_id LIKE 'deletion:%' BEGIN SELECT RAISE(ABORT,'synthetic fault'); END""")
@@ -245,7 +252,7 @@ def test_delete_transaction_rolls_back_on_audit_failure(lab, device):
 
 def test_concurrent_parent_retry_same_generation(lab, device):
     svc=service(lab)
-    data={"confirmation":True,"idempotency_key":request_id()}
+    data={"confirmation":True,"idempotency_key":request_id(),"expected_generation":0}
     args=(SESSION,lab[1].csrf(SESSION),device["child_id"],data,"127.0.0.1")
     with ThreadPoolExecutor(max_workers=8) as pool:
         results=list(pool.map(lambda _:svc.issue(*args),range(8)))
@@ -273,7 +280,7 @@ def test_expiry_countdown_filters_without_cleanup(lab, device):
 
 def test_unicode_csrf_fails_closed(lab, device):
     svc=service(lab)
-    data={"confirmation":True,"idempotency_key":request_id()}
+    data={"confirmation":True,"idempotency_key":request_id(),"expected_generation":0}
     assert svc.issue(SESSION,"\u2603",device["child_id"],data,"127.0.0.1")[0]==403
 
 def test_local_delete_failure_never_acks(lab, endpoint, device, tmp_path):
@@ -361,7 +368,7 @@ def test_real_delete_upload_race_never_resurrects(lab, device):
     token,child=device["access_token"],device["child_id"]
     data=batch([event(device,svc.clock())])
     args=(SESSION,lab[1].csrf(SESSION),child,
-          {"confirmation":True,"idempotency_key":request_id()},"127.0.0.1")
+          {"confirmation":True,"idempotency_key":request_id(),"expected_generation":0},"127.0.0.1")
     with ThreadPoolExecutor(max_workers=2) as pool:
         upload=pool.submit(svc.events.ingest,token,data)
         deletion=pool.submit(svc.issue,*args)
