@@ -97,6 +97,10 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         app.state.retention_scheduler = server_retention(events, retention_interval)
         register_events(app, events)
         register_deletions(app, Deletions(events, enrollment), Reports(events))
+        from server.child_web import ChildWeb
+        from server.child_web_ui import register_child_web
+        app.state.child_web=ChildWeb(events,enrollment)
+        register_child_web(app,app.state.child_web)
     if policy_keys is not None:
         policies = Policies(db_path,policy_keys,policy_storage_key)
         register_policy(app,policies)

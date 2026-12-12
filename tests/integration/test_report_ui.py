@@ -43,8 +43,13 @@ def parent_api(device, period="day"):
 
 def child_session(lab, device):
     with closing(connect(lab[0])) as db:
+        hashed=digest(CHILD_SESSION)
+        parent=db.execute("SELECT parent_id FROM child WHERE id=?",(device["child_id"],)).fetchone()[0]
+        db.execute("DELETE FROM session WHERE session_id_digest=?",(hashed,))
         db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",
-                   (digest(CHILD_SESSION),device["child_id"],lab[1].clock()+DAY_US))
+                   (hashed,device["child_id"],lab[1].clock()+DAY_US))
+        db.execute("INSERT INTO child_web_binding VALUES (?,?,?,?)",
+                   (hashed,device["device_id"],device["child_id"],parent))
 
 
 def seed(lab, endpoint, device, tmp_path):

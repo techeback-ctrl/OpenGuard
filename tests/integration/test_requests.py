@@ -173,8 +173,14 @@ def test_foreign_scope_revocation_and_no_broad_domain_override(lab,endpoint,devi
     with closing(connect(lab[0])) as db:
         db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
                    (digest("p2-session"),"p2",lab[1].clock()+10**12))
-        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",
-                   (digest("p2-child-session"),"p2-child",lab[1].clock()+10**12))
+    code,issued=issue(lab,endpoint,"p2-child",session="p2-session")
+    assert code==200
+    code,other=post(endpoint,"/enroll",{"pairing_code":issued["pairing_code"],"device_fingerprint":"b"*64})
+    assert code==200
+    with closing(connect(lab[0])) as db:
+        hashed=digest("p2-child-session")
+        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",(hashed,"p2-child",lab[1].clock()+10**12))
+        db.execute("INSERT INTO child_web_binding VALUES (?,?,?,?)",(hashed,other["device_id"],"p2-child","p2"))
     broad=draft(1)
     assert publish(lab,endpoint,device,broad)[0]==201
     data=payload(device,"mistaken_block","domain","game.test")
@@ -218,6 +224,9 @@ def test_request_retention_boundary_and_encrypted_decision(lab,endpoint,device):
     with closing(connect(lab[0])) as db:
         assert db.execute("SELECT count(*) FROM child_request").fetchone()==(0,)
     assert decide(lab,endpoint,ident,"deny")[0]==403
+    # This test advances only retention time, not the HTTP fixture clock;
+    # establish the child session again before testing the old request ID.
+    child_session(lab,device)
     assert create(lab,endpoint,data)[0]==409
 
 

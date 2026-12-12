@@ -29,6 +29,8 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
     ident = esc(child["child_id"])
     devices = "".join(device_row(d,policy_enabled,commands_enabled) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
     report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
+    if reports:
+        report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
     if audit_enabled:
         report+=f'<a href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
     return (f'<section class="panel"><h2>Hồ sơ {ident}</h2><div class="toolbar">{report}'

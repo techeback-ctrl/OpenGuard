@@ -5,7 +5,8 @@ from zoneinfo import ZoneInfoNotFoundError
 from server.commands import parent_identity
 from server.deletion import owns_child, receipt_view
 from server.deletion_refs import visible
-from server.device_auth import digest, lookup_device
+from server.device_auth import lookup_device
+from server.child_web_state import child_identity
 from server.events import deletion_state, subject_aad
 from shared.events import RETENTION_US, valid_subject
 from shared.policy import valid_id
@@ -13,15 +14,6 @@ from shared.policy_crypto import open_json
 from shared.reporting import PERIODS, aggregate, window
 
 MAX_ROWS = 100000
-
-
-def child_identity(db, session, now):
-    if not isinstance(session, str) or not session or len(session)>256 or not session.isascii():
-        return None
-    row = db.execute("""SELECT child_id FROM session WHERE session_id_digest=? AND parent_id IS NULL
-                       AND child_id IS NOT NULL AND expires_at>? AND revoked_at IS NULL""",
-                     (digest(session), now)).fetchone()
-    return None if row is None else row[0]
 
 
 def records(db, service, child, device, lower, first, now):

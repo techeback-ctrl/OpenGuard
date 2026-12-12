@@ -100,6 +100,8 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False,audit_enabled
     title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
     remaining = data["remaining_seconds"]
     request_link = ('<a href="/ui/'+("parent" if parent else "child")+'/requests">Yêu cầu &amp; phản hồi</a>') if requests_enabled else ""
+    if not parent:
+        request_link+='<a href="/ui/child/session">Phiên web / Đăng xuất</a>'
     if audit_enabled:
         audit_route="/ui/parent/"+esc(data["child_id"])+"/audit/1" if parent else "/ui/child/audit/1"
         request_link+=f'<a href="{audit_route}">Lịch sử thay đổi</a>'
