@@ -5,7 +5,7 @@ import uuid
 from threading import RLock
 from contextlib import closing
 
-from shared.commands import valid_command_id
+from shared.commands import timestamp, valid_command_id
 from shared.deletion import deletion_ack
 from shared.events import (ANCHOR_US, BATCH_MAX, QUEUE_MAX, RETENTION_US, domain_allowlist,
                            event_eligible, receipt_for, validate_event, validate_state)
@@ -227,7 +227,19 @@ class Outbox:
 
     def _batch_meta(self, db):
         row = db.execute("SELECT sealed FROM pending_batch WHERE slot=1").fetchone()
-        return None if row is None else open_json(row[0], self.key, self._aad("batch"))
+        if row is None:
+            return None
+        meta = open_json(row[0], self.key, self._aad("batch"))
+        if not isinstance(meta, list) or len(meta) != 3:
+            raise ValueError("invalid persisted batch shape")
+        bid, generation, keys = meta
+        state = self._state(db)
+        if (not valid_command_id(bid) or not timestamp(generation) or state is None
+                or generation != state["current_generation"]
+                or not isinstance(keys, list) or not 1 <= len(keys) <= BATCH_MAX
+                or not all(valid_command_id(key) for key in keys) or len(set(keys)) != len(keys)):
+            raise ValueError("invalid persisted batch metadata")
+        return meta
 
     def _build(self, db, meta):
         bid, gen, keys = meta

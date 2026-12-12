@@ -512,6 +512,26 @@ Storage: RAM preferred; optional encrypted SQLite if needed. Flow: Scoped Server
 | `AGENT.L12.deletion_generation` | `deletion_generation` | invalidate stale generation | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 | `AGENT.L12.earliest_source_expiry` | `earliest_source_expiry` | invalidate aggregates with expired sources | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | C |
 
+### Agent SQLite columns in the Lab
+
+Đường dẫn tương đối từ thư mục riêng của ProductRuntime. [Kiểm tra các kho đang mở](tests/contract/test_agent_inventory.py) dùng SQLite thật với lớp Windows và phản hồi ghép nối giả lập. Chỉ Core Service được thao tác trực tiếp. Mỗi cột `sealed` dùng AES-256-GCM, các cột còn lại cần ACL trên DB, WAL và SHM. Tên nhóm là tham chiếu tới mục đích đã duyệt. Bảng này mô tả những gì có trong mã, không phê duyệt trường mới.
+
+| Tệp | Bảng | Nhóm | Cột và kiểu | Mục đích và nội dung bên trong | Bảo vệ và quyền truy cập | Vòng đời |
+|---|---|---|---|---|---|---|
+| `credentials/credentials.db` | `credential_state` | L01 | `slot INTEGER`, `sealed BLOB` | Một fingerprint ngẫu nhiên và record rỗng hoặc device_id, child_id, refresh_token. Không lưu access token | Core, khóa credential-vault, ràng buộc host, port và pin | Thay record khi xoay khóa truy cập. Xóa khi gỡ và thu hồi trên máy thực còn mở |
+| `runtime/quota/policy.db` | `current_policy` | L02 | `slot INTEGER`, `version INTEGER`, `sealed BLOB` | Một chính sách gồm policy_id, version, scope, quota, schedule, app_rules, domain_rules, safety_constraints, integrity_marker | Core, khóa quota-policy, kiểm tra HMAC và phiên bản | Thay bằng bản mới đã xác minh. Chỉ dùng khi mốc xác thực còn hiệu lực dưới 72 giờ |
+| `runtime/quota/command.db` | `lab_command_state` | L06, L08 | `slot INTEGER`, `sealed BLOB` | manual_locked, bonus_sec, day, last_issued, last_time để giữ hiệu lực lệnh và ngăn cấp lại | Core, khóa quota-journal, phạm vi thiết bị và trẻ | Một trạng thái hiện tại, thưởng chỉ hiệu lực trong ngày. Không dựng lại lịch sử |
+| `runtime/quota/command.db` | `lab_command_receipt` | L08 | `command_id TEXT`, `expires_at INTEGER`, `sealed BLOB`, `confirmed INTEGER` | Cặp command và receipt của [hợp đồng lệnh](shared/commands.py). Kiểm tra UUID, hạn, thiết bị và tác động | Core, khóa quota-journal, ràng buộc ID lệnh | Dọn bản đã xác nhận khi hết hạn, bản chờ tối đa 90 ngày từ issued_at khi xác định được giờ. Xem L08 |
+| `runtime/quota/command.db` | `lab_quota_state` | L06, L07 | `slot INTEGER`, `sealed BLOB` | day, used_sec, floor_us, paid_second, grace_until, last_remaining, clock_anomaly. Tránh tính trùng giây và lặp cảnh báo | Core, khóa quota-journal, mục đích mã hóa riêng | Bộ đếm theo ngày từng máy. Không cấp lại khi xóa lịch sử. Mốc chống lùi giữ qua đổi ngày |
+| `runtime/outbox.db` | `sync_state` | L07, L10, L11 | `slot INTEGER`, `sealed BLOB` | Trạng thái ban đầu rỗng, sau đó device_id, child_id, server_time_utc, current_generation, deleted_through. Suy ra ACK từ trạng thái đã commit | Core, khóa activity, ràng buộc thiết bị và trẻ | Một trạng thái hiện hành, bảo vệ trước retry cũ. Đối soát khi kết nối lại |
+| `runtime/outbox.db` | `outbox_event` | L03, L05, L10 | `event_key TEXT`, `ts INTEGER`, `interval_start INTEGER`, `sealed BLOB` | Mảng gồm sự kiện đúng bảy trường và mốc đầu khoảng. event_key và interval_start phục vụ chống trùng và xóa, tách khỏi ActivityEvent | Core, khóa activity, xác thực cả khóa hàng và hai mốc | Xóa sau ACK hợp lệ, khi xóa đúng phạm vi hoặc khi đủ 90 ngày từ ts |
+| `runtime/outbox.db` | `pending_batch` | L04, L05, L10 | `slot INTEGER`, `sealed BLOB` | Một mảng gồm idempotency_key, deletion_generation và danh sách UUID sự kiện theo thứ tự. Không sao chép nội dung | Core, khóa activity, kiểm tra generation hiện tại, giới hạn và tính duy nhất | Xóa khi ACK, thay generation hoặc mất sự kiện do dọn. Lô hỏng không được gửi |
+| `runtime/outbox.db` | `retention_floor` | L07, L10 | `slot INTEGER`, `sealed BLOB` | Một số nguyên là thời điểm dọn tin cậy cao nhất, ngăn hồi sinh hàng cũ | Core, khóa activity, mục đích mã hóa riêng | Chỉ tăng, không dùng để xác nhận thời gian đã trôi qua khi tắt máy |
+
+Các tệp khóa riêng của cấu hình Lab là `credentials/credential-vault.dpapi`, `runtime/activity.dpapi`, `runtime/quota/quota-journal.dpapi` và `runtime/quota/quota-policy.dpapi`. Khóa xác minh chính sách được truyền riêng vào Core. Việc cấp và luân chuyển khóa này trên Windows còn mở. Hàng Refresh Token ở mục tiếp theo mô tả yêu cầu bảo vệ. Trong bản Lab, DPAPI bảo vệ khóa mã hóa của credential_state, không tạo thêm bản sao refresh token rời.
+
+Không có bảng L09 hoặc L12 trong bốn kho trên. Mốc chính sách xác thực và tham chiếu monotonic còn ở RAM. last_remaining là số dư cục bộ phục vụ cảnh báo, không chứng minh số dư được Server xác nhận. Chưa nghiệm thu khôi phục mốc giờ sau reboot, bảo vệ SID, DPAPI và ACL, xóa vật lý, cấu hình ngoài SQLite hay toàn bộ API/IPC. [Phạm vi phép đo](docs/evidence/privacy-inventory/README.md).
+
 ### Outside SQLite — reviewed storage/security/config
 | Inventory ID | Data | Storage | Purpose | Protection/access | Retention/deletion | DM classification |
 |---|---|---|---|---|---|---|

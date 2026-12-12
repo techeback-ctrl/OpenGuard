@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> **P4 bàn giao · T076/T083, T057/T065.** [Kiểm kê Agent](../../docs/evidence/privacy-inventory/README.md#agent-lab) so sánh SQLite và danh mục, kiểm tra cấu trúc bên trong dữ liệu mã hóa, thử thay đổi schema và lô lỗi. Chưa nghiệm thu DPAPI, quyền hệ thống hoặc toàn bộ AC-030.
+
 > **T056/T064, T075/T082, T076/T083.** [Dọn biên nhận Agent và nối lại WSS](../../docs/evidence/command-retention/README.md) theo Q4-G, có kiểm tra thời gian, phạm vi và lỗi giao dịch. Nghiệm thu lưu trữ toàn hệ thống và Windows còn mở.
 
 > **P3 bàn giao · T002, T046/T051, T086.** [Cài thử wheel](../../docs/evidence/wheel-install/README.md) kiểm tra mô-đun DNS, dữ liệu danh mục và tài nguyên giao diện. Chưa có trình cài Service hay nghiệm thu gỡ trên Windows.

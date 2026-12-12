@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao — Kiểm kê SQLite của Agent
+
+[T076/T083, FR-030/AC-030](privacy-inventory/README.md#agent-lab) bổ sung bốn tệp DB, chín bảng, 23 cột, thử giá trị nhạy cảm trên WAL/SHM và kiểm tra lô chờ đồng bộ trước khi gửi. Bên cấp khóa và ACL Windows dùng mô phỏng.
+
 ## P1 và P4 bàn giao — Kết nối lại sau khi biên nhận hết hạn
 
 [Kiểm thử WSS và dọn định kỳ](command-retention/README.md) cho T056/T064, T075/T082 và T076/T083. Loại biên nhận hết hạn khỏi dữ liệu đồng bộ của Agent, giữ quyền lợi đã ghi và trạng thái khóa. Vòng đời lệnh phía Server còn mở.

@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+## P4 bàn giao — Dữ liệu Agent
+
+T076/T083, FR-030/AC-030 và T057/T065, FR-012/AC-012. [Kiểm thử kho thật với Windows mô phỏng](../../tests/contract/test_agent_inventory.py) đối chiếu [các cột Agent](../../PRIVACY.md#agent-sqlite-columns-in-the-lab) và [biên bản](../../docs/evidence/privacy-inventory/README.md#agent-lab). Phần liên quan 2D.2-30 và DM02/03/06. Không nâng kết quả kiểm thử cục bộ thành nghiệm thu PQG.
+
 ## Đối chiếu biên nhận lệnh sau mất kết nối
 
 FR-011/AC-011 (T056/T064), FR-029/AC-029 (T075/T082), FR-030/AC-030 (T076/T083). [Biên thời gian và dữ liệu sai phạm vi](../../tests/unit/test_command_retention.py), [WSS sau khi quá hạn](../../tests/integration/test_commands.py) và [kết quả](../../docs/evidence/command-retention/README.md). Kiểm tra phần metadata đồng bộ L08 tại Agent. Chưa nghiệm thu vòng đời phía Server hoặc tác động lên ứng dụng và kết nối của Windows.
