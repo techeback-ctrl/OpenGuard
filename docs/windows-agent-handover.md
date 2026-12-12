@@ -4,6 +4,8 @@
 
 ## Prepare an inspectable package
 
+The [offline wheel installation check](evidence/wheel-install/README.md) tests Python packaging, including the DNS service, the 216-entry synthetic catalog and the Server UI. The wheel contains both Agent and Server code, has no declared runtime dependencies and does not configure or register Windows services. Use an isolated environment with no other package named `fixtures`. The independent source ZIP below is still available for inspection.
+
 From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-source.zip`. It writes a new source-only ZIP and SHA-256 manifest from an explicit allowlist (Agent, shared modules, category fixture, this runbook and existing dependency candidate locks). No private state, tokens, keys, CA private material, generated logs, arbitrary files or scripts for automatic installation are included. Do not mistake the ZIP for an MSI/EXE or dependency bundle. Python x64 / pywin32 / Tk and platform-specific dependency closure must be prepared and verified in the authorized client VM; inherit the pinned candidate lock procedure, do not install from an unpinned list.
 
 ## Lab operation (existing disposable SCM harness)

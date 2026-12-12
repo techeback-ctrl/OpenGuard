@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+## P3 bàn giao — Thành phần trong wheel
+
+T002 và T086 hỗ trợ T046/T051, FR-024/AC-024. [Kiểm tra metadata](../../tests/unit/test_bootstrap.py) và [kiểm tra sau khi cài](../../tests/lab/check_installed_wheel.py) chứng minh gói chứa mã DNS cùng danh mục 216 miền tổng hợp. [Kết quả và giới hạn](../../docs/evidence/wheel-install/README.md). Hiệu lực chặn trên Windows, chất lượng danh mục thực và bộ cài cuối còn mở.
+
 ## P1 bàn giao — Server chạy ở tiến trình riêng
 
 [test_server_runtime.py](../../tests/integration/test_server_runtime.py) · [bằng chứng và giới hạn](../../docs/evidence/server-runtime/README.md). Các cặp FR/AC dưới đây chỉ được kiểm tra một phần bằng dữ liệu tổng hợp.

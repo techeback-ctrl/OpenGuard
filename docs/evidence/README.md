@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao — Kiểm tra gói Python
+
+[T002, T046/T051, T086](wheel-install/README.md) tái hiện thiếu sáu mô-đun DNS và danh mục, kiểm tra hai lần build và cài wheel ngoại tuyến vào thư mục trống. Còn thiếu bộ cài và nghiệm thu Windows Client.
+
 ## P1 bàn giao — Server HTTPS/WSS chạy độc lập
 
 [Lệnh vận hành và kết quả](server-runtime/README.md) kiểm tra từ khởi tạo đến khởi động lại, đăng nhập, hai thiết bị giả lập cùng hồ sơ, chữ ký riêng, xin thêm giờ, ACK và đối chiếu báo cáo. Chỉ có loopback. Xem [điều kiện nghiệm thu liên máy](final-product-acceptance.md).

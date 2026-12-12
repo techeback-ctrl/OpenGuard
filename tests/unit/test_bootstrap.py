@@ -23,6 +23,23 @@ def test_project_metadata():
     assert metadata["dependencies"] == []
 
 
+def test_wire_modules_are_discovered_as_regular_packages():
+    discovery = project_metadata()["tool"]["setuptools"]["packages"]["find"]
+    assert discovery["namespaces"] is False
+    assert "agent.*" in discovery["include"]
+    for package in ("agent", "server", "shared"):
+        for source in (ROOT / package).rglob("*.py"):
+            assert (source.parent / "__init__.py").is_file(), source.relative_to(ROOT)
+
+
+def test_wheel_includes_only_required_catalog_data():
+    settings = project_metadata()["tool"]["setuptools"]
+    assert "fixtures" in settings["packages"]["find"]["include"]
+    assert (ROOT / "fixtures" / "__init__.py").is_file()
+    assert settings["package-data"]["fixtures"] == ["domain_categories.csv"]
+    assert settings["include-package-data"] is False
+
+
 def test_pytest_configuration():
     config = project_metadata()["tool"]["pytest"]["ini_options"]
     assert config["testpaths"] == ["tests"]
