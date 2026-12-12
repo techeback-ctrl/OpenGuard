@@ -71,8 +71,12 @@ class ProductWindow:
         if self.icon.poll():
             self.window.deiconify()
             self.window.lift()
-        message=("Biểu tượng Notification Area đang hoạt động."
-                 if self.icon.ready else "Không xác nhận được biểu tượng. OGK tạm dừng quan sát và hạn chế.")
+        if self.icon.stopped:
+            message = "Đã dừng quản lý. Hãy hiện biểu tượng OGK trên thanh tác vụ rồi mở lại Trạng thái."
+        elif not self.icon.ready:
+            message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
+        else:
+            message = "Đã kiểm tra vị trí biểu tượng OGK trên thanh tác vụ."
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 

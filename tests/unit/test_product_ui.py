@@ -10,6 +10,8 @@ def test_icon_failure_disables_visible_scope():
             return {"visible":True,"foreground":True,"locked":False,"idle_sec":1,"sampled_ns":7}
     class Icon:
         ready=False
+        def visible(self):
+            return self.ready
     icon=Icon()
     sampler=VisibleSampler(Sampler(),icon)
     value=sampler.read()

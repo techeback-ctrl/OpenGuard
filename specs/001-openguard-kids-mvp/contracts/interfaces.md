@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Kiểm tra hiển thị trước khi lấy mẫu
+
+I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Trong Status UI Lab, đăng ký biểu tượng hoặc thấy tiến trình Explorer chưa đủ để cấp quyền. Trước và sau khi đọc phiên, kiểm tra biểu tượng của chính cửa sổ trên thanh tác vụ. Nếu không xác nhận được, không đọc thêm foreground hay thời gian nhàn rỗi và thay mẫu bằng trạng thái không hiển thị. Không lưu tọa độ, định danh cửa sổ ngoài hay hình ảnh. Cửa sổ Trạng thái, tài khoản và các điều kiện quản lý hiện có vẫn bắt buộc.
+
+Khi mất dấu biểu tượng, báo dừng trên giao diện, chỉ thử khôi phục công khai có giới hạn. Không cho thông báo Explorer khởi động lại gây vòng lặp. Hết lượt mà không xác nhận được thì dừng quản lý trong phiên Trạng thái này. Không tự khởi chạy tiến trình, thay tùy chọn hiển thị của Windows hoặc thay đổi SCM. Không dùng phép thử hình học làm nghiệm thu người dùng nhìn thấy biểu tượng.
+
 ## Một hàng đợi cho các tab Góc của em
 
 T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084, FR/AC-008, 003, 005, 028 và 034. Báo cáo, yêu cầu, lịch sử và cấp mã web dùng một Named Pipe phục vụ từng giao dịch. Trong mỗi cửa sổ Dashboard, chỉ một thao tác được dùng đường ống này tại một thời điểm, không chặn luồng giao diện. Phiên, PID Service, danh tính đầu ống và quyền vẫn phải được kiểm tra khi thực hiện. Giữ riêng kênh Status UI, ghép nối và lấy mẫu.

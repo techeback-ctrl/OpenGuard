@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 và P3 bàn giao · Dừng quản lý khi mất biểu tượng
+
+[Kiểm tra từ biểu tượng tới Core](windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) gồm lỗi Explorer, thay thanh tác vụ, giới hạn khôi phục và hiệu lực mẫu 900 mili giây. [Gói r16](windows-agent-package/README.md#bản-r16-kiểm-tra-biểu-tượng-trạng-thái) đã được kiểm tra ngoại tuyến. Chưa xác minh biểu tượng trên Windows Client hoặc tự dừng Service.
+
 ## P3 và P4 bàn giao · Giao diện Góc của em
 
 [Kiểm tra báo cáo tải chậm](windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em) bao gồm hủy công việc đang chờ, thay PID Service, ẩn tab web và thử lại thủ công cùng mã yêu cầu. [Gói r15](windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) đã được kiểm tra ngoại tuyến. Bài mới dùng Tk và Named Pipe thật cần Windows.

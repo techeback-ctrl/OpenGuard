@@ -28,6 +28,14 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ## Lab operation (existing disposable SCM harness)
 
+### Verify Status UI before collecting a sample
+
+On an authorized Windows 10/11 x64 Client VM, use the dedicated interactive Standard User with a visible taskbar and consented adult operator. Verify that the OGK icon is actually visible on the taskbar and that the Status window is open. Record the Windows build, display scaling and result without recording other applications or personal data. Include a separate negative check with the icon hidden or obscured. A taskbar handle or a successful icon registration alone cannot establish visibility.
+
+The Lab UI checks the icon's rectangle and taskbar at the center and corners before and after sampling. It suspends management if the check fails. The UI allows one registration retry after two seconds and stops management for this UI session if it cannot verify recovery within the following two seconds. A stopped UI does not silently resume. Check visibility and reopen Status manually in the authorized Lab. This does not stop SCM or prove native policy rollback. Test auto-hide, overflow, display changes and Explorer restart separately.
+
+In the trusted checkout with the Windows Lab environment already authorized, run the isolated `python -B -m pytest -p no:cacheprovider -q tests/lab/test_visibility.py -ra` check. It requires the existing `OGK_WINDOWS_LAB=1` opt-in. It removes only its own temporary notification icon, verifies that sampling stops while the taskbar remains present and checks the bounded recovery. It does not change taskbar settings. A skipped check or geometry result cannot establish human visibility. See [local checks and limits](evidence/windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu).
+
 ### Restart with existing state
 
 An explicitly reopened, paired SCM Lab fixture needs the original runtime directory. If the credential vault, quota counters, command receipts, policy store or outbox are missing or inconsistent, stop the run. Preserve the protected files and let the authorized lab administrator investigate. Never delete the remaining state, copy a database from another device or request a fresh quota to get past the error.

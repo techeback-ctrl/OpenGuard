@@ -1,13 +1,51 @@
 """Native visible notification-area entry; failure never enables hidden monitoring."""
+import ctypes
+from ctypes import wintypes
 import time
 import uuid
+
+RETRY_SECONDS = 2
+
+
+class IconIdentifier(ctypes.Structure):
+    """NOTIFYICONIDENTIFIER for our HWND, uID 0 and GUID_NULL."""
+    _fields_ = [("cbSize", ctypes.c_uint32), ("hWnd", wintypes.HWND),
+                ("uID", ctypes.c_uint32), ("guidItem", ctypes.c_uint32 * 4)]
+
+
+def icon_bounds(hwnd):
+    get_rect = ctypes.windll.shell32.Shell_NotifyIconGetRect
+    get_rect.argtypes = [ctypes.POINTER(IconIdentifier), ctypes.POINTER(wintypes.RECT)]
+    get_rect.restype = ctypes.c_int32
+    target = IconIdentifier(ctypes.sizeof(IconIdentifier), hwnd, 0)
+    rect = wintypes.RECT()
+    if get_rect(ctypes.byref(target), ctypes.byref(rect)) != 0:
+        return None
+    return rect.left, rect.top, rect.right, rect.bottom
+
+
+def on_taskbar(gui, shell, bounds):
+    if not shell or not bounds or not gui.IsWindowVisible(shell):
+        return False
+    left, top, right, bottom = bounds
+    x1, y1, x2, y2 = gui.GetWindowRect(shell)
+    if not (x1 <= left < right <= x2 and y1 <= top < bottom <= y2):
+        return False
+    points = (((left + right)//2, (top + bottom)//2), (left, top), (right-1, top),
+              (left, bottom-1), (right-1, bottom-1))
+    for point in points:
+        window = gui.WindowFromPoint(point)
+        if not window or (window != shell and not gui.IsChild(shell, window)):
+            return False
+    return True
 
 
 class NotificationIcon:
     def __init__(self):
         self.ready,self.restore,self.hwnd,self.atom=False,False,None,None
         self.name="OGKStatus-"+uuid.uuid4().hex
-        self.shell,self.last_attempt=None,0.
+        self.shell, self.registered = None, False
+        self.stopped, self.retried, self.deadline = False, False, None
         self._create()
 
     def _create(self):
@@ -26,6 +64,7 @@ class NotificationIcon:
             self.hwnd=win32gui.CreateWindow(self.atom,"OGK Status",0,0,0,0,0,0,0,self.instance,None)
             self.icon=win32gui.LoadIcon(0,win32con.IDI_APPLICATION)
             self._add()
+            self._validate()
         except Exception:
             self.close()
 
@@ -33,10 +72,9 @@ class NotificationIcon:
         import win32con
         import win32gui
 
-        self.ready=False
-        if self.hwnd is None:
+        self.ready, self.registered = False, False
+        if self.hwnd is None or self.stopped:
             return
-        self.last_attempt=time.monotonic()
         try:
             self.shell=win32gui.FindWindow("Shell_TrayWnd",None)
             if not self.shell:
@@ -44,17 +82,46 @@ class NotificationIcon:
             value=win32gui.Shell_NotifyIcon(win32gui.NIM_ADD,
                 (self.hwnd,0,win32gui.NIF_ICON|win32gui.NIF_MESSAGE|win32gui.NIF_TIP,
                  win32con.WM_USER+20,self.icon,"OpenGuard Kids - mo cua so trang thai"))
-            self.ready=value is not False
+            self.registered = value is None or bool(value)
         except Exception:
-            self.ready=False
+            self.registered = False
+
+    def _lost(self):
+        self.ready, self.restore = False, False
+        if self.deadline is None:
+            self.deadline = time.monotonic() + RETRY_SECONDS
+        return False
+
+    def _stop(self):
+        self.ready, self.restore, self.stopped = False, False, True
+        return False
+
+    def _validate(self):
+        import win32gui
+
+        if self.stopped or self.hwnd is None:
+            return False
+        try:
+            if (self.registered and self.shell and win32gui.FindWindow("Shell_TrayWnd", None) == self.shell
+                    and on_taskbar(win32gui, self.shell, icon_bounds(self.hwnd))):
+                self.ready, self.retried, self.deadline = True, False, None
+                return True
+        except Exception:
+            pass
+        return self._lost()
+
+    def visible(self):
+        # Only the UI poll can re-enable a lost icon. A sampler may withdraw it.
+        return self.ready and self._validate()
 
     def _message(self,hwnd,message,wparam,lparam):
         import win32con
         import win32gui
 
         if message==self.restart:
-            if hwnd==self.hwnd:
-                self._add()
+            if hwnd==self.hwnd and not self.stopped:
+                self.registered = False
+                self._lost()
             return 0
         if message==win32con.WM_USER+20:
             if (hwnd==self.hwnd and self.ready
@@ -64,24 +131,35 @@ class NotificationIcon:
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)
 
     def poll(self):
-        if self.hwnd is None:
+        if self.hwnd is None or self.stopped:
             return False
         import win32gui
 
+        if self.deadline is not None:
+            last = self.deadline if self.retried else self.deadline + RETRY_SECONDS
+            if time.monotonic() >= last:
+                return self._stop()
         try:
-            win32gui.PumpWaitingMessages()
-            shell=win32gui.FindWindow("Shell_TrayWnd",None)
-            if not shell or shell!=self.shell:
-                self.ready=False
-            if not self.ready and shell and time.monotonic()-self.last_attempt>=2:
-                self._add()
+            if win32gui.PumpWaitingMessages():
+                return self._stop()
+            self._validate()
         except Exception:
-            self.ready=False
+            return self._lost()
+        if not self.ready and time.monotonic() >= self.deadline:
+            if self.retried:
+                return self._stop()
+            self.retried = True
+            self.deadline += RETRY_SECONDS
+            self._add()
+            if time.monotonic() >= self.deadline:
+                return self._stop()
+            self._validate()
         value,self.restore=self.restore,False
         return value
 
     def close(self):
         self.ready,self.restore=False,False
+        self.stopped, self.registered = True, False
         import win32gui
 
         if self.hwnd is not None:
@@ -107,7 +185,9 @@ class VisibleSampler:
         self.sampler,self.icon=sampler,icon
 
     def read(self):
-        value=self.sampler.read()
-        if not self.icon.ready:
-            value.update(visible=False,foreground=False,idle_sec=300)
-        return value
+        if self.icon.visible():
+            value = self.sampler.read()
+            if self.icon.visible():
+                return value
+        return {"visible":False, "locked":True, "foreground":False,
+                "idle_sec":300, "sampled_ns":time.monotonic_ns()}

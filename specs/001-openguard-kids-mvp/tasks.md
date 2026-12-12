@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P2 và P3 bàn giao · T007/T018, T009/T020, FR/AC-001 và 008.** [Kiểm tra biểu tượng trước và sau khi lấy mẫu](../../docs/evidence/windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) và [gói r16](../../docs/evidence/windows-agent-package/README.md#bản-r16-kiểm-tra-biểu-tượng-trạng-thái). [Bài kiểm tra Client](../../tests/lab/test_visibility.py) đã có tại đường dẫn T007. Chưa chạy bài này. I-01, F5, S09 và S11 còn mở, gồm hiển thị thật, thông báo khởi động và tự dừng Service.
+
 > **P3 và P4 bàn giao · T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084.** [Các tab Góc của em](../../docs/evidence/windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em) dùng một hàng đợi cho cùng đường ống. Đã thử đổi PID, mất phản hồi, ẩn tab và đóng cửa sổ trong [gói nguồn r15](../../docs/evidence/windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) bằng mô phỏng. Còn thử [Named Pipe với báo cáo chậm](../../tests/integration/test_windows_product.py) và nghiệm thu hai vai trò trên Windows Client.
 
 > **P1 và P3 bàn giao · T055/T063, T056/T064, T059/T067 và T086.** [Xác nhận chính sách khi nối lại WSS](../../docs/evidence/remote-command-delivery/README.md#xác-nhận-chính-sách-khi-nối-lại-wss) sau lỗi mở kênh, đổi lịch, mất hiển thị và mất ACK. Giữ nhịp heartbeat 60 giây trong bộ thử. Đã kiểm tra [gói r14](../../docs/evidence/windows-agent-package/README.md#bản-r14-xác-nhận-chính-sách-trước-khi-nối-lại-wss) ngoại tuyến. Còn đo chỉ tiêu liên máy trên Windows 10/11.

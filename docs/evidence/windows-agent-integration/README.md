@@ -1,5 +1,44 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Biểu tượng Trạng thái và quyền lấy mẫu
+
+**P2/P3 bàn giao · PARTIAL.** I-01, NT1, F5, T007/T018 và T009/T020, FR/AC-001 và 008, 2D.2-15 và 2D.3-06. Nhánh `codex/ogk-handover-19899db`, đầu vào [9bb88e0](https://github.com/techeback-ctrl/OpenGuard/commit/9bb88e06774d22f46673e5826e92e3cc7346215d). Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1 và pytest 9.2.0. [Hợp đồng hiển thị](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-hiển-thị-trước-khi-lấy-mẫu).
+
+### Mất biểu tượng khi thanh tác vụ vẫn còn
+
+Bản trước vẫn cho phép lấy mẫu sau khi biểu tượng biến mất giữa hai lần kiểm tra thanh tác vụ. [Status UI](../../../agent/tray/product.py) hiện phân biệt đã xác nhận vị trí, đang tạm dừng và đã dừng quản lý trong phiên này. Không tự bật tùy chọn của Windows, khởi chạy tiến trình hay ghi tọa độ vào nhật ký.
+
+- [Bộ kiểm tra](../../../agent/tray/notification.py) gọi [Shell_NotifyIconGetRect](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shell_notifyicongetrect) cho [định danh](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyiconidentifier) của cửa sổ đang chạy, uID 0 và GUID rỗng. Yêu cầu S_OK và hình chữ nhật có diện tích nằm trọn trong thanh tác vụ hiện tại. [IsWindowVisible](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindowvisible) có thể vẫn đúng khi bị che. Kiểm tra thêm tâm và bốn góc bằng [WindowFromPoint](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-windowfrompoint) và [IsChild](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-ischild). Các phép thử này chưa chứng minh người dùng thực sự nhìn thấy biểu tượng.
+- Trước khi đọc trạng thái phiên, thiếu xác nhận thì bỏ qua lần đọc. Mất xác nhận ngay sau khi đọc thì bỏ kết quả. Cả hai trường hợp trả mẫu trung tính với `visible=false`, `locked=true` và mốc monotonic. Các kiểm tra cửa sổ Trạng thái, tài khoản, phiên và chính sách vẫn áp dụng.
+- Trong Lab, thử đăng ký lại một lần sau 2 giây, cho thêm tối đa 2 giây xác nhận. Qua 4 giây kể từ lần đầu mất hoặc nhận WM_QUIT qua [PumpWaitingMessages](https://timgolden.me.uk/pywin32-docs/win32gui__PumpWaitingMessages_meth.html), ngừng cấp quyền đến khi người dùng mở lại Trạng thái. Explorer khởi động lại không đặt lại hạn. Đây là lựa chọn thử nghiệm cần đo trên Client, chưa thành ngưỡng nghiệm thu. Cờ dừng của UI không tự dừng Core Service hay can thiệp SCM.
+
+### Kiểm thử quyền lấy mẫu
+
+[Kiểm thử đơn vị](../../../tests/unit/test_notification_visibility.py) mô phỏng Tk, pywin32, đồng hồ và phiên. Dùng SQLite, chữ ký, quota và luồng xử lý `quota_request` thật với dữ liệu tổng hợp. Khi nhận mẫu mất hiển thị, Core ngừng thu thập, không cho áp dụng lệnh mới và trả quyết định dừng an toàn cho ứng dụng và mạng. Nếu mất IPC, mẫu trước hết hiệu lực ở đúng 900 mili giây. Khôi phục biểu tượng vẫn cần mẫu hợp lệ mới. Khóa thủ công còn nguyên, thời gian đã dùng không tăng. Không đóng tiến trình, cấu hình mạng hay thu thập hoạt động thật.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 16 lỗi trong 0,06 giây. Chọn lại 6 ca, cả 6 lỗi và 10 không chọn trong 0,09 giây. Vẫn gọi bộ đọc, bỏ qua vị trí biểu tượng, đăng ký 6 lần thay vì 2. |
+| GREEN | 21/21 đạt cùng [kiểm thử giao diện](../../../tests/unit/test_product_ui.py) trong 0,12 giây. |
+| RED bổ sung | 3 lỗi, 16 không chọn trong 0,07 giây với WM_QUIT, lỗi xử lý thông điệp kéo dài và quá hạn kiểm tra. |
+| GREEN bổ sung | 24/24 đạt trong 0,12 giây. Sau khi bổ sung tình huống mất IPC, phục hồi, tọa độ âm và nhãn giao diện, 27/27 ca riêng đạt trong 2,47 giây. |
+| Hồi quy nhóm | 153 đạt và 7 ca Windows bỏ qua trong 20,76 giây. |
+| Hồi quy đầy đủ | 1.247 đạt, 0 lỗi, 30 bỏ qua trong 275,55 giây, mã 0. Có 28 ca cần Windows, gồm bài mới về mất biểu tượng, và 2 ca cần trình duyệt Linux cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py -k 'lost_between_polls and missing or loop or at_initialization or messages or own_registered or alone' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py tests/unit/test_product_ui.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py -k 'pump or missing_poll' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_notification_visibility.py tests/lab/test_visibility.py tests/unit/test_product_ui.py tests/unit/test_native_quota.py tests/unit/test_inflight_decisions.py tests/unit/test_app_rules.py tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/integration/test_windows_product.py tests/integration/test_windows_quota_native.py tests/integration/test_product_journey.py tests/unit/test_agent_bundle.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách băm của 5 tệp Python thay đổi theo thứ tự LC_ALL=C là `16a531966f4481d76ef7d49ecea9f5313c14f6c8fdf96105d4233d68e187d67d`. Tối đa 308 dòng/tệp và 36 dòng/hàm. Wheel thử nghiệm khớp 180 tệp, SHA-256 `7cb50bff9db2502fa0c5fdc7714d3589d51dcf50e80948d9689c980954026bc2`. [Gói r16](../windows-agent-package/README.md#bản-r16-kiểm-tra-biểu-tượng-trạng-thái) đã kiểm tra ngoại tuyến.
+
+**Windows Client NOT RUN.** [Ca tương tác](../../../tests/lab/test_visibility.py) chỉ tạm gỡ biểu tượng của chính fixture, dùng mẫu tổng hợp và yêu cầu Client x64, Standard User cùng quyền Lab như [hướng dẫn](../../windows-agent-handover.md#verify-status-ui-before-collecting-a-sample). Chưa kiểm chứng vùng tràn, tự ẩn, DPI, đa màn hình, đổi phiên, Explorer khởi động lại, thông báo lúc khởi động và tự dừng Core sau khi phục hồi thất bại. S09–S12, nghiệm thu F5 và đánh giá độc lập vẫn mở.
+
 ## Hàng đợi cho các tab Góc của em
 
 **P3/P4 bàn giao · PARTIAL.** T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084. FR/AC-008, 003, 005, 028, 034. M02, M10, M11 và phần giao diện của 2C-24, 2C-25, 2C-26. Từ [d626f3b](https://github.com/techeback-ctrl/OpenGuard/commit/d626f3bcdcd31e07eeacfb52fd7436a210fe2bfc) trên nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#một-hàng-đợi-cho-các-tab-góc-của-em).
