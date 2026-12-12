@@ -1,5 +1,8 @@
 # Traceability & Acceptance Matrix
 
+**Windows Agent scoped integration trace:** FR-009 -> test_agent_credentials.py/test_windows_credentials.py; FR-001/004/005/008/042 -> test_setup_ipc.py/test_product_ui.py/test_windows_product.py/test_scm_product.py; FR-011/038/040/044 -> test_managed_commands.py/test_managed_quota.py and credential vault tests. [Receipt](../../docs/evidence/windows-agent-integration/README.md). Core hosted GREEN; full product AC remains OPEN.
+
+
 **Child request scoped trace (core executed; final pending):** FR-003/AC-003/T054,T062 -> test_requests.py (both kinds, owner, duplicate, atomic effect/audit), test_requests_browser.py (child/parent UI), test_requests_auth_browser.py (actual parent login, device request, WSS ACK), test_windows_requests.py/test_request_ipc.py (scoped native IPC); FR-027/028/043 and F4/F5 integration. [Receipt](../../docs/evidence/child-request-approval/README.md). Core 498 Linux PASS, no formal AC elevated before final evidence.
 
 

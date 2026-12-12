@@ -1,4 +1,5 @@
 """Native visible notification-area entry; failure never enables hidden monitoring."""
+import time
 import uuid
 
 
@@ -6,6 +7,7 @@ class NotificationIcon:
     def __init__(self):
         self.ready,self.restore,self.hwnd,self.atom=False,False,None,None
         self.name="OGKStatus-"+uuid.uuid4().hex
+        self.shell,self.last_attempt=None,0.
         self._create()
 
     def _create(self):
@@ -32,7 +34,11 @@ class NotificationIcon:
         import win32gui
 
         self.ready=False
+        self.last_attempt=time.monotonic()
         try:
+            self.shell=win32gui.FindWindow("Shell_TrayWnd",None)
+            if not self.shell:
+                return
             value=win32gui.Shell_NotifyIcon(win32gui.NIM_ADD,
                 (self.hwnd,0,win32gui.NIF_ICON|win32gui.NIF_MESSAGE|win32gui.NIF_TIP,
                  win32con.WM_USER+20,self.icon,"OpenGuard Kids - mo cua so trang thai"))
@@ -60,6 +66,11 @@ class NotificationIcon:
 
         try:
             win32gui.PumpWaitingMessages()
+            shell=win32gui.FindWindow("Shell_TrayWnd",None)
+            if not shell or shell!=self.shell:
+                self.ready=False
+            if not self.ready and shell and time.monotonic()-self.last_attempt>=2:
+                self._add()
         except Exception:
             self.ready=False
         value,self.restore=self.restore,False

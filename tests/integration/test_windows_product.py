@@ -47,12 +47,80 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window):
                 assert ui.child is not None and ui.child!=window
                 assert ui.setup.code.get()=="" and not ui.setup.consent.get()
                 assert set(clients.setup.status())==set(ui.setup.model)
-                assert clients.requests.list()["status"]=="online"
+                wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
                 ui.close_child()
                 assert ui.child is None and window.winfo_viewable()
                 window.withdraw()
                 wait_ui(window,lambda:product.runtime.quota.status()["mode"]=="safe_stop",stage="hidden status releases Lab scope")
             finally:
-                ui.icon.close()
                 ui.close_child()
+                ui.setup.frame.destroy()
+                if ui.quota is not None:
+                    ui.quota.frame.destroy()
+                if ui.job is not None:
+                    window.after_cancel(ui.job)
+                ui.icon.close()
+                ui.closed=True
         assert product.phase=="stopped" and not product.runtime.running.is_set()
+
+
+def verify_owned_gates(lab,endpoint,scope,window,product,panel):
+    from dnslib import RCODE,QTYPE
+    from agent.policy.app_rules import AppIdentity
+    from dns_fixture import ask
+    from test_windows_quota_native import issue_command
+
+    service=product.runtime
+    quota=service.quota
+    ordinary=AppIdentity("ordinary.exe","b"*64,"ordinary")
+    safety=AppIdentity("school.exe","c"*64,"school")
+    dns=service.dns.endpoint
+    wait_ui(window,lambda:quota.eligible() and panel.view["mode"]=="allowed",stage="integrated quota policy")
+    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    assert ask(dns,"ordinary.test").header.rcode==RCODE.NOERROR
+    issue_command(lab,endpoint,scope,window,panel,quota,"lock","manual")
+    assert service.lab_application_admission(ordinary).state=="launch_denied"
+    assert service.lab_application_admission(safety).state=="not_restricted"
+    assert ask(dns,"ordinary.test").header.rcode==RCODE.REFUSED
+    assert ask(dns,"school.test",QTYPE.AAAA,tcp=True).header.rcode==RCODE.NOERROR
+    issue_command(lab,endpoint,scope,window,panel,quota,"unlock","quota_available")
+    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    assert ask(dns,"ordinary.test",tcp=True).header.rcode==RCODE.NOERROR
+    window.withdraw()
+    wait_ui(window,lambda:not quota.eligible(),stage="integrated scope loss")
+    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    assert ask(dns,"game-01.games.test").header.rcode==RCODE.NOERROR
+    return dns,ordinary
+
+
+def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_path,window):
+    from agent.dns.listener import listening
+    from agent.tray.quota import QuotaPanel
+    from dns_fixture import Resolver
+    from test_dns_service import assert_closed
+    from test_dashboard_policy import draft,publish
+    from test_windows_quota_native import VisibleLabSignal
+
+    transport=wire(endpoint,tmp_path)
+    pipe="ogk-report-"+uuid.uuid4().hex
+    with listening(Resolver().handle) as upstream,own_created_objects():
+        product=ProductRuntime(tmp_path/"product-private",transport,pipe,caller(),b"p"*32,DOMAINS,
+                               dns_upstream=upstream,initialize=True,synthetic=True)
+        _,issued=issue(lab,endpoint)
+        assert product.credentials.pair(issued["pairing_code"],True)["paired"]
+        scope=product.credentials.scope()
+        assert publish(lab,endpoint,scope,draft())[0]==201
+        with running(product):
+            wait_ui(window,product.agent_ready.is_set,stage="product workers ready")
+            quota=product.runtime.quota
+            quota.active=lambda session:session==product.identity[1]
+            panel=QuotaPanel(window,QuotaPipeClient(pipe+"-quota",os.getpid()).observe,
+                             VisibleLabSignal(window.winfo_id()))
+            panel.frame.pack(fill="x")
+            try:
+                dns,ordinary=verify_owned_gates(lab,endpoint,scope,window,product,panel)
+            finally:
+                panel.frame.destroy()
+        assert product.runtime.dns.endpoint is None
+        assert product.runtime.lab_application_admission(ordinary).state=="not_restricted"
+        assert_closed(dns)

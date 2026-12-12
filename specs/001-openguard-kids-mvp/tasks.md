@@ -1,5 +1,8 @@
 # Tasks: OpenGuard Kids MVP
 
+**Windows Agent integration:** T007/T009/T010/T018/T020/T021/T025/T027/T028/T063/T064/T079 relevant code/test increments; [receipt](../../docs/evidence/windows-agent-integration/README.md). Child requests prior 505 Linux/303 Windows/5 SCM PASS. Credential RED/GREEN and composition core verified; final native, SCM, UI and package results pending. No formal acceptance/checklist auto-approved.
+
+
 **Child request increment:** T054/T062/T069 code/tests on branch, [receipt](../../docs/evidence/child-request-approval/README.md). Parent authentication hosted closure 493 Linux/292 Windows PASS at c8ac357; request core 498 Linux PASS at 5e05fd6. Final runtime validation pending; formal checkboxes retained. T086/T087 client Lab and independent review remain.
 
 
