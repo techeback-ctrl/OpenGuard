@@ -1,5 +1,28 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Thời hạn sau khi đổi token
+
+**PARTIAL · P1 và P4 bàn giao · T015/T026 · FR-039/AC-039.** Theo [Q4-B](../../../specs/001-openguard-kids-mvp/clarifications.md#q4-aj--owner-approved-design-2026-12-07), 2C-09/10/18, 2D.1-08 và phần liên quan 2D.3-16/21. Đầu vào [98bbafc](https://github.com/techeback-ctrl/OpenGuard/commit/98bbafc534bbd2c839360b4f951e43877929a3ca), nhánh `codex/ogk-handover-19899db`. Ngày 12-12-2026 UTC, macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Dữ liệu và khóa tổng hợp, đồng hồ điều khiển trong tiến trình thử, Uvicorn HTTPS/WSS trên loopback.
+
+[Server](../../../server/device_auth.py) trước đây chỉ đổi digest. Token mới vẫn hết hạn theo ngày [ghép thiết bị](../../../server/enrollment.py), khiến cả access token vừa cấp cũng có thể ngừng hoạt động sớm. Nay cùng một giao dịch xác thực thông tin cũ, kiểm tra đồng ý, thay digest và đặt hạn mới 30 ngày, hủy access cũ và tạo access mới 15 phút. Chỉ trả cặp mới sau commit. Dùng chung hằng số với lần cấp đầu. Không gia hạn khi chỉ đọc, khi gửi token cũ, sai thiết bị, thiếu đồng ý, đã thu hồi hoặc đã hết hạn. Không hồi sinh thông tin xác thực hết hạn trước bản sửa.
+
+[Chín ca với đồng hồ giả lập và một ca qua mạng cục bộ](../../../tests/integration/test_refresh_deadline.py) kiểm tra trước hạn một microgiây, đúng hạn, mở lại DB, đổi tiếp sau mốc hết hạn ban đầu và bốn lượt cạnh tranh chỉ một thành công. Khi ép lỗi chèn access, cả hai hạn vẫn giữ nguyên, token cũ vẫn dùng được để thử lại. Ca HTTPS ghép bằng đồng hồ lùi 29 ngày rồi đổi qua giao thức có pin với giờ Server thật. Cả hai hạn bắt nguồn từ cùng một thời điểm trong khoảng gửi và nhận. WSS từ chối access cũ, chấp nhận access mới.
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` và `--tb=short --show-capture=no`. Dòng có cùng phạm vi không cộng dồn.
+
+| Lượt | Kết quả |
+|---|---|
+| RED · chín ca SQLite | 4 lỗi, 5 đạt trong 0,64 giây. Hạn cũ không đổi sau các lần xoay thành công. |
+| GREEN · cùng ca | 9 đạt trong 0,99 giây. |
+| Nhóm bên dưới, gồm ca HTTPS bổ sung | 109 đạt, một lỗi sau 47,36 giây. `test_refresh_rotation_and_wss_revocation` chờ bắt tay WSS 5 giây khi kiểm tra từ chối sau thu hồi và hết thời gian. Chạy lại riêng đạt 1/1 trong 0,70 giây. Chạy lại cả nhóm đạt 110/110 trong 40,58 giây. Không đổi timeout hay mã nguồn giữa các lượt. Thử riêng thêm 5 lần trong các tiến trình pytest khác nhau, cả 5 đạt trong 0,60–0,93 giây mỗi lần. Chưa xác định nguyên nhân lần hết thời gian. |
+| Hồi quy toàn bộ · thêm `-ra` | 863 đạt và 28 bỏ qua trong 223,97 giây. Hai ca DNS trình duyệt cần Linux cô lập, 26 ca cần Windows. Kiểm tra riêng chỉ mục `tests/contract/test_delivery_trace.py` đạt 3/3. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/contract/test_device_auth.py tests/integration/test_{refresh_deadline,agent_credentials,consent_reconnect,enrollment,heartbeat,commands,pin_rotation,server_runtime}.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách SHA-256 và đường dẫn ba tệp Python thay đổi, sắp theo đường dẫn với `LC_ALL=C`, là `791d8a9ea5914fd6f6ad994a4545bb16301a94309e883bfd80b6b118334cd066`. Không đổi schema, wire hay thời hạn đã duyệt. Chưa nghiệm thu DPAPI, khôi phục khi mất phản hồi đổi token, thu hồi và ghép lại trên Windows Client, LAN hoặc đánh giá độc lập. Không chạy CI hoặc triển khai.
+
 ## Xác minh đồng ý khi kết nối lại
 
 **PARTIAL · P1 và P4 bàn giao.** Đầu vào [c4f57d8](https://github.com/techeback-ctrl/OpenGuard/commit/c4f57d82b73408d7471516a03b9090e0d345408a), nhánh `codex/ogk-handover-19899db`, ngày 12-12-2026 UTC. Q2 và Q4-B/C/E, các phần liên quan của T010/T021 (FR/AC-009), T015/T026 (039), T016/T027 (040), T054/T062 (003), T057/T065 (012) và T076/T083 (030). Đối chiếu các [trường Server](../../../PRIVACY.md#server-sqlite-columns-in-the-lab), các trường hợp 2D.1-05/06/08 và 2C-10 trong phạm vi xác thực.

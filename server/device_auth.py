@@ -6,6 +6,10 @@ from contextlib import closing
 
 from server.db import connect
 
+ACCESS_SECONDS = 15 * 60
+ACCESS_US = ACCESS_SECONDS * 1_000_000
+REFRESH_US = 30 * 86400 * 1_000_000
+
 
 def digest(token):
     return hashlib.sha256(token.encode("utf-8")).digest()
@@ -56,11 +60,11 @@ class DeviceAuth:
                 return None
             device = row[0]
             access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-            db.execute("UPDATE device_credential SET refresh_digest=? WHERE device_id=?",
-                       (digest(refresh), device))
+            db.execute("UPDATE device_credential SET refresh_digest=?,expiry=? WHERE device_id=?",
+                       (digest(refresh), now + REFRESH_US, device))
             db.execute("DELETE FROM device_access WHERE device_id=?", (device,))
             db.execute("INSERT INTO device_access VALUES (?,?,?)",
-                       (digest(access), device, now + 900_000_000))
+                       (digest(access), device, now + ACCESS_US))
             db.commit()
             return {"device_id": device, "access_token": access, "refresh_token": refresh,
-                    "expires_in": 900}
+                    "expires_in": ACCESS_SECONDS}

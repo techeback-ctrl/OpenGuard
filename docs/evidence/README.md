@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Làm mới phiên thiết bị
+
+[Biên bản T015/T026](device-enrollment/README.md#thời-hạn-sau-khi-đổi-token) kiểm tra hạn access 15 phút và hạn refresh 30 ngày tính từ lần cấp hoặc đổi thành công. Ghi nhận một lần bắt tay WSS hết thời gian. Chạy lại cả nhóm đạt 110/110 mà không đổi ngưỡng. Nghiệm thu vòng đời cài đặt trên Windows Client và đánh giá độc lập còn mở.
+
 ## P1 và P4 bàn giao · Đồng ý của phụ huynh khi kết nối lại
 
 [Biên bản kiểm thử](device-enrollment/README.md#xác-minh-đồng-ý-khi-kết-nối-lại) bao gồm xác thực lại biên nhận khi làm mới phiên, kiểm tra đồng bộ, nhận lô, gửi và duyệt yêu cầu. Khi đổi sai khóa, Server từ chối tải lên. Sau khi trả lại khóa đúng và gọi lại API làm mới, lô đang chờ được ghi đúng một lần. Hồi quy 853 đạt, 28 bỏ qua. Chưa xác minh toàn bộ bộ khóa lúc khởi động, vòng đời thu hồi hay nghiệm thu độc lập.

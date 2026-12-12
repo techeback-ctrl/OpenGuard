@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **T015/T026 · FR/AC-039.** [Thời hạn sau khi đổi token](../../docs/evidence/device-enrollment/README.md#thời-hạn-sau-khi-đổi-token) được kiểm tra cùng giao dịch lưu thông tin xác thực theo Q4-B. Còn thử nghiệm xoay, thu hồi và ghép lại trong vòng đời Windows thực.
+
 > **P1 và P4 bàn giao · T010/T021, T015/T026, T054/T062, T057/T065 và T076/T083.** [Xác minh lại sự đồng ý](../../docs/evidence/device-enrollment/README.md#xác-minh-đồng-ý-khi-kết-nối-lại) trong giao dịch nhận dữ liệu. Đã thử khóa sai, biên nhận hỏng và hồ sơ đổi chủ khi kết nối lại trong Lab cục bộ. Chưa đóng task.
 
 [Chỉ mục kiểm thử cho 41 MUST](traceability.md#kiểm-thử-hiện-có-cho-41-yêu-cầu-bắt-buộc) bổ sung các đường dẫn đang dùng cho cặp task kiểm thử và hiện thực. Các đường dẫn dự kiến trong checklist giữ nguyên để truy ngược kế hoạch. Các trích dẫn `Entity.field` liên kết đúng tên logic, kể cả tên có khoảng trắng trong [mô hình](data-model.md). Chúng không quy định tên cột vật lý hay cấp phép thu thêm trường.

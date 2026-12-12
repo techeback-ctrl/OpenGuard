@@ -6,7 +6,7 @@ from contextlib import closing
 
 from server.crypto import PrivateFields
 from server.db import connect
-from server.device_auth import digest, now_us
+from server.device_auth import ACCESS_SECONDS, ACCESS_US, REFRESH_US, digest, now_us
 from shared.pairing import ALPHABET, CODE_LENGTH, valid_pairing_code
 
 BINDING_MIGRATION = (4, (
@@ -17,8 +17,6 @@ BINDING_MIGRATION = (4, (
         device_id TEXT REFERENCES device(device_id)
     ) STRICT""",
 ))
-ACCESS_US = 900_000_000
-REFRESH_US = 30 * 86400 * 1_000_000
 CODE_US = 600_000_000
 
 
@@ -99,7 +97,7 @@ class Enrollment:
                    (device, hashed))
         db.commit()
         return {"device_id": device, "child_id": child, "access_token": access,
-                "refresh_token": refresh, "expires_in": 900}
+                "refresh_token": refresh, "expires_in": ACCESS_SECONDS}
 
     def has_consent(self, db, device, child, now):
         """Caller authenticates the device or child first, within this transaction."""
