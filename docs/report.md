@@ -2,7 +2,7 @@
 
 **Bản làm việc trước nghiệm thu Windows 10/11 x64**
 
-Mã nguồn đối chiếu [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87), sau mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
+Mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Video web ghi ở [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87). Các phép thử sau video gồm [mất ACK](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) và [khôi phục sau hết giờ](evidence/safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
 
 ## 1. Bài toán và kết quả hiện tại
 
@@ -50,6 +50,8 @@ Chọn fail-open sau 72 giờ để một chính sách cũ không khóa máy vô
 
 **Khôi phục sau hạn chế.** Nếu chỉ khóa thủ công, dùng UNLOCK. Nếu hết quota trong khung giờ cho phép, duyệt yêu cầu thêm giờ hoặc dùng ADD15. Nếu có cả hai nguyên nhân thì xử lý cả hai. Ngoài lịch, các lệnh đó không tự mở khung giờ. Khi thử lại, kiểm tra riêng ứng dụng, kết nối cũ, kết nối mới và kênh quản lý.
 
+Trong [lần thử liên kết quota với ứng dụng và mạng](evidence/safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ), đồng hồ mô phỏng đi qua 180 giây sử dụng và 60 giây ân hạn. Ở giây 240, ứng dụng thử bị từ chối, DNS trả REFUSED và client HTTPS tự đóng kết nối cũ. UNLOCK vẫn giữ hạn chế. Sau khi phụ huynh duyệt thêm giờ, ứng dụng thử được phép và client mở kết nối HTTPS mới. Miền trò chơi mẫu vẫn bị từ chối. Miền trường học mẫu hoạt động xuyên suốt. Kết quả chỉ áp dụng cho các thành phần tham gia thử trên loopback.
+
 **F2.** Bộ luật đối chiếu tên và SHA-256 của ứng dụng. [Bài thử ứng dụng](evidence/safe-lock-app-lab/README.md) quan sát tiến trình thử tự thoát theo yêu cầu. Chưa chứng minh tác động với ứng dụng thông thường trên máy trẻ. Nguy cơ mất công việc chưa lưu đòi hỏi kiểm tra ân hạn, thông báo, phạm vi phiên và ngoại lệ trước khi nghiệm thu.
 
 [DNS Proxy](evidence/dns-filtering/README.md) nhận UDP/TCP, chuẩn hóa tên và so khớp theo ranh giới nhãn. Thứ tự xét là NT6, chặn riêng, cho phép riêng, nhóm và mặc định. Miền bị chặn nhận REFUSED, không chuyển tiếp. SafeSearch dùng bản ghi DNS cho nhà cung cấp hỗ trợ. Không giải mã HTTPS. Kết nối dùng IP trực tiếp, cache, DNS mã hóa hoặc phiên đã mở cần được thử riêng. Listener trên loopback không tự xác định được tài khoản gửi truy vấn.
@@ -78,6 +80,8 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [0530f65](evidence/heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ) | Hồi quy cục bộ 659 đạt, 28 bỏ qua. Lần cài wheel ngoại tuyến đối chiếu 171 tệp. | 26 ca cần Windows, hai ca cần Linux cô lập. [Wheel](evidence/wheel-install/README.md) chưa cung cấp trình cài và gỡ Service. |
 | [f7dd24a](evidence/heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) | Hai lần sửa chính sách sát nhau qua HTTPS. Agent xác nhận bản mới nhất và giữ nguyên thời gian đã dùng. | Chưa chứng minh mọi thay đổi có tác động thật trong 60 giây. |
 | [f6889ab](evidence/command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) | Hồi quy 791 đạt, 28 bỏ qua. Lệnh, lần giao và ACK được kiểm tra ở cả hai phía mốc 90 ngày. | 26 ca Windows, hai ca DNS trên Linux cô lập chưa chạy. Xóa vật lý và nhận diện ID đã dọn còn mở. |
+| [2ec0ded](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) | Hồi quy 796 đạt, 28 bỏ qua. Kết nối lại sau khi mất ACK vẫn chỉ cộng đúng 900 giây. | Chưa đo qua hai máy độc lập. |
+| [Gói r4](evidence/windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) | Hồi quy 810 đạt, 28 bỏ qua. 142 bài tập trung đạt sau khi bổ sung đối chứng khôi phục DNS. | Chưa có kết quả Client hoặc đo độ trễ từ lúc gửi lệnh đến tác động thực. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

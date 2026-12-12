@@ -124,3 +124,82 @@ def test_expired_view_and_unconfirmed_revision_release(tmp_path):
     confirm(engine,BASE+clock.tick,3)
     native.tick()
     assert native.application_decision(APP).reason=="app_rule"
+
+
+def test_app_matches_dns_between_command_commit_and_next_sample(tmp_path):
+    engine, clock, native = build_runtime(tmp_path)
+    original = engine.store.snapshot()
+    for kind, mode, expected in (("lock", "restricted", "block"), ("unlock", "allowed", "allow")):
+        clock.tick += 50_000
+        _, ack = command(engine, kind, BASE + clock.tick)
+        assert ack["status"] == "applied"
+        assert native.domain_state().mode == mode
+        assert native.application_decision(APP).mode == expected
+        assert native.application_decision(replace(APP, role="school")).mode == "exempt"
+        assert engine.store.snapshot() == original
+
+
+def test_app_cannot_close_using_a_previously_locked_view(tmp_path):
+    engine, clock, native = build_runtime(tmp_path)
+    command(engine, "lock", BASE)
+    assert native.tick()["reason"] == "manual"
+    controller = AppController(native.application_decision, synthetic=True)
+    target = SimpleNamespace(identity=APP, running=lambda:True,
+                             request_close=lambda:pytest.fail("stale close after unlock"))
+    clock.tick += 50_000
+    command(engine, "unlock", BASE + clock.tick)
+    assert controller.reconcile(APP, target).state == "not_restricted"
+
+
+@pytest.mark.parametrize("damage", ["UPDATE lab_command_state SET sealed=zeroblob(64)",
+                                    "DELETE FROM lab_command_state"])
+def test_fresh_view_with_unreadable_command_state_fails_open(tmp_path, damage):
+    from contextlib import closing
+
+    engine, _, native = build_runtime(tmp_path)
+    command(engine, "lock", BASE)
+    assert native.tick()["reason"] == "manual"
+    with closing(engine.journal._connect()) as db:
+        db.execute(damage)
+    assert native.domain_state().mode == "safe_stop"
+    assert native.application_decision(APP).mode == "safe_stop"
+
+
+def test_missing_command_state_is_not_silently_reset_on_reopen(tmp_path):
+    from contextlib import closing
+    from agent.sync.command_journal import CommandJournal
+
+    engine, _, _ = build_runtime(tmp_path)
+    journal = engine.journal
+    command(engine, "lock", BASE)
+    with closing(journal._connect()) as db:
+        db.execute("DELETE FROM lab_command_state")
+    with pytest.raises(ValueError, match="command state"):
+        CommandJournal(journal.path, journal.device, journal.child, journal.key, synthetic=True)
+
+
+@pytest.mark.parametrize("failure", ["visibility", "session", "clock", "wal"])
+@pytest.mark.parametrize("route", ["app", "dns"])
+def test_app_and_dns_do_not_reuse_authority_after_slow_read(tmp_path, monkeypatch, failure, route):
+    engine, clock, native = build_runtime(tmp_path)
+    command(engine, "lock", BASE)
+    assert native.tick()["reason"] == "manual"
+    current = engine.cache.current
+    def read():
+        value = current()
+        if failure == "visibility":
+            clock.tick = 900_000
+        if failure == "session":
+            native.active = lambda _:False
+        if failure == "wal":
+            raise RuntimeError("policy cache WAL required")
+        return value
+
+    def unavailable():
+        raise OSError("clock unavailable")
+
+    monkeypatch.setattr(engine.cache, "current", read)
+    if failure == "clock":
+        monkeypatch.setattr(engine.clock, "read", unavailable)
+    decision = native.application_decision(APP) if route == "app" else native.domain_state()
+    assert decision.mode == "safe_stop"

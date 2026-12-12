@@ -1,8 +1,12 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 bàn giao · Hết giờ và khôi phục đúng chính sách
+
+[Biên bản ứng dụng, DNS, HTTPS và WSS](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) kiểm tra chu kỳ 180 giây và 60 giây ân hạn bằng đồng hồ giả. UNLOCK không cấp quota. Duyệt yêu cầu khôi phục kết nối thử và quyền mở ứng dụng thử, vẫn giữ luật chặn miền. Hồi quy 810 đạt, 28 bỏ qua. Dùng [gói r4](windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) cho lần thử tiếp theo. Windows Client và đánh giá độc lập còn mở.
+
 ## P1 bàn giao · Mất xác nhận sau khi cộng giờ
 
-[Biên bản T054/T062, T056/T064](child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) phân biệt lệnh chưa từng giao và lệnh đã giao nhưng mất ACK. Sau khi kết nối lại, thiết bị giả lập vẫn chỉ được cộng 900 giây một lần. Hồi quy 796 đạt, 28 bỏ qua. [Gói giao diện r3](windows-agent-package/README.md#bản-r3-dùng-cho-bước-kiểm-tra-tiếp-theo) đã được dựng lại. Chưa thử trên Windows Client.
+[Biên bản T054/T062, T056/T064](child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) phân biệt lệnh chưa từng giao và lệnh đã giao nhưng mất ACK. Sau khi kết nối lại, thiết bị giả lập vẫn chỉ được cộng 900 giây một lần. Hồi quy 796 đạt, 28 bỏ qua. [Gói giao diện r3](windows-agent-package/README.md#bản-r3-lưu-để-đối-chiếu) đã được dựng lại. Chưa thử trên Windows Client.
 
 ## P4 bàn giao · Video web trong Lab
 

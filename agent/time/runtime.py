@@ -96,22 +96,20 @@ class QuotaRuntime:
             self.latest = safe_stop(reason)
 
     def verified_view(self,sample):
-        """Snapshot while holding the runtime lock; no accounting side effects."""
+        """Keep the sampler lease, but read command effects committed since its tick."""
         with self.lock:
+            deadline = (self.latest or {}).get("valid_until_us")
+            if type(deadline) is not int:
+                return None,safe_stop("untrusted_state")
+            policy,view = self.engine.policy_view(sample)
             try:
-                stamp = self.engine.clock.read()
-                policy = self.engine.cache.current()
-                view = self.latest or safe_stop("startup")
-                deadline = view.get("valid_until_us")
-                authorized = (sample.managed and sample.visible and not sample.locked
-                              and not sample.sleeping and not sample.nt6 and stamp is not None
-                              and policy is not None and self.latest_version==stamp[1]==policy["version"]
-                              and type(deadline) is int and stamp[0]<deadline)
-                if authorized:
-                    return policy,view.copy()
-            except (ValueError,sqlite3.Error,OSError):
-                pass
-            return None,safe_stop("untrusted_state")
+                stamp = self.engine.clock.read() if policy is not None else None
+            except (ValueError,OverflowError,OSError):
+                stamp = None
+            if (policy is None or stamp is None or stamp[0]>=deadline
+                    or self.latest_version!=stamp[1] or policy["version"]!=stamp[1]):
+                return None,safe_stop("untrusted_state")
+            return policy,view
 
     def application_decision(self,identity,sample):
         policy,view = self.verified_view(sample)

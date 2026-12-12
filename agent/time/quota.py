@@ -157,7 +157,7 @@ class QuotaEngine:
                 "valid_until_us":(now//SECOND+1)*SECOND}
 
     def policy_view(self,sample):
-        """Read-only network decision, independent of the per-second UI lease."""
+        """Read current app/network rules and command effects without reserving time."""
         if (not isinstance(sample,Sample) or not sample.managed or not sample.visible
                 or sample.locked or sample.sleeping or sample.nt6):
             return None,safe_stop("scope_unavailable")
@@ -166,10 +166,13 @@ class QuotaEngine:
             policy = self.cache.current()
             if stamp is None or policy is None or stamp[1]!=policy["version"]:
                 return None,safe_stop("policy_unconfirmed")
-            now = stamp[0]
             with closing(self.journal._connect()) as db:
                 db.execute("BEGIN")
                 state,commands = self.store.read(db),self.journal._state(db)
+                current = self.clock.read()
+                if current is None or current[1]!=stamp[1]:
+                    return None,safe_stop("policy_unconfirmed")
+                now = current[0]
                 if now<state["floor_us"] or now<commands["last_time"]:
                     return None,safe_stop("trusted_time_not_caught_up")
                 day,limit,scheduled = rule(policy,now)
@@ -177,5 +180,5 @@ class QuotaEngine:
                 remaining = balance(state,commands,limit)
                 mode,reason,grace = decision(state,commands,limit,now,sample,scheduled,remaining)
                 return policy,{"mode":mode,"reason":reason}
-        except (ValueError,OverflowError,sqlite3.Error,OSError):
+        except (ValueError,OverflowError,sqlite3.Error,OSError,RuntimeError):
             return None,safe_stop("untrusted_state")

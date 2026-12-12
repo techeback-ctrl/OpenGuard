@@ -1,6 +1,7 @@
 """Durable synthetic command effects and receipt journal; no native enforcement."""
 import sqlite3
 from contextlib import closing
+from pathlib import Path
 
 from shared.commands import (RETENTION_US, ack_matches, local_day, timestamp,
                              valid_command, valid_command_id)
@@ -17,6 +18,7 @@ class CommandJournal:
         if synthetic is not True or not valid_id(device) or not valid_id(child) or not valid_key(key):
             raise ValueError("explicit scoped synthetic journal configuration required")
         self.path, self.device, self.child, self.key = path, device, child, key
+        initialize = not Path(path).exists()
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""CREATE TABLE IF NOT EXISTS lab_command_state (
@@ -24,8 +26,9 @@ class CommandJournal:
             db.execute("""CREATE TABLE IF NOT EXISTS lab_command_receipt (
                 command_id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL,
                 sealed BLOB NOT NULL, confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1))) STRICT""")
-            db.execute("INSERT OR IGNORE INTO lab_command_state VALUES (1,?)",
-                       (seal_json(INITIAL, key, self._aad("state")),))
+            if initialize:
+                db.execute("INSERT INTO lab_command_state VALUES (1,?)",
+                           (seal_json(INITIAL, key, self._aad("state")),))
             self._state(db)
             db.commit()
 
@@ -45,8 +48,10 @@ class CommandJournal:
         return b"OGK-LAB-COMMAND-V1\0" + canonical([self.device, self.child, purpose])
 
     def _state(self, db):
-        sealed = db.execute("SELECT sealed FROM lab_command_state WHERE slot=1").fetchone()[0]
-        value = open_json(sealed, self.key, self._aad("state"))
+        row = db.execute("SELECT sealed FROM lab_command_state WHERE slot=1").fetchone()
+        if row is None:
+            raise ValueError("missing command state")
+        value = open_json(row[0], self.key, self._aad("state"))
         if not isinstance(value, dict) or set(value) != set(INITIAL):
             raise ValueError("invalid command state")
         return value

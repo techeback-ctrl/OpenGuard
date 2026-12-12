@@ -3,6 +3,7 @@ import threading
 import time
 
 from agent.time.quota import safe_stop
+from agent.policy.app_rules import AppDecision
 from agent.policy.domain_rules import DomainState
 from agent.time.usage import Sample
 from agent.time.windows_session import session_active
@@ -110,11 +111,17 @@ class NativeQuota:
 
     def application_decision(self,identity):
         with self.lock:
-            return self.runtime.application_decision(identity,self._sample(self.clock()))
+            result = self.runtime.application_decision(identity,self._sample(self.clock()))
+            # The SQLite read can outlive the visible session's observation.
+            if result.mode!="exempt" and not self._sample(self.clock()).managed:
+                return AppDecision("safe_stop","scope_unavailable")
+            return result
 
     def domain_state(self):
         with self.lock:
             policy,view = self.runtime.domain_snapshot(self._sample(self.clock()))
+            if not self._sample(self.clock()).managed:
+                return DomainState.verified(None,None)
             return DomainState.verified(policy,view)
 
     def eligible(self):

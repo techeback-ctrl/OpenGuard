@@ -2,7 +2,24 @@
 
 ## Trình cài giao diện Lab
 
-### Bản r3 dùng cho bước kiểm tra tiếp theo
+### Bản r4 cho bài thử hết giờ và khôi phục
+
+**Bản dùng cho lần thử kế tiếp trên VM sạch đã được phép.** Bản r4 giữ cảnh báo mất ACK của r3 và thêm [kiểm tra trạng thái sau lệnh](../safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). Dựng hai lần từng loại tệp, đối chiếu SHA-256, CRC, danh mục và 13 wheel. ZIP nằm trong trình cài khớp từng byte với ZIP bên ngoài. Đã thử đường dẫn tiếng Việt và `--check` trên macOS, mã thoát 0. Chạy cài trên macOS hay truyền tham số không hỗ trợ đều bị từ chối với mã 2.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r4.pyz` | 14.628.340 | `7c2c4abb6070fc1c53fcedc77c735eba5efc451be3bb8325639fa693f9ac2608` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r4.zip` | 14.624.762 | `3af2f6b2fafdb507339f4a65e91e61a0a76989b8b22e718332d9281e19840536` |
+
+Áp dụng [điều kiện cài trong VM](#sử-dụng-trong-vm-được-phép) với tên tệp r4. Dừng nếu SHA-256 sai hoặc bước kiểm tra nội dung thất bại. Trình cài chỉ cấu hình giao diện người dùng. Không tự cập nhật mã Core của một Service có sẵn. Phép thử tích hợp cần Core cùng phiên bản được chuẩn bị riêng trong Lab.
+
+```powershell
+Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r4.pyz -Algorithm SHA256
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r4.pyz --check
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r4.pyz
+```
+
+### Bản r3 lưu để đối chiếu
 
 Đã đưa [cảnh báo khi mất ACK](../child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) vào gói. Hai lần dựng độc lập từ cùng mã cho kết quả giống nhau từng byte. Kiểm tra CRC, 105 mục ZIP và 13 wheel, mở zipapp ở đường dẫn tiếng Việt để kiểm tra nội dung. Trên macOS, `--check` trả 0, mở cài đặt và tham số lạ đều trả 2. Không chạy mã Windows.
 

@@ -1,5 +1,49 @@
 # OGK Safe Lock & Application Blocking — scoped owned-application Lab
 
+## Hết hạn mức và khôi phục sau khi duyệt thêm giờ
+
+**PARTIAL · 12-12-2026 UTC.** Nhánh `codex/ogk-handover-19899db`, đầu vào [2ec0ded](https://github.com/techeback-ctrl/OpenGuard/commit/2ec0ded16397314b4648073b75e6294d15f01033). T031/T037, T034/T040, T044/T049, T045/T050, T054/T062, T056/T064, T030/T036. FR/AC-014, 017, 022, 023, 003, 011, 006. Q1, Q2, Q3, Q5. Chưa có nghiệm thu native, đánh giá độc lập hay quyết định đóng task.
+
+### Kết quả quan sát
+
+[Bài tích hợp một thiết bị](../../../tests/integration/test_quota_recovery.py) dùng phiên tổng hợp, đồng hồ điều khiển được, SQLite và chính sách đã xác minh. HTTPS/WSS có chứng chỉ Lab và pin phía Agent, DNS UDP/TCP trên loopback, chỉ truy vấn đích thử nghiệm. Client HTTPS tự quản lý kết nối của mình. Không theo dõi hay đóng ứng dụng của người dùng. Không có thay đổi đối với adapter, firewall, dịch vụ hay trình duyệt hệ thống.
+
+| Mốc tính từ đầu thử | Quyết định và kết nối quan sát được |
+|---|---|
+| Dùng 120 giây trong 180 giây | Cảnh báo duy nhất ở mốc còn 60 giây. Không phát bù cảnh báo 10 và 5 phút. |
+| 180 đến 239 giây | Ân hạn từ 60 còn 1 giây. Cho phép ứng dụng thông thường của Lab. HTTPS vẫn dùng cùng socket. |
+| 240 giây | Hết ân hạn. App Controller từ chối mở ứng dụng thử. DNS trả REFUSED qua UDP và TCP cho miền thông thường. Client hợp tác đóng socket cũ và từ chối yêu cầu mới. |
+| UNLOCK qua WSS | Đã nhận ACK gỡ khóa thủ công. Quota vẫn hết. Ứng dụng và đường HTTPS thông thường vẫn bị hạn chế. |
+| Gửi yêu cầu và duyệt thêm 15 phút | ACK ghi 900 giây. Trước lần lấy mẫu tiếp theo, ứng dụng thử được phép, DNS ở trạng thái `allowed`, kết nối HTTPS mới thành công. Duyệt lại không cấp thêm. Giữ 180 giây đã dùng, còn 900 giây. |
+
+Ở cả bốn lần kiểm tra quyền truy cập, ứng dụng trường học được miễn. Miền trường học trả NOERROR, miền trò chơi mẫu luôn bị từ chối và không đến resolver. Sau khi cấp giờ, đối chiếu cả tên trạng thái và miền trò chơi để phân biệt khôi phục đúng chính sách với dừng bộ lọc. WSS và API yêu cầu hoạt động ở mốc bị hạn chế trong môi trường này.
+
+### Lỗi và sửa đổi
+
+Trước khi sửa, [App Controller](../../../agent/policy/app_controller.py) có thể nhận trạng thái từ lần lấy mẫu trước dù journal đã xác nhận lệnh mới. Kiểm thử đã tái hiện trường hợp gọi hàm đóng giả lập sau UNLOCK và từ chối mở ngay sau ADD15. [Runtime](../../../agent/time/runtime.py) giữ yêu cầu mẫu còn hiệu lực và [đọc lại quyết định](../../../agent/time/quota.py) từ cùng nguồn với DNS, không ghi tăng thời gian. [Phiên](../../../agent/time/native_runtime.py) được kiểm tra lại sau khi đọc. Dừng hạn chế nếu mất hiển thị hoặc phiên, không thể đọc đồng hồ, WAL hay trạng thái lệnh. [Journal](../../../agent/sync/command_journal.py) chỉ khởi tạo trạng thái cho tệp mới. Khi mở lại DB thiếu bản ghi trạng thái, từ chối tiếp tục.
+
+### Thực thi
+
+macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, Chrome 158.0.8127.109 cho hồi quy. Tiền tố `python -B -m pytest -p no:cacheprovider -q`. Không dùng dữ liệu thật.
+
+| Thử nghiệm | Kết quả |
+|---|---|
+| RED · [unit](../../../tests/unit/test_app_rules.py) và tích hợp | 5 lỗi trong 2,45 giây. Kiểm tra riêng khởi động lại phát hiện 1 lỗi trong 1,26 giây. |
+| GREEN lần đầu | 6 đạt, 16 không chọn trong 2,30 giây. |
+| RED bổ sung · `tests/unit/test_app_rules.py -k slow_read` | 7 lỗi, 1 đạt, 21 không chọn trong 0,38 giây. Mô phỏng mất phiên, hết hiệu lực quan sát, lỗi đồng hồ và WAL ở cả hai đường quyết định. |
+| GREEN · `tests/unit/test_app_rules.py tests/integration/test_quota_recovery.py -k 'between_command or previously_locked or unreadable_command or quota_expiry_unlock or silently_reset or slow_read'` | 14 đạt, 16 không chọn trong 2,61 giây. |
+| Hồi quy · `-ra --tb=short --show-capture=no` | 810 đạt, 28 bỏ qua trong 176,09 giây, mã thoát 0. 26 ca cần Windows, 2 ca cần Linux cô lập. |
+| Nhóm tập trung bên dưới | 142 đạt trong 31,20 giây. Sau khi bổ sung đối chứng miền trò chơi và trạng thái DNS, chạy lại 142 đạt trong 54,98 giây. Không thay mã sản phẩm giữa hai lần. |
+| Kiểm tra tĩnh và gói | Tối đa 205 dòng/tệp, 32 dòng/hàm trong 6 tệp Python. SHA-256 danh sách băm xếp theo đường dẫn `5bb6fd823bf8d6305f6d35956e17ed8ab1561e67ffb50d8f8cea4ed55bbe772d`. Wheel cài thử đã đối chiếu 174 tệp, SHA-256 `48ef72977b40507e3bf29a1ad398fd452bc613a20c9025cd11a74343b1aba9af`, hai cảnh báo bỏ qua bytecode vì -B. [Gói r4](../windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) dựng lại hai lần. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_app_rules.py tests/unit/test_quota_engine.py tests/unit/test_native_quota.py tests/unit/test_command_journal.py tests/unit/test_command_retention.py tests/unit/test_managed_quota.py tests/integration/test_quota_recovery.py tests/integration/test_quota_live.py tests/integration/test_dns_network.py tests/integration/test_dns_existing_session.py tests/integration/test_dns_service.py tests/integration/test_activity_sources.py tests/integration/test_commands.py tests/integration/test_requests.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+```
+
+**Giới hạn.** Các mốc 180 và 240 giây dùng thời gian mô phỏng. ACK chỉ xác nhận journal Lab. Chưa đo độ trễ lệnh dưới 5 giây hoặc tác động lên Windows. Việc đọc lại không bảo đảm không có một lệnh khác đến giữa lúc ra quyết định và lúc ứng dụng thoát. Cần thử riêng chuyển phiên, khôi phục kết nối, NT6, thoát tiến trình, hoàn nguyên hệ thống và hai thiết bị thật. Không áp dụng kết quả này cho Internet hoặc ứng dụng bất kỳ trên máy trẻ.
+
+## Bằng chứng giai đoạn trước
+
 Date: 2026-12-11 (UTC+7). Branch `001-openguard-kids-mvp`. Code [4a7a92c](https://github.com/techeback-ctrl/OpenGuard/commit/4a7a92cd7dd5446034db22da8e4d979b00d0f1a3).
 Related existing T043/T044/T048/T049 and FR-004, FR-006, FR-021/022; Q1-C/D/E/F/G, Q2 valid-operation constraints. No new requirement/task IDs or formal gate closure.
 
