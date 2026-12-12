@@ -1,0 +1,138 @@
+"""Child request state machine using existing encrypted schema and atomic effects."""
+import sqlite3
+from contextlib import closing
+from ipaddress import ip_address
+
+from server.auth_ui import valid_session_csrf
+from server.commands import parent_identity
+from server.device_auth import lookup_device,now_us
+from server.report_details import child_identity
+from server.request_effects import DecisionConflict,audit,grant
+from server.request_views import (decision_value,matches_creation,public_view,recent,
+                                  request_aad,request_key,row_for,seal_subject,subject_value)
+from shared.commands import valid_command_id
+from shared.events import RETENTION_US
+from shared.policy_crypto import seal_json
+from shared.requests import MAX_LIST,MAX_PENDING,valid_create,valid_decision
+
+
+def active_child_device(db,child,device,now):
+    return db.execute("""SELECT d.device_id FROM device d JOIN device_credential k
+        ON k.device_id=d.device_id WHERE d.device_id=? AND d.child_id=?
+        AND d.status='active' AND k.revoked_at IS NULL AND k.expiry>?""",(device,child,now)).fetchone()
+
+
+def devices_for_child(db,child,now):
+    return [row[0] for row in db.execute("""SELECT d.device_id FROM device d JOIN device_credential k
+        ON k.device_id=d.device_id WHERE d.child_id=? AND d.status='active'
+        AND k.revoked_at IS NULL AND k.expiry>? ORDER BY d.device_id LIMIT ?""",(child,now,MAX_LIST))]
+
+
+def owned_request(db,row,parent,now):
+    return (row is not None and now-RETENTION_US<row[7]<=now and parent is not None
+            and db.execute("SELECT 1 FROM child WHERE id=? AND parent_id=?",(row[1],parent)).fetchone())
+
+
+class Requests:
+    def __init__(self,events,enrollment,commands,editor,clock=now_us):
+        self.events,self.enrollment,self.commands,self.editor=events,enrollment,commands,editor
+        self.key,self.clock=request_key(events),clock
+
+    def create(self,data,*,session=None,csrf=None,token=None,device_auth=False):
+        if not valid_create(data,self.events.domains):
+            return 400,None
+        if not device_auth and not valid_session_csrf(self.enrollment,session,csrf):
+            return 403,None
+        try:
+            with closing(self.events._connect()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                now=self.clock()
+                if device_auth:
+                    identity=lookup_device(db,token,now)
+                    if identity is None:
+                        return 401,None
+                    if identity[0]!=data["device_id"]:
+                        return 403,None
+                    child=identity[1]
+                else:
+                    child=child_identity(db,session,now)
+                if child is None or not active_child_device(db,child,data["device_id"],now):
+                    return 403,None
+                return self._create(db,data,child,now)
+        except (sqlite3.Error,ValueError,TypeError,KeyError):
+            return 503,None
+
+    def _create(self,db,data,child,now):
+        old=row_for(db,data["request_id"])
+        if old is not None:
+            if not now-RETENTION_US<old[7]<=now or not matches_creation(old,data,child,self.key):
+                return 409,None
+            return 200,public_view(db,old,self.key,now)
+        count=db.execute("""SELECT count(*) FROM child_request WHERE child_id=?
+            AND status='pending' AND requested_at>?""",(child,now-RETENTION_US)).fetchone()[0]
+        if count>=MAX_PENDING:
+            return 429,None
+        subject=seal_subject(self.key,data,child)
+        db.execute("INSERT INTO child_request VALUES (?,?,?,?,?,'pending',NULL,?,NULL)",
+                   (data["request_id"],child,data["device_id"],data["kind"],subject,now))
+        row=row_for(db,data["request_id"])
+        result=public_view(db,row,self.key,now)
+        db.commit()
+        return 200,result
+
+    def list(self,role,credential):
+        try:
+            with closing(self.events._connect()) as db:
+                db.execute("BEGIN")
+                now=self.clock()
+                if role=="device":
+                    row=lookup_device(db,credential,now)
+                    identity=row[0] if row else None
+                else:
+                    identity=(child_identity if role=="child" else parent_identity)(db,credential,now)
+                if identity is None:
+                    return (401 if role=="device" else 403),None
+                values,truncated=recent(db,self.key,role,identity,now,MAX_LIST)
+                devices=devices_for_child(db,identity,now) if role=="child" else []
+                return 200,{"requests":values,"devices":devices,"truncated":truncated,"server_time_utc":now}
+        except (sqlite3.Error,ValueError,TypeError,KeyError):
+            return 503,None
+
+    def decide(self,session,csrf,ident,data,source):
+        if not valid_command_id(ident) or not valid_decision(data):
+            return 400,None
+        if not valid_session_csrf(self.enrollment,session,csrf):
+            return 403,None
+        try:
+            source=str(ip_address(source))
+            with closing(self.events._connect()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                now=self.clock()
+                parent=parent_identity(db,session,now)
+                row=row_for(db,ident)
+                if not owned_request(db,row,parent,now):
+                    return 403,None
+                if row[5]!="pending":
+                    before=decision_value(row,self.key)
+                    if before is None or any(before[k]!=data[k] for k in data):
+                        return 409,None
+                    return 200,public_view(db,row,self.key,now)
+                return self._decide(db,row,parent,data,source,now)
+        except DecisionConflict:
+            return 409,None
+        except (sqlite3.Error,ValueError,TypeError,KeyError):
+            return 503,None
+
+    def _decide(self,db,row,parent,data,source,now):
+        effect=None
+        if data["decision"]=="grant":
+            effect=grant(db,self,row,subject_value(row,self.key),parent,source,now,data["expected_version"])
+        response={**data,"effect":effect}
+        encrypted=seal_json(response,self.key,request_aad(*row[:3],"response"))
+        status="granted" if data["decision"]=="grant" else "denied"
+        db.execute("UPDATE child_request SET status=?,response=?,decided_at=? WHERE id=? AND status='pending'",
+                   (status,encrypted,now,row[0]))
+        audit(db,self.key,row,parent,source,now,response)
+        value=public_view(db,row_for(db,row[0]),self.key,now)
+        db.commit()
+        return 200,value

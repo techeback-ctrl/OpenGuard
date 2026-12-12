@@ -27,6 +27,8 @@ from server.dashboard_ui import register_dashboard
 from server.parent_policy import ParentPolicies
 from server.parent_policy_api import register_parent_policy
 from server.parent_auth_schema import PARENT_AUTH_MIGRATION
+from server.requests import Requests
+from server.request_api import register_requests
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -74,6 +76,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         from server.auth_ui import register_parent_auth
         app.state.parent_auth = ParentAuth(db_path,parent_auth_key)
         register_parent_auth(app,app.state.parent_auth,enrollment)
+    events,editor = None,None
     if event_storage_key is not None:
         events = Events(db_path, event_storage_key, event_domains)
         app.state.retention_scheduler = server_retention(events, retention_interval)
@@ -82,11 +85,14 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
     if policy_keys is not None:
         policies = Policies(db_path,policy_keys,policy_storage_key)
         register_policy(app,policies)
-        register_parent_policy(app,ParentPolicies(policies,enrollment))
+        editor = ParentPolicies(policies,enrollment)
+        register_parent_policy(app,editor)
     commands = None
     if command_storage_key is not None:
         commands = Commands(db_path, enrollment, command_storage_key)
         register_command_api(app, commands)
+    if events is not None and editor is not None and commands is not None:
+        register_requests(app,Requests(events,enrollment,commands,editor))
     return auth.lookup,commands
 
 

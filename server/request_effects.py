@@ -1,0 +1,78 @@
+"""Narrow parent-approved effects inside the request's existing transaction."""
+import uuid
+
+from server.parent_policy import draft_value,target
+from shared.domain_categories import matches
+from shared.policy_crypto import seal_json
+from server.request_views import request_aad
+
+SAFETY=("school.test","emergency.test","ogk-server.test","ogk-status.test")
+
+
+class DecisionConflict(Exception):
+    pass
+
+
+def change_app(rules,subject):
+    selected = [r for r in rules if r["name"].casefold()==subject]
+    if len(selected)!=1 or selected[0]["action"]!="block":
+        raise DecisionConflict
+    hashed = selected[0]["sha256"]
+    if sum(r["sha256"]==hashed for r in rules)!=1:
+        raise DecisionConflict
+    return [{**r,"action":"allow"} if r["sha256"]==hashed else r for r in rules]
+
+
+def change_domain(rules,subject):
+    if any(matches(subject,name) for name in SAFETY):
+        raise DecisionConflict
+    selected = [r for r in rules if r["action"]=="block"
+                and matches(subject,r["domain"],r["include_subdomains"])]
+    if len(selected)!=1 or selected[0]["domain"]!=subject or selected[0]["include_subdomains"]:
+        raise DecisionConflict
+    return [{**r,"action":"allow"} if r is selected[0] else r for r in rules]
+
+
+def publish_grant(db,editor,row,subject,parent,source,now,version):
+    child,device=row[1:3]
+    old=editor.policies.read_revision(db,device,child,version)
+    if old is None or version>=2**63-1:
+        raise DecisionConflict
+    data={k:old[k] for k in ("quota","schedule","app_rules","domain_rules")}
+    if subject["type"]=="app":
+        data["app_rules"]=change_app(data["app_rules"],subject["value"])
+    else:
+        data["domain_rules"]=change_domain(data["domain_rules"],subject["value"])
+    new=draft_value(device,child,version+1,data)
+    editor.policies.store_revision(db,new)
+    editor._audit(db,parent,child,device,now,source,old,new)
+    return {"type":"policy","version":version+1}
+
+
+def grant(db,service,row,subject,parent,source,now,expected):
+    child,device,kind=row[1:4]
+    scope=target(db,parent,device,now)
+    if scope is None or scope[0]!=child:
+        raise DecisionConflict
+    if kind=="extra_time":
+        if expected is not None:
+            raise DecisionConflict
+        cid=str(uuid.uuid4())
+        code,_=service.commands.enqueue(db,cid,device,"add15",parent,child,source,now)
+        if code!=202:
+            raise DecisionConflict
+        return {"type":"add15","command_id":cid}
+    if expected is None or scope[1]!=expected:
+        raise DecisionConflict
+    return publish_grant(db,service.editor,row,subject,parent,source,now,expected)
+
+
+def audit(db,key,row,parent,source,now,response):
+    ident="request:"+row[0]
+    old={"status":"pending","kind":row[3]}
+    new={"status":"granted" if response["decision"]=="grant" else "denied",
+         "kind":row[3],"response":response}
+    encrypted=tuple(seal_json(value,key,request_aad(*row[:3],"audit-"+part))
+                    for value,part in zip((source,old,new),("ip","old","new")))
+    db.execute("INSERT INTO audit_entry VALUES (?,?,?,?,?,?,?,?)",
+               (ident,parent,row[1],row[2],now,*encrypted))

@@ -84,6 +84,15 @@ class Commands:
             return self._issue(db, cid, device, kind, parent, target[0], source, now)
 
     def _issue(self, db, cid, device, kind, parent, child, source, now):
+        code,result = self.enqueue(db,cid,device,kind,parent,child,source,now)
+        if code in (200,202):
+            db.commit()
+        return code,result
+
+    def enqueue(self, db, cid, device, kind, parent, child, source, now):
+        """Internal transaction-owned enqueue, shared with approved child requests."""
+        if not db.in_transaction:
+            raise ValueError("command enqueue requires a transaction")
         expire(db, device, now)
         old = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
         if old is not None:
@@ -91,7 +100,6 @@ class Commands:
             if old[1:3] != (device, kind) or actor != (parent,):
                 return 409, None
             result = self._view(db, old)
-            db.commit()
             return 200, result
         latest = db.execute("SELECT max(issued_at) FROM remote_command WHERE device_id=?",
                             (device,)).fetchone()[0]
@@ -102,7 +110,6 @@ class Commands:
         self._audit(db, cid, parent, child, device, source, kind, now)
         row = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
         result = self._view(db, row)
-        db.commit()
         return 202, result
 
     def _audit(self, db, cid, parent, child, device, source, kind, now):
