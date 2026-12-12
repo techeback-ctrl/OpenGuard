@@ -3,6 +3,15 @@
 Date: 2026-12-10 UTC+7. Branch: `001-openguard-kids-mvp`.
 Baseline: [308555e](https://github.com/techeback-ctrl/OpenGuard/commit/308555e69d785d8dc292873ca4663ee32ba6401b), 343 passing tests. Existing T075/T079/T080/T081/T082, FR-005/027/028/029 and corresponding ACs; no new IDs or full AC closure.
 
+## Browser driver lifecycle — T086, 2026-12-12 UTC
+
+The [Foundation run at 78b0463](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48966462645/job/150607244483) passed 540 tests with 26 skips and 11 deprecation warnings from the shared Chromium driver. This fixture supports the FR/AC-027 and 028 report tests and other browser flows. Product code, TLS checks and CI configuration are unchanged.
+
+- Local synthetic Lab on macOS 26.6 arm64 (25G72), Python 3.14.5, pytest 9.2.0 and websockets 17.4. The new [lifecycle cases](../../../tests/integration/test_browser_lifecycle.py) use a real loopback WebSocket with a simulated browser process and discovery endpoint. They check command exchange, connection closure and process cleanup on success and a rejected setup command.
+- RED at 78b0463 with the new test only, `python -m pytest -q -p no:cacheprovider --tb=short tests/integration/test_browser_lifecycle.py` failed both cases at the first send with the reported context-manager warning promoted to an error. GREEN after entering the connection through an ExitStack, the same test with `-W error::DeprecationWarning` passed 2/2 in 0.11s. Driver and test Git blobs are `26c719a364116981a105885d1b1bc5e3f63b137a` and `8b6b162db2ad693ff8da3f288493c3d2d5614fb0`.
+- Local full-suite attempts exposed a separate T006 fixture issue. OpenSSL 4.1.0 omitted the leaf authority key identifier and strict certificate validation failed (80 failures, 80 errors, 374 passes, 34 skips). With the installed OpenSSL 3.6.2, 529 passed, 38 skipped and one DNS/WSS case failed on close code 1008. That test passed alone in 2.28s. Its last synthetic command had a pending receipt. No retry policy or receipt validation was relaxed.
+- Full rerun with OpenSSL 3.6.2, `python -m pytest -q --tb=short -p no:cacheprovider`, passed 530 with 38 skips in 88.07s. The earlier 1008 close did not recur. Its cause remains unconfirmed. Local browser rendering and Windows acceptance are outside these lifecycle checks. The hosted Linux workflow runs Chromium in its isolated network namespace. Client and independent acceptance remain open.
+
 ## Actual hosted CI
 
 | Commit | Run | Result |

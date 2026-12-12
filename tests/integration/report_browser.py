@@ -5,7 +5,7 @@ import json
 import shutil
 import subprocess
 import time
-from pathlib import Path
+from contextlib import ExitStack
 from urllib.request import build_opener, ProxyHandler
 
 from cryptography import x509
@@ -37,6 +37,7 @@ class Browser:
     def __init__(self, binary, profile, cert, *,proxy_port=None):
         self.binary, self.profile, self.cert = binary, profile, cert
         self.process, self.ws, self.seq = None,None,0
+        self._resources = ExitStack()
         if proxy_port is not None and (type(proxy_port) is not int or not 1024<=proxy_port<=65535):
             raise ValueError("explicit loopback browser proxy port required")
         self.proxy_port = proxy_port
@@ -55,6 +56,7 @@ class Browser:
                           "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
                           "--disable-quic","--disable-features=HttpsUpgrades"]
         self.process = subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        self._resources.callback(self._stop_process)
         try:
             port_file = self.profile/"DevToolsActivePort"
             wait_until(lambda:port_file.is_file() or self.process.poll() is not None,timeout=40)
@@ -65,17 +67,19 @@ class Browser:
             with opener.open(f"http://127.0.0.1:{port}/json/list",timeout=5) as result:
                 targets = json.load(result)
             target = next(t for t in targets if t["type"]=="page")
-            self.ws = connect(target["webSocketDebuggerUrl"],proxy=None,open_timeout=5,max_size=4*1024*1024)
+            self.ws = self._resources.enter_context(connect(
+                target["webSocketDebuggerUrl"], proxy=None, open_timeout=5, max_size=4*1024*1024))
             self.call("Page.enable")
             self.call("Network.enable")
             return self
         except BaseException:
-            self.__exit__(None,None,None)
+            self._resources.close()
             raise
 
     def __exit__(self,*_):
-        if self.ws is not None:
-            self.ws.close()
+        self._resources.close()
+
+    def _stop_process(self):
         if self.process is not None and self.process.poll() is None:
             self.process.terminate()
             try:
