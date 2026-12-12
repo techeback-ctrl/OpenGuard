@@ -177,3 +177,33 @@ def test_durable_failure_counter_and_reset(lab,endpoint):
         assert db.execute("SELECT lock_until FROM parent WHERE id=?",(lab[3],)).fetchone()==(None,)
         assert db.execute("SELECT count(*) FROM parent_login_state").fetchone()==(0,)
         assert db.execute("SELECT expires_at FROM session WHERE session_id_digest=?",(digest(token),)).fetchone()==(now+900_000_000+43_200_000_000,)
+
+
+def test_real_session_authorizes_owned_policy_command_and_report(lab,endpoint,tmp_path):
+    from test_enrollment import post,enroll
+    from test_commands import make_client,payload,status
+    from test_dashboard_policy import draft,path
+    session = login(endpoint).value
+    cookies={"session":session}
+    csrf=field(request(endpoint,"/ui/parent",cookies=cookies)[2],"csrf")
+    headers={"Cookie":"session="+session,"X-CSRF-Token":csrf}
+    assert post(endpoint,"/enroll/code",{"child_id":"p2-child","consent_confirmation":True},headers)[0]==403
+    code,pair=post(endpoint,"/enroll/code",{"child_id":"login-child","consent_confirmation":True},headers)
+    assert code==200
+    code,device=enroll(endpoint,pair["pairing_code"])
+    assert code==200
+    assert post(endpoint,path(device),draft(),headers)[0]==201
+    assert request(endpoint,"/ui/parent/login-child/reports/day",cookies=cookies)[0]==200
+    assert request(endpoint,"/ui/parent/p2-child/reports/day",cookies=cookies)[0]==403
+    client,journal=make_client(device,endpoint,tmp_path)
+    with client.session(device["access_token"]) as channel:
+        command=payload(device,"add15")
+        assert post(endpoint,"/commands",command,headers)[0]==202
+        receipt=channel.receive(eligible=True,timeout=5)
+        assert receipt["status"]=="applied" and receipt["added_sec"]==900
+        channel.ack(receipt)
+        assert status(endpoint,command["command_id"],session=session)[1]["receipt"]==receipt
+    assert journal.state()["bonus_sec"]==900
+    assert request(endpoint,"/auth/logout",method="POST",cookies=cookies,form={"csrf":csrf})[0]==303
+    assert post(endpoint,path(device),draft(1),headers)[0]==403
+    assert post(endpoint,"/commands",payload(device),headers)[0]==403

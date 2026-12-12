@@ -1,5 +1,8 @@
 # Evidence ledger — OpenGuard Kids
 
+**Parent authentication increment:** [implementation receipt](parent-authentication/README.md): test-first efd4507, Argon2id/lockout/session core 9701c66, browser/hardening b854fe5, actual authenticated policy/command/report integration; exact-revision results pending. Dashboard baseline 8e8dc9e verified 479 Linux/280 Windows. FR-035/037 remain formal OPEN pending evidence and review.
+
+
 **Dashboard integration verified:** [8e8dc9e receipts](parent-dashboard-integration/README.md#verified-integration--2026-12-12-utc7): Linux 479 PASS / 20 skipped, Windows 280 PASS, Chromium policy/pairing/command tests PASS. T012/T013/T023/T024 authentication and session next; final acceptance OPEN.
 
 **Parent Dashboard integration:** [implementation receipt](parent-dashboard-integration/README.md). Owner-scoped inventory, signed policy editing, remote command status and report navigation implemented; exact-revision regression pending. No formal product AC or independent reviewer sign-off inferred.

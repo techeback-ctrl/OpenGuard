@@ -1,5 +1,8 @@
 # Tasks: OpenGuard Kids MVP
 
+**Parent Authentication:** T012/T013 tests-first, T023/T024 implementation and browser/API integration on branch; [receipt](../../docs/evidence/parent-authentication/README.md). Actual CI pending; no new task IDs, formal checkboxes remain until criteria fulfilled.
+
+
 **Dashboard hosted regression:** 8e8dc9e Linux 479/Windows 280 PASS; see [receipts](../../docs/evidence/parent-dashboard-integration/README.md). Continue T012/T013/T023/T024 real parent login/session. Formal acceptance remains OPEN; preserve existing task IDs.
 
 **Parent Dashboard increment:** code and tests for T021/T063 (inventory/pairing), T037/T038/T049/T050/T067/T068 (parent policy write and editor), T064/T069 (remote controls and responsive UI), T080 (report links) are on branch; [receipt](../../docs/evidence/parent-dashboard-integration/README.md). New runtime results pending; formal checkboxes retained until relevant criteria fulfilled. T023/T024 parent login/session, T062 request/approval, T084 audit read view and T086/T087 final acceptance remain open.

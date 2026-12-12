@@ -1,5 +1,8 @@
 # Traceability & Acceptance Matrix
 
+**Parent Authentication (pending execution):** FR-035/AC-035/T012,T023 and FR-037/AC-037/T013,T024 map to test_parent_password.py, test_parent_auth.py, test_parent_auth_browser.py (real HTTPS, SQLite, Argon2id, Chromium). See [receipt](../../docs/evidence/parent-authentication/README.md). No primary acceptance marked PASS before CI and review.
+
+
 **Verified scoped Dashboard result:** 8e8dc9e Linux 479/Windows 280 PASS, including actual Chromium mobile pairing/editor/remote ACK. FR-009/010/011/014/015/021/023/027/031/032/033/034/041/043 scoped Lab evidence, not complete product AC; FR-035/037 remain next. See [receipt](../../docs/evidence/parent-dashboard-integration/README.md).
 
 **Parent Dashboard integration scope (execution pending):** FR-009/010/031/041 -> test_dashboard.py; FR-014/015/021/023/032/033/034 -> test_dashboard_policy.py + test_dashboard_editor.py; FR-011/043 -> test_dashboard_commands.py + test_dashboard_browser.py; FR-027 -> test_dashboard_reports.py. See [actual implementation and pending evidence](../../docs/evidence/parent-dashboard-integration/README.md). No primary AC status elevated before exact-source test results; independent acceptance remains open.

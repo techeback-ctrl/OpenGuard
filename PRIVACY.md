@@ -1,5 +1,25 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Runtime inventory supplement — parent authentication (2026-12-12, Lab candidate)
+
+Parent authentication follows existing F5 Parent/Session purposes and scope. [Implementation receipt](docs/evidence/parent-authentication/README.md). No F3/ActivityEvent fields added; no login/credential data in Agent, activity history, reports, browser storage or logs. These are security/account state only; operator key management and final review remain open.
+
+| Runtime field/state | Purpose and protection | Access / lifecycle |
+|---|---|---|
+| Parent.login_identifier (existing) | HMAC-SHA256 of normalized ASCII login identifier, independent operator-provided auth key | Server only; account lifecycle, no plaintext identifier stored |
+| Parent.password_hash (existing) | Argon2id v19 with random independent salt, bounded profile; plaintext processed only for provisioning or verification | Server only; account lifecycle; no password logs or persistence |
+| Parent.lock_until (existing) | Current 15-minute lock state after fifth consecutive failure | Server only; reset on first subsequent valid processing after expiry or successful login; no history |
+| ParentLoginState.parent_id | Scope current failure counter to parent account | Server only, foreign key; delete on account removal |
+| ParentLoginState.failed_count | Current consecutive failures 1–4; no individual attempt timestamps/IP history | Server only; delete on successful login or fifth failure, durable across restart; account lifecycle |
+| Ephemeral IP limiter | HMAC of canonical direct peer IP, count and 60s monotonic window; global 60 / IP 20 | Process memory only, at most 60 identities; cleared on next window or process stop; no raw IP persistence |
+| Auth key and dummy password hash | Separate 32-byte operator key for lookup/limiter/challenge domains; dummy Argon2id hash equalizes unknown-account verification | Server secret/process memory; no exposure to Agent/UI/log; rotation/recovery at final acceptance |
+| Pre-login challenge | Random nonce, expiry, HMAC form token; Secure/HttpOnly/SameSite=Lax cookie, exact HTTPS Origin | Browser + Server transient; 10min expiry or clear on success; no DB or browser storage |
+| Session.session_id_digest / identity / expires_at / revoked_at (existing) | 32-byte opaque random token in Secure/HttpOnly/Lax cookie; only digest persisted, 12h server lifetime, owner-scoped logout/revoke | Server authorization; browser cookie only; expired/revoked cannot authorize, metadata cleanup per existing account/session lifecycle |
+| Native auth form Origin / credentials | Validate same-origin and bounded form in memory; no request body logging or cross-origin referrer | Server transient, clear on completion; no extra persisted fields |
+
+These decisions are scoped to the explicitly enabled authentication Lab; no production deployment or new activity retention policy approved.
+
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](AGENTS.md) · [Integrator plan](specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > **Historical amendment snapshot (superseded as to status) v0.1.27 (SC01–SC16):** See [Owner decision](https://github.com/techeback-ctrl/OpenGuard/blob/001-openguard-kids-mvp/docs/decisions.md). Independent daily quota per managed device replaces shared-child quota, including offline semantics; ADD15 targets selected authorized device; no regrant. Earlier conflicting draft rows require reconciliation before approval. No staffing/time design constraint. Retain generation and cutoff pending Q4, all inventory and controls, Q1–Q5 OPEN, SS03 unresolved, blockers and gates unchanged. No schema or protocol freeze. Spec/Plan NOT APPROVED.
