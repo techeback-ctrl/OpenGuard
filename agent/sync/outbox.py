@@ -24,7 +24,7 @@ class Outbox:
         self.path, self.device, self.child, self.key = path, device, child, storage_key
         self.domains, self.clock = domain_allowlist(domains), clock
         self.anchor, self.last_tick = None, None
-        self.generation = None
+        self.generation,self.collection_floor = None,None
         self._time_lock = RLock()
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -72,6 +72,7 @@ class Outbox:
         tick = self.clock()
         if self.last_tick is not None and tick < self.last_tick:
             self.anchor = None
+            self.collection_floor = None
         self.last_tick = tick
         if self.anchor is None:
             return None
@@ -79,6 +80,7 @@ class Outbox:
         elapsed = int((tick-received)*1_000_000)
         if not 0 <= elapsed <= ANCHOR_US:
             self.anchor = None
+            self.collection_floor = None
             return None
         return server+elapsed
 
@@ -112,6 +114,8 @@ class Outbox:
             db.commit()
         tick = self.clock()
         self.anchor, self.last_tick = (state["server_time_utc"], tick), tick
+        if self.collection_floor is None or self.generation!=state["current_generation"]:
+            self.collection_floor=state["server_time_utc"]
         self.generation = state["current_generation"]
         return removed
 
@@ -181,7 +185,8 @@ class Outbox:
         with self._time_lock:
             now = self._estimated_now()
             if (now is None or generation is None and interval_start<self.anchor[0]
-                    or generation is not None and generation!=self.generation):
+                    or generation is not None and (generation!=self.generation
+                        or self.collection_floor is None or interval_start<self.collection_floor)):
                 raise ValueError("trusted collection interval unavailable")
             return self._enqueue_transaction(event_key,value,interval_start,now,generation)
 

@@ -120,3 +120,13 @@ class ScmSetupClient(ScmReportClient):
 
     def pair(self,code,consent):
         return self._call("pair",code,consent)
+
+
+class ScmAuditClient(ScmRequestClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=None):
+        from agent.service.audit_ipc import AuditPipeClient
+        super().__init__(name,pipe,lookup=lookup,client=client or AuditPipeClient)
+
+    def read_audit(self,page):
+        from agent.sync.audit_source import UNAVAILABLE
+        return self._call("read_audit",UNAVAILABLE,page)

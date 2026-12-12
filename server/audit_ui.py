@@ -10,6 +10,7 @@ from server.device_api import bearer
 from server.enrollment_api import reply
 from server.report_ui import HEADERS,safe
 from server.report_views import ROOT,esc,date_time
+from shared.events import RETENTION_US
 
 LABELS={"policy":"Thay đổi chính sách","command":"Lệnh từ xa đã tạo",
         "request":"Phản hồi yêu cầu","deletion":"Yêu cầu xóa dữ liệu"}
@@ -38,6 +39,7 @@ def page_html(model,role):
     next_link=f'<a href="{route}{next_page}">Xem mục cũ hơn</a>' if next_page else ""
     return Template((ROOT/"templates"/"audit.html").read_text(encoding="utf-8")).substitute(
         home=home,entries=entries,first=route+"1",next_link=next_link,
+        expiry_ms=min(15000,max(0,(min((row["timestamp"] for row in model["entries"]),default=model["server_time_utc"]+RETENTION_US)+RETENTION_US-model["server_time_utc"])//1000-1000)),
         updated=esc(date_time(model["server_time_utc"],timezone.utc)))
 
 

@@ -6,7 +6,7 @@ from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
 from agent.tray.reports import ReportPanel
 from agent.tray.requests import RequestPanel
-from agent.tray.scm_client import ScmSetupClient,ScmReportClient,ScmQuotaClient,ScmRequestClient
+from agent.tray.scm_client import ScmSetupClient,ScmReportClient,ScmQuotaClient,ScmRequestClient,ScmAuditClient
 from agent.tray.setup import SetupPanel
 from agent.time.windows_session import WindowsSampler
 
@@ -74,6 +74,11 @@ class ProductWindow:
         self.child_panels=(reports,requests)
         tabs.add(reports.frame,text="Báo cáo")
         tabs.add(requests.frame,text="Yêu cầu")
+        if getattr(self.clients,"audit",None) is not None:
+            from agent.tray.audit import AuditPanel
+            audit=AuditPanel(tabs,self.clients.audit.read_audit)
+            self.child_panels=(*self.child_panels,audit)
+            tabs.add(audit.frame,text="Lịch sử")
         tabs.pack(fill="both",expand=True)
 
     def child_destroyed(self,event):
@@ -135,7 +140,8 @@ def clients_for(service_name):
     return SimpleNamespace(setup=ScmSetupClient(service_name,pipe),
                            report=ScmReportClient(service_name,pipe),
                            quota=ScmQuotaClient(service_name,pipe),
-                           requests=ScmRequestClient(service_name,pipe))
+                           requests=ScmRequestClient(service_name,pipe),
+                           audit=ScmAuditClient(service_name,pipe))
 
 
 def main():

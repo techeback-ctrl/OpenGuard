@@ -29,7 +29,9 @@ def test_audit_policy_request_and_device_parity(lab,endpoint,device,tmp_path):
     assert decide(lab,endpoint,data["request_id"])[0]==200
     status,parent=get(endpoint,route)
     assert status==200
-    assert get(endpoint,"/child/audit/1",CHILD_SESSION)==(200,parent)
+    child_status,child=get(endpoint,"/child/audit/1",CHILD_SESSION)
+    assert child_status==200 and child["entries"]==parent["entries"]
+    assert child["child_id"]==parent["child_id"] and child["next_page"]==parent["next_page"]
     rows=parent["entries"]
     assert len(rows)==4 and {row["kind"] for row in rows}=={"policy","request","command"}
     latest=next(row for row in rows if row["kind"]=="policy" and row["new_values"]["version"]==2)

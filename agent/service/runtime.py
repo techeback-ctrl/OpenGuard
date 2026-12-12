@@ -19,7 +19,13 @@ class ServiceRuntime:
             from agent.service.request_ipc import RequestReportPipe
             from agent.sync.request_source import ChildRequestSource
             requests=ChildRequestSource(transport,credentials,sync.outbox)
-            self.pipe=RequestReportPipe(pipe,user_sid,session,source.read,requests)
+            if getattr(quota,"activity",None) is not None:
+                from agent.service.audit_ipc import AuditReportPipe
+                from agent.sync.audit_source import ChildAuditSource
+                self.pipe=AuditReportPipe(pipe,user_sid,session,source.read,requests,
+                                          ChildAuditSource(transport,credentials,sync.outbox))
+            else:
+                self.pipe=RequestReportPipe(pipe,user_sid,session,source.read,requests)
         else:
             self.pipe=ReportPipe(pipe,user_sid,session,source.read)
         self.quota,self.command_client = quota,command_client
