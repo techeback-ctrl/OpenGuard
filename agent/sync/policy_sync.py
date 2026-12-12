@@ -29,7 +29,7 @@ class SyncCycle:
         self.heartbeat, self.policy = heartbeat, policy
         self.policy_state = "not_synced"
 
-    def tick(self, token, payload):
+    def tick(self, token, payload, *, on_receipt=None):
         try:
             current = self.policy.cache.current()
         except (ValueError, sqlite3.Error, OSError):
@@ -42,6 +42,8 @@ class SyncCycle:
             if self.heartbeat.state != "online":
                 self.policy_state = "unavailable"
             return None
+        if on_receipt is not None:
+            on_receipt()
         try:
             changed = self.policy.sync(token, reply["latest_policy_version"])
         except (ValueError, OSError, sqlite3.Error, http.client.HTTPException,

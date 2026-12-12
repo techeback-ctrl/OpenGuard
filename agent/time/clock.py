@@ -34,12 +34,18 @@ class TrustedClock:
             return None
         return server+elapsed,version
 
-    def confirm(self,server,version,*,floor=-1):
+    def confirm(self,server,version,*,floor=-1,received_ns=None):
+        """Keep the receipt's monotonic origin, even after policy verification."""
         self.read()
-        prior_server = self.anchor[0] if self.anchor is not None else -1
+        now = self.last[0]
+        received = now if received_ns is None else received_ns
+        prior_server,prior_tick = self.anchor[:2] if self.anchor is not None else (-1,-1)
+        elapsed = (now-received)//1000 if type(received) is int and 0<=received<=now else -1
         if (not timestamp(server) or type(version) is not int or version<1
-                or server<floor or server<prior_server):
+                or not 0<=elapsed<MAX_AGE or received<prior_tick
+                or server<prior_server or not timestamp(server+elapsed)
+                or server+elapsed<floor):
             self.invalidate()
             self.anomaly = True
             raise ValueError("regressed or invalid authenticated time")
-        self.anchor = server,self.last[0],version
+        self.anchor = server,received,version

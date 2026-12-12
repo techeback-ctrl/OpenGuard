@@ -41,19 +41,28 @@ class QuotaRuntime:
                     "quota_used_sec":saved["used_sec"]}
 
     def synchronize(self,token,sample,bootstrap_day):
+        receipt_tick = None
+
+        def received():
+            nonlocal receipt_tick
+            # Same monotonic clock domain as TrustedClock; no wall-clock inference.
+            receipt_tick = self.engine.clock.mono()
+
         try:
             # The request and policy fetch must not block local observation.
             with self.lock:
                 epoch = self.epoch
                 payload = self.heartbeat_payload(sample,bootstrap_day)
-            reply = self.cycle.tick(token,payload)
+            reply = self.cycle.tick(token,payload,on_receipt=received)
             with self.lock:
                 if epoch!=self.epoch:
                     return False
                 if reply is not None:
                     if self.cycle.policy_state not in ("updated","current"):
                         raise ValueError("unverified policy")
-                    self.engine.confirm(reply)
+                    if receipt_tick is None:
+                        raise ValueError("missing authenticated receipt time")
+                    self.engine.confirm(reply,received_ns=receipt_tick)
                 elif (self.cycle.heartbeat.state in ("unauthorized","untrusted")
                       or self.cycle.policy_state=="rejected"):
                     raise ValueError("authentication or policy rejected")

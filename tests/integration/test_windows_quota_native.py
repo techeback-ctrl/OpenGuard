@@ -71,7 +71,7 @@ class VisibleLabSignal:
                 "sampled_ns":time.monotonic_ns()}
 
 
-def wait_ui(window,predicate,timeout=15,*,stage="unspecified"):
+def wait_ui(window,predicate,timeout=15,*,stage="unspecified",diagnostic=None):
     deadline = time.monotonic()+timeout
     while time.monotonic()<deadline:
         window.update()
@@ -79,6 +79,11 @@ def wait_ui(window,predicate,timeout=15,*,stage="unspecified"):
             print("Native quota stage PASS: "+stage,flush=True)
             return
         time.sleep(0.02)
+    if diagnostic is not None:
+        try:
+            diagnostic()
+        except Exception as error:
+            print("Native diagnostic unavailable: "+type(error).__name__,flush=True)
     pytest.fail("native quota stage timeout: "+stage,pytrace=False)
 
 
@@ -148,6 +153,19 @@ def parent_receipt(lab,endpoint,data):
     pytest.fail("command ACK missing: "+data["kind"],pytrace=False)
 
 
+def command_diagnostic(panel,quota):
+    # Synthetic test-only fields; no activity subjects, tokens or raw samples.
+    service=quota.status()
+    tray=panel.view
+    with quota.runtime.lock:
+        stamp=quota.runtime.engine.clock.read()
+        journal=quota.runtime.engine.journal.state()
+        lag=None if stamp is None else max(0,journal["last_time"]-stamp[0])
+    print(f"Native command timeout: service={service['mode']}/{service['reason']} "
+          f"tray={tray['mode']}/{tray['reason']} trusted_clock_behind_us={lag} "
+          f"bonus_sec={journal['bonus_sec']} panel_inflight={panel.future is not None}",flush=True)
+
+
 def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
     data = payload(device,kind)
     start = time.monotonic()
@@ -159,7 +177,7 @@ def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
     assert receipt["added_sec"]==(900 if kind=="add15" else 0)
     wait_ui(window,lambda:quota.status()["reason"]==reason
             and panel.view["reason"]==reason and panel.timer.cget("text")!="--:--",
-            timeout=5,stage=kind+" service and Tray")
+            timeout=5,stage=kind+" service and Tray",diagnostic=lambda:command_diagnostic(panel,quota))
     assert panel.status.cget("text")==quota_text(panel.view)[1]
     assert panel.timer.cget("text")==quota_text(panel.view)[0]
     print(f"Native quota command {kind}: ACK and UI in {time.monotonic()-start:.3f}s",flush=True)
@@ -187,7 +205,7 @@ def exercise(window,panel,quota,lab,endpoint,device,metrics):
     issue_command(lab,endpoint,device,window,panel,quota,"lock","manual")
     locked_remaining = panel.view["remaining_sec"]
     issue_command(lab,endpoint,device,window,panel,quota,"add15","manual")
-    wait_ui(window,lambda:panel.view["remaining_sec"]==locked_remaining+900,stage="ADD15 countdown")
+    wait_ui(window,lambda:panel.view["remaining_sec"]==locked_remaining+900,stage="ADD15 countdown",diagnostic=lambda:command_diagnostic(panel,quota))
     assert quota.runtime.engine.journal.state()["bonus_sec"]==900
     issue_command(lab,endpoint,device,window,panel,quota,"unlock","quota_available")
     stopwatch(window,quota,metrics)

@@ -88,14 +88,14 @@ class QuotaEngine:
         self.clock = TrustedClock() if clock is None else clock
         self.store = QuotaStore(journal,initialize=initialize)
 
-    def confirm(self,reply):
+    def confirm(self,reply,*,received_ns=None):
         """Caller must supply only the pinned authenticated SyncCycle reply."""
         policy = self.cache.current()
         if not valid_reply(reply) or policy is None or reply["latest_policy_version"]!=policy["version"]:
             self.clock.invalidate()
             raise ValueError("current authenticated policy required")
         floor = self.store.snapshot()["floor_us"]
-        self.clock.confirm(reply["server_time_utc"],policy["version"],floor=floor)
+        self.clock.confirm(reply["server_time_utc"],policy["version"],floor=floor,received_ns=received_ns)
 
     def command_eligible(self,sample):
         """Only a trusted managed/visible session and confirmed policy allow commands."""
