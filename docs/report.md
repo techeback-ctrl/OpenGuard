@@ -58,6 +58,8 @@ Trong [lần thử liên kết quota với ứng dụng và mạng](evidence/saf
 
 ## 4. Báo cáo, bảo mật và minh bạch
 
+Trong [bài kiểm tra thay chứng chỉ TLS](evidence/windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước), Agent được cấp trước dấu vân tay của hai chứng chỉ. Sau khi máy chủ chuyển từ chứng chỉ thứ nhất sang chứng chỉ thứ hai trên cùng địa chỉ và cổng, Agent mở lại kho đã mã hóa, làm mới phiên, nhận chính sách phiên bản 2 và kết nối lại WSS mà không phải ghép nối lại. Khi gặp chứng chỉ thứ ba, sai CA, sai tên máy hoặc hết hạn, ứng dụng Server không nhận được yêu cầu HTTP hay WSS. Môi trường này mô phỏng danh tính Windows và nơi giữ khóa. Cần kiểm tra tiếp việc thu hồi pin, chuyển đổi cấu hình có kiểm soát và vòng đời khóa riêng từng máy.
+
 Trong [ca mất ACK sau khi cộng giờ](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối), Agent đã ghi thêm 900 giây nhưng Server chưa nhận được biên nhận. Khi hết cửa sổ thực thi, màn hình yêu cầu cảnh báo chưa xác minh kết quả và không gửi lại. Sau khi kết nối lại, cả hai giao diện hiển thị xác nhận. Thiết bị vẫn chỉ được cộng một lần. Phần kiểm tra này thực hiện sau lần ghi video web.
 
 - **F3 và NT2.** Mỗi sự kiện chỉ gồm `ts`, `device_id`, `child_id`, `type`, `subject`, `duration_sec`, `policy_id`. [Chín loại sự kiện](../specs/001-openguard-kids-mvp/data-model.md#activityevent-types-exact-list-from-f3) tách biệt với nhật ký kỹ thuật. Không thu nội dung nhập, tiêu đề cửa sổ, URL đầy đủ hoặc ảnh màn hình.
@@ -82,6 +84,7 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [f6889ab](evidence/command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) | Hồi quy 791 đạt, 28 bỏ qua. Lệnh, lần giao và ACK được kiểm tra ở cả hai phía mốc 90 ngày. | 26 ca Windows, hai ca DNS trên Linux cô lập chưa chạy. Xóa vật lý và nhận diện ID đã dọn còn mở. |
 | [2ec0ded](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) | Hồi quy 796 đạt, 28 bỏ qua. Kết nối lại sau khi mất ACK vẫn chỉ cộng đúng 900 giây. | Chưa đo qua hai máy độc lập. |
 | [Gói r4](evidence/windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) | Hồi quy 810 đạt, 28 bỏ qua. 142 bài tập trung đạt sau khi bổ sung đối chứng khôi phục DNS. | Chưa có kết quả Client hoặc đo độ trễ từ lúc gửi lệnh đến tác động thực. |
+| [Gói r5](evidence/windows-agent-package/README.md#bản-r5-với-hai-chứng-chỉ-cấp-trước) | Hồi quy 832 đạt, 28 bỏ qua. 151 bài tập trung đạt, gồm chuyển đổi giữa hai chứng chỉ đã cấp trước. | Chưa nghiệm thu thay tập tin cậy trên Windows hay cấp khóa HMAC cho Agent thật. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

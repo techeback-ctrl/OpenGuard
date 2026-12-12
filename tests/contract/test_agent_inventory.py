@@ -7,8 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agent.service import components, ipc, product
-from agent.storage import credential_vault
+from agent.service import components, product
 from shared.commands import TTL_US
 from shared.policy import sign_policy
 from shared.policy_crypto import open_json, seal_json
@@ -51,29 +50,9 @@ def check_files(root, document):
             assert sqlite_columns(db) == columns, path
 
 
-def fake_os(monkeypatch):
-    keys = {}
-    def directory(path):
-        path.mkdir(mode=0o700, parents=True, exist_ok=True)
-        return path
-    def load(path, name, *, initialize):
-        if initialize:
-            assert name not in keys
-            keys[name] = secrets.token_bytes(32)
-        return keys[name]
-    monkeypatch.setattr(ipc, "safe_sid", lambda value: value)
-    monkeypatch.setattr(product, "private_directory", directory)
-    for module in (components, credential_vault):
-        monkeypatch.setattr(module, "private_directory", directory)
-        monkeypatch.setattr(module, "verify_private", lambda *_: None)
-        monkeypatch.setattr(module, "current_sid", lambda: "synthetic-owner")
-        monkeypatch.setattr(module, "load_key", load)
-    return keys
-
-
 @pytest.fixture
-def stores(tmp_path, monkeypatch):
-    keys = fake_os(monkeypatch)
+def stores(tmp_path, synthetic_agent_storage):
+    keys = synthetic_agent_storage
     response = {**SCOPE, "access_token": secrets.token_urlsafe(32),
                 "refresh_token": secrets.token_urlsafe(32), "expires_in": 900}
     wire = SimpleNamespace(host="localhost", port=8443, pin="0"*64, cafile="fixture",
@@ -183,3 +162,38 @@ def test_reject_malformed_sealed_batch_before_upload(stores, case):
     with pytest.raises(ValueError, match="invalid persisted batch"):
         box.prepare()
     assert box.count() == 1
+
+
+def test_vault_binds_entire_preconfigured_pin_pair_without_order_or_fallback(tmp_path, synthetic_agent_storage):
+    from agent.storage.credential_vault import CredentialVault, PREFIX
+    from shared.policy import canonical
+
+    a, b, c = "a"*64, "b"*64, "c"*64
+    root = tmp_path/"vault"
+    def source(pin, host="localhost", port=8443):
+        return SimpleNamespace(host=host, port=port, pin=pin)
+
+    vault = CredentialVault(root, source((b, a)), initialize=True)
+    value = {**SCOPE, "refresh_token":secrets.token_urlsafe(32)}
+    vault.save(None, value)
+    assert CredentialVault(root, source((a, b))).read() == value
+    for wrong in (source(a), source(b), source((b, c)), source((a, c)),
+                  source((a, b), port=8444), source((a, b), host="127.0.0.1")):
+        with pytest.raises(ValueError):
+            CredentialVault(root, wrong, initialize=True)
+    assert vault.read() == value
+    assert vault.aad == PREFIX + canonical(["localhost",8443,[a,b]])
+
+
+def test_existing_single_pin_vault_is_not_silently_upgraded(tmp_path, synthetic_agent_storage):
+    from agent.storage.credential_vault import CredentialVault, PREFIX
+    from shared.policy import canonical
+
+    old = SimpleNamespace(host="localhost", port=8443, pin="a"*64)
+    root = tmp_path/"vault"
+    vault = CredentialVault(root, old, initialize=True)
+    assert vault.aad == PREFIX + canonical([old.host,old.port,old.pin])
+    pair = SimpleNamespace(host=old.host, port=old.port, pin=(old.pin,"b"*64))
+    with pytest.raises(ValueError):
+        CredentialVault(root, pair)
+    assert CredentialVault(root, old).fingerprint == vault.fingerprint

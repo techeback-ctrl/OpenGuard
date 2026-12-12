@@ -4,7 +4,7 @@ import re
 import ssl
 from urllib.parse import urlsplit
 
-from shared.transport_policy import verify_peer_pin
+from shared.transport_policy import trusted_pins, verify_peer_pin
 
 
 class PinnedContext(ssl.SSLContext):
@@ -14,11 +14,11 @@ class PinnedContext(ssl.SSLContext):
         return super().__new__(cls, ssl.PROTOCOL_TLS_CLIENT)
 
     def __init__(self, cafile, pin):
+        self._pin = trusted_pins(pin)
         self.minimum_version = ssl.TLSVersion.TLSv1_2
         self.verify_mode = ssl.CERT_REQUIRED
         self.check_hostname = True
         self.load_verify_locations(cafile=cafile)
-        self._pin = pin
 
     def wrap_socket(self, sock, *args, **kwargs):
         if args or kwargs.get("do_handshake_on_connect", True) is not True:
@@ -39,8 +39,7 @@ def open_pinned_wss(uri, cafile, pin, access_token):
             or target.password is not None or target.path != "/commands"
             or target.query or target.fragment):
         raise ValueError("explicit wss commands endpoint required")
-    if not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin):
-        raise ssl.SSLCertVerificationError("invalid configured certificate pin")
+    pin = trusted_pins(pin)
     if not isinstance(access_token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", access_token):
         raise ValueError("invalid access credential")
     from websockets.sync.client import connect

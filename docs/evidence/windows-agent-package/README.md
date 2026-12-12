@@ -2,9 +2,28 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r5 với hai chứng chỉ cấp trước
+
+Dùng r5 cho bài thử tiếp theo trên máy Windows sạch đã được cấp quyền. Gói chứa mã Agent và thư viện dùng chung đã [kiểm tra chuyển đổi chứng chỉ](../windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước). [Cấu hình v3 của Core](../../windows-agent-handover.md#trusted-current-and-backup-certificates) cần được chuẩn bị riêng từ cùng checkout. Trình cài giao diện không đăng ký hay cập nhật Service, không cấu hình pin, không mang khóa riêng, chứng chỉ hay thông tin ghép nối.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r5.pyz` | 14.629.162 | `8ce903b52454e7b1394d516bb2895aae8c91eba5253bba5ba90dafea1212db09` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r5.zip` | 14.625.595 | `94510a78e545812a8b60756098eaca483271c2ae24f432c84aac24eaab9e1117` |
+
+Dựng độc lập hai lần cho từng loại tệp, khớp từng byte. Kiểm tra CRC, manifest với 105 tệp, 13 wheel, hai mô-đun cài đặt và ZIP nhúng. Đã đối chiếu 92 tệp nguồn với checkout. Trên macOS, kiểm tra nội dung qua đường dẫn có dấu trả 0, mở trình cài hoặc đưa đối số lạ đều bị từ chối với mã 2. Chưa chạy cài đặt native.
+
+Theo [điều kiện của VM](#sử-dụng-trong-vm-được-phép), đối chiếu SHA-256 rồi kiểm tra nội dung. Chỉ chạy dòng cuối khi cả hai bước đều đúng và đã có Service Lab cùng phiên bản.
+
+```powershell
+Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r5.pyz -Algorithm SHA256
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r5.pyz --check
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r5.pyz
+```
+
 ### Bản r4 cho bài thử hết giờ và khôi phục
 
-**Bản dùng cho lần thử kế tiếp trên VM sạch đã được phép.** Bản r4 giữ cảnh báo mất ACK của r3 và thêm [kiểm tra trạng thái sau lệnh](../safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). Dựng hai lần từng loại tệp, đối chiếu SHA-256, CRC, danh mục và 13 wheel. ZIP nằm trong trình cài khớp từng byte với ZIP bên ngoài. Đã thử đường dẫn tiếng Việt và `--check` trên macOS, mã thoát 0. Chạy cài trên macOS hay truyền tham số không hỗ trợ đều bị từ chối với mã 2.
+**Bản đã thử trước r5.** Bản r4 giữ cảnh báo mất ACK của r3 và thêm [kiểm tra trạng thái sau lệnh](../safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). Dựng hai lần từng loại tệp, đối chiếu SHA-256, CRC, danh mục và 13 wheel. ZIP nằm trong trình cài khớp từng byte với ZIP bên ngoài. Đã thử đường dẫn tiếng Việt và `--check` trên macOS, mã thoát 0. Chạy cài trên macOS hay truyền tham số không hỗ trợ đều bị từ chối với mã 2.
 
 | Tệp | Byte | SHA-256 |
 |---|---:|---|

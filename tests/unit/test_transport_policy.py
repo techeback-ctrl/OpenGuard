@@ -57,3 +57,43 @@ def test_pin_matches_exact_der():
 def test_invalid_or_wrong_pin_fails_closed(der, pin):
     with pytest.raises(ssl.SSLCertVerificationError):
         policy.verify_peer_pin(der, pin)
+
+
+def test_trusted_pair_accepts_only_the_two_exact_leaf_certificates():
+    pins = tuple(hashlib.sha256(der).hexdigest() for der in (b"current", b"backup"))
+    for der in (b"current", b"backup"):
+        assert policy.verify_peer_pin(der, pins) is None
+    with pytest.raises(ssl.SSLCertVerificationError):
+        policy.verify_peer_pin(b"unlisted", pins)
+
+
+@pytest.mark.parametrize("bad", [(), ("a"*64,), ("a"*64,)*2, ("a"*64, "b"*64, "c"*64),
+                                 ("a"*64, None), ("a"*64, "X"*64), ("a"*64, ""), ("a"*64, b"b"*64),
+                                 ("a"*64, "b"*64+"\n"), ["a"*64, "b"*64], {"a"*64, "b"*64}])
+def test_malformed_pair_is_rejected_before_opening_ca_or_socket(bad, tmp_path):
+    from shared.pinned_https import PinnedHTTPS
+    from shared.pinned_wss import PinnedContext, open_pinned_wss
+
+    ca = tmp_path/"no-such-file.pem"
+    with pytest.raises(ssl.SSLCertVerificationError):
+        PinnedHTTPS("https://localhost", ca, bad)
+    with pytest.raises(ssl.SSLCertVerificationError):
+        open_pinned_wss("wss://localhost/commands", ca, bad, "synthetic")
+    with pytest.raises(ssl.SSLCertVerificationError):
+        PinnedContext(ca, bad)
+
+
+def test_scm_product_config_freezes_trusted_pair_only_for_loopback():
+    from tools.scm_lab.product_runtime import validate_product_network
+
+    pins = ["b"*64, "a"*64]
+    config = {"port":8443, "pin":pins, "dns_lab_port":5353}
+    normalized = validate_product_network(config)
+    assert type(normalized["pin"]) is tuple and set(normalized["pin"]) == set(pins)
+    pins[0] = "c"*64
+    assert "c"*64 not in normalized["pin"]
+    assert validate_product_network({"port":8443, "pin":"a"*64})["pin"] == "a"*64
+    for invalid in ({"host":"other"}, {"token":"other"}, {"pin":["a"*64]}, {"pin":["a"*64]*2},
+                    {"pin":["a"*64,None]}, {"pin":["a"*64,"b"*64,"c"*64]}, {"port":0}):
+        with pytest.raises(ValueError):
+            validate_product_network({**config, **invalid})

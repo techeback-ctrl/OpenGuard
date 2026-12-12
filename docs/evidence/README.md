@@ -1,8 +1,12 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Đổi chứng chỉ trên cùng địa chỉ
+
+[Biên bản T014/T025, T016/T027](windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước) ghi nhận ghép một lần, kết nối lại HTTPS/WSS với chứng chỉ dự phòng đã cấp trước, mở lại kho và xác minh chính sách tiếp theo. Bốn tình huống không đáng tin cậy đều dừng trước khi Server nhận yêu cầu ứng dụng. Hồi quy 832 đạt, 28 bỏ qua. [Gói r5](windows-agent-package/README.md#bản-r5-với-hai-chứng-chỉ-cấp-trước) dành cho Lab, chưa có bằng chứng thu hồi pin cũ, thử Windows Client và đánh giá độc lập.
+
 ## P2 bàn giao · Hết giờ và khôi phục đúng chính sách
 
-[Biên bản ứng dụng, DNS, HTTPS và WSS](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) kiểm tra chu kỳ 180 giây và 60 giây ân hạn bằng đồng hồ giả. UNLOCK không cấp quota. Duyệt yêu cầu khôi phục kết nối thử và quyền mở ứng dụng thử, vẫn giữ luật chặn miền. Hồi quy 810 đạt, 28 bỏ qua. Dùng [gói r4](windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) cho lần thử tiếp theo. Windows Client và đánh giá độc lập còn mở.
+[Biên bản ứng dụng, DNS, HTTPS và WSS](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) kiểm tra chu kỳ 180 giây và 60 giây ân hạn bằng đồng hồ giả. UNLOCK không cấp quota. Duyệt yêu cầu khôi phục kết nối thử và quyền mở ứng dụng thử, vẫn giữ luật chặn miền. Hồi quy 810 đạt, 28 bỏ qua. Đã dựng [gói r4](windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) cho mốc kiểm tra này. Windows Client và đánh giá độc lập còn mở.
 
 ## P1 bàn giao · Mất xác nhận sau khi cộng giờ
 

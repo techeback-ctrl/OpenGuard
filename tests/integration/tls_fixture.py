@@ -81,7 +81,7 @@ def shutdown(server, worker, errors):
 
 
 @contextmanager
-def tls_endpoint(app, root):
+def tls_endpoint(app, root, *, select_certificate=None):
     context = ssl.create_default_context(cafile=str(root/"ca.pem"))
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.socket() as listener:
@@ -90,6 +90,9 @@ def tls_endpoint(app, root):
         config = uvicorn.Config(app, ssl_certfile=str(root/"server.pem"),
                                 ssl_keyfile=str(root/"server.key"), lifespan="off",
                                 access_log=False, proxy_headers=False, timeout_graceful_shutdown=GRACEFUL_SECONDS)
+        if select_certificate is not None:
+            config.load()
+            config.ssl.sni_callback = select_certificate
         server = uvicorn.Server(config)
         errors = []
         worker = threading.Thread(target=run_server,args=(server,listener,errors),

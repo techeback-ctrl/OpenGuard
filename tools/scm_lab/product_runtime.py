@@ -1,21 +1,26 @@
 """Dedicated synthetic-only SCM bootstrap; no preissued device token in config."""
-import re
+import ssl
 
 from agent.service.product import ProductRuntime
 from agent.storage.acl import verify_private
 from shared.pinned_https import PinnedHTTPS
+from shared.transport_policy import trusted_pins
 from tools.scm_lab.quota_runtime import SIGNING_FIXTURE
 
 
 def validate_product_network(value):
     if (not isinstance(value,dict) or set(value) not in ({"port","pin"},{"port","pin","dns_lab_port"})
-            or type(value["port"]) is not int or not 1<=value["port"]<=65535
-            or not isinstance(value["pin"],str) or not re.fullmatch(r"[a-f0-9]{64}",value["pin"])):
+            or type(value["port"]) is not int or not 1<=value["port"]<=65535):
         raise ValueError("explicit synthetic enrollment origin required")
+    raw = value["pin"]
+    try:
+        pins = trusted_pins(tuple(raw) if type(raw) is list else raw)
+    except ssl.SSLCertVerificationError:
+        raise ValueError("invalid trusted Lab certificate configuration") from None
     if "dns_lab_port" in value and (type(value["dns_lab_port"]) is not int
             or not 1024<=value["dns_lab_port"]<=65535):
         raise ValueError("invalid synthetic DNS upstream")
-    return value
+    return {**value, "pin":pins}
 
 
 def product_runtime(root,state,config):

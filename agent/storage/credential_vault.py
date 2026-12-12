@@ -8,16 +8,18 @@ from agent.storage.keys import load_key
 from agent.sync.credentials import valid_record
 from shared.policy import canonical,valid_hash
 from shared.policy_crypto import open_json,seal_json
+from shared.transport_policy import trusted_pins
 
 PREFIX=b"OGK-CREDENTIAL-VAULT-V1\0"
 
 
 class CredentialVault:
     def __init__(self,directory,transport,*,initialize=False):
+        pins = trusted_pins(transport.pin)
         self.root=private_directory(directory)
         self.path=self.root/"credentials.db"
         self.owner=current_sid()
-        self.aad=PREFIX+canonical([transport.host,transport.port,transport.pin])
+        self.aad=PREFIX+canonical([transport.host,transport.port,pins])
         exists=self.path.exists()
         if not exists and initialize is not True:
             raise ValueError("credential vault missing")

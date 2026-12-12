@@ -56,3 +56,29 @@ def fake_clock():
 @pytest.fixture
 def fake_transport():
     return FakeTransport()
+
+
+@pytest.fixture
+def synthetic_agent_storage(monkeypatch):
+    """Real SQLite state with process-local test keys and simulated Windows identity."""
+    import secrets
+    from agent.service import components, ipc, product
+    from agent.storage import credential_vault
+
+    keys = {}
+    def directory(path):
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return path
+    def load(path, name, *, initialize):
+        if initialize:
+            assert name not in keys
+            keys[name] = secrets.token_bytes(32)
+        return keys[name]
+    monkeypatch.setattr(ipc, "safe_sid", lambda value: value)
+    monkeypatch.setattr(product, "private_directory", directory)
+    for module in (components, credential_vault):
+        monkeypatch.setattr(module, "private_directory", directory)
+        monkeypatch.setattr(module, "verify_private", lambda *_: None)
+        monkeypatch.setattr(module, "current_sid", lambda: "synthetic-owner")
+        monkeypatch.setattr(module, "load_key", load)
+    return keys

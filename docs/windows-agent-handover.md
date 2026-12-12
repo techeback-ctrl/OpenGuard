@@ -28,6 +28,12 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ## Lab operation (existing disposable SCM harness)
 
+### Trusted current and backup certificates
+
+The protected v3 product fixture accepts the existing single `network.pin` string or a JSON array of **two distinct preapproved SHA-256 digests**, one per exact DER-encoded Server leaf certificate. Use 64 lowercase hexadecimal characters per digest. Provision both before the first pairing if the Server will change its leaf. The administrator obtains the two fingerprints through a trusted source. Never copy a fingerprint from a failed connection, accept a certificate prompt to override a mismatch, or put Server private keys in the Agent package. The existing CA file, hostname and TLS requirements apply to both certificates. The endpoint stays on loopback.
+
+The credential vault authenticates the configured host, port and entire pin set. Reversing the same pair is safe. Adding, dropping or replacing a member on an existing vault causes opening to fail. Do not delete the vault to resolve a configuration error. Stop the test and have the lab administrator verify the original approved configuration and investigate. The Agent does not automatically remove an old pin or approve a replacement. Revoking a compromised pin, changing the trusted set on a paired device and native recovery still require a separate controlled procedure. See [the rotation evidence](evidence/windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước) in the checkout.
+
 **Pairing.** Enter the eight characters shown by the parent. Letters are case-insensitive at entry. The alphabet excludes I, O, 0 and 1. The Service must be waiting, and the user must explicitly consent before submitting. Once submitted, the code and consent are cleared. After a rejection, wait for the countdown and use an unexpired, unused code. If the connection is lost, check the pairing status before retrying. [Callback and IPC checks](evidence/windows-agent-integration/README.md#ghép-nối-có-xác-nhận-trên-status-ui) still need native confirmation.
 
 The new product fixture marker OGK-disposable-SCM-lab-v3 is accepted by the existing LocalSystem host only with the private fixture configuration and approved loopback TLS. Unlike the previous v2 network fixture it contains no pre-issued access token, refresh token or device/child identity. The test harness uses a fixed synthetic signing key, not a production secret provisioning method.

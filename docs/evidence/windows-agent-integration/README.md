@@ -1,5 +1,34 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Đổi chứng chỉ trong cặp đã cấp trước
+
+**PARTIAL · T014/T025, T016/T027, FR/AC-038 và 040, 2D.3-13, Q4-D/E.** Đầu vào [52346cf](https://github.com/techeback-ctrl/OpenGuard/commit/52346cf07e98a36f5b4abccf5bee210b99253d83), nhánh `codex/ogk-handover-19899db`. Thử ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1, Uvicorn 0.56.0. Dùng CA tạm, dữ liệu tổng hợp, cùng một listener loopback. Không cài CA hệ thống hay tạo dịch vụ.
+
+### Kết quả và giới hạn
+
+- [Core v3](../../../tools/scm_lab/product_runtime.py) nhận một chuỗi như trước, hoặc một mảng JSON gồm hai SHA-256 khác nhau, mỗi giá trị có 64 ký tự hex chữ thường. Chỉ đọc cấu hình riêng đã được kiểm tra quyền. [Chính sách TLS](../../../shared/transport_policy.py) xác thực tất cả thành viên rồi cố định cặp trước khi kết nối. [HTTPS](../../../shared/pinned_https.py) và [WSS](../../../shared/pinned_wss.py) dùng cùng quy tắc. Xác minh chuỗi CA, hạn, tên máy và dấu vân tay chính xác của chứng chỉ lá trên cùng socket trước khi gửi nội dung ứng dụng. Không tự nhận pin mới, bỏ qua lỗi hay chuyển sang giao thức khác.
+- [Thử thay chứng chỉ](../../../tests/integration/test_pin_rotation.py) dùng hai chứng chỉ có khóa riêng khác nhau, cùng CA, cùng tên máy và cổng. Ghép nối một lần với chứng chỉ thứ nhất. Sau khi chuyển sang chứng chỉ thứ hai và mở lại các thành phần Core, Agent làm mới phiên cho đúng thiết bị, tải và xác minh chính sách bản 2, giữ trạng thái khóa thủ công rồi nhận UNLOCK qua WSS. Trong ca riêng, phía Server quan sát một lần ghép, một lần làm mới, hai heartbeat và hai kết nối WSS.
+- Kiểm tra riêng chứng chỉ thứ ba hợp lệ cùng CA nhưng không thuộc cặp, chứng chỉ sai CA, sai tên, hết hạn. Ba ca cuối có pin khớp. Không có lời gọi HTTP hoặc WebSocket vào ứng dụng Server ở cả bốn ca. Sau khi trả lại chứng chỉ hợp lệ vẫn dùng được mã ghép ban đầu. Khi gặp chứng chỉ lạ ở phút 13, Core báo mất tin cậy, không dùng ngoại lệ mất mạng và không gửi refresh token. Phải khởi tạo lại với cấu hình tin cậy để thử lại.
+- [Kho thông tin xác thực](../../../agent/storage/credential_vault.py) giữ nguyên dữ liệu xác thực bổ sung cho cấu hình một pin. Với hai pin, AES-GCM ràng buộc toàn bộ cặp theo thứ tự chuẩn cùng host và port. [Kiểm thử kho](../../../tests/contract/test_agent_inventory.py) cho thấy đảo thứ tự mở lại được, thay một thành viên, đổi host hoặc cổng, tự rút xuống một pin hay thêm pin cho kho cũ đều không mở được. Không ghi đè kho cũ khi thất bại.
+- [Hướng dẫn](../../windows-agent-handover.md#trusted-current-and-backup-certificates) áp dụng cho tập pin tin cậy đã chuẩn bị trước khi ghép. Cả hai pin còn hợp lệ trong giai đoạn giao nhau. Chưa có chuyển đổi kho sang tập khác, thu hồi pin cũ, xử lý khóa bị lộ, kiểm tra LAN, Railway, DPAPI/ACL thực hoặc nghiệm thu độc lập. Mô phỏng quyền, danh tính Windows và nguồn khóa cục bộ bằng [fixture](../../../tests/conftest.py). Cơ chế ký chính sách của Service vẫn dùng khóa thử. Không chạy SCM, Named Pipe hoặc xác nhận tác động Windows từ ACK này.
+
+### Nhật ký kiểm thử
+
+Dùng `python -B -m pytest -p no:cacheprovider -q`, thêm `--tb=short --show-capture=no`. Chỉ số giữa các hàng có phần trùng nhau.
+
+| Phạm vi | Kết quả |
+|---|---|
+| RED · ba tệp đầu trong lệnh dưới, `-k 'trusted_pair or malformed_pair or vault_binds or single_pin or pin_rotation'` | 19 lỗi, 1 đạt, 27 không chọn trong 3,07 giây. Trước khi sửa, từ chối cặp đúng, kho phụ thuộc thứ tự và có trường hợp đọc CA trước khi phát hiện cấu hình sai. |
+| GREEN · cùng phạm vi | 20 đạt, 27 không chọn trong 4,80 giây. |
+| Bổ sung đường cấu hình tới Core, kho và chính sách | 23 bài tích hợp và kiểm kê đạt trong 5,25 giây. |
+| Sau tách hàm và thêm tình huống làm mới | 1 lỗi, 150 đạt trong 36,89 giây do tên `build_agent` nằm ngoài phạm vi import của hàm kiểm thử. Chuyển import vào đầu mô-đun, chạy lại 151 đạt trong 37,72 giây. |
+| Hồi quy · `-ra --tb=short --show-capture=no` | 832 đạt, 28 bỏ qua trong 131,51 giây, mã thoát 0. 26 ca cần Windows và 2 ca DNS cần môi trường Linux cô lập. |
+| Tĩnh và đóng gói | 10 tệp Python, tối đa 199 dòng/tệp, 25 dòng/hàm. SHA-256 danh sách băm theo đường dẫn `fc0d58492dc9a2d76bdca86c465e0e8d9bb425e6760aef11121c08a23172f614`. Wheel cài thử đối chiếu đủ 174 tệp, hai cảnh báo bỏ qua bytecode do -B, SHA-256 `1a764a1934fe74f882d124edd9fb59dcf6f3e0884d1f6a28f47d89652330fa25`. [Gói r5](../windows-agent-package/README.md#bản-r5-với-hai-chứng-chỉ-cấp-trước) đã dựng hai lần. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_transport_policy.py tests/contract/test_agent_inventory.py tests/integration/test_pin_rotation.py tests/integration/test_enrollment.py tests/integration/test_agent_credentials.py tests/integration/test_managed_commands.py tests/integration/test_heartbeat.py tests/integration/test_propagation.py tests/integration/test_offline_sync.py tests/integration/test_server_runtime.py tests/unit/test_quota_refresh_outage.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+```
+
 ## Tiến trình Góc của em
 
 T009/T020, FR-008/AC-008 và FR-042/AC-042, I-01 và III.8. Đầu vào [93a3645](https://github.com/techeback-ctrl/OpenGuard/commit/93a3645b98d925bfeac592995343b91ee8ce2e79), nhánh `codex/ogk-handover-19899db`. 12-12-2026 UTC, macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, tài khoản và dữ liệu tổng hợp.

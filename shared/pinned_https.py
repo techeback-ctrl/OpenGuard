@@ -2,10 +2,10 @@
 import http.client
 import json
 import re
-import ssl
 from urllib.parse import urlsplit
 
 from shared.pinned_wss import PinnedContext
+from shared.transport_policy import trusted_pins
 
 
 class RemoteRejected(Exception):
@@ -25,10 +25,8 @@ class PinnedHTTPS:
                 or target.password is not None or target.path not in ("", "/")
                 or target.query or target.fragment):
             raise ValueError("explicit HTTPS origin required")
-        if not isinstance(pin, str) or not re.fullmatch(r"[a-f0-9]{64}", pin):
-            raise ssl.SSLCertVerificationError("invalid configured certificate pin")
         self.host, self.port = target.hostname, target.port or 443
-        self.cafile, self.pin = cafile, pin
+        self.cafile, self.pin = cafile, trusted_pins(pin)
 
     def request(self, route, token, data=None):
         if route not in ("/heartbeat", "/policy", "/events", "/events/state", "/deletion/ack", "/events/report",
