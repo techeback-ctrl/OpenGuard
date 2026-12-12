@@ -55,7 +55,7 @@ def register_report_ui(app, details, deletions):
         code, data = details.parent(session,child_id,period)
         if code != 200:
             return reply(status=code)
-        return HTMLResponse(report_page(data,parent=True,csrf=deletions.enrollment.csrf(session)),headers=HEADERS)
+        return HTMLResponse(report_page(data,parent=True,csrf=deletions.enrollment.csrf(session),requests_enabled=getattr(app.state,"child_requests_enabled",False)),headers=HEADERS)
 
     @app.get("/ui/child/reports/{period}")
     async def child_page(request: Request, period: str):
@@ -64,7 +64,7 @@ def register_report_ui(app, details, deletions):
         code, data = details.child(request.cookies.get("session"),period)
         if code != 200:
             return reply(status=code)
-        return HTMLResponse(report_page(data,parent=False),headers=HEADERS)
+        return HTMLResponse(report_page(data,parent=False,requests_enabled=getattr(app.state,"child_requests_enabled",False)),headers=HEADERS)
 
     register_delete_form(app,deletions)
     register_report_assets(app)

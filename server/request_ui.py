@@ -1,0 +1,76 @@
+"""Native same-origin request forms backed by the exact JSON API state machine."""
+from fastapi import Request
+from fastapi.responses import HTMLResponse,RedirectResponse
+
+from server.auth_forms import read_form,same_origin
+from server.enrollment_api import reply
+from server.report_ui import HEADERS,safe
+from server.request_pages import render
+
+FORM_HEADERS={**HEADERS,"Referrer-Policy":"same-origin"}
+
+
+def page(service,role,session,status=200,message=""):
+    code,value=service.list(role,session)
+    if code!=200:
+        return reply(status=code)
+    return HTMLResponse(render(value,role,service.enrollment.csrf(session),message),
+                        status_code=status,headers=FORM_HEADERS)
+
+
+def result(service,role,session,code):
+    if code==200:
+        return RedirectResponse("/ui/"+role+"/requests",status_code=303,headers=FORM_HEADERS)
+    if code==403:
+        return reply(status=403)
+    message={400:"Yêu cầu không hợp lệ. Kiểm tra tên ứng dụng hoặc tên miền.",
+             409:"Yêu cầu hoặc policy đã thay đổi, rule không khớp chính xác hoặc thiết bị không còn hợp lệ. Hãy xem lại.",
+             429:"Đã có quá nhiều yêu cầu chờ duyệt."}.get(code,"Chưa xác minh được kết quả. Kiểm tra danh sách trước khi gửi lại.")
+    return page(service,role,session,code,message)
+
+
+def register_request_ui(app,service):
+    @app.get("/ui/child/requests")
+    async def child_page(request: Request):
+        if not safe(request):
+            return reply(status=403)
+        return page(service,"child",request.cookies.get("session"))
+
+    @app.get("/ui/parent/requests")
+    async def parent_page(request: Request):
+        if not safe(request):
+            return reply(status=403)
+        return page(service,"parent",request.cookies.get("session"))
+
+    register_request_forms(app,service)
+
+
+def register_request_forms(app,service):
+    @app.post("/ui/child/requests/create")
+    async def create(request: Request):
+        if not same_origin(request):
+            return reply(status=403)
+        session=request.cookies.get("session")
+        form=await read_form(request,{"csrf","request_id","device_id","kind","subject_type","subject"})
+        if form is None:
+            return reply(status=400)
+        csrf=form.pop("csrf")
+        for field in ("subject_type","subject"):
+            form[field]=form[field] or None
+        code,_=service.create(form,session=session,csrf=csrf)
+        return result(service,"child",session,code)
+
+    @app.post("/ui/parent/requests/{request_id}/decision")
+    async def decide(request: Request,request_id: str):
+        if not same_origin(request):
+            return reply(status=403)
+        session=request.cookies.get("session")
+        form=await read_form(request,{"csrf","decision","expected_version","confirmation"})
+        if form is None or form["confirmation"]!="yes":
+            return reply(status=400)
+        raw=form["expected_version"]
+        if raw and (not raw.isascii() or not raw.isdecimal() or len(raw)>19):
+            return reply(status=400)
+        data={"decision":form["decision"],"expected_version":int(raw) if raw else None}
+        code,_=service.decide(session,form["csrf"],request_id,data,request.client.host if request.client else None)
+        return result(service,"parent",session,code)

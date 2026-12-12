@@ -1,0 +1,81 @@
+"""Escaped server-rendered request forms and status; no client-side authority."""
+from string import Template
+from uuid import uuid4
+from datetime import timezone
+
+from server.report_views import ROOT,esc,date_time
+
+STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
+EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận cộng 15 phút (Lab)",
+        "rejected":"Agent từ chối lệnh","expired":"Lệnh hết hạn","unavailable":"Chưa xác minh",
+        "published":"Policy đã xuất bản; chưa xác nhận Agent áp dụng","superseded":"Policy đã được thay thế bởi revision mới"}
+
+
+def hidden(name,value):
+    return f'<input type="hidden" name="{esc(name)}" value="{esc(value)}">'
+
+
+def child_form(devices,csrf,kind):
+    options="".join(f'<option value="{esc(d)}">{esc(d)}</option>' for d in devices)
+    if not options:
+        return '<p>Em chưa có thiết bị đang được quản lý.</p>'
+    fields=hidden("csrf",csrf)+hidden("request_id",uuid4())+hidden("kind",kind)
+    fields+=f'<label>Thiết bị<select name="device_id" required>{options}</select></label>'
+    if kind=="extra_time":
+        fields+=hidden("subject_type","")+hidden("subject","")
+        label="Xin thêm 15 phút"
+    else:
+        fields+=('<label>Loại<select name="subject_type" required><option value="app">Ứng dụng</option>'
+                 '<option value="domain">Tên miền</option></select></label>'
+                 '<label>Tên ứng dụng .exe hoặc tên miền Lab<input name="subject" maxlength="128" required '
+                 'autocomplete="off" placeholder="game.exe hoặc game.test"></label>')
+        label="Báo chặn nhầm"
+    return (f'<section class="panel"><h2>{label}</h2><form method="post" action="/ui/child/requests/create" '
+            f'data-kind="{kind}">{fields}<button type="submit">Gửi yêu cầu</button></form></section>')
+
+
+def parent_actions(row,csrf):
+    ident=esc(row["request_id"])
+    forms=[]
+    for action,label in (("grant","Chấp thuận"),("deny","Từ chối")):
+        version=row["current_version"] if action=="grant" and row["kind"]=="mistaken_block" else ""
+        fields=hidden("csrf",csrf)+hidden("decision",action)+hidden("expected_version",version)
+        text="Xác nhận quyết định này"
+        if action=="grant" and row["kind"]=="extra_time":
+            text="Xác nhận cộng đúng 15 phút cho thiết bị này"
+        if action=="grant" and row["kind"]=="mistaken_block":
+            text=f"Xác nhận chỉ sửa rule chặn tương ứng ở revision {version}"
+        forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
+                     f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
+                     f'<button type="submit">{label}</button></form>')
+    return '<div class="two request-actions">'+"".join(forms)+"</div>"
+
+
+def request_card(row,parent,csrf):
+    title="Xin thêm 15 phút" if row["kind"]=="extra_time" else "Báo chặn nhầm · "+row["subject"]
+    effect=row["effect"]
+    status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
+    if effect and effect["type"]=="policy":
+        status+=f' · Revision {effect["version"]}'
+    created=date_time(row["requested_at"],timezone.utc)
+    decided=date_time(row["decided_at"],timezone.utc) if row["decided_at"] is not None else "Chưa quyết định"
+    buttons=parent_actions(row,csrf) if parent and row["status"]=="pending" else ""
+    return (f'<article class="panel request-card" data-request-id="{esc(row["request_id"])}" '
+            f'data-status="{esc(row["status"])}" data-effect="{esc(effect["status"] if effect else "none")}">'
+            f'<h2>{esc(title)}</h2><p class="status">{STATUS[row["status"]]}</p>'
+            f'<p class="identifier">Hồ sơ {esc(row["child_id"])} · Thiết bị {esc(row["device_id"])}</p>'
+            f'<p>{esc(status)}</p><p class="muted">Gửi: {esc(created)} · Phản hồi: {esc(decided)}</p>{buttons}</article>')
+
+
+def render(model,role,csrf,message=""):
+    parent=role=="parent"
+    home="/ui/parent" if parent else "/ui/child/reports/day"
+    title="Yêu cầu của trẻ" if parent else "Yêu cầu của em"
+    forms="" if parent else "".join(child_form(model["devices"],csrf,kind)
+                                    for kind in ("extra_time","mistaken_block"))
+    rows="".join(request_card(row,parent,csrf) for row in model["requests"]) or "<p>Chưa có yêu cầu.</p>"
+    warning="<p>Chỉ hiển thị 100 yêu cầu, ưu tiên đang chờ.</p>" if model["truncated"] else ""
+    return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
+        title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,
+        rows=rows,warning=warning,updated=esc(date_time(model["server_time_utc"],timezone.utc)),message=esc(message),
+        route="/ui/"+role+"/requests")

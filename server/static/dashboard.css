@@ -39,3 +39,5 @@ summary{cursor:pointer;font-weight:650}.slots{display:grid;grid-template-columns
 #command-notice{padding:10px 12px;background:#e3eef0;border-left:4px solid #146b70;border-radius:4px}
 
 .login-shell{max-width:520px;padding-top:42px}.login-shell button{width:100%;margin-top:8px}#login-message:not(:empty){padding:10px;background:#fff0d2;border-left:4px solid #a56716;border-radius:4px}.account-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.account-actions form{margin:0}.account-actions button{background:white;color:#146b70}
+
+.request-card[data-status=granted] .status{background:#e1f3e9;color:#175d3e}.request-card[data-status=denied] .status{background:#f9e6e6;color:#9c3333}.request-actions form{border:1px solid #d4e4e7;padding:10px;border-radius:8px}.request-actions form[data-decision=deny] button{background:white;color:#146b70}#request-notice:not(:empty){padding:10px;background:#e3eef0;border-left:4px solid #146b70;border-radius:4px}

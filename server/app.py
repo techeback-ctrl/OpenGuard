@@ -29,6 +29,7 @@ from server.parent_policy_api import register_parent_policy
 from server.parent_auth_schema import PARENT_AUTH_MIGRATION
 from server.requests import Requests
 from server.request_api import register_requests
+from server.request_ui import register_request_ui
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -92,7 +93,10 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         commands = Commands(db_path, enrollment, command_storage_key)
         register_command_api(app, commands)
     if events is not None and editor is not None and commands is not None:
-        register_requests(app,Requests(events,enrollment,commands,editor))
+        requests = Requests(events,enrollment,commands,editor)
+        app.state.child_requests_enabled = True
+        register_requests(app,requests)
+        register_request_ui(app,requests)
     return auth.lookup,commands
 
 

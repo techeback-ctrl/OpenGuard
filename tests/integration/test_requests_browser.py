@@ -1,0 +1,55 @@
+"""Actual mobile Chromium child -> parent -> child request response."""
+import json
+import os
+from contextlib import closing
+
+import pytest
+
+from report_browser import Browser,find_browser
+from test_requests import lab,device
+from test_enrollment import lab as base_lab,endpoint,SESSION
+from test_report_ui import CHILD_SESSION
+from server.db import connect
+
+
+def visit(browser,origin,role,session):
+    route=origin+"/ui/"+role+"/requests"
+    assert browser.call("Network.setCookie",name="session",value=session,url=route,
+                        secure=True,httpOnly=True,sameSite="Lax")["success"]
+    browser.call("Page.navigate",url=route)
+    browser.wait("location.href==="+json.dumps(route)+" && document.readyState==='complete' && document.querySelector('#request-content')")
+    assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+
+
+def wait_row(browser,state):
+    browser.wait("document.querySelector('.request-card[data-status="+state+"]') && document.readyState==='complete'")
+
+
+def test_mobile_request_and_parent_decision(lab,endpoint,device,tmp_path):
+    binary=find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS")=="true":
+            pytest.fail("Chromium required for request acceptance")
+        pytest.skip("Chromium not installed")
+    origin=f"https://localhost:{endpoint[0]}"
+    with Browser(binary,tmp_path/"request-profile",tmp_path/"certs"/"server.pem") as browser:
+        browser.mobile()
+        visit(browser,origin,"child",CHILD_SESSION)
+        browser.value("document.querySelector('form[data-kind=extra_time] button').click()")
+        wait_row(browser,"pending")
+        visit(browser,origin,"parent",SESSION)
+        browser.value("document.querySelector('[data-decision=grant] [name=confirmation]').click();document.querySelector('[data-decision=grant] button').click()")
+        wait_row(browser,"granted")
+        visit(browser,origin,"child",CHILD_SESSION)
+        assert browser.value("document.querySelector('.request-card').dataset.effect")== "queued"
+        assert not browser.value("!!document.querySelector('[data-decision]')")
+        browser.value("document.querySelector('form[data-kind=mistaken_block] [name=subject]').value='game.exe';document.querySelector('form[data-kind=mistaken_block] button').click()")
+        wait_row(browser,"pending")
+        visit(browser,origin,"parent",SESSION)
+        browser.value("document.querySelector('[data-decision=deny] [name=confirmation]').click();document.querySelector('[data-decision=deny] button').click()")
+        wait_row(browser,"denied")
+        visit(browser,origin,"child",CHILD_SESSION)
+        assert browser.value("document.querySelectorAll('.request-card[data-status=denied]').length")==1
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_request").fetchone()==(2,)
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone()==(1,)

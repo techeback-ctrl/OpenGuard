@@ -30,7 +30,7 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
                 return RedirectResponse("/ui/login",status_code=303,headers=HEADERS)
             return reply(status=code)
         headers = {**HEADERS,"Referrer-Policy":"same-origin"} if auth_enabled else HEADERS
-        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled,auth_enabled),headers=headers)
+        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled,auth_enabled,getattr(app.state,"child_requests_enabled",False)),headers=headers)
 
     register_dashboard_assets(app)
 
@@ -39,7 +39,8 @@ def register_dashboard_assets(app):
     @app.get("/ui/dashboard-assets/{name}")
     async def asset(request: Request,name: str):
         media = {"dashboard.css":"text/css","dashboard.js":"application/javascript",
-                 "policy_editor.js":"application/javascript","command_dashboard.js":"application/javascript"}.get(name)
+                 "policy_editor.js":"application/javascript","command_dashboard.js":"application/javascript",
+                 "requests.js":"application/javascript"}.get(name)
         if not safe(request) or media is None:
             return reply(status=404)
         return Response((ROOT/"static"/name).read_text(encoding="utf-8"),media_type=media,headers=HEADERS)

@@ -34,10 +34,11 @@ def child_card(child,reports,policy_enabled,commands_enabled):
             f'<div class="devices">{devices}</div></section>')
 
 
-def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False):
+def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,requests_enabled=False):
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
+        requests_link='<a href="/ui/parent/requests">Yêu cầu của trẻ</a>' if requests_enabled else "",
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
         children="".join(child_card(c,reports,policy_enabled,commands_enabled) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
