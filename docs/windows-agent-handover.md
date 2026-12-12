@@ -4,6 +4,12 @@
 
 ## Prepare an inspectable package
 
+### Check the per-user UI installer
+
+On the authorized Windows Client VM, verify the external SHA-256 of the supplied `.pyz` against the [package receipt](evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab). Use the same version for installation and removal. Running it with `--check` verifies the embedded package only. It does not test the local interpreter or the Service. Stop if verification fails.
+
+For interactive setup, use the standard CPython 3.13 x64 installation with Tcl/Tk, venv and its bundled pip. If the installer reports missing components, have the Lab administrator repair that Python installation, then reopen the same installer as the Standard User. The installer checks the bundled wheel and both venv launchers before creating the UI folder. It never fetches missing tools. If a previous installation left files, preserve them for inspection. Do not grant elevated privileges to the per-user installer or remove the directory by hand.
+
 ### Windows AMD64 offline Lab kit
 
 For a lab review, start from a trusted checkout. Use **CPython 3.13 x64 with Tcl/Tk** on Windows 10/11. The optional offline ZIP contains the Agent and shared source, a neutral category fixture, this guide, the single `requirements/agent-lab-windows-amd64-cp313.lock`, the corresponding Windows-compatible wheels under `wheels/` and `MANIFEST.json`. It does not contain a Python interpreter, credentials, parent Server, real endpoint, configured Service or a product installer.

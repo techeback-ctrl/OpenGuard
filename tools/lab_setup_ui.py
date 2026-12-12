@@ -79,6 +79,9 @@ class SetupWindow:
                     self.window.after(1500, lambda: self.check_start(process))
         except FileExistsError:
             text = "Thư mục đã tồn tại. Không ghi đè. Hãy kiểm tra bản đã cài."
+        except core.PythonSetupError:
+            text = ("Hãy sửa bản Python 3.13 x64 để có đủ venv và pip đi kèm (ensurepip), "
+                    "rồi thử lại. Giữ nguyên các tệp đã có.")
         except FileNotFoundError:
             text = "Thiếu tệp cài đặt. Kiểm tra bản cài và môi trường Python."
         except (BlockingIOError, PermissionError):
@@ -118,9 +121,66 @@ def operate(root, data, action, name):
     raise ValueError("Unknown operation")
 
 
+def installation_root():
+    core.require_client()
+    base = Path(os.environ["LOCALAPPDATA"])
+    if not base.is_absolute() or base.drive.startswith("\\\\") or not base.is_dir():
+        raise ValueError("Missing local application data folder")
+    root = base / "OpenGuardKidsLabUI"
+    core.check_parent(root)
+    return root
+
+
+def console_error(message):
+    try:
+        if sys.stderr is not None:
+            print(message, file=sys.stderr)
+    except (OSError, ValueError):
+        pass
+    return 2
+
+
+def startup_error(message):
+    try:
+        import ctypes
+
+        if ctypes.windll.user32.MessageBoxW(None, message, "OpenGuard Kids", 0x10):
+            return 2
+    except Exception:
+        pass
+    return console_error(message)
+
+
+def open_setup(root, data):
+    window = None
+    try:
+        import tkinter as tk
+
+        window = tk.Tk()
+        window.withdraw()
+        SetupWindow(window, root, data)
+        window.deiconify()
+    except Exception:
+        if window is not None:
+            try:
+                window.destroy()
+            except Exception:
+                pass
+        return startup_error("Không mở được trình cài. Hãy kiểm tra Tcl/Tk của Python 3.13 x64 "
+                             "và mở lại trong phiên Windows có màn hình.")
+    window.mainloop()
+    return 0
+
+
 def main(expected):
-    with ZipFile(sys.argv[0]) as archive:
-        data = core.read_kit(archive.read("payload.zip"), expected)
+    try:
+        with ZipFile(sys.argv[0]) as archive:
+            data = core.read_kit(archive.read("payload.zip"), expected)
+    except Exception:
+        message = "Không xác minh được gói cài. Hãy đối chiếu SHA-256 với bản được cấp trước khi thử lại."
+        if sys.argv[1:] or sys.platform != "win32":
+            return console_error(message)
+        return startup_error(message)
     if sys.argv[1:] == ["--check"]:
         print("Lab UI payload verified. No native installation or acceptance.")
         return 0
@@ -129,25 +189,9 @@ def main(expected):
     if sys.platform != "win32":
         print("Windows 10/11 x64 and CPython 3.13 required.")
         return 2
-    import tkinter as tk
-    from tkinter import messagebox
-
-    window = tk.Tk()
-    window.withdraw()
     try:
-        core.require_client()
-        base = Path(os.environ["LOCALAPPDATA"])
-        if not base.is_absolute() or base.drive.startswith("\\\\") or not base.is_dir():
-            raise ValueError("Missing local application data folder")
-        root = base / "OpenGuardKidsLabUI"
-        core.check_parent(root)
+        root = installation_root()
     except Exception:
-        messagebox.showerror("OpenGuard Kids", "Cần Windows 10/11 x64, Python 3.13 x64, "
-                             "thư mục cục bộ và phiên Standard User. Không chạy với quyền quản trị.",
-                             parent=window)
-        window.destroy()
-        return 2
-    SetupWindow(window, root, data)
-    window.deiconify()
-    window.mainloop()
-    return 0
+        return startup_error("Cần Windows 10/11 x64, Python 3.13 x64, thư mục cục bộ "
+                             "và phiên Standard User. Không chạy với quyền quản trị.")
+    return open_setup(root, data)

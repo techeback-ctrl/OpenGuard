@@ -1,5 +1,4 @@
 """Per-user offline UI setup for a disposable Windows Lab. No service registration."""
-import hashlib
 import io
 import json
 import os
@@ -12,8 +11,14 @@ import sys
 import sysconfig
 import tempfile
 from contextlib import contextmanager, nullcontext
-from functools import lru_cache
 from zipfile import ZipFile
+
+if __package__:
+    from .lab_setup_layout import (GENERATED, SITE, PythonSetupError, bootstrap_layout, digest,
+                                   interpreter_layout, wheel_layout)
+else:
+    from ogk_setup_layout import (GENERATED, SITE, PythonSetupError, bootstrap_layout, digest,
+                                  interpreter_layout, wheel_layout)
 
 RECEIPT = ".ogk-ui-lab.json"
 LOCK = "requirements/agent-lab-windows-amd64-cp313.lock"
@@ -22,12 +27,6 @@ GUIDE = "docs/windows-agent-handover.md"
 KIND = "windows-agent-offline-lab"
 SERVICE = re.compile(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?")
 RESERVED = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", re.I)
-SITE = "Lib/site-packages/"
-GENERATED = object()
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def valid_member(name):
@@ -84,45 +83,7 @@ def check_parent(root):
             raise ValueError("Invalid Lab directory")
 
 
-def wheel_layout(archive, *, bootstrap=False):
-    """Derive the installed files from trusted wheels, never from a writable RECORD."""
-    layout = {}
-    for member in archive.namelist():
-        if member.endswith("/"):
-            continue
-        if member.endswith(".dist-info/RECORD"):
-            base = SITE + member.rpartition("/")[0]
-            for name in ("RECORD", "INSTALLER", "REQUESTED"):
-                layout[base + "/" + name] = GENERATED
-            continue
-        if ".data/" in member:
-            prefix, separator, script = member.partition(".data/scripts/")
-            if not separator or "/" in prefix or "/" in script:
-                raise ValueError("Unexpected wheel layout")
-            path = "Scripts/" + script
-        else:
-            path = SITE + member
-        layout[path] = digest(archive.read(member))
-        if bootstrap and path.endswith(".py"):
-            folder, _, file = path.rpartition("/")
-            layout[f"{folder}/__pycache__/{file[:-3]}.{sys.implementation.cache_tag}.pyc"] = GENERATED
-    return layout
-
-
-@lru_cache(maxsize=1)
-def bootstrap_layout():
-    # venv uses the pip wheel bundled with the trusted host interpreter.
-    folder = Path(sysconfig.get_path("stdlib")) / "ensurepip/_bundled"
-    wheels = list(folder.glob("pip-*.whl"))
-    if len(wheels) != 1:
-        return {}
-    with ZipFile(wheels[0]) as archive:
-        return wheel_layout(archive, bootstrap=True)
-
-
-def runtime_layout(trusted):
-    import venv
-
+def runtime_layout(trusted, *, installing=False):
     if not isinstance(trusted, dict):
         raise ValueError("Trusted Lab kit required")
     check_names(list(trusted))
@@ -130,12 +91,9 @@ def runtime_layout(trusted):
                "deactivate.bat", "activate.fish", "pip.exe", "pip3.exe", "pip3.13.exe",
                "websockets.exe", "cffi-gen-src.exe", "pywin32_postinstall.exe", "pywin32_testall.exe")
     files = {"Scripts/" + name: GENERATED for name in scripts}
-    launchers = Path(venv.__file__).parent / "scripts/nt"
-    for name, launcher in (("python", "venvlauncher"), ("pythonw", "venvwlauncher")):
-        files[f"Scripts/{name}.exe"] = digest((launchers / (launcher + ".exe")).read_bytes())
+    files.update(interpreter_layout(installing))
     files.update({"Include": None, "Lib": None, "Lib/site-packages": None, "Scripts": None})
     files["pyvenv.cfg"] = GENERATED
-    files.update(bootstrap_layout())
     for name, raw in trusted.items():
         if name.startswith("wheels/"):
             with ZipFile(io.BytesIO(raw)) as archive:
@@ -421,7 +379,7 @@ def rollback(root, prepared, written):
 
 
 def install(root, data, *, provision=provision_runtime, probe=probe_runtime):
-    runtime = runtime_layout(data)
+    runtime = runtime_layout(data, installing=True)
     check_parent(root)
     root.mkdir(mode=0o700)
     prepared = None

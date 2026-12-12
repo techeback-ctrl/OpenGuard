@@ -111,10 +111,12 @@ def build_setup(root, destination, wheelhouse):
     read_kit(payload, expected)
     main = f'from ogk_setup_ui import main\nraise SystemExit(main("{expected}"))\n'
     core = safe_source(root, root / "tools/lab_setup.py")[1]
+    layout = safe_source(root, root / "tools/lab_setup_layout.py")[1]
     ui = safe_source(root, root / "tools/lab_setup_ui.py")[1]
     with Path(destination).open("xb") as stream, zipfile.ZipFile(stream,"w") as archive:
         write_entry(archive, "__main__.py", main.encode())
         write_entry(archive, "ogk_setup_core.py", core)
+        write_entry(archive, "ogk_setup_layout.py", layout)
         write_entry(archive, "ogk_setup_ui.py", ui)
         write_entry(archive, "payload.zip", payload)
     return manifest

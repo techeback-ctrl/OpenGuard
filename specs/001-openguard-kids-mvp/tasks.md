@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Thử trình cài giao diện r17](../../docs/evidence/windows-agent-package/README.md#thử-trình-cài-khi-thiếu-thành-phần) trước khi tạo thư mục và khi mở gói lỗi. Có [31 ca kiểm thử](../../tests/unit/test_setup_preflight.py) dùng dữ liệu tổng hợp, không thay quyền cài đặt. Còn cài/gỡ trên Windows 10/11, Core Service, ACL, cấu hình liên máy và khôi phục.
+
 > **P2 và P3 bàn giao · T007/T018, T009/T020, FR/AC-001 và 008.** [Kiểm tra biểu tượng trước và sau khi lấy mẫu](../../docs/evidence/windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) và [gói r16](../../docs/evidence/windows-agent-package/README.md#bản-r16-kiểm-tra-biểu-tượng-trạng-thái). [Bài kiểm tra Client](../../tests/lab/test_visibility.py) đã có tại đường dẫn T007. Chưa chạy bài này. I-01, F5, S09 và S11 còn mở, gồm hiển thị thật, thông báo khởi động và tự dừng Service.
 
 > **P3 và P4 bàn giao · T009/T020, T054/T062, T072/T079, T074/T081 và T077/T084.** [Các tab Góc của em](../../docs/evidence/windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em) dùng một hàng đợi cho cùng đường ống. Đã thử đổi PID, mất phản hồi, ẩn tab và đóng cửa sổ trong [gói nguồn r15](../../docs/evidence/windows-agent-package/README.md#bản-r15-dùng-chung-hàng-đợi-trong-góc-của-em) bằng mô phỏng. Còn thử [Named Pipe với báo cáo chậm](../../tests/integration/test_windows_product.py) và nghiệm thu hai vai trò trên Windows Client.

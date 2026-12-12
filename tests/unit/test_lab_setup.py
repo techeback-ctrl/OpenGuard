@@ -5,11 +5,20 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
 
-from tools import agent_bundle
+from tools import agent_bundle, lab_setup_layout
+
+
+def write_pip(path, missing=None):
+    with ZipFile(path, "w") as archive:
+        for entry in ("pip/__init__.py", "pip/__main__.py", "pip-1.dist-info/METADATA",
+                      "pip-1.dist-info/WHEEL", "pip-1.dist-info/RECORD"):
+            if missing != entry:
+                archive.writestr(entry, b"inert fixture")
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +31,12 @@ def trusted_venv(tmp_path_factory, monkeypatch):
     (scripts / "venvlauncher.exe").write_bytes(b"console fixture")
     (scripts / "venvwlauncher.exe").write_bytes(b"inert")
     monkeypatch.setattr(venv, "__file__", str(folder / "__init__.py"))
+    bundle = folder.parent / "ensurepip" / "_bundled"
+    bundle.mkdir(parents=True)
+    write_pip(bundle / "pip-1-py3-none-any.whl")
+    paths = SimpleNamespace(get_path=lambda _: str(folder.parent))
+    monkeypatch.setattr(lab_setup_layout, "sysconfig", paths)
+    monkeypatch.setitem(sys.modules, "ensurepip", SimpleNamespace(version=lambda: "1"))
     return scripts
 
 

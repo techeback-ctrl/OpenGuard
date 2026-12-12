@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Kiểm tra Python trước khi cài giao diện
+
+Nếu không đọc hoặc không xác minh được nội dung nhúng, báo lỗi gói trước khi mở trình cài. Với `--check`, dùng mã thoát 2 và thông báo ngắn trên luồng lỗi nếu có, không mở hộp thoại.
+
+P3 bàn giao, T002, T009/T020 và T086, liên quan FR/AC-008 và 042. Trước khi tạo thư mục giao diện, yêu cầu venv với hai trình chạy và một wheel pip đọc được, đúng phiên bản ensurepip của Python chuẩn trong Lab. Kiểm tra lại khi người dùng thử lại. Nếu thiếu thành phần thì hướng dẫn sửa bản Python, không tải phụ thuộc, không ghi biên nhận hay động đến bản cài có sẵn. Không tự dọn cây chưa rõ quyền sở hữu.
+
+Khi mở trình cài mà Tcl/Tk thiếu hoặc lỗi, báo cách khắc phục bằng tiếng Việt, không đưa đường dẫn, nội dung lỗi nội bộ hoặc thông tin phiên vào thông báo. Giữ chế độ `--check` để chỉ xác minh nội dung gói trên máy dựng, không cần giao diện và không xác nhận cấu hình máy đích.
+
 ## Kiểm tra hiển thị trước khi lấy mẫu
 
 I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Trong Status UI Lab, đăng ký biểu tượng hoặc thấy tiến trình Explorer chưa đủ để cấp quyền. Trước và sau khi đọc phiên, kiểm tra biểu tượng của chính cửa sổ trên thanh tác vụ. Nếu không xác nhận được, không đọc thêm foreground hay thời gian nhàn rỗi và thay mẫu bằng trạng thái không hiển thị. Không lưu tọa độ, định danh cửa sổ ngoài hay hình ảnh. Cửa sổ Trạng thái, tài khoản và các điều kiện quản lý hiện có vẫn bắt buộc.

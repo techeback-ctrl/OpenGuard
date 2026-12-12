@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Kiểm tra Python trước khi cài
+
+[Trình cài giao diện r17](windows-agent-package/README.md#bản-r17-kiểm-tra-python-trước-khi-cài-giao-diện) kiểm tra các thành phần Python trước khi tạo thư mục. [Thử thiếu pip, venv, Tcl/Tk và sai nội dung gói](windows-agent-package/README.md#thử-trình-cài-khi-thiếu-thành-phần) trên cây mô phỏng và bản sao gói thật. Chưa có kết quả cài, gỡ hay phục hồi Service và mạng trên Windows Client.
+
 ## P2 và P3 bàn giao · Dừng quản lý khi mất biểu tượng
 
 [Kiểm tra từ biểu tượng tới Core](windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) gồm lỗi Explorer, thay thanh tác vụ, giới hạn khôi phục và hiệu lực mẫu 900 mili giây. [Gói r16](windows-agent-package/README.md#bản-r16-kiểm-tra-biểu-tượng-trạng-thái) đã được kiểm tra ngoại tuyến. Chưa xác minh biểu tượng trên Windows Client hoặc tự dừng Service.

@@ -2,9 +2,51 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r17 kiểm tra Python trước khi cài giao diện
+
+**Bản thử cho VM được cấp quyền.** Trình cài kiểm tra pip, venv và hai trình chạy trước khi tạo thư mục. [Các ca thiếu thành phần và gói hỏng](#thử-trình-cài-khi-thiếu-thành-phần) gồm cả chạy lại sau khi sửa Python. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+
+| Tệp ngoài Git | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r17.pyz` | 14.642.077 | `c9391ad62139a549f9d0f467746706151123b95f45d2a2809af054624dc221a5` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r17.zip` | 14.634.552 | `17dfa6fbb1f41308e2f6860cb64de4abe696f4b7411e02994d1746aa6b56b22b` |
+
+Ngày 13-12-2026 giờ Việt Nam, dựng hai lượt trên macOS khớp từng byte, CRC, manifest, ZIP nhúng, 95 tệp dự án và 13 wheel. Lệnh `--check` trả 0, yêu cầu cài trên macOS và `--admin` đều trả 2. [Thử pip ngoại tuyến](#kiểm-tra-cài-gỡ-ngoại-tuyến) với launcher mô phỏng, xác minh 1.778 tệp và 197 thư mục, gỡ sạch cây thử. Chưa cài trên Windows Client, chưa triển khai Service hay ký phát hành.
+
+#### Thử trình cài khi thiếu thành phần
+
+**P3 bàn giao · PARTIAL.** T002, T009/T020 và T086, liên quan FR/AC-008 và 042, M02, phần gỡ giao diện của 2D.2-29. Đầu vào [34761e0](https://github.com/techeback-ctrl/OpenGuard/commit/34761e065e311a350a93f1bc56a974c179902575) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, pip 26.1.1 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-python-trước-khi-cài-giao-diện) và [hướng dẫn](../../windows-agent-handover.md#check-the-per-user-ui-installer).
+
+Bản trước vẫn gọi bước tạo venv khi thiếu wheel pip. Nếu bước này đã ghi `pyvenv.cfg` rồi thất bại, lần cài sau gặp thư mục đã tồn tại, trong khi trình gỡ chưa có biên nhận. [Kiểm thử](../../../tests/unit/test_setup_preflight.py) tái hiện lỗi bằng một hàm ghi đúng một tệp trước khi báo lỗi. Với bản mới, hàm này không được gọi, đích chưa tồn tại. Sau khi sửa thành phần giả trong cùng phiên, có thể cài, kiểm tra và gỡ ở đường dẫn có dấu.
+
+- [Kiểm tra môi trường](../../../tools/lab_setup_layout.py) dùng phiên bản từ [ensurepip.version](https://docs.python.org/3.13/library/ensurepip.html#ensurepip.version) và [quy ước của CPython 3.13](https://github.com/python/cpython/blob/3.13/Lib/ensurepip/__init__.py). Với bản Windows chuẩn trong Lab, kiểm tra có đúng một wheel pip tương ứng, CRC, điểm vào, metadata, venv và hai trình chạy không rỗng. Đọc lại dữ liệu khi thử lại, chỉ dùng lại danh sách tệp nếu nội dung wheel khớp. Việc kiểm tra giả định nguồn Python đáng tin cậy, chưa xác nhận chữ ký hoặc khả năng chạy của từng tệp.
+- [Trình cài](../../../tools/lab_setup.py) kiểm tra trước khi tạo thư mục và giữ nguyên quy tắc gỡ, hoàn tác. [Giao diện](../../../tools/lab_setup_ui.py) hướng dẫn sửa bản Python khi thiếu thành phần. Thiếu Tk hoặc không thể tạo cửa sổ thì thử [hộp thoại Windows](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-messageboxw), sau đó dùng luồng lỗi nếu có. Thông báo không chứa lỗi gốc, đường dẫn hoặc dữ liệu phiên. Chế độ kiểm tra gói luôn tách khỏi bước kiểm tra máy đích.
+- [Gói chạy được](../../../tools/agent_bundle.py) nhúng mô-đun kiểm tra môi trường. Trong thư mục tạm, tạo ba bản sao giữ nguyên mã khởi động, lần lượt bỏ `payload.zip`, thay bằng byte không phải ZIP và nối thêm một byte. Chạy `python -I -B <bản-sao>.pyz --check` trên từng bản. Cả ba trả 2, chỉ báo kiểm tra SHA-256, không tạo thêm tệp, không in traceback. Phép thử này yêu cầu Python vẫn đọc được phần khởi động của zipapp. Không dùng kiểm tra bên trong gói thay cho mã băm bên ngoài.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 20 lỗi, 1 đạt trong 0,26 giây. Gặp thư mục dở, không hướng dẫn khi thiếu Python hoặc để lộ lỗi lúc mở Tk. |
+| GREEN | 20 đạt, 1 lỗi do đối tượng giả giữ luồng lỗi trước khi pytest bắt đầu ghi. Sửa fixture, 21/21 đạt trong 2,50 giây. |
+| RED bổ sung | 8 lỗi, 2 đạt, 21 không chọn trong 0,31 giây. Có gói hỏng, luồng lỗi không mã hóa được tiếng Việt và thiếu EnvBuilder. |
+| GREEN bổ sung | 31/31 đạt trong 0,31 giây. |
+| Sau khi tách mô-đun | 151/151 đạt trong 1,77 giây, gồm kiểm tra quyền sở hữu, vòng đời, [môi trường Python giả](../../../tests/unit/test_lab_setup.py), nguồn đóng gói và truy vết. |
+| Cài gỡ ngoại tuyến | Hai lượt độc lập bằng mã trong checkout và mã đọc trực tiếp từ zipapp. Cùng dùng pip ngoại tuyến, wheel Windows không thực thi và launcher trơ. Mỗi lượt có 13 dist-info, 1.778 tệp và 197 thư mục được đối chiếu, không có tệp lạ. Gỡ xong không còn thư mục đích. |
+| Hồi quy đầy đủ | 1.278 đạt, 0 lỗi và 30 bỏ qua trong 277,26 giây, mã 0. Có 28 ca cần Windows và 2 ca cần trình duyệt Linux trong Lab cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_preflight.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_preflight.py -k 'corrupt_package or usable_console or missing_venv_builder or normal_startup' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_preflight.py tests/unit/test_lab_setup.py tests/unit/test_setup_ownership.py tests/unit/test_setup_lifecycle.py tests/unit/test_agent_bundle.py tests/unit/test_product_ui.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách băm 6 tệp Python thay đổi, xếp theo LC_ALL=C, là `a954e1ae5ca8676bfb8a36fe7ac7bec34f8eadcaaa5307287eaebd4995f6f1fb`. Tối đa 426 dòng/tệp và 30 dòng/hàm. Wheel dự án khớp 180 tệp, SHA-256 `7cb50bff9db2502fa0c5fdc7714d3589d51dcf50e80948d9689c980954026bc2`.
+
+**Windows Client NOT RUN.** Tk, API Windows và launcher trong bộ thử đều được mô phỏng. Kiểm tra trước khi ghi chỉ loại trừ các lỗi nêu trên. Hỏng đĩa hoặc lỗi trong lúc tạo venv vẫn có thể để lại tệp chưa xác định quyền sở hữu. Giữ nguyên để kiểm tra. Chưa nghiệm thu bộ cài Windows hoàn chỉnh, ACL, vòng đời Service, LAN, khôi phục mạng hay đánh giá độc lập.
+
 ### Bản r16 kiểm tra biểu tượng Trạng thái
 
-**Bản thử cho VM được cấp quyền.** Status UI [kiểm tra vị trí biểu tượng của cửa sổ hiện tại](../windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) và dừng cấp quyền lấy mẫu khi mất xác nhận. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+**Bản r16 đã được thay thế bằng r17.** Status UI [kiểm tra vị trí biểu tượng của cửa sổ hiện tại](../windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu) và dừng cấp quyền lấy mẫu khi mất xác nhận. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
 
 | Tệp ngoài Git | Byte | SHA-256 |
 |---|---:|---|
@@ -248,8 +290,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r16.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r16.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r17.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r17.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 
