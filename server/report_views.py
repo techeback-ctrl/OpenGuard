@@ -92,13 +92,16 @@ def nav(base, period):
     return "".join(links)
 
 
-def report_page(data, *, parent, csrf=None, requests_enabled=False):
+def report_page(data, *, parent, csrf=None, requests_enabled=False,audit_enabled=False):
     zone = ZoneInfo(data["timezone"])
     base = "/ui/parent/"+data["child_id"]+"/reports" if parent else "/ui/child/reports"
     path = base+"/"+data["period"]
     title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
     remaining = data["remaining_seconds"]
     request_link = ('<a href="/ui/'+("parent" if parent else "child")+'/requests">Yêu cầu &amp; phản hồi</a>') if requests_enabled else ""
+    if audit_enabled:
+        audit_route="/ui/parent/"+esc(data["child_id"])+"/audit/1" if parent else "/ui/child/audit/1"
+        request_link+=f'<a href="{audit_route}">Lịch sử thay đổi</a>'
     values = {"request_link":request_link,"home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
               "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ · Hồ sơ "+esc(data["child_id"]) if parent else
               "Xem thời gian và những hoạt động đã đồng bộ của em. Dữ liệu chưa gửi không được tính ở đây.",

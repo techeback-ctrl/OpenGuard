@@ -30,6 +30,8 @@ from server.parent_auth_schema import PARENT_AUTH_MIGRATION
 from server.requests import Requests
 from server.request_api import register_requests
 from server.request_ui import register_request_ui
+from server.audit import AuditHistory
+from server.audit_ui import register_audit
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -104,6 +106,8 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         app.state.child_requests_enabled = True
         register_requests(app,requests)
         register_request_ui(app,requests)
+        register_audit(app,AuditHistory(events,policy_storage_key,command_storage_key))
+        app.state.audit_enabled = True
     return commands
 
 

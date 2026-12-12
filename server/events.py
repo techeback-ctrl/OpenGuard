@@ -21,7 +21,7 @@ def purge_expired(db, now):
     """Called in a transaction; also suitable for an explicit scheduled cleanup."""
     db.execute("DELETE FROM activity_event WHERE ts<=?", (now-RETENTION_US,))
     db.execute("DELETE FROM child_request WHERE requested_at<=?",(now-RETENTION_US,))
-    db.execute("DELETE FROM audit_entry WHERE audit_id LIKE 'request:%' AND timestamp<=?",(now-RETENTION_US,))
+    db.execute("DELETE FROM audit_entry WHERE timestamp<=?",(now-RETENTION_US,))
     db.execute("DELETE FROM event_key_receipt WHERE expires_at<=?", (now,))
     db.execute("""DELETE FROM event_batch_receipt WHERE EXISTS (
         SELECT 1 FROM event_batch_detail d WHERE d.device_id=event_batch_receipt.device_id

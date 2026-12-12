@@ -25,23 +25,25 @@ def device_row(device,policy_enabled,commands_enabled):
             '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p>'+policy+remote+'</article>')
 
 
-def child_card(child,reports,policy_enabled,commands_enabled):
+def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False):
     ident = esc(child["child_id"])
     devices = "".join(device_row(d,policy_enabled,commands_enabled) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
     report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
+    if audit_enabled:
+        report+=f'<a href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
     return (f'<section class="panel"><h2>Hồ sơ {ident}</h2><div class="toolbar">{report}'
             f'<button type="button" data-pair-child="{ident}" disabled>Tạo mã ghép nối</button></div>'
             f'<div class="devices">{devices}</div></section>')
 
 
-def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,requests_enabled=False):
+def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,requests_enabled=False,audit_enabled=False):
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         requests_link='<a href="/ui/parent/requests">Yêu cầu của trẻ</a>' if requests_enabled else "",
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
-        children="".join(child_card(c,reports,policy_enabled,commands_enabled) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
+        children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
 
 
 def account_actions(csrf):
