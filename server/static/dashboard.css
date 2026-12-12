@@ -30,3 +30,10 @@ summary{cursor:pointer;font-weight:650}.slots{display:grid;grid-template-columns
 .rule{border:1px solid #d4e4e7;border-radius:8px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .rule button{background:#fff;color:#146b70}
 #policy-status{padding:10px 12px;background:#e3eef0;border-left:4px solid #146b70;border-radius:4px}
+
+.command-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+.command-choices label{padding:12px;background:#e5eef0;border-radius:8px}
+.command-row{border-bottom:1px solid #d4e4e7;padding:12px 0;overflow-wrap:anywhere}
+.command-row[data-status=applied] strong{color:#175d3e}
+.command-row[data-status=rejected] strong,.command-row[data-status=expired] strong{color:#9c3333}
+#command-notice{padding:10px 12px;background:#e3eef0;border-left:4px solid #146b70;border-radius:4px}

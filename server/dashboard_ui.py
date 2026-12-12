@@ -9,7 +9,7 @@ from server.report_ui import HEADERS,safe
 from server.report_views import ROOT
 
 
-def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False):
+def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False):
     dashboard = Dashboard(enrollment)
 
     @app.get("/parent/dashboard")
@@ -27,7 +27,7 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
         code,value = dashboard.snapshot(session)
         if code!=200:
             return reply(status=code)
-        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled),headers=HEADERS)
+        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled),headers=HEADERS)
 
     register_dashboard_assets(app)
 
@@ -36,7 +36,7 @@ def register_dashboard_assets(app):
     @app.get("/ui/dashboard-assets/{name}")
     async def asset(request: Request,name: str):
         media = {"dashboard.css":"text/css","dashboard.js":"application/javascript",
-                 "policy_editor.js":"application/javascript"}.get(name)
+                 "policy_editor.js":"application/javascript","command_dashboard.js":"application/javascript"}.get(name)
         if not safe(request) or media is None:
             return reply(status=404)
         return Response((ROOT/"static"/name).read_text(encoding="utf-8"),media_type=media,headers=HEADERS)

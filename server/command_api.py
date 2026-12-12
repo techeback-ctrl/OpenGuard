@@ -3,6 +3,7 @@ from fastapi import Request
 
 from server.device_api import read_object
 from server.enrollment_api import reply
+from server.command_dashboard import register_command_dashboard
 
 
 def register_command_api(app, commands):
@@ -22,3 +23,5 @@ def register_command_api(app, commands):
             return reply(status=403)
         code, result = commands.status(request.cookies.get("session"), command_id)
         return reply(result, code)
+
+    register_command_dashboard(app,commands)

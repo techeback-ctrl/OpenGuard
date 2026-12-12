@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều khiển từ xa | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
+<script defer src="/ui/dashboard-assets/command_dashboard.js"></script></head>
+<body><header><a class="brand" href="/ui/parent">OGK · OpenGuard Kids</a><span>Phụ huynh</span></header>
+<main id="command-dashboard" data-device="$device" data-csrf="$csrf">
+<nav><a href="/ui/parent">Quay về thiết bị</a></nav><p class="eyebrow">ĐIỀU KHIỂN TỪ XA</p><h1>Gửi lệnh tới thiết bị</h1>
+<p class="identifier">$device</p><p>Chế độ Lab · Lệnh đã ghi nhận không đồng nghĩa Windows đã thực thi hạn chế.</p>
+<p id="command-notice" role="status" aria-live="polite">Đang lấy trạng thái từ máy chủ...</p>
+<section class="panel"><h2>Lệnh khẩn</h2>
+<form id="command-form"><fieldset id="command-fields" disabled>
+<div class="command-choices"><label><input type="radio" name="kind" value="lock" required> Khóa theo Safe Lock</label>
+<label><input type="radio" name="kind" value="unlock" required> Mở khóa</label>
+<label><input type="radio" name="kind" value="add15" required> Cộng 15 phút</label></div>
+<p>NT6 luôn được ưu tiên. Mở khóa không bỏ qua các giới hạn khác của policy.</p>
+<label><input type="checkbox" id="confirm-command" required> Tôi xác nhận gửi lệnh tới thiết bị này.</label>
+<button type="submit" id="send-command">Gửi lệnh</button></fieldset></form>
+<button type="button" id="retry-command" hidden>Thử lại cùng mã lệnh</button></section>
+<section class="panel"><h2>20 lệnh gần nhất</h2><p>Trạng thái ACK được đọc lại từ máy chủ; không tạo lệnh mới khi làm mới danh sách.</p>
+<div id="command-list" aria-label="Lịch sử lệnh"></div><button id="refresh-commands" type="button">Cập nhật trạng thái</button></section>
+</main><footer>OpenGuard Kids · Lệnh được xác thực, có thời hạn và ghi nhận kết quả.</footer></body></html>

@@ -3,6 +3,7 @@
 Only enabled by explicit synthetic lab configuration. No operating-system actions.
 """
 import hmac
+import sqlite3
 from contextlib import closing
 from ipaddress import ip_address
 
@@ -127,6 +128,27 @@ class Commands:
             result = self._view(db, row)
             db.commit()
             return 200, result
+
+    def recent(self,session,device):
+        if not valid_id(device):
+            return 400,None
+        try:
+            with closing(connect(self.path)) as db:
+                db.execute("BEGIN IMMEDIATE")
+                now = self.clock()
+                parent = parent_identity(db,session,now)
+                if not parent or owner(db,device,parent) is None:
+                    return 403,None
+                expire(db,device,now)
+                rows = db.execute(SELECT_COMMAND + """ WHERE device_id=?
+                    AND EXISTS(SELECT 1 FROM audit_entry a
+                    WHERE a.audit_id=remote_command.command_id AND a.actor=?)
+                    ORDER BY issued_at DESC LIMIT 20""",(device,parent)).fetchall()
+                result = [self._view(db,row) for row in rows]
+                db.commit()
+                return 200,{"device_id":device,"commands":result}
+        except (ValueError,TypeError,KeyError,sqlite3.Error):
+            return 503,None
 
     def identity(self, token):
         with closing(connect(self.path)) as db:

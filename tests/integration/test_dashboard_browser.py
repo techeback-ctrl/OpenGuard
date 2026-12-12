@@ -43,3 +43,29 @@ def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):
         assert value["schedule"]=="0"+"1"*335
         assert value["domain_rules"]==[{"domain":"game.test","include_subdomains":True,"action":"block"}]
         assert value["safety_constraints"]=={"nt6_required":True}
+
+
+def test_mobile_remote_control_receipt(lab,endpoint,tmp_path):
+    from test_commands import make_client
+    from test_dashboard_commands import route
+
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS")=="true":
+            pytest.fail("Chromium required for dashboard CI")
+        pytest.skip("Chromium not installed")
+    device = enrolled(lab,endpoint)
+    origin = f"https://localhost:{endpoint[0]}"
+    client,journal = make_client(device,endpoint,tmp_path)
+    with Browser(binary,tmp_path/"commands-profile",tmp_path/"certs"/"server.pem") as browser:
+        browser.mobile()
+        visit(browser,origin+"/ui"+route(device),"document.querySelector('#command-fields') && !document.querySelector('#command-fields').disabled")
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+        with client.session(device["access_token"]) as channel:
+            browser.value("document.querySelector('[value=add15]').click();document.querySelector('#confirm-command').click();document.querySelector('#send-command').click()")
+            receipt = channel.receive(eligible=True,timeout=5)
+            assert receipt["status"]=="applied" and receipt["added_sec"]==900
+            channel.ack(receipt)
+            browser.wait("document.querySelector('[data-kind=add15]')?.dataset.status==='applied'")
+        assert journal.state()["bonus_sec"]==900
+        assert browser.value("document.querySelectorAll('[data-kind=add15]').length")==1
