@@ -26,7 +26,7 @@ python -B -m tools.provision_parent --db "$LAB/family.db"
 python -B -m server.runtime --serve "${args[@]}"
 ```
 
-Từ máy phụ huynh đã được phép, kiểm tra `https://<IP-Server>:8443/health` và `/ui/login`, đăng nhập, tạo hồ sơ tổng hợp và xác nhận mã ghép. Nếu IP nguồn hoặc chứng chỉ sai, dừng và kiểm tra lại cấu hình. Không tự mở quyền toàn mạng. **Core Windows và gói giao diện r5 vẫn dùng cấu hình lab loopback.** Chưa cấp khóa ký riêng cho Core qua LAN. Không dùng khóa ký gốc, khóa mẫu SCM hoặc dữ liệu trẻ thật để thử liên máy.
+Từ máy phụ huynh đã được phép, kiểm tra `https://<IP-Server>:8443/health` và `/ui/login`, đăng nhập, tạo hồ sơ tổng hợp và xác nhận mã ghép. Nếu IP nguồn hoặc chứng chỉ sai, dừng và kiểm tra lại cấu hình. Không tự mở quyền toàn mạng. [API tích hợp Core](../windows-agent-integration/README.md#kết-nối-core-với-server-lan) nhận cấu hình địa chỉ riêng trong bộ thử. Service SCM v3 vẫn chỉ dùng loopback. Chưa cấp khóa ký riêng cho Core qua LAN. Không dùng khóa ký gốc, khóa mẫu SCM hoặc dữ liệu trẻ thật để thử liên máy.
 
 ### Kết quả kiểm thử cấu hình
 

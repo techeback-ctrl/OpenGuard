@@ -7,15 +7,36 @@ from agent.service.setup_ipc import SetupPipe,UNAVAILABLE
 from agent.storage.acl import private_directory
 from agent.storage.credential_vault import CredentialVault
 from agent.sync.credentials import Credentials
-from shared.policy import valid_key
+from agent.sync.lab_server import LabServer, local_path, valid_setup
+
+
+def require_interactive_lab(synthetic, identity):
+    if (synthetic is not True or not isinstance(identity, tuple) or len(identity) != 2
+            or not isinstance(identity[0], str) or not identity[0]
+            or type(identity[1]) is not int or identity[1] <= 0):
+        raise ValueError("explicit interactive Lab configuration required")
 
 
 class ProductRuntime:
+    @classmethod
+    def for_lan_lab(cls, state, *, host, port, cafile, pin, pipe, identity, policy_key_for,
+                    domains, initialize=False, synthetic=False, dns_upstream=None):
+        """The caller supplies a trusted Core-only key resolver. No default key or provisioning."""
+        require_interactive_lab(synthetic, identity)
+        if not callable(policy_key_for):
+            raise ValueError("device policy key provider required")
+        state = local_path(state)
+        transport = LabServer(host, port, cafile, pin)
+        return cls(state, transport, pipe, identity, policy_key_for, domains, initialize=initialize,
+                   synthetic=synthetic, dns_upstream=dns_upstream)
+
     def __init__(self,state,transport,pipe,identity,signing_key,domains,*,dns_upstream=None,
                  initialize=False,synthetic=False):
-        if (synthetic is not True or transport.host not in ("localhost","127.0.0.1")
-                or not valid_key(signing_key) or type(identity[1]) is not int or identity[1]<=0):
-            raise ValueError("explicit loopback interactive Lab required")
+        require_interactive_lab(synthetic, identity)
+        if not valid_setup(transport, signing_key):
+            raise ValueError("explicit interactive Lab configuration required")
+        if type(transport) is LabServer:
+            state = local_path(state)
         self.root=private_directory(state)
         self.credentials=Credentials(transport,CredentialVault(self.root/"credentials",transport,initialize=initialize))
         self.transport,self.pipe,self.identity=transport,pipe,identity

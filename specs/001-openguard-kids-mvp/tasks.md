@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 bàn giao · T010/T021, T014/T025, T016/T027, T060/T068.** [Core dùng cấu hình Server LAN](../../docs/evidence/windows-agent-integration/README.md#kết-nối-core-với-server-lan) đã thử ghép nối, mở lại kho, kiểm tra chính sách, nhận lệnh, gửi yêu cầu và đọc báo cáo qua TLS trên loopback. Địa chỉ nguồn, phiên Windows và nguồn khóa là giả lập. Còn tích hợp với Service, cấp khóa từng thiết bị và nghiệm thu liên máy.
+
 > **P1 bàn giao · T014/T025, T010/T021, T013/T024, T060/T068.** [Cấu hình Server LAN](../../docs/evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cho IP riêng và máy khách được chỉ định. Đã thử bắt tay và hai địa chỉ giả lập qua loopback. Giao tiếp với Windows Client thật và cấp khóa riêng cho từng Agent còn mở.
 
 > **T015/T026 · FR/AC-039.** [Thời hạn sau khi đổi token](../../docs/evidence/device-enrollment/README.md#thời-hạn-sau-khi-đổi-token) được kiểm tra cùng giao dịch lưu thông tin xác thực theo Q4-B. Còn thử nghiệm xoay, thu hồi và ghép lại trong vòng đời Windows thực.

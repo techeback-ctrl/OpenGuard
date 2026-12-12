@@ -1,10 +1,11 @@
-"""Compose only explicit loopback synthetic Agent components in private state."""
+"""Compose synthetic Agent components with explicit Server trust and private state."""
 from agent.policy.verify import PolicyCache
 from agent.service.runtime import ServiceRuntime
 from agent.storage.acl import current_sid,private_directory,verify_private
 from agent.storage.keys import load_key
 from agent.sync.command_journal import CommandJournal
 from agent.sync.heartbeat import Heartbeat
+from agent.sync.lab_server import LabServer, scoped_key
 from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
 from agent.sync.activity import ActivityProducer
@@ -12,7 +13,6 @@ from agent.sync.policy_sync import PolicySync,SyncCycle
 from agent.time.managed_quota import ManagedQuota
 from agent.time.quota import QuotaEngine
 from agent.time.runtime import QuotaRuntime
-from shared.policy import valid_key
 
 
 def build_quota(state,scope,transport,session,signing_key):
@@ -30,6 +30,9 @@ def build_quota(state,scope,transport,session,signing_key):
     device,child=scope["device_id"],scope["child_id"]
     journal=CommandJournal(paths[0],device,child,journal_key,synthetic=True)
     cache=PolicyCache(paths[1],device,child,signing_key,cache_key)
+    if type(transport) is LabServer and not initialize:
+        # Verify the saved signature before any network or upload worker can start.
+        cache.current()
     engine=QuotaEngine(journal,cache,synthetic=True,initialize=initialize)
     for path in paths:
         verify_private(path,current_sid())
@@ -37,8 +40,7 @@ def build_quota(state,scope,transport,session,signing_key):
 
 
 def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None):
-    if transport.host not in ("localhost","127.0.0.1") or not valid_key(signing_key):
-        raise ValueError("explicit loopback synthetic Agent and signing key required")
+    signing_key = scoped_key(transport, credentials, scope, signing_key)
     root=private_directory(state/"runtime")
     path=root/"outbox.db"
     if path.exists():

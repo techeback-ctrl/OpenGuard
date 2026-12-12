@@ -1,21 +1,11 @@
 """Explicit host and peer boundaries for the single-process synthetic Lab server."""
 from dataclasses import dataclass
-from ipaddress import IPv4Address, IPv4Network
 import re
 
+from shared.lab_address import private_ipv4
+
 LOOPBACK = "127.0.0.1"
-PRIVATE = tuple(IPv4Network(block) for block in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 REPORT_FORM = re.compile(r"/ui/parent/[A-Za-z0-9_-]{1,128}/reports/(day|week)/delete")
-
-
-def private_ipv4(value):
-    if type(value) is not str:
-        raise ValueError("explicit Lab IPv4 address required")
-    address = IPv4Address(value)
-    if str(address) != value or not any(
-            network.network_address < address < network.broadcast_address for network in PRIVATE):
-        raise ValueError("private Lab IPv4 address required")
-    return value
 
 
 def native_report_form(scope):

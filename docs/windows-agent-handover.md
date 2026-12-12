@@ -28,6 +28,12 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ## Lab operation (existing disposable SCM harness)
 
+### Separate LAN integration check
+
+The Windows SCM v3 fixture below remains loopback-only. The source API `ProductRuntime.for_lan_lab` connects Core components to the [isolated Lab Server](evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) with an explicit private IPv4 address, port, local CA certificate and one or two preapproved leaf digests. Only a trusted Core caller can supply the device key lookup. It receives the paired device and child IDs. It must return only that device's 32-byte policy key, never a Server master key. A missing key stops startup. Preserve the paired vault and investigate provisioning before restarting.
+
+The [integration test](evidence/windows-agent-integration/README.md#kết-nối-core-với-server-lan) supplies synthetic keys in memory and substitutes loopback for the physical network. It exercises the report, request and audit providers directly. The child browser handoff stays disabled for remote hosts. The UI setup does not configure this API, install a Service or distribute a key. No native LAN setup is ready to run. An approved key source, trusted local files on a fixed disk without redirects, device authorization and the Windows client checks below are still required.
+
 ### Trusted current and backup certificates
 
 The protected v3 product fixture accepts the existing single `network.pin` string or a JSON array of **two distinct preapproved SHA-256 digests**, one per exact DER-encoded Server leaf certificate. Use 64 lowercase hexadecimal characters per digest. Provision both before the first pairing if the Server will change its leaf. The administrator obtains the two fingerprints through a trusted source. Never copy a fingerprint from a failed connection, accept a certificate prompt to override a mismatch, or put Server private keys in the Agent package. The existing CA file, hostname and TLS requirements apply to both certificates. The endpoint stays on loopback.

@@ -1,5 +1,42 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Kết nối Core với Server LAN
+
+**PARTIAL · P1 bàn giao.** Đầu vào [8f17452](https://github.com/techeback-ctrl/OpenGuard/commit/8f17452ab2f39bf6e95a316b6de6a7b4a2f07b7d), nhánh `codex/ogk-handover-19899db`. Chạy ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72 với CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1 và Uvicorn 0.56.0. Dùng DB trống, tài khoản tổng hợp và CA tạm. Không mở cổng LAN, không sử dụng tài khoản trẻ hoặc điều khiển hệ điều hành.
+
+| FR/AC và task liên quan | Phạm vi đã kiểm tra |
+|---|---|
+| 038 · T014/T025, 009 · T010/T021, 040 · T016/T027 | [Core](../../../agent/service/product.py) nhận địa chỉ IPv4 riêng, cổng, CA tệp cục bộ và một hoặc hai pin qua `for_lan_lab` khi bật `synthetic=True`. [Cấu hình](../../../agent/sync/lab_server.py) cố định cho cả HTTPS và WSS. Sai pin không gửi mã. Đổi địa chỉ, cổng hoặc tập pin không mở được kho đã ghép. Từ chối đường dẫn UNC hoặc đường dẫn thiết bị tường minh trước khi kiểm tra tệp. Kiểm tra ổ đĩa thật, ACL, thư mục cha và chuyển hướng trên Windows còn mở. |
+| 033 · T060/T068, 012 · T057/T065 | Sau khi ghép và đối chiếu phạm vi trong kho, Core yêu cầu khóa của đúng cặp thiết bị và hồ sơ. Thiếu khóa không tạo kho quota hay hàng đợi. Sai khóa khi nhận chính sách lần đầu không nạp chính sách. Khi mở lại mà chữ ký đã lưu không hợp lệ, dừng trước các luồng nền. Trả lại khóa đúng rồi mở lại, lô một mục vẫn còn và được Server xác nhận. |
+| 010 · T055/T063, 011 · T056/T064 | Một lần ghép, một lần làm mới sau khi mở lại, hai phiên WSS. Xác minh phiên bản 1 rồi 2 qua heartbeat. LOCK, đọc lại khóa thủ công từ journal và UNLOCK, so khớp từng ACK với kết quả phía phụ huynh. Điều kiện nhận lệnh được cấp trực tiếp trong bài thử. |
+| 003 · T054/T062, 005 · T072/T079, 034 · T077/T084 | Bộ tạo sự kiện nhận một truy vấn `school.test` tổng hợp, hai báo cáo ngày đều đếm một truy vấn. Core gửi yêu cầu, phụ huynh duyệt hai lần, journal cộng đúng 900 giây một lần. Hai bên nhận cùng lịch sử và đúng một lần duyệt. |
+
+### Phạm vi mô phỏng
+
+[Bài tích hợp](../../../tests/integration/test_product_lan.py) dùng hai listener TLS loopback thật, thay địa chỉ nguồn ở ASGI, chuyển duy nhất đích Server cấu hình về cổng cục bộ và từ chối kết nối IP khác ngoài loopback. Vẫn kiểm tra tên IP trong chứng chỉ, CA, pin, Host, phiên và CSRF. [Phần mô phỏng Windows](../../../tests/conftest.py) thay SID, ACL và nguồn khóa tại chỗ. SQLite và AES-GCM chạy thật. Dừng tại bước ghép các thành phần của Service, gọi trực tiếp bộ cung cấp dữ liệu của IPC, không chạy Named Pipe, giao diện hoặc worker Windows. Đăng nhập web dành cho trẻ vẫn giới hạn ở loopback. [Core từ chối](../../../agent/sync/child_web_source.py) trước khi cấp mã cho địa chỉ ngoài phạm vi này.
+
+Bộ thử giữ khóa gốc ở phía Server và chỉ cung cấp khóa theo thiết bị qua hàm tra cứu trong bộ nhớ. Không thay API ghép, bản ghi kho, giao thức, quyền hay cấu hình SCM v3. Chưa có phương thức cấp khóa và xoay khóa trên máy thật. Sự có mặt của hàm tra cứu không chứng minh nguồn khóa đã được ủy quyền. [Gói r6](../windows-agent-package/README.md#bản-r6-cho-core-và-giao-diện-lab) không cài đặt Core.
+
+### Kết quả chạy
+
+| Lượt | Quan sát |
+|---|---|
+| RED · tệp tích hợp | 19 lỗi, 1 đạt trong 5,45 giây. Thiếu API cấu hình và Core vẫn gọi Server trước khi từ chối cấp mã web. |
+| GREEN ban đầu | 20/20 đạt trong 5,79 giây. Sau đó thay CA không tồn tại trong nhóm tham số bằng tệp CA hợp lệ để từng điều kiện được kiểm tra riêng. |
+| RED bổ sung | 3 lỗi, 26 đạt trong 9,07 giây do kiểu ngoại lệ của CA và phiên không hợp lệ. Thêm 7 phép thử sai khóa sau khởi động lại và kiểm tra đường dẫn trước khi truy cập tệp. 6 lỗi, 1 đạt, 29 không chọn trong 1,74 giây. |
+| GREEN · cùng tệp | 36/36 đạt trong 8,33 giây. |
+| Nhóm tích hợp, đơn vị và hợp đồng | 151/151 đạt trong 39,79 giây. |
+| Hồi quy toàn bộ | 950 đạt, 28 bỏ qua trong 169,01 giây. 26 ca cần Windows, hai ca DNS qua trình duyệt cần Linux cô lập. |
+| Đóng gói | `tests/lab/check_installed_wheel.py` cài thử biệt lập và kiểm tra 177 tệp. SHA-256 wheel `636e046f0ea89641844945367a9e0d6c474e58231285c32e57a8767545d8bce3`. Kiểm tra gói UI và ZIP riêng theo biên bản r6. |
+
+```bash
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_product_lan.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{product_lan,server_lan,server_lan_flow,server_runtime,pin_rotation,quota_recovery,agent_credentials,child_web_browser,requests,report_ui}.py tests/unit/test_{child_web_ipc,agent_bundle}.py tests/contract/test_{agent_inventory,delivery_trace}.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách SHA-256 và đường dẫn tám tệp Python thay đổi theo thứ tự `LC_ALL=C` là `ce827161601ab3a0b0cab9decac17ee4e91e4a5c22754eaae6f443bef4eee98f`. Tối đa 306 dòng/tệp và 33 dòng/hàm trong thay đổi này. Còn thiếu phép đo liên máy, hành vi của phiên Standard User thật, tác động đến ứng dụng và mạng, kiểm tra thời gian, xác minh vòng đời khóa, kiểm tra độc lập và quyết định Owner. Không đóng AC hoặc task.
+
 ## Đổi chứng chỉ trong cặp đã cấp trước
 
 **PARTIAL · T014/T025, T016/T027, FR/AC-038 và 040, 2D.3-13, Q4-D/E.** Đầu vào [52346cf](https://github.com/techeback-ctrl/OpenGuard/commit/52346cf07e98a36f5b4abccf5bee210b99253d83), nhánh `codex/ogk-handover-19899db`. Thử ngày 12-12-2026 UTC trên macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1, Uvicorn 0.56.0. Dùng CA tạm, dữ liệu tổng hợp, cùng một listener loopback. Không cài CA hệ thống hay tạo dịch vụ.

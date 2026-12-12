@@ -10,7 +10,7 @@ Phụ huynh cần quản lý thời gian theo từng máy, nhận yêu cầu c�
 
 Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai thiết bị giả lập thuộc cùng một hồ sơ dùng khóa chính sách khác nhau. Phụ huynh duyệt lại cùng một yêu cầu hai lần. Thiết bị đích chỉ nhận thêm **900 giây một lần** trong sổ lệnh thử. Báo cáo tuần ghi một truy vấn cho thiết bị thứ nhất và không có truy vấn cho thiết bị thứ hai. Sau khi Server khởi động lại, hai thiết bị, chính sách và năm mục nhật ký vẫn đọc được.
 
-Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Trong phép thử tiếp theo, hai đầu kết nối TLS trên loopback mô phỏng hai IP riêng. Server từ chối máy ngoài danh sách ở tầng ứng dụng. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
+Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Trong phép thử tiếp theo, hai đầu kết nối TLS trên loopback mô phỏng hai IP riêng. Server từ chối máy ngoài danh sách ở tầng ứng dụng. Trong [bài thử Core với cấu hình LAN](evidence/windows-agent-integration/README.md#kết-nối-core-với-server-lan), sau khi đổi sai khóa, Core từ chối mở lại chính sách đã lưu trước khi khởi chạy đồng bộ. Khi dùng đúng khóa, một lô chờ được gửi và xác nhận. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
 
 [Video web và chỉ mục mười cảnh](evidence/final-product-acceptance.md#video-web-trong-lab) ghi một lần chạy riêng có hai phiên Chrome và một thiết bị giả lập. Sau khi phụ huynh duyệt yêu cầu, màn hình hiện chờ Agent xác nhận. Biên nhận WSS cho biết thiết bị được cộng 900 giây. Sau lệnh khóa và mở khóa thủ công, số giây đã cộng không thay đổi. Báo cáo của hai bên cùng ghi nhận 180 giây dùng ứng dụng, ba truy vấn DNS, một lần chặn ứng dụng và một lần chặn miền. Các chỉ số lấy từ sự kiện mẫu qua API.
 
@@ -85,6 +85,7 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [2ec0ded](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) | Hồi quy 796 đạt, 28 bỏ qua. Kết nối lại sau khi mất ACK vẫn chỉ cộng đúng 900 giây. | Chưa đo qua hai máy độc lập. |
 | [Gói r4](evidence/windows-agent-package/README.md#bản-r4-cho-bài-thử-hết-giờ-và-khôi-phục) | Hồi quy 810 đạt, 28 bỏ qua. 142 bài tập trung đạt sau khi bổ sung đối chứng khôi phục DNS. | Chưa có kết quả Client hoặc đo độ trễ từ lúc gửi lệnh đến tác động thực. |
 | [Gói r5](evidence/windows-agent-package/README.md#bản-r5-với-hai-chứng-chỉ-cấp-trước) | Hồi quy 832 đạt, 28 bỏ qua. 151 bài tập trung đạt, gồm chuyển đổi giữa hai chứng chỉ đã cấp trước. | Chưa nghiệm thu thay tập tin cậy trên Windows hay cấp khóa HMAC cho Agent thật. |
+| [Gói r6](evidence/windows-agent-package/README.md#bản-r6-cho-core-và-giao-diện-lab) | Hồi quy 950 đạt, 28 bỏ qua. 36 bài về Core với cấu hình LAN đạt. | Dùng hai địa chỉ mô phỏng và khóa cấp trong RAM. Chưa có Service LAN trên máy thật. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

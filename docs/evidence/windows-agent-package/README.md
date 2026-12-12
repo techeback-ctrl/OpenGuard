@@ -2,9 +2,28 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r6 cho Core và giao diện Lab
+
+Bản r6 bổ sung [mã kết nối Core với Server LAN](../windows-agent-integration/README.md#kết-nối-core-với-server-lan) và [hướng dẫn phân biệt với Service thử nghiệm](../../windows-agent-handover.md#separate-lan-integration-check). ZIP ngoại tuyến và trình cài đều chứa cùng mã nguồn. Trình cài chỉ thiết lập giao diện cho Standard User. Kết nối Core với LAN chưa có trong cấu hình Service v3. Không có địa chỉ, CA riêng, khóa, token, DB hay cơ chế cấp khóa trong gói.
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz` | 14.631.647 | `611759ada6ccf50288ef5bb042a70642a44c1307481e38b889840de8cb71f6cd` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r6.zip` | 14.628.163 | `e74e123baf8d7f9555fd427e6b8f70c0044a348540b168344a37c06701825108` |
+
+Dựng hai lần độc lập cho mỗi định dạng trên macOS. Từng cặp khớp từng byte, ZIP nhúng khớp tệp rời. Đã kiểm tra CRC, danh mục 107 tệp, SHA-256 từng tệp, 13 wheel, 94 tệp từ checkout và hai mô-đun cài đặt. Chạy qua đường dẫn tiếng Việt với `--check` trả 0. Trên macOS, mở cài đặt và thử tham số lạ đều trả 2. Chưa cài hay gỡ trên Windows Client.
+
+Trên [VM sạch được phép](#sử-dụng-trong-vm-được-phép), so sánh SHA-256 trước khi kiểm tra nội dung. Chỉ dùng dòng cuối nếu hai kiểm tra đều đạt và đã chuẩn bị Service Lab tương ứng.
+
+```powershell
+Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz -Algorithm SHA256
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz --check
+py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r6.pyz
+```
+
 ### Bản r5 với hai chứng chỉ cấp trước
 
-Dùng r5 cho bài thử tiếp theo trên máy Windows sạch đã được cấp quyền. Gói chứa mã Agent và thư viện dùng chung đã [kiểm tra chuyển đổi chứng chỉ](../windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước). [Cấu hình v3 của Core](../../windows-agent-handover.md#trusted-current-and-backup-certificates) cần được chuẩn bị riêng từ cùng checkout. Trình cài giao diện không đăng ký hay cập nhật Service, không cấu hình pin, không mang khóa riêng, chứng chỉ hay thông tin ghép nối.
+Bản r5 lưu để đối chiếu. Gói chứa mã Agent và thư viện dùng chung đã [kiểm tra chuyển đổi chứng chỉ](../windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước). [Cấu hình v3 của Core](../../windows-agent-handover.md#trusted-current-and-backup-certificates) cần được chuẩn bị riêng từ cùng checkout. Trình cài giao diện không đăng ký hay cập nhật Service, không cấu hình pin, không mang khóa riêng, chứng chỉ hay thông tin ghép nối.
 
 | Tệp | Byte | SHA-256 |
 |---|---:|---|

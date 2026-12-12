@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Kết nối Core với Server LAN
+
+[Biên bản Core](windows-agent-integration/README.md#kết-nối-core-với-server-lan) ghi một lần ghép, mở lại kho, hai phiên WSS, xác minh chính sách và đối chiếu báo cáo, yêu cầu, lịch sử. Hồi quy 950 đạt, 28 bỏ qua. [Gói r6](windows-agent-package/README.md#bản-r6-cho-core-và-giao-diện-lab) đã kiểm tra nội dung. Chưa cài Service, cấp khóa trên máy thật hoặc chạy trên LAN vật lý.
+
 ## P1 bàn giao · Server cho mạng LAN cô lập
 
 [Biên bản và tham số Server](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cho T014/T025 và các luồng phụ huynh, ghép nối, chính sách, WSS, nhật ký. Đã thử TLS thật trên kênh cục bộ, mô phỏng hai địa chỉ nguồn và kiểm tra Chromium. Hồi quy 914 đạt, 28 bỏ qua. Mặc định vẫn chỉ nhận kết nối loopback. Chưa thử truy cập giữa hai máy hay cài đặt Core.

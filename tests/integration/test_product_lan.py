@@ -1,0 +1,306 @@
+"""Real Agent transports and Server on TLS loopback, simulated authorized LAN addresses."""
+import socket
+import threading
+import uuid
+from dataclasses import FrozenInstanceError
+from types import SimpleNamespace
+
+import pytest
+
+from agent.service.product import ProductRuntime
+from agent.service.runtime import ServiceRuntime
+from agent.service.setup_ipc import valid_status
+from agent.sync.child_web_source import ChildWebSource
+from agent.sync.lab_server import scoped_key
+from server.auth import provision_parent
+from server.runtime import configuration, policy_key
+from shared.child_web import UNAVAILABLE
+from shared.pinned_https import PinnedHTTPS
+from test_commands import payload
+from test_dashboard_policy import path, draft
+from test_heartbeat import payload as heartbeat
+from test_parent_auth import LOGIN, PASSWORD
+from test_server_lan import HOST, PEERS, AUTHORITY
+from test_server_lan_flow import simulate_peer, onboard
+from test_server_runtime import secrets_env
+from tools.lab_tls import generate, certificate_pin
+
+
+def loopback_only(monkeypatch, local):
+    """Substitute the network hop, never the hostname used for TLS, pinning, Host or vault AAD."""
+    def route(func):
+        def scoped(sock, address):
+            if address == (HOST, 8443):
+                address = local
+            if sock.family in (socket.AF_INET, socket.AF_INET6) and address[0] not in ("127.0.0.1", "::1"):
+                raise AssertionError("fixture only permits loopback connections")
+            return func(sock, address)
+        return scoped
+    for name in ("connect", "connect_ex"):
+        monkeypatch.setattr(socket.socket, name, route(getattr(socket.socket, name)))
+
+
+@pytest.fixture
+def lan(tmp_path, synthetic_agent_storage, monkeypatch):
+    root, db = generate(tmp_path/"certs", lan_ip=HOST), tmp_path/"family.db"
+    keys = secrets_env()
+    app = configuration(db, root, 8443, keys, initialize=True, lab_ip=HOST, peers=PEERS).loaded_app
+    provision_parent(db, bytes.fromhex(keys["OGK_PARENT_AUTH_KEY"]), LOGIN, PASSWORD)
+    visits = []
+
+    async def seen(scope, receive, send):
+        visits.append((scope["type"], scope["path"]))
+        await app(scope, receive, send)
+
+    with simulate_peer(app, root, PEERS[0]) as parent, simulate_peer(seen, root, PEERS[1]) as peer:
+        loopback_only(monkeypatch, peer.loopback)
+        child, headers = onboard(parent)
+        data = {"child_id": child, "consent_confirmation": True}
+        code = parent.send("/enroll/code", data=data, headers=headers)["pairing_code"]
+        # Preserve normal product composition, omit native IPC and Windows worker activation.
+        monkeypatch.setattr(ServiceRuntime, "run", lambda service, stop, ready: "composed")
+        yield SimpleNamespace(parent=parent, headers=headers, child=child, code=code, calls=[],
+                              visits=visits, keys={}, root=root, state=tmp_path/"client",
+                              server_root=bytes.fromhex(keys["OGK_POLICY_SIGNING_KEY"]))
+
+
+def product(lan, **changes):
+    def resolve(device, child):
+        lan.calls.append((device, child))
+        return lan.keys.get((device, child))
+    config = dict(host=HOST, port=8443, pin=certificate_pin(lan.root).hex(), cafile=lan.root/"ca.pem",
+                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=resolve,
+                  domains=("school.test", "game.test"), synthetic=True, initialize=True)
+    return ProductRuntime.for_lan_lab(lan.state, **{**config, **changes})
+
+
+def compose(lan, core, version):
+    assert core._run_agent(threading.Event()) == "composed"
+    service, token = core.runtime, core.credentials()
+    scope = core.credentials.scope()
+    assert service.command_client.uri == "wss://"+AUTHORITY+"/commands"
+    assert service.command_client.pin == core.transport.pin
+    lan.parent.send(path(scope), headers=lan.headers, data=draft(version-1), expected=201)
+    cycle = service.quota.runtime.cycle
+    assert cycle.tick(token, heartbeat(scope))["latest_policy_version"] == version
+    assert cycle.policy.cache.current()["version"] == version
+    return service, token
+
+
+def round_trip(lan, core, service, token, kind):
+    data = payload(core.credentials.scope(), kind)
+    with service.command_client.session(token) as channel:
+        lan.parent.send("/commands", headers=lan.headers, data=data, expected=202)
+        result = channel.receive(eligible=True, timeout=5)
+        assert result["status"] == "applied" and result["command_id"] == data["command_id"]
+        channel.ack(result)
+        status = lan.parent.send("/commands/"+data["command_id"])
+        assert status["receipt"] == result
+    assert service.command_client.journal.state()["manual_locked"] == (kind == "lock")
+
+
+def test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine(lan):
+    core = product(lan)
+    assert not core.pair(lan.code, False)["paired"] and not lan.visits
+    state = core.pair(lan.code, True)
+    assert valid_status(state) and state["paired"] and not lan.calls
+    identity = (state["device_id"], lan.child)
+    # The test administrator injects only the device key in memory after the Server issues the ID.
+    lan.keys[identity] = policy_key(lan.server_root, identity[0])
+    service, token = compose(lan, core, 1)
+    assert lan.calls == [identity]
+    round_trip(lan, core, service, token, "lock")
+    with pytest.raises(FrozenInstanceError):
+        core.transport.host = PEERS[0]
+    resumed = product(lan, initialize=False)
+    service, rotated = compose(lan, resumed, 2)
+    assert resumed.credentials.scope() == core.credentials.scope()
+    assert rotated != token and lan.calls == [identity, identity]
+    assert service.command_client.journal.state()["manual_locked"]
+    round_trip(lan, resumed, service, rotated, "unlock")
+    assert lan.visits.count(("http", "/enroll")) == 1
+    assert lan.visits.count(("http", "/auth/device/refresh")) == 1
+    assert lan.visits.count(("websocket", "/commands")) == 2
+    for file in lan.state.rglob("*"):
+        if file.is_file():
+            raw = file.read_bytes()
+            assert not any(item in raw for item in (lan.keys[identity], lan.server_root, token.encode(), rotated.encode()))
+
+
+def test_wrong_pin_never_sends_code_and_never_requests_a_key(lan):
+    core = product(lan, pin="0"*64)
+    assert core.pair(lan.code, True)["state"] == "untrusted"
+    assert not lan.visits and not lan.calls and core.credentials.scope() is None
+
+
+def test_only_paired_scope_can_resolve_a_nonempty_key(lan):
+    core = product(lan)
+    assert core.pair(lan.code, True)["paired"]
+    scope = core.credentials.scope()
+    for bad in ({**scope, "device_id": str(uuid.uuid4())}, {**scope, "child_id": "other"}, None):
+        with pytest.raises(ValueError, match="paired"):
+            scoped_key(core.transport, core.credentials, bad, core.signing_key)
+    assert not lan.calls
+
+    def unavailable(*_):
+        raise RuntimeError("sensitive provider details")
+
+    for provider in (unavailable, lambda *_: bytes(32), lambda *_: b"x"*31):
+        with pytest.raises(ValueError, match="^device policy key unavailable$"):
+            scoped_key(core.transport, core.credentials, scope, provider)
+    assert not (lan.state/"runtime").exists()
+
+
+def test_core_and_parent_agree_on_activity_grant_and_history(lan):
+    core = product(lan)
+    state = core.pair(lan.code, True)
+    lan.keys[(state["device_id"], lan.child)] = policy_key(lan.server_root, state["device_id"])
+    service, token = compose(lan, core, 1)
+    assert service.sync.sync.tick(token) == "empty"
+    current = service.quota.runtime.cycle.policy.cache.current()
+    assert service.quota.activity.dns(current["policy_id"], "school.test", False)
+    assert service.sync.sync.tick(token) == "accepted"
+    own = service.pipe.read_report("day")
+    parent = lan.parent.send(f"/children/{lan.child}/reports/day")
+    assert own["status"] == "online" and own["local_pending"] == 0
+    assert own["report"]["domain_query_count"] == parent["domain_query_count"] == 1
+    ident = str(uuid.uuid4())
+    data = {"request_id": ident, "kind": "extra_time", "subject_type": None, "subject": None}
+    assert service.pipe.requests.submit(data)["status"] == "accepted"
+    route = f"/parent/requests/{ident}/decision"
+    decision = {"decision": "grant", "expected_version": None}
+    with service.command_client.session(token) as channel:
+        lan.parent.send(route, data=decision, headers=lan.headers)
+        receipt = channel.receive(eligible=True, timeout=5)
+        assert receipt["status"] == "applied" and receipt["added_sec"] == 900
+        channel.ack(receipt)
+        lan.parent.send(route, data=decision, headers=lan.headers)
+    assert service.command_client.journal.state()["bonus_sec"] == 900
+    row, = service.pipe.requests.read()["requests"]
+    assert row["request_id"] == ident and row["effect"]["status"] == "applied"
+    assert row["effect"]["command_id"] == receipt["command_id"]
+    audit = service.pipe.audit.read(1)["audit"]["entries"]
+    assert audit == lan.parent.send(f"/parent/{lan.child}/audit/1")["entries"]
+    assert sum(row["audit_id"] == "request:"+ident for row in audit) == 1
+
+
+def test_absent_device_key_leaves_paired_vault_but_no_runtime(lan):
+    core = product(lan)
+    assert core.pair(lan.code, True)["paired"]
+    with pytest.raises(ValueError, match="policy key"):
+        core._run_agent(threading.Event())
+    assert not (lan.state/"runtime").exists() and core.runtime is None
+    assert lan.visits == [("http", "/enroll")]
+    assert len(lan.calls) == 1
+    lan.keys[lan.calls[0]] = policy_key(lan.server_root, lan.calls[0][0])
+    service, _ = compose(lan, product(lan, initialize=False), 1)
+    assert service.quota.runtime.cycle.policy_state == "updated"
+
+
+def test_wrong_device_key_never_activates_the_policy(lan):
+    core = product(lan, policy_key_for=lambda *_: b"x"*32)
+    assert core.pair(lan.code, True)["paired"]
+    assert core._run_agent(threading.Event()) == "composed"
+    scope = core.credentials.scope()
+    lan.parent.send(path(scope), headers=lan.headers, data=draft(), expected=201)
+    cycle = core.runtime.quota.runtime.cycle
+    cycle.tick(core.credentials(), heartbeat(scope))
+    assert cycle.policy_state == "rejected" and cycle.policy.cache.current() is None
+
+
+def test_existing_vault_rejects_redirect_before_refresh(lan):
+    from cryptography.exceptions import InvalidTag
+    core = product(lan)
+    assert core.pair(lan.code, True)["paired"]
+    for change in ({"host": PEERS[0]}, {"port": 8444}, {"pin": "0"*64}):
+        with pytest.raises((ValueError, InvalidTag)):
+            product(lan, initialize=False, **change)
+    assert lan.visits == [("http", "/enroll")] and not lan.calls
+
+
+def test_wrong_key_on_restart_stops_before_workers_and_keeps_pending_data(lan):
+    core = product(lan)
+    state = core.pair(lan.code, True)
+    lan.keys[(state["device_id"], lan.child)] = policy_key(lan.server_root, state["device_id"])
+    service, token = compose(lan, core, 1)
+    assert service.sync.sync.tick(token) == "empty"
+    current = service.quota.runtime.cycle.policy.cache.current()
+    assert service.quota.activity.dns(current["policy_id"], "school.test", False)
+    assert service.sync.sync.outbox.count() == 1
+    before = list(lan.visits)
+    bad = product(lan, initialize=False, policy_key_for=lambda *_: b"x"*32)
+    with pytest.raises(ValueError):
+        bad._run_agent(threading.Event())
+    assert bad.runtime is None and lan.visits == before
+    good = product(lan, initialize=False)
+    assert good._run_agent(threading.Event()) == "composed"
+    assert good.runtime.sync.sync.outbox.count() == 1
+    assert good.runtime.sync.sync.tick(good.credentials()) == "accepted"
+    assert good.runtime.sync.sync.outbox.count() == 0
+
+
+def test_no_unusable_web_ticket_is_issued_for_a_nonlocal_handoff():
+    observations = []
+    transport = SimpleNamespace(host=HOST, port=8443,
+                                request=lambda *_: observations.append("request"))
+    view = ChildWebSource(transport, lambda: observations.append("credentials"))
+    assert view.issue(True) == UNAVAILABLE
+    assert observations == []
+
+
+def test_ordinary_transport_and_shared_fixture_key_still_rejected(tmp_path):
+    transport = PinnedHTTPS("https://"+AUTHORITY, tmp_path/"ca.pem", "0"*64)
+    with pytest.raises(ValueError):
+        ProductRuntime(tmp_path, transport, "ogk-report-lan", ("fixture", 1), b"p"*32,
+                       ("school.test",), initialize=True, synthetic=True)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.fixture(scope="module")
+def lab_ca(tmp_path_factory):
+    return generate(tmp_path_factory.mktemp("client-ca")/"certs", lan_ip=HOST)/"ca.pem"
+
+
+@pytest.mark.parametrize("change", [
+    {"host": "localhost"}, {"host": "0.0.0.0"}, {"host": "203.0.113.9"},
+    {"host": "192.168.37.8\n"}, {"host": "https://192.168.37.8"},
+    {"host": HOST+":8443"}, {"port": True}, {"port": 0}, {"port": 1023}, {"port": 65536},
+    {"policy_key_for": b"p"*32}, {"synthetic": False}, {"identity": ("synthetic-sid", 0)},
+    {"cafile": None}, {"cafile": "ca.pem"}, {"pin": "xyz"}, {"pin": ("0"*64, "0"*64)},
+    {"identity": None}, {"identity": ("synthetic-sid",)},
+])
+def test_explicit_lan_configuration_required_before_vault(tmp_path, lab_ca, change):
+    params = dict(host=HOST, port=8443, pin="0"*64, cafile=lab_ca,
+                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
+                  domains=("school.test",), synthetic=True, initialize=True)
+    with pytest.raises(ValueError):
+        ProductRuntime.for_lan_lab(tmp_path, **{**params, **change})
+    assert not list(tmp_path.iterdir())
+
+
+def test_missing_or_linked_ca_rejected_before_pairing(tmp_path, lab_ca, monkeypatch):
+    from agent.sync.lab_server import LabServer
+    with pytest.raises(ValueError, match="CA file"):
+        LabServer(HOST, 8443, tmp_path/"missing.pem", "0"*64)
+    monkeypatch.setattr(type(lab_ca), "is_symlink", lambda path: path == lab_ca)
+    with pytest.raises(ValueError, match="CA file"):
+        LabServer(HOST, 8443, lab_ca, "0"*64)
+
+
+@pytest.mark.parametrize("change", [
+    {"synthetic": False}, {"identity": ()}, {"policy_key_for": b"p"*32},
+    {"cafile": "//lab.invalid/ca/cert.pem"}, {"cafile": r"\\?\C:\lab\ca.pem"},
+    {"state": r"\\lab.invalid\profile\core"},
+])
+def test_no_path_probes_before_lab_opt_in_and_local_path_check(tmp_path, lab_ca, monkeypatch, change):
+    def unexpected_io(*_):
+        pytest.fail("unexpected path probe")
+
+    params = dict(state=tmp_path, host=HOST, port=8443, pin="0"*64, cafile=lab_ca,
+                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
+                  domains=("school.test",), synthetic=True, initialize=True)
+    with monkeypatch.context() as patch:
+        patch.setattr(type(lab_ca), "is_symlink", unexpected_io)
+        patch.setattr(type(lab_ca), "is_file", unexpected_io)
+        with pytest.raises(ValueError):
+            ProductRuntime.for_lan_lab(**{**params, **change})

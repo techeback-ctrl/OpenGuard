@@ -10,7 +10,7 @@ from pathlib import Path
 def generate(directory, *, lan_ip=None):
     host, san = "localhost", "DNS:localhost,IP:127.0.0.1"
     if lan_ip is not None:
-        from server.lab_endpoint import private_ipv4
+        from shared.lab_address import private_ipv4
 
         host = private_ipv4(lan_ip)
         san = "IP:" + host

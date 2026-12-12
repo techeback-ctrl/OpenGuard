@@ -11,7 +11,8 @@ class ChildWebSource:
         self.transport,self.credentials=transport,credentials
 
     def issue(self,consent):
-        if consent is not True:
+        # The existing UI validates only loopback login links. Never mint an unusable ticket.
+        if consent is not True or self.transport.host not in ("localhost", "127.0.0.1"):
             return UNAVAILABLE.copy()
         try:
             value=self.transport.request("/auth/child/ticket",self.credentials(),{"consent":True})
