@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Quyết định đang xử lý khi quyền thay đổi trong Lab
+
+T044/T049, T045/T050, T056/T064 trong phạm vi Q1–Q3 và I-01. Trước khi yêu cầu ứng dụng thử tự đóng, kiểm tra lại danh tính đích, Service, phiên và chính sách sau khi hỏi trạng thái chạy. UNLOCK gỡ riêng khóa thủ công. Luật chặn riêng vẫn áp dụng. Không chờ thao tác của ứng dụng trong khi giữ khóa phiên.
+
+Khi quyền thay đổi trong bước ghi nhận truy vấn DNS, bỏ kết quả cũ, xóa cache, trả SERVFAIL để thử lại. Không gửi truy vấn vừa bị chặn đến resolver. Không lấy lần thử lại để sửa hoặc tạo thêm trường sự kiện.
+
+Kiểm tra phiên và thời gian tin cậy sau khi đọc kho chính sách và quota. Nếu phiên không còn đủ điều kiện, lệnh nhận qua kênh còn hiệu lực phải bị từ chối. Nếu Service đang dừng hoặc phiên WSS đã đổi thông tin xác thực, bỏ đề nghị chưa áp dụng, không tạo ACK mới. Lệnh đã commit vẫn dùng biên nhận cũ để đối chiếu. Giữ nguyên định dạng truyền, TTL và phạm vi tổng hợp.
+
 ## Thu hồi một thiết bị trong Lab · M12 và Q4-I
 
 Ở Server Lab có xác thực phụ huynh và nhật ký F4, dùng `POST /parent/devices/{device_id}/revoke` qua HTTPS cùng nguồn. Biểu mẫu URL-encoded chỉ gồm `csrf` và `confirmation=revoke`, do phụ huynh xác nhận riêng trên thẻ máy. ID thiết bị là UUIDv4 chuẩn. Xác định chủ và hồ sơ bằng truy vấn trong giao dịch. Cho phép chủ ngừng quyền với cả máy ngoại tuyến, thông tin xác thực hết hạn hoặc mất liên kết đồng ý. Không nhận ID chủ hay trẻ từ biểu mẫu.

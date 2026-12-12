@@ -134,6 +134,16 @@ class Credentials:
             self._exchange("/enroll",{"pairing_code":code,"device_fingerprint":self.vault.fingerprint},now)
             return self.status()
 
+    def current(self, token):
+        """Read-only offer guard. Never wait for rotation or start I/O inside the journal."""
+        if not self.lock.acquire(blocking=False):
+            return False
+        try:
+            return (self.state == "connected" and self.token is not None and token == self.token
+                    and self.last_tick is not None and self.last_tick <= self.clock() < self.due)
+        finally:
+            self.lock.release()
+
     def reject(self,token):
         with self.lock:
             if not isinstance(token,str) or not TOKEN.fullmatch(token):

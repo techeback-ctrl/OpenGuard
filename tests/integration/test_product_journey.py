@@ -4,6 +4,7 @@ import uuid
 from collections import Counter
 from contextlib import closing
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from dnslib import DNSRecord, RCODE
@@ -299,3 +300,54 @@ def test_single_core_from_enrollment_to_restored_access_and_consistent_history(j
         assert service.dns.endpoint is None and not service.dns.proxy.cache.entries
         assert_closed(endpoint)
     assert {row[0] for row in resolver.received} == {"ordinary.test", "school.test"}
+
+
+@pytest.mark.parametrize("transition", ["unlock", "stop", "hidden"])
+def test_service_rechecks_before_owned_close(journey, monkeypatch, transition):
+    configure_workers(monkeypatch, journey.clock)
+    core = enroll(journey, None)
+    with running(core):
+        assert core.agent_ready.wait(5)
+        service = core.runtime
+        assert sample(journey, 0)["mode"] == "allowed"
+        journey.clock.elapsed += 100_000
+        assert manual(journey, "lock")["manual_locked"]
+        assert service.lab_application_admission(APP).state == "launch_denied"
+
+        def probe():
+            if transition == "unlock":
+                journey.clock.elapsed += 100_000
+                assert not manual(journey, "unlock")["manual_locked"]
+            elif transition == "stop":
+                service.running.clear()
+            else:
+                assert sample(journey, 0.25, visible=False)["mode"] == "safe_stop"
+            return True
+
+        target = SimpleNamespace(identity=APP, running=probe, request_close=lambda: pytest.fail("stale close"))
+        assert service.lab_application_reconcile(APP, target).state == "not_restricted"
+
+
+@pytest.mark.parametrize("loss", ["hidden", "expired", "power"])
+def test_core_rejects_grant_when_session_is_lost_in_journal(journey, monkeypatch, loss):
+    configure_workers(monkeypatch, journey.clock)
+    core = enroll(journey, None)
+    with running(core):
+        assert core.agent_ready.wait(5)
+        service = core.runtime
+        assert sample(journey, 0)["mode"] == "allowed"
+        journal = service.command_client.journal
+        original = journal._existing
+        def previous(db, command):
+            result = original(db, command)
+            if loss == "hidden":
+                service.quota.clear("session_inactive")
+            elif loss == "expired":
+                journey.clock.elapsed += 900_000
+            else:
+                core.on_power_event(4)
+            return result
+        monkeypatch.setattr(journal, "_existing", previous)
+        journey.clock.elapsed += 50_000
+        receipt = manual(journey, "add15", status="rejected")
+        assert receipt["added_sec"] == journal.state()["bonus_sec"] == 0

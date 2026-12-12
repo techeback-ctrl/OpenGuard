@@ -2,7 +2,9 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
-> **M12 và Q4-I · T011/T022, T015/T026, T075/T082 và T077/T084.** [Thu hồi riêng một thiết bị](../../docs/evidence/device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) đã thử với phiên trẻ, mất quyền WSS, khôi phục logic ứng dụng/DNS trong Core và giữ trạng thái xóa chờ. Dùng [gói r9](../../docs/evidence/windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) để kiểm tra tiếp trên VM được cấp quyền. Chưa nghiệm thu phục hồi hệ điều hành hoặc tái ghép.
+> **P2 bàn giao · T044/T049, T045/T050 và T056/T064.** [Kiểm tra lại quyền trong lúc xử lý](../../docs/evidence/safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) ở ứng dụng thử, DNS và lệnh WSS. Dùng [gói r10](../../docs/evidence/windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) cho lượt thử tiếp theo. Chưa có kết quả tác động và khôi phục trên Windows Client.
+
+> **M12 và Q4-I · T011/T022, T015/T026, T075/T082 và T077/T084.** [Thu hồi riêng một thiết bị](../../docs/evidence/device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) đã thử với phiên trẻ, mất quyền WSS, khôi phục logic ứng dụng/DNS trong Core và giữ trạng thái xóa chờ. [Gói r9](../../docs/evidence/windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) đã được kiểm tra ngoại tuyến. Chưa nghiệm thu phục hồi hệ điều hành hoặc tái ghép.
 
 > **P1 và P4 bàn giao · T010/T021, T011/T022, T015/T026, T055/T063, T056/T064, T059/T067.** [Kiểm tra biên nhận khi điều khiển](../../docs/evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở) bao gồm mất quyền giữa phiên, từ chối đọc trước giải mã, từ chối lệnh và đối chiếu lại ACK sau khôi phục. Cần thử trên Windows Client được phép và đánh giá độc lập.
 

@@ -99,14 +99,16 @@ class QuotaEngine:
 
     def command_eligible(self,sample):
         """Only a trusted managed/visible session and confirmed policy allow commands."""
-        if not isinstance(sample,Sample) or not sample.managed or not sample.visible:
+        if (not isinstance(sample,Sample) or not sample.managed or not sample.visible
+                or sample.locked or sample.sleeping or sample.nt6):
             return False
         try:
-            stamp = self.clock.read()
             policy = self.cache.current()
+            floor = self.store.snapshot()["floor_us"]
+            stamp = self.clock.read()
             return (stamp is not None and policy is not None and stamp[1]==policy["version"]
-                    and stamp[0]>=self.store.snapshot()["floor_us"])
-        except (ValueError,sqlite3.Error,OSError):
+                    and stamp[0]>=floor)
+        except (ValueError,OverflowError,sqlite3.Error,OSError,RuntimeError):
             return False
 
     def tick(self,sample):

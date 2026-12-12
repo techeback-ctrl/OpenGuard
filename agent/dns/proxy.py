@@ -98,10 +98,17 @@ class DnsProxy:
         if (activity is not None and state.mode!="safe_stop" and reason!="outside_lab"
                 and query.q.qtype in TYPES):
             activity(name,blocked(reason),state)
+            # An owned event write can outlive the policy that authorized the query.
+            if self.state()!=state:
+                self.cache.clear()
+                return error_reply(query,RCODE.SERVFAIL)
         if blocked(reason):
             return error_reply(query,RCODE.REFUSED)
         if query.q.qtype not in TYPES:
             return error_reply(query,RCODE.NOTIMP)
+        return self._answer(query,name,state)
+
+    def _answer(self,query,name,state):
         key = (name,query.q.qtype)
         cached = self.cache.get(key)
         if cached is not None:

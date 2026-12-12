@@ -1,6 +1,8 @@
 """Durable synthetic command effects and receipt journal; no native enforcement."""
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
 from shared.commands import (RETENTION_US, ack_matches, local_day, timestamp,
@@ -11,6 +13,12 @@ from shared.policy_crypto import open_json, seal_json
 INITIAL = {"manual_locked": False, "bonus_sec": 0, "day": None,
            "last_issued": -1, "last_time": -1}
 MAX_PENDING = 32
+
+
+@dataclass(frozen=True)
+class CommandLease:
+    """Recheck an already authorized offer without waiting on the sampler or a second DB."""
+    current: Callable[[], bool]
 
 
 class CommandJournal:
@@ -80,7 +88,7 @@ class CommandJournal:
             raise ValueError("conflicting command replay")
         return record["receipt"]
 
-    def apply(self, command, now, *, eligible):
+    def apply(self, command, now, *, eligible, before_effect=None):
         if not valid_command(command) or command["device_id"] != self.device or not timestamp(now):
             raise ValueError("invalid command scope or time")
         with closing(self._connect()) as db:
@@ -93,10 +101,20 @@ class CommandJournal:
             if old is not None:
                 db.commit()
                 return old
+            if before_effect is not None:
+                # Only a nonblocking session check and monotonic clock may run here.
+                checked = before_effect()
+                if checked is None:
+                    return None
+                if not timestamp(checked) or checked < now:
+                    raise ValueError("trusted clock regressed")
+                now = checked
             if not command["issued_at"] <= now < command["expires_at"]:
                 raise ValueError("command outside validity window")
             if len(pending) >= MAX_PENDING:
                 raise ValueError("pending receipt limit reached")
+            if isinstance(eligible, CommandLease):
+                eligible = eligible.current()
             receipt = self._effect(command, now, state, eligible is True)
             self._commit_effect(db, command, state, receipt)
             return receipt

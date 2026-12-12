@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 bàn giao · Đổi quyền trong lúc xử lý ứng dụng, DNS và lệnh
+
+[Biên bản và lệnh tái hiện](safe-lock-app-lab/README.md#thay-đổi-quyền-trong-khi-xử-lý) gồm 32 ca mới, nhóm 205/205 đạt. Thử UNLOCK đến giữa bước kiểm tra ứng dụng, DNS thay chính sách trong khi ghi sự kiện, lệnh hết hạn và phiên mất quyền trong khi chờ SQLite. [Gói r10](windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) đã kiểm tra ngoại tuyến. Còn phép đo tác động và khôi phục trên Windows 10/11.
+
 ## P1 và P4 bàn giao · Thu hồi quyền từng máy
 
 [Thu hồi từ Dashboard](device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) đã kiểm tra trên Chrome, HTTPS/WSS và Core mô phỏng phiên Windows. 92/92 bài trong nhóm liên quan đạt. Một lần thu hồi chỉ vô hiệu hóa máy đích, giữ nguyên dữ liệu và mọi ACK xóa đang chờ. [Gói ngoại tuyến r9](windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) chứa mã đọc lịch sử cùng phiên bản. Còn nghiệm thu trên máy thật.

@@ -52,7 +52,14 @@ class RotatingCommandClient(CommandClient):
         return "stopped"
 
     def _consume(self,channel,stop,credentials,token,eligible):
-        while not stop.is_set() and credentials()==token:
-            receipt=channel.receive(eligible=eligible,timeout=0.5)
+        abandoned = False
+
+        def current():
+            nonlocal abandoned
+            abandoned = stop.is_set() or not credentials.current(token)
+            return not abandoned
+
+        while not abandoned and not stop.is_set() and credentials()==token:
+            receipt=channel.receive(eligible=eligible,timeout=0.5,current=current)
             if receipt is not None:
                 channel.ack(receipt)

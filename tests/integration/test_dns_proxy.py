@@ -122,6 +122,32 @@ def test_requires_explicit_local_resolver():
         DnsProxy(("192.0.2.1",5300),lambda:None,synthetic=True)
 
 
+@pytest.mark.parametrize("tcp", [False, True])
+@pytest.mark.parametrize("change", ["unlock", "safe_stop", "lock", "policy"])
+def test_dns_discards_decision_if_authority_changes_in_observer(tcp, change):
+    restricted = DomainState(1, "restricted", ())
+    normal = DomainState(1, "allowed", ())
+    after = {"lock": restricted, "unlock": normal, "safe_stop": DomainState(0, "safe_stop", ()),
+             "policy": DomainState(2, "allowed", (("ordinary.test", False, "block"),))}
+    with dns_lab() as (endpoint, proxy, resolver, state):
+        state[0] = restricted if change in ("unlock", "safe_stop") else normal
+        assert ask(endpoint, "school.test", tcp=tcp).rr and proxy.cache.entries
+        seen = []
+        def observed(name, blocked, snapshot):
+            seen.append((name, blocked))
+            state[0] = after[change]
+        query = clean_query("ordinary.test", QTYPE.A)
+        response = DNSRecord.parse(proxy.handle(query.pack(), tcp, activity=observed))
+        assert seen == [("ordinary.test", change in ("unlock", "safe_stop"))]
+        assert response.header.rcode == RCODE.SERVFAIL and not response.rr
+        assert not proxy.cache.entries
+        assert [row[0] for row in resolver.received] == ["school.test"]
+        allowed = change in ("unlock", "safe_stop")
+        retry = ask(endpoint, "ordinary.test", tcp=tcp)
+        assert retry.header.rcode == (RCODE.NOERROR if allowed else RCODE.REFUSED)
+        assert len(resolver.received) == 1 + int(allowed)
+
+
 def test_loopback_ptr_diagnostic_local_only():
     with dns_lab() as (endpoint,proxy,resolver,state):
         answer = ask(endpoint,"1.0.0.127.in-addr.arpa",QTYPE.PTR)

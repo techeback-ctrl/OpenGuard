@@ -44,6 +44,12 @@ class AppController:
         try:
             if owned.identity!=identity or not owned.running():
                 return AppOutcome("unavailable","target_unavailable")
+            # An owned process probe can span UNLOCK, expiry or loss of visibility.
+            result = self.admission(identity)
+            if result.state!="launch_denied":
+                return result
+            if owned.identity!=identity:
+                return AppOutcome("unavailable","target_unavailable")
             if owned.request_close() is True and not owned.running():
                 return AppOutcome("closed",result.reason)
         except (OSError,ValueError,RuntimeError):

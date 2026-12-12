@@ -7,6 +7,7 @@ from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
 from agent.policy.app_controller import AppController,AppOutcome
+from agent.policy.app_rules import AppDecision
 
 
 class ServiceRuntime:
@@ -41,8 +42,15 @@ class ServiceRuntime:
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
                 raise ValueError("DNS worker requires matching bound quota scope")
         self.dns = dns
-        self.app_controller = None if quota is None else AppController(quota.application_decision,synthetic=True)
+        self.app_controller = None if quota is None else AppController(self._app_decision,synthetic=True)
         self.running = threading.Event()
+        self._stop = None
+
+    def _app_decision(self, identity):
+        decision = self.quota.application_decision(identity)
+        if not self.running.is_set() or self._stop is None or self._stop.is_set():
+            return AppDecision("safe_stop", "scope_unavailable")
+        return decision
 
     def lab_application_admission(self,identity):
         if not self.running.is_set() or self.app_controller is None:
@@ -94,7 +102,7 @@ class ServiceRuntime:
             self.quota.power_event(event)
 
     def _run_commands(self,stop):
-        result = self.command_client.run(stop,self.credentials,self.quota.eligible)
+        result = self.command_client.run(stop,self.credentials,self.quota.command_lease)
         if not stop.is_set():
             self.quota.clear("command_channel_rejected")
             self.quota.runtime.invalidate("command_channel_rejected")
@@ -119,6 +127,7 @@ class ServiceRuntime:
         return jobs,events
 
     def run(self,stop,ready):
+        self._stop = stop
         report_ready = threading.Event()
         jobs,events = self._workers(stop,report_ready)
         errors,workers = [],[]

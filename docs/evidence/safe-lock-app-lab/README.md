@@ -1,5 +1,39 @@
 # OGK Safe Lock & Application Blocking — scoped owned-application Lab
 
+## Thay đổi quyền trong khi xử lý
+
+**PARTIAL · P2 bàn giao.** Ngày 13-12-2026 giờ Việt Nam. Đầu vào [9fc4bd2](https://github.com/techeback-ctrl/OpenGuard/commit/9fc4bd2433f77633e5948b06a5bfd1fd47b09736), nhánh `codex/ogk-handover-19899db`. T044/T049, T045/T050, T056/T064, liên quan T007/T018, T030/T036 và T058/T066. FR/AC-001, 006, 011, 013, 022, 023. Q1–Q3 và I-01. [Hợp đồng trong Lab](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#quyết-định-đang-xử-lý-khi-quyền-thay-đổi-trong-lab).
+
+| Khi nào điều kiện thay đổi | Trước khi sửa | Sau khi sửa |
+|---|---|---|
+| [Hỏi ứng dụng thử còn chạy hay không](../../../tests/unit/test_inflight_decisions.py) | Sau UNLOCK, mất hiển thị, hết thời gian quan sát hoặc đổi đích sang ứng dụng trường học, Core vẫn gọi hàm đóng thử. | [App Controller](../../../agent/policy/app_controller.py) kiểm tra lại quyết định và đích sau khi hỏi. [Service](../../../agent/service/runtime.py) bỏ hạn chế nếu không còn chạy. Không giữ khóa phiên trong lúc chờ ứng dụng. |
+| [Ghi nhận truy vấn DNS có nguồn thử xác định](../../../tests/integration/test_dns_proxy.py) | Có thể trả REFUSED sau mở khóa hoặc chuyển tiếp truy vấn vừa bị chặn. | [DNS Proxy](../../../agent/dns/proxy.py) so lại trạng thái. Khi thay đổi, xóa cache, trả SERVFAIL và không chuyển tiếp lần đó. Truy vấn mới dùng chính sách hiện hành. Kiểm tra cả UDP và TCP, gồm chuyển sang safe stop. |
+| Đọc chính sách, quota và [giao dịch ghi lệnh](../../../agent/sync/command_journal.py) | ADD15 có thể ghi applied dù vừa mất phiên. Lệnh hết hạn trong lúc chờ ghi vẫn có thể cộng thêm giờ. | Kiểm tra lại đồng hồ sau khi đọc. [Core](../../../agent/time/native_runtime.py) ràng buộc quyền đã kiểm tra với mẫu còn hiệu lực, lần dừng phiên và mốc giờ xác thực trong RAM. Khi mất quyền trước bước tính hiệu lực, ghi rejected và giữ số giây cộng bằng 0. |
+| Nhận lệnh qua [WSS](../../../agent/sync/commands.py) | Dừng hoặc thay token trong lúc chờ vẫn có thể dẫn tới lệnh mới và ACK. | Kiểm tra khi nhận đề nghị, sau kiểm tra quyền và trong giao dịch khi xử lý lệnh mới. Khi dừng hoặc không xác nhận được token hiện hành, bỏ đề nghị chưa áp dụng. Không mở kết nối hoặc chờ khóa phiên trong giao dịch. Biên nhận đã commit còn được đối chiếu. |
+
+[Bài tích hợp với Core](../../../tests/integration/test_product_journey.py) khởi động Server và worker WSS thật trên loopback. Khi đang kiểm tra đích ứng dụng, gửi lệnh UNLOCK qua HTTPS, đợi ACK từ Agent trên WSS rồi mới trả lời bước kiểm tra. Thử riêng mất hiển thị, ngừng trạng thái chạy, hết hạn mẫu 900 ms và chuyển sang ngủ. Để kiểm soát thứ tự, bộ thử chèn sự kiện trong khi truy vấn biên nhận lệnh cũ. Các ca về dừng và đổi token dùng socket giả, thao tác SQLite thật. DNS dùng resolver tổng hợp trên loopback, gọi trực tiếp bộ xử lý để thay đổi quyền trong lúc ghi nhận rồi thử lại qua socket.
+
+### Kết quả cục bộ
+
+macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Chỉ dữ liệu tổng hợp, vai trò và hiển thị Windows mô phỏng. Tiền tố `python -B -m pytest -p no:cacheprovider -q`.
+
+| Bước | Kết quả thực tế |
+|---|---|
+| RED và GREEN | 25 lỗi, 1 đạt trong 1,68 giây. Đổi bộ thử sang quản lý token thật trong RAM và thêm ba ca tích hợp, 28 lỗi, 1 đạt trong 8,03 giây. Sau sửa đạt 29/29 trong 8,93 giây. |
+| RED bổ sung và GREEN | Ba ca cấp giờ trong giao dịch cùng trả applied sai trong 5,81 giây. Sau sửa, 32/32 đạt trong 12,11 giây, 12 ca ngoài bộ lọc. |
+| Hồi quy tập trung | 205/205 đạt trong 56,41 giây. Tách phần trả lời DNS để giữ giới hạn độ dài hàm. |
+| Sau khi tách hàm | 32/32 ca mới đạt lại trong 21,06 giây. Hồi quy toàn bộ đạt 1.121, 0 lỗi, 28 bỏ qua trong 338,25 giây. 26 ca cần Windows, 2 ca cần trình duyệt Linux cô lập. Đối chiếu truy vết và Spec Kit trong checkout đạt 5/5 trong 2,27 giây. |
+| Đóng gói | Wheel ngoại tuyến SHA-256 `eb425064e2c07523bed945b22d5b9d8a7917fdf25f8a1b571ddabaa74c294cbe`, kiểm 179 tệp, hai cảnh báo bỏ qua biên dịch bytecode do `-B`. [ZIP và trình cài r10](../windows-agent-package/README.md#bản-r10-kiểm-tra-lại-quyền-trước-khi-thực-hiện-lệnh) khớp checkout. |
+| Kiểm tra tĩnh | 12 tệp Python, tối đa 353 dòng/tệp và 35 dòng/hàm. SHA-256 danh sách băm mã và kiểm thử theo thứ tự đường dẫn LC_ALL=C là `df2d16b0d0ad222cff38eac8dc5a3eba4dff6ed2cdb673d19f89d99127c4f15c`. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_inflight_decisions.py tests/integration/test_dns_proxy.py tests/integration/test_product_journey.py -k 'inflight_decisions or discards_decision or rechecks_before or lost_in_journal' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_inflight_decisions.py tests/unit/test_app_rules.py tests/unit/test_native_quota.py tests/unit/test_quota_engine.py tests/unit/test_command_journal.py tests/unit/test_command_retention.py tests/unit/test_quota_refresh_outage.py tests/integration/test_dns_proxy.py tests/integration/test_dns_network.py tests/integration/test_activity_sources.py tests/integration/test_dns_service.py tests/integration/test_quota_recovery.py tests/integration/test_quota_live.py tests/integration/test_commands.py tests/integration/test_managed_commands.py tests/integration/test_agent_credentials.py tests/integration/test_product_journey.py tests/integration/test_device_revocation.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+**Giới hạn.** Các chốt kiểm tra trước thao tác thu hẹp khoảng thời gian ra quyết định theo trạng thái cũ. Chưa chứng minh thay đổi của hệ điều hành với thao tác đóng hoặc commit là nguyên tử. Khi mốc xác thực thay đổi đúng trong lúc chờ, Core có thể từ chối lệnh để bảo đảm an toàn. Khi không đọc được trạng thái token ngay, cần đối chiếu lại qua phiên WSS tiếp theo. Không sửa adapter, firewall, trình duyệt, thiết lập DNS hệ thống hay tiến trình bên ngoài. Còn mở S04, S10, QA07 và các điều kiện liên quan, đo tác động thật dưới 5 giây, trường hợp đã mở kết nối, khôi phục cấu hình Windows 10/11 x64 và nghiệm thu độc lập. Không duyệt phát hành.
+
 ## Hết hạn mức và khôi phục sau khi duyệt thêm giờ
 
 **PARTIAL · 12-12-2026 UTC.** Nhánh `codex/ogk-handover-19899db`, đầu vào [2ec0ded](https://github.com/techeback-ctrl/OpenGuard/commit/2ec0ded16397314b4648073b75e6294d15f01033). T031/T037, T034/T040, T044/T049, T045/T050, T054/T062, T056/T064, T030/T036. FR/AC-014, 017, 022, 023, 003, 011, 006. Q1, Q2, Q3, Q5. Chưa có nghiệm thu native, đánh giá độc lập hay quyết định đóng task.

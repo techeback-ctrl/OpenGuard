@@ -2,6 +2,8 @@
 import threading
 import time
 
+from agent.sync.command_journal import CommandLease
+from agent.time.clock import MAX_AGE
 from agent.time.quota import safe_stop
 from agent.policy.app_rules import AppDecision
 from agent.policy.domain_rules import DomainState
@@ -29,6 +31,7 @@ class NativeQuota:
         self.runtime,self.session,self.clock,self.active = runtime,session,clock,active
         self.lock = threading.RLock()
         self.sample = None
+        self.generation = 0
         self.last_stamp = -1
         self.blocked,self.sleeping = False,False
         self.view = safe_stop("no_visible_session")
@@ -36,6 +39,7 @@ class NativeQuota:
 
     def clear(self,reason):
         with self.lock:
+            self.generation += 1
             self.sample = None
             self.view = safe_stop(reason)
             self.view_at,self.warning_until = -1,-1
@@ -126,7 +130,28 @@ class NativeQuota:
 
     def eligible(self):
         with self.lock:
-            return self.runtime.eligible(self._sample(self.clock()))
+            return (self.runtime.eligible(self._sample(self.clock()))
+                    and self._sample(self.clock()).managed)
+
+    def command_lease(self):
+        with self.lock:
+            if not self.eligible():
+                return False
+            generation, epoch = self.generation, self.runtime.epoch
+            clock = self.runtime.engine.clock
+            anchor = clock.anchor
+
+        def current():
+            # The journal owns the write transaction. Do not take sampler locks,
+            # access SQLite again or query the OS from this callback.
+            sample = self.sample
+            return (sample is not None and valid_sample(sample, self.clock())
+                    and sample["visible"] and not sample["locked"]
+                    and anchor is not None and 0 <= clock.mono()-anchor[1] < MAX_AGE*1000
+                    and clock.anchor == anchor and self.runtime.epoch == epoch
+                    and not self.blocked and not self.sleeping and self.generation == generation)
+
+        return CommandLease(current)
 
     def run(self,stop):
         try:

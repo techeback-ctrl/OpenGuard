@@ -24,7 +24,7 @@ class CommandConnection:
             raise ValueError("invalid resume confirmation")
         self.journal.confirm(expected)
 
-    def receive(self, *, eligible, timeout=1):
+    def receive(self, *, eligible, timeout=1, current=None):
         try:
             message = decode_message(self.ws.recv(timeout=timeout))
         except TimeoutError:
@@ -39,18 +39,29 @@ class CommandConnection:
             raise ValueError("command clock regressed")
         if not command["issued_at"] <= server < command["expires_at"]:
             raise ValueError("expired command offer")
+        if current is not None and current() is not True:
+            return None
         # Evaluate eligibility only after the authenticated offer is received.
         allowed = eligible() if callable(eligible) else eligible
+        observed = self._offer_time(received, server, command, current)
+        if observed is None:
+            return None
+        return self.journal.apply(command, observed, eligible=allowed,
+            before_effect=lambda: self._offer_time(received, server, command, current))
+
+    def _offer_time(self, received, server, command, current):
+        if current is not None and current() is not True:
+            return None
         now = self.clock()
-        if now < received:
+        if now < max(received, self.received):
             raise ValueError("monotonic clock regressed")
         # Conservative expiry bound includes time spent on the initial handshake.
-        upper = max(server, self.hello_time + int((now-self.started)*1_000_000))
+        observed = server + int((now-received)*1_000_000)
+        upper = max(observed, self.hello_time + int((now-self.started)*1_000_000))
         if upper >= command["expires_at"]:
             raise ValueError("command validity cannot be established")
         self.last_server, self.received = server, now
-        observed = server + int((now-received)*1_000_000)
-        return self.journal.apply(command, observed, eligible=allowed)
+        return observed
 
     def ack(self, receipt):
         self.ws.send(json.dumps({"type": "ack", "receipt": receipt}))
@@ -92,7 +103,8 @@ class CommandClient:
             try:
                 with self.session(credentials()) as channel:
                     while not stop.is_set():
-                        receipt = channel.receive(eligible=eligible, timeout=0.5)
+                        receipt = channel.receive(eligible=eligible, timeout=0.5,
+                                                  current=lambda: not stop.is_set())
                         if receipt is not None:
                             channel.ack(receipt)
             except (ssl.SSLError, InvalidStatus, ValueError):
