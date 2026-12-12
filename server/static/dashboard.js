@@ -6,41 +6,88 @@
   const consent = document.getElementById("pair-consent");
   const result = document.getElementById("pair-result");
   const submit = document.getElementById("pair-submit");
-  let child = null, busy = false, epoch = 0, timer;
-  function clear() {
-    epoch++; child = null; panel.hidden = true; consent.checked = false;
-    result.textContent = ""; clearTimeout(timer);
+  const close = document.getElementById("pair-close");
+  const readiness = document.getElementById("pair-readiness");
+  const buttons = [...root.querySelectorAll("[data-pair-child]")];
+  if (!panel || !consent || !result || !submit || !close || !readiness) return;
+
+  let child = null, busy = false, ready = false, epoch = 0, timer;
+  function controls() {
+    const usable = ready && !root.hidden && !busy;
+    buttons.forEach(button => { button.disabled = !usable; });
+    submit.disabled = !usable || panel.hidden || !child || !consent.checked;
   }
-  document.querySelectorAll("[data-pair-child]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (busy) return;
-      clear(); child = button.dataset.pairChild; panel.hidden = false;
-      consent.focus();
-    });
-  });
-  document.getElementById("pair-close").addEventListener("click", clear);
-  submit.addEventListener("click", async () => {
-    if (!child || busy || !consent.checked) return;
-    const attempt = epoch; busy = true; submit.disabled = true;
-    result.textContent = "Đang tạo mã...";
+  function showResult(state, message = "") {
+    result.dataset.state = state;
+    result.textContent = message;
+  }
+  function clear() {
+    epoch++;
+    child = null;
+    panel.hidden = true;
+    consent.checked = false;
+    showResult("idle");
+    clearTimeout(timer);
+    controls();
+  }
+  function selectChild(button) {
+    if (!ready || root.hidden || busy || button.disabled) return;
+    clear();
+    child = button.dataset.pairChild;
+    panel.hidden = false;
+    controls();
+    consent.focus();
+  }
+  async function issue() {
+    if (!ready || root.hidden || submit.disabled || !child || busy || !consent.checked) return;
+    const attempt = epoch, selected = child;
+    busy = true;
+    controls();
+    showResult("sending", "Đang tạo mã...");
     try {
-      const response = await fetch("/enroll/code", {method:"POST", credentials:"same-origin",cache:"no-store",
-        headers:{"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},
-        body:JSON.stringify({child_id:child,consent_confirmation:true})});
+      const response = await fetch("/enroll/code", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: {"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},
+        body: JSON.stringify({child_id:selected,consent_confirmation:true})
+      });
       if (!response.ok) throw new Error("rejected");
       const value = await response.json();
-      if (attempt!==epoch) return;
+      if (attempt !== epoch) return;
       if (!/^[A-Z2-9]{8}$/.test(value.pairing_code)) throw new Error("invalid");
-      result.textContent = "Mã: "+value.pairing_code+" · Dùng một lần, tối đa 10 phút.";
-      timer = setTimeout(clear, 600000);
+      showResult("issued", "Mã: "+value.pairing_code+" · Dùng một lần, tối đa 10 phút.");
       consent.checked = false;
+      timer = setTimeout(clear, 600000);
     } catch (_) {
-      if (attempt===epoch) result.textContent = "Không tạo được mã. Kiểm tra phiên đăng nhập.";
-    } finally { busy = false; submit.disabled = false; }
-  });
-  window.addEventListener("pagehide",()=>{clear();root.hidden=true;});
-  window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
-  window.addEventListener("offline",()=>{clear();root.hidden=true;});
-  window.addEventListener("online",()=>location.reload());
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)clear();});
+      if (attempt === epoch) {
+        consent.checked = false;
+        showResult("error", "Không tạo được mã. Kiểm tra phiên đăng nhập.");
+      }
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+  function suspend() {
+    ready = false;
+    root.dataset.pairReady = "false";
+    root.hidden = true;
+    clear();
+  }
+
+  buttons.forEach(button => button.addEventListener("click", () => selectChild(button)));
+  close.addEventListener("click", clear);
+  consent.addEventListener("change", controls);
+  submit.addEventListener("click", issue);
+  window.addEventListener("pagehide", suspend);
+  window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+  window.addEventListener("offline", suspend);
+  window.addEventListener("online", () => location.reload());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
+
+  // Publish readiness only after all handlers are attached. The server markup
+  // disables pairing by default, including when this asset cannot execute.
+  ready = true;
+  controls();
+  readiness.hidden = true;
+  root.dataset.pairReady = "true";
 })();

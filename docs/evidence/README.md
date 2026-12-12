@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**Parent auth browser incident:** 5fcc638 Linux 490 PASS / 1 browser FAILED / 20 skipped; Windows 291 PASS, SCM 5/5 on 9701c66. [Incident and readiness fix](parent-authentication/README.md#browser-regression-incident--2026-12-12). Pairing UI now disabled until listeners installed; deterministic held-script test and existing full login-to-logout test retained. New CI pending; formal acceptance OPEN.
+
 **Parent authentication increment:** [implementation receipt](parent-authentication/README.md): test-first efd4507, Argon2id/lockout/session core 9701c66, browser/hardening b854fe5, actual authenticated policy/command/report integration; exact-revision results pending. Dashboard baseline 8e8dc9e verified 479 Linux/280 Windows. FR-035/037 remain formal OPEN pending evidence and review.
 
 
