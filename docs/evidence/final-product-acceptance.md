@@ -2,6 +2,31 @@
 
 Owner direction: consolidate client-only checks at final product acceptance while continuing independent implementation. This is not a release approval.
 
+## Bốn tình huống trong một lần chạy Core
+
+**PARTIAL · T029, T042, T053, T070, T085 và T086.** [Mã sản phẩm 86caf39](https://github.com/techeback-ctrl/OpenGuard/commit/86caf391f26fa6ea9ef88e8a2269f2b49811d7ae) trên `codex/ogk-handover-19899db`, kiểm tra ngày 12-12-2026 UTC. [Bài tích hợp](../../tests/integration/test_product_journey.py) dùng một hồ sơ, một thiết bị và cùng một cơ sở dữ liệu từ lúc ghép đến khi kết thúc. Không thay mã sản phẩm. Tách phần chỉ dựng thành phần khỏi [fixture LAN](../../tests/integration/test_product_lan.py) để chạy vòng đời thật của `ProductRuntime` và `ServiceRuntime` trong phép thử này.
+
+| Tình huống | Kết quả quan sát trong Lab cục bộ | Đối chiếu FR/AC |
+|---|---|---|
+| 1. Quản lý thiết bị | Từ DB trống, đăng nhập và tạo hồ sơ. Core từ chối danh tính phiên không khớp. Ghép đúng phạm vi, nhận chính sách bản 1. Dashboard nhận diện đúng thiết bị đang online. Năm lần heartbeat ở giây 0, 60, 120, 180, 240. Một kết nối WSS xuyên suốt. | 009 · T010/T021, 010 · T055/T063, 033 · T060/T068, 038 · T014/T025 |
+| 2. Hết giờ | Quota 180 giây, ghi một cảnh báo ở mốc còn 60 giây. Trong 60 giây ân hạn, HTTPS tiếp tục dùng socket cũ. Giây 240, từ chối mở ứng dụng mẫu, DNS UDP/TCP trả REFUSED cho miền thông thường. Client hợp tác tự đóng socket. Miền và ứng dụng trường học được miễn. | 006 · T030/T036, 014 · T031/T037, 017 · T034/T040, 022 · T044/T049, 023 · T045/T050 |
+| 3. Khôi phục | UNLOCK khi hết quota vẫn giữ hạn chế. Trẻ gửi yêu cầu, phụ huynh duyệt. Agent nhận ADD15, tăng 900 giây một lần dù duyệt lại. Ứng dụng được phép, HTTPS tạo kết nối mới, miền trò chơi vẫn bị chặn. Khi còn giờ, LOCK rồi UNLOCK khôi phục truy cập, còn 900 giây và vẫn tính 180 giây đã dùng. Mất hiển thị làm dừng hạn chế, không thêm sự kiện và từ chối LOCK. | 003 · T054/T062, 011 · T056/T064 |
+| 4. Báo cáo và lịch sử | Trước đồng bộ, báo cáo Server có hai sự kiện yêu cầu và duyệt, thời lượng ứng dụng bằng 0. Core hiển thị riêng số mục đang chờ. Gửi lô một lần, lần sau rỗng. Cả hai bên khớp báo cáo ngày và tuần gồm 180 giây sử dụng ứng dụng, một truy vấn miền, một lần chặn ứng dụng và một lần chặn miền. Nhật ký trùng nhau, một quyết định duyệt và năm lệnh, gồm lệnh bị từ chối. | 005 · T072/T079, 027 · T073/T080, 034 · T077/T084 |
+
+**Lớp chạy thật.** Máy chủ HTTPS và WebSocket với CA tạm và pin, luồng giao lệnh WSS và kiểm tra quyền nhận qua `ManagedQuota.eligible`, SQLite và mã hóa, bộ xử lý IPC gọi trong tiến trình, luồng DNS và kết nối HTTPS thử. Các truy vấn đến cổng DNS chung không tạo lịch sử cho trẻ. Chỉ nguồn thử có danh tính gửi sự kiện. Resolver chỉ thấy hai miền trường học và thông thường. Sau khi dừng, kiểm tra cổng TCP không nhận kết nối, UDP có thể được dùng lại, cache rỗng và Core báo đã dừng.
+
+**Lớp mô phỏng.** Hai IP trong ASGI dùng hai cổng loopback. Cấp khóa từng thiết bị trong bộ nhớ. Thay Named Pipe Windows, ACL, DPAPI, trạng thái phiên và hiển thị. Bộ thử cung cấp mẫu mỗi 0,5 giây trong chu kỳ quota và gọi trực tiếp các bước tính, heartbeat và truyền lô theo đồng hồ điều khiển được. Chỉ thử quyết định mở ứng dụng và client mạng hợp tác. Không tác động lên chương trình, Internet, DNS hệ thống hay firewall của máy. Không dùng thời gian chạy pytest làm bằng chứng cho ngưỡng 5 giây hoặc độ chính xác thời gian Windows.
+
+**Lệnh và kết quả.** macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, SQLite 3.54.1, Uvicorn 0.56.0, cryptography 51.0.1. Dữ liệu tổng hợp. Đây là phép kiểm thử bổ sung đối với chức năng hiện có, không có vòng RED/GREEN mã sản phẩm mới. Lần đầu đạt trong 3,72 giây. Thêm khóa thủ công và kiểm tra dữ liệu đang chờ, đạt trong 4,31 giây. Sau khi đối chiếu trường sự kiện, hai lần khóa và kiểm tra mất hiển thị, nhóm dưới đạt 118/118 trong 33,66 giây. Hồi quy toàn bộ đạt 997 trong 158,98 giây, không lỗi. Bỏ qua 26 ca Windows và hai ca DNS cần Linux cô lập. Chạy lại bài tích hợp riêng ở ba tiến trình pytest mới đều đạt, lần lượt 4,17, 4,40 và 4,14 giây.
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_product_journey.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{product_journey,product_lan,quota_recovery,quota_live,activity_sources,dns_service,dns_existing_session,requests,audit}.py tests/unit/test_{native_quota,managed_quota,app_rules}.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no -x
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+Hai tệp Python kiểm thử, tối đa 310 dòng/tệp và 31 dòng/hàm. SHA-256 danh sách băm xếp theo đường dẫn `LC_ALL=C` là `b1ef6876f02cfdc0e10ab98070743ff0183a65ab379eac8be7bb128e9676d343`. Kết quả không thay thế [nghiệm thu trên bản cài thực](#bốn-tình-huống-cần-quay-trên-bản-cài-thực) hay video Windows. Tất cả cổng native và review độc lập còn mở.
+
 ## Video web trong Lab
 
 **PARTIAL · T070, T085 và T086.** Đã ghi giao diện web của [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87) ngày 12-12-2026 UTC. Tệp bàn giao cục bộ `OpenGuard-Kids-demo-web-Lab-f6889ab.mp4` được lưu ngoài Git. Không đưa video lên GitHub hoặc dịch vụ công cộng. Thời lượng 70,75 giây, H.264 1600 × 900, 12 hình/giây, 849 khung, 1.522.814 byte. Chú thích tiếng Việt, không thu âm. SHA-256 `66cbd8eacd5f1794e3ddf9b8c1ec279994b6954453d0496f15a287ca537f54d6`.

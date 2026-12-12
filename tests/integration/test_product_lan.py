@@ -57,11 +57,15 @@ def lan(tmp_path, synthetic_agent_storage, monkeypatch):
         child, headers = onboard(parent)
         data = {"child_id": child, "consent_confirmation": True}
         code = parent.send("/enroll/code", data=data, headers=headers)["pairing_code"]
-        # Preserve normal product composition, omit native IPC and Windows worker activation.
-        monkeypatch.setattr(ServiceRuntime, "run", lambda service, stop, ready: "composed")
         yield SimpleNamespace(parent=parent, headers=headers, child=child, code=code, calls=[],
                               visits=visits, keys={}, root=root, state=tmp_path/"client",
                               server_root=bytes.fromhex(keys["OGK_POLICY_SIGNING_KEY"]))
+
+
+@pytest.fixture(autouse=True)
+def composition_only(monkeypatch):
+    # Local to this module. The end-to-end scenario imports the LAN fixture and starts the workers.
+    monkeypatch.setattr(ServiceRuntime, "run", lambda service, stop, ready: "composed")
 
 
 def product(lan, **changes):

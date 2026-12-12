@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## Bàn giao · Bốn tình huống trong một lần chạy Core
+
+[Biên bản tổng hợp](final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core) ghi nhận một lần ghép, một kết nối WSS và năm lần heartbeat. Đã kiểm tra hết giờ, UNLOCK, duyệt thêm giờ, khóa thủ công khi còn giờ, mất hiển thị, báo cáo và lịch sử. Nhóm 118/118 đạt, hồi quy 997 đạt và 28 bỏ qua. T029/T042/T053/T070/T085 và T086 còn mở cho các phần thiếu trên máy đích.
+
 ## P3 bàn giao · Bảo toàn tệp trong lúc cài và gỡ
 
 [Trình cài giao diện r7](windows-agent-package/README.md#bản-r7-kiểm-tra-tệp-trước-khi-cài-và-gỡ) thay thế các bản trình cài đến r6 vì lỗi có thể xóa nhầm tệp. T009/T020, T086 và FR/AC-008, 042. Đã kiểm tra 97 bài tập trung và gỡ sạch cây mô phỏng 1.777 tệp. Hồi quy 996 đạt, 28 bỏ qua. Cần thử lại trên Windows 10/11 x64 trước khi nghiệm thu. Chưa cài/gỡ Service.
