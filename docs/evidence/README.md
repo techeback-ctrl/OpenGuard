@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## T001 / QA06 — 2026-12-12
+
+[Specify 1.4.8 and Codex scratch integration](spec-kit-activation/README.md) resolved the installation failure and verified all 11 project inputs. Working checkout integration and acceptance remain open. [Foundation for c649404](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48968895600/job/150614960956) passed 560 tests with 26 skipped.
+
 ## Server SQLite inventory — T076/T083, 2026-12-12
 
 [Physical column verification and open protection findings](privacy-inventory/README.md) cover the Lab Server migrations. The [T006 Foundation run at e0ec0a3](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48967996140/job/150612095133) passed 542 tests with 26 skips in 212.13s.

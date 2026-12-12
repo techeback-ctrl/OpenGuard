@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+## T001 / QA06 execution update — 2026-12-12
+
+The [isolated v1.4.8 check](evidence/spec-kit-activation/README.md) supersedes the historical DNS blocker for this Mac. Keep the approved Constitution and Q1–Q5 unchanged. Use the existing feature directory explicitly when checking prerequisites. No project skill installation, convergence or gate approval is recorded here.
+
 ## Current baseline — 2026-12-08
 
 Constitution v0.1.34, approved design [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). This index records existing approvals, not a new ratification.
