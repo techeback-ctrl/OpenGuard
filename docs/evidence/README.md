@@ -1,7 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
 ## Activity & Audit Integration
-[Implementation and exact CI receipts](activity-audit-integration/README.md). Seven scoped activity sources, encrypted F4 history, read-only web/IPC. Final hosted regression pending; actual client acceptance open.
+[Implementation and exact CI receipts](activity-audit-integration/README.md). Baseline 529 Linux / 330 Windows / 6 SCM PASS; nine scoped event producers implemented, Agent-to-child web session, independent deletion receipt lifecycle. [Closure checkpoint](activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12): current SCM 6/6 PASS, final Linux/native regression pending; actual client acceptance open.
 
 **Windows Agent UI closure:** [verified hosted receipts](windows-agent-integration/README.md#verified-hosted-ui-lifecycle-closure--2026-12-12), 520 Linux / 322 Windows / 6 SCM PASS; exact source revisions documented. Final client gates OPEN.
 

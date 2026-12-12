@@ -1,6 +1,6 @@
 # Traceability & Acceptance Matrix
 
-> Activity/Audit implementation checkpoint (FR-002/005/016/026/028/029/034/041): [source, scope, limitations and CI evidence](../../docs/evidence/activity-audit-integration/README.md). Test-first and incremental integration evidence recorded; no final Windows client or independent privacy PASS inferred.
+> Activity/Audit Final Integration Closure — [implementation and evidence](../../docs/evidence/activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12). FR-002/003/026 (AC-002/003/026; T054/T062/T071/T078) → test_request_activity.py, transactional events, retry/rollback/forgery; FR-037 (AC-037; T013/T024, M02) → test_child_web_session.py, test_child_web_browser.py, test_child_web_ipc.py, test_windows_product.py; FR-029 (AC-029; T075/T082) → test_deletion_receipt_lifecycle.py and existing deletion/report tests; FR-034 (AC-034; T077/T084) → retained scoped audit and independent receipt TTL. Baseline hosted 529/330/6 PASS; current final regression pending. No final client or independent gate PASS inferred.
 
 **Windows Agent scoped integration trace:** FR-009 -> test_agent_credentials.py/test_windows_credentials.py; FR-001/004/005/008/042 -> test_setup_ipc.py/test_product_ui.py/test_windows_product.py/test_scm_product.py; FR-011/038/040/044 -> test_managed_commands.py/test_managed_quota.py and credential vault tests. [Receipt](../../docs/evidence/windows-agent-integration/README.md). Core hosted GREEN; full product AC remains OPEN.
 
