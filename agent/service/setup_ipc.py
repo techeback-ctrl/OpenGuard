@@ -1,0 +1,54 @@
+"""Enrollment/status pipe: trusted SID/session, no secrets in response."""
+from agent.service.ipc import ReportPipe,ReportPipeClient
+from shared.policy import valid_id
+
+UNAVAILABLE={"state":"unavailable","paired":False,"device_id":None,
+             "runtime":"unavailable","heartbeat":"offline","policy_version":None,
+             "reason":"ipc_unavailable","dns_ready":False}
+STATES=("unavailable","unpaired","paired","connected","offline","untrusted","reauthorize")
+RUNTIMES=("waiting","starting","running","stopped","failed","unavailable")
+
+
+def valid_status(value):
+    return (isinstance(value,dict) and set(value)==set(UNAVAILABLE)
+            and value["state"] in STATES and value["runtime"] in RUNTIMES
+            and type(value["paired"]) is bool and type(value["dns_ready"]) is bool
+            and (valid_id(value["device_id"]) if value["paired"] else value["device_id"] is None)
+            and value["heartbeat"] in ("online","offline","untrusted","unauthorized")
+            and (value["policy_version"] is None or type(value["policy_version"]) is int and value["policy_version"]>=0)
+            and isinstance(value["reason"],str) and len(value["reason"])<=64)
+
+
+def setup_dispatch(message,actual,expected,provider):
+    if actual!=expected or not isinstance(message,dict):
+        return UNAVAILABLE.copy()
+    if message=={"operation":"setup_status"}:
+        value=provider.status()
+    elif set(message)=={"operation","code","consent"} and message["operation"]=="pair":
+        if message["consent"] is not True:
+            return UNAVAILABLE.copy()
+        value=provider.pair(message["code"],True)
+    else:
+        return UNAVAILABLE.copy()
+    return value if valid_status(value) else UNAVAILABLE.copy()
+
+
+class SetupPipe(ReportPipe):
+    def __init__(self,name,user_sid,session,provider):
+        super().__init__(name,user_sid,session,lambda _:None)
+        self.provider=provider
+
+    def dispatch(self,message,actual):
+        return setup_dispatch(message,actual,self.expected,self.provider)
+
+
+class SetupClient(ReportPipeClient):
+    def status(self):
+        return self._view({"operation":"setup_status"})
+
+    def pair(self,code,consent):
+        return self._view({"operation":"pair","code":code,"consent":consent})
+
+    def _view(self,data):
+        value=self.exchange(data)
+        return value if valid_status(value) else UNAVAILABLE.copy()

@@ -6,6 +6,7 @@ from agent.service.quota_ipc import QuotaPipe
 from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
+from agent.policy.app_controller import AppController,AppOutcome
 
 
 class ServiceRuntime:
@@ -32,6 +33,18 @@ class ServiceRuntime:
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
                 raise ValueError("DNS worker requires matching bound quota scope")
         self.dns = dns
+        self.app_controller = None if quota is None else AppController(quota.application_decision,synthetic=True)
+        self.running = threading.Event()
+
+    def lab_application_admission(self,identity):
+        if not self.running.is_set() or self.app_controller is None:
+            return AppOutcome("not_restricted","scope_unavailable")
+        return self.app_controller.admission(identity)
+
+    def lab_application_reconcile(self,identity,owned):
+        if not self.running.is_set() or self.app_controller is None:
+            return AppOutcome("not_restricted","scope_unavailable")
+        return self.app_controller.reconcile(identity,owned)
 
     def on_session_event(self,session,event):
         if self.quota is not None:
@@ -87,12 +100,14 @@ class ServiceRuntime:
         try:
             if not all(event.wait(5) for event in events) or errors or stop.is_set():
                 raise RuntimeError("local service listeners unavailable")
+            self.running.set()
             ready.set()
             result = self.sync.run(stop,self.credentials)
             if errors:
                 raise RuntimeError("agent worker failed: "+",".join(errors))
             return result
         finally:
+            self.running.clear()
             stop.set()
             for worker in workers:
                 worker.join(15)
