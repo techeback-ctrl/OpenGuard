@@ -7,7 +7,7 @@ from agent.tray.quota import QuotaPanel
 from agent.time.windows_session import WindowsSampler
 
 
-def show_reports(pipe,service_pid=None,*,service_name=None,quota_lab=False):
+def show_reports(pipe,service_pid=None,*,service_name=None,quota_lab=False,requests_lab=False):
     import tkinter as tk
 
     if (service_name is None)==(service_pid is None):
@@ -23,6 +23,20 @@ def show_reports(pipe,service_pid=None,*,service_name=None,quota_lab=False):
                  else QuotaPipeClient(pipe+"-quota",service_pid))
         status = QuotaPanel(window,quota.observe,WindowsSampler(window.winfo_id()))
         status.frame.pack(fill="x")
-    panel = ReportPanel(window,client.read)
-    panel.frame.pack(fill="both",expand=True)
+    if requests_lab is True:
+        from tkinter import ttk
+        from agent.tray.requests import RequestPanel
+        from agent.tray.scm_client import ScmRequestClient
+        from agent.service.request_ipc import RequestPipeClient
+
+        tabs=ttk.Notebook(window)
+        request_client=ScmRequestClient(service_name,pipe) if service_name else RequestPipeClient(pipe,service_pid)
+        panel=ReportPanel(tabs,client.read)
+        requests=RequestPanel(tabs,request_client)
+        tabs.add(panel.frame,text="Báo cáo")
+        tabs.add(requests.frame,text="Yêu cầu")
+        tabs.pack(fill="both",expand=True)
+    else:
+        panel=ReportPanel(window,client.read)
+        panel.frame.pack(fill="both",expand=True)
     window.mainloop()

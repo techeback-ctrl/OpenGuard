@@ -148,3 +148,23 @@ def test_atomic_request_approval_rollback(lab,endpoint,device):
         assert db.execute("SELECT count(*) FROM audit_entry WHERE audit_id LIKE 'request:%'").fetchone()==(0,)
         db.execute("DROP TRIGGER reject_decision")
     assert decide(lab,endpoint,data["request_id"])[0]==200
+
+
+def test_pinned_device_request_and_revocation(lab,endpoint,device,tmp_path):
+    from agent.sync.outbox import Outbox
+    from agent.sync.request_source import ChildRequestSource
+    from test_offline_sync import wire
+    scope=Outbox(tmp_path/"request-outbox.db",device["device_id"],device["child_id"],b"o"*32,DOMAINS,synthetic=True)
+    source=ChildRequestSource(wire(endpoint,tmp_path),lambda:device["access_token"],scope)
+    assert source.read()["requests"]==[]
+    data=payload(device)
+    data.pop("device_id")
+    assert source.submit(data)["status"]=="accepted"
+    assert source.submit(data)["status"]=="accepted"
+    assert source.read()["requests"][0]["request_id"]==data["request_id"]
+    assert decide(lab,endpoint,data["request_id"],"deny")[0]==200
+    assert source.read()["requests"][0]["status"]=="denied"
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device SET status='revoked' WHERE device_id=?",(device["device_id"],))
+    assert source.read()["status"]=="unavailable" and source.read()["requests"]==[]
+    assert source.submit(data)["status"]=="rejected"

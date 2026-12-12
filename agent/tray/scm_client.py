@@ -68,3 +68,30 @@ class ScmQuotaClient(ScmReportClient):
             return view if self.lookup(self.name)==pid else safe_stop("ipc_unavailable")
         except (OSError,ValueError):
             return safe_stop("ipc_unavailable")
+
+
+class ScmRequestClient(ScmReportClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=None):
+        from agent.service.request_ipc import RequestPipeClient
+
+        super().__init__(name,pipe,lookup=lookup,client=client or RequestPipeClient)
+
+    def _call(self,operation,fallback,*args):
+        try:
+            pid=self.lookup(self.name)
+            if type(pid) is not int or pid<=0:
+                return fallback.copy()
+            value=getattr(self.client(self.pipe,pid),operation)(*args)
+            return value if self.lookup(self.name)==pid else fallback.copy()
+        except (OSError,ValueError):
+            return fallback.copy()
+
+    def list(self):
+        from agent.sync.request_source import UNAVAILABLE
+
+        return self._call("list",UNAVAILABLE)
+
+    def submit(self,data):
+        from agent.sync.request_source import SUBMIT_UNAVAILABLE
+
+        return self._call("submit",SUBMIT_UNAVAILABLE,data)

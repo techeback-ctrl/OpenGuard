@@ -94,7 +94,10 @@ class Requests:
                     return (401 if role=="device" else 403),None
                 values,truncated=recent(db,self.key,role,identity,now,MAX_LIST)
                 devices=devices_for_child(db,identity,now) if role=="child" else []
-                return 200,{"requests":values,"devices":devices,"truncated":truncated,"server_time_utc":now}
+                model={"requests":values,"devices":devices,"truncated":truncated,"server_time_utc":now}
+                if role=="device":
+                    model.update(device_id=row[0],child_id=row[1])
+                return 200,model
         except (sqlite3.Error,ValueError,TypeError,KeyError):
             return 503,None
 

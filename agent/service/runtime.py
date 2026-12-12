@@ -10,11 +10,17 @@ from agent.time.native_runtime import NativeQuota
 
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
-                 *,quota=None,command_client=None,dns=None):
+                 *,quota=None,command_client=None,dns=None,requests_lab=False):
         self.sync = AgentSyncRuntime(sync,retention_interval)
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
-        self.pipe = ReportPipe(pipe,user_sid,session,source.read)
+        if requests_lab is True:
+            from agent.service.request_ipc import RequestReportPipe
+            from agent.sync.request_source import ChildRequestSource
+            requests=ChildRequestSource(transport,credentials,sync.outbox)
+            self.pipe=RequestReportPipe(pipe,user_sid,session,source.read,requests)
+        else:
+            self.pipe=ReportPipe(pipe,user_sid,session,source.read)
         self.quota,self.command_client = quota,command_client
         if quota is not None and (not isinstance(quota,NativeQuota) or quota.session!=session):
             raise ValueError("explicit bound native quota Lab required")
