@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Thu hồi quyền từng máy
+
+[Thu hồi từ Dashboard](device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) đã kiểm tra trên Chrome, HTTPS/WSS và Core mô phỏng phiên Windows. 92/92 bài trong nhóm liên quan đạt. Một lần thu hồi chỉ vô hiệu hóa máy đích, giữ nguyên dữ liệu và mọi ACK xóa đang chờ. [Gói ngoại tuyến r9](windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) chứa mã đọc lịch sử cùng phiên bản. Còn nghiệm thu trên máy thật.
+
 ## P1 và P4 bàn giao · Kiểm tra lại quyền điều khiển
 
 [Biên bản HTTPS và WSS](device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở) ghi nhận lỗi tiếp tục phân phối chính sách và nhận ACK khi mất biên nhận đồng ý. Sau khi sửa, 27/27 ca mới và 164/164 ca trong nhóm liên quan đạt. Đã đối chiếu lại biên nhận sau khi thiết bị cộng giờ và mất quyền trước ACK. Chưa nghiệm thu liên máy hoặc Windows Client.

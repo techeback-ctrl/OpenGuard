@@ -9,7 +9,8 @@ from shared.reporting import from_us
 
 LABELS={"policy":"Thay đổi chính sách","command":"Lệnh từ xa đã tạo",
         "profile":"Tạo hồ sơ trẻ",
-        "request":"Phản hồi yêu cầu","deletion":"Yêu cầu xóa dữ liệu"}
+        "request":"Phản hồi yêu cầu","deletion":"Yêu cầu xóa dữ liệu",
+        "revocation":"Thu hồi thiết bị"}
 
 
 def audit_text(view):

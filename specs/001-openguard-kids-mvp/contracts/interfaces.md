@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Thu hồi một thiết bị trong Lab · M12 và Q4-I
+
+Ở Server Lab có xác thực phụ huynh và nhật ký F4, dùng `POST /parent/devices/{device_id}/revoke` qua HTTPS cùng nguồn. Biểu mẫu URL-encoded chỉ gồm `csrf` và `confirmation=revoke`, do phụ huynh xác nhận riêng trên thẻ máy. ID thiết bị là UUIDv4 chuẩn. Xác định chủ và hồ sơ bằng truy vấn trong giao dịch. Cho phép chủ ngừng quyền với cả máy ngoại tuyến, thông tin xác thực hết hạn hoặc mất liên kết đồng ý. Không nhận ID chủ hay trẻ từ biểu mẫu.
+
+Thành công và gửi lại cùng đích trả 303 về trang quản lý. Lỗi định dạng hoặc thiếu xác nhận trả 400, sai quyền, nguồn hay CSRF trả 403, không thể ghi đủ giao dịch trả 503. Thu hồi trạng thái, thông tin xác thực, mã web và phiên trẻ của riêng máy đích cùng một bản ghi F4 `revocation`, từ trạng thái `active` sang `revoked`. Kiểm tra gửi lại đồng thời, lỗi nhật ký, refresh đồng thời, từ chối WSS/HTTPS, phiên trẻ, máy cùng hồ sơ và xóa còn chờ trong [kiểm thử tích hợp](../../../tests/integration/test_device_revocation.py).
+
+Trạng thái trên Dashboard chỉ xác nhận thu hồi ở Server. Không xóa hồ sơ, hoạt động hoặc chính sách, không tạo sự kiện hoạt động hay xác nhận xóa. Không có lệnh ngược để bật lại thiết bị. Xác minh phản ứng của máy ngoại tuyến và khôi phục cấu hình thuộc nghiệm thu Windows riêng.
+
 ## Quyền điều khiển trong Lab · FR-009, FR-010, FR-011, FR-039 và FR-041
 
 [Kiểm tra quyền](../../../docs/evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở) áp dụng cho các đường dẫn đã có. Khi thiết bị mất quyền quản lý, `POST /heartbeat` và `GET /policy` trả 401. Kênh WSS từ chối nâng cấp với 403. Trong phiên đang mở, kiểm tra lại khi tiếp tục phiên, lấy lệnh và nhận ACK. Đóng với 1008 nếu mất quyền. Khi chờ khung hết hạn mà quyền vẫn hợp lệ, dùng 1013. Agent chỉ ghi nhận Server đã xác nhận khi nhận đúng phản hồi. Phiên chỉ thông báo phiên bản cũng yêu cầu WSS, một Authorization hợp lệ và không có chuỗi truy vấn.

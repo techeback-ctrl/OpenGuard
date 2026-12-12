@@ -92,5 +92,9 @@ def _valid_entry(row,child,device):
     if kind=="request":
         return (scope["device_id"] is not None and ident.startswith("request:")
                 and valid_command_id(ident[8:]) and request_values(old,new))
-    return (kind=="deletion" and scope["device_id"] is None and ident.startswith("deletion:")
-            and valid_command_id(ident[9:]) and deletion_values(old,new))
+    if kind=="deletion":
+        return (scope["device_id"] is None and ident.startswith("deletion:")
+                and valid_command_id(ident[9:]) and deletion_values(old,new))
+    return (kind=="revocation" and scope["device_id"] is not None
+            and ident.startswith("revocation:") and valid_command_id(ident[11:])
+            and old=={"status":"active"} and new=={"status":"revoked"})

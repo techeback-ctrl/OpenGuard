@@ -10,6 +10,7 @@
   const close = document.getElementById("pair-close");
   const readiness = document.getElementById("pair-readiness");
   const buttons = [...root.querySelectorAll("[data-pair-child]")];
+  const revocations = [...root.querySelectorAll("details.revoke")];
   if (!panel || !target || !consent || !result || !submit || !close || !readiness) return;
 
   let child = null, busy = false, ready = false, epoch = 0, timer;
@@ -32,8 +33,25 @@
     clearTimeout(timer);
     controls();
   }
+  function clearRevocations(except = null) {
+    revocations.forEach(section => {
+      if (section === except) return;
+      section.open = false;
+      section.querySelector("form").reset();
+    });
+  }
+  revocations.forEach(section => {
+    section.addEventListener("toggle", () => {
+      if (!section.open) section.querySelector("form").reset();
+      else {
+        clearRevocations(section);
+        clear();
+      }
+    });
+  });
   function selectChild(button) {
     if (!ready || root.hidden || busy || button.disabled) return;
+    clearRevocations();
     clear();
     child = button.dataset.pairChild;
     const label = button.closest("section").querySelector("h2").textContent;
@@ -75,6 +93,7 @@
     ready = false;
     root.dataset.pairReady = "false";
     root.hidden = true;
+    clearRevocations();
     clear();
     const alias = root.querySelector("[name=alias]");
     if (alias) alias.value = "";
@@ -89,7 +108,12 @@
   window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
   window.addEventListener("offline", suspend);
   window.addEventListener("online", () => location.reload());
-  document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clear();
+      clearRevocations();
+    }
+  });
 
   // Publish readiness only after all handlers are attached. The server markup
   // disables pairing by default, including when this asset cannot execute.

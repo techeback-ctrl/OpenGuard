@@ -6,6 +6,7 @@ from contextlib import closing
 from server.commands import parent_identity,aad as command_aad
 from server.deletion import owns_child,aad as deletion_aad
 from server.child_web_state import child_identity
+from server.device_revocation import revocation_aad, revocation_key
 from server.parent_policy import audit_aad
 from server.profiles import profile_aad, profile_key
 from server.request_views import request_aad,request_key
@@ -23,7 +24,8 @@ class AuditHistory:
         self.private_fields = private_fields
         self.keys={"policy":policy_key,"command":command_key,"request":request_key(events),
                    "profile":profile_key(events),
-                   "deletion":hmac.digest(events.mac,b"OGK-DELETION-AUDIT-V1","sha256")}
+                   "deletion":hmac.digest(events.mac,b"OGK-DELETION-AUDIT-V1","sha256"),
+                   "revocation":revocation_key(events)}
 
     def decode(self,row):
         ident,actor,child,device,ts,ip,old,new=row
@@ -82,6 +84,8 @@ def bindings(ident,child,device):
         return "request",lambda part:request_aad(ident[8:],child,device,"audit-"+part)
     if ident.startswith("deletion:"):
         return "deletion",lambda part:deletion_aad(ident[9:],part.encode("ascii"))
+    if ident.startswith("revocation:"):
+        return "revocation",lambda part:revocation_aad(ident,child,device,part)
     return "command",lambda part:command_aad(ident,part.encode("ascii"))
 
 

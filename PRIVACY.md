@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Thu hồi quyền từng thiết bị
+
+[Thu hồi từ Dashboard](docs/evidence/device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard) cập nhật trạng thái thiết bị và mốc thu hồi thông tin xác thực. Server bỏ digest truy cập, xóa mã web chờ và vô hiệu hóa phiên trẻ gắn với thiết bị. Giữ liên kết ghép và biên nhận đồng ý theo vòng đời hiện hành. Không chuyển trạng thái xóa hoặc tạo ACK, không sửa dữ liệu ở thiết bị khác.
+
+Trong AuditEntry đã có, loại hiển thị `revocation` dùng phạm vi trẻ và thiết bị, thời điểm UTC, người thực hiện, IP nguồn và thay đổi trạng thái active sang revoked. Mã hóa trường định danh người thực hiện, IP và hai giá trị trạng thái, loại khỏi lịch sử khi hết hạn 90 ngày. Không ghi mã ghép máy, thông tin xác thực hay định danh phần cứng vào nhật ký. Không thêm cột hay loại ActivityEvent. Xem [đường ghi](server/device_revocation.py) và [đường đọc](server/audit.py).
+
 ## Quyền điều khiển sau khi ghép thiết bị
 
 Server kiểm tra [danh tính và biên nhận đồng ý](server/device_auth.py) trong cùng giao dịch trước khi cập nhật hiện diện, trả lệnh chờ, phiên bản hoặc chính sách, giao lệnh và nhận ACK lệnh. Phụ huynh cần đúng quyền sở hữu và biên nhận còn hợp lệ để đọc, sửa chính sách hoặc phát lệnh. Mất liên kết hoặc xác thực biên nhận thất bại sẽ chặn quản lý. Việc đọc lịch sử lệnh của chính người phát vẫn tuân theo phạm vi và thời hạn hiện hành. [Xác nhận xóa](server/deletion.py) đã cam kết trên máy vẫn có thể đối chiếu bằng token còn hiệu lực cho đúng thiết bị, trẻ, thế hệ và mốc xóa. Không tạo thêm trường, loại sự kiện hoặc thời hạn lưu. [Kết quả kiểm thử cục bộ](docs/evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở).

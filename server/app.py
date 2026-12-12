@@ -4,6 +4,8 @@ from contextlib import closing
 from server.device_channel import register_channel
 from server.device_auth import DeviceAuth
 from server.devices import Devices
+from server.device_revocation import DeviceRevocation
+from server.device_revocation_api import register_device_revocation
 from server.device_api import register_devices, register_policy
 from server.policy import Policies
 from server.commands import Commands
@@ -100,6 +102,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         app.state.retention_scheduler = server_retention(commands, retention_interval)
     if parent_auth_key is not None and getattr(app.state, "audit_enabled", False):
         register_profiles(app, Profiles(enrollment, deletions.events))
+        register_device_revocation(app, DeviceRevocation(enrollment, deletions.events))
     return auth.lookup,commands
 
 

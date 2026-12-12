@@ -1,5 +1,42 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Thu hồi thiết bị từ Dashboard
+
+**PARTIAL · P1 và P4 bàn giao.** T011/T022 (FR/AC-031 và 041), T015/T026 (039), T056/T064 (011), T075/T082 (029), T077/T084 (034). M12, Q4-B/C/G/I, 2C-10/13/14/15/18/25. Đối chiếu [UC16](../../design/USE-CASES.md#uc16--thu-hồi-safe-stop-và-uninstall). Đầu vào [792ba64](https://github.com/techeback-ctrl/OpenGuard/commit/792ba64767dde1318d3fae7fdf567856b6e0892c) trên `codex/ogk-handover-19899db`, thử ngày 13-12-2026 giờ Việt Nam.
+
+### Cách kiểm tra
+
+Sau khi đăng nhập Server Lab đầy đủ, mở **Thu hồi thiết bị** trên thẻ đúng máy. Đối chiếu mã thiết bị và hồ sơ, đánh dấu xác nhận rồi chọn **Xác nhận thu hồi**. Chỉ máy đó đổi trạng thái. Mở **Lịch sử thay đổi** để kiểm tra người thực hiện, phạm vi, IP nguồn, thời điểm và trạng thái trước/sau. Người sở hữu có thể dừng quyền ngay cả khi mất biên nhận, máy đang ngoại tuyến hoặc thông tin xác thực hết hạn.
+
+- [Biểu mẫu](../../../server/dashboard_views.py) và [xử lý trang](../../../server/static/dashboard.js) tách hành động này khỏi tạo mã, quản lý phiên web và xóa lịch sử. Khi thu gọn, chuyển thẻ trình duyệt hoặc rời trang, bỏ xác nhận cũ. Trang sau khi thu hồi không hiển thị lệnh và chỉnh sửa chính sách cho máy đó.
+- [Đầu vào HTTPS](../../../server/device_revocation_api.py) yêu cầu cùng nguồn, CSRF, biểu mẫu đúng hai trường và xác nhận tường minh. [Giao dịch SQLite](../../../server/device_revocation.py) tra vai trò và quyền sở hữu, đánh dấu thiết bị và thông tin xác thực, bỏ digest truy cập, mã web và thu hồi phiên trẻ đúng máy. Ghi một thay đổi F4, mã hóa theo phạm vi và mục đích. Ba POST đồng thời chỉ có một thay đổi. Lỗi tại bước ghi nhật ký hoàn tác toàn bộ. Chạy refresh đồng thời không khôi phục quyền sau commit.
+- [Nhật ký](../../../server/audit.py) giữ cùng giới hạn 90 ngày và [danh mục](../../../PRIVACY.md#thu-hồi-quyền-từng-thiết-bị). Đã thử tráo hai trường mã hóa, hết hạn trừ một microgiây và đúng hạn. Gửi lại sau khi dọn nhật ký không tạo lại bản ghi. Không mở rộng bảy trường hoặc chín loại ActivityEvent.
+- Kiểm tra một sự kiện mã hóa trước và sau khi thu hồi, nội dung trong DB không thay đổi. Lô mới và lô gửi lại bị từ chối. Một ca khác xác nhận mốc xóa và ACK vẫn chờ, không coi thu hồi là xóa. Thiết bị mới không được dùng để xác nhận thay cho thiết bị đã thu hồi.
+
+### Kết quả thực thi
+
+macOS 26.6 arm64 25G72, Python 3.14.5, SQLite 3.54.1, pytest 9.2.0, Uvicorn 0.56.0, cryptography 51.0.1. Tài khoản và hoạt động tổng hợp. [Kiểm thử HTTPS, Chrome và Core](../../../tests/integration/test_device_revocation.py) dùng hồ sơ tạm, loopback và cơ sở dữ liệu riêng.
+
+| Lượt | Kết quả thực tế |
+|---|---|
+| RED ban đầu | 10 lỗi trong 6,00 giây. Dashboard thiếu biểu mẫu. Chín ca POST dừng tại kiểm tra Cache-Control của đường dẫn chưa có. |
+| Trong khi tích hợp | 5 lỗi, 5 đạt. Thiếu ô xác nhận bắt buộc. Bốn ca đọc lịch sử trả 503 do bên ghi và bên đọc chưa dùng cùng khóa dẫn xuất. Dùng chung khóa theo mục đích và dữ liệu xác thực gắn mã, hồ sơ, thiết bị, trường. |
+| GREEN | 10/10 trong 8,09 giây. Sau khi thêm Chrome, bảo toàn dữ liệu và kiểm tra tráo trường, 13/13 trong 8,86 giây. |
+| RED và GREEN trên Chrome | Ở 390 × 844, đóng phần thu hồi vẫn giữ dấu xác nhận. Lỗi trong 2,38 giây. Sau sửa, ca này đạt trong 2,47 giây, gồm đăng nhập qua mật khẩu, ghép, kiểm tra biểu mẫu, mô phỏng sự kiện ẩn trang, thu hồi và mở lịch sử. |
+| Kiểm tra Core | Ca riêng đạt trong 2,92 giây. Khi đang khóa thủ công, thu hồi từ phiên phụ huynh làm WSS mất quyền. Core thử làm mới đúng một lần, chuyển sang yêu cầu xác thực lại. Lần quan sát tiếp theo cho thấy không thu thập, không nhận thêm lệnh, quyết định ứng dụng và DNS về trạng thái an toàn, giữ số mục chờ đồng bộ. |
+| Nhóm liên quan | 92/92 trong 73,47 giây, gồm 15 ca mới. `node --check server/static/dashboard.js` đạt. |
+| Hồi quy cuối | 1.089 đạt trong 296,84 giây, 0 lỗi. Bỏ qua 26 ca Windows và hai ca DNS cần trình duyệt Linux cô lập. Bốn tệp trong `tests/contract` gồm test_delivery_trace, test_spec_kit_checkout, test_privacy_inventory và test_agent_inventory đạt 40/40. |
+| Gói | `tests/lab/check_installed_wheel.py` xác minh 179 tệp, SHA-256 wheel `0f331255a70e0a28eebbaf6f588b43bcbfbc75c6d9b09f9e0c7af899d125dceb`. [Gói giao diện r9](../windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) đã đối chiếu riêng. |
+
+```bash
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{device_revocation,control_consent,managed_commands,ownership,parent_auth_browser,dashboard_browser,deletion,child_web_session,audit,request_activity,product_journey}.py tests/unit/test_audit_ipc.py tests/unit/test_agent_bundle.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách SHA-256 xếp theo đường dẫn `LC_ALL=C` cho 11 tệp mã và kiểm thử thay đổi là `63cb2ffd424fab451d43ae37ebdecc2ee66b00c37d0133b7eeb08517c9dc38c5`. Tối đa 327 dòng/tệp và 36 dòng/hàm theo AST Python. [Hợp đồng kiểm thử](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#thu-hồi-một-thiết-bị-trong-lab--m12-và-q4-i) chỉ áp dụng cho Lab hiện tại.
+
+**Giới hạn.** Lần thử Core dùng IP giả lập, đồng hồ và mẫu hiển thị điều khiển được, thay thế Named Pipe, ACL, DPAPI và chưa đo thời gian dừng trên máy thật. Khi offline, quyền theo cache cũ tối đa 72 giờ từ lần xác thực chính sách gần nhất. Dashboard chưa có xác nhận máy đã dừng. Chưa xác minh khôi phục hệ điều hành, gỡ và ghép lại, xử lý ACK xóa của máy mất liên lạc hay dọn biên nhận đồng ý sau thời hạn. Chưa có kiểm tra độc lập. Không mở LAN, CI hay triển khai. Giữ các điều kiện A03, Q2, Q4, PQG và T086.
+
 ## Quyền điều khiển trong phiên đang mở
 
 **PARTIAL · P1 và P4 bàn giao.** Mốc đầu [8257f59](https://github.com/techeback-ctrl/OpenGuard/commit/8257f594a394ca049afe5977f8f4d4191af4be9a), nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. T010/T021 (FR/AC-009), T011/T022 (041), T015/T026 (039), T055/T063 (010), T056/T064 (011), T059/T067 (032). Q2, Q4-B/C/D/E/I, các phần liên quan của 2C-09/10/13/18, 2D.1-05/06/09 và 2D.2-23. Đo hành vi từ chối và đối chiếu lệnh. Chưa đo ngưỡng áp dụng chính sách hoặc lệnh trên máy đích.

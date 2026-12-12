@@ -2,9 +2,22 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r9 cho nhật ký thu hồi thiết bị
+
+**Bản thử hiện tại cho VM được cấp quyền.** Dùng Server, Core và giao diện cùng phiên bản. Bản r9 cập nhật [hợp đồng nhật ký](../../../shared/audit.py) và [nhãn hiển thị](../../../agent/tray/audit.py) để nhận biết việc [thu hồi quyền ở Server](../device-enrollment/README.md#thu-hồi-thiết-bị-từ-dashboard). Cách cài và gỡ giữ nguyên từ r8. Dùng snapshot sạch và [quy trình trong VM](#sử-dụng-trong-vm-được-phép). Không dùng trình cài r9 để gỡ phiên bản cũ.
+
+| Tệp ngoài Git | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r9.pyz` | 14.634.393 | `baa0e6d2b90a4e322095f6f65fe9c52437de407c7f98bf34847927c297565a62` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r9.zip` | 14.628.216 | `a47985de020313a4e060ae17893330c7c7895cd0d211fa80da4ad9fedcb879fe` |
+
+Ngày 13-12-2026, macOS arm64. Dựng hai lần cho mỗi gói bằng [công cụ đóng gói](../../../tools/agent_bundle.py), so khớp từng byte, CRC và manifest. ZIP nhúng trùng khớp bản riêng, gồm 94 tệp từ checkout, 13 wheel đã khóa và manifest. Chạy `--check` trên đường dẫn có dấu trả 0. Gọi cài trên macOS hoặc truyền `--admin` trả 2. Dùng pip ngoại tuyến giải nén 13 wheel cho cp313-win_amd64, mô phỏng launcher, kiểm tra 1.777 tệp và 197 thư mục, gỡ sạch cây mô phỏng. Lượt đối chiếu ban đầu vẫn trỏ vào r6/r8 nên phát hiện chênh lệch đúng ở mã nhật ký. Chuyển sang đúng hai tệp r9 và kiểm tra lại thành công.
+
+**PARTIAL.** Cần CPython 3.13 x64 có Tk và Service cài riêng. Chưa có chữ ký nhà phát hành, chưa thử cài, khởi động, đóng và khôi phục trên Windows 10/11 x64.
+
 ### Bản r8 kiểm tra thư viện và ngăn gỡ khi đang dùng
 
-**Dùng bản r8 cho lần thử mới trên VM được phép.** Bản r7 có thể chấp nhận bộ thư viện thiếu tệp hoặc bắt đầu gỡ sau khi mở lại trình cài dù giao diện cũ vẫn đang chạy. Không gỡ đè thư mục của phiên bản khác. Dùng snapshot sạch theo [hướng dẫn Lab](#sử-dụng-trong-vm-được-phép).
+**Bản r8 đã được thay thế bằng r9.** Bản r7 có thể chấp nhận bộ thư viện thiếu tệp hoặc bắt đầu gỡ sau khi mở lại trình cài dù giao diện cũ vẫn đang chạy. Không gỡ đè thư mục của phiên bản khác. Dùng snapshot sạch theo [hướng dẫn Lab](#sử-dụng-trong-vm-được-phép).
 
 | Tệp | Byte | SHA-256 |
 |---|---:|---|
@@ -158,8 +171,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r8.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r8.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r9.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r9.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 

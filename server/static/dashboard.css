@@ -17,6 +17,10 @@ a{color:#12636a;text-underline-offset:3px}button{background:#146b70;color:#fff;b
 button:disabled{opacity:.55;cursor:not-allowed}
 .status{display:inline-block;border-radius:6px;padding:4px 8px;font-size:.82rem;font-weight:700;background:#e3eef0;color:#3c5661}
 .status.online{background:#e1f3e9;color:#175d3e}.status.revoked{background:#f9e6e6;color:#9c3333}
+.revoke{margin:16px 0 0;border-color:#e9c8c8;overflow-wrap:anywhere}
+.revoke summary{color:#912d2d;padding:4px 0}
+.revoke button{background:#922e2e;border-color:#922e2e}
+summary:focus-visible{outline:3px solid #c68418;outline-offset:3px}
 label{display:block;margin:10px 0}input,textarea,select{font:inherit;max-width:100%}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c68418;outline-offset:3px}
 footer{padding:0 18px 24px;max-width:1100px;margin:auto;color:#526c76;font-size:.83rem}

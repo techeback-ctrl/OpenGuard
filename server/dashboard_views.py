@@ -13,22 +13,38 @@ def last_seen(value):
         value/1_000_000,timezone.utc).strftime("%d/%m/%Y %H:%M:%S UTC")
 
 
-def device_row(device,policy_enabled,commands_enabled):
+def revocation_form(ident, csrf):
+    return ('<details class="revoke"><summary>Thu hồi thiết bị</summary>'
+            f'<form method="post" action="/parent/devices/{ident}/revoke" autocomplete="off">'
+            f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
+            '<p>Máy chủ sẽ từ chối quyền truy cập của thiết bị này. Muốn quản lý lại, bạn cần ghép nối mới.</p>'
+            '<p>Máy ngoại tuyến có thể dùng chính sách đã lưu tối đa 72 giờ từ lần xác nhận gần nhất. '
+            'Thu hồi không xóa dữ liệu và không gỡ ứng dụng.</p>'
+            '<label><input type="checkbox" name="confirmation" value="revoke" required> '
+            'Tôi đã kiểm tra đúng mã thiết bị.</label>'
+            '<button type="submit">Xác nhận thu hồi</button></form></details>')
+
+
+def device_row(device,policy_enabled,commands_enabled,csrf=None):
     ident = esc(device["device_id"])
     status = device["presence"]
     policy = f'<p><a href="/ui/parent/devices/{ident}/policy">Chỉnh sửa chính sách</a></p>' if policy_enabled and status!="revoked" else ""
     remote = f'<p><a href="/ui/parent/devices/{ident}/commands">Điều khiển từ xa</a></p>' if commands_enabled and status!="revoked" else ""
+    revoke = revocation_form(ident, csrf) if csrf and status != "revoked" else ""
+    if status == "revoked":
+        revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
     return (f'<article class="device" data-device="{ident}"><div><strong>Thiết bị Windows</strong>'
             f'<p class="identifier">{ident}</p></div>'
             f'<span class="status {esc(status)}">{PRESENCE[status]}</span>'
             f'<p>Policy đã xuất bản: <b>{device["published_version"]}</b></p>'
             f'<p class="muted">{esc(last_seen(device["last_seen"]))}</p>'
-            '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p>'+policy+remote+'</article>')
+            '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p>'
+            +policy+remote+revoke+'</article>')
 
 
-def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False):
+def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
     ident = esc(child["child_id"])
-    devices = "".join(device_row(d,policy_enabled,commands_enabled) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
+    devices = "".join(device_row(d,policy_enabled,commands_enabled,csrf) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
     report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
     if reports:
         report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
@@ -51,12 +67,14 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
                    requests_enabled=False,audit_enabled=False,profiles_enabled=False):
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
+    revoke_csrf = csrf if profiles_enabled else None
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         profile_form=profile_form(csrf, not children) if profiles_enabled else "",
         requests_link='<a href="/ui/parent/requests">Yêu cầu của trẻ</a>' if requests_enabled else "",
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
-        children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
+        children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled,revoke_csrf)
+                         for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
 
 
 def account_actions(csrf):

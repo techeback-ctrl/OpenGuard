@@ -1,6 +1,6 @@
 # OpenGuard Kids
 
-[Cài và gỡ giao diện Windows trong Lab với r8](docs/evidence/windows-agent-package/README.md#bản-r8-kiểm-tra-thư-viện-và-ngăn-gỡ-khi-đang-dùng) · Gói ngoại tuyến dành cho Standard User, cần Python 3.13 x64 và dịch vụ được chuẩn bị riêng. Chưa nghiệm thu Windows Client.
+[Cài và gỡ giao diện Windows trong Lab với r9](docs/evidence/windows-agent-package/README.md#bản-r9-cho-nhật-ký-thu-hồi-thiết-bị) · Gói ngoại tuyến dành cho Standard User, cần Python 3.13 x64 và dịch vụ được chuẩn bị riêng. Chưa nghiệm thu Windows Client.
 
 [Báo cáo kỹ thuật và giao thức](docs/report.md) · [Kiểm thử theo từng yêu cầu](specs/001-openguard-kids-mvp/traceability.md) · [Bốn tình huống chờ nghiệm thu Windows Client](docs/evidence/final-product-acceptance.md)
 
