@@ -77,6 +77,13 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         from server.auth_ui import register_parent_auth
         app.state.parent_auth = ParentAuth(db_path,parent_auth_key)
         register_parent_auth(app,app.state.parent_auth,enrollment)
+    commands = register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
+                                   command_storage_key,event_storage_key,event_domains,retention_interval)
+    return auth.lookup,commands
+
+
+def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
+                        command_storage_key,event_storage_key,event_domains,retention_interval):
     events,editor = None,None
     if event_storage_key is not None:
         events = Events(db_path, event_storage_key, event_domains)
@@ -97,7 +104,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         app.state.child_requests_enabled = True
         register_requests(app,requests)
         register_request_ui(app,requests)
-    return auth.lookup,commands
+    return commands
 
 
 def _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,

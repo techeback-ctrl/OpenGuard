@@ -48,7 +48,8 @@ def parent_actions(row,csrf):
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
-    return '<div class="two request-actions">'+"".join(forms)+"</div>"
+    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem policy và SHA-256 của rule ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
+    return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 
 def request_card(row,parent,csrf):

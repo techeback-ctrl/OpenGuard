@@ -13,7 +13,6 @@ from test_enrollment import lab as base_lab,endpoint,enrolled,issue,enroll,post,
 from test_report_ui import child_session,CHILD_SESSION,read_page
 from test_dashboard_policy import draft,publish
 from test_commands import make_client
-from shared.policy_crypto import open_json
 
 DOMAINS=("game.test","school.test")
 
@@ -168,3 +167,69 @@ def test_pinned_device_request_and_revocation(lab,endpoint,device,tmp_path):
         db.execute("UPDATE device SET status='revoked' WHERE device_id=?",(device["device_id"],))
     assert source.read()["status"]=="unavailable" and source.read()["requests"]==[]
     assert source.submit(data)["status"]=="rejected"
+
+
+def test_foreign_scope_revocation_and_no_broad_domain_override(lab,endpoint,device):
+    with closing(connect(lab[0])) as db:
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("p2-session"),"p2",lab[1].clock()+10**12))
+        db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",
+                   (digest("p2-child-session"),"p2-child",lab[1].clock()+10**12))
+    broad=draft(1)
+    assert publish(lab,endpoint,device,broad)[0]==201
+    data=payload(device,"mistaken_block","domain","game.test")
+    assert create(lab,endpoint,data,"p2-child-session")[0]==403
+    assert create(lab,endpoint,data)[0]==200
+    ident=data["request_id"]
+    assert listing(endpoint,"parent","p2-session")[1]["requests"]==[]
+    assert listing(endpoint,"child","p2-child-session")[1]["requests"]==[]
+    assert decide(lab,endpoint,ident,version=2,session="p2-session")[0]==403
+    assert decide(lab,endpoint,ident,version=2)[0]==409
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM policy_version").fetchone()==(2,)
+        db.execute("UPDATE device SET status='revoked' WHERE device_id=?",(device["device_id"],))
+    assert decide(lab,endpoint,ident,version=2)[0]==409
+    assert create(lab,endpoint,payload(device))[0]==403
+    assert decide(lab,endpoint,ident,"deny")[0]==200
+
+
+def test_request_retention_boundary_and_encrypted_decision(lab,endpoint,device):
+    from server.events import Events
+    from server.request_views import request_key,request_aad
+    from shared.events import RETENTION_US
+    from shared.policy_crypto import open_json
+
+    data=payload(device,"mistaken_block","app","game.exe")
+    ident=data["request_id"]
+    assert create(lab,endpoint,data)[0]==200
+    assert decide(lab,endpoint,ident,"deny")[0]==200
+    events=Events(lab[0],b"v"*32,DOMAINS)
+    key=request_key(events)
+    with closing(connect(lab[0])) as db:
+        subject,response,stamp=db.execute("SELECT safe_subject,response,requested_at FROM child_request").fetchone()
+        assert b"game.exe" not in subject and b"deny" not in response
+        assert open_json(subject,key,request_aad(ident,device["child_id"],device["device_id"],"subject"))=={"type":"app","value":"game.exe"}
+        audit=db.execute("SELECT new_values FROM audit_entry WHERE audit_id=?",("request:"+ident,)).fetchone()[0]
+        assert open_json(audit,key,request_aad(ident,device["child_id"],device["device_id"],"audit-new"))["status"]=="denied"
+    events.cleanup(now=stamp+RETENTION_US-1)
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_request").fetchone()==(1,)
+    events.cleanup(now=stamp+RETENTION_US)
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_request").fetchone()==(0,)
+    assert decide(lab,endpoint,ident,"deny")[0]==403
+    assert create(lab,endpoint,data)[0]==409
+
+
+def test_policy_grant_rollback_and_preserve_scope(lab,endpoint,device):
+    data=payload(device,"mistaken_block","app","game.exe")
+    ident=data["request_id"]
+    assert create(lab,endpoint,data)[0]==200
+    with closing(connect(lab[0])) as db:
+        db.execute("CREATE TRIGGER reject_request_audit BEFORE INSERT ON audit_entry WHEN NEW.audit_id LIKE 'request:%' BEGIN SELECT RAISE(ABORT,'fixture'); END")
+    assert decide(lab,endpoint,ident,version=1)[0]==503
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM policy_version").fetchone()==(1,)
+        assert db.execute("SELECT policy_version FROM device WHERE device_id=?",(device["device_id"],)).fetchone()==(1,)
+        assert db.execute("SELECT status FROM child_request").fetchone()==("pending",)
+        assert db.execute("SELECT count(*) FROM audit_entry").fetchone()==(1,)

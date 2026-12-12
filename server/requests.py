@@ -68,6 +68,8 @@ class Requests:
             if not now-RETENTION_US<old[7]<=now or not matches_creation(old,data,child,self.key):
                 return 409,None
             return 200,public_view(db,old,self.key,now)
+        if db.execute("SELECT 1 FROM audit_entry WHERE audit_id=?",("request:"+data["request_id"],)).fetchone():
+            return 409,None
         count=db.execute("""SELECT count(*) FROM child_request WHERE child_id=?
             AND status='pending' AND requested_at>?""",(child,now-RETENTION_US)).fetchone()[0]
         if count>=MAX_PENDING:
