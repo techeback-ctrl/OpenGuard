@@ -1,7 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
 ## Activity & Audit Integration
-[Implementation and exact CI receipts](activity-audit-integration/README.md). Baseline 529 Linux / 330 Windows / 6 SCM PASS; nine scoped event producers implemented, Agent-to-child web session, independent deletion receipt lifecycle. [Closure checkpoint](activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12): current SCM 6/6 PASS, final Linux/native regression pending; actual client acceptance open.
+[Implementation and CI receipts](activity-audit-integration/README.md#final-integration-closure--implementation-checkpoint-2026-12-12) cover nine scoped event producers, the Agent-to-child web session and independent deletion receipts. Linux at d4ad5fe had 540 passes, 26 skips and 11 warnings. Windows Server 2022 had 340 loopback passes at 04c0208 and six SCM passes at 4615c65. Windows client and independent acceptance remain open.
 
 **Windows Agent UI closure:** [verified hosted receipts](windows-agent-integration/README.md#verified-hosted-ui-lifecycle-closure--2026-12-12), 520 Linux / 322 Windows / 6 SCM PASS; exact source revisions documented. Final client gates OPEN.
 
