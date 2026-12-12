@@ -1,5 +1,58 @@
 # Server HTTPS/WSS cục bộ và hai thiết bị giả lập
 
+## Cấu hình Server cho Lab LAN cô lập
+
+**PARTIAL · P1 bàn giao.** T014/T025 (FR/AC-038, 2C-08, 2B-03 và 2D.3-13). Đối chiếu thêm ghép nối T010/T021 (009), phiên T013/T024 (037), chính sách T060/T068 (033), xóa T075/T082 (029) và lịch sử T077/T084 (034). Đầu vào [01af0ab](https://github.com/techeback-ctrl/OpenGuard/commit/01af0abc321d5deb3ab570b3bfcf60046fb424a5). Cùng mã [Server](../../../server/runtime.py) dùng được cho cấu hình loopback hoặc một địa chỉ IPv4 riêng do quản trị viên chọn theo [Plan](../../../specs/001-openguard-kids-mvp/plan.md#final-specification--plan--owner-approval-2026-12-08). Đã thử giao thức trên máy cục bộ, chưa mở cổng trên LAN hoặc xác minh truy cập liên máy.
+
+### Phạm vi của cấu hình
+
+- Mặc định chỉ nghe `127.0.0.1:8443`. Chấp nhận Host là localhost hoặc 127.0.0.1 kèm cổng thật. Máy khách phải dùng đúng địa chỉ đã chọn xuyên suốt phiên.
+- Trên **mạng lab cô lập đã được phép**, chỉ định một `--lab-ip` và lặp `--allow-peer` cho từng IP máy khách. Dùng IPv4 thập phân chuẩn trong 10.0.0.0/8, 172.16.0.0/12 hoặc 192.168.0.0/16. Từ chối địa chỉ đại diện cho mọi giao diện, địa chỉ công cộng, tên DNS, CIDR, IP sai định dạng, danh sách trống hoặc trùng lặp. Không suy ra subnet hoặc tự tìm máy. Quản trị viên cần kiểm tra địa chỉ thực tế, đường đi trực tiếp và phân tách mạng. Không dùng proxy, chuyển tiếp cổng, máy chia sẻ NAT hoặc địa chỉ công cộng.
+- [Kiểm tra trước khi vào ứng dụng](../../../server/lab_endpoint.py) dùng địa chỉ nguồn do kết nối cung cấp. Không tin X-Forwarded-For. Lọc sau bắt tay TLS, không thay tường lửa hoặc xác thực phiên, token, quyền sở hữu và CSRF. Danh sách máy chỉ ở cấu hình tiến trình, không thêm bảng hoặc ghi access log. IP nguồn trong F4 vẫn theo [danh mục](../../../PRIVACY.md#server-sqlite-columns-in-the-lab). Một IP được phép không chứng minh danh tính của người dùng hay thiết bị.
+- Yêu cầu HTTPS/WSS, Host duy nhất đúng IP và cổng, Origin nếu có phải khớp chính xác nguồn HTTPS. Client mang token có thể không gửi Origin. Giữ trang báo cáo ở `no-referrer`. Chrome gửi Origin null khi gửi biểu mẫu HTML gốc. Chỉ chấp nhận trường hợp này trên POST biểu mẫu xóa ngày hoặc tuần đúng đường dẫn, kiểu nội dung và các trường Fetch Metadata duy nhất xác nhận điều hướng tài liệu cùng nguồn. Vẫn bắt buộc mọi bước kiểm tra ở [bộ xử lý xóa](../../../server/report_ui.py). Từ chối Origin null ở WSS, API JSON và các đường dẫn khác.
+- Trước khi tạo DB, kiểm tra chuỗi chứng chỉ, thời hạn và SAN kiểu IP khớp chính xác IP Server. Với loopback, tiếp tục yêu cầu cả tên localhost và IPv4 127.0.0.1. TLS tối thiểu 1.2, một worker, tắt proxy headers, access log và telemetry.
+
+### Chuẩn bị khi có Lab được cấp quyền
+
+Dùng **một DB mới** trong thư mục riêng của Lab, cấp bảy khóa độc lập qua môi trường quản trị như mục [chạy cục bộ](#chạy-lại-trên-máy-lab). Không sinh lại khóa khi mở DB đã có. Chuẩn bị CA và chứng chỉ cho đúng địa chỉ trước khi khởi tạo. Với thử nghiệm dùng một lần, gọi `generate(root / "tls", lan_ip=os.environ["OGK_LAB_IP"])` trong [tiện ích TLS](../../../tools/lab_tls.py), chuyển khóa riêng CA khỏi thư mục TLS như ví dụ bên dưới. Không cài CA toàn hệ thống. Chỉ chuyển chứng chỉ CA công khai và dấu vân tay chứng chỉ lá qua kênh được tin cậy. Dùng hồ sơ trình duyệt Lab riêng và kiểm tra chứng chỉ, không bỏ qua lỗi TLS.
+
+Ví dụ Bash dùng các biến chứa đường dẫn tuyệt đối và địa chỉ đã xác minh. `--init` tạo DB và thoát, không nhận kết nối. `--serve` chỉ dùng trên máy Server đã được cấp phép. Nếu phụ huynh dùng máy Server làm Dashboard, khai báo chính IP riêng đó như một peer được phép. Dừng bằng Ctrl+C và kiểm tra cổng đã đóng.
+
+```bash
+args=(--db "$LAB/family.db" --tls-dir "$LAB/tls" --port 8443
+      --lab-ip "$OGK_LAB_IP" --allow-peer "$PARENT_IP" --allow-peer "$CLIENT_IP")
+python -B -m server.runtime --init "${args[@]}"
+python -B -m tools.provision_parent --db "$LAB/family.db"
+python -B -m server.runtime --serve "${args[@]}"
+```
+
+Từ máy phụ huynh đã được phép, kiểm tra `https://<IP-Server>:8443/health` và `/ui/login`, đăng nhập, tạo hồ sơ tổng hợp và xác nhận mã ghép. Nếu IP nguồn hoặc chứng chỉ sai, dừng và kiểm tra lại cấu hình. Không tự mở quyền toàn mạng. **Core Windows và gói giao diện r5 vẫn dùng cấu hình lab loopback.** Chưa cấp khóa ký riêng cho Core qua LAN. Không dùng khóa ký gốc, khóa mẫu SCM hoặc dữ liệu trẻ thật để thử liên máy.
+
+### Kết quả kiểm thử cấu hình
+
+Ngày 12-12-2026 UTC trên nhánh `codex/ogk-handover-19899db`, macOS 26.6 arm64 25G72, Python 3.14.5, SQLite 3.54.1, pytest 9.2.0, Uvicorn 0.56.0 và Chrome headless. Tài khoản, khóa, IP và hoạt động tổng hợp. Không thử Windows Client, không đổi DNS, firewall hoặc kho tin cậy của hệ điều hành. Không chạy CI hay triển khai.
+
+[Kiểm thử đầu vào, TLS và HTTP/WSS](../../../tests/integration/test_server_lan.py) dùng khởi tạo không lắng nghe cho LAN, cặp socket cục bộ, yêu cầu ASGI mô phỏng và tiến trình thật trên loopback. [Luồng hai địa chỉ giả lập](../../../tests/integration/test_server_lan_flow.py) dùng hai listener loopback, kiểm tra chứng chỉ theo IP LAN và pin trước khi gửi dữ liệu. Fixture thay địa chỉ nguồn trong phạm vi ASGI, không dùng header do máy khách cung cấp. Trên DB trống, đăng nhập qua biểu mẫu, tạo hồ sơ, ghép đúng một lần, từ chối dùng lại mã, xuất bản và xác minh chính sách bản 1, mở lại phiên lệnh WSS. Nhật ký trả hai thay đổi đúng nguồn, bỏ qua IP khai trong header. Bộ thử dẫn xuất khóa ký theo thiết bị tại chỗ, chưa thử cấp khóa từ xa.
+
+[Dashboard](../../../tests/integration/test_dashboard_browser.py) và [báo cáo](../../../tests/integration/test_report_browser.py) chạy trong Chromium qua cùng bộ lọc. Xác nhận ghép nối, sửa lịch, ADD15, xóa có JavaScript và gửi biểu mẫu HTML gốc. Khi chưa có ACK thiết bị, báo cáo hiển thị trạng thái chờ. Dữ liệu vẫn còn nguyên nếu phiên trẻ, CSRF sai hoặc không xác nhận xóa.
+
+| Lượt | Kết quả |
+|---|---|
+| RED · `tests/integration/test_server_lan.py` | 26 lỗi trong 4,82 giây. HTTPS chấp nhận nguồn không khớp, WSS chấp nhận nguồn khác khi token hợp lệ, chưa hỗ trợ cờ LAN và chứng chỉ theo IP. |
+| GREEN · cùng tệp | 26 đạt trong 6,02 giây. Thêm kiểm tra hai địa chỉ giả lập và trường hợp bị từ chối, 48 đạt trong 8,05 giây. |
+| RED bổ sung · Chromium | 4 đạt, 1 lỗi trong 20,54 giây. Sau khi thêm quan sát chỉ ghi giá trị đúng/sai, xác nhận Chrome gửi Origin null, không gửi Referer và bộ lọc từ chối biểu mẫu trong 11,78 giây. Kiểm tra điều kiện cụ thể ban đầu thất bại trong 0,60 giây. |
+| Sửa và chạy nhóm bên dưới | 117 đạt, 1 lỗi trong 39,77 giây. Thiếu thư mục cha khi tạo chứng chỉ sai IP cho ca thử. Sửa fixture, thêm ca kiểm tra quyền xóa. Chạy lại 119/119 đạt trong 41,48 giây. |
+| Hồi quy toàn bộ · `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` | 914 đạt, 28 bỏ qua trong 146,58 giây. 26 ca cần Windows, hai ca DNS qua trình duyệt cần Linux cô lập. Sau cập nhật liên kết, `tests/contract/test_delivery_trace.py` đạt 3/3. |
+| Wheel ngoại tuyến | Dùng `tests/lab/check_installed_wheel.py`, kiểm tra đủ 175 tệp, cài tách biệt và import thành công. SHA-256 `e271be16e1ec3a34bd785d328f6ae95070a536a53d5c3ca39291c5055ad3bc92`. Không tạo bộ cài Windows từ wheel này. |
+
+```bash
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{server_lan,server_lan_flow,server_runtime,enrollment,report_browser,dashboard_browser,report_ui,parent_auth_browser,requests_auth_browser,pin_rotation}.py tests/lab/test_tls_loopback.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách SHA-256 và đường dẫn chín tệp Python thay đổi theo thứ tự `LC_ALL=C` là `d79679710f0f883019ffaa6649972fe0b531900e01cf4f2db043b20ef163dc82`. Kết quả chỉ áp dụng cho Lab cục bộ. Còn kiểm tra địa chỉ thực, kết nối từ máy thứ hai, phân tách mạng, nhận diện ứng dụng và người dùng, vòng đời khóa, tác động thật và đánh giá độc lập.
+
+## Mốc loopback ban đầu
+
 Ngày 12-12-2026 UTC, kết thúc hồi quy lúc 16:58 UTC. Nhánh `codex/ogk-handover-19899db`, đầu vào [35c910d](https://github.com/techeback-ctrl/OpenGuard/commit/35c910d738960d78aed7bea8dfa931fc9406d985), Constitution v0.1.34. [Mapping task và FR/AC](../../../specs/001-openguard-kids-mvp/traceability.md#p1-bàn-giao--server-chạy-ở-tiến-trình-riêng).
 
 ## Chạy lại trên máy lab

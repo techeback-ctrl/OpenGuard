@@ -5,7 +5,7 @@ import pytest
 
 from agent.sync.event_sync import EventSync
 from report_browser import Browser, find_browser
-from test_enrollment import lab as base_lab, endpoint, SESSION
+from test_enrollment import lab as base_lab, guarded_endpoint as endpoint, SESSION
 from test_offline_sync import lab, device, queue, counts
 from test_report_ui import seed, parent_path, CHILD_SESSION
 
@@ -43,3 +43,61 @@ def test_browser_mobile_parent_child_delete(lab,endpoint,device,tmp_path):
         browser.visit(origin+parent_path(device),SESSION)
         browser.wait("document.querySelector('#deletion-receipt')?.dataset.status==='confirmed'")
         assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+
+
+def test_native_form_fallback_in_guarded_browser(lab, endpoint, device, tmp_path, monkeypatch):
+    from server.lab_endpoint import LabEndpoint
+    from report_browser import wait_until
+
+    decisions, allowed = [], LabEndpoint.allows
+
+    def observe(self, scope):
+        accepted = allowed(self, scope)
+        if scope.get("method") == "POST" and scope["path"].endswith("/delete"):
+            fields = dict(scope["headers"])
+            decisions.append((accepted, b"referer" in fields))
+        return accepted
+
+    monkeypatch.setattr(LabEndpoint, "allows", observe)
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            pytest.fail("Chromium required for report form checks")
+        pytest.skip("Chromium not installed")
+    seed(lab, endpoint, device, tmp_path)
+    origin = f"https://localhost:{endpoint[0]}"
+    with Browser(binary, tmp_path/"native-profile", tmp_path/"certs"/"server.pem") as browser:
+        browser.visit(origin + parent_path(device), SESSION)
+        browser.value("document.querySelector('[name=confirmation]').click()")
+        assert browser.value("document.querySelector('#delete-form').checkValidity()")
+        # Exercise normal browser form encoding and navigation without the JS submit handler.
+        browser.value("document.querySelector('#delete-form').submit()")
+        wait_until(lambda: decisions)
+        assert decisions == [(True, False)]
+        browser.wait("document.querySelector('#deletion-receipt')?.dataset.status==='agent_pending'")
+        assert counts(lab) == (0, 0, 0)
+        assert browser.value("document.querySelector('#deletion-receipt')?.dataset.status") == "agent_pending"
+
+
+def test_native_form_metadata_cannot_replace_user_authorization(lab, endpoint, device, tmp_path):
+    import http.client
+    from contextlib import closing
+    from urllib.parse import urlencode
+    from test_report_ui import read_page, form_values
+
+    seed(lab, endpoint, device, tmp_path)
+    path = parent_path(device)
+    form = form_values(read_page(endpoint, path)[2])
+    port, context = endpoint
+    for session, csrf, confirmation, expected in (
+        (SESSION, "invalid", "yes", 403), (CHILD_SESSION, form["csrf"], "yes", 403),
+        (SESSION, form["csrf"], "no", 400),
+    ):
+        headers = {"Cookie": "session="+session, "Origin": "null", "Sec-Fetch-Site": "same-origin",
+                   "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
+                   "Content-Type": "application/x-www-form-urlencoded"}
+        body = urlencode({**form, "csrf": csrf, "confirmation": confirmation})
+        with closing(http.client.HTTPSConnection("localhost", port, context=context, timeout=5)) as conn:
+            conn.request("POST", path+"/delete", body, headers)
+            assert conn.getresponse().status == expected
+        assert counts(lab)[0] == 7

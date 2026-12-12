@@ -6,7 +6,7 @@ import pytest
 
 from report_browser import Browser,find_browser
 from test_dashboard_policy import lab,path,view
-from test_enrollment import lab as base_lab,endpoint,enrolled,enroll,SESSION
+from test_enrollment import lab as base_lab, guarded_endpoint as endpoint, enrolled, enroll, SESSION
 
 
 def visit(browser,url,marker):

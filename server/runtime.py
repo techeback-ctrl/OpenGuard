@@ -1,4 +1,4 @@
-"""Explicit single-process HTTPS/WSS Server for the disposable local Lab."""
+"""Single-process HTTPS/WSS for an isolated Lab. Loopback unless explicitly configured."""
 import argparse
 import hmac
 import ipaddress
@@ -18,13 +18,13 @@ from cryptography.x509.verification import PolicyBuilder, Store, VerificationErr
 
 from server.app import create_app
 from server.consent_crypto import ConsentCipher
+from server.lab_endpoint import LOOPBACK, LabEndpoint
 from server.private_schema import PROTECTED
 from shared.commands import valid_command_id
 from shared.policy import valid_key
 
 NAMES = ("ENROLLMENT", "CONSENT", "PARENT_AUTH", "POLICY_STORAGE",
          "POLICY_SIGNING", "COMMAND_STORAGE", "EVENT_STORAGE")
-ORIGIN = "127.0.0.1"
 
 
 def read_keys(env):
@@ -45,7 +45,7 @@ def policy_key(root, device):
     return hmac.digest(root, b"OGK-POLICY-DEVICE-V1\0" + device.encode("ascii"), "sha256")
 
 
-def local_context(directory):
+def local_context(directory, host=LOOPBACK):
     ca, leaf, key = (directory / name for name in ("ca.pem", "server.pem", "server.key"))
     if any(path.is_symlink() or not path.is_file() for path in (ca, leaf, key)):
         raise ValueError("TLS files required")
@@ -56,8 +56,9 @@ def local_context(directory):
     if len(authorities) != 1 or not chain:
         raise ValueError("one lab authority and a server certificate required")
     builder = PolicyBuilder().store(Store(authorities))
-    for subject in (x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address(ORIGIN))):
-        builder.build_server_verifier(subject).verify(chain[0], chain[1:])
+    builder.build_server_verifier(x509.IPAddress(ipaddress.ip_address(host))).verify(chain[0], chain[1:])
+    if host == LOOPBACK:
+        builder.build_server_verifier(x509.DNSName("localhost")).verify(chain[0], chain[1:])
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(leaf, key, password=lambda: b"")
@@ -83,11 +84,10 @@ def check_database(path, initialize):
             raise ValueError("full protected database required")
 
 
-def configuration(db, tls_dir, port, env, *, initialize=False):
-    if type(port) is not int or not 1024 <= port <= 65535:
-        raise ValueError("invalid local port")
+def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peers=()):
+    endpoint = LabEndpoint.parse(port, lab_ip, peers)
     keys = read_keys(env)
-    context = local_context(tls_dir)
+    context = local_context(tls_dir, endpoint.host)
     # Require the pinned protocol implementation and report calendar before touching SQLite.
     from uvicorn.protocols.websockets.websockets_sansio_impl import WebSocketsSansIOProtocol
     ZoneInfo("Asia/Ho_Chi_Minh")
@@ -98,7 +98,7 @@ def configuration(db, tls_dir, port, env, *, initialize=False):
                      policy_keys=lambda device: policy_key(signing, device),
                      policy_storage_key=keys["POLICY_STORAGE"], command_storage_key=keys["COMMAND_STORAGE"],
                      event_storage_key=keys["EVENT_STORAGE"], event_domains=("school.test", "game.test"))
-    config = uvicorn.Config(app, host=ORIGIN, port=port, workers=1, lifespan="on",
+    config = uvicorn.Config(endpoint.protect(app), host=endpoint.host, port=port, workers=1, lifespan="on",
                             ssl_context_factory=lambda *_: context, proxy_headers=False,
                             server_header=False, access_log=False, log_config=None, ws_max_size=16384,
                             ws="websockets-sansio",
@@ -110,18 +110,23 @@ def configuration(db, tls_dir, port, env, *, initialize=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Disposable OGK Lab HTTPS/WSS on 127.0.0.1 only.")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Isolated OGK Lab. Default 127.0.0.1.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--init", action="store_true", help="Create a new empty Lab DB without listening.")
     mode.add_argument("--serve", action="store_true", help="Run an existing initialized Lab DB.")
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--tls-dir", required=True, type=Path)
     parser.add_argument("--port", type=int, default=8443)
+    parser.add_argument("--lab-ip", action="append", help="One assigned private IPv4 in an authorized Lab.")
+    parser.add_argument("--allow-peer", action="append", default=[], help="One approved private IPv4 per client.")
     args = parser.parse_args()
     # Only this dedicated CLI process configures diagnostics. F4 audit is stored by the app.
     logging.disable(logging.CRITICAL)
     try:
-        config = configuration(args.db, args.tls_dir, args.port, os.environ, initialize=args.init)
+        if args.lab_ip and len(args.lab_ip) != 1:
+            raise ValueError("select exactly one Lab IP")
+        config = configuration(args.db, args.tls_dir, args.port, os.environ, initialize=args.init,
+                               lab_ip=args.lab_ip[0] if args.lab_ip else None, peers=args.allow_peer)
         if args.serve:
             uvicorn.Server(config).run()
     except (ImportError, SystemExit, ZoneInfoNotFoundError):

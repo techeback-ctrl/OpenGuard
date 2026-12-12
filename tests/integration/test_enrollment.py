@@ -49,6 +49,14 @@ def endpoint(lab, tmp_path):
     with tls_endpoint(lab[2],root) as endpoint_value:
         yield endpoint_value
 
+
+@pytest.fixture
+def guarded_endpoint(lab, tmp_path):
+    root = generate(tmp_path / "certs")
+    with tls_endpoint(lab[2], root, check_origin=True) as value:
+        yield value
+
+
 def post(endpoint, route, payload, headers=None):
     port, ctx = endpoint
     conn = http.client.HTTPSConnection("localhost", port, context=ctx, timeout=5)

@@ -1,4 +1,4 @@
-"""Disposable loopback-only TLS lab; never install the generated CA."""
+"""Disposable synthetic Lab certificates. Never install the generated CA globally."""
 import hashlib
 import hmac
 import socket
@@ -7,7 +7,13 @@ import subprocess
 from pathlib import Path
 
 
-def generate(directory):
+def generate(directory, *, lan_ip=None):
+    host, san = "localhost", "DNS:localhost,IP:127.0.0.1"
+    if lan_ip is not None:
+        from server.lab_endpoint import private_ipv4
+
+        host = private_ipv4(lan_ip)
+        san = "IP:" + host
     root = Path(directory)
     root.mkdir(mode=0o700, exist_ok=False)
     def openssl(*args):
@@ -21,11 +27,11 @@ def generate(directory):
             "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     openssl("req", "-new", "-newkey", "rsa:2048", "-nodes",
             "-keyout", "server.key", "-out", "server.csr",
-            "-subj", "/CN=localhost")
+            "-subj", "/CN=" + host)
     # Strict clients need the issuer key ID even when the CLI omits defaults.
     (root / "extensions").write_text(
         "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n"
-        "subjectAltName=DNS:localhost,IP:127.0.0.1\n"
+        f"subjectAltName={san}\n"
         "basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n")
     openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem",
             "-CAkey", "ca.key", "-CAcreateserial", "-days", "1",

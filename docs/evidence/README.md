@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao · Server cho mạng LAN cô lập
+
+[Biên bản và tham số Server](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cho T014/T025 và các luồng phụ huynh, ghép nối, chính sách, WSS, nhật ký. Đã thử TLS thật trên kênh cục bộ, mô phỏng hai địa chỉ nguồn và kiểm tra Chromium. Hồi quy 914 đạt, 28 bỏ qua. Mặc định vẫn chỉ nhận kết nối loopback. Chưa thử truy cập giữa hai máy hay cài đặt Core.
+
 ## P1 và P4 bàn giao · Làm mới phiên thiết bị
 
 [Biên bản T015/T026](device-enrollment/README.md#thời-hạn-sau-khi-đổi-token) kiểm tra hạn access 15 phút và hạn refresh 30 ngày tính từ lần cấp hoặc đổi thành công. Ghi nhận một lần bắt tay WSS hết thời gian. Chạy lại cả nhóm đạt 110/110 mà không đổi ngưỡng. Nghiệm thu vòng đời cài đặt trên Windows Client và đánh giá độc lập còn mở.

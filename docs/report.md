@@ -10,7 +10,7 @@ Phụ huynh cần quản lý thời gian theo từng máy, nhận yêu cầu c�
 
 Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai thiết bị giả lập thuộc cùng một hồ sơ dùng khóa chính sách khác nhau. Phụ huynh duyệt lại cùng một yêu cầu hai lần. Thiết bị đích chỉ nhận thêm **900 giây một lần** trong sổ lệnh thử. Báo cáo tuần ghi một truy vấn cho thiết bị thứ nhất và không có truy vấn cho thiết bị thứ hai. Sau khi Server khởi động lại, hai thiết bị, chính sách và năm mục nhật ký vẫn đọc được.
 
-Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
+Đây là một Server chạy thành tiến trình riêng với HTTPS/WSS trên cùng máy. Trong phép thử tiếp theo, hai đầu kết nối TLS trên loopback mô phỏng hai IP riêng. Server từ chối máy ngoài danh sách ở tầng ứng dụng. Chưa có phép đo liên máy hoặc bằng chứng rằng một máy Windows cài mới đã hạn chế rồi khôi phục được ứng dụng và Internet.
 
 [Video web và chỉ mục mười cảnh](evidence/final-product-acceptance.md#video-web-trong-lab) ghi một lần chạy riêng có hai phiên Chrome và một thiết bị giả lập. Sau khi phụ huynh duyệt yêu cầu, màn hình hiện chờ Agent xác nhận. Biên nhận WSS cho biết thiết bị được cộng 900 giây. Sau lệnh khóa và mở khóa thủ công, số giây đã cộng không thay đổi. Báo cáo của hai bên cùng ghi nhận 180 giây dùng ứng dụng, ba truy vấn DNS, một lần chặn ứng dụng và một lần chặn miền. Các chỉ số lấy từ sự kiện mẫu qua API.
 
@@ -21,7 +21,7 @@ Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai 
 | Thành phần | Trách nhiệm và mã nguồn | Điểm cần phân biệt khi thử |
 |---|---|---|
 | Dashboard phụ huynh | [Đăng nhập](../server/auth_ui.py), [hồ sơ](../server/profile_ui.py), [chính sách](../server/parent_policy_api.py), [yêu cầu](../server/request_ui.py) và [báo cáo](../server/report_ui.py) | Server kiểm tra phiên, quyền sở hữu ở truy vấn và CSRF khi ghi. Chọn một máy để cấp thêm thời gian. |
-| OGK-Server | [FastAPI và Uvicorn](../server/runtime.py), [SQLite WAL và migration](../server/db.py) | Một tiến trình phục vụ HTTPS và WSS. Bản lab chỉ nghe tại 127.0.0.1, cổng mặc định 8443. Lớp DB này dùng trực tiếp sqlite3. |
+| OGK-Server | [FastAPI và Uvicorn](../server/runtime.py), [SQLite WAL và migration](../server/db.py) | Một tiến trình phục vụ HTTPS và WSS. Mặc định nghe tại 127.0.0.1:8443. [Chế độ LAN](evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cần một IPv4 riêng, chứng chỉ đúng IP và từng địa chỉ máy khách được phép. Lớp DB này dùng trực tiếp sqlite3. |
 | Core Service | [Ghép nối và vòng đời](../agent/service/product.py), [đồng bộ](../agent/sync/), [đếm giờ](../agent/time/), [DNS](../agent/dns/) | Thiết kế đặt Core dưới LocalSystem. Phần thử SCM chỉ dùng dịch vụ của lab và đầu mối mạng cục bộ. |
 | Status UI và Góc của em | [Ứng dụng Windows](../agent/tray/product.py), giao tiếp với Core qua Named Pipe | Tại mốc 0530f65 hai cửa sổ còn chung tiến trình. [Bản cập nhật I-01](evidence/windows-agent-integration/README.md#tiến-trình-góc-của-em) tách Góc của em bằng spawn. Cần xác minh cả ba tiến trình và quyền Standard User trên Windows Client. |
 

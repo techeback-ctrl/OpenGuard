@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 bàn giao · T014/T025, T010/T021, T013/T024, T060/T068.** [Cấu hình Server LAN](../../docs/evidence/server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) cho IP riêng và máy khách được chỉ định. Đã thử bắt tay và hai địa chỉ giả lập qua loopback. Giao tiếp với Windows Client thật và cấp khóa riêng cho từng Agent còn mở.
+
 > **T015/T026 · FR/AC-039.** [Thời hạn sau khi đổi token](../../docs/evidence/device-enrollment/README.md#thời-hạn-sau-khi-đổi-token) được kiểm tra cùng giao dịch lưu thông tin xác thực theo Q4-B. Còn thử nghiệm xoay, thu hồi và ghép lại trong vòng đời Windows thực.
 
 > **P1 và P4 bàn giao · T010/T021, T015/T026, T054/T062, T057/T065 và T076/T083.** [Xác minh lại sự đồng ý](../../docs/evidence/device-enrollment/README.md#xác-minh-đồng-ý-khi-kết-nối-lại) trong giao dịch nhận dữ liệu. Đã thử khóa sai, biên nhận hỏng và hồ sơ đổi chủ khi kết nối lại trong Lab cục bộ. Chưa đóng task.

@@ -81,12 +81,15 @@ def shutdown(server, worker, errors):
 
 
 @contextmanager
-def tls_endpoint(app, root, *, select_certificate=None):
+def tls_endpoint(app, root, *, select_certificate=None, check_origin=False):
     context = ssl.create_default_context(cafile=str(root/"ca.pem"))
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
+        if check_origin:
+            from server.lab_endpoint import LabEndpoint
+            app = LabEndpoint.parse(port).protect(app)
         config = uvicorn.Config(app, ssl_certfile=str(root/"server.pem"),
                                 ssl_keyfile=str(root/"server.key"), lifespan="off",
                                 access_log=False, proxy_headers=False, timeout_graceful_shutdown=GRACEFUL_SECONDS)
