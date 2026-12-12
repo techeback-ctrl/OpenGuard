@@ -1,0 +1,45 @@
+"""Actual Chromium policy editing against synthetic HTTPS/SQLite server."""
+import json
+import os
+
+import pytest
+
+from report_browser import Browser,find_browser
+from test_dashboard_policy import lab,path,view
+from test_enrollment import lab as base_lab,endpoint,enrolled,SESSION
+
+
+def visit(browser,url,marker):
+    result = browser.call("Network.setCookie",name="session",value=SESSION,url=url,
+                          secure=True,httpOnly=True,sameSite="Lax")
+    assert result["success"]
+    browser.call("Page.navigate",url=url)
+    browser.wait("location.href==="+json.dumps(url)+" && document.readyState==='complete' && "+marker)
+
+
+def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS")=="true":
+            pytest.fail("Chromium required for dashboard CI")
+        pytest.skip("Chromium not installed")
+    device = enrolled(lab,endpoint)
+    origin = f"https://localhost:{endpoint[0]}"
+    with Browser(binary,tmp_path/"dashboard-profile",tmp_path/"certs"/"server.pem") as browser:
+        browser.mobile()
+        visit(browser,origin+"/ui/parent","document.querySelector('[data-device]')")
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+        visit(browser,origin+"/ui"+path(device),"document.querySelector('#policy-fields') && !document.querySelector('#policy-fields').disabled")
+        assert browser.value("document.querySelectorAll('[data-slot]').length")==336
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+        browser.value("document.querySelector('#weekday').value='1800';document.querySelector('#weekend').value='3600'")
+        browser.value("document.querySelector('[data-slot=\"0\"]').checked=false")
+        browser.value("document.querySelector('#add-domain').click()")
+        browser.value("document.querySelector('[name=domain]').value='game.test';document.querySelector('[name=domain-action]').value='block'")
+        browser.value("document.querySelector('#confirm-policy').click();document.querySelector('#publish-policy').click()")
+        browser.wait("document.querySelector('#policy-status').dataset.version==='1'")
+        value = view(endpoint,device)[1]["policy"]
+        assert value["quota"]=={"weekday_sec":1800,"weekend_sec":3600}
+        assert value["schedule"]=="0"+"1"*335
+        assert value["domain_rules"]==[{"domain":"game.test","include_subdomains":True,"action":"block"}]
+        assert value["safety_constraints"]=={"nt6_required":True}

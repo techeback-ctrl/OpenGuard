@@ -1,9 +1,12 @@
 """HTTPS, bounded strict JSON and parent-scoped policy endpoints."""
 from fastapi import Request
+from fastapi.responses import HTMLResponse
+from string import Template
+from server.report_views import ROOT,esc
 
 from server.device_api import read_object
 from server.enrollment_api import reply
-from server.report_ui import safe
+from server.report_ui import safe,HEADERS
 
 
 def register_parent_policy(app,editor):
@@ -24,3 +27,15 @@ def register_parent_policy(app,editor):
         code,value = editor.write(request.cookies.get("session"),csrf,device_id,data,
                                   request.client.host if request.client else None)
         return reply(value,code)
+
+
+    @app.get("/ui/parent/devices/{device_id}/policy")
+    async def page(request: Request,device_id: str):
+        if not safe(request):
+            return reply(status=403)
+        session = request.cookies.get("session")
+        code,_ = editor.read(session,device_id)
+        if code!=200:
+            return reply(status=code)
+        html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
+        return HTMLResponse(html.substitute(device=esc(device_id),csrf=esc(editor.enrollment.csrf(session))),headers=HEADERS)

@@ -50,7 +50,8 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         auth = DeviceAuth(db_path)
         register_enrollment(app, enrollment, auth)
         register_devices(app, Devices(db_path))
-        register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None)
+        register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
+                           policy_enabled=policy_keys is not None)
         if event_storage_key is not None:
             events = Events(db_path, event_storage_key, event_domains)
             app.state.retention_scheduler = server_retention(events, retention_interval)

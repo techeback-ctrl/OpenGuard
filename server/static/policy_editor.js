@@ -1,0 +1,108 @@
+"use strict";
+(() => {
+  const root = document.getElementById("policy-editor");
+  if (!root) return;
+  const form = document.getElementById("policy-form");
+  const fields = document.getElementById("policy-fields");
+  const status = document.getElementById("policy-status");
+  const route = "/parent/devices/"+encodeURIComponent(root.dataset.device)+"/policy";
+  const byId = id => document.getElementById(id);
+  let version = null, busy = false, generation = 0;
+  const days = ["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"];
+  function schedule(bits) {
+    const target = byId("schedule"); target.replaceChildren();
+    days.forEach((day,index) => {
+      const section = document.createElement("details");
+      const summary = document.createElement("summary"); summary.textContent = day; section.append(summary);
+      const grid = document.createElement("div"); grid.className = "slots";
+      for(let slot=0;slot<48;slot++){
+        const label = document.createElement("label");
+        const input = document.createElement("input"); input.type="checkbox";
+        input.dataset.slot=String(index*48+slot); input.checked=bits[index*48+slot]==="1";
+        const time = String(Math.floor(slot/2)).padStart(2,"0")+":"+(slot%2?"30":"00");
+        label.append(input,document.createTextNode(" "+time)); grid.append(label);
+      }
+      const bar = document.createElement("div"); bar.className="toolbar";
+      for(const allowed of [true,false]){
+        const button=document.createElement("button");button.type="button";
+        button.textContent=allowed?"Cho phép cả ngày":"Bỏ chọn cả ngày";
+        button.addEventListener("click",()=>grid.querySelectorAll("input").forEach(input=>input.checked=allowed));
+        bar.append(button);
+      }
+      section.append(bar,grid);target.append(section);
+    });
+  }
+  function addRule(kind,value={}) {
+    const target=byId(kind==="app"?"apps":"domains");
+    if(target.children.length>=256)return;
+    const row=byId(kind+"-template").content.firstElementChild.cloneNode(true);
+    if(kind==="app"){
+      row.querySelector("[name=app-name]").value=value.name||"";
+      row.querySelector("[name=app-hash]").value=value.sha256||"";
+      row.querySelector("[name=app-action]").value=value.action||"block";
+    }else{
+      row.querySelector("[name=domain]").value=value.domain||"";
+      row.querySelector("[name=domain-action]").value=value.action||"block";
+      row.querySelector("[name=subdomains]").checked=value.include_subdomains!==false;
+    }
+    row.querySelector("[data-remove]").addEventListener("click",()=>row.remove());
+    target.append(row);
+  }
+  function render(model) {
+    if(model.device_id!==root.dataset.device||!Number.isSafeInteger(model.version))throw new Error("revision");
+    version=model.version;
+    const policy=model.policy;
+    byId("weekday").value=policy?policy.quota.weekday_sec:"";
+    byId("weekend").value=policy?policy.quota.weekend_sec:"";
+    schedule(policy?policy.schedule:"1".repeat(336));
+    byId("apps").replaceChildren(); byId("domains").replaceChildren();
+    if(policy){
+      policy.app_rules.forEach(rule=>addRule("app",rule));
+      policy.domain_rules.forEach(rule=>addRule("domain",rule));
+    }
+    byId("confirm-policy").checked=false;
+    fields.disabled=false;
+    status.dataset.version=String(version);
+    status.textContent=policy?"Revision "+version+" đã xuất bản; chưa xác nhận Agent áp dụng.":"Chưa có policy. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
+  }
+  function draft() {
+    const read=(row,name)=>row.querySelector("[name="+name+"]").value;
+    return {expected_version:version,
+      quota:{weekday_sec:byId("weekday").valueAsNumber,weekend_sec:byId("weekend").valueAsNumber},
+      schedule:[...document.querySelectorAll("[data-slot]")].map(input=>input.checked?"1":"0").join(""),
+      app_rules:[...byId("apps").children].map(row=>({name:read(row,"app-name"),sha256:read(row,"app-hash"),action:read(row,"app-action")})),
+      domain_rules:[...byId("domains").children].map(row=>({domain:read(row,"domain").trim().toLowerCase(),action:read(row,"domain-action"),include_subdomains:row.querySelector("[name=subdomains]").checked}))};
+  }
+  async function load() {
+    const epoch=++generation;
+    try{
+      const response=await fetch(route,{credentials:"same-origin",cache:"no-store"});
+      if(!response.ok)throw new Error("rejected");
+      const model=await response.json();
+      if(epoch===generation)render(model);
+    }catch(_){if(epoch===generation)status.textContent="Không tải được policy. Hãy tải lại trang.";}
+  }
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy||fields.disabled||version===null||!form.checkValidity())return;
+    const value=draft(),epoch=generation;busy=true;fields.disabled=true;
+    status.textContent="Đang xuất bản...";
+    try{
+      const response=await fetch(route,{method:"POST",credentials:"same-origin",cache:"no-store",
+        headers:{"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},body:JSON.stringify(value)});
+      if(epoch!==generation)return;
+      if(response.status===409){status.textContent="Revision đã thay đổi. Tải lại trước khi chỉnh sửa.";return;}
+      if(response.status===400){fields.disabled=false;status.textContent="Cấu hình không hợp lệ. Kiểm tra từng trường.";return;}
+      if(!response.ok)throw new Error("rejected");
+      const model=await response.json();
+      if(epoch===generation)render(model);
+    }catch(_){if(epoch===generation)status.textContent="Chưa xác minh được kết quả. Tải lại policy trước khi gửi lại.";}
+    finally{busy=false;}
+  });
+  byId("add-app").addEventListener("click",()=>addRule("app"));
+  byId("add-domain").addEventListener("click",()=>addRule("domain"));
+  window.addEventListener("offline",()=>{generation++;fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
+  window.addEventListener("pagehide",()=>{generation++;fields.disabled=true;form.reset();byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
+  window.addEventListener("pageshow",event=>{if(event.persisted)load();});
+  load();
+})();

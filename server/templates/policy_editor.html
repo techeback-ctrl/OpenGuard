@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chính sách thiết bị | OpenGuard Kids</title>
+<link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"><script defer src="/ui/dashboard-assets/policy_editor.js"></script></head>
+<body><header><a class="brand" href="/ui/parent">OGK · OpenGuard Kids</a><span>Phụ huynh</span></header>
+<main id="policy-editor" data-device="$device" data-csrf="$csrf">
+<nav><a href="/ui/parent">Quay về danh sách thiết bị</a></nav>
+<p class="eyebrow">CHÍNH SÁCH THIẾT BỊ</p><h1>Cấu hình quản lý</h1><p class="identifier">$device</p>
+<p id="policy-status" role="status" aria-live="polite">Đang tải chính sách hiện hành...</p>
+<noscript>Trình chỉnh sửa cần JavaScript cục bộ để kiểm tra và gửi chính sách.</noscript>
+<form id="policy-form"><fieldset id="policy-fields" disabled>
+<section class="panel"><h2>Hạn mức sử dụng</h2><p>Giây mỗi ngày · 3600 giây = 1 giờ. Quota riêng cho thiết bị.</p>
+<div class="two"><label>Ngày thường <input id="weekday" type="number" min="0" max="86400" step="1" required></label>
+<label>Cuối tuần <input id="weekend" type="number" min="0" max="86400" step="1" required></label></div></section>
+<section class="panel"><h2>Lịch tuần</h2><p>Múi giờ Việt Nam UTC+7 · Mỗi ô 30 phút; tích để cho phép sử dụng.</p>
+<div id="schedule"></div></section>
+<section class="panel"><h2>Quản lý ứng dụng</h2><p>Tên tệp và SHA-256 (64 ký tự hex). Chỉ thiết lập cho phạm vi đã đồng ý.</p>
+<div id="apps"></div><button type="button" id="add-app">Thêm ứng dụng</button></section>
+<section class="panel"><h2>Lọc tên miền</h2><p>Chỉ tên miền, không URL hoặc nội dung truy cập. Chế độ Lab sử dụng tên miền giả lập.</p>
+<div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
+<section class="panel"><h2>Ngoại lệ an toàn NT6</h2><p>Luôn ưu tiên tài nguyên an toàn và giáo dục. Không cho phép vô hiệu hóa NT6.</p>
+<label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>
+<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></section>
+</fieldset></form>
+<template id="app-template"><div class="rule"><label>Tên tệp <input name="app-name" maxlength="128" required></label>
+<label>SHA-256 <input name="app-hash" pattern="[a-f0-9]{64}" minlength="64" maxlength="64" required></label>
+<label>Hành động <select name="app-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
+<button type="button" data-remove>Xóa dòng</button></div></template>
+<template id="domain-template"><div class="rule"><label>Tên miền <input name="domain" maxlength="253" required></label>
+<label>Hành động <select name="domain-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
+<label><input name="subdomains" type="checkbox" checked> Bao gồm miền con</label>
+<button type="button" data-remove>Xóa dòng</button></div></template>
+</main><footer>Policy đã xuất bản không đồng nghĩa Agent đã áp dụng. Quyền NT6 luôn được giữ.</footer></body></html>
