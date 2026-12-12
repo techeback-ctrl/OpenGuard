@@ -16,6 +16,8 @@
 
 ## Runtime supplement — Agent product pairing and credential storage (2026-12-12, Lab candidate)
 
+Khi [mất mạng giữa lần làm mới phiên](docs/evidence/offline-refresh/README.md), Core xóa access token khỏi bộ cấp phiên. Core chỉ giữ trong RAM một giá trị SHA-256 của token vừa gián đoạn để nhận biết phản hồi từ chối đến muộn. Xóa giá trị khi làm mới thành công, mất tin cậy hoặc kết thúc tiến trình. Giá trị này không dùng để xác thực hay gia hạn chính sách, không ghi ra DB, log hoặc IPC. Quyền thu thập và hạn chế vẫn phụ thuộc mốc chính sách đã xác minh, phạm vi và hiển thị.
+
 Existing enrollment/Device/DeviceCredential purposes retained. [Receipt](docs/evidence/windows-agent-integration/README.md). No ActivityEvent expansion or hardware fingerprint collection. Core vault contains a random 32-byte pseudonymous installation fingerprint, existing device/child IDs and refresh credential, AES-GCM encrypted with an independent DPAPI-protected key and private ACL, bound to configured TLS origin/pin. Access credential and rotation deadline only in core memory. Pairing code exists transiently in UI and exact setup IPC, cleared on submit; no plaintext file, log or command-line credential. Setup IPC returns only state, paired flag, device ID, runtime phase, heartbeat status, confirmed policy revision, reason and DNS listener readiness. No credential, SID history, app path, browsing, contents or new activity events. No browser/Tray storage of tokens; operator normal uninstall/approved state cleanup and future credential revocation/re-pair lifecycle remain final gates. Scope and worker failure release visible quota restriction; no hidden monitoring.
 
 

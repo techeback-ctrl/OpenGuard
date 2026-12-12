@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> **T031/T037, T057/T065, T058/T066.** [Mất mạng khi refresh](../../docs/evidence/offline-refresh/README.md) kiểm tra giới hạn 72 giờ từ lần xác thực chính sách và không cấp lại thời gian. Mất mạng và reboot thật trên Windows Client còn mở.
+
 > **P4 bàn giao · T076/T083, T057/T065.** [Kiểm kê Agent](../../docs/evidence/privacy-inventory/README.md#agent-lab) so sánh SQLite và danh mục, kiểm tra cấu trúc bên trong dữ liệu mã hóa, thử thay đổi schema và lô lỗi. Chưa nghiệm thu DPAPI, quyền hệ thống hoặc toàn bộ AC-030.
 
 > **T056/T064, T075/T082, T076/T083.** [Dọn biên nhận Agent và nối lại WSS](../../docs/evidence/command-retention/README.md) theo Q4-G, có kiểm tra thời gian, phạm vi và lỗi giao dịch. Nghiệm thu lưu trữ toàn hệ thống và Windows còn mở.

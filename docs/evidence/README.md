@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1/P2 bàn giao — Mất mạng khi làm mới phiên
+
+[Kiểm thử tại 780 giây và 72 giờ](offline-refresh/README.md) cho T031/T037, T057/T065, T058/T066. Agent giữ mốc cũ khi gián đoạn kết nối, không gia hạn, kiểm tra độc lập việc từ chối phiên, mất hiển thị và khôi phục kết nối.
+
 ## P4 bàn giao — Kiểm kê SQLite của Agent
 
 [T076/T083, FR-030/AC-030](privacy-inventory/README.md#agent-lab) bổ sung bốn tệp DB, chín bảng, 23 cột, thử giá trị nhạy cảm trên WAL/SHM và kiểm tra lô chờ đồng bộ trước khi gửi. Bên cấp khóa và ACL Windows dùng mô phỏng.

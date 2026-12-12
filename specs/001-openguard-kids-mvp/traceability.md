@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+## Q2 — Mất kết nối trong lúc làm mới phiên thiết bị
+
+FR-012/AC-012 (T057/T065), FR-013/AC-013 (T058/T066), FR-014/AC-014 (T031/T037). [Bài kiểm thử](../../tests/unit/test_quota_refresh_outage.py) · [biên bản](../../docs/evidence/offline-refresh/README.md). Đồng hồ giả, quota và cache SQLite thật, mất mạng, hết hạn, phản hồi đến muộn, từ chối hoặc mất phạm vi. Còn thiếu kiểm tra người dùng có nhận được thông báo và tác động thực tế trên Windows.
+
 ## P4 bàn giao — Dữ liệu Agent
 
 T076/T083, FR-030/AC-030 và T057/T065, FR-012/AC-012. [Kiểm thử kho thật với Windows mô phỏng](../../tests/contract/test_agent_inventory.py) đối chiếu [các cột Agent](../../PRIVACY.md#agent-sqlite-columns-in-the-lab) và [biên bản](../../docs/evidence/privacy-inventory/README.md#agent-lab). Phần liên quan 2D.2-30 và DM02/03/06. Không nâng kết quả kiểm thử cục bộ thành nghiệm thu PQG.

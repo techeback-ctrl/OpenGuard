@@ -1,6 +1,10 @@
 """Single serialized enrollment/rotation owner; access token stays in memory."""
+from contextlib import contextmanager
+import errno
+import hashlib
 import http.client
 import re
+import socket
 import sqlite3
 import ssl
 import time
@@ -14,6 +18,8 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 REFRESH_EARLY=120
 RETRY_SECONDS=10
 FIELDS={"device_id","child_id","refresh_token"}
+NETWORK_ERRORS = {errno.ENETDOWN, errno.ENETUNREACH, errno.ENETRESET, errno.EHOSTUNREACH,
+                  errno.ECONNREFUSED, errno.ECONNRESET, errno.ECONNABORTED, errno.ETIMEDOUT}
 
 
 def valid_record(value):
@@ -45,6 +51,7 @@ class Credentials:
         if self.record is not None and not valid_record(self.record):
             raise ValueError("invalid protected credential record")
         self.token=None
+        self._interrupted = self._on_loss = None
         self.due,self.retry,self.last_tick=0,0,None
         self.state="unpaired" if self.record is None else "paired"
 
@@ -57,28 +64,65 @@ class Credentials:
         with self.lock:
             return {k:self.record[k] for k in ("device_id","child_id")} if self.record else None
 
-    def _fail(self,state,started):
+    @contextmanager
+    def watch_trust(self, on_loss):
+        """Single policy worker. Report trust loss even during an in-flight heartbeat."""
+        with self.lock:
+            if self._on_loss is not None or not callable(on_loss):
+                raise ValueError("one credential trust observer required")
+            self._on_loss = on_loss
+        try:
+            yield
+        finally:
+            with self.lock:
+                self._on_loss = None
+
+    def policy_access(self, device, child):
+        with self.lock:
+            if self.scope() != {"device_id": device, "child_id": child}:
+                return None, False
+            token = self()
+            return token, self.state == "offline" and self._interrupted is not None
+
+    def _lose_trust(self):
+        self._interrupted = None
+        if self._on_loss is not None:
+            self._on_loss()
+
+    def _fail(self,state,started,*,transport_loss=False):
+        if transport_loss and self.token is not None and self.record is not None:
+            self._interrupted = hashlib.sha256(self.token.encode("ascii")).digest()
         self.token=None
         self.state=state
         self.retry=started+RETRY_SECONDS
+        if not transport_loss or self._interrupted is None:
+            self._lose_trust()
 
     def _exchange(self,route,data,started):
         old=self.record
         try:
             value=self.transport.enrollment(route,data)
+        except RemoteRejected as error:
+            state=("reauthorize" if old else "unpaired") if error.status in (400,401,403) else "offline"
+            return self._fail(state,started)
+        except (ssl.SSLError,InvalidResponse,ValueError,TypeError,KeyError):
+            return self._fail("untrusted",started)
+        except OSError as error:
+            # Opening a missing or inaccessible trust file can also raise OSError.
+            loss = isinstance(error, (ConnectionError, TimeoutError, socket.gaierror))
+            return self._fail("offline", started, transport_loss=loss or error.errno in NETWORK_ERRORS)
+        except http.client.HTTPException:
+            return self._fail("untrusted",started)
+        try:
             record=reply_record(value,old)
             self.vault.save(old,record)
             self.record=record
             self.token=value["access_token"]
+            self._interrupted = None
             self.due=started+900-REFRESH_EARLY
             self.state="connected"
-        except RemoteRejected as error:
-            state=("reauthorize" if old else "unpaired") if error.status in (400,401,403) else "offline"
-            self._fail(state,started)
-        except (ssl.SSLError,InvalidResponse,ValueError,TypeError,KeyError,sqlite3.Error):
+        except (OSError,InvalidResponse,ValueError,TypeError,KeyError,sqlite3.Error):
             self._fail("untrusted",started)
-        except (OSError,http.client.HTTPException):
-            self._fail("offline",started)
 
     def pair(self,code,consent):
         with self.lock:
@@ -92,9 +136,13 @@ class Credentials:
 
     def reject(self,token):
         with self.lock:
-            if token==self.token:
+            if not isinstance(token,str) or not TOKEN.fullmatch(token):
+                return
+            if token==self.token or hashlib.sha256(token.encode("ascii")).digest()==self._interrupted:
                 self.token=None
                 self.due=0
+                self.state="paired"
+                self._lose_trust()
 
     def __call__(self):
         with self.lock:

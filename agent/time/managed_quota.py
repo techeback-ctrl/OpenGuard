@@ -1,4 +1,7 @@
-"""Product-only credential gate; original synthetic quota accounting unchanged."""
+"""Retain a verified offline policy only during a scoped refresh transport outage."""
+from contextlib import nullcontext
+
+from agent.sync.credentials import Credentials
 from agent.time.native_runtime import NativeQuota
 
 
@@ -34,16 +37,28 @@ class ManagedQuota(NativeQuota):
         if self.activity is not None:
             self.activity.discard()
 
+    def _trust_lost(self):
+        self.runtime.invalidate("credential_unavailable")
+        self.clear("credential_unavailable")
+
     def sync(self,stop,credentials):
-        missing=False
-        while not stop.is_set():
-            token=credentials()
-            if token is None:
-                if not missing:
-                    self.runtime.invalidate("credential_unavailable")
-                self.clear("credential_unavailable")
-                missing=True
-            else:
-                self.network(token)
-                missing=False
-            stop.wait(1)
+        managed = isinstance(credentials, Credentials)
+        watch = credentials.watch_trust(self._trust_lost) if managed else nullcontext()
+        missing = False
+        with watch:
+            while not stop.is_set():
+                if managed:
+                    cache = self.runtime.engine.cache
+                    token, interrupted = credentials.policy_access(cache.device, cache.child)
+                else:
+                    token, interrupted = credentials(), False
+                if token is not None:
+                    self.network(token)
+                    missing = False
+                elif not interrupted:
+                    if not missing:
+                        self.runtime.invalidate("credential_unavailable")
+                    self.clear("credential_unavailable")
+                    missing = True
+                # The sampler still checks clock expiry, UI visibility and scope every tick.
+                stop.wait(1)
