@@ -89,7 +89,7 @@ def tls_endpoint(app, root):
         port = listener.getsockname()[1]
         config = uvicorn.Config(app, ssl_certfile=str(root/"server.pem"),
                                 ssl_keyfile=str(root/"server.key"), lifespan="off",
-                                access_log=False, timeout_graceful_shutdown=GRACEFUL_SECONDS)
+                                access_log=False, proxy_headers=False, timeout_graceful_shutdown=GRACEFUL_SECONDS)
         server = uvicorn.Server(config)
         errors = []
         worker = threading.Thread(target=run_server,args=(server,listener,errors),

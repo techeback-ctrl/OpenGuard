@@ -26,13 +26,17 @@ from server.privacy import create_private_app
 from server.dashboard_ui import register_dashboard
 from server.parent_policy import ParentPolicies
 from server.parent_policy_api import register_parent_policy
+from server.parent_auth_schema import PARENT_AUTH_MIGRATION
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
                policy_keys=None, policy_storage_key=None, command_storage_key=None,
-               event_storage_key=None, event_domains=None, retention_interval=60):
+               event_storage_key=None, event_domains=None, retention_interval=60, parent_auth_key=None):
     _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,
                      command_storage_key, event_storage_key, event_domains)
+    if parent_auth_key is not None and (db_path is None or not isinstance(parent_auth_key,bytes)
+            or len(parent_auth_key)!=32 or parent_auth_key in (enrollment_key,policy_storage_key,command_storage_key,event_storage_key)):
+        raise ValueError("distinct explicit parent authentication key and database required")
     commands = None
     app = create_private_app(docs_url=None, redoc_url=None, openapi_url=None,
                              lifespan=retention_lifespan)
@@ -45,7 +49,7 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         if device_lookup is not None:
             raise ValueError("external lookup cannot override database identity")
         device_lookup,commands = register_database(app,db_path,enrollment_key,consent_cipher,
-            policy_keys,policy_storage_key,command_storage_key,event_storage_key,event_domains,retention_interval)
+            policy_keys,policy_storage_key,command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key)
     if commands is None:
         register_channel(app, device_lookup)
     else:
@@ -54,15 +58,22 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
 
 
 def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,policy_storage_key,
-                      command_storage_key,event_storage_key,event_domains,retention_interval):
+                      command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key):
     enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
     with closing(connect(db_path)) as db:
-        migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION, COMMAND_MIGRATION, EVENT_MIGRATION))
+        chain = MIGRATIONS + (ACCESS_MIGRATION,BINDING_MIGRATION,COMMAND_MIGRATION,EVENT_MIGRATION)
+        migrate(db,chain+(PARENT_AUTH_MIGRATION,) if parent_auth_key is not None else chain)
     auth = DeviceAuth(db_path)
     register_enrollment(app, enrollment, auth)
     register_devices(app, Devices(db_path))
     register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
-                       policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None)
+                       policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None,
+                       auth_enabled=parent_auth_key is not None)
+    if parent_auth_key is not None:
+        from server.auth import ParentAuth
+        from server.auth_ui import register_parent_auth
+        app.state.parent_auth = ParentAuth(db_path,parent_auth_key)
+        register_parent_auth(app,app.state.parent_auth,enrollment)
     if event_storage_key is not None:
         events = Events(db_path, event_storage_key, event_domains)
         app.state.retention_scheduler = server_retention(events, retention_interval)

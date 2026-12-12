@@ -34,10 +34,19 @@ def child_card(child,reports,policy_enabled,commands_enabled):
             f'<div class="devices">{devices}</div></section>')
 
 
-def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False):
+def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False):
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
-        csrf=esc(csrf),child_count=len(children),device_count=len(devices),
+        csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
         children="".join(child_card(c,reports,policy_enabled,commands_enabled) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
+
+
+def account_actions(csrf):
+    token = esc(csrf)
+    return ('<div class="account-actions"><form method="post" action="/auth/logout">'
+            f'<input type="hidden" name="csrf" value="{token}"><button>Đăng xuất</button></form>'
+            '<form method="post" action="/auth/logout-all">'
+            f'<input type="hidden" name="csrf" value="{token}">'
+            '<button>Đăng xuất tất cả phiên</button></form></div>')

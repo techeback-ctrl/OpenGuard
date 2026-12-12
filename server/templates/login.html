@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"></head>
+<body><header><span class="brand">OGK · OpenGuard Kids</span><span>Phụ huynh</span></header>
+<main class="login-shell"><section class="panel"><p class="eyebrow">TRUNG TÂM QUẢN LÝ</p><h1>Đăng nhập</h1>
+<p>Đăng nhập bằng tài khoản phụ huynh đã được cấp.</p>
+<p id="login-message" role="status" aria-live="polite">$message</p>
+<form id="login-form" method="post" action="/auth/login">
+<input type="hidden" name="csrf" value="$csrf">
+<label>Tên đăng nhập <input name="identifier" autocomplete="username" maxlength="128" required></label>
+<label>Mật khẩu <input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+<button type="submit">Đăng nhập</button></form>
+<p class="muted">Phiên bảo mật tối đa 12 giờ. Tạm khóa đăng nhập 15 phút sau 5 lần sai.</p></section>
+</main><footer>OpenGuard Kids · Không chia sẻ mật khẩu hoặc mã ghép nối.</footer></body></html>

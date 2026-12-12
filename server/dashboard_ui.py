@@ -1,6 +1,6 @@
 """Parent dashboard entry and allowlisted same-origin assets."""
 from fastapi import Request
-from fastapi.responses import HTMLResponse,Response
+from fastapi.responses import HTMLResponse,Response,RedirectResponse
 
 from server.dashboard import Dashboard
 from server.dashboard_views import dashboard_page
@@ -9,7 +9,7 @@ from server.report_ui import HEADERS,safe
 from server.report_views import ROOT
 
 
-def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False):
+def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False,auth_enabled=False):
     dashboard = Dashboard(enrollment)
 
     @app.get("/parent/dashboard")
@@ -26,8 +26,10 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
         session = request.cookies.get("session")
         code,value = dashboard.snapshot(session)
         if code!=200:
+            if code==403 and auth_enabled and session is None:
+                return RedirectResponse("/ui/login",status_code=303,headers=HEADERS)
             return reply(status=code)
-        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled),headers=HEADERS)
+        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled,policy_enabled,commands_enabled,auth_enabled),headers=HEADERS)
 
     register_dashboard_assets(app)
 
