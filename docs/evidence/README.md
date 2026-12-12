@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**Dashboard integration verified:** [8e8dc9e receipts](parent-dashboard-integration/README.md#verified-integration--2026-12-12-utc7): Linux 479 PASS / 20 skipped, Windows 280 PASS, Chromium policy/pairing/command tests PASS. T012/T013/T023/T024 authentication and session next; final acceptance OPEN.
+
 **Parent Dashboard integration:** [implementation receipt](parent-dashboard-integration/README.md). Owner-scoped inventory, signed policy editing, remote command status and report navigation implemented; exact-revision regression pending. No formal product AC or independent reviewer sign-off inferred.
 
 **Current hosted closure:** [03d6cd0 verified receipts](network-safety-closure/README.md#hosted-network-regression-closure--verified-2026-12-11): 465 Linux (20 skipped), 269 selected Windows, 5 SCM PASS. New active DNS process recovery and owned port 53 rollback PASS; real Windows Client conditions consolidated in [final product acceptance](final-product-acceptance.md). Parent Dashboard development proceeds without another design approval. Formal product ACs and independent review remain OPEN.
