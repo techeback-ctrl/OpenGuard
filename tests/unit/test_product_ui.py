@@ -55,3 +55,22 @@ def test_poll_dispose_cancels_callback_and_releases_future():
     assert panel.closed and panel.job is None and panel.future is None
     assert calls==[("cancel","after-1"),("shutdown",{"wait":False,"cancel_futures":True})]
     assert not dispose_polling(panel,worker) and len(calls)==2
+
+
+def test_notification_callback_only_restores_current_ready_icon(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from agent.tray.notification import NotificationIcon
+
+    con=SimpleNamespace(WM_USER=1024,WM_LBUTTONUP=514,WM_LBUTTONDBLCLK=515,WM_RBUTTONUP=517)
+    monkeypatch.setitem(sys.modules,"win32con",con)
+    monkeypatch.setitem(sys.modules,"win32gui",SimpleNamespace(DefWindowProc=lambda *args:0))
+    icon=NotificationIcon.__new__(NotificationIcon)
+    icon.hwnd,icon.restart,icon.restore,icon.ready=7,8888,False,False
+    icon._message(7,1044,0,514)
+    assert not icon.restore
+    icon.ready=True
+    icon._message(8,1044,0,514)
+    assert not icon.restore
+    icon._message(7,1044,0,514)
+    assert icon.restore

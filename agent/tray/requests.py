@@ -2,6 +2,8 @@
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+from agent.tray.lifecycle import dispose_polling
+
 STATUS={"pending":"Đang chờ","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận (Lab)",
         "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":"Chưa xác minh",
@@ -63,6 +65,8 @@ class RequestPanel:
         self.job=self.parent.after(50,lambda:self._poll(operation==self.client.submit))
 
     def refresh(self):
+        if self.closed:
+            return
         self._show("Đang cập nhật...")
         self._start(self.client.list)
 
@@ -78,6 +82,8 @@ class RequestPanel:
         self._start(self.client.submit,self.pending)
 
     def _poll(self,write):
+        if self.closed or self.future is None:
+            return
         if not self.future.done():
             self.job=self.parent.after(50,lambda:self._poll(write))
             return
@@ -98,11 +104,11 @@ class RequestPanel:
         else:
             self._show(request_text(value))
 
+    def dispose(self):
+        if dispose_polling(self,self.worker):
+            self.pending=None
+            self.kind=None
+
     def _destroy(self,event):
-        if event.widget is not self.frame or self.closed:
-            return
-        self.closed=True
-        self.pending=None
-        if self.job is not None:
-            self.parent.after_cancel(self.job)
-        self.worker.shutdown(wait=False,cancel_futures=True)
+        if event.widget is self.frame:
+            self.dispose()

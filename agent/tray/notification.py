@@ -34,6 +34,8 @@ class NotificationIcon:
         import win32gui
 
         self.ready=False
+        if self.hwnd is None:
+            return
         self.last_attempt=time.monotonic()
         try:
             self.shell=win32gui.FindWindow("Shell_TrayWnd",None)
@@ -51,10 +53,12 @@ class NotificationIcon:
         import win32gui
 
         if message==self.restart:
-            self._add()
+            if hwnd==self.hwnd:
+                self._add()
             return 0
         if message==win32con.WM_USER+20:
-            if lparam in (win32con.WM_LBUTTONUP,win32con.WM_LBUTTONDBLCLK,win32con.WM_RBUTTONUP):
+            if (hwnd==self.hwnd and self.ready
+                    and lparam in (win32con.WM_LBUTTONUP,win32con.WM_LBUTTONDBLCLK,win32con.WM_RBUTTONUP)):
                 self.restore=True
             return 0
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)
@@ -77,7 +81,7 @@ class NotificationIcon:
         return value
 
     def close(self):
-        self.ready=False
+        self.ready,self.restore=False,False
         import win32gui
 
         if self.hwnd is not None:

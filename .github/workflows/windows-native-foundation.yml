@@ -72,7 +72,18 @@ jobs:
         run: python -m tools.windows_lab_pytest -q -s tests/unit/test_categories.py tests/integration/test_dns_proxy.py tests/integration/test_dns_safesearch.py tests/integration/test_dns_network.py tests/integration/test_dns_nslookup.py
       - name: Focused Safe Lock and owned application acceptance
         run: python -m tools.windows_lab_pytest -q -s tests/unit/test_app_rules.py tests/integration/test_windows_app_lab.py
+      - name: Focused product UI lifecycle (three repetitions)
+        shell: pwsh
+        run: |
+          $failed = $false
+          for ($iteration = 1; $iteration -le 3; $iteration++) {
+            Write-Host "Product lifecycle repetition $iteration"
+            python -m tools.windows_lab_pytest -q -s -W error::pytest.PytestUnraisableExceptionWarning tests/integration/test_windows_product.py::test_visible_pairing_and_child_dashboard
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
       - name: Native quota command and stopwatch (three repetitions)
+        if: ${{ !cancelled() && steps.lab-dependencies.outcome == 'success' }}
         shell: pwsh
         run: |
           $failed = $false

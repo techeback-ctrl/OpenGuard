@@ -11,6 +11,10 @@ from agent.tray.setup import SetupPanel
 from agent.time.windows_session import WindowsSampler
 
 
+def child_enabled(button):
+    return bool(button.instate(("!disabled",)))
+
+
 class ProductWindow:
     def __init__(self,window,clients):
         from tkinter import ttk
@@ -21,6 +25,7 @@ class ProductWindow:
         window.minsize(420,320)
         self.icon=NotificationIcon()
         self.quota,self.child,self.job=None,None,None
+        self.child_panels=()
         self.closed=False
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
@@ -36,14 +41,14 @@ class ProductWindow:
         if not hasattr(self,"child_button") or self.closed:
             return
         running=model["runtime"]=="running" and model["paired"]
-        self.child_button.configure(state="normal" if running else "disabled")
+        self.child_button.state(("!disabled",) if running else ("disabled",))
         if running and self.quota is None:
-            self.window.update_idletasks()
             sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler)
             self.quota.frame.pack(fill="x")
         if not running:
             if self.quota is not None:
+                self.quota.dispose()
                 self.quota.frame.destroy()
                 self.quota=None
             self.close_child()
@@ -52,7 +57,7 @@ class ProductWindow:
         import tkinter as tk
         from tkinter import ttk
 
-        if self.closed or self.child_button.cget("state")=="disabled":
+        if self.closed or not child_enabled(self.child_button):
             return
         if self.child is not None:
             self.child.lift()
@@ -62,16 +67,28 @@ class ProductWindow:
         child.title("OpenGuard Kids - Góc của em")
         child.geometry("660x620")
         child.protocol("WM_DELETE_WINDOW",self.close_child)
+        child.bind("<Destroy>",self.child_destroyed,add="+")
         tabs=ttk.Notebook(child)
         reports=ReportPanel(tabs,self.clients.report.read)
         requests=RequestPanel(tabs,self.clients.requests)
+        self.child_panels=(reports,requests)
         tabs.add(reports.frame,text="Báo cáo")
         tabs.add(requests.frame,text="Yêu cầu")
         tabs.pack(fill="both",expand=True)
 
+    def child_destroyed(self,event):
+        if event.widget is self.child:
+            self.child=None
+            for panel in self.child_panels:
+                panel.dispose()
+            self.child_panels=()
+
     def close_child(self):
-        if self.child is not None:
-            child,self.child=self.child,None
+        child,self.child=self.child,None
+        panels,self.child_panels=self.child_panels,()
+        for panel in panels:
+            panel.dispose()
+        if child is not None:
             child.destroy()
 
     def tick(self):
@@ -85,20 +102,32 @@ class ProductWindow:
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
-    def close(self):
+    def dispose(self,*,destroy_widgets=True):
         if self.closed:
             return
         self.closed=True
+        job,self.job=self.job,None
+        if job is not None:
+            self.window.after_cancel(job)
         self.close_child()
-        if self.job is not None:
-            self.window.after_cancel(self.job)
+        self.setup.dispose()
+        quota,self.quota=self.quota,None
+        if quota is not None:
+            quota.dispose()
         self.icon.close()
+        if destroy_widgets:
+            for widget in (self.setup.frame,self.icon_notice,self.child_button):
+                widget.destroy()
+            if quota is not None:
+                quota.frame.destroy()
+
+    def close(self):
+        self.dispose()
         self.window.destroy()
 
     def destroyed(self,event):
-        if event.widget is self.window and not self.closed:
-            self.closed=True
-            self.icon.close()
+        if event.widget is self.window:
+            self.dispose(destroy_widgets=False)
 
 
 def clients_for(service_name):

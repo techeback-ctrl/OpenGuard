@@ -3,6 +3,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.time.quota import safe_stop
+from agent.tray.lifecycle import dispose_polling
 
 
 def countdown(value):
@@ -100,10 +101,11 @@ class QuotaPanel:
             self.future = self.executor.submit(self.observe,sample)
         self.job = self.parent.after(200,self.poll)
 
+    def dispose(self):
+        if dispose_polling(self,self.executor):
+            self.generation+=1
+            self.inactive=True
+
     def close(self,event):
-        if event.widget is not self.frame or self.closed:
-            return
-        self.closed = True
-        if self.job is not None:
-            self.parent.after_cancel(self.job)
-        self.executor.shutdown(wait=False,cancel_futures=True)
+        if event.widget is self.frame:
+            self.dispose()

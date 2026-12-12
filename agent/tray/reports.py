@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timezone
 
 from shared.reporting import from_us
+from agent.tray.lifecycle import dispose_polling
 
 
 def elapsed(seconds):
@@ -94,6 +95,8 @@ class ReportPanel:
         self.job = self.parent.after(50,lambda:self._poll(period))
 
     def _poll(self, period):
+        if self.closed or self.future is None:
+            return
         if not self.future.done():
             self.job = self.parent.after(50,lambda:self._poll(period))
             return
@@ -115,10 +118,10 @@ class ReportPanel:
                 delay = max(50,min(delay,remaining*1000-1000))
         self.job = self.parent.after(delay,self.refresh)
 
+    def dispose(self):
+        if dispose_polling(self,self.executor):
+            self.period=None
+
     def _destroy(self,event):
-        if event.widget is not self.frame or self.closed:
-            return
-        self.closed = True
-        if self.job is not None:
-            self.parent.after_cancel(self.job)
-        self.executor.shutdown(wait=False,cancel_futures=True)
+        if event.widget is self.frame:
+            self.dispose()

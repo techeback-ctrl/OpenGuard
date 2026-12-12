@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.service.setup_ipc import UNAVAILABLE,valid_status
+from agent.tray.lifecycle import dispose_polling
 
 LABELS={"unavailable":"Không kết nối được Service","unpaired":"Chưa ghép nối",
         "paired":"Đã ghép nối, chờ xác thực","connected":"Credential đã xác thực",
@@ -99,7 +100,7 @@ class SetupPanel:
         self._start(self.client.pair,code,True)
 
     def poll(self):
-        if self.closed:
+        if self.closed or self.future is None:
             return
         if not self.future.done():
             self.job=self.parent.after(50,self.poll)
@@ -109,13 +110,18 @@ class SetupPanel:
         except Exception:
             value=UNAVAILABLE.copy()
         self.future,self.job=None,None
-        self.show(value)
-        self.job=self.parent.after(1000,self.refresh)
+        try:
+            self.show(value)
+        finally:
+            if not self.closed:
+                self.job=self.parent.after(1000,self.refresh)
+
+    def dispose(self):
+        if dispose_polling(self,self.worker):
+            self.on_state=lambda _:None
+            # Drop the Tcl Variable on the owning GUI thread.
+            self.consent=None
 
     def close(self,event):
-        if event.widget is not self.frame or self.closed:
-            return
-        self.closed=True
-        if self.job is not None:
-            self.parent.after_cancel(self.job)
-        self.worker.shutdown(wait=False,cancel_futures=True)
+        if event.widget is self.frame:
+            self.dispose()
