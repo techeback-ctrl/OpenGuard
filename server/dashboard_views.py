@@ -3,7 +3,7 @@ from string import Template
 from datetime import datetime,timezone
 from uuid import uuid4
 
-from server.report_views import ROOT,esc
+from server.report_views import ROOT, esc, parent_report_base
 
 PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đã thu hồi"}
 
@@ -25,8 +25,12 @@ def revocation_form(ident, csrf):
             '<button type="submit">Xác nhận thu hồi</button></form></details>')
 
 
-def device_row(device,policy_enabled,commands_enabled,csrf=None):
+def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=None):
     ident = esc(device["device_id"])
+    report = ""
+    if report_child is not None:
+        path = parent_report_base(report_child, device["device_id"])
+        report = f'<p><a href="{esc(path)}/day">Báo cáo máy này</a></p>'
     status = device["presence"]
     policy = f'<p><a href="/ui/parent/devices/{ident}/policy">Chỉnh sửa chính sách</a></p>' if policy_enabled and status!="revoked" else ""
     remote = f'<p><a href="/ui/parent/devices/{ident}/commands">Điều khiển từ xa</a></p>' if commands_enabled and status!="revoked" else ""
@@ -39,12 +43,14 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None):
             f'<p>Policy đã xuất bản: <b>{device["published_version"]}</b></p>'
             f'<p class="muted">{esc(last_seen(device["last_seen"]))}</p>'
             '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p>'
-            +policy+remote+revoke+'</article>')
+            +report+policy+remote+revoke+'</article>')
 
 
 def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
     ident = esc(child["child_id"])
-    devices = "".join(device_row(d,policy_enabled,commands_enabled,csrf) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
+    scope = child["child_id"] if reports else None
+    devices = "".join(device_row(d, policy_enabled, commands_enabled, csrf, scope) for d in child["devices"])
+    devices = devices or '<p>Chưa có thiết bị ghép nối.</p>'
     report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
     if reports:
         report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'

@@ -1,5 +1,56 @@
 # Parent and child report UI — scoped Lab evidence
 
+## Báo cáo riêng từng thiết bị
+
+**P1 và P4 bàn giao · PARTIAL.** T072/T079, T073/T080, T074/T081, T011/T022, T061/T069 và T086. FR/AC-005, 027, 028, 041, 043. Q5-G/H, 2C-13, 2C-19–23 và phần báo cáo của 2D.3-26. Đầu vào [9e67ee7](https://github.com/techeback-ctrl/OpenGuard/commit/9e67ee74a03acc43e79cbf867a7662a27bb6d4b9), nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0 và Chrome 158.0.8127.109. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#báo-cáo-riêng-từng-thiết-bị-trên-dashboard) và [video bổ sung](../final-product-acceptance.md#video-đối-chiếu-báo-cáo-hai-máy).
+
+### Từ thẻ máy đến báo cáo
+
+[Thẻ thiết bị](../../../server/dashboard_views.py) có liên kết **Báo cáo máy này** khi Server bật báo cáo. [Trang HTTPS chỉ đọc](../../../server/report_ui.py) giữ đúng máy khi chọn Hôm nay hoặc Tuần này. Chọn **Xem tất cả thiết bị** để giữ nguyên kỳ và xem tổng của hồ sơ. [Nhãn phạm vi](../../../server/report_views.py) nằm cạnh tiêu đề. [Giao diện](../../../server/templates/reports.html) hiển thị thời lượng gọn, ghi rõ tổng được cộng theo máy và tách số truy vấn DNS khỏi thời gian dùng ứng dụng.
+
+[Truy vấn](../../../server/report_details.py) dùng cùng giao dịch để xác minh phiên phụ huynh, quyền với hồ sơ và máy. Chỉ giải mã sự kiện sau khi lọc đúng phạm vi và mốc thời gian. Trang HTML của một máy không đọc biên nhận xóa, không sinh CSRF và không có thao tác xóa. Chỉ báo cáo toàn hồ sơ của phụ huynh mới hiện các thành phần này. Không đổi hợp đồng JSON, thời hạn lưu, cấu trúc DB, quyền truy cập, sự kiện hoặc Agent. Giữ nguyên lựa chọn hồ sơ của phiên web trẻ.
+
+### Cách đối chiếu
+
+[Kiểm thử T072](../../../tests/integration/test_report_parity.py) gửi chín sự kiện qua HTTPS ghim chứng chỉ cho hai thiết bị tổng hợp cùng hồ sơ. Hai khoảng sử dụng kết thúc cùng lúc theo đồng hồ thử. Mỗi máy có một sự kiện chặn ứng dụng và một sự kiện chặn miền. Tên miền của máy B trong bộ thử là `museum.test`. Video chạy Server CLI riêng với miền được cấu hình là `game.test`.
+
+| Phạm vi | Ứng dụng | Giây | Truy vấn DNS | Lần chặn ứng dụng / tên miền |
+|---|---|---:|---:|---:|
+| Máy A và Agent A | paint.exe | 90 | 2 | 1 / 1 |
+| Máy B và Agent B | notes.exe | 45 | 1 | 1 / 1 |
+| Hồ sơ phụ huynh và phiên web trẻ | Cả hai ứng dụng | 135 | 3 | 2 / 2 |
+
+- Đối chiếu cả ngày và tuần ở Asia/Ho_Chi_Minh. Các trường báo cáo từ [ChildReportSource](../../../agent/sync/report_source.py) khớp API phụ huynh cùng máy. Kiểm tra bốn chỉ số, bảng xếp hạng và loại dữ liệu máy kia khỏi trang. Mẫu cũ 89 ngày trên B làm kỳ hạn tiếp theo của B và hồ sơ còn một ngày, trong khi A vẫn còn 90 ngày. Làm hỏng bản mã trên B không làm hỏng báo cáo A. Trang B và trang tổng trả 503.
+- Từ chối phiên khác chủ, trẻ, admin, phiên lạ hoặc bị thu hồi, thiết bị sai hồ sơ kể cả hai hồ sơ cùng chủ, ID hoặc kỳ sai và chuỗi truy vấn. Không có tuyến xóa trên trang máy. Sau xóa có xác nhận ở trang toàn hồ sơ, báo cáo máy trống và không đọc danh sách chờ ACK của các máy. Không hiển thị liên kết khi Server không bật báo cáo.
+- [Kiểm thử T073 bằng Chrome](../../../tests/integration/test_reports.py) đi từ hai thẻ máy đến ngày, tuần và về tổng ở độ rộng 320, 390 và 1.280 pixel. Kiểm tra lựa chọn kỳ, không tràn ngang, hiển thị thao tác xóa đúng phạm vi và không có mục trong localStorage hoặc sessionStorage. Duyệt ảnh chụp 390 và 1.280 pixel sau khi sửa nhãn. [CSS](../../../server/static/reports.css) cho các liên kết xuống dòng ở màn hình nhỏ.
+
+### TDD và hồi quy
+
+| Lượt | Kết quả |
+|---|---|
+| RED đầu | 9 lỗi trong 4,12 giây. Một lỗi do cố định đồng hồ đọc báo cáo trước mốc xóa, không tính làm bằng chứng lỗi sản phẩm. |
+| RED sau sửa fixture | 12 lỗi trong 7,30 giây. Trang máy trả 404 và Dashboard chưa có đường dẫn. |
+| GREEN | 12/12 đạt trong 10,09 giây. |
+| RED bổ sung | 1 lỗi, 1 đạt và 9 không chọn trong 1,27 giây. Còn hiện số giờ bằng 0 khi thời lượng chỉ có phút và giây. |
+| GREEN bổ sung | 14/14 đạt trong 8,45 giây. |
+| Hồi quy nhóm | 118/118 đạt trong 68,31 giây. |
+| Hồi quy đầy đủ | 1.292 đạt, 0 lỗi và 30 bỏ qua trong 464,07 giây, mã 0. Có 28 ca cần Windows và 2 ca cần trình duyệt Linux trong Lab cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_report_parity.py --tb=line --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_report_parity.py tests/integration/test_reports.py --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_report_parity.py tests/integration/test_reports.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_report_parity.py -k 'readable_labels or without_reporting_configuration' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_report_parity.py tests/integration/test_reports.py tests/integration/test_report_ui.py tests/integration/test_report_browser.py tests/integration/test_dashboard_reports.py tests/integration/test_dashboard.py tests/integration/test_dashboard_browser.py tests/integration/test_child_consent.py tests/integration/test_device_revocation.py tests/integration/test_deletion.py tests/integration/test_product_journey.py tests/integration/test_ownership.py tests/unit/test_reporting.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no
+```
+
+SHA-256 danh sách băm 8 tệp nguồn và kiểm thử thay đổi theo thứ tự LC_ALL=C là `fd4a8d73b5560f4104a1c024f993ae4aa698183423e1e19c16579c4285e2ecaa`. Tối đa 191 dòng/tệp và 35 dòng/hàm Python. Wheel thử nghiệm khớp 180 tệp, SHA-256 `a42085da80fd6bb5e47baf9efb349eef978b5b02b42dbfdb5e0119f09406312f`. Nội dung gói giao diện Windows r17 giữ nguyên.
+
+**Còn mở.** Các ca dùng hai danh tính thiết bị trên cùng máy. Chưa có phép thử liên máy, cài đặt và hiển thị trên Windows 10/11, mất mạng thực, kiểm tra trên điện thoại thật hoặc xác nhận của người đánh giá độc lập. Không suy ra số phút người dùng thực sự ngồi trước màn hình từ tổng nhiều máy.
+
+## Historical report UI baseline
+
 Date: 2026-12-10 UTC+7. Branch: `001-openguard-kids-mvp`.
 Baseline: [308555e](https://github.com/techeback-ctrl/OpenGuard/commit/308555e69d785d8dc292873ca4663ee32ba6401b), 343 passing tests. Existing T075/T079/T080/T081/T082, FR-005/027/028/029 and corresponding ACs; no new IDs or full AC closure.
 

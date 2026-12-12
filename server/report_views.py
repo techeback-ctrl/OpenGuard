@@ -18,6 +18,13 @@ def duration(seconds):
     return f"{seconds//3600} giờ {(seconds%3600)//60} phút {seconds%60} giây"
 
 
+def activity_duration(seconds):
+    hours, rest = divmod(seconds, 3600)
+    minutes, seconds = divmod(rest, 60)
+    parts = ((hours, "giờ"), (minutes, "phút"), (seconds, "giây"))
+    return " ".join(f"{n} {unit}" for n, unit in parts if n) or "0 giây"
+
+
 def countdown(seconds):
     if seconds is None:
         return "Không có dữ liệu lưu trữ"
@@ -50,7 +57,7 @@ def daily_chart(days):
     for d in days:
         app, dns = d["app_duration_sec"], d["domain_query_count"]
         blocks.append(f'<div class="chart-row"><strong>{esc(d["date"])}</strong>'
-                      f'<div>Ứng dụng: {esc(duration(app))}<meter min="0" max="{app_max}" value="{app}" aria-label="Thời lượng ứng dụng"></meter></div>'
+                      f'<div>Ứng dụng: {esc(activity_duration(app))}<meter min="0" max="{app_max}" value="{app}" aria-label="Thời lượng ứng dụng"></meter></div>'
                       f'<div>DNS: {dns}<meter min="0" max="{dns_max}" value="{dns}" aria-label="Số truy vấn DNS"></meter></div>'
                       f'<div>Chặn: {d["blocked_count"]}</div></div>')
     return "".join(blocks)
@@ -93,11 +100,30 @@ def nav(base, period):
     return "".join(links)
 
 
+def parent_report_base(child, device=None):
+    suffix = "" if device is None else "/devices/" + device
+    return "/ui/parent/" + child + suffix + "/reports"
+
+
+def report_scope(data, parent):
+    if not parent:
+        return ("/ui/child/reports", "Hôm nay em đã dùng gì?",
+                "Em đang xem hoạt động trên tất cả các máy. Dữ liệu chưa gửi sẽ được cập nhật sau.", "")
+    child, device = data["child_id"], data["device_id"]
+    base = parent_report_base(child, device)
+    if device is None:
+        return base, "Báo cáo của trẻ", "Hồ sơ " + esc(child), ""
+    total = parent_report_base(child) + "/" + data["period"]
+    link = f'<a class="all-devices" href="{esc(total)}">Xem tất cả thiết bị</a>'
+    description = f'Máy <bdi>{esc(device)}</bdi><br>Hồ sơ <bdi>{esc(child)}</bdi>'
+    return base, "Báo cáo thiết bị", description, link
+
+
 def report_page(data, *, parent, csrf=None, requests_enabled=False,audit_enabled=False):
     zone = ZoneInfo(data["timezone"])
-    base = "/ui/parent/"+data["child_id"]+"/reports" if parent else "/ui/child/reports"
+    base, title, description, all_devices = report_scope(data, parent)
+    total = data["device_id"] is None
     path = base+"/"+data["period"]
-    title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
     remaining = data["remaining_seconds"]
     request_link = ('<a href="/ui/'+("parent" if parent else "child")+'/requests">Yêu cầu &amp; phản hồi</a>') if requests_enabled else ""
     if not parent:
@@ -106,19 +132,20 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False,audit_enabled
         audit_route="/ui/parent/"+esc(data["child_id"])+"/audit/1" if parent else "/ui/child/audit/1"
         request_link+=f'<a href="{audit_route}">Lịch sử thay đổi</a>'
     values = {"request_link":request_link,"home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
-              "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ · Hồ sơ "+esc(data["child_id"]) if parent else
-              "Xem thời gian và những hoạt động đã đồng bộ của em. Dữ liệu chưa gửi không được tính ở đây.",
+              "page_title": title, "description": description, "all_devices": all_devices,
+              "duration_note": ("Cộng thời gian trên mọi máy, kể cả khi dùng cùng lúc."
+                                if total else "Chỉ tính ứng dụng đang được sử dụng."),
               "tabs": nav(base,data["period"]), "freshness": esc(date_time(data["server_time_utc"],zone)),
-              "app_seconds": data["app_duration_sec"], "app_duration": duration(data["app_duration_sec"]),
+              "app_seconds": data["app_duration_sec"], "app_duration": activity_duration(data["app_duration_sec"]),
               "dns_count": data["domain_query_count"], "blocked_app_count": data["blocked_app_count"],
               "blocked_domain_count": data["blocked_domain_count"], "daily": daily_chart(data["days"]),
-              "apps": table(data["top_apps"],"duration_sec","Thời lượng",duration),
+              "apps": table(data["top_apps"],"duration_sec","Thời lượng",activity_duration),
               "domains": table(data["top_domains"],"query_count","Số truy vấn DNS"),
               "blocked_apps": table(data["blocked_apps"],"blocked_count","Số lần chặn"),
               "blocked_domains": table(data["blocked_domains"],"blocked_count","Số lần chặn"),
               "expiry": expiry_markup(data["next_expiry_utc"],zone), "remaining": "" if remaining is None else remaining,
-              "countdown": countdown(remaining), "parent_controls": controls(data,csrf,path,zone) if parent else "",
-              "scope": "Tất cả thiết bị của trẻ", "timezone": esc(data["timezone"])}
+              "countdown": countdown(remaining), "parent_controls": controls(data,csrf,path,zone) if parent and total else "",
+              "scope": "Tất cả thiết bị của trẻ" if total else "Chỉ thiết bị đã chọn", "timezone": esc(data["timezone"])}
     return Template((ROOT/"templates"/"reports.html").read_text(encoding="utf-8")).substitute(values)
 
 

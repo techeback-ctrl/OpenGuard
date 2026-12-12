@@ -2,6 +2,24 @@
 
 Owner direction: consolidate client-only checks at final product acceptance while continuing independent implementation. This is not a release approval.
 
+## Video đối chiếu báo cáo hai máy
+
+**P4 bàn giao · PARTIAL.** [Báo cáo riêng từng máy](parent-child-report-ui/README.md#báo-cáo-riêng-từng-thiết-bị), T072/T079, T073/T080, T074/T081 và T086. FR/AC-005, 027 và 028. Ghi bằng mã của cùng thay đổi với biên bản này, ngày 13-12-2026 giờ Việt Nam. Video `OpenGuard-Kids-demo-bao-cao-hai-may-Lab.mp4` lưu ngoài Git. H.264, 1.600 × 900, 12 hình/giây, không âm thanh, 393 khung hình, 32,75 giây, 863.547 byte. SHA-256 `93a5f69325b8dd00ef3279c2e2373c2d28f0de78a3793fc62d5789a62f34f1f7`.
+
+| Từ giây | Giao diện và quan sát |
+|---:|---|
+| 0,00 | Phụ huynh mở Dashboard. Hồ sơ Mây Xanh có hai máy trực tuyến. Chọn Báo cáo máy này trên thẻ A. |
+| 5,67 | Báo cáo A có 90 giây dùng paint.exe, hai truy vấn school.test và mỗi loại chặn một lần. |
+| 12,25 | Trở về Dashboard rồi chọn máy B. Báo cáo B có 45 giây dùng notes.exe, một truy vấn game.test và mỗi loại chặn một lần. Chọn Xem tất cả thiết bị. |
+| 18,00 | Báo cáo tổng của phụ huynh có 135 giây, ba truy vấn DNS, hai lần chặn ứng dụng và hai lần chặn tên miền. Hai khoảng sử dụng có phần trùng nhau. |
+| 25,33 | Góc của em trên web hiển thị cùng số liệu, cả hai ứng dụng và hai miền. Phiên trẻ không có biểu mẫu xóa. |
+
+Máy macOS 26.6 arm64, CPython 3.14.5, Chrome 158.0.8127.109, FFmpeg 9.0.2. Chạy [Server CLI](../../server/runtime.py) trong tiến trình riêng với DB trống, khóa và CA tạm. [Tạo hồ sơ và ghép hai thiết bị](../../tests/integration/test_server_runtime.py) qua HTTPS, kiểm chữ ký chính sách bản 1 và gửi hai heartbeat. Hai máy mô phỏng gửi chín sự kiện mẫu qua API. Kiểm tra giá trị báo cáo máy qua API trước khi mở Chrome. Dùng hai hồ sơ trình duyệt tạm, đăng nhập phụ huynh qua giao diện và trẻ bằng mã web một lần. Kết nối trong máy qua 127.0.0.1. Không ghi màn hình đăng nhập hoặc ghép nối.
+
+Quay vùng hiển thị thật bằng Chrome. Mã thiết bị và hồ sơ trong phần chữ được thay bằng A, B và tên hồ sơ mẫu. Cột trái là lời dẫn. Kiểm tra trước từng khung để tránh ghi mã hoặc thông tin xác thực. Thao tác chọn báo cáo bằng sự kiện chuột, kiểm tra số liệu trên trang và lược thời gian tải giữa các cảnh. Không dùng thời lượng video để đo độ trễ. Lượt chạy thử đầu thiếu phiên bản chính sách trong heartbeat nên Server từ chối. Đã sửa script ghi hình bằng cách gửi phiên bản vừa xác thực, chạy thử đủ năm cảnh rồi ghi bản cuối. Script dùng một lần có SHA-256 `633e5494cdc898e6ec2a07cd4d135e59460fcfd17a9459762890ce6304131674`, dùng lại bộ ghi của [video trước](#video-web-trong-lab). Đã đếm khung bằng ffprobe, giải mã toàn bộ bằng `ffmpeg -v error -xerror -i VIDEO.mp4 -map 0:v:0 -f null -` không lỗi và xem tám khung đại diện.
+
+**Phạm vi còn thiếu.** Bản ghi bổ sung cho tình huống thứ tư. Chưa chứng minh hai máy Windows độc lập, hoạt động thực của Agent, cài/gỡ hoặc tác động và phục hồi mạng.
+
 ## Bốn tình huống trong một lần chạy Core
 
 **PARTIAL · T029, T042, T053, T070, T085 và T086.** [Mã sản phẩm 86caf39](https://github.com/techeback-ctrl/OpenGuard/commit/86caf391f26fa6ea9ef88e8a2269f2b49811d7ae) trên `codex/ogk-handover-19899db`, kiểm tra ngày 12-12-2026 UTC. [Bài tích hợp](../../tests/integration/test_product_journey.py) dùng một hồ sơ, một thiết bị và cùng một cơ sở dữ liệu từ lúc ghép đến khi kết thúc. Không thay mã sản phẩm. Tách phần chỉ dựng thành phần khỏi [fixture LAN](../../tests/integration/test_product_lan.py) để chạy vòng đời thật của `ProductRuntime` và `ServiceRuntime` trong phép thử này.
@@ -67,7 +85,7 @@ Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commi
 | P1 · Quản lý từ máy khác | Sau khi xác nhận [địa chỉ và chứng chỉ Server](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập) trong lab được phép, từ DB trống, dùng tài khoản phụ huynh đăng nhập trên máy thứ hai, tạo hai hồ sơ và chọn đúng hồ sơ để ghép thiết bị Windows. Kiểm tra mã chỉ dùng một lần, thử truy cập chéo, xuất bản phiên bản chính sách mới. | Bản dựng, cấu hình TLS đã khử bí mật, vai trò từng máy, phiên bản xuất bản và phiên bản thực sự được áp dụng trong 60 giây. [Luồng khởi tạo đã chạy cục bộ](family-onboarding/README.md). |
 | P2 · Hết giờ | Trong lịch cho phép, dùng quota 180 giây và 60 giây lưu công việc. Kiểm tra ứng dụng thông thường đã mở và mở mới, kết nối đã có và kết nối mới. Kiểm tra riêng NT6 bằng đích giả lập, [biểu tượng Status UI](windows-agent-integration/README.md#biểu-tượng-trạng-thái-và-quyền-lấy-mẫu), Dashboard và đường điều khiển. | Mốc monotonic, thông báo, tác động quan sát được, phiên Standard User, kiểm chứng tài khoản ngoài phạm vi và từng trường hợp mạng bên dưới. Dừng nếu không bảo đảm NT6. |
 | P2 · Khôi phục từ xa | Khi hết quota, thử UNLOCK và xác nhận vẫn bị giới hạn. Duyệt xin thêm giờ hoặc ADD15 đúng thiết bị trong lịch cho phép. Nếu có khóa thủ công, gỡ riêng bằng UNLOCK. Thử lại ứng dụng và Internet. | ACK, thời gian từ lệnh đến tác động thực dưới 5 giây khi online, quota tăng đúng một lần, bằng chứng đường điều khiển liên tục và cấu hình được khôi phục. |
-| P4 · Đối chiếu lịch sử | So sánh hai giao diện với cùng thiết bị, ngày/tuần UTC+7. Đối chiếu thời lượng ứng dụng, số truy vấn miền, lần chặn, yêu cầu và nhật ký. Thử [mở các tab khi báo cáo tải chậm](windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em), mất mạng, kết nối lại, thu hồi và xóa. | Tách dữ liệu đã đồng bộ và đang chờ. Kiểm tra không ghi trùng, không hồi sinh sau xóa, không suy diễn thời gian web từ DNS. |
+| P4 · Đối chiếu lịch sử | Mở [Báo cáo máy này](parent-child-report-ui/README.md#báo-cáo-riêng-từng-thiết-bị) để đối chiếu với Agent cùng máy, ngày/tuần UTC+7. Chuyển về tất cả thiết bị để so với phiên web của trẻ. Đối chiếu thời lượng ứng dụng, số truy vấn miền, lần chặn, yêu cầu và nhật ký. Thử [mở các tab khi báo cáo tải chậm](windows-agent-integration/README.md#hàng-đợi-cho-các-tab-góc-của-em), mất mạng, kết nối lại, thu hồi và xóa. | Tách dữ liệu đã đồng bộ và đang chờ. Kiểm tra không ghi trùng, không hồi sinh sau xóa, không suy diễn thời gian web từ DNS. |
 
 P3 là điều kiện chạy lại cả bốn tình huống trên bản cài. Trên từng Windows 10 và 11 x64, ghi phiên bản OS, snapshot, SHA-256 bộ cài, trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. So sánh DNS, firewall, chính sách trình duyệt, dịch vụ, tiến trình và quyền truy cập trước/sau, bao gồm thay đổi hợp lệ của quản trị viên. Không quay mã ghép nối, bí mật hay dữ liệu thật. Giữ kết quả có sai lệch trong [sổ bằng chứng](README.md).
 

@@ -38,7 +38,7 @@ def latest_deletion(db, child, generation,now):
     return {k:v for k,v in view.items() if k!="receipt_id"}
 
 
-def detail(db, service, child, device, period, now, parent=False):
+def detail(db, service, child, device, period, now, include_receipt=False):
     gen, cutoff = deletion_state(db, child)
     if cutoff is not None and cutoff > now:
         return 503, None
@@ -58,7 +58,7 @@ def detail(db, service, child, device, period, now, parent=False):
     data.update(child_id=child, device_id=device, period=period, timezone=row[0], generation=gen,
                 deleted_through=cutoff, server_time_utc=now, next_expiry_utc=expires,
                 remaining_seconds=None if expires is None else (expires-now+999999)//1000000)
-    if parent:
+    if include_receipt:
         data["deletion"] = latest_deletion(db,child,gen,now)
     return 200,data
 
@@ -76,7 +76,7 @@ class ReportDetails:
             rows = db.execute("SELECT id FROM child WHERE parent_id=? ORDER BY id",(parent,)).fetchall()
             return 200,[row[0] for row in rows]
 
-    def parent(self, session, child, period, device=None):
+    def parent(self, session, child, period, device=None, *, include_receipt=True):
         if period not in PERIODS or not valid_id(child) or (device is not None and not valid_id(device)):
             return 400,None
         with closing(self.events._connect()) as db:
@@ -87,7 +87,7 @@ class ReportDetails:
             if device is not None and not db.execute("SELECT 1 FROM device WHERE device_id=? AND child_id=?",
                                                      (device,child)).fetchone():
                 return 403,None
-            return detail(db,self.events,child,device,period,now,parent=True)
+            return detail(db,self.events,child,device,period,now,include_receipt=include_receipt)
 
     def child(self, session, period):
         if period not in PERIODS:

@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Báo cáo riêng từng thiết bị trên Dashboard
+
+Q5-G/H, T072/T079, T073/T080, T074/T081 và T011/T022, FR/AC-005, 027, 028 và 041. Khi bật báo cáo, phụ huynh mở trang chỉ đọc `GET /ui/parent/{child_id}/devices/{device_id}/reports/{period}` từ thẻ máy. Giữ nguyên thiết bị khi chuyển `day` hoặc `week`, giữ nguyên kỳ khi trở về tất cả thiết bị của hồ sơ. Nêu rõ phạm vi bên cạnh số liệu. Tổng nhiều máy cộng thời gian ghi nhận ở mỗi máy, kể cả khi sử dụng đồng thời.
+
+Chỉ chấp nhận HTTPS không có chuỗi truy vấn. Kiểm tra phiên phụ huynh, quyền đối với trẻ và liên kết máy trong cùng giao dịch đọc như API hiện có. Không nhận phiên trẻ, admin hoặc phiên phụ huynh khác. Dùng chung bộ tính báo cáo của Agent, quy tắc hết hạn và mốc xóa. Trang một máy không đọc hoặc hiển thị biên nhận xóa của cả hồ sơ, không cấp biểu mẫu xóa hoặc CSRF. Thao tác xóa vẫn ở báo cáo toàn hồ sơ. Không thay API JSON, dữ liệu lưu, quyền hiện có hoặc báo cáo tổng hợp của trẻ trên web.
+
 ## Kiểm tra Python trước khi cài giao diện
 
 Nếu không đọc hoặc không xác minh được nội dung nhúng, báo lỗi gói trước khi mở trình cài. Với `--check`, dùng mã thoát 2 và thông báo ngắn trên luồng lỗi nếu có, không mở hộp thoại.

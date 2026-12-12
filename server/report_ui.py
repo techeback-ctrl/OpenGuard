@@ -47,15 +47,27 @@ def register_report_assets(app):
 
 def register_report_ui(app, details, deletions):
     register_parent_index(app,details)
-    @app.get("/ui/parent/{child_id}/reports/{period}")
-    async def parent_page(request: Request, child_id: str, period: str):
+
+    def parent_response(request, child_id, period, device_id=None):
         if not safe(request):
             return reply(status=403)
         session = request.cookies.get("session")
-        code, data = details.parent(session,child_id,period)
+        code, data = details.parent(session, child_id, period, device_id, include_receipt=device_id is None)
         if code != 200:
             return reply(status=code)
-        return HTMLResponse(report_page(data,parent=True,csrf=deletions.enrollment.csrf(session),requests_enabled=getattr(app.state,"child_requests_enabled",False),audit_enabled=getattr(app.state,"audit_enabled",False)),headers=HEADERS)
+        csrf = deletions.enrollment.csrf(session) if device_id is None else None
+        html = report_page(data, parent=True, csrf=csrf,
+                           requests_enabled=getattr(app.state, "child_requests_enabled", False),
+                           audit_enabled=getattr(app.state, "audit_enabled", False))
+        return HTMLResponse(html, headers=HEADERS)
+
+    @app.get("/ui/parent/{child_id}/reports/{period}")
+    async def parent_page(request: Request, child_id: str, period: str):
+        return parent_response(request, child_id, period)
+
+    @app.get("/ui/parent/{child_id}/devices/{device_id}/reports/{period}")
+    async def device_page(request: Request, child_id: str, device_id: str, period: str):
+        return parent_response(request, child_id, period, device_id)
 
     @app.get("/ui/child/reports/{period}")
     async def child_page(request: Request, period: str):

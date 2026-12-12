@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Báo cáo theo máy
+
+[Đối chiếu hai thiết bị của cùng hồ sơ](parent-child-report-ui/README.md#báo-cáo-riêng-từng-thiết-bị) trên HTTPS cục bộ. Đã thử chuyển ngày, tuần và về tổng, từ chối chéo quyền và tách biên nhận xóa. Có bản ghi hình web riêng, chưa có video nghiệm thu trên hai máy Windows.
+
 ## P3 bàn giao · Kiểm tra Python trước khi cài
 
 [Trình cài giao diện r17](windows-agent-package/README.md#bản-r17-kiểm-tra-python-trước-khi-cài-giao-diện) kiểm tra các thành phần Python trước khi tạo thư mục. [Thử thiếu pip, venv, Tcl/Tk và sai nội dung gói](windows-agent-package/README.md#thử-trình-cài-khi-thiếu-thành-phần) trên cây mô phỏng và bản sao gói thật. Chưa có kết quả cài, gỡ hay phục hồi Service và mạng trên Windows Client.
