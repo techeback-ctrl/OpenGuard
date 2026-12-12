@@ -1,5 +1,23 @@
 # Authenticated heartbeat and policy synchronization — scoped lab evidence
 
+## Tóm tắt lệnh chờ
+
+Ngày 13-12-2026 giờ Việt Nam, từ [c294b6b](https://github.com/techeback-ctrl/OpenGuard/commit/c294b6b0eaaf0bfaa6dfd37ed98fce8d467dd465), nhánh `codex/ogk-handover-19899db`. T055/T063 và T056/T064, FR/AC-010 và 011. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, tài khoản tổng hợp, hai thiết bị cùng hồ sơ, HTTPS/WSS loopback. [Đề bài mục 2.3](../../source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) và [hợp đồng Lab](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#heartbeat-trong-lab--fr-010).
+
+Trước thay đổi, heartbeat chỉ trả giờ và phiên bản policy. [Server](../../../server/devices.py) giờ đọc cùng giao dịch xác thực thiết bị, [kiểm tra quyền của người phát](../../../server/audit_store.py) và trả danh sách tóm tắt tối đa 32 lệnh đầu. Đây là giới hạn kỹ thuật cho bản Lab. Kênh WSS vẫn xử lý toàn bộ hàng đợi. [Agent](../../../agent/sync/heartbeat.py) kiểm tra cấu trúc và hạn trước khi nhận mốc giờ. Cần cập nhật Agent và Server đồng bộ vì phản hồi cũ thiếu pending_commands, Agent cũ cũng từ chối trường lạ.
+
+| Kiểm tra với `python -B -m pytest -p no:cacheprovider -q` | Kết quả |
+|---|---|
+| RED · `tests/unit/test_heartbeat_clock.py tests/integration/test_commands.py -k 'summary or summaries or heartbeat'` | 4 lỗi, 28 đạt, 11 không được chọn trong 1,11 giây. Thiếu danh sách, Agent từ chối mẫu hợp lệ, chấp nhận mẫu thiếu trường và chưa truyền ngữ cảnh kiểm tra bên phát. |
+| GREEN · `tests/unit/test_heartbeat_clock.py tests/integration/test_heartbeat.py tests/integration/test_commands.py tests/integration/test_propagation.py tests/unit/test_quota_refresh_outage.py tests/unit/test_quota_engine.py tests/unit/test_native_quota.py tests/integration/test_server_runtime.py` | 139 đạt trong 29,51 giây. Đọc hai lần vẫn còn đủ lệnh, không tạo offer, không lộ sang thiết bị khác. Sau ACK qua WSS chỉ còn lệnh chưa xác nhận. Hết hạn, chưa đến giờ hoặc sai bằng chứng người phát đều bị loại. |
+| Bổ sung · `tests/integration/test_commands.py -k 'preview or heartbeat'` | 3 đạt, 11 không được chọn trong 2,49 giây. Với 33 lệnh chờ, thấy 32 đúng thứ tự, DB còn 33 và không có offer. Sau đổi chủ, không trả lệnh của chủ cũ. |
+| Hồi quy · `-ra --tb=short --show-capture=no` | 659 đạt, 0 lỗi, 28 bỏ qua trong 117,33 giây. 26 ca Windows, 2 ca DNS trình duyệt Linux cô lập. |
+| Cài thử và tĩnh | Cài wheel ngoại tuyến khớp 171 tệp, hai cảnh báo bỏ qua bytecode khi dùng -B. SHA-256 wheel `21e08f6f82db08aeb659da9d2a691bf0e646ff23be0ac3fd6d76281312b8f22f`. `git diff --check` đạt, 10 tệp Python tối đa 333 dòng/tệp và 38 dòng/hàm theo AST. SHA-256 danh sách `shasum -a 256` theo đường dẫn `5f3d835bc8f499839a377c700250bf8fd4ab71ef3714139e4b2f63744877a980`. |
+
+**PARTIAL.** Không tự chạy CI, kích hoạt hạn chế hay triển khai. Chưa đo tác động thực trên mạng liên máy hoặc OS Windows. Còn mở vòng đời khóa, danh mục dữ liệu đầy đủ, phê duyệt độc lập và các AC liên quan.
+
+## Lịch sử triển khai trước thay đổi
+
 Date: 2026-12-10 (UTC+7). Branch: `001-openguard-kids-mvp`.
 Baseline [c5feed2](https://github.com/techeback-ctrl/OpenGuard/commit/c5feed2a836cc1e38923654347710f8004d5310a).
 Existing tasks T055/T063/T067/T068; FR-010/AC-010, FR-032/AC-032, FR-033/AC-033.

@@ -84,7 +84,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         migrate_private(db, chain, enrollment.fields, deletions.backfill if deletions else None)
     auth = DeviceAuth(db_path)
     register_enrollment(app, enrollment, auth)
-    register_devices(app, Devices(db_path))
+    register_devices(app, Devices(db_path, fields=enrollment.fields if command_storage_key is not None else None))
     register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
                        policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None,
                        auth_enabled=parent_auth_key is not None)

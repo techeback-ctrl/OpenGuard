@@ -753,6 +753,8 @@ Agent ↔ Server each 60s online; only current state; quota scope Child; Q5 exac
 | `API.POST_heartbeat.response.current_generation` | response | `current_generation` | deletion generation | K |
 | `API.POST_heartbeat.response.deleted_through` | response | `deleted_through` | deletion cutoff | K |
 
+Trong [Lab hiện hành](specs/001-openguard-kids-mvp/contracts/interfaces.md#heartbeat-trong-lab--fr-010), pending_commands là danh sách tạm thời chỉ có command_id, kind, expires_at từ RemoteCommand đã kiểm tra theo người phát, thiết bị và hồ sơ. Không có payload, nội dung nhật ký hay token. Core chỉ xác thực và đọc trong RAM, không ghi lịch sử heartbeat hoặc nhân bản biên nhận. Chỉ WSS có quyền giao lệnh. Các trường quota và xóa trong bảng thiết kế chưa được trả qua heartbeat này.
+
 #### GET /policy
 Authenticated Agent ↔ Server; verified version/scope/integrity; cache only authorized policy; expiry Q2/cleanup Q4.
 

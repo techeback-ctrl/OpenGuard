@@ -49,7 +49,7 @@ def make(tmp_path,clock,device="device",**rules):
 
 
 def confirm(engine,now,version=1):
-    engine.confirm({"server_time_utc":now,"latest_policy_version":version})
+    engine.confirm({"server_time_utc":now,"latest_policy_version":version,"pending_commands":[]})
 
 
 def command(engine,kind,now):

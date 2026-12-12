@@ -1,5 +1,6 @@
 """Clock and presence logic with deterministic fake network, no sleeps."""
 import pytest
+import uuid
 
 from agent.sync.heartbeat import Heartbeat
 from server.devices import OFFLINE_US, presence
@@ -9,7 +10,7 @@ from shared.pinned_https import InvalidResponse, RemoteRejected
 class FakeTransport:
     def __init__(self):
         self.calls = 0
-        self.result = {"server_time_utc": 1000000000, "latest_policy_version": 3}
+        self.result = {"server_time_utc": 1000000000, "latest_policy_version": 3, "pending_commands": []}
 
     def request(self, route, token, payload):
         self.calls += 1
@@ -59,7 +60,7 @@ def test_reject_regressed_server_time():
     client = Heartbeat(wire, lambda: clock[0])
     client.tick("token", {})
     clock[0] = 60
-    wire.result = {"server_time_utc": 999, "latest_policy_version": 3}
+    wire.result = {"server_time_utc": 999, "latest_policy_version": 3, "pending_commands": []}
     assert client.tick("token", {}) is None
     assert client.state == "untrusted"
     assert client.estimated_server_time() is None
@@ -104,4 +105,36 @@ def test_monotonic_regression_invalidates_anchor():
     assert client.state == "untrusted"
     assert client.estimated_server_time() is None
     assert client.latest_policy_version is None
+
+
+def summary(now):
+    return {"command_id": str(uuid.uuid4()), "kind": "add15", "expires_at": now+1}
+
+
+def test_heartbeat_accepts_bounded_summaries_without_a_command_executor():
+    wire = FakeTransport()
+    wire.result["pending_commands"] = [summary(wire.result["server_time_utc"]) for _ in range(32)]
+    client = Heartbeat(wire, lambda: 0)
+    assert client.tick("token", {}) == wire.result
+    assert client.state == "online" and client.latest_policy_version == 3
+
+
+@pytest.mark.parametrize("case", ["missing", "duplicate", "extra", "invalid_id", "unknown", "expired",
+                                  "too_late", "bool", "oversized", "wrong_type"])
+def test_invalid_heartbeat_summary_cannot_confirm_policy(case):
+    wire = FakeTransport()
+    now = wire.result["server_time_utc"]
+    item = summary(now)
+    cases = {"duplicate": [item, item], "extra": [dict(item, payload="forbidden")],
+             "invalid_id": [dict(item, command_id="invalid")], "unknown": [dict(item, kind="unknown")],
+             "expired": [dict(item, expires_at=now)], "too_late": [dict(item, expires_at=now+300000001)],
+             "bool": [dict(item, expires_at=True)], "oversized": [summary(now) for _ in range(33)],
+             "wrong_type": None}
+    if case == "missing":
+        wire.result.pop("pending_commands", None)
+    else:
+        wire.result["pending_commands"] = cases[case]
+    client = Heartbeat(wire, lambda: 0)
+    assert client.tick("token", {}) is None
+    assert client.state == "untrusted" and client.anchor is None
 

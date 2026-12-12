@@ -10,6 +10,7 @@ RETENTION_US = 90 * 86400 * 1_000_000
 DAY_US = 86400 * 1_000_000
 VN_OFFSET_US = 7 * 3600 * 1_000_000
 KINDS = ("lock", "unlock", "add15")
+PREVIEW_LIMIT = 32
 COMMAND_FIELDS = {"command_id", "device_id", "kind", "issued_at", "expires_at"}
 ACK_FIELDS = {"command_id", "device_id", "status", "applied_at",
               "manual_locked", "added_sec", "mode"}
@@ -35,6 +36,21 @@ def command_expiry(kind, issued):
         midnight = ((issued + VN_OFFSET_US) // DAY_US + 1) * DAY_US - VN_OFFSET_US
         return min(ttl, midnight)
     return ttl
+
+
+def valid_previews(values, now):
+    """Heartbeat hints carry no executable command, receipt or duplicate ID."""
+    if not timestamp(now) or not isinstance(values, list) or len(values) > PREVIEW_LIMIT:
+        return False
+    seen = set()
+    for item in values:
+        if (not isinstance(item, dict) or set(item) != {"command_id", "kind", "expires_at"}
+                or not valid_command_id(item["command_id"]) or item["command_id"] in seen
+                or item["kind"] not in KINDS or not timestamp(item["expires_at"])
+                or not now < item["expires_at"] <= command_expiry(item["kind"], now)):
+            return False
+        seen.add(item["command_id"])
+    return True
 
 
 def valid_command(value):

@@ -5,16 +5,16 @@ import ssl
 import time
 
 from shared.pinned_https import InvalidResponse, RemoteRejected
+from shared.commands import timestamp, valid_previews
 
 INTERVAL_SECONDS = 60
 
 
 def valid_reply(value):
     return (isinstance(value, dict)
-            and set(value) == {"server_time_utc", "latest_policy_version"}
-            and type(value["server_time_utc"]) is int and 0 <= value["server_time_utc"] < 2**63
-            and type(value["latest_policy_version"]) is int
-            and 0 <= value["latest_policy_version"] < 2**63)
+            and set(value) == {"server_time_utc", "latest_policy_version", "pending_commands"}
+            and timestamp(value["latest_policy_version"])
+            and valid_previews(value["pending_commands"], value["server_time_utc"]))
 
 
 class Heartbeat:

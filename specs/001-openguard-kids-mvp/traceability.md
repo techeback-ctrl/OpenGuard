@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+## FR-010 và FR-011 — Heartbeat và hàng đợi lệnh
+
+AC-010, T055/T063 và AC-011, T056/T064. [Xác thực danh sách](../../tests/unit/test_heartbeat_clock.py), [HTTPS và WSS thật trong lab](../../tests/integration/test_commands.py) và [kết quả đo](../../docs/evidence/heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ). Không xem thông tin trong heartbeat là bằng chứng lệnh đã áp dụng.
+
 ## Q2 — Mất kết nối trong lúc làm mới phiên thiết bị
 
 FR-012/AC-012 (T057/T065), FR-013/AC-013 (T058/T066), FR-014/AC-014 (T031/T037). [Bài kiểm thử](../../tests/unit/test_quota_refresh_outage.py) · [biên bản](../../docs/evidence/offline-refresh/README.md). Đồng hồ giả, quota và cache SQLite thật, mất mạng, hết hạn, phản hồi đến muộn, từ chối hoặc mất phạm vi. Còn thiếu kiểm tra người dùng có nhận được thông báo và tác động thực tế trên Windows.

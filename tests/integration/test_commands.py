@@ -60,6 +60,68 @@ def make_client(tokens, endpoint, tmp_path):
     return client, journal
 
 
+def test_heartbeat_previews_queue_without_delivery_or_cross_device_leak(lab, endpoint, tmp_path):
+    from test_heartbeat import heartbeat
+    from test_agent_credentials import wire
+    from agent.sync.heartbeat import Heartbeat
+    from test_heartbeat import payload as beat
+    first = enrolled(lab, endpoint)
+    _, code = issue(lab, endpoint)
+    status_code, second = post(endpoint, "/enroll", {"pairing_code": code["pairing_code"],
+                                                     "device_fingerprint": "b"*64})
+    assert status_code == 200
+    commands = [submit(lab, endpoint, payload(first, kind))[1] for kind in ("lock", "unlock")]
+    expected = [{k: row[k] for k in ("command_id", "kind", "expires_at")} for row in commands]
+    result = Heartbeat(wire(endpoint, tmp_path)).tick(first["access_token"], beat(first))
+    assert result["pending_commands"] == expected
+    assert heartbeat(endpoint, first)[1]["pending_commands"] == expected
+    assert heartbeat(endpoint, second)[1]["pending_commands"] == []
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM command_offer").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM remote_command WHERE status='queued'").fetchone() == (2,)
+    client, journal = make_client(first, endpoint, tmp_path)
+    assert not journal.state()["manual_locked"]
+    with client.session(first["access_token"]) as channel:
+        receipt = channel.receive(eligible=True, timeout=5)
+        assert receipt["command_id"] == expected[0]["command_id"] and receipt["manual_locked"]
+        channel.ack(receipt)
+        assert heartbeat(endpoint, first)[1]["pending_commands"] == expected[1:]
+        channel.ack(channel.receive(eligible=True, timeout=5))
+    assert heartbeat(endpoint, first)[1]["pending_commands"] == []
+
+
+def test_heartbeat_omits_expired_future_and_unverified_command(lab, endpoint):
+    from server.devices import Devices
+    from test_heartbeat import payload as beat
+    tokens = enrolled(lab, endpoint)
+    _, queued = submit(lab, endpoint, payload(tokens, "lock"))
+    stamp = queued["issued_at"]
+    for when, size in ((stamp-1, 0), (stamp, 1), (queued["expires_at"], 0)):
+        svc = Devices(lab[0], clock=lambda: when, fields=lab[1].fields)
+        code, model = svc.heartbeat(tokens["access_token"], beat(tokens))
+        assert code == 200 and len(model["pending_commands"]) == size
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device SET last_seen=NULL")
+        db.execute("UPDATE audit_entry SET actor=zeroblob(45)")
+    svc = Devices(lab[0], clock=lambda: stamp, fields=lab[1].fields)
+    assert svc.heartbeat(tokens["access_token"], beat(tokens))[1]["pending_commands"] == []
+
+
+def test_preview_limit_never_truncates_the_actual_command_queue(lab, endpoint):
+    from test_heartbeat import heartbeat
+    tokens = enrolled(lab, endpoint)
+    queued = [payload(tokens, "lock") for _ in range(33)]
+    for data in queued:
+        assert submit(lab, endpoint, data)[0] == 202
+    preview = heartbeat(endpoint, tokens)[1]["pending_commands"]
+    assert [entry["command_id"] for entry in preview] == [row["command_id"] for row in queued[:32]]
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM remote_command WHERE status='queued'").fetchone() == (33,)
+        assert db.execute("SELECT count(*) FROM command_offer").fetchone() == (0,)
+        db.execute("UPDATE child SET parent_id='p2' WHERE id=?", (tokens["child_id"],))
+    assert heartbeat(endpoint, tokens)[1]["pending_commands"] == []
+
+
 def test_reconnect_drops_expired_receipt_before_wss_resume(lab, endpoint, tmp_path):
     tokens = enrolled(lab, endpoint)
     client, journal = make_client(tokens, endpoint, tmp_path)

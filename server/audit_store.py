@@ -1,4 +1,5 @@
 """Bind new audit rows to an authorized issuer and verify command ownership."""
+from shared.commands import PREVIEW_LIMIT, valid_previews
 
 
 def append_audit(db, fields, ident, parent, child, device, stamp, values):
@@ -47,6 +48,18 @@ def offered_command(db, fields, device, child, now):
     rows = db.execute(_SCOPED + """AND r.device_id=? AND c.id=? AND r.status='queued'
                       AND r.issued_at<=? ORDER BY r.issued_at""", (device, child, now))
     return next(_verified(rows, fields), None)
+
+
+def pending_previews(db, fields, device, child, now):
+    """Read the authorized queue head. This does not constitute a WSS offer."""
+    rows = db.execute(_SCOPED + """AND r.device_id=? AND c.id=? AND r.status='queued'
+                      AND r.issued_at<=? AND r.expires_at>? ORDER BY r.issued_at LIMIT ?""",
+                      (device, child, now, now, PREVIEW_LIMIT))
+    result = [{"command_id": row[0], "kind": row[2], "expires_at": row[4]}
+              for row in _verified(rows, fields)]
+    if not valid_previews(result, now):
+        raise ValueError("invalid stored command summary")
+    return result
 
 
 def device_command(db, fields, ident, device, child):

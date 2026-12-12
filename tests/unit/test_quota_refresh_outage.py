@@ -53,7 +53,7 @@ class Peer:
         self.beats += 1
         if self.on_heartbeat:
             self.on_heartbeat(token)
-        return {"server_time_utc": BASE+self.clock.tick, "latest_policy_version": 1}
+        return {"server_time_utc": BASE+self.clock.tick, "latest_policy_version": 1, "pending_commands": []}
 
 
 @pytest.fixture

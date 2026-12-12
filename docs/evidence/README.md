@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 bàn giao — Lệnh chờ trong heartbeat
+
+[FR-010/AC-010, T055/T063](heartbeat-policy-sync/README.md#tóm-tắt-lệnh-chờ) bổ sung tóm tắt hàng đợi được xác thực theo thiết bị. Xác minh HTTPS không phát lệnh hoặc tạo ACK và luồng WSS vẫn xử lý đúng thứ tự.
+
 ## P1/P2 bàn giao — Mất mạng khi làm mới phiên
 
 [Kiểm thử tại 780 giây và 72 giờ](offline-refresh/README.md) cho T031/T037, T057/T065, T058/T066. Agent giữ mốc cũ khi gián đoạn kết nối, không gia hạn, kiểm tra độc lập việc từ chối phiên, mất hiển thị và khôi phục kết nối.

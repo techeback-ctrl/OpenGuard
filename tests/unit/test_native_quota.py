@@ -163,7 +163,7 @@ def test_pre_suspend_network_reply_cannot_reanchor(tmp_path):
         def request(self,route,token,payload=None):
             assert route=="/heartbeat"
             runtime.invalidate("power_transition")
-            return {"server_time_utc":BASE,"latest_policy_version":1}
+            return {"server_time_utc":BASE,"latest_policy_version":1,"pending_commands":[]}
 
     wire = InterruptedTransport()
     runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(wire),PolicySync(wire,engine.cache)))
@@ -276,7 +276,7 @@ def test_delayed_policy_fetch_preserves_authenticated_receipt_clock(tmp_path):
     class DelayedPolicy:
         def request(self,route,token,payload=None):
             if route=="/heartbeat":
-                return {"server_time_utc":BASE,"latest_policy_version":2}
+                return {"server_time_utc":BASE,"latest_policy_version":2,"pending_commands":[]}
             assert route=="/policy"
             clock.advance(6)
             return sign_policy(policy(version=2,weekday=180),SIGN)

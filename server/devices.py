@@ -3,6 +3,7 @@ from contextlib import closing
 from datetime import date
 
 from server.db import connect
+from server.audit_store import pending_previews
 from server.device_auth import lookup_device, now_us
 
 HEARTBEAT_SECONDS = 60
@@ -39,8 +40,8 @@ def valid_heartbeat(data):
 
 
 class Devices:
-    def __init__(self, path, clock=now_us):
-        self.path, self.clock = path, clock
+    def __init__(self, path, clock=now_us, *, fields=None):
+        self.path, self.clock, self.fields = path, clock, fields
 
     def heartbeat(self, token, data):
         if not valid_heartbeat(data):
@@ -51,11 +52,15 @@ class Devices:
             row = lookup_device(db, token, now)
             if row is None:
                 return 401, None
-            device, _, latest, last_seen = row
+            device, child, latest, last_seen = row
             if data.get("device_id", device) != device:
                 return 403, None
             if data["policy_version"] > latest or (last_seen is not None and now < last_seen):
                 return 409, None
+            try:
+                pending = [] if self.fields is None else pending_previews(db, self.fields, device, child, now)
+            except ValueError:
+                return 503, None
             db.execute("UPDATE device SET last_seen=? WHERE device_id=?", (now, device))
             db.commit()
-            return 200, {"server_time_utc": now, "latest_policy_version": latest}
+            return 200, {"server_time_utc": now, "latest_policy_version": latest, "pending_commands": pending}
