@@ -2,6 +2,33 @@
 from shared.commands import RETENTION_US, timestamp
 
 
+def purge_ended_consent(db, now):
+    """Remove only unambiguous, consumed enrollments after management ends."""
+    if not db.in_transaction or not timestamp(now):
+        raise ValueError("consent cleanup requires a transaction and valid UTC")
+    cutoff = now - RETENTION_US
+    removed = db.execute("""DELETE FROM enrollment_binding WHERE code_digest IN (
+        SELECT b.code_digest FROM enrollment_binding b
+        JOIN enrollment e ON e.code_digest=b.code_digest
+        JOIN device d ON d.device_id=b.device_id AND d.child_id=b.child_id
+        JOIN device_credential k ON k.device_id=d.device_id
+        JOIN child c ON c.id=d.child_id AND c.parent_id=e.parent_id
+        JOIN parent p ON p.id=c.parent_id AND p.role='parent'
+        WHERE d.status='revoked' AND k.revoked_at>0 AND k.revoked_at<=?
+          AND e.consumed_at<=k.revoked_at AND e.consent_receipt IS NOT NULL
+          AND b.pending_consent IS NULL AND b.device_id IN (
+              SELECT device_id FROM enrollment_binding WHERE device_id IS NOT NULL
+              GROUP BY device_id HAVING COUNT(*)=1)
+          AND b.device_id NOT IN (
+              SELECT device_id FROM audit_entry WHERE device_id IS NOT NULL
+              AND audit_id GLOB 'revocation:*' AND timestamp>?)
+        ) RETURNING code_digest""", (cutoff, cutoff)).fetchall()
+    if removed:
+        deleted = db.executemany("DELETE FROM enrollment WHERE code_digest=?", removed)
+        if deleted.rowcount != len(removed):
+            raise ValueError("incomplete consent cleanup")
+
+
 def purge_command_history(db, now):
     """Delete delivery evidence and the original F4 record at the issue-time boundary."""
     if not db.in_transaction or not timestamp(now):

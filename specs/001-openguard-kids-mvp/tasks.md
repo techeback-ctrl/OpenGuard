@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P4 bàn giao · T075/T082, T076/T083, FR/AC-029 và 030.** [Dọn biên nhận đã dùng](../../docs/evidence/device-enrollment/README.md#dọn-biên-nhận-đồng-ý-sau-thu-hồi) sau khi kết thúc quản lý thiết bị 90 ngày, giữ nguyên ACK xóa còn chờ. Xem [kiểm kê](../../PRIVACY.md#biên-nhận-đồng-ý-đã-dùng). Còn xác minh toàn vẹn liên kết, vòng đời bản ghi chưa ghép, WAL và nghiệm thu độc lập.
+
 > **P2 và P3 bàn giao · T045/T050 và T086.** [Thử xung đột cổng DNS tạm](../../docs/evidence/network-safety-closure/README.md#xung-đột-cổng-tạm-giữa-tcp-và-udp) trên IPv4 và IPv6 và cập nhật [gói r12](../../docs/evidence/windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns). Không thay đổi ràng buộc cổng cố định. Nghiệm thu mạng và phục hồi trên Windows Client còn mở.
 
 > **P2 và P3 bàn giao · T031/T037, T035/T041, T056/T064 và T057/T065.** [Mở lại kho Core](../../docs/evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) từ chối kho thiếu và giữ nguyên hạn mức đã hết khi trả lại đúng tệp thử. [Gói r11](../../docs/evidence/windows-agent-package/README.md#bản-r11-kiểm-tra-kho-khi-khởi-động-lại) cho VM được phép. Còn kiểm tra Windows Client, khởi động lại máy và phát hiện snapshot cũ.

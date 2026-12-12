@@ -4,7 +4,8 @@ from contextlib import closing
 
 from server.db import connect
 from server.device_auth import consented_device, now_us
-from server.retention import deletion_state, erase_child_activity, pending_for_device, purge_command_history
+from server.retention import (deletion_state, erase_child_activity, pending_for_device,
+                              purge_command_history, purge_ended_consent)
 from shared.commands import timestamp
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
@@ -155,6 +156,7 @@ class Events:
             raise ValueError("invalid retention time")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
+            purge_ended_consent(db, now)
             purge_expired(db, now)
             db.commit()
 

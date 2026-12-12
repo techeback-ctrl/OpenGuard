@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Vòng đời đồng ý trên Server
+
+[Dọn biên nhận sau thu hồi](device-enrollment/README.md#dọn-biên-nhận-đồng-ý-sau-thu-hồi) kiểm tra mốc 90 ngày, giữ máy khác cùng hồ sơ, không thay ACK còn chờ và hoàn tác khi giao dịch lỗi. Còn thiếu bảo đảm toàn vẹn liên kết khi sửa trực tiếp DB, nghiệm thu xóa vật lý và quyết định cho bản ghi mã chưa dùng.
+
 ## P2 và P3 bàn giao · Khởi động DNS trên cổng tạm
 
 [Biên bản và lệnh tái hiện](network-safety-closure/README.md#xung-đột-cổng-tạm-giữa-tcp-và-udp) ghi nhận 67/67 ca đạt, gồm va chạm thật trên loopback IPv4 và IPv6. [Gói r12](windows-agent-package/README.md#bản-r12-xử-lý-xung-đột-cổng-tạm-dns) đã được xác minh ngoại tuyến. Cổng cố định và lỗi quyền được thử bằng mô phỏng. Còn thiếu nghiệm thu trên Windows Client.

@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Biên nhận đồng ý sau thu hồi thiết bị
+
+Q4-G/I, M03 và M12 · T075/T082, T076/T083, FR/AC-029 và 030. Trong thời gian quản lý, giữ biên nhận đồng ý đã dùng của từng lần ghép. Khi thiết bị đã bị thu hồi và mốc thu hồi thông tin xác thực hợp lệ, dọn từ đúng mốc kết thúc quản lý cộng 90 ngày. Mốc phải dương, không trước lúc dùng mã và không được bỏ qua nhật ký thu hồi mới hơn còn hạn. Chỉ chọn một liên kết duy nhất, đúng mã đã dùng, thiết bị, trẻ, phụ huynh và vai trò. Không đọc nội dung biên nhận để dọn.
+
+Lịch dọn Server khi khởi động và định kỳ dùng kiểm tra thời gian hiện có. Xóa liên kết và bản ghi ghép trong cùng giao dịch, hoàn tác khi lỗi. Không đổi trạng thái thiết bị, dữ liệu thu hồi, thế hệ, mốc xóa hoặc ACK. Không dùng hạn mã ghép, hạn refresh, trạng thái offline hoặc lỗi xác minh quyền làm mốc kết thúc quản lý. Nếu liên kết hay thời gian không đủ căn cứ, giữ bản ghi để xử lý thay vì xóa theo suy đoán. Vòng đời bản ghi mã chưa dùng còn mở.
+
 ## Cổng tạm của DNS Lab · T045/T050
 
 Khi bộ thử yêu cầu cổng 0, hệ điều hành chọn cổng tạm cho TCP. Nếu UDP cùng địa chỉ và số cổng đang bận, đóng socket TCP chưa công bố rồi xin lại cổng tạm, tối đa bốn lần cấp tính cả lần đầu. Chỉ mở luồng phục vụ khi cả hai giao thức dùng chung địa chỉ và cổng. Không lặp lại thao tác của bên gọi sau khi đã trao quyền sử dụng socket.

@@ -1,5 +1,42 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Dọn biên nhận đồng ý sau thu hồi
+
+**P4 bàn giao · PARTIAL.** T075/T082 và T076/T083, FR/AC-029 và 030, M03/M12, Q4-G/I. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#biên-nhận-đồng-ý-sau-thu-hồi-thiết-bị) và [kiểm kê](../../../PRIVACY.md#biên-nhận-đồng-ý-đã-dùng). Từ [c678ff3](https://github.com/techeback-ctrl/OpenGuard/commit/c678ff3d2abb75a84c64b0b053a902d5b8d40c06) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Tài khoản và thiết bị tổng hợp, HTTPS loopback, đồng hồ kiểm soát được.
+
+### Mốc kết thúc quản lý
+
+[Đường thu hồi](../../../server/device_revocation.py) có thể ghi trạng thái thiết bị và mốc thu hồi cùng một giao dịch. Một thông tin xác thực đã bị thu hồi trước đó có thể có mốc cũ hơn. [Bộ dọn](../../../server/retention.py) chỉ chọn máy revoked có mốc thu hồi dương không trước lúc dùng mã, đã qua 90 ngày và không có bản ghi F4 thu hồi mới hơn còn hạn. Không đòi hỏi F4 đã hết hạn phải tồn tại. Mã, hồ sơ, máy và chủ phải khớp, chỉ một liên kết trên máy, không còn đồng ý chờ. Không đọc nội dung đã mã hóa.
+
+[Lịch dọn](../../../server/retention_scheduler.py) kiểm tra tiến độ thời gian UTC và monotonic. [Giao dịch dọn](../../../server/events.py) dùng BEGIN IMMEDIATE và secure_delete, xóa liên kết, dùng chính digest vừa trả về để xóa bản ghi ghép và đối chiếu số dòng. Không thêm bước này vào xử lý yêu cầu trạng thái hoặc nhận lô. Không có trường mới. Không ghi digest, nội dung hoặc mã thiết bị vào log ứng dụng.
+
+### Kiểm thử trên Server
+
+[22 ca tích hợp](../../../tests/integration/test_consent_retention.py) gồm các phép kiểm tra sau.
+
+- Dùng giao diện HTTPS thu hồi, thử trước hạn một microgiây, đúng hạn và sau một microgiây. Dọn lặp và gửi lại yêu cầu chỉ trả trạng thái đã thu hồi, không gia hạn hoặc ghi lại nhật ký.
+- Dùng cùng dấu cài đặt cho ba thiết bị cùng hồ sơ, một máy ghép lại với đồng ý mới. Dọn đúng cặp của máy cũ. Kiểm tra nguyên trạng biên nhận xóa chờ, từng ACK, quyền trên hai máy còn lại và một mã chưa dùng. Riêng ca quản lý vượt 90 ngày dùng bốn lần làm mới trước mỗi hạn, sau dọn vẫn tra được danh tính.
+- Giữ lại khi mất hoặc trùng liên kết, đang chờ đồng ý, sai trẻ, chủ hoặc vai trò, máy active, refresh hết hạn hoặc mốc thu hồi thiếu, bằng 0 hay trước lúc ghép. Kiểm tra riêng nhật ký thu hồi muộn hơn lúc ngừng thông tin xác thực.
+- Cố tình gây lỗi khi xóa bản ghi ghép và thử trường hợp SQLite bỏ qua một dòng. Kiểm tra hoàn tác, thử lại và kiểm tra khóa ngoại. Chạy ASGI lúc khởi động và dọn định kỳ hai máy sau khi worker đã chạy, không phát sinh yêu cầu mạng. Nhảy UTC trước monotonic trả deferred, sau khi hai mốc khớp thì dọn được.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 7 lỗi và 12 đạt trong 12,29 giây. Bản ghi quá hạn còn ở cả hai bảng. Không chạm trigger ngăn xóa. Đã thay cách so sánh để pytest không in dữ liệu hàng tổng hợp khi thất bại. |
+| GREEN | 19/19 đạt trong 10,16 giây. |
+| Hồi quy nhóm | Thêm ba ca kiểm tra bốn lần refresh, dọn định kỳ và thiếu dòng trong giao dịch. Nhóm 209/209 đạt trong 89,54 giây. |
+| Kiểm tra hồ sơ | 23/23 đạt trong 1,67 giây với test_delivery_trace.py, test_spec_kit_checkout.py và test_privacy_inventory.py. Đối chiếu 27 liên kết nội bộ mới. |
+| Hồi quy đầy đủ | 1.182 đạt, 0 lỗi, 28 bỏ qua trong 231,29 giây, mã 0. Gồm 26 ca cần Windows và hai ca trình duyệt Linux cô lập chưa chạy. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_consent_retention.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_consent_retention.py tests/integration/test_device_revocation.py tests/integration/test_retention_lifecycle.py tests/integration/test_server_command_retention.py tests/integration/test_deletion.py tests/integration/test_deletion_receipt_lifecycle.py tests/integration/test_consent_reconnect.py tests/integration/test_enrollment.py tests/integration/test_control_consent.py tests/integration/test_child_consent.py tests/unit/test_retention_scheduler.py tests/contract/test_privacy_inventory.py tests/contract/test_delivery_trace.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 danh sách `shasum -a 256` theo thứ tự server/events.py, server/retention.py và tệp kiểm thử là `420edc14cf09a39223a77a9ea8296f13b54b6eb68b1b0b2d71024d59877adc66`. Dựng và cài thử wheel Python ngoại tuyến, đối chiếu 180 tệp. SHA-256 `87b05dce37a204599a99709853f2fd6db9713a0604fafff8ada7f2c49cf99fe3`. Gói Agent r12 không chứa mã Server.
+
+**Giới hạn.** Mốc 90 ngày là điều kiện chọn bản ghi. Thực thi ở lần dọn hợp lệ kế tiếp. Không chứng minh đồng hồ sau khởi động lại, xóa vật lý trong WAL hoặc snapshot. Quan hệ SQLite phải nguyên vẹn. Biên nhận cũ xác thực mã, chủ và trẻ nhưng không ràng buộc mật mã UUID thiết bị. Tráo trực tiếp hai liên kết cùng hồ sơ vẫn có thể làm dọn sai. Còn cần đánh giá độc lập cách bảo vệ và chuyển đổi dữ liệu cũ. Mã chưa dùng có hiệu lực 10 phút, thời hạn dọn bản ghi chưa được quyết định. Khi đã xóa digest, không có bằng chứng để loại trừ việc sinh ngẫu nhiên lại cùng chuỗi trong tương lai. Giữ mở PQG, T086 và nghiệm thu độc lập.
+
 ## Thu hồi thiết bị từ Dashboard
 
 **PARTIAL · P1 và P4 bàn giao.** T011/T022 (FR/AC-031 và 041), T015/T026 (039), T056/T064 (011), T075/T082 (029), T077/T084 (034). M12, Q4-B/C/G/I, 2C-10/13/14/15/18/25. Đối chiếu [UC16](../../design/USE-CASES.md#uc16--thu-hồi-safe-stop-và-uninstall). Đầu vào [792ba64](https://github.com/techeback-ctrl/OpenGuard/commit/792ba64767dde1318d3fae7fdf567856b6e0892c) trên `codex/ogk-handover-19899db`, thử ngày 13-12-2026 giờ Việt Nam.
@@ -35,7 +72,7 @@ python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
 
 SHA-256 của danh sách SHA-256 xếp theo đường dẫn `LC_ALL=C` cho 11 tệp mã và kiểm thử thay đổi là `63cb2ffd424fab451d43ae37ebdecc2ee66b00c37d0133b7eeb08517c9dc38c5`. Tối đa 327 dòng/tệp và 36 dòng/hàm theo AST Python. [Hợp đồng kiểm thử](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#thu-hồi-một-thiết-bị-trong-lab--m12-và-q4-i) chỉ áp dụng cho Lab hiện tại.
 
-**Giới hạn.** Lần thử Core dùng IP giả lập, đồng hồ và mẫu hiển thị điều khiển được, thay thế Named Pipe, ACL, DPAPI và chưa đo thời gian dừng trên máy thật. Khi offline, quyền theo cache cũ tối đa 72 giờ từ lần xác thực chính sách gần nhất. Dashboard chưa có xác nhận máy đã dừng. Chưa xác minh khôi phục hệ điều hành, gỡ và ghép lại, xử lý ACK xóa của máy mất liên lạc hay dọn biên nhận đồng ý sau thời hạn. Chưa có kiểm tra độc lập. Không mở LAN, CI hay triển khai. Giữ các điều kiện A03, Q2, Q4, PQG và T086.
+**Giới hạn.** Lần thử Core dùng IP giả lập, đồng hồ và mẫu hiển thị điều khiển được, thay thế Named Pipe, ACL, DPAPI và chưa đo thời gian dừng trên máy thật. Khi offline, quyền theo cache cũ tối đa 72 giờ từ lần xác thực chính sách gần nhất. Dashboard chưa có xác nhận máy đã dừng. Chưa xác minh khôi phục hệ điều hành, gỡ và ghép lại, xử lý ACK xóa của máy mất liên lạc. Lượt sau kiểm tra riêng [dọn biên nhận đồng ý trên Server](#dọn-biên-nhận-đồng-ý-sau-thu-hồi). Chưa có kiểm tra độc lập. Không mở LAN, CI hay triển khai. Giữ các điều kiện A03, Q2, Q4, PQG và T086.
 
 ## Quyền điều khiển trong phiên đang mở
 
