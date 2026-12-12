@@ -1,0 +1,30 @@
+"""Dedicated synthetic-only SCM bootstrap; no preissued device token in config."""
+import re
+
+from agent.service.product import ProductRuntime
+from agent.storage.acl import verify_private
+from shared.pinned_https import PinnedHTTPS
+from tools.scm_lab.quota_runtime import SIGNING_FIXTURE
+
+
+def validate_product_network(value):
+    if (not isinstance(value,dict) or set(value) not in ({"port","pin"},{"port","pin","dns_lab_port"})
+            or type(value["port"]) is not int or not 1<=value["port"]<=65535
+            or not isinstance(value["pin"],str) or not re.fullmatch(r"[a-f0-9]{64}",value["pin"])):
+        raise ValueError("explicit synthetic enrollment origin required")
+    if "dns_lab_port" in value and (type(value["dns_lab_port"]) is not int
+            or not 1024<=value["dns_lab_port"]<=65535):
+        raise ValueError("invalid synthetic DNS upstream")
+    return value
+
+
+def product_runtime(root,state,config):
+    network=validate_product_network(config["network"])
+    cafile=root/"ca.pem"
+    verify_private(cafile,config["owner"])
+    transport=PinnedHTTPS(f"https://localhost:{network['port']}",cafile,network["pin"])
+    pipe="ogk-report-"+config["name"].split("-")[-1]
+    upstream=("127.0.0.1",network["dns_lab_port"]) if "dns_lab_port" in network else None
+    return ProductRuntime(state/"product",transport,pipe,(config["sid"],config["session"]),
+                          SIGNING_FIXTURE,("school.test",),dns_upstream=upstream,
+                          initialize=not config["require_existing"],synthetic=True)

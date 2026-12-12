@@ -16,6 +16,7 @@ class ManagedEventSync(EventSync):
             if result=="unauthorized":
                 credentials.reject(token)
             elif result in ("untrusted","rejected","storage_error"):
+                stop.set()
                 return result
             stop.wait(0.1 if result=="accepted" else 5)
         return "stopped"

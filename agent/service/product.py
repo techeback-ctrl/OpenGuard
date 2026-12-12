@@ -1,5 +1,6 @@
 """Visible, explicitly consented Lab bootstrap from unpaired to composed runtime."""
 import threading
+import time
 
 from agent.service.components import build_agent
 from agent.service.setup_ipc import SetupPipe,UNAVAILABLE
@@ -27,13 +28,20 @@ class ProductRuntime:
     def status(self):
         model={**UNAVAILABLE,**self.credentials.status(),"runtime":self.phase}
         runtime=self.runtime
+        if self.phase=="running" and not self.agent_ready.is_set():
+            model["runtime"]="starting"
         if self.phase=="running" and runtime is not None and self.agent_ready.is_set():
             quota=runtime.quota
             with quota.runtime.lock:
-                heartbeat=quota.runtime.cycle.heartbeat.state
+                channel=quota.runtime.cycle.heartbeat
+                heartbeat=channel.state
+                if heartbeat=="online" and (channel.anchor is None or not 0<=time.monotonic()-channel.anchor[1]<=65):
+                    heartbeat="offline"
+            if model["state"]!="connected":
+                heartbeat={"untrusted":"untrusted","reauthorize":"unauthorized"}.get(model["state"],"offline")
             view=quota.status()
             model.update(heartbeat=heartbeat,reason=view["reason"],
-                         policy_version=quota.runtime.latest_version if view["mode"]!="safe_stop" else None,
+                         policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None,
                          dns_ready=runtime.dns is not None and runtime.dns.endpoint is not None)
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"

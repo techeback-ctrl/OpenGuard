@@ -18,6 +18,7 @@ from agent.storage.acl import SYSTEM, current_sid, private_directory, verify_pri
 from agent.storage.keys import load_key
 from agent.storage.crypto import protect_key
 from tools.scm_lab.live_runtime import live_runtime, validate_network
+from tools.scm_lab.product_runtime import product_runtime,validate_product_network
 from tools.windows_lab_pytest import guard
 from agent.sync.outbox import Outbox
 
@@ -25,6 +26,7 @@ FIELDS = {"marker","name","sid","session","require_existing","cleanup"}
 MARKER = "OGK-disposable-SCM-lab-v1"
 LIVE_FIELDS = FIELDS | {"owner","network"}
 LIVE_MARKER = "OGK-disposable-SCM-lab-v2"
+PRODUCT_MARKER = "OGK-disposable-SCM-lab-v3"
 
 
 class OfflineTransport:
@@ -45,6 +47,9 @@ class FixtureRuntime:
     def __init__(self,root,config):
         self.config = config
         self.state = private_directory(root/"service-state")
+        if config["marker"]==PRODUCT_MARKER:
+            self.runtime=product_runtime(root,self.state,config)
+            return
         if config["marker"]==LIVE_MARKER:
             self.runtime = live_runtime(root,self.state,config)
             self._canary(root)
@@ -87,9 +92,9 @@ def read_fixture(path):
     if not path.is_absolute() or path.stat().st_size>4096:
         raise ValueError("invalid fixture location")
     value = json.loads(path.read_text(encoding="utf-8"))
-    live = isinstance(value,dict) and value.get("marker")==LIVE_MARKER
+    live = isinstance(value,dict) and value.get("marker") in (LIVE_MARKER,PRODUCT_MARKER)
     expected = LIVE_FIELDS if live else FIELDS
-    if (not isinstance(value,dict) or set(value)!=expected or value["marker"] not in (MARKER,LIVE_MARKER)
+    if (not isinstance(value,dict) or set(value)!=expected or value["marker"] not in (MARKER,LIVE_MARKER,PRODUCT_MARKER)
             or not isinstance(value["name"],str)
             or not re.fullmatch(r"OpenGuardKidsLab-[a-f0-9]{32}",value["name"])
             or type(value["session"]) is not int or value["session"]<0
@@ -98,7 +103,10 @@ def read_fixture(path):
         raise ValueError("invalid SCM fixture")
     owner = value["owner"] if live else value["sid"]
     if live:
-        validate_network(value["network"])
+        if value["marker"]==PRODUCT_MARKER:
+            validate_product_network(value["network"])
+        else:
+            validate_network(value["network"])
         if not path.parent.parent.name.startswith("ogk-security-"):
             raise ValueError("invalid recovery fixture")
     verify_private(path.parent,owner,directory=True)

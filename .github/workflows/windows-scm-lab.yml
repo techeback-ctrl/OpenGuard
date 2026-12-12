@@ -17,6 +17,10 @@ on:
       - 'agent/sync/command_journal.py'
       - 'tests/integration/test_quota_live.py'
       - 'tests/integration/test_scm_quota.py'
+      - 'tests/integration/test_scm_product.py'
+      - 'agent/sync/credentials.py'
+      - 'agent/sync/managed.py'
+      - 'shared/pinned_https.py'
       - 'tests/integration/test_scm_dns.py'
       - 'tests/integration/test_dns_service.py'
       - 'tests/integration/dns_fixture.py'
@@ -75,3 +79,6 @@ jobs:
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_quota.py
       - name: LocalSystem DNS restart, active-process crash recovery and unchanged network configuration
         run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py
+
+      - name: Product bootstrap pairing, credential restart and normal removal
+        run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_product.py
