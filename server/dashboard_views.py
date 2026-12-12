@@ -1,0 +1,41 @@
+"""Escaped HTML for actual authorized inventory."""
+from string import Template
+from datetime import datetime,timezone
+
+from server.report_views import ROOT,esc
+
+PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đã thu hồi"}
+
+
+def last_seen(value):
+    return "Chưa có heartbeat" if value is None else datetime.fromtimestamp(
+        value/1_000_000,timezone.utc).strftime("%d/%m/%Y %H:%M:%S UTC")
+
+
+def device_row(device):
+    ident = esc(device["device_id"])
+    status = device["presence"]
+    return (f'<article class="device" data-device="{ident}"><div><strong>Thiết bị Windows</strong>'
+            f'<p class="identifier">{ident}</p></div>'
+            f'<span class="status {esc(status)}">{PRESENCE[status]}</span>'
+            f'<p>Policy đã xuất bản: <b>{device["published_version"]}</b></p>'
+            f'<p class="muted">{esc(last_seen(device["last_seen"]))}</p>'
+            '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p></article>')
+
+
+def child_card(child,reports):
+    ident = esc(child["child_id"])
+    devices = "".join(device_row(d) for d in child["devices"]) or '<p>Chưa có thiết bị ghép nối.</p>'
+    report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
+    return (f'<section class="panel"><h2>Hồ sơ {ident}</h2><div class="toolbar">{report}'
+            f'<button type="button" data-pair-child="{ident}">Tạo mã ghép nối</button></div>'
+            f'<div class="devices">{devices}</div></section>')
+
+
+def dashboard_page(model,csrf,reports):
+    children = model["children"]
+    devices = [d for child in children for d in child["devices"]]
+    return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
+        csrf=esc(csrf),child_count=len(children),device_count=len(devices),
+        online_count=sum(d["presence"]=="online" for d in devices),
+        children="".join(child_card(c,reports) for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")

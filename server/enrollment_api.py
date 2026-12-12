@@ -49,6 +49,8 @@ def register_enrollment(app, enrollment, auth):
 
     @app.post("/enroll/code")
     async def issue(request: Request):
+        if request.url.scheme != "https" or request.url.query:
+            return reply(status=403)
         data = await body(request, {"child_id", "consent_confirmation"},
                           {"child_id", "consent_confirmation"})
         if not data or not isinstance(data["child_id"], str):

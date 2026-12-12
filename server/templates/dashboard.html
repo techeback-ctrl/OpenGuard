@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý thiết bị | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
+<script defer src="/ui/dashboard-assets/dashboard.js"></script></head>
+<body><header><a class="brand" href="/ui/parent">OGK · OpenGuard Kids</a><span>Phụ huynh</span></header>
+<main id="dashboard" data-csrf="$csrf"><p class="eyebrow">TRUNG TÂM QUẢN LÝ</p><h1>Thiết bị của gia đình</h1>
+<p>Phiên bản Lab · Dữ liệu từ máy chủ đã xác thực. Không phải xác nhận hiệu lực của hệ điều hành.</p>
+<section class="metrics" aria-label="Tổng quan"><article><span>Hồ sơ trẻ</span><strong>$child_count</strong></article>
+<article><span>Thiết bị</span><strong>$device_count</strong></article><article><span>Trực tuyến theo heartbeat</span><strong>$online_count</strong></article></section>
+<div class="toolbar"><a href="/ui/parent">Cập nhật trạng thái</a></div>
+<section id="pair-panel" class="panel" hidden><h2>Ghép nối thiết bị</h2><p>Chỉ tạo mã khi người dùng được thông báo và đồng ý.</p>
+<label><input id="pair-consent" type="checkbox"> Tôi xác nhận đã có sự đồng ý.</label>
+<div class="toolbar"><button type="button" id="pair-submit">Tạo mã dùng một lần</button><button type="button" id="pair-close">Đóng</button></div>
+<p id="pair-result" role="status" aria-live="polite"></p></section>
+$children</main><footer>OpenGuard Kids · Chỉ hiển thị dữ liệu thuộc tài khoản này.</footer></body></html>

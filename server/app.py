@@ -23,6 +23,7 @@ from server.schema import MIGRATIONS
 from server.db import connect, migrate
 from server.enrollment_api import register_enrollment
 from server.privacy import create_private_app
+from server.dashboard_ui import register_dashboard
 
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
@@ -47,6 +48,7 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         auth = DeviceAuth(db_path)
         register_enrollment(app, enrollment, auth)
         register_devices(app, Devices(db_path))
+        register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None)
         if event_storage_key is not None:
             events = Events(db_path, event_storage_key, event_domains)
             app.state.retention_scheduler = server_retention(events, retention_interval)

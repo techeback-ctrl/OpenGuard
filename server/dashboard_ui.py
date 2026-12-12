@@ -1,0 +1,41 @@
+"""Parent dashboard entry and allowlisted same-origin assets."""
+from fastapi import Request
+from fastapi.responses import HTMLResponse,Response
+
+from server.dashboard import Dashboard
+from server.dashboard_views import dashboard_page
+from server.enrollment_api import reply
+from server.report_ui import HEADERS,safe
+from server.report_views import ROOT
+
+
+def register_dashboard(app,enrollment,*,reports_enabled=False):
+    dashboard = Dashboard(enrollment)
+
+    @app.get("/parent/dashboard")
+    async def model(request: Request):
+        if not safe(request):
+            return reply(status=403)
+        code,value = dashboard.snapshot(request.cookies.get("session"))
+        return reply(value,code)
+
+    @app.get("/ui/parent")
+    async def page(request: Request):
+        if not safe(request):
+            return reply(status=403)
+        session = request.cookies.get("session")
+        code,value = dashboard.snapshot(session)
+        if code!=200:
+            return reply(status=code)
+        return HTMLResponse(dashboard_page(value,enrollment.csrf(session),reports_enabled),headers=HEADERS)
+
+    register_dashboard_assets(app)
+
+
+def register_dashboard_assets(app):
+    @app.get("/ui/dashboard-assets/{name}")
+    async def asset(request: Request,name: str):
+        media = {"dashboard.css":"text/css","dashboard.js":"application/javascript"}.get(name)
+        if not safe(request) or media is None:
+            return reply(status=404)
+        return Response((ROOT/"static"/name).read_text(encoding="utf-8"),media_type=media,headers=HEADERS)
