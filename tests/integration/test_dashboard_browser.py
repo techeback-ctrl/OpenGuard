@@ -6,7 +6,7 @@ import pytest
 
 from report_browser import Browser,find_browser
 from test_dashboard_policy import lab,path,view
-from test_enrollment import lab as base_lab,endpoint,enrolled,SESSION
+from test_enrollment import lab as base_lab,endpoint,enrolled,enroll,SESSION
 
 
 def visit(browser,url,marker):
@@ -69,3 +69,24 @@ def test_mobile_remote_control_receipt(lab,endpoint,tmp_path):
             browser.wait("document.querySelector('[data-kind=add15]')?.dataset.status==='applied'")
         assert journal.state()["bonus_sec"]==900
         assert browser.value("document.querySelectorAll('[data-kind=add15]').length")==1
+
+
+def test_mobile_pairing_from_dashboard(lab,endpoint,tmp_path):
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS")=="true":
+            pytest.fail("Chromium required for dashboard CI")
+        pytest.skip("Chromium not installed")
+    origin = f"https://localhost:{endpoint[0]}"
+    with Browser(binary,tmp_path/"pairing-profile",tmp_path/"certs"/"server.pem") as browser:
+        browser.mobile()
+        visit(browser,origin+"/ui/parent","document.querySelector('[data-pair-child]')")
+        browser.value("document.querySelector('[data-pair-child]').click();document.querySelector('#pair-consent').click();document.querySelector('#pair-submit').click()")
+        browser.wait("document.querySelector('#pair-result').textContent.startsWith('Mã: ')")
+        code = browser.value("document.querySelector('#pair-result').textContent.split(' ')[1]")
+        status,device = enroll(endpoint,code)
+        assert status==200
+        assert enroll(endpoint,code)[0]==403
+        visit(browser,origin+"/ui/parent","document.querySelector('[data-device]')")
+        assert browser.value("document.querySelector('[data-device]').dataset.device")==device["device_id"]
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")

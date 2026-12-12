@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**Parent Dashboard integration scope (execution pending):** FR-009/010/031/041 -> test_dashboard.py; FR-014/015/021/023/032/033/034 -> test_dashboard_policy.py + test_dashboard_editor.py; FR-011/043 -> test_dashboard_commands.py + test_dashboard_browser.py; FR-027 -> test_dashboard_reports.py. See [actual implementation and pending evidence](../../docs/evidence/parent-dashboard-integration/README.md). No primary AC status elevated before exact-source test results; independent acceptance remains open.
+
 **Latest scoped evidence:** [03d6cd0](https://github.com/techeback-ctrl/OpenGuard/commit/03d6cd025b7123509dcc2a3c92ac47bb48efc94c) PASS 465 Linux/269 Windows/5 SCM. FR-006/023/024/025 remain PARTIAL; active DNS process recovery and owned port-53 rollback now verified. Physical Windows Client gates remain in [final acceptance](../../docs/evidence/final-product-acceptance.md). Historical planned tables are not current runtime receipts.
 
 ## Scoped runtime trace — 2026-12-11

@@ -38,7 +38,9 @@
       if (attempt===epoch) result.textContent = "Không tạo được mã. Kiểm tra phiên đăng nhập.";
     } finally { busy = false; submit.disabled = false; }
   });
-  window.addEventListener("pagehide",clear);
-  window.addEventListener("offline",clear);
+  window.addEventListener("pagehide",()=>{clear();root.hidden=true;});
+  window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
+  window.addEventListener("offline",()=>{clear();root.hidden=true;});
+  window.addEventListener("online",()=>location.reload());
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clear();});
 })();

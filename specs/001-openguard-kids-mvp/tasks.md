@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+**Parent Dashboard increment:** code and tests for T021/T063 (inventory/pairing), T037/T038/T049/T050/T067/T068 (parent policy write and editor), T064/T069 (remote controls and responsive UI), T080 (report links) are on branch; [receipt](../../docs/evidence/parent-dashboard-integration/README.md). New runtime results pending; formal checkboxes retained until relevant criteria fulfilled. T023/T024 parent login/session, T062 request/approval, T084 audit read view and T086/T087 final acceptance remain open.
+
 **Current development handoff:** 03d6cd0 hosted regression 465 Linux/269 Windows/5 SCM PASS; new DNS process recovery and owned port-53 rollback PASS. [Verified receipt](../../docs/evidence/network-safety-closure/README.md#hosted-network-regression-closure--verified-2026-12-11). Consolidate remaining Windows Client Lab gates under T086/T087 using [final acceptance checklist](../../docs/evidence/final-product-acceptance.md). Continue Parent Dashboard (T059/T061/T067/T069, T056/T064, T073/T080 and dependencies); no normative task IDs added, no unchecked formal task auto-approved.
 
 ## Runtime evidence update — 2026-12-11 (hosted Lab, not final acceptance)

@@ -44,32 +44,39 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
     if db_path is not None:
         if device_lookup is not None:
             raise ValueError("external lookup cannot override database identity")
-        enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
-        with closing(connect(db_path)) as db:
-            migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION, COMMAND_MIGRATION, EVENT_MIGRATION))
-        auth = DeviceAuth(db_path)
-        register_enrollment(app, enrollment, auth)
-        register_devices(app, Devices(db_path))
-        register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
-                           policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None)
-        if event_storage_key is not None:
-            events = Events(db_path, event_storage_key, event_domains)
-            app.state.retention_scheduler = server_retention(events, retention_interval)
-            register_events(app, events)
-            register_deletions(app, Deletions(events, enrollment), Reports(events))
-        if policy_keys is not None:
-            policies = Policies(db_path,policy_keys,policy_storage_key)
-            register_policy(app,policies)
-            register_parent_policy(app,ParentPolicies(policies,enrollment))
-        device_lookup = auth.lookup
-        if command_storage_key is not None:
-            commands = Commands(db_path, enrollment, command_storage_key)
-            register_command_api(app, commands)
+        device_lookup,commands = register_database(app,db_path,enrollment_key,consent_cipher,
+            policy_keys,policy_storage_key,command_storage_key,event_storage_key,event_domains,retention_interval)
     if commands is None:
         register_channel(app, device_lookup)
     else:
         register_command_channel(app, commands)
     return app
+
+
+def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,policy_storage_key,
+                      command_storage_key,event_storage_key,event_domains,retention_interval):
+    enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
+    with closing(connect(db_path)) as db:
+        migrate(db, MIGRATIONS + (ACCESS_MIGRATION, BINDING_MIGRATION, COMMAND_MIGRATION, EVENT_MIGRATION))
+    auth = DeviceAuth(db_path)
+    register_enrollment(app, enrollment, auth)
+    register_devices(app, Devices(db_path))
+    register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
+                       policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None)
+    if event_storage_key is not None:
+        events = Events(db_path, event_storage_key, event_domains)
+        app.state.retention_scheduler = server_retention(events, retention_interval)
+        register_events(app, events)
+        register_deletions(app, Deletions(events, enrollment), Reports(events))
+    if policy_keys is not None:
+        policies = Policies(db_path,policy_keys,policy_storage_key)
+        register_policy(app,policies)
+        register_parent_policy(app,ParentPolicies(policies,enrollment))
+    commands = None
+    if command_storage_key is not None:
+        commands = Commands(db_path, enrollment, command_storage_key)
+        register_command_api(app, commands)
+    return auth.lookup,commands
 
 
 def _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,

@@ -98,7 +98,7 @@ def report_page(data, *, parent, csrf=None):
     path = base+"/"+data["period"]
     title = "Báo cáo của trẻ" if parent else "Hôm nay em đã dùng gì?"
     remaining = data["remaining_seconds"]
-    values = {"home": "/ui/parent/reports" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
+    values = {"home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
               "page_title": title, "description": "Theo dõi dữ liệu đã đồng bộ · Hồ sơ "+esc(data["child_id"]) if parent else
               "Xem thời gian và những hoạt động đã đồng bộ của em. Dữ liệu chưa gửi không được tính ở đây.",
               "tabs": nav(base,data["period"]), "freshness": esc(date_time(data["server_time_utc"],zone)),
