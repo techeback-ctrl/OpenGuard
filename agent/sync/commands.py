@@ -16,7 +16,7 @@ class CommandConnection:
         self.last_server = hello_time
 
     def resume(self):
-        receipts = self.journal.pending()
+        receipts = self.journal.pending(now=self.hello_time)
         self.ws.send(json.dumps({"type": "resume", "receipts": receipts}))
         response = decode_message(self.ws.recv(timeout=5))
         expected = [item["command_id"] for item in receipts]

@@ -12,7 +12,6 @@ from agent.policy.app_controller import AppController,AppOutcome
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
                  *,quota=None,command_client=None,dns=None,requests_lab=False):
-        self.sync = AgentSyncRuntime(sync,retention_interval)
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
         if requests_lab is True:
@@ -34,6 +33,8 @@ class ServiceRuntime:
             raise ValueError("explicit bound native quota Lab required")
         if command_client is not None and (quota is None or command_client.journal is not quota.runtime.engine.journal):
             raise ValueError("matching quota command journal required")
+        journal = quota.runtime.engine.journal if quota is not None else None
+        self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
         self.quota_pipe = None if quota is None else QuotaPipe(pipe+"-quota",user_sid,session,quota.observe)
         if dns is not None:
             from agent.dns.service import DnsService

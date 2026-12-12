@@ -14,7 +14,7 @@ from server.app import create_app
 from server.commands import Commands
 from server.db import connect
 from server.device_auth import digest
-from shared.commands import TTL_US
+from shared.commands import RETENTION_US, TTL_US
 from test_enrollment import lab as base_lab, endpoint, enrolled, issue, enroll, post, SESSION
 from tools.lab_tls import certificate_pin
 
@@ -58,6 +58,21 @@ def make_client(tokens, endpoint, tmp_path):
     client = CommandClient(f"wss://localhost:{endpoint[0]}/commands",
                            root / "ca.pem", certificate_pin(root).hex(), journal)
     return client, journal
+
+
+def test_reconnect_drops_expired_receipt_before_wss_resume(lab, endpoint, tmp_path):
+    tokens = enrolled(lab, endpoint)
+    client, journal = make_client(tokens, endpoint, tmp_path)
+    old = time.time_ns()//1000 - RETENTION_US - 1_000_000
+    stale = {**payload(tokens, "lock"), "issued_at": old, "expires_at": old+TTL_US}
+    journal.apply(stale, old, eligible=True)
+    assert len(journal.pending()) == 1
+    with client.session(tokens["access_token"]) as channel:
+        assert journal.pending() == [] and journal.state()["manual_locked"]
+        assert submit(lab, endpoint, payload(tokens, "unlock"))[0] == 202
+        receipt = channel.receive(eligible=True, timeout=5)
+        assert receipt["status"] == "applied" and not receipt["manual_locked"]
+        channel.ack(receipt)
 
 
 def test_live_lock_unlock_add15_and_latency(lab, endpoint, tmp_path):

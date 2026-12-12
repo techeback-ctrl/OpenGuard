@@ -55,13 +55,23 @@ class CommandJournal:
         with closing(self._connect()) as db:
             return self._state(db)
 
+    def _record(self, cid, expiry, sealed):
+        record = open_json(sealed, self.key, self._aad(cid))
+        if (not isinstance(record, dict) or set(record) != {"command", "receipt"}
+                or not ack_matches(record["command"], record["receipt"])
+                or record["command"]["device_id"] != self.device
+                or record["command"]["command_id"] != cid
+                or record["command"]["expires_at"] != expiry):
+            raise ValueError("invalid persisted receipt")
+        return record
+
     def _existing(self, db, command):
         cid = command["command_id"]
-        row = db.execute("SELECT sealed FROM lab_command_receipt WHERE command_id=?", (cid,)).fetchone()
+        row = db.execute("SELECT expires_at,sealed FROM lab_command_receipt WHERE command_id=?", (cid,)).fetchone()
         if row is None:
             return None
-        record = open_json(row[0], self.key, self._aad(cid))
-        if record["command"] != command or not ack_matches(command, record["receipt"]):
+        record = self._record(cid, *row)
+        if record["command"] != command:
             raise ValueError("conflicting command replay")
         return record["receipt"]
 
@@ -70,17 +80,17 @@ class CommandJournal:
             raise ValueError("invalid command scope or time")
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
-            old = self._existing(db, command)
-            if old is not None:
-                return old
-            if not command["issued_at"] <= now < command["expires_at"]:
-                raise ValueError("command outside validity window")
             state = self._state(db)
             if now < state["last_time"]:
                 raise ValueError("trusted clock regressed")
-            db.execute("DELETE FROM lab_command_receipt WHERE (confirmed=1 AND expires_at<=?) OR expires_at<=?",
-                       (now, now - RETENTION_US))
-            if db.execute("SELECT count(*) FROM lab_command_receipt WHERE confirmed=0").fetchone()[0] >= MAX_PENDING:
+            pending = self._pending(db, now)
+            old = self._existing(db, command)
+            if old is not None:
+                db.commit()
+                return old
+            if not command["issued_at"] <= now < command["expires_at"]:
+                raise ValueError("command outside validity window")
+            if len(pending) >= MAX_PENDING:
                 raise ValueError("pending receipt limit reached")
             receipt = self._effect(command, now, state, eligible is True)
             self._commit_effect(db, command, state, receipt)
@@ -119,18 +129,30 @@ class CommandJournal:
                    (cid, command["expires_at"], seal_json(record, self.key, self._aad(cid))))
         db.commit()
 
-    def pending(self):
-        with closing(self._connect()) as db:
-            rows = db.execute("""SELECT command_id,sealed FROM lab_command_receipt
-                                 WHERE confirmed=0 ORDER BY rowid LIMIT 33""").fetchall()
-            if len(rows) > MAX_PENDING:
-                raise ValueError("pending receipt limit reached")
-            receipts = []
-            for cid, sealed in rows:
-                record = open_json(sealed, self.key, self._aad(cid))
-                if not ack_matches(record["command"], record["receipt"]):
-                    raise ValueError("invalid persisted receipt")
+    def _pending(self, db, now):
+        if now is not None:
+            db.execute("DELETE FROM lab_command_receipt WHERE confirmed=1 AND expires_at<=?", (now,))
+        rows = db.execute("""SELECT command_id,expires_at,sealed FROM lab_command_receipt
+                             WHERE confirmed=0 ORDER BY rowid LIMIT ?""", (MAX_PENDING+1,)).fetchall()
+        if len(rows) > MAX_PENDING:
+            raise ValueError("pending receipt limit reached")
+        receipts = []
+        for cid, expiry, sealed in rows:
+            record = self._record(cid, expiry, sealed)
+            if now is not None and record["command"]["issued_at"] <= now - RETENTION_US:
+                db.execute("DELETE FROM lab_command_receipt WHERE command_id=?", (cid,))
+            else:
                 receipts.append(record["receipt"])
+        return receipts
+
+    def pending(self, *, now=None):
+        """Transport and periodic sweeps supply trusted time. No-time reads are local only."""
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE" if now is not None else "BEGIN")
+            if now is not None and (not timestamp(now) or now < self._state(db)["last_time"]):
+                raise ValueError("invalid or regressed command clock")
+            receipts = self._pending(db, now)
+            db.commit()
             return receipts
 
     def confirm(self, ids):

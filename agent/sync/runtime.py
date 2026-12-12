@@ -6,9 +6,9 @@ from shared.retention_scheduler import DEFAULT_INTERVAL
 class AgentSyncRuntime:
     """Keep retention running even if the network loop stops for authorization."""
 
-    def __init__(self, sync, retention_interval=DEFAULT_INTERVAL):
+    def __init__(self, sync, retention_interval=DEFAULT_INTERVAL, *, journal=None):
         self.sync = sync
-        self.retention = agent_retention(sync.outbox, retention_interval)
+        self.retention = agent_retention(sync.outbox, retention_interval, journal=journal)
 
     def run(self, stop, credentials):
         """The owner supplies a threading.Event and controls start/stop."""

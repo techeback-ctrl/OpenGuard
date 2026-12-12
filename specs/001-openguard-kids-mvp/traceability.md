@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+## Đối chiếu biên nhận lệnh sau mất kết nối
+
+FR-011/AC-011 (T056/T064), FR-029/AC-029 (T075/T082), FR-030/AC-030 (T076/T083). [Biên thời gian và dữ liệu sai phạm vi](../../tests/unit/test_command_retention.py), [WSS sau khi quá hạn](../../tests/integration/test_commands.py) và [kết quả](../../docs/evidence/command-retention/README.md). Kiểm tra phần metadata đồng bộ L08 tại Agent. Chưa nghiệm thu vòng đời phía Server hoặc tác động lên ứng dụng và kết nối của Windows.
+
 ## P3 bàn giao — Thành phần trong wheel
 
 T002 và T086 hỗ trợ T046/T051, FR-024/AC-024. [Kiểm tra metadata](../../tests/unit/test_bootstrap.py) và [kiểm tra sau khi cài](../../tests/lab/check_installed_wheel.py) chứng minh gói chứa mã DNS cùng danh mục 216 miền tổng hợp. [Kết quả và giới hạn](../../docs/evidence/wheel-install/README.md). Hiệu lực chặn trên Windows, chất lượng danh mục thực và bộ cài cuối còn mở.

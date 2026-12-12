@@ -447,6 +447,8 @@ Storage: SQLite or protected local state. Flow: Authenticated Server time -> Age
 ### L08 CommandReceipts
 Storage: SQLite. Flow: Scoped authenticated WS command -> local apply/ACK. Retention/deletion: Keep until replay/ACK risk resolved; Q4.
 
+Trong [Agent Lab](docs/evidence/command-retention/README.md), sau khi Server xác nhận, biên nhận được dọn khi hết cửa sổ thực thi. Biên nhận mất ACK chỉ được đối chiếu trong giới hạn 90 ngày của metadata đồng bộ, tính từ `issued_at` của lệnh cùng nhật ký F4. Kiểm tra trước khi gửi lại và theo lịch dọn. Dùng mốc Server đã xác thực, dừng dọn theo thời gian khi thiếu mốc tin cậy. Không thay đổi hiệu lực quota, khóa thủ công hay thời gian được phép thực thi lệnh. Cần xác minh riêng khâu xóa vật lý trên Server và thiết bị sau thời gian dài tắt máy.
+
 | Inventory ID | Field | Purpose | Protection | Access | Retention/deletion | DM classification |
 |---|---|---|---|---|---|---|
 | `AGENT.L08.command_id` | `command_id` | command identity and dedupe | ACL | Core Service; only approved scoped views/protocol | Group lifecycle; Q4 | K |
