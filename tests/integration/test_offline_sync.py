@@ -36,6 +36,23 @@ def lab(base_lab):
 @pytest.fixture
 def device(lab, endpoint):
     tokens = enrolled(lab, endpoint)
+    return publish_initial(lab, tokens)
+
+
+@pytest.fixture
+def earlier_device(lab):
+    """Pair before the retention tests' synthetic upload instant (wall time minus 2 s)."""
+    from server.enrollment import Enrollment
+    from test_enrollment import SESSION, FINGERPRINT
+
+    service = lab[1]
+    earlier = service.clock() - 5_000_000
+    issuer = Enrollment(lab[0], service.key, service.cipher, lambda: earlier)
+    code = issuer.issue(SESSION, issuer.csrf(SESSION), "p1-child", True)["pairing_code"]
+    return publish_initial(lab, issuer.enroll(code, FINGERPRINT))
+
+
+def publish_initial(lab, tokens):
     policy = candidate(tokens, 1)
     Policies(lab[0], lambda _: b"p"*32, b"s"*32).publish(policy)
     return {**tokens, "policy_id": policy["policy_id"]}
@@ -109,7 +126,7 @@ def test_offline_restart_and_lost_ack(lab, endpoint, device, tmp_path):
     assert EventSync(transport, restarted).tick(token) == "empty"
     with closing(connect(lab[0])) as db:
         row = db.execute("SELECT subject FROM activity_event WHERE type='domain_query'").fetchone()
-        svc = Events(lab[0], SERVER_KEY, DOMAINS)
+        svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
         source = next(e for e in original["events"] if e["type"]=="domain_query")
         assert open_json(row[0], svc.key, subject_aad(source)) == "school.test"
         assert b"school.test" not in row[0]
@@ -130,7 +147,7 @@ def test_batch_limit_and_stable_event_identity(lab, endpoint, device, tmp_path):
 
 
 def test_dedup_conflicts_and_atomic_rollback(lab, device):
-    svc = Events(lab[0], SERVER_KEY, DOMAINS)
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
     token, now = device["access_token"], svc.clock()
     payload = batch([event(device, now)])
     assert svc.ingest(token, payload) == (200, receipt_for(payload))
@@ -156,7 +173,7 @@ def test_dedup_conflicts_and_atomic_rollback(lab, device):
 
 
 def test_concurrent_batch_retry(lab, device):
-    svc = Events(lab[0], SERVER_KEY, DOMAINS)
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
     payload = batch([event(device, svc.clock())])
     with ThreadPoolExecutor(max_workers=8) as pool:
         replies = list(pool.map(lambda _: svc.ingest(device["access_token"], payload), range(8)))
@@ -170,7 +187,7 @@ def test_concurrent_batch_retry(lab, device):
     {"extra":"canary"}, {"ts":True}, {"device_id":"wrong"}, {"child_id":"wrong"},
 ])
 def test_invalid_activity_is_rejected(lab, device, change):
-    svc = Events(lab[0], SERVER_KEY, DOMAINS)
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
     data = event(device, svc.clock())
     payload = batch([{**data, **change}])
     assert svc.ingest(device["access_token"], payload)[0] == 400
@@ -178,7 +195,7 @@ def test_invalid_activity_is_rejected(lab, device, change):
 
 
 def test_unknown_policy_revocation_and_wrong_pin(lab, endpoint, device, tmp_path):
-    svc = Events(lab[0], SERVER_KEY, DOMAINS)
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
     token = device["access_token"]
     payload = batch([{**event(device, svc.clock()),"policy_id":"unknown"}])
     assert svc.ingest(token, payload)[0] == 403
@@ -199,7 +216,7 @@ def test_delete_between_state_and_upload(lab, endpoint, device, tmp_path):
     ts = outbox.estimated_now()
     outbox.enqueue(str(uuid.uuid4()), event(device,ts), ts)
     old = outbox.prepare()
-    svc = Events(lab[0], SERVER_KEY, DOMAINS)
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, consent=lab[1].has_consent)
     assert svc.ingest(token,old)[0] == 200
 
     class DeleteBeforeUpload:
@@ -216,7 +233,7 @@ def test_delete_between_state_and_upload(lab, endpoint, device, tmp_path):
 
 def test_cutoff_preserves_only_proven_post_cutoff(lab, device, tmp_path):
     now, mono = [lab[1].clock()], [0]
-    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda: now[0])
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda: now[0], consent=lab[1].has_consent)
     token = device["access_token"]
     outbox = queue(tmp_path, device, clock=lambda:mono[0])
     outbox.reconcile(svc.state(token)[1])
@@ -246,7 +263,7 @@ def test_cutoff_preserves_only_proven_post_cutoff(lab, device, tmp_path):
 
 def test_retention_and_receipt_cleanup(lab, device):
     now = [lab[1].clock()]
-    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda:now[0])
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda:now[0], consent=lab[1].has_consent)
     token = device["access_token"]
     for days, expected in [(91,422),(90,422),(89,200)]:
         old = event(device,now[0]-days*DAY_US)
@@ -258,7 +275,7 @@ def test_retention_and_receipt_cleanup(lab, device):
 
 def test_rebatch_after_partial_expiry_does_not_duplicate_survivor(lab, device, tmp_path):
     now, mono = [lab[1].clock()], [0]
-    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda: now[0])
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda: now[0], consent=lab[1].has_consent)
     token = device["access_token"]
     with closing(connect(lab[0])) as db:
         db.execute("UPDATE device_access SET expiry=?", (now[0]+100*DAY_US,))
@@ -288,7 +305,7 @@ def test_rebatch_after_partial_expiry_does_not_duplicate_survivor(lab, device, t
 
 def test_authenticated_state_triggers_retention_cleanup(lab, device):
     now = [lab[1].clock()]
-    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda:now[0])
+    svc = Events(lab[0], SERVER_KEY, DOMAINS, lambda:now[0], consent=lab[1].has_consent)
     token = device["access_token"]
     value = event(device,now[0]-RETENTION_US+1)
     assert svc.ingest(token,batch([value]))[0] == 200

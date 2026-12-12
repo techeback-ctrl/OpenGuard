@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P4 bàn giao · T010/T021, T015/T026, T054/T062, T057/T065 và T076/T083.** [Xác minh lại sự đồng ý](../../docs/evidence/device-enrollment/README.md#xác-minh-đồng-ý-khi-kết-nối-lại) trong giao dịch nhận dữ liệu. Đã thử khóa sai, biên nhận hỏng và hồ sơ đổi chủ khi kết nối lại trong Lab cục bộ. Chưa đóng task.
+
 [Chỉ mục kiểm thử cho 41 MUST](traceability.md#kiểm-thử-hiện-có-cho-41-yêu-cầu-bắt-buộc) bổ sung các đường dẫn đang dùng cho cặp task kiểm thử và hiện thực. Các đường dẫn dự kiến trong checklist giữ nguyên để truy ngược kế hoạch. Các trích dẫn `Entity.field` liên kết đúng tên logic, kể cả tên có khoảng trắng trong [mô hình](data-model.md). Chúng không quy định tên cột vật lý hay cấp phép thu thêm trường.
 
 Sau T001–T006 trong phạm vi được phép, thử luồng US1 trước. Cả năm story cùng ưu tiên P1 theo [đặc tả](spec.md). Mỗi lần tích hợp một thay đổi có RED, GREEN, hồi quy và biên bản riêng. Cột cuối chỉ nêu ví dụ chuẩn bị fixture độc lập khi hợp đồng đã ổn định và đã phân quyền tệp. Integrator vẫn tuần tự hóa tệp chung. T086–T087 kiểm tra các phần đã tích hợp. T088–T090 chỉ bắt đầu sau khi đủ mọi MUST.

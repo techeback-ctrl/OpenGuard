@@ -19,7 +19,11 @@ def test_refresh_rotation_expiry_revocation(tmp_path):
                    ("d", "c", bytes(32), "active", None, 0))
         db.execute("INSERT INTO device_credential VALUES (?,?,?,?)",
                    ("d", digest("synthetic-refresh"), 9999999999, None))
-        auth = DeviceAuth(path, lambda: now[0])
+        # Schema v3 has no enrollment binding. Model the approved fixture scope explicitly.
+        def consent(connection, device, child, at):
+            return connection.in_transaction and (device, child, at) == ("d", "c", now[0])
+
+        auth = DeviceAuth(path, lambda: now[0], consent=consent)
         first = auth.refresh("synthetic-refresh")
         assert first["device_id"] == "d"
         assert auth.refresh("synthetic-refresh") is None

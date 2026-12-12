@@ -53,7 +53,7 @@ def publish_grant(db,editor,row,subject,parent,source,now,version):
 def grant(db,service,row,subject,parent,source,now,expected):
     child,device,kind=row[1:4]
     scope=target(db,parent,device,now)
-    if scope is None or scope[0]!=child:
+    if scope is None or scope[0]!=child or not service.enrollment.has_consent(db, device, child, now):
         raise DecisionConflict
     if kind=="extra_time":
         if expected is not None:

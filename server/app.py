@@ -72,7 +72,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
     enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
     deletions = None
     if event_storage_key is not None:
-        events = Events(db_path, event_storage_key, event_domains)
+        events = Events(db_path, event_storage_key, event_domains, consent=enrollment.has_consent)
         deletions = Deletions(events, enrollment)
         app.state.retention_scheduler = server_retention(events, retention_interval)
     with closing(connect(db_path)) as db:
@@ -82,7 +82,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         if event_storage_key is not None:
             chain+=(LIFECYCLE_MIGRATION,)
         migrate_private(db, chain, enrollment.fields, deletions.backfill if deletions else None)
-    auth = DeviceAuth(db_path)
+    auth = DeviceAuth(db_path, consent=enrollment.has_consent)
     register_enrollment(app, enrollment, auth)
     register_devices(app, Devices(db_path, fields=enrollment.fields if command_storage_key is not None else None))
     register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,

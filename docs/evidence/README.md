@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Đồng ý của phụ huynh khi kết nối lại
+
+[Biên bản kiểm thử](device-enrollment/README.md#xác-minh-đồng-ý-khi-kết-nối-lại) bao gồm xác thực lại biên nhận khi làm mới phiên, kiểm tra đồng bộ, nhận lô, gửi và duyệt yêu cầu. Khi đổi sai khóa, Server từ chối tải lên. Sau khi trả lại khóa đúng và gọi lại API làm mới, lô đang chờ được ghi đúng một lần. Hồi quy 853 đạt, 28 bỏ qua. Chưa xác minh toàn bộ bộ khóa lúc khởi động, vòng đời thu hồi hay nghiệm thu độc lập.
+
 ## P1 và P4 bàn giao · Đổi chứng chỉ trên cùng địa chỉ
 
 [Biên bản T014/T025, T016/T027](windows-agent-integration/README.md#đổi-chứng-chỉ-trong-cặp-đã-cấp-trước) ghi nhận ghép một lần, kết nối lại HTTPS/WSS với chứng chỉ dự phòng đã cấp trước, mở lại kho và xác minh chính sách tiếp theo. Bốn tình huống không đáng tin cậy đều dừng trước khi Server nhận yêu cầu ứng dụng. Hồi quy 832 đạt, 28 bỏ qua. [Gói r5](windows-agent-package/README.md#bản-r5-với-hai-chứng-chỉ-cấp-trước) dành cho Lab, chưa có bằng chứng thu hồi pin cũ, thử Windows Client và đánh giá độc lập.

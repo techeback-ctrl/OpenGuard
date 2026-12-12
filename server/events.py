@@ -36,10 +36,11 @@ def purge_expired(db, now):
 
 
 class Events:
-    def __init__(self, path, storage_key, domains, clock=now_us):
+    def __init__(self, path, storage_key, domains, clock=now_us, *, consent=None):
         if not valid_key(storage_key):
             raise ValueError("explicit event storage key required")
         self.path, self.clock = path, clock
+        self.consent = consent
         self.key = hmac.digest(storage_key, b"OGK-EVENT-ENCRYPTION-V1", "sha256")
         self.mac = hmac.digest(storage_key, b"OGK-EVENT-RECEIPT-V1", "sha256")
         self.domains = domain_allowlist(domains)
@@ -57,11 +58,17 @@ class Events:
             db.close()
             raise
 
+    def _identity(self, db, token, now):
+        row = lookup_device(db, token, now)
+        if row is None or self.consent is None or not self.consent(db, row[0], row[1], now):
+            return None
+        return row
+
     def state(self, token):
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            row = lookup_device(db, token, now)
+            row = self._identity(db, token, now)
             if row is None:
                 return 401, None
             device, child = row[:2]
@@ -77,7 +84,7 @@ class Events:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            identity = lookup_device(db, token, now)
+            identity = self._identity(db, token, now)
             if identity is None:
                 return 401, None
             device, child = identity[:2]

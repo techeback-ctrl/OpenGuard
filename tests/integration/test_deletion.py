@@ -62,7 +62,7 @@ def report(endpoint, child, session=SESSION):
 
 
 def service(lab, clock=None):
-    events = Events(lab[0], SERVER_KEY, DOMAINS, clock or lab[1].clock)
+    events = Events(lab[0], SERVER_KEY, DOMAINS, clock or lab[1].clock, consent=lab[1].has_consent)
     return Deletions(events, lab[1], events.clock)
 
 

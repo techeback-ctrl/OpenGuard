@@ -59,6 +59,8 @@ class Requests:
                     child=child_identity(db,session,now)
                 if child is None or not active_child_device(db,child,data["device_id"],now):
                     return 403,None
+                if not self.enrollment.has_consent(db, data["device_id"], child, now):
+                    return (401 if device_auth else 403),None
                 return self._create(db,data,child,now)
         except (sqlite3.Error,ValueError,TypeError,KeyError):
             return 503,None

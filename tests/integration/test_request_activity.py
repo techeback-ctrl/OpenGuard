@@ -38,7 +38,8 @@ def test_request_grant_and_retry_exactly_once(lab,endpoint,device,tmp_path):
     assert [row["type"] for row in events(lab)]==["unlock_request","override_granted","unlock_request"]
     # A device may report observations but cannot assert a parent decision.
     forged=event({**device,"policy_id":rows[0]["policy_id"]},lab[1].clock(),"override_granted",None)
-    assert Events(lab[0],b"v"*32,DOMAINS).ingest(device["access_token"],batch([forged]))[0]==403
+    service = Events(lab[0], b"v"*32, DOMAINS, consent=lab[1].has_consent)
+    assert service.ingest(device["access_token"],batch([forged]))[0]==403
 
 
 def test_mistaken_block_grant_binds_new_policy_and_no_resurrection(lab,endpoint,device):
@@ -61,3 +62,33 @@ def test_mistaken_block_grant_binds_new_policy_and_no_resurrection(lab,endpoint,
     assert create(lab,endpoint,data)[0]==200
     assert decide(lab,endpoint,data["request_id"],version=1)[0]==200
     assert events(lab)==[]
+
+
+def test_request_uploads_require_current_consent(lab, endpoint, device, tmp_path):
+    import pytest
+    from shared.pinned_https import RemoteRejected
+
+    data = payload(device)
+    transport = wire(endpoint, tmp_path)
+    with closing(connect(lab[0])) as db:
+        db.execute("DELETE FROM enrollment_binding")
+    with pytest.raises(RemoteRejected) as error:
+        transport.request("/device/requests", device["access_token"], data)
+    assert error.value.status == 401
+    assert create(lab, endpoint, data)[0] == 403
+    assert events(lab) == []
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT count(*) FROM child_request").fetchone() == (0,)
+
+
+def test_pending_grant_rechecks_consent_before_new_activity(lab, endpoint, device):
+    data = payload(device)
+    assert create(lab, endpoint, data)[0] == 200
+    with closing(connect(lab[0])) as db:
+        db.execute("DELETE FROM enrollment_binding")
+    status, _ = decide(lab, endpoint, data["request_id"])
+    assert status == 409
+    assert [item["type"] for item in events(lab)] == ["unlock_request"]
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT status FROM child_request").fetchone() == ("pending",)
+        assert db.execute("SELECT count(*) FROM remote_command").fetchone() == (0,)

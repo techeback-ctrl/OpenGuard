@@ -71,7 +71,7 @@ class Enrollment:
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            row = db.execute("""SELECT b.child_id,b.pending_consent,e.parent_id FROM enrollment e
+            row = db.execute("""SELECT b.child_id,b.pending_consent,e.parent_id,e.expires_at FROM enrollment e
                 JOIN enrollment_binding b ON b.code_digest=e.code_digest
                 JOIN child c ON c.id=b.child_id AND c.parent_id=e.parent_id
                 JOIN parent p ON p.id=e.parent_id AND p.role='parent'
@@ -82,8 +82,8 @@ class Enrollment:
             return self._consume(db, hashed, row, fingerprint, now)
 
     def _consume(self, db, hashed, row, fingerprint, now):
-        child, receipt, parent = row
-        if not self._valid_consent(receipt, hashed, parent, child, now):
+        child, receipt, parent, expiry = row
+        if not self._valid_consent(receipt, hashed, parent, child, now, expiry):
             return None
         device = str(uuid.uuid4())
         access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
@@ -101,16 +101,35 @@ class Enrollment:
         return {"device_id": device, "child_id": child, "access_token": access,
                 "refresh_token": refresh, "expires_in": 900}
 
-    def _valid_consent(self, receipt, hashed, parent, child, now):
+    def has_consent(self, db, device, child, now):
+        """Caller authenticates the device or child first, within this transaction."""
+        row = db.execute("""SELECT e.consent_receipt,e.code_digest,e.parent_id,
+                                   e.consumed_at,e.expires_at
+            FROM enrollment_binding b JOIN enrollment e ON e.code_digest=b.code_digest
+            JOIN device d ON d.device_id=b.device_id AND d.child_id=b.child_id
+            JOIN child c ON c.id=b.child_id AND c.parent_id=e.parent_id
+            JOIN parent p ON p.id=c.parent_id AND p.role='parent'
+            WHERE b.device_id=? AND b.child_id=? AND d.status='active'
+              AND b.pending_consent IS NULL AND e.consumed_at<=?
+              AND NOT EXISTS (SELECT 1 FROM enrollment_binding other
+                  WHERE other.device_id=b.device_id AND other.code_digest<>b.code_digest)""",
+                         (device, child, now)).fetchone()
+        if row is None:
+            return False
+        receipt, hashed, parent, consumed, expiry = row
+        return self._valid_consent(receipt, hashed, parent, child, consumed, expiry)
+
+    def _valid_consent(self, receipt, hashed, parent, child, consumed, expiry):
         from cryptography.exceptions import InvalidTag
 
         try:
             context = self.cipher.open(receipt, hashed)
-        except (InvalidTag, ValueError, TypeError, UnicodeError):
+        except (InvalidTag, ValueError, TypeError, RecursionError):
             return False
-        if not isinstance(context, dict):
+        if not isinstance(context, dict) or set(context) != {"actor", "target", "scope", "timestamp"}:
             return False
         timestamp = context.get("timestamp")
         return (context.get("actor") == parent and context.get("target") == child
                 and context.get("scope") == "device_enrollment"
-                and type(timestamp) is int and 0 <= now - timestamp < CODE_US)
+                and type(timestamp) is int and 0 <= timestamp <= consumed < expiry
+                and expiry == timestamp + CODE_US)

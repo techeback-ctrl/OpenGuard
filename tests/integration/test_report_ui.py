@@ -14,7 +14,7 @@ from server.db import connect
 from server.device_auth import digest
 from shared.events import DAY_US, RETENTION_US
 from test_enrollment import lab as base_lab, endpoint, SESSION
-from test_offline_sync import lab, device, event, batch, wire, queue, counts
+from test_offline_sync import lab, device, earlier_device, event, batch, wire, queue, counts
 
 CHILD_SESSION = "synthetic-child-view"
 
@@ -193,13 +193,14 @@ def test_parent_index_only_lists_owned_children(lab,endpoint,device):
     assert read_page(endpoint,"/ui/parent/reports","admin-session")[0]==403
 
 
-def test_expired_rows_filtered_before_scheduler_runs(lab,endpoint,device,tmp_path):
+def test_expired_rows_filtered_before_scheduler_runs(lab,endpoint,earlier_device,tmp_path):
     from server.events import Events
     from test_offline_sync import SERVER_KEY, DOMAINS
 
+    device = earlier_device
     transport,_ = seed(lab,endpoint,device,tmp_path)
     now = lab[1].clock()
-    events = Events(lab[0],SERVER_KEY,DOMAINS,lambda:now-2_000_000)
+    events = Events(lab[0],SERVER_KEY,DOMAINS,lambda:now-2_000_000,consent=lab[1].has_consent)
     expired = event(device,now-RETENTION_US-1_000_000,"blocked_app","expired.exe")
     assert events.ingest(device["access_token"],batch([expired]))[0]==200
     assert counts(lab)[0]==8

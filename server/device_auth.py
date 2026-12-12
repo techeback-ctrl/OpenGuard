@@ -29,9 +29,10 @@ def lookup_device(db, token, now):
 
 
 class DeviceAuth:
-    def __init__(self, path, clock=now_us):
+    def __init__(self, path, clock=now_us, *, consent=None):
         self.path = path
         self.clock = clock
+        self.consent = consent
 
     def lookup(self, token):
         with closing(connect(self.path)) as db:
@@ -41,19 +42,20 @@ class DeviceAuth:
     def refresh(self, token, expected_device=None):
         if not token or len(token) > 256:
             return None
-        now = self.clock()
-        access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         with closing(connect(self.path)) as db:
             db.execute("BEGIN IMMEDIATE")
+            now = self.clock()
             row = db.execute(
-                """SELECT c.device_id FROM device_credential c JOIN device d
+                """SELECT c.device_id,d.child_id FROM device_credential c JOIN device d
                 ON d.device_id=c.device_id WHERE c.refresh_digest=?
                 AND c.expiry>? AND c.revoked_at IS NULL AND d.status='active'""",
                 (digest(token), now)).fetchone()
-            if row is None or (expected_device is not None and row[0] != expected_device):
+            if (row is None or (expected_device is not None and row[0] != expected_device)
+                    or self.consent is None or not self.consent(db, row[0], row[1], now)):
                 db.rollback()
                 return None
             device = row[0]
+            access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
             db.execute("UPDATE device_credential SET refresh_digest=? WHERE device_id=?",
                        (digest(refresh), device))
             db.execute("DELETE FROM device_access WHERE device_id=?", (device,))

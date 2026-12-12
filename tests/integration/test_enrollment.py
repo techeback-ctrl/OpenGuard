@@ -199,7 +199,7 @@ def test_access_and_refresh_exact_expiry(lab):
     path, svc, _ = lab
     now = [svc.clock()]
     svc.clock = lambda: now[0]
-    auth = DeviceAuth(path, lambda: now[0])
+    auth = DeviceAuth(path, lambda: now[0], consent=svc.has_consent)
     issued = svc.issue(SESSION, svc.csrf(SESSION), "p1-child", True)
     tokens = svc.enroll(issued["pairing_code"], FINGERPRINT)
     now[0] += ACCESS_US - 1

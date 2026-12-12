@@ -1,5 +1,38 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Xác minh đồng ý khi kết nối lại
+
+**PARTIAL · P1 và P4 bàn giao.** Đầu vào [c4f57d8](https://github.com/techeback-ctrl/OpenGuard/commit/c4f57d82b73408d7471516a03b9090e0d345408a), nhánh `codex/ogk-handover-19899db`, ngày 12-12-2026 UTC. Q2 và Q4-B/C/E, các phần liên quan của T010/T021 (FR/AC-009), T015/T026 (039), T016/T027 (040), T054/T062 (003), T057/T065 (012) và T076/T083 (030). Đối chiếu các [trường Server](../../../PRIVACY.md#server-sqlite-columns-in-the-lab), các trường hợp 2D.1-05/06/08 và 2C-10 trong phạm vi xác thực.
+
+### Hành vi quan sát được
+
+- [Kiểm thử kết nối lại](../../../tests/integration/test_consent_reconnect.py) dùng SQLite thật, TLS loopback có CA tạm và kiểm tra pin. Mở cùng DB với khóa mã hóa đồng ý khác. Agent dừng sau GET `/events/state` và giữ một sự kiện trong hàng đợi. POST trực tiếp và làm mới thông tin xác thực đều bị từ chối. Trả lại khóa đúng và gọi trực tiếp API làm mới với token cũ thành công. Nếu Core đã nhận 401 cả ở bước làm mới, trình quản lý phiên chuyển sang `reauthorize`. Phép thử không chứng minh Agent tự khôi phục trong cùng tiến trình. Hàng đợi về 0 sau ACK, Server có đúng một hoạt động, một biên nhận lô và một biên nhận sự kiện.
+- Đổi chủ hồ sơ sau khi GET thành công nhưng trước POST. Server trả 401, cả ba bảng trên vẫn trống. Với lô đã nhận trước đó, việc gửi lại khi biên nhận đồng ý không còn hợp lệ bị từ chối trước khi trả ACK cũ. Không giải mã biên nhận cho token lạ, thiết bị bị thu hồi hoặc yêu cầu làm mới sai thiết bị. Các lỗi trả nội dung chung.
+- [Xác minh trong giao dịch](../../../server/enrollment.py) yêu cầu đúng một liên kết thiết bị, đúng hồ sơ, vai trò và chủ sở hữu hiện tại, đã tiêu thụ mã, không còn đồng ý chờ. AES-GCM dùng digest mã ghép nối làm dữ liệu xác thực bổ sung. Đối chiếu đúng bốn trường, hiệu lực mã 10 phút tại thời điểm ghép và thời điểm ghép không nằm trong tương lai. Mã đã hết hạn không hủy sự đồng ý đã ghi. Không có bộ xác minh thì [đồng bộ](../../../server/events.py) và [làm mới](../../../server/device_auth.py) từ chối.
+- [Kiểm thử yêu cầu](../../../tests/integration/test_request_activity.py) từ Agent và phiên web của trẻ. Khi mất liên kết, không tạo yêu cầu hoặc sự kiện mới. Nếu yêu cầu đã chờ, duyệt thêm giờ trả 409, trạng thái vẫn chờ, không tạo lệnh, không ghi sự kiện cấp giờ. Kiểm tra cùng giao dịch trước khi cấp giờ hoặc đổi luật, không thay đổi cách xử lý xóa và ACK xóa.
+
+### Nhật ký cục bộ
+
+macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0, cryptography 51.0.1 và Uvicorn 0.56.0. Chỉ dùng tài khoản, sự kiện, khóa và hồ sơ tổng hợp. Chạy `python -B -m pytest -p no:cacheprovider -q` với `--tb=short --show-capture=no`. Phạm vi giữa các lượt có giao nhau.
+
+| Lượt | Kết quả |
+|---|---|
+| RED · `tests/integration/test_consent_reconnect.py` và `test_request_activity.py::test_request_uploads_require_current_consent` | 19 lỗi, 1 đạt trong 8,47 giây. Server nhận sai lô với khóa sai hoặc khi đổi chủ. Ca mã đã hết hạn sau ghép hợp lệ vẫn hoạt động. |
+| GREEN · cùng nhóm | 20 đạt trong 8,97 giây. Nhóm tích hợp ở dưới đạt 135 bài trong 51,37 giây trước khi thêm ca duyệt muộn. |
+| RED · `test_request_activity.py::test_pending_grant_rechecks_consent_before_new_activity` | HTTP 200 thay vì 409. Lần đầu 2,28 giây. Sửa tên bảng trong xác nhận cuối và chạy lại vẫn lỗi cùng hành vi trong 0,80 giây. |
+| GREEN · nhóm tích hợp sau sửa | 136 đạt trong 51,40 giây. Hai fixture kiểm thử dọn dữ liệu dùng thời điểm ghép trước mốc tải giả lập. Kiểm thử hợp đồng v3 khai báo trực tiếp phạm vi thiết bị thử do schema này chưa có bảng liên kết. |
+| Hồi quy toàn bộ · thêm `-ra` | 853 đạt, 28 bỏ qua trong 187,00 giây. Có 26 ca cần Windows và hai ca DNS trình duyệt trên Linux cô lập. Chạy lại `tests/contract/test_delivery_trace.py` sau cập nhật chỉ mục, 3/3 đạt. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/contract/test_device_auth.py tests/contract/test_delivery_trace.py tests/integration/test_{consent_reconnect,request_activity,enrollment,offline_sync,agent_credentials,retention_lifecycle,report_ui,deletion,deletion_receipt_lifecycle,requests,server_runtime}.py --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách SHA-256 và đường dẫn 14 tệp Python thay đổi, sắp theo đường dẫn với `LC_ALL=C`, là `642b7aaa8e60190b7520f12f783697f9859604f3a8cabb2f9d59b44410c19aae`. Không ghi token, nội dung hoạt động, DB hoặc khóa vào hồ sơ.
+
+**Giới hạn.** Đây là kiểm tra tại các giao dịch nêu trên. Biên nhận cũ liên kết với `device_id` qua bảng, chưa có ràng buộc mật mã trực tiếp chống tráo hai liên kết hợp lệ của cùng một hồ sơ. Chưa chứng minh mọi hoạt động bắt đầu sau ghép, vòng đời thu hồi và lưu đồng ý, tất cả tuyến đọc, đối chiếu cả bảy khóa khi khởi động, liên máy, Windows Client hay đánh giá độc lập. Không thay schema, TTL, định dạng truyền hoặc gói Agent. Không chạy CI, triển khai hoặc đóng gate.
+
+## Historical Linux evidence
+
 Date: 2026-12-10 UTC+7. Branch: `001-openguard-kids-mvp`.
 Baseline: [c472c06](https://github.com/techeback-ctrl/OpenGuard/commit/c472c06540a3c1bbe07fd10f7d81b0c77aca00f8).
 Related existing tasks T010/T015/T021/T026; FR-009/AC-009 and FR-039/AC-039; case mappings 2D.1-05/06/08, 2D.3-14/15/16/21, 2C-09/10/18 where exercised. This is scoped server/lab evidence, not full product/native AC closure.
