@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**Windows Agent UI closure:** [verified hosted receipts](windows-agent-integration/README.md#verified-hosted-ui-lifecycle-closure--2026-12-12), 520 Linux / 322 Windows / 6 SCM PASS; exact source revisions documented. Final client gates OPEN.
+
 **Windows Agent UI/native regression incident:** 1f40759 Linux 514 PASS, SCM 6/6 PASS, Windows loopback 314 PASS / 1 FAILED and one focused ADD15/Tray repetition FAILED. [Repair receipt](windows-agent-integration/README.md#ui-lifecycle-and-quota-repair): test-first e5b3e4b, receipt-clock fix 56bd436, ttk/UI lifecycle fix fbededb, held-worker regression. Final exact revision CI pending; client acceptance OPEN.
 
 **Windows Agent product integration:** [scoped receipt](windows-agent-integration/README.md). Credentials TDD RED 3/505 baseline at 65f5a38 -> GREEN 508 at da5ca42; composed rotating transport 510 at cac063a. UI, SCM product bootstrap, source package and integrated native tests implemented; final CI pending. Final client acceptance OPEN.
