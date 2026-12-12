@@ -64,7 +64,10 @@ def fake_runtime(directory, wheels, lock):
     (directory / "pyvenv.cfg").write_text(
         f"home = {Path(sys._base_executable).parent}\ninclude-system-site-packages = false\n",
         encoding="utf-8")
-    (directory / "Lib/site-packages").mkdir(parents=True)
+    package = directory / "Lib/site-packages/fixture"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_bytes(b"# wheel")
+    (scripts / "tool.py").write_bytes(b"# script")
 
 
 def test_new_private_folder_install_check_and_remove(tmp_path):

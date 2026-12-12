@@ -61,6 +61,9 @@ def test_no_source_written_through_a_provisioned_directory_link(tmp_path, relati
     def provision(*args):
         fake_runtime(*args)
         link = root / relative
+        if relative == SITE:
+            (link / "fixture/__init__.py").unlink()
+            (link / "fixture").rmdir()
         if link.exists():
             link.rmdir()
         link.parent.mkdir(exist_ok=True, parents=True)
@@ -154,13 +157,10 @@ def test_receipt_replaced_after_verification_survives_removal(tmp_path, monkeypa
 def wheel_runtime(directory, wheels, lock):
     fake_runtime(directory, wheels, lock)
     site = directory / SITE
-    (site / "fixture").mkdir()
-    (site / "fixture/__init__.py").write_bytes(b"# wheel")
     info = site / "fixture-1.dist-info"
     info.mkdir()
     (info / "RECORD").write_bytes(b"installed inventory")
     (info / "INSTALLER").write_bytes(b"pip\n")
-    (directory / "Scripts/tool.py").write_bytes(b"# script")
     (directory / "Include").mkdir()
 
 

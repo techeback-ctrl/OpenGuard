@@ -49,6 +49,10 @@ class SetupWindow:
                        else "Hãy đóng cửa sổ Trạng thái và Góc của em trước khi gỡ.")
             self.notice.configure(text=message)
             return
+        name = self.service.get().strip()
+        if operation == "open" and not core.SERVICE.fullmatch(name):
+            self.notice.configure(text="Hãy nhập đúng tên dịch vụ Lab được cấp, bắt đầu bằng OpenGuardKidsLab.")
+            return
         if operation == "remove":
             if not messagebox.askyesno("Gỡ giao diện", "Đã đóng mọi cửa sổ OpenGuard Kids? "
                                       "Chỉ xóa các tệp giao diện đã kiểm tra. Dịch vụ và dữ liệu quản lý vẫn giữ nguyên.",
@@ -57,7 +61,7 @@ class SetupWindow:
         for button in self.buttons:
             button.configure(state="disabled")
         self.notice.configure(text="Đang xử lý. Vui lòng chờ…")
-        self.future = self.executor.submit(operate, self.root, self.data, operation, self.service.get().strip())
+        self.future = self.executor.submit(operate, self.root, self.data, operation, name)
         self.window.after(120, self.poll)
 
     def poll(self):
@@ -68,10 +72,18 @@ class SetupWindow:
             text, process = self.future.result()
             if process is not None:
                 self.ui = process
+                if process.poll() is not None:
+                    self.ui = None
+                    text = "Không mở được Trạng thái. Hãy kiểm tra bản cài và tài khoản Standard User."
+                else:
+                    self.window.after(1500, lambda: self.check_start(process))
         except FileExistsError:
             text = "Thư mục đã tồn tại. Không ghi đè. Hãy kiểm tra bản đã cài."
         except FileNotFoundError:
             text = "Thiếu tệp cài đặt. Kiểm tra bản cài và môi trường Python."
+        except (BlockingIOError, PermissionError):
+            text = ("Tệp đang được sử dụng hoặc thiếu quyền truy cập. Đóng Trạng thái và Góc của em "
+                    "ở mọi phiên, rồi thử lại bằng tài khoản đã cài.")
         except Exception:
             text = ("Không thể hoàn tất. Kiểm tra đúng bản cài, quyền, tệp thay đổi và các cửa sổ đang mở. "
                     "Nếu còn tệp sau lỗi hãy giữ nguyên để quản trị viên kiểm tra.")
@@ -79,6 +91,11 @@ class SetupWindow:
         self.future = None
         for button in self.buttons:
             button.configure(state="normal")
+
+    def check_start(self, process):
+        if self.ui is process and self.future is None and process.poll() not in (None, 0):
+            self.ui = None
+            self.notice.configure(text="Không mở được Trạng thái. Kiểm tra bản cài, tài khoản và tên dịch vụ.")
 
     def close(self):
         if self.future is None:
@@ -91,8 +108,7 @@ def operate(root, data, action, name):
         core.install(root, data)
         return "Đã cài và kiểm tra giao diện. Nhập tên dịch vụ được cấp để mở.", None
     if action == "check":
-        core.verify(root, trusted=data)
-        core.probe_runtime(root)
+        core.check_runtime(root, trusted=data)
         return "Tệp và thư viện hợp lệ. Chưa kiểm tra kết nối dịch vụ.", None
     if action == "open":
         return "Đã gửi yêu cầu mở. Kiểm tra kết nối trong cửa sổ Trạng thái.", core.launch(root, name, trusted=data)

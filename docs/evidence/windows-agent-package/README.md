@@ -2,9 +2,45 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r8 kiểm tra thư viện và ngăn gỡ khi đang dùng
+
+**Dùng bản r8 cho lần thử mới trên VM được phép.** Bản r7 có thể chấp nhận bộ thư viện thiếu tệp hoặc bắt đầu gỡ sau khi mở lại trình cài dù giao diện cũ vẫn đang chạy. Không gỡ đè thư mục của phiên bản khác. Dùng snapshot sạch theo [hướng dẫn Lab](#sử-dụng-trong-vm-được-phép).
+
+| Tệp | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r8.pyz` | 14.634.343 | `78a1fdc2c4a1f692d75f8fad63f4b5986e9f70f0bdba3554293581f7ec1c6507` |
+| ZIP ngoại tuyến r6 nhúng nguyên trạng | 14.628.163 | `e74e123baf8d7f9555fd427e6b8f70c0044a348540b168344a37c06701825108` |
+
+**PARTIAL · P3 bàn giao · T002, T009/T020, T086 · FR/AC-008 và 042.** Bản gốc [9e9286a](https://github.com/techeback-ctrl/OpenGuard/commit/9e9286ad5525e81ba680bf46e042aeaa97ec7fa3) trên `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam, macOS 26.6 arm64 25G72, CPython 3.14.5, pip 26.1.1 và pytest 9.2.0. Chỉ thử trong thư mục tạm với dữ liệu tổng hợp.
+
+- [Logic cài đặt](../../../tools/lab_setup.py) kiểm tra đủ tệp có SHA-256 cố định từ wheel trước khi chép ứng dụng, cấp biên nhận, kiểm tra, mở và gỡ. Kiểm tra độc lập với danh sách do pip sinh. Phần pip đi cùng Python gốc vẫn theo quy tắc riêng của r7.
+- Bước kiểm tra thư viện, mở giao diện và gỡ cùng giữ quyền đọc độc quyền trên biên nhận có sẵn. Trình mở chỉ cho tiến trình con kế thừa handle biên nhận trong danh sách tường minh. Dùng [CreateFileW của Windows](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) và [STARTUPINFO của CPython](https://docs.python.org/3.13/library/subprocess.html#subprocess.STARTUPINFO) làm căn cứ triển khai. Không tạo dịch vụ giám sát, không liệt kê hoặc kết thúc tiến trình của người dùng.
+- [Giao diện](../../../tools/lab_setup_ui.py) kiểm tra định dạng tên dịch vụ trước khi gửi, báo khi tệp bận hoặc thiếu quyền, kiểm tra tiến trình ngay khi nhận kết quả mở và một lần sau 1,5 giây. Không suy ra kết nối Service thành công chỉ từ trạng thái tiến trình.
+
+#### Bằng chứng cục bộ của r8
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` với `--tb=short --show-capture=no`. [Các ca mới](../../../tests/unit/test_setup_lifecycle.py) chạy tiến trình Python độc lập trên macOS dùng khóa tệp POSIX để thử tranh chấp, dùng đối tượng giả cho lời gọi Windows và Tk. Không gọi Service, chỉnh mạng, kích hoạt CI hay chạy tệp thực thi Windows.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 10 lỗi và 1 đạt trong 0,33 giây. Thiếu module hoặc script của wheel vẫn được cấp biên nhận. Biên nhận rút ngắn vẫn được chấp nhận. Mở hai lần và gỡ khi tiến trình trước còn chạy đều lọt qua. |
+| GREEN và RED giao diện | Nhóm đạt 108/108 trong 1,59 giây. Thêm bảy ca về tên dịch vụ, tệp bận và tiến trình thoát sớm. Cả bảy lỗi, sau khi sửa đạt 115/115. |
+| Kiểm tra bổ sung | 123/123 đạt trong 1,12 giây. Bao gồm nhả quyền khi khởi chạy lỗi, xử lý kết quả trễ, ngăn gỡ trong khi thử import, kiểm tra cờ mở tệp và giới hạn handle kế thừa kể cả khi tạo tiến trình thất bại. |
+| Dựng gói | Dựng hai lần từ cùng nguồn bằng `python -B -m tools.agent_bundle --ui-setup --wheelhouse WHEELHOUSE --output OUTPUT.pyz`. Khớp từng byte, CRC và mã cài đặt khớp checkout. Đường dẫn có dấu và `--check` trả 0. Chạy cài trên macOS hoặc truyền tham số ngoài danh sách trả 2. ZIP chứa 94 tệp khớp checkout và 13 wheel. |
+| Cài gỡ mô phỏng | Lặp lại [phép thử pip ngoại tuyến của r7](#kiểm-tra-cài-gỡ-ngoại-tuyến). Có 13 dist-info, 1.777 tệp và 197 thư mục, không sai mã băm, gỡ xong không còn thư mục đích. |
+| Hồi quy | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` đạt 1.047, 0 lỗi, 28 bỏ qua trong 172,08 giây. 26 ca cần Windows, hai ca cần trình duyệt Linux cô lập. Kiểm tra sau khi cập nhật liên kết và truy vết đạt 5/5. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_lifecycle.py tests/unit/test_setup_ownership.py tests/unit/test_lab_setup.py tests/unit/test_windows_agent_lock.py tests/unit/test_agent_bundle.py --tb=short --show-capture=no
+```
+
+Năm tệp Python thay đổi, tối đa 468 dòng/tệp và 33 dòng/hàm. SHA-256 danh sách băm theo đường dẫn `LC_ALL=C` là `c279014ba5b48c60088217315e4293612c8a48b095aae15e693a2412abe16f5d`.
+
+**Chưa nghiệm thu Windows.** Cần kiểm tra trên cả hai bản Client việc launcher venv thực sự giữ handle đến lúc Trạng thái và Góc của em thoát. Đóng trình cài, mở lại r8 và thử gỡ khi giao diện vẫn chạy. Phải từ chối trước khi mất bất kỳ tệp nào. Đóng giao diện rồi thử lại. Cơ chế này chỉ điều phối các thao tác qua trình cài r8. Tệp bị phần mềm khác giữ, ứng dụng mở trực tiếp, can thiệp giữa các thao tác hoặc sự cố ổ đĩa vẫn có thể làm gỡ dở. Chưa có bộ cài Core Service, cấu hình LAN liên máy, khôi phục hệ điều hành, chữ ký phân phối hoặc nghiệm thu độc lập.
+
 ### Bản r7 kiểm tra tệp trước khi cài và gỡ
 
-**Chỉ dùng trình cài r7 cho bài thử tiếp theo trên VM được phép.** Các bản trình cài đến r6 có thể nhận nhầm tệp ngoài gói vào biên nhận rồi xóa khi hoàn tác hoặc gỡ. Các lệnh và SHA bên dưới của những bản đó chỉ lưu để đối chiếu. Không ghi đè bản đã cài hoặc xóa cả thư mục nếu còn tệp lạ. Giữ nguyên để quản trị viên kiểm tra.
+**Bản r7 đã được thay thế bằng r8.** Các bản trình cài đến r6 có thể nhận nhầm tệp ngoài gói vào biên nhận rồi xóa khi hoàn tác hoặc gỡ. Các lệnh và SHA bên dưới của những bản đó chỉ lưu để đối chiếu. Không ghi đè bản đã cài hoặc xóa cả thư mục nếu còn tệp lạ. Giữ nguyên để quản trị viên kiểm tra.
 
 | Tệp | Byte | SHA-256 |
 |---|---:|---|
@@ -31,7 +67,7 @@
 
 Dùng pip ngoại tuyến với `--target` trong thư mục tạm, `--platform win_amd64 --implementation cp --python-version 3.13.17 --abi cp313 --no-index --no-compile --no-deps --ignore-installed --only-binary=:all: --require-hashes` và đúng lock cùng wheel trong ZIP. Pip tạo 13 thư mục dist-info. Chuyển sáu script từ `bin` sang `Scripts` trong cây giả lập, mô phỏng phần mở rộng của bốn launcher và hai trình chạy Python bằng tệp trơ. Không thực thi wheel Windows. Hai lần đầu xác minh 1.775 tệp và 197 thư mục. Sau khi bổ sung launcher console cùng cấu hình venv, lần cuối có 1.777 tệp và 197 thư mục. Không có đường dẫn thừa hoặc sai SHA-256 ở bước đối chiếu thư viện. Gỡ xong không còn thư mục đích.
 
-Ba tệp Python thay đổi có tối đa 392 dòng/tệp và 29 dòng/hàm. SHA-256 của danh sách mã băm theo đường dẫn `LC_ALL=C` là `c2359c69dee41f2355788434342d4408863c20c4109eb5b6106b3d7aa0945e79`. [Điều kiện dùng r7 trên VM](#sử-dụng-trong-vm-được-phép) vẫn yêu cầu Service đã chuẩn bị riêng. Chưa nghiệm thu cài gỡ trên Windows Client, cấp khóa, khôi phục mạng hay review độc lập.
+Ba tệp Python thay đổi có tối đa 392 dòng/tệp và 29 dòng/hàm. SHA-256 của danh sách mã băm theo đường dẫn `LC_ALL=C` là `c2359c69dee41f2355788434342d4408863c20c4109eb5b6106b3d7aa0945e79`. [Điều kiện thử trên VM](#sử-dụng-trong-vm-được-phép) vẫn yêu cầu Service đã chuẩn bị riêng. Chưa nghiệm thu cài gỡ trên Windows Client, cấp khóa, khôi phục mạng hay review độc lập.
 
 ### Bản r6 cho Core và giao diện Lab
 
@@ -122,8 +158,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r7.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r7.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r8.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r8.pyz --check` để kiểm tra nội dung. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 

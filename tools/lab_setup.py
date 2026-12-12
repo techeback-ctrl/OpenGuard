@@ -11,6 +11,7 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 from zipfile import ZipFile
 
@@ -142,7 +143,10 @@ def runtime_layout(trusted):
     return files
 
 
-def verify_interpreter(root, actual):
+def verify_interpreter(root, actual, runtime):
+    missing = runtime.keys() - actual.keys() - bootstrap_layout().keys()
+    if any(isinstance(runtime[name], str) for name in missing):
+        raise ValueError("Missing required Lab runtime file")
     required = {"Scripts/python.exe", "Scripts/pythonw.exe", "pyvenv.cfg"}
     if not required <= actual.keys():
         raise ValueError("Incomplete Lab interpreter")
@@ -185,7 +189,7 @@ def inspect_entry(path, key, kind, allowed):
     return actual
 
 
-def inventory(root, allowed=None):
+def inventory(root, allowed=None, *, locked_receipt=False):
     check_parent(root)
     if attributes(root) != "directory":
         raise ValueError("Invalid Lab root")
@@ -195,8 +199,10 @@ def inventory(root, allowed=None):
         if attributes(directory) != "directory":
             raise ValueError("Unexpected directory change")
         for path in directory.iterdir():
-            kind = attributes(path)
             key = path.relative_to(root).as_posix()
+            if locked_receipt and key == RECEIPT:
+                continue  # Already checked via the exclusive handle.
+            kind = attributes(path)
             if key == RECEIPT:
                 if kind != "file":
                     raise ValueError("Invalid receipt")
@@ -229,17 +235,70 @@ def verify(root, *, trusted):
     sources = source_layout(trusted)
     actual = inventory(root, allowed_tree(runtime | sources))
     require_receipt(root, encode_receipt(actual))
-    verify_interpreter(root, actual)
+    verify_interpreter(root, actual, runtime)
     if not sources.keys() <= actual.keys():
         raise ValueError("Incomplete Lab source")
     return actual
 
 
+def windows_receipt(path):
+    """Open the existing receipt read-only, without sharing or following a reparse point."""
+    import ctypes
+    from ctypes import wintypes as w
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    open_file = kernel.CreateFileW
+    open_file.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE]
+    open_file.restype = w.HANDLE
+    read, existing, open_reparse = 0x80000000, 3, 0x00200000
+    handle = open_file(str(path), read, 0, None, existing, open_reparse, None)
+    if handle == w.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
+    except BaseException:
+        kernel.CloseHandle(w.HANDLE(handle))
+        raise
+
+
+@contextmanager
+def exclusive_use(root, entries, written):
+    path = root / RECEIPT
+    check_parent(path)
+    if attributes(path) != "file":
+        raise ValueError("Invalid receipt")
+    before = path.lstat()
+    fd = windows_receipt(path) if os.name == "nt" else os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as receipt:
+        if os.name != "nt":
+            # POSIX is used only for the synthetic installer tests.
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        current = os.fstat(fd)
+        if (not os.path.samestat(current, before) or current.st_nlink != 1
+                or not stat.S_ISREG(current.st_mode) or receipt.read() != written):
+            raise ValueError("Lab receipt changed")
+        if inventory(root, entries, locked_receipt=os.name == "nt") != entries:
+            raise ValueError("Lab directory changed")
+        yield fd
+
+
 def remove_owned(root, entries, written):
-    # Traverse only paths from the live inventory, never path strings supplied by the receipt.
     require_receipt(root, written)
-    if inventory(root, entries) != entries:
-        raise ValueError("Lab directory changed before removal")
+    guard = exclusive_use(root, entries, written) if written is not None else nullcontext()
+    with guard:
+        if written is None and inventory(root, entries) != entries:
+            raise ValueError("Lab directory changed before rollback")
+        remove_files(root, entries)
+    require_receipt(root, written)
+    if written is not None:
+        (root / RECEIPT).unlink()
+    root.rmdir()
+
+
+def remove_files(root, entries):
+    # Traverse only paths from the live inventory, never path strings supplied by the receipt.
     for name in sorted(entries, key=lambda n: n.count("/"), reverse=True):
         path = root / name
         if entries[name] is None:
@@ -255,10 +314,6 @@ def remove_owned(root, entries, written):
             if attributes(path) != "directory":
                 raise ValueError("Lab directory changed during removal")
             path.rmdir()
-    require_receipt(root, written)
-    if written is not None:
-        (root / RECEIPT).unlink()
-    root.rmdir()
 
 
 def uninstall(root, *, trusted):
@@ -321,6 +376,12 @@ def probe_runtime(root):
     run([root / "Scripts/python.exe", "-I", "-B", "-c", PROBE], root.parent)
 
 
+def check_runtime(root, *, trusted):
+    entries = verify(root, trusted=trusted)
+    with exclusive_use(root, entries, encode_receipt(entries)):
+        probe_runtime(root)
+
+
 def materialize(base, name, raw):
     path = base / name
     folder = base
@@ -337,7 +398,7 @@ def materialize(base, name, raw):
 
 def copy_sources(root, data, runtime):
     before = inventory(root, allowed_tree(runtime))
-    verify_interpreter(root, before)
+    verify_interpreter(root, before, runtime)
     if (root / RECEIPT).exists():
         raise ValueError("Unexpected receipt")
     expected = before | allowed_tree(source_layout(data))
@@ -387,6 +448,21 @@ def install(root, data, *, provision=provision_runtime, probe=probe_runtime):
 def launch(root, name, *, trusted):
     if not SERVICE.fullmatch(name):
         raise ValueError("Invalid service name")
-    verify(root, trusted=trusted)
-    return subprocess.Popen([root / "Scripts/pythonw.exe", "-I", "-B", "-m", "agent.tray.product",
-                             "--service", name], cwd=root)
+    entries = verify(root, trusted=trusted)
+    args = [root / "Scripts/pythonw.exe", "-I", "-B", "-m", "agent.tray.product", "--service", name]
+    with exclusive_use(root, entries, encode_receipt(entries)) as fd:
+        if os.name != "nt":
+            return subprocess.Popen(args, cwd=root, pass_fds=(fd,))
+        return launch_windows(root, args, fd)
+
+
+def launch_windows(root, args, fd):
+    import msvcrt
+
+    handle = msvcrt.get_osfhandle(fd)
+    startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list": [handle]})
+    os.set_handle_inheritable(handle, True)
+    try:
+        return subprocess.Popen(args, cwd=root, close_fds=True, startupinfo=startup)
+    finally:
+        os.set_handle_inheritable(handle, False)

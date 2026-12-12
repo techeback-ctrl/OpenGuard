@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Trình cài giao diện r8
+
+[Bản r8](windows-agent-package/README.md#bản-r8-kiểm-tra-thư-viện-và-ngăn-gỡ-khi-đang-dùng) thay thế r7 khi thử trên VM được phép. Đã kiểm tra thư viện thiếu tệp, xung đột giữa hai tiến trình và cảnh báo trên giao diện. Nhóm 123/123 đạt. Cần kiểm tra Windows Client thực và bộ cài Service.
+
 ## P4 bàn giao · Quyền đọc sau ghép nối
 
 [Biên bản kiểm tra quyền](device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị) ghi nhận lỗi cấp mã web sau khi hồ sơ đổi chủ và đọc dữ liệu khi mất biên nhận. Đã sửa cấp mã, đổi mã, kiểm tra phiên trẻ và quyền đọc thiết bị. Nhóm tích hợp 138/138 đạt, gồm 22 ca mới. Chưa có nghiệm thu độc lập.
