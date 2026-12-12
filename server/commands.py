@@ -6,7 +6,9 @@ import hmac
 import sqlite3
 from contextlib import closing
 from ipaddress import ip_address
+from itertools import islice
 
+from server.audit_store import append_audit, device_command, issued_command, offered_command, recent_commands
 from server.db import connect
 from server.device_auth import digest, lookup_device, now_us
 from shared.commands import KINDS, ack_matches, command_expiry, valid_ack, valid_command_id
@@ -96,8 +98,7 @@ class Commands:
         expire(db, device, now)
         old = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
         if old is not None:
-            actor = db.execute("SELECT actor FROM audit_entry WHERE audit_id=?", (cid,)).fetchone()
-            if old[1:3] != (device, kind) or actor != (parent,):
+            if old[1:3] != (device, kind) or issued_command(db, self.enrollment.fields, cid, parent) is None:
                 return 409, None
             result = self._view(db, old)
             return 200, result
@@ -116,8 +117,7 @@ class Commands:
         values = (seal_json(source, self.key, aad(cid, b"ip")),
                   seal_json({"status": "not_created"}, self.key, aad(cid, b"old")),
                   seal_json({"status": "queued", "kind": kind}, self.key, aad(cid, b"new")))
-        db.execute("INSERT INTO audit_entry VALUES (?,?,?,?,?,?,?,?)",
-                   (cid, parent, child, device, now, *values))
+        append_audit(db, self.enrollment.fields, cid, parent, child, device, now, values)
 
     def status(self, session, cid):
         if not valid_command_id(cid):
@@ -126,9 +126,8 @@ class Commands:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             parent = parent_identity(db, session, now)
-            row = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
-            actor = db.execute("SELECT actor FROM audit_entry WHERE audit_id=?", (cid,)).fetchone()
-            if not parent or row is None or actor != (parent,) or owner(db, row[1], parent) is None:
+            row = issued_command(db, self.enrollment.fields, cid, parent) if parent else None
+            if row is None:
                 return 403, None
             expire(db, row[1], now)
             row = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
@@ -147,11 +146,8 @@ class Commands:
                 if not parent or owner(db,device,parent) is None:
                     return 403,None
                 expire(db,device,now)
-                rows = db.execute(SELECT_COMMAND + """ WHERE device_id=?
-                    AND EXISTS(SELECT 1 FROM audit_entry a
-                    WHERE a.audit_id=remote_command.command_id AND a.actor=?)
-                    ORDER BY issued_at DESC LIMIT 20""",(device,parent)).fetchall()
-                result = [self._view(db,row) for row in rows]
+                rows = recent_commands(db, self.enrollment.fields, device, parent)
+                result = [self._view(db,row) for row in islice(rows, 20)]
                 db.commit()
                 return 200,{"device_id":device,"commands":result}
         except (ValueError,TypeError,KeyError,sqlite3.Error):
@@ -173,12 +169,7 @@ class Commands:
                 return 401, None
             device, child = identity[:2]
             expire(db, device, now)
-            row = db.execute(SELECT_COMMAND + """ WHERE device_id=? AND status='queued'
-                AND issued_at<=? AND EXISTS(SELECT 1 FROM audit_entry a JOIN child c
-                ON c.id=a.child_id JOIN parent p ON p.id=a.actor
-                WHERE a.audit_id=remote_command.command_id AND a.device_id=?
-                AND c.id=? AND c.parent_id=a.actor AND p.role='parent')
-                ORDER BY issued_at LIMIT 1""", (device, now, device, child)).fetchone()
+            row = offered_command(db, self.enrollment.fields, device, child, now)
             if row is not None:
                 db.execute("INSERT OR IGNORE INTO command_offer VALUES (?,?)", (row[0], now))
             db.commit()
@@ -198,11 +189,8 @@ class Commands:
     def _ack(self, db, identity, receipt, now):
         device, child = identity[:2]
         cid = receipt["command_id"]
-        row = db.execute(SELECT_COMMAND + " WHERE command_id=? AND device_id=?", (cid, device)).fetchone()
+        row = device_command(db, self.enrollment.fields, cid, device, child)
         if row is None or not ack_matches(command_value(row), receipt):
-            return 403
-        issuer = db.execute("SELECT actor,child_id FROM audit_entry WHERE audit_id=?", (cid,)).fetchone()
-        if issuer is None or issuer[1] != child or owner(db, device, issuer[0]) is None:
             return 403
         if row[6] is not None:
             existing = open_json(row[6], self.key, aad(cid, b"ack"))

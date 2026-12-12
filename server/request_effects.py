@@ -1,6 +1,7 @@
 """Narrow parent-approved effects inside the request's existing transaction."""
 import uuid
 
+from server.audit_store import append_audit
 from server.parent_policy import draft_value,target
 from shared.domain_categories import matches
 from shared.policy_crypto import seal_json
@@ -67,12 +68,11 @@ def grant(db,service,row,subject,parent,source,now,expected):
     return publish_grant(db,service.editor,row,subject,parent,source,now,expected)
 
 
-def audit(db,key,row,parent,source,now,response):
+def audit(db,key,fields,row,parent,source,now,response):
     ident="request:"+row[0]
     old={"status":"pending","kind":row[3]}
     new={"status":"granted" if response["decision"]=="grant" else "denied",
          "kind":row[3],"response":response}
     encrypted=tuple(seal_json(value,key,request_aad(*row[:3],"audit-"+part))
                     for value,part in zip((source,old,new),("ip","old","new")))
-    db.execute("INSERT INTO audit_entry VALUES (?,?,?,?,?,?,?,?)",
-               (ident,parent,row[1],row[2],now,*encrypted))
+    append_audit(db, fields, ident, parent, row[1], row[2], now, encrypted)

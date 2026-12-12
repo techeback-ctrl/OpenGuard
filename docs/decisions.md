@@ -1,5 +1,13 @@
 # OpenGuard Kids — Decision & approval log
 
+## T016/T027, T076/T083 — Bảo vệ nhóm tuổi và người thực hiện trên SQLite Lab, 2026-12-12
+
+Owner cho phép chuẩn bị migration và kiểm thử trên SQLite giả lập, đồng thời yêu cầu ghi lại lý do thay đổi DB để Agent sau tiếp nhận. Phạm vi này giữ nguyên quyền truy cập, lịch sử và điều kiện sở hữu. Không có phê duyệt áp dụng lên dữ liệu thật, thay đổi thời hạn lưu, kích hoạt hạn chế hoặc triển khai.
+
+- **Lý do.** [Kiểm kê tại c649404](evidence/privacy-inventory/README.md) cho thấy `child.age_band` và `audit_entry.actor` dùng TEXT dù [FR-040 và inventory](../PRIVACY.md#server-sqlite-columns-in-the-lab) yêu cầu mã hóa. Người phát lệnh trước đây còn là khóa ngoại dùng để kiểm tra quyền. Lấy chủ sở hữu hiện tại thay cho người phát lệnh sẽ làm sai lịch sử khi thiết bị đổi chủ.
+- **Cách xử lý.** Dùng AES-256-GCM cho từng giá trị, ràng buộc bản mã với đúng dòng. Kiểm tra phiên, quyền và quan hệ thiết bị–trẻ–phụ huynh trong SQL rồi xác minh người phát lệnh gốc. Giữ chỉ mục theo trẻ và thời gian. Không tạo chỉ mục tra cứu người phát lệnh dạng rõ. `deletion_receipt_ref.actor` chỉ cần kiểm tra trùng người yêu cầu sau khi nhật ký hết hạn nên lưu HMAC riêng theo biên nhận, trẻ và thế hệ. Không giữ thêm bản sao lịch sử.
+- **Cách tiếp quản.** Dùng [biên bản và hướng dẫn nâng cấp](evidence/private-fields/README.md). Các bản 6/7/8 là đầu vào lịch sử. Đích tương ứng là 9/10/11, giữ ba cấu hình độc lập. Giữ nguyên khóa enrollment gốc. Không gán lại `user_version`, sửa DDL lịch sử để lách migration hoặc suy ra người phát lệnh từ chủ hiện tại. Hai liên kết actor không còn là khóa ngoại văn bản. Mọi luồng ghi phải đi qua kiểm tra quyền trong giao dịch. Đánh giá vòng đời tài khoản và xoay khóa vẫn còn mở.
+
 ## T001 / QA06 execution update — 2026-12-12
 
 The [isolated v1.4.8 check](evidence/spec-kit-activation/README.md) supersedes the historical DNS blocker for this Mac. Keep the approved Constitution and Q1–Q5 unchanged. Use the existing feature directory explicitly when checking prerequisites. No project skill installation, convergence or gate approval is recorded here.

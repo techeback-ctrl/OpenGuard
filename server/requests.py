@@ -142,7 +142,7 @@ class Requests:
         status="granted" if data["decision"]=="grant" else "denied"
         db.execute("UPDATE child_request SET status=?,response=?,decided_at=? WHERE id=? AND status='pending'",
                    (status,encrypted,now,row[0]))
-        audit(db,self.key,row,parent,source,now,response)
+        audit(db,self.key,self.enrollment.fields,row,parent,source,now,response)
         value=public_view(db,row_for(db,row[0]),self.key,now)
         db.commit()
         return 200,value

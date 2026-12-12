@@ -18,13 +18,15 @@ WIRE_LIMIT=120000
 
 
 class AuditHistory:
-    def __init__(self,events,policy_key,command_key):
+    def __init__(self,events,policy_key,command_key,private_fields):
         self.events=events
+        self.private_fields = private_fields
         self.keys={"policy":policy_key,"command":command_key,"request":request_key(events),
                    "deletion":hmac.digest(events.mac,b"OGK-DELETION-AUDIT-V1","sha256")}
 
     def decode(self,row):
         ident,actor,child,device,ts,ip,old,new=row
+        actor = self.private_fields.open_actor(ident, child, device, ts, actor)
         kind,binding=bindings(ident,child,device)
         fields=tuple(open_json(value,self.keys[kind],binding(purpose))
                      for value,purpose in zip((ip,old,new),("ip","old","new")))

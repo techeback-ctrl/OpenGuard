@@ -71,7 +71,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-027 | F3 dashboard | MUST | US5 | AC-027 | `tests/integration/test_reports.py` | T073, T080 | NOT RUN |
 | FR-028 | F3 child UI | MUST | US5 | AC-028 | `tests/lab/test_child_reports.py` | T074, T081 | NOT RUN |
 | FR-029 | F3 retention/deletion | MUST | US5 | AC-029 | `tests/integration/test_deletion.py` | T075, T082 | NOT RUN |
-| FR-030 | F3 PRIVACY.md | MUST | US5 | AC-030 | `tests/contract/test_privacy_inventory.py` | T076, T083 | [PARTIAL, Server SQLite 2D.1-02/20](../../docs/evidence/privacy-inventory/README.md). Privacy gate OPEN |
+| FR-030 | F3 PRIVACY.md | MUST | US5 | AC-030 | `tests/contract/test_privacy_inventory.py` | T076, T083 | [PARTIAL, Server SQLite 2D.1-02/20](../../docs/evidence/privacy-inventory/README.md), [protected columns](../../docs/evidence/private-fields/README.md). Privacy gate OPEN |
 | FR-031 | F4 data model | MUST | US1 | AC-031 | `tests/integration/test_ownership.py` | T011, T022 | NOT RUN |
 | FR-032 | F4 propagation | MUST | US4 | AC-032 | `tests/integration/test_propagation.py` | T059, T067 | NOT RUN |
 | FR-033 | F4 integrity | MUST | US4 | AC-033 | `tests/contract/test_policy_integrity.py` | T060, T068 | NOT RUN |
@@ -81,7 +81,7 @@ Mỗi FR ánh xạ AC, file test dự kiến và task. **NOT RUN** nghĩa chưa 
 | FR-037 | F5 session | MUST | US1 | AC-037 | `tests/integration/test_session.py` | T013, T024 | NOT RUN |
 | FR-038 | F5 TLS | MUST | US1 | AC-038 | `tests/lab/test_tls.py` | T014, T025 | NOT RUN |
 | FR-039 | F5 device identity | MUST | US1 | AC-039 | `tests/integration/test_device_auth.py` | T015, T026 | NOT RUN |
-| FR-040 | F5 storage | MUST | US1 | AC-040 | `tests/unit/test_crypto.py` | T016, T027 | NOT RUN |
+| FR-040 | F5 storage | MUST | US1 | AC-040 | `tests/unit/test_crypto.py`, `tests/contract/test_field_migration.py` | T016, T027 | [PARTIAL, Server Lab encryption and rollback](../../docs/evidence/private-fields/README.md). Key lifecycle and independent acceptance OPEN |
 | FR-041 | F5 RBAC/IDOR | MUST | US1 | AC-041 | `tests/integration/test_ownership.py` | T011, T022 | NOT RUN |
 | FR-042 | F5 local privilege | MUST | US1 | AC-042 | `tests/lab/test_runtime.py` | T009, T020 | NOT RUN |
 | FR-043 | 2.2 dashboard | MUST | US4 | AC-043 | `tests/lab/test_dashboard_mobile.py` | T061, T069 | NOT RUN |

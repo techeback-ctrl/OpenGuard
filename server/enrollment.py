@@ -4,6 +4,7 @@ import secrets
 import uuid
 from contextlib import closing
 
+from server.crypto import PrivateFields
 from server.db import connect
 from server.device_auth import digest, now_us
 
@@ -26,6 +27,7 @@ class Enrollment:
         if not isinstance(key, bytes) or len(key) < 32 or cipher is None:
             raise ValueError("explicit enrollment keys required")
         self.path, self.key, self.cipher, self.clock = path, key, cipher, clock
+        self.fields = PrivateFields(key)
 
     def keyed(self, purpose, value):
         return hmac.digest(self.key, purpose + b"\0" + value.encode(), "sha256")

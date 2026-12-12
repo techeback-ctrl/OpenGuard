@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## T016/T027 and T076/T083 — 2026-12-12
+
+[Server field migration, rollback and ownership tests](private-fields/README.md) address the plaintext findings in the earlier SQLite inventory. The [Owner scope and rationale](../decisions.md#t016t027-t076t083--bảo-vệ-nhóm-tuổi-và-người-thực-hiện-trên-sqlite-lab-2026-12-12) apply to synthetic Lab databases. [Linux Foundation at eef7cb2](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48969769184/job/150617679897) passed 560 tests with 26 skips before this migration.
+
 ## T001 / QA06 — 2026-12-12
 
 [Specify 1.4.8 and Codex scratch integration](spec-kit-activation/README.md) resolved the installation failure and verified all 11 project inputs. Working checkout integration and acceptance remain open. [Foundation for c649404](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48968895600/job/150614960956) passed 560 tests with 26 skipped.

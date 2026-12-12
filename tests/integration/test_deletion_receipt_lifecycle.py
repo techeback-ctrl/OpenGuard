@@ -61,16 +61,16 @@ def test_legacy_reference_migration_and_restart(lab,device):
     code,receipt=svc.issue(*args)
     assert code==200
     with closing(connect(lab[0])) as db:
-        # Synthetic v7 snapshot, with old audit-backed lookup and no ref table.
+        # Protected auth-only v10 snapshot, with audit-backed lookup and no ref table.
         db.execute("DROP TABLE child_web_binding")
         db.execute("DROP TABLE child_web_ticket")
         db.execute("DROP TABLE deletion_receipt_ref")
-        db.execute("PRAGMA user_version=7")
+        db.execute("PRAGMA user_version=10")
         db.execute("INSERT INTO session VALUES (?,NULL,?,?,NULL)",(digest("legacy-child"),child,svc.clock()+10**9))
     create_app(db_path=lab[0],enrollment_key=lab[1].key,consent_cipher=lab[1].cipher,
                event_storage_key=SERVER_KEY,event_domains=DOMAINS)
     with closing(connect(lab[0])) as db:
-        assert db.execute("PRAGMA user_version").fetchone()==(8,)
+        assert db.execute("PRAGMA user_version").fetchone()==(11,)
         assert db.execute("SELECT count(*) FROM deletion_receipt_ref").fetchone()==(1,)
         assert db.execute("SELECT 1 FROM session WHERE session_id_digest=?",(digest("legacy-child"),)).fetchone() is None
         assert db.execute("PRAGMA foreign_key_check").fetchall()==[]

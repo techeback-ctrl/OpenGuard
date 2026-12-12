@@ -83,7 +83,9 @@ def sqlite_columns(db):
 
 
 def check_inventory(db, version):
-    assert db.execute("PRAGMA user_version").fetchone() == (version,)
+    # Table introduction levels stay 1–8. Protected enrollment/auth/activity are 9–11.
+    protected_version = {6: 9, 7: 10, 8: 11}[version]
+    assert db.execute("PRAGMA user_version").fetchone() == (protected_version,)
     actual = sqlite_columns(db)
     expected = server_mapping(PRIVACY.read_text(encoding="utf-8"), version)
     assert expected.keys() == actual.keys(), "SQLite tables differ from PRIVACY.md"

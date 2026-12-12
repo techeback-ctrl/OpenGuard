@@ -5,6 +5,7 @@ import uuid
 from contextlib import closing
 from ipaddress import ip_address
 
+from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.db import connect
 from shared.policy import valid_id,validate_policy
@@ -103,5 +104,4 @@ class ParentPolicies:
         values = (source,before,new)
         encrypted = tuple(seal_json(value,self.policies.storage_key,audit_aad(ident,purpose))
                           for value,purpose in zip(values,(b"ip",b"old",b"new")))
-        db.execute("INSERT INTO audit_entry VALUES (?,?,?,?,?,?,?,?)",
-                   (ident,parent,child,device,now,*encrypted))
+        append_audit(db, self.enrollment.fields, ident, parent, child, device, now, encrypted)

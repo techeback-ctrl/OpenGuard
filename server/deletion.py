@@ -3,10 +3,11 @@ import hmac
 from contextlib import closing
 from ipaddress import ip_address
 
+from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.device_auth import lookup_device, now_us
 from server.events import deletion_state
-from server.deletion_refs import bind,lookup,visible,migrate_refs
+from server.deletion_refs import bind,lookup,visible,migrate_refs,matches_issuer
 from server.retention import erase_child_activity, create_receipt, complete_receipts
 from shared.commands import valid_command_id,timestamp
 from shared.deletion import confirmation, valid_ack
@@ -46,10 +47,12 @@ class Deletions:
     def __init__(self, events, enrollment, clock=now_us):
         self.events, self.enrollment, self.clock = events, enrollment, clock
         self.key = hmac.digest(events.mac, b"OGK-DELETION-AUDIT-V1", "sha256")
-        with closing(self.events._connect()) as db:
-            db.execute("BEGIN IMMEDIATE")
-            migrate_refs(db,events,self.key,aad)
-            db.commit()
+
+    def backfill(self, db):
+        """Validate legacy links before schema commit and before retention starts."""
+        if not db.in_transaction:
+            raise ValueError("receipt backfill requires the migration transaction")
+        migrate_refs(db, self.events, self.enrollment.fields, self.key, aad)
 
     def _csrf(self, session, csrf):
         return (isinstance(session, str) and bool(session) and len(session)<=256 and session.isascii()
@@ -57,13 +60,12 @@ class Deletions:
                 and hmac.compare_digest(self.enrollment.csrf(session), csrf))
 
     def _audit(self, db, receipt_id, actor, child, source, now, before, generation):
-        db.execute("INSERT INTO audit_entry VALUES (?,?,?,NULL,?,?,?,?)",
-                   (audit_id(receipt_id), actor, child, now,
-                    seal_json(source, self.key, aad(receipt_id, b"ip")),
-                    seal_json({"generation": before[0], "deleted_through": before[1]},
-                              self.key, aad(receipt_id, b"old")),
-                    seal_json({"generation": generation, "deleted_through": now},
-                              self.key, aad(receipt_id, b"new"))))
+        values = (seal_json(source, self.key, aad(receipt_id, b"ip")),
+                  seal_json({"generation": before[0], "deleted_through": before[1]},
+                            self.key, aad(receipt_id, b"old")),
+                  seal_json({"generation": generation, "deleted_through": now},
+                            self.key, aad(receipt_id, b"new")))
+        append_audit(db, self.enrollment.fields, audit_id(receipt_id), actor, child, None, now, values)
 
     def _lookup(self, db, receipt_id):
         return lookup(db,self.events,receipt_id)
@@ -92,7 +94,8 @@ class Deletions:
         try:
             old = self._lookup(db, receipt_id)
             if old is not None:
-                if (old[:2] != (actor, child) or expected!=old[2]-1
+                if (old[1] != child or expected!=old[2]-1
+                        or not matches_issuer(self.enrollment.fields,self.events,receipt_id,old,actor)
                         or not visible(db,child,old[2],now)):
                     return 409, None
                 return 200, receipt_view(db, receipt_id, child, old[2])
@@ -105,7 +108,7 @@ class Deletions:
                 return 409,None
             generation = erase_child_activity(db, child, now)
             create_receipt(db, child, generation, now)
-            bind(db,self.events,receipt_id,actor,child,generation)
+            bind(db,self.events,self.enrollment.fields,receipt_id,actor,child,generation)
             self._audit(db, receipt_id, actor, child, source, now, before, generation)
             result = receipt_view(db, receipt_id, child, generation)
         except ValueError:
@@ -121,7 +124,8 @@ class Deletions:
             now=self.clock()
             actor = parent_identity(db, session, now)
             old = self._lookup(db, receipt_id)
-            if (old is None or actor != old[0] or not owns_child(db, actor, old[1])
+            if (old is None or not owns_child(db, actor, old[1])
+                    or not matches_issuer(self.enrollment.fields,self.events,receipt_id,old,actor)
                     or not visible(db,old[1],old[2],now)):
                 return 403, None
             return 200, receipt_view(db, receipt_id, old[1], old[2])

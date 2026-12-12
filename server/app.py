@@ -20,7 +20,8 @@ from server.retention_scheduler import retention_lifespan, server_retention
 from server.enrollment import Enrollment, BINDING_MIGRATION
 from server.auth_schema import ACCESS_MIGRATION
 from server.schema import MIGRATIONS
-from server.db import connect, migrate
+from server.db import connect
+from server.private_schema import migrate_private
 from server.enrollment_api import register_enrollment
 from server.privacy import create_private_app
 from server.dashboard_ui import register_dashboard
@@ -66,13 +67,18 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
 def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,policy_storage_key,
                       command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key):
     enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
+    deletions = None
+    if event_storage_key is not None:
+        events = Events(db_path, event_storage_key, event_domains)
+        deletions = Deletions(events, enrollment)
+        app.state.retention_scheduler = server_retention(events, retention_interval)
     with closing(connect(db_path)) as db:
         chain = MIGRATIONS + (ACCESS_MIGRATION,BINDING_MIGRATION,COMMAND_MIGRATION,EVENT_MIGRATION)
         if parent_auth_key is not None or event_storage_key is not None:
             chain+=(PARENT_AUTH_MIGRATION,)
         if event_storage_key is not None:
             chain+=(LIFECYCLE_MIGRATION,)
-        migrate(db,chain)
+        migrate_private(db, chain, enrollment.fields, deletions.backfill if deletions else None)
     auth = DeviceAuth(db_path)
     register_enrollment(app, enrollment, auth)
     register_devices(app, Devices(db_path))
@@ -85,18 +91,17 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         app.state.parent_auth = ParentAuth(db_path,parent_auth_key)
         register_parent_auth(app,app.state.parent_auth,enrollment)
     commands = register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
-                                   command_storage_key,event_storage_key,event_domains,retention_interval)
+                                   command_storage_key,deletions)
     return auth.lookup,commands
 
 
 def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
-                        command_storage_key,event_storage_key,event_domains,retention_interval):
+                        command_storage_key,deletions):
     events,editor = None,None
-    if event_storage_key is not None:
-        events = Events(db_path, event_storage_key, event_domains)
-        app.state.retention_scheduler = server_retention(events, retention_interval)
+    if deletions is not None:
+        events = deletions.events
         register_events(app, events)
-        register_deletions(app, Deletions(events, enrollment), Reports(events))
+        register_deletions(app, deletions, Reports(events))
         from server.child_web import ChildWeb
         from server.child_web_ui import register_child_web
         app.state.child_web=ChildWeb(events,enrollment)
@@ -115,7 +120,7 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         app.state.child_requests_enabled = True
         register_requests(app,requests)
         register_request_ui(app,requests)
-        register_audit(app,AuditHistory(events,policy_storage_key,command_storage_key))
+        register_audit(app,AuditHistory(events,policy_storage_key,command_storage_key,enrollment.fields))
         app.state.audit_enabled = True
     return commands
 

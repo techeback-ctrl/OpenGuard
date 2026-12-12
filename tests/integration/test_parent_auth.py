@@ -28,7 +28,8 @@ def lab(base_lab):
     parent = provision_parent(path,AUTH_KEY,LOGIN,PASSWORD)
     with closing(connect(path)) as db:
         db.execute("INSERT INTO child VALUES (?,?,?,?,?)",("login-child",parent,
-                   svc.cipher.seal({"alias":"Synthetic child"},b"login-child"),"lab","UTC"))
+                   svc.cipher.seal({"alias":"Synthetic child"},b"login-child"),
+                   svc.fields.seal_band("login-child", "lab"),"UTC"))
     return path,svc,app,parent
 
 

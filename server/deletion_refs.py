@@ -15,9 +15,18 @@ def lookup(db,events,receipt_id):
         WHERE receipt_digest=?""",(receipt_digest(events,receipt_id),)).fetchone()
 
 
-def bind(db,events,receipt_id,actor,child,generation):
+def matches_issuer(fields, events, receipt_id, row, actor):
+    if not actor:
+        return False
+    expected = fields.receipt_actor(receipt_digest(events, receipt_id), row[1], row[2], actor)
+    return hmac.compare_digest(row[0], expected)
+
+
+def bind(db,events,fields,receipt_id,actor,child,generation):
+    digest = receipt_digest(events, receipt_id)
+    proof = fields.receipt_actor(digest, child, generation, actor)
     db.execute("INSERT INTO deletion_receipt_ref VALUES (?,?,?,?)",
-               (receipt_digest(events,receipt_id),actor,child,generation))
+               (digest,proof,child,generation))
 
 
 def visible(db,child,generation,now):
@@ -26,7 +35,7 @@ def visible(db,child,generation,now):
                       (child,generation,now,now,now-RETENTION_US)).fetchone() is not None
 
 
-def migrate_refs(db,events,key,aad):
+def migrate_refs(db,events,fields,key,aad):
     """Backfill only still-verifiable legacy audit entries, before scheduled purge."""
     rows=db.execute("""SELECT audit_id,actor,child_id,timestamp,new_values FROM audit_entry
         WHERE audit_id LIKE 'deletion:%'""").fetchall()
@@ -42,7 +51,8 @@ def migrate_refs(db,events,key,aad):
             continue
         if receipt!=(stamp,value["deleted_through"]) or stamp!=value["deleted_through"]:
             raise ValueError("legacy receipt binding inconsistent")
-        bind(db,events,ident,actor,child,generation)
+        issuer = fields.open_actor(audit_id, child, None, stamp, actor)
+        bind(db,events,fields,ident,issuer,child,generation)
 
 
 def purge_receipts(db,now):

@@ -69,9 +69,11 @@ def test_parent_policy_to_agent_and_atomic_audit(lab,endpoint,tmp_path):
     changed = {**draft(1),"quota":{"weekday_sec":2400,"weekend_sec":4800}}
     assert publish(lab,endpoint,device,changed)[0]==201
     with closing(connect(lab[0])) as db:
-        rows = db.execute("SELECT audit_id,actor,old_values,new_values,source_ip FROM audit_entry ORDER BY timestamp").fetchall()
-        assert len(rows)==2 and all(row[1]=="p1" for row in rows)
-        aid,_,old,new,ip = rows[-1]
+        rows = db.execute("""SELECT audit_id,actor,old_values,new_values,source_ip,timestamp
+                             FROM audit_entry ORDER BY timestamp""").fetchall()
+        assert len(rows)==2 and all(lab[1].fields.open_actor(
+            row[0], device["child_id"], device["device_id"], row[5], row[1]) == "p1" for row in rows)
+        aid,_,old,new,ip,_ = rows[-1]
         assert open_json(old,STORAGE,audit_aad(aid,b"old"))["version"]==1
         assert open_json(new,STORAGE,audit_aad(aid,b"new"))["quota"]==changed["quota"]
         assert open_json(ip,STORAGE,audit_aad(aid,b"ip"))=="127.0.0.1"

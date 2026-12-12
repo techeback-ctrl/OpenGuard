@@ -9,6 +9,7 @@ from contextlib import closing
 
 from server.auth import provision_parent
 from server.db import connect
+from server.private_schema import PROTECTED
 
 
 def main():
@@ -27,7 +28,7 @@ def main():
             raise ValueError("password mismatch")
         # Check schema without creating or upgrading a database behind the operator.
         with closing(connect(args.db)) as db:
-            if db.execute("PRAGMA user_version").fetchone()!=(7,):
+            if db.execute("PRAGMA user_version").fetchone() != (PROTECTED[7],):
                 raise ValueError("authentication schema required")
         parent = provision_parent(args.db,key,identifier,password)
     except (ValueError,sqlite3.Error,EOFError):

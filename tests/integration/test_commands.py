@@ -104,6 +104,37 @@ def test_parent_scope_csrf_and_idempotent_submission(lab, endpoint):
         assert db.execute("SELECT count(*) FROM audit_entry").fetchone()[0] == 1
 
 
+def test_sealed_issuer_cannot_move_between_commands_or_owners(lab, endpoint, tmp_path):
+    device = enrolled(lab, endpoint)
+    token, did = device["access_token"], device["device_id"]
+    svc = Commands(lab[0], lab[1], KEY)
+    first, second = payload(device), payload(device)
+    assert submit(lab, endpoint, first)[0] == submit(lab, endpoint, second)[0] == 202
+    command = svc.offer(token)[1]["command"]
+    assert command["command_id"] == first["command_id"]
+    journal = CommandJournal(tmp_path / "sealed.db", did, device["child_id"], LOCAL, synthetic=True)
+    receipt = journal.apply(command, svc.clock(), eligible=True)
+    with closing(connect(lab[0])) as db:
+        actors = db.execute("SELECT actor FROM audit_entry ORDER BY timestamp").fetchall()
+        assert all(isinstance(row[0], bytes) for row in actors)
+        assert actors[0] != actors[1]
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("new-owner"), "p2", svc.clock() + 10**12))
+        db.execute("UPDATE child SET parent_id='p2' WHERE id=?", (device["child_id"],))
+        for session in (SESSION, "new-owner"):
+            assert svc.status(session, command["command_id"])[0] == 403
+        assert svc.recent("new-owner", did)[1]["commands"] == []
+        assert submit(lab, endpoint, first, session="new-owner")[0] == 409
+        assert svc.offer(token) == (200, None)
+        assert svc.acknowledge(token, receipt) == 403
+        db.execute("UPDATE child SET parent_id='p1' WHERE id=?", (device["child_id"],))
+        db.execute("UPDATE audit_entry SET actor=? WHERE audit_id=?", (actors[1][0], first["command_id"]))
+        assert svc.status(SESSION, first["command_id"])[0] == 403
+        assert svc.acknowledge(token, receipt) == 403
+        assert submit(lab, endpoint, first)[0] == 409
+        assert db.execute("SELECT count(*) FROM remote_command WHERE ack IS NOT NULL").fetchone() == (0,)
+
+
 def test_disconnect_after_local_commit_then_reconnect(lab, endpoint, tmp_path):
     tokens = enrolled(lab, endpoint)
     data = payload(tokens)

@@ -34,7 +34,8 @@ def lab(tmp_path):
             db.execute("INSERT INTO parent VALUES (?,?,?,?,?)",
                        (parent, digest(parent), "$argon2id$fixture", role, None))
             db.execute("INSERT INTO child VALUES (?,?,?,?,?)",
-                       (parent + "-child", parent, bytes(29), "lab", "UTC"))
+                       (parent + "-child", parent, bytes(29),
+                        service.fields.seal_band(parent + "-child", "lab"), "UTC"))
         db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
                    (digest(SESSION), "p1", service.clock() + REFRESH_US))
         db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",

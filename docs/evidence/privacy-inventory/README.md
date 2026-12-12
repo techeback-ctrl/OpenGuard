@@ -1,5 +1,7 @@
 # SQLite inventory evidence
 
+The tables below describe the initial inventory at c649404. See [protected fields and the 6/7/8 to 9/10/11 upgrade](../private-fields/README.md) for the subsequent Lab change and remaining review limits.
+
 ## Server Lab, 2026-12-12 UTC
 
 T076/T083, FR-030/AC-030, 2D.1-02 and the field documentation part of 2D.1-20. Baseline [e0ec0a3](https://github.com/techeback-ctrl/OpenGuard/commit/e0ec0a3526b24fa4d5938382ba2b207d63e1e57d). Local macOS 26.6 arm64 (25G72), CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Disposable databases created by the actual FastAPI app factory without a listener. Synthetic keys and reserved test domains only.
