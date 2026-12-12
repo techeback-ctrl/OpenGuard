@@ -1,4 +1,19 @@
 """Transactional scoped retention/deletion helpers; no scheduling or OS side effects."""
+from shared.commands import RETENTION_US, timestamp
+
+
+def purge_command_history(db, now):
+    """Delete delivery evidence and the original F4 record at the issue-time boundary."""
+    if not db.in_transaction or not timestamp(now):
+        raise ValueError("command cleanup requires a transaction and valid UTC")
+    cutoff = now - RETENTION_US
+    db.execute("""DELETE FROM command_offer WHERE command_id IN
+                  (SELECT command_id FROM remote_command WHERE issued_at<=?)""", (cutoff,))
+    db.execute("""DELETE FROM audit_entry WHERE timestamp<=? AND audit_id IN
+                  (SELECT command_id FROM remote_command WHERE issued_at<=?)""", (cutoff, cutoff))
+    db.execute("DELETE FROM remote_command WHERE issued_at<=?", (cutoff,))
+
+
 def deletion_state(db, child):
     row = db.execute("SELECT current_generation,deleted_through FROM deletion_state WHERE child_id=?",
                      (child,)).fetchone()

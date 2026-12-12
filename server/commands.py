@@ -11,6 +11,7 @@ from itertools import islice
 from server.audit_store import append_audit, device_command, issued_command, offered_command, recent_commands
 from server.db import connect
 from server.device_auth import digest, lookup_device, now_us
+from server.retention import purge_command_history
 from shared.commands import KINDS, ack_matches, command_expiry, valid_ack, valid_command_id
 from shared.policy import valid_id, valid_key
 from shared.policy_crypto import open_json, seal_json
@@ -52,6 +53,14 @@ class Commands:
         if not valid_key(storage_key) or storage_key == enrollment.key:
             raise ValueError("distinct explicit command storage key required")
         self.path, self.enrollment, self.key, self.clock = path, enrollment, storage_key, clock
+
+    def cleanup(self, *, now):
+        """The command-only Lab has no event or deletion lifecycle worker."""
+        with closing(connect(self.path)) as db:
+            db.execute("PRAGMA secure_delete=ON")
+            db.execute("BEGIN IMMEDIATE")
+            purge_command_history(db, now)
+            db.commit()
 
     def _view(self, db, row):
         result = {**command_value(row), "status": row[5], "mode": "synthetic"}
@@ -96,9 +105,9 @@ class Commands:
         if not db.in_transaction:
             raise ValueError("command enqueue requires a transaction")
         expire(db, device, now)
-        old = db.execute(SELECT_COMMAND + " WHERE command_id=?", (cid,)).fetchone()
-        if old is not None:
-            if old[1:3] != (device, kind) or issued_command(db, self.enrollment.fields, cid, parent) is None:
+        if db.execute("SELECT 1 FROM remote_command WHERE command_id=?", (cid,)).fetchone():
+            old = issued_command(db, self.enrollment.fields, cid, parent, now)
+            if old is None or old[1:3] != (device, kind):
                 return 409, None
             result = self._view(db, old)
             return 200, result
@@ -126,7 +135,7 @@ class Commands:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             parent = parent_identity(db, session, now)
-            row = issued_command(db, self.enrollment.fields, cid, parent) if parent else None
+            row = issued_command(db, self.enrollment.fields, cid, parent, now) if parent else None
             if row is None:
                 return 403, None
             expire(db, row[1], now)
@@ -146,7 +155,7 @@ class Commands:
                 if not parent or owner(db,device,parent) is None:
                     return 403,None
                 expire(db,device,now)
-                rows = recent_commands(db, self.enrollment.fields, device, parent)
+                rows = recent_commands(db, self.enrollment.fields, device, parent, now)
                 result = [self._view(db,row) for row in islice(rows, 20)]
                 db.commit()
                 return 200,{"device_id":device,"commands":result}
@@ -189,7 +198,7 @@ class Commands:
     def _ack(self, db, identity, receipt, now):
         device, child = identity[:2]
         cid = receipt["command_id"]
-        row = device_command(db, self.enrollment.fields, cid, device, child)
+        row = device_command(db, self.enrollment.fields, cid, device, child, now)
         if row is None or not ack_matches(command_value(row), receipt):
             return 403
         if row[6] is not None:

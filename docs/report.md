@@ -62,7 +62,7 @@ Chọn fail-open sau 72 giờ để một chính sách cũ không khóa máy vô
 
 [Kiểm kê SQLite](evidence/privacy-inventory/README.md) đối chiếu bốn DB Agent, chín bảng và 23 cột, cùng các bảng Server trong lab. AES-GCM bảo vệ các trường nhạy cảm. Thử tìm một số giá trị tổng hợp trong DB, WAL và SHM chỉ cho biết kết quả tại thời điểm đọc. Còn phải kiểm tra cấp, xoay, mất và thay sai bộ khóa, DPAPI/ACL, IPC, cấu hình, nhật ký và lưu lượng. Xem [danh mục riêng tư](../PRIVACY.md).
 
-Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, Server tăng thế hệ và ghi mốc UTC không lùi. Agent dọn dữ liệu thuộc phạm vi trước khi ACK hoặc tải lô mới. Thiết bị ngoại tuyến vẫn hiện đang chờ. Gỡ cài đặt không thay cho biên nhận xóa. Vòng đời dữ liệu lệnh phía Server và kiểm tra độc lập vẫn mở.
+Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, Server tăng thế hệ và ghi mốc UTC không lùi. Agent dọn dữ liệu thuộc phạm vi trước khi ACK hoặc tải lô mới. Thiết bị ngoại tuyến vẫn hiện đang chờ. Gỡ cài đặt không thay cho biên nhận xóa. [Lệnh và ACK](evidence/command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) hết hạn sau 90 ngày từ lúc phát lệnh. Sau khi dọn, Server không còn dữ liệu để nhận biết một UUID cũ được dùng lại trong yêu cầu mới. Xóa vật lý và đánh giá độc lập vẫn mở.
 
 ## 5. Kết quả thực nghiệm và giới hạn
 

@@ -95,6 +95,8 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         register_parent_auth(app,app.state.parent_auth,enrollment)
     commands = register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
                                    command_storage_key,deletions)
+    if commands is not None and deletions is None:
+        app.state.retention_scheduler = server_retention(commands, retention_interval)
     if parent_auth_key is not None and getattr(app.state, "audit_enabled", False):
         register_profiles(app, Profiles(enrollment, deletions.events))
     return auth.lookup,commands

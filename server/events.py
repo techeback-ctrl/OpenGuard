@@ -4,7 +4,7 @@ from contextlib import closing
 
 from server.db import connect
 from server.device_auth import lookup_device, now_us
-from server.retention import deletion_state, erase_child_activity, pending_for_device
+from server.retention import deletion_state, erase_child_activity, pending_for_device, purge_command_history
 from shared.commands import timestamp
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
@@ -22,6 +22,7 @@ def subject_aad(event):
 
 def purge_expired(db, now):
     """Called in a transaction; also suitable for an explicit scheduled cleanup."""
+    purge_command_history(db, now)
     db.execute("DELETE FROM activity_event WHERE ts<=?", (now-RETENTION_US,))
     db.execute("DELETE FROM child_request WHERE requested_at<=?",(now-RETENTION_US,))
     db.execute("DELETE FROM audit_entry WHERE timestamp<=?",(now-RETENTION_US,))

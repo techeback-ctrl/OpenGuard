@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Thời hạn của lệnh trên Server
+
+[T056/T064, T075/T082, T076/T083](command-retention/README.md#giới-hạn-lưu-lệnh-trên-server) kiểm tra lệnh, ACK, lần giao và nhật ký tại mốc 90 ngày. Hồi quy 791 đạt, 28 bỏ qua. Còn giới hạn nhận diện lại UUID sau khi xóa dữ liệu, xác minh xóa vật lý và đánh giá độc lập.
+
 ## P1 bàn giao · Xác nhận chính sách khi có hai lần sửa sát nhau
 
 [Biên bản T055/T063, T059/T067, T060/T068](heartbeat-policy-sync/README.md#hai-lần-sửa-chính-sách-liên-tiếp) ghi kết quả HTTPS, quota và thay đổi phiên trong lúc tải. Hồi quy 776 đạt, 28 bỏ qua. Đã dựng lại [gói giao diện](windows-agent-package/README.md#trình-cài-giao-diện-lab). Chưa đo thời gian tác động trên Windows Client.
