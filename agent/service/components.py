@@ -1,6 +1,4 @@
 """Compose only explicit loopback synthetic Agent components in private state."""
-from urllib.parse import urlsplit
-
 from agent.policy.verify import PolicyCache
 from agent.service.runtime import ServiceRuntime
 from agent.storage.acl import current_sid,private_directory,verify_private
@@ -10,7 +8,7 @@ from agent.sync.heartbeat import Heartbeat
 from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
 from agent.sync.policy_sync import PolicySync,SyncCycle
-from agent.time.native_runtime import NativeQuota
+from agent.time.managed_quota import ManagedQuota
 from agent.time.quota import QuotaEngine
 from agent.time.runtime import QuotaRuntime
 from shared.policy import valid_key
@@ -34,7 +32,7 @@ def build_quota(state,scope,transport,session,signing_key):
     engine=QuotaEngine(journal,cache,synthetic=True,initialize=initialize)
     for path in paths:
         verify_private(path,current_sid())
-    return NativeQuota(QuotaRuntime(engine,SyncCycle(Heartbeat(transport),PolicySync(transport,cache))),session)
+    return ManagedQuota(QuotaRuntime(engine,SyncCycle(Heartbeat(transport),PolicySync(transport,cache))),session)
 
 
 def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None):

@@ -13,6 +13,7 @@ REASONS={"manual":"Phụ huynh đã đặt khóa thủ công (Lab).",
          "scope_or_nt6":"Ngoại lệ an toàn / ngoài phạm vi.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
          "policy_confirmation_failed":"Chưa xác minh policy.",
+         "credential_unavailable":"Không xác minh được credential; tạm dừng hạn chế.",
          "observation_unavailable":"Chưa có quan sát phiên đáng tin cậy."}
 
 

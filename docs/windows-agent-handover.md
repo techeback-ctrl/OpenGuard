@@ -1,0 +1,28 @@
+# Windows Agent — source handover and authorized Lab lifecycle
+
+**Status: source integration candidate, not a production installer.** The target product remains Windows 10/11 x64; current native CI uses Windows Server 2022, synthetic accounts and loopback only. This document does not authorize real child monitoring or arbitrary host restrictions. See [Lab safety](lab-safety.md) and [final acceptance checklist](evidence/final-product-acceptance.md).
+
+## Prepare an inspectable package
+
+From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-source.zip`. It writes a new source-only ZIP and SHA-256 manifest from an explicit allowlist (Agent, shared modules, category fixture, this runbook and existing dependency candidate locks). No private state, tokens, keys, CA private material, generated logs, arbitrary files or scripts for automatic installation are included. Do not mistake the ZIP for an MSI/EXE or dependency bundle. Python x64 / pywin32 / Tk and platform-specific dependency closure must be prepared and verified in the authorized client VM; inherit the pinned candidate lock procedure, do not install from an unpinned list.
+
+## Lab operation (existing disposable SCM harness)
+
+The new product fixture marker OGK-disposable-SCM-lab-v3 is accepted by the existing LocalSystem host only with the private fixture configuration and approved loopback TLS. Unlike the previous v2 network fixture it contains no pre-issued access token, refresh token or device/child identity. The test harness uses a fixed synthetic signing key, not a production secret provisioning method.
+
+The dedicated hosted test `tests/integration/test_scm_product.py` registers a unique demand-start fixture, starts it, pairs via trusted SID/session/PID setup IPC, checks fresh request endpoint, stops, restarts using protected credential state, verifies refresh rotation and removes only its own service/state. Existing SCM runner permission and cleanup restrictions apply. Do not copy the fixture registration onto a real machine or reuse fixture keys.
+
+For the visible UI of an already registered and explicitly authorized Lab service:
+`python -m agent.tray.product --service OpenGuardKidsLab-<fixture-id>`
+
+1. Parent logs into Server Dashboard, selects the child and consents to create a one-time eight-character code. Child/operator sees the Status UI, enters code and explicitly consents. Pairing is performed in the Service, not UI. Never put code or credentials in a command line, log or shared file.
+2. Once the product runtime is ready, the Status UI shows credential state, verified heartbeat, confirmed policy version when available, and DNS Lab listener readiness; these are separate from effective OS enforcement. Parent publishes a policy; the existing pinned heartbeat/sync obtains it. An unavailable Status UI or notification icon prevents the product sampler from granting visible scope.
+3. Open the separate Góc của em window to see reports or send a structured request. Closing it leaves the Status UI visible. Closing/minimizing Status UI or losing notification readiness releases the short observation lease; no hidden quota monitoring. Normal close removes the icon.
+4. Operator stops the explicitly owned service using normal SCM controls, waits for all workers and sockets to exit, verifies no residual OGK-owned service or test state, and performs approved cleanup. No service self-start, forced reboot, process-hiding, host DNS/firewall/registry change, or automatic uninstall of unrelated software.
+
+## Final installer and client acceptance still required
+
+- Independent administrator, consented dedicated Standard User, disposable Windows 10/11 VM identity and snapshot, signed/package-integrity review, install/uninstall and rollback receipts.
+- Native shell/Notification Area on actual client including Explorer restart, standard-user pairing and visible Status UI/Child Dashboard interaction, recovery after reboot/crash, correct credential expiry/revocation, secure production key provisioning and rotation/re-pair procedure.
+- Real approved OS app/network controls, safe NT6 exceptions, adapter rollback and full product acceptance. Current AppController is only a cooperative owned-fixture gate; DNS binds loopback Lab listeners; no OS-wide process termination or networking changes. 
+- Production build/installer signing and final release are not done. Existing Lab-only ACL, platform-specific dependency and independent review gates remain open.
