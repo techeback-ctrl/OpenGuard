@@ -67,6 +67,7 @@ def svc():
                           SERVICE_QUERY_CONFIG=1, SERVICE_QUERY_STATUS=4, SERVICE_CHANGE_CONFIG=2,
                           SERVICE_START=16, SERVICE_STOP=32, SERVICE_CONTROL_STOP=1,
                           SERVICE_WIN32_OWN_PROCESS=16, SERVICE_DEMAND_START=3, SERVICE_ERROR_NORMAL=1,
+                          SERVICE_DISABLED=4, SERVICE_NO_CHANGE=-1,
                           SERVICE_STOPPED=1, SERVICE_RUNNING=4, SERVICE_STOP_PENDING=3,
                           SERVICE_CONFIG_FAILURE_ACTIONS=2, SERVICE_CONFIG_FAILURE_ACTIONS_FLAG=4)
     api.OpenSCManager = Mock(return_value="manager")
@@ -74,8 +75,10 @@ def svc():
     api.OpenService = Mock(return_value="service")
     api.CloseServiceHandle = Mock()
     api.DeleteService = Mock()
-    api.QueryServiceConfig = Mock(return_value=(16, 3, 1, COMMAND, None, 0, (), "LocalSystem", installer.DISPLAY))
-    values = {"state": api.SERVICE_STOPPED}
+    values = {"state": api.SERVICE_STOPPED, "start": api.SERVICE_DEMAND_START}
+    api.QueryServiceConfig = Mock(side_effect=lambda _: (16, values["start"], 1, COMMAND, None, 0, (),
+                                                           "LocalSystem", installer.DISPLAY))
+    api.ChangeServiceConfig = Mock(side_effect=lambda handle, typ, start, *rest: values.update(start=start))
     api.QueryServiceStatusEx = Mock(side_effect=lambda _: {"CurrentState": values["state"]})
     api.StartService = Mock(side_effect=lambda *_: values.update(state=api.SERVICE_RUNNING))
     api.ControlService = Mock(side_effect=lambda *_: values.update(state=api.SERVICE_STOPPED))
@@ -91,6 +94,7 @@ def test_register_manual_start_recovery_restart_and_normal_remove(svc, monkeypat
     installer.register(svc, NAME, COMMAND)
     args = svc.CreateService.call_args.args
     assert args[5] == svc.SERVICE_DEMAND_START and args[7] == COMMAND
+    assert args[3] & svc.SERVICE_START
     assert args[-2:] == (None, None)  # LocalSystem, no password
     assert svc.QueryServiceConfig2("service", 2)["Actions"] == ((1, 3000), (0, 0))
     assert not svc.StartService.called
@@ -100,6 +104,7 @@ def test_register_manual_start_recovery_restart_and_normal_remove(svc, monkeypat
     assert svc.StartService.call_count == 2 and svc.ControlService.call_count == 2
     assert svc.QueryServiceConfig2("service", 2)["Actions"] == ((0, 0),)
     svc.DeleteService.assert_called_once_with("service")
+    assert svc.QueryServiceConfig("service")[1] == svc.SERVICE_DISABLED
     confirm.assert_called_once_with(svc, NAME)
 
 
@@ -132,6 +137,7 @@ def test_unconfirmed_stop_never_deletes(svc, monkeypatch):
     with pytest.raises(RuntimeError, match="transition"):
         installer.lifecycle(svc, NAME, COMMAND, "remove")
     svc.DeleteService.assert_not_called()
+    assert svc.QueryServiceConfig("service")[1] == svc.SERVICE_DISABLED
 
 
 def test_unprivileged_caller_does_not_read_config(tmp_path, monkeypatch):

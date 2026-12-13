@@ -22,7 +22,8 @@ MANIFEST = "DELIVERY.json"
 CORE_KIND = "windows-core-offline-lab-candidate"
 MAX_BYTES = 128 * 1024 * 1024
 UI_NAMES = {"__main__.py", "ogk_setup_core.py", "ogk_setup_layout.py", "ogk_setup_ui.py", "payload.zip"}
-REQUIRED_CORE = {"agent/service/scm.py", "agent/service/product.py", "shared/__init__.py"}
+REQUIRED_CORE = {"agent/service/scm.py", "agent/service/product.py", "agent/service/core_host.py",
+                 "agent/service/core_installer.py", "agent/sync/key_provisioning.py", "shared/__init__.py"}
 
 
 def digest(raw):

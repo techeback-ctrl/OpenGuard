@@ -64,9 +64,10 @@ def check_initial(root, config):
     validate_dns(config["dns_upstream"])
 
 
-def require_owned(svc, handle, command):
+def require_owned(svc, handle, command, *, allow_disabled=False):
     value = svc.QueryServiceConfig(handle)
-    if (value[0] != svc.SERVICE_WIN32_OWN_PROCESS or value[1] != svc.SERVICE_DEMAND_START
+    starts = (svc.SERVICE_DEMAND_START, svc.SERVICE_DISABLED) if allow_disabled else (svc.SERVICE_DEMAND_START,)
+    if (value[0] != svc.SERVICE_WIN32_OWN_PROCESS or value[1] not in starts
             or value[2] != svc.SERVICE_ERROR_NORMAL or value[3] != command
             or value[7].lower() not in ("localsystem", "nt authority\\system") or value[8] != DISPLAY):
         raise ValueError("SCM record does not match this Core installation")
@@ -99,7 +100,8 @@ def register(svc, name, command):
     if not isinstance(name, str) or not core_host.NAME.fullmatch(name):
         raise ValueError("explicit Lab Service name required")
     with manager(svc, create=True) as db:
-        rights = svc.SERVICE_QUERY_CONFIG | svc.SERVICE_QUERY_STATUS | svc.SERVICE_CHANGE_CONFIG | 0x10000
+        rights = (svc.SERVICE_QUERY_CONFIG | svc.SERVICE_QUERY_STATUS | svc.SERVICE_CHANGE_CONFIG
+                  | svc.SERVICE_START | 0x10000)
         handle = svc.CreateService(db, name, DISPLAY, rights, svc.SERVICE_WIN32_OWN_PROCESS,
                                    svc.SERVICE_DEMAND_START, svc.SERVICE_ERROR_NORMAL,
                                    command, None, 0, None, None, None)
@@ -117,11 +119,11 @@ def register(svc, name, command):
 
 
 @contextmanager
-def opened(svc, name, command, rights):
+def opened(svc, name, command, rights, *, allow_disabled=False):
     with manager(svc) as db:
         handle = svc.OpenService(db, name, rights | svc.SERVICE_QUERY_CONFIG | svc.SERVICE_QUERY_STATUS)
         try:
-            require_owned(svc, handle, command)
+            require_owned(svc, handle, command, allow_disabled=allow_disabled)
             yield handle
         finally:
             svc.CloseServiceHandle(handle)
@@ -153,6 +155,18 @@ def stop(svc, handle):
     wait_state(svc, handle, svc.SERVICE_STOPPED)
 
 
+def disable_for_removal(svc, handle, command):
+    # Windows may already have queued a crash-restart. Disabling the owned
+    # service prevents that action from restarting it during normal removal.
+    require_owned(svc, handle, command, allow_disabled=True)
+    if svc.QueryServiceConfig(handle)[1] != svc.SERVICE_DISABLED:
+        svc.ChangeServiceConfig(handle, svc.SERVICE_NO_CHANGE, svc.SERVICE_DISABLED,
+                                svc.SERVICE_NO_CHANGE, None, None, 0, None, None, None, None)
+    require_owned(svc, handle, command, allow_disabled=True)
+    if svc.QueryServiceConfig(handle)[1] != svc.SERVICE_DISABLED:
+        raise RuntimeError("SCM disable not confirmed")
+
+
 def removed(svc, name):
     import pywintypes
 
@@ -178,13 +192,15 @@ def lifecycle(svc, name, command, action):
     rights = {"status": 0, "start": svc.SERVICE_START, "stop": svc.SERVICE_STOP,
               "restart": svc.SERVICE_START | svc.SERVICE_STOP,
               "remove": svc.SERVICE_STOP | svc.SERVICE_CHANGE_CONFIG | 0x10000}[action]
-    with opened(svc, name, command, rights) as handle:
+    with opened(svc, name, command, rights, allow_disabled=action in ("remove", "stop", "status")) as handle:
+        if action == "remove":
+            disable_for_removal(svc, handle, command)
         if action in ("stop", "restart", "remove"):
             stop(svc, handle)
         if action in ("start", "restart"):
             start(svc, handle)
         elif action == "remove":
-            require_owned(svc, handle, command)
+            require_owned(svc, handle, command, allow_disabled=True)
             recovery(svc, handle, False)
             svc.DeleteService(handle)
         elif action == "status":

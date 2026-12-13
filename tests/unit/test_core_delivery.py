@@ -21,6 +21,8 @@ def zip_bytes(values):
 
 def synthetic_ui():
     files = {"agent/service/scm.py": b"# host", "agent/service/product.py": b"# core",
+             "agent/service/core_host.py": b"# core host", "agent/service/core_installer.py": b"# installer",
+             "agent/sync/key_provisioning.py": b"# provisioning",
              "agent/tray/product.py": b"# standard user", "shared/__init__.py": b"",
              "fixtures/domain_categories.csv": b"domain,category",
              "requirements/agent-lab-windows-amd64-cp313.lock": b"# inert test lock"}

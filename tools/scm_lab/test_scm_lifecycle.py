@@ -140,3 +140,45 @@ def test_local_system_scm_start_stop_restart_uninstall(tmp_path):
         assert_removed(name)
     finally:
         path.unlink(missing_ok=True)
+
+
+def test_new_installer_scm_operations_on_owned_disposable_host(tmp_path):
+    """Actual new SCM registration API, existing loopback-only fixture host.
+
+    Does not bypass the Windows Client guard or exercise a LAN installation.
+    """
+    import win32service as svc
+    from agent.service import core_installer as installer
+
+    sid, session = caller()
+    root = private_directory(tmp_path/"installer-scm")
+    ident = uuid.uuid4().hex
+    name, pipe = "OpenGuardKidsLab-"+ident, "ogk-report-"+ident
+    config = {"marker": "OGK-disposable-SCM-lab-v1", "name": name, "sid": sid,
+              "session": session, "require_existing": False, "cleanup": False}
+    path = root/"fixture.json"
+    write_new(path, json.dumps(config).encode("utf-8"), sid)
+    host = Path(__file__).with_name("host.py").resolve()
+    command = subprocess.list2cmdline([sys.executable, "-I", str(host), "--host", str(path)])
+    installer.register(svc, name, command)
+    try:
+        with installer.opened(svc, name, command, 0) as handle:
+            assert status(handle)["CurrentState"] == svc.SERVICE_STOPPED
+            assert tuple(map(tuple, svc.QueryServiceConfig2(
+                handle, svc.SERVICE_CONFIG_FAILURE_ACTIONS)["Actions"])) == ((1, 3000), (0, 0))
+        installer.lifecycle(svc, name, command, "start")
+        with installer.opened(svc, name, command, 0) as handle:
+            pid = status(handle)["ProcessId"]
+            client = ReportPipeClient(pipe, pid)
+            assert wait_for(lambda: client.read("day")["status"] == "offline")
+        config.update(require_existing=True, cleanup=True)
+        path.write_text(json.dumps(config), encoding="utf-8")
+        installer.lifecycle(svc, name, command, "restart")
+        with installer.opened(svc, name, command, 0) as handle:
+            pid = status(handle)["ProcessId"]
+            client = ReportPipeClient(pipe, pid)
+            assert wait_for(lambda: client.read("day")["status"] == "offline")
+    finally:
+        installer.lifecycle(svc, name, command, "remove")
+    assert_removed(name)
+    assert not (root/"service-state").exists()
