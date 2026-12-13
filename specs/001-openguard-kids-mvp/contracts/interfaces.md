@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Thông báo khi mở Trạng thái
+
+NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Mỗi lần mở Status UI Lab, hiển thị một thông báo trong cửa sổ chính trước phần ghép nối. Nêu điều kiện ghi nhận, dữ liệu hoạt động mẫu, nơi xem báo cáo và gửi yêu cầu. Không mở hộp thoại chặn tương tác, thay đổi đồng ý hoặc ghi sự kiện. Việc mở cửa sổ không xác nhận Core đã khởi động, có kết nối hay đã áp dụng hạn chế.
+
+Giữ thông báo khi chưa có IPC, khi ẩn mẫu ghép nối, khi mở lại Góc của em và khi mất biểu tượng. Chỉ báo dịch vụ đã khởi động khi phản hồi hợp lệ cho biết máy đã ghép và Core đang chạy. Khi không còn xác nhận, trở lại thông báo mở cửa sổ. Trước và sau mỗi lần lấy mẫu, nếu nội dung thông báo chưa hiện đủ trong bố cục hoặc không xác minh được, xử lý như mất hiển thị. Mọi điều kiện biểu tượng, phiên, chính sách và ACL trước đây vẫn áp dụng. Chưa thể suy ra người dùng thực sự nhìn thấy thông báo từ kích thước cửa sổ.
+
 ## Báo cáo riêng từng thiết bị trên Dashboard
 
 Q5-G/H, T072/T079, T073/T080, T074/T081 và T011/T022, FR/AC-005, 027, 028 và 041. Khi bật báo cáo, phụ huynh mở trang chỉ đọc `GET /ui/parent/{child_id}/devices/{device_id}/reports/{period}` từ thẻ máy. Giữ nguyên thiết bị khi chuyển `day` hoặc `week`, giữ nguyên kỳ khi trở về tất cả thiết bị của hồ sơ. Nêu rõ phạm vi bên cạnh số liệu. Tổng nhiều máy cộng thời gian ghi nhận ở mỗi máy, kể cả khi sử dụng đồng thời.

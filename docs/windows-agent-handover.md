@@ -36,6 +36,10 @@ From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-sou
 
 ### Verify Status UI before collecting a sample
 
+When Status opens, check the startup notice above the pairing form. The first heading confirms that the window has opened. After pairing, the service heading requires a running Core response. It does not establish that management is active. The explanation of Lab data, reports and requests must remain readable without entering a code or accepting anything. Check it after a Service restart, after closing the Dashboard and with the network unplugged. If it is missing or clipped, stop the trial and record the display settings.
+
+The [interactive checks](../tests/lab/test_visibility.py) include a separate notice test using synthetic inputs at three window sizes. It hides and restores its own fixture window, then removes the notice body to exercise the sampling boundary. It does not simulate user consent or verify the actual taskbar in that test. See the [startup evidence](evidence/windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái).
+
 On an authorized Windows 10/11 x64 Client VM, use the dedicated interactive Standard User with a visible taskbar and consented adult operator. Verify that the OGK icon is actually visible on the taskbar and that the Status window is open. Record the Windows build, display scaling and result without recording other applications or personal data. Include a separate negative check with the icon hidden or obscured. A taskbar handle or a successful icon registration alone cannot establish visibility.
 
 The Lab UI checks the icon's rectangle and taskbar at the center and corners before and after sampling. It suspends management if the check fails. The UI allows one registration retry after two seconds and stops management for this UI session if it cannot verify recovery within the following two seconds. A stopped UI does not silently resume. Check visibility and reopen Status manually in the authorized Lab. This does not stop SCM or prove native policy rollback. Test auto-hide, overflow, display changes and Explorer restart separately.

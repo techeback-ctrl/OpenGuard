@@ -16,6 +16,7 @@ def status_ui():
     ui = ProductWindow.__new__(ProductWindow)
     ui.closed = False
     ui.window = Mock()
+    ui.startup = Mock()
     ui.child = None
     ui.child_panels = ()
     ui.child_button = Mock()

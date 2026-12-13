@@ -181,13 +181,17 @@ class NotificationIcon:
 
 
 class VisibleSampler:
-    def __init__(self,sampler,icon):
-        self.sampler,self.icon=sampler,icon
+    def __init__(self, sampler, icon, *indicators):
+        self.sampler = sampler
+        self.indicators = (icon, *indicators)
+
+    def _visible(self):
+        return all(indicator.visible() for indicator in self.indicators)
 
     def read(self):
-        if self.icon.visible():
+        if self._visible():
             value = self.sampler.read()
-            if self.icon.visible():
+            if self._visible():
                 return value
         return {"visible":False, "locked":True, "foreground":False,
                 "idle_sec":300, "sampled_ns":time.monotonic_ns()}

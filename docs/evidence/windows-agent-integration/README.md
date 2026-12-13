@@ -1,5 +1,35 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Thông báo khi mở Trạng thái
+
+**P2 và P3 bàn giao · PARTIAL.** NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Liên quan 2D.2-15 và 2D.3-06. Từ [31a7460](https://github.com/techeback-ctrl/OpenGuard/commit/31a7460237a229534b716cf9731af9c7c8caf5c9) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#thông-báo-khi-mở-trạng-thái).
+
+[ProductWindow](../../../agent/tray/product.py) trước đây chỉ báo kết nối, chính sách và biểu tượng. [Thông báo mới](../../../agent/tray/setup.py) giải thích dữ liệu hoạt động mẫu, báo cáo của phụ huynh và cách xem báo cáo, xin thêm giờ, báo chặn nhầm trong Góc của em. Thông báo nằm trước phần ghép nối và vẫn hiện khi phần đó ẩn. Không dùng hộp thoại chặn tác vụ, hẹn giờ ẩn, ghi thêm sự kiện hay thay người dùng đồng ý.
+
+Tiêu đề ban đầu chỉ xác nhận mở cửa sổ. Khi đã ghép và Core trả trạng thái đang chạy, đổi tiêu đề để báo dịch vụ đã khởi động. Nếu mất xác nhận, trở lại tiêu đề cũ. Việc áp dụng giới hạn, kết nối và tình trạng biểu tượng vẫn có chỉ báo riêng. [Bộ lấy mẫu](../../../agent/tray/notification.py) kiểm tra cả hai nhãn và biểu tượng trước và sau khi đọc. Khi nhãn chưa hiện, bị cắt hoặc đã bị hủy, không gửi mẫu hoạt động hợp lệ. Nhãn tự xuống dòng theo chiều rộng thực tế.
+
+### Thử cửa sổ và gói cài
+
+| Lượt | Kết quả |
+|---|---|
+| RED | [14 lỗi và 1 đạt](../../../tests/unit/test_startup_notice.py) trong 0,15 giây. Không có thông báo trong cửa sổ. Ca mất biểu tượng đã đạt từ trước. |
+| GREEN | 57/57 đạt trong 0,14 giây, gồm cả xử lý đồng ý, đóng và mở Dashboard. Bổ sung đối tượng mô phỏng thông báo vào [fixture tiến trình](../../../tests/unit/test_dashboard_process.py). |
+| Hồi quy nhóm | 113 đạt, 0 lỗi và 6 bỏ qua trên macOS trong 15,17 giây. Hai ca cần Client, bốn ca cần Lab Windows. |
+| Hồi quy đầy đủ | 1.307 đạt, không lỗi và 31 bỏ qua trong 282,36 giây, mã 0. Có 29 ca cần Windows và 2 ca cần trình duyệt Linux cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_startup_notice.py --tb=no --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_startup_notice.py tests/unit/test_pairing_panel.py tests/unit/test_dashboard_process.py tests/unit/test_product_ui.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_startup_notice.py tests/lab/test_visibility.py tests/unit/test_product_ui.py tests/unit/test_notification_visibility.py tests/unit/test_pairing_panel.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/unit/test_setup_ipc.py tests/integration/test_windows_product.py tests/integration/test_product_journey.py tests/unit/test_agent_bundle.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no
+```
+
+**Cửa sổ Tk thật.** Python 3.14.5 trên máy dựng thiếu `_tkinter`. Dùng CPython 3.11.16 và Tk 9.0 sẵn có, chạy riêng trên mã nguồn và trên ba mô-đun nạp trực tiếp từ ZIP r18. Mỗi lượt mở cửa sổ thật, mô phỏng IPC, biểu tượng, đồng hồ quota, bộ đọc Windows và Dashboard. Dùng dữ liệu tổng hợp, không theo dõi ứng dụng hoặc đầu vào của người dùng. Ở các kích thước 660 × 560, 420 × 480 và 850 × 680, cả trước và sau ghép nối, nhãn, nút và ô nhập đang dùng đều hiển thị với kích thước ít nhất bằng kích thước Tk yêu cầu. Không có lỗi callback. Không gửi thao tác ghép nối, ô đồng ý vẫn trống. Ẩn cửa sổ làm mất quyền lấy mẫu, hiện lại khôi phục quyền với biểu tượng giả còn hợp lệ. Khi mất phản hồi Service, tiêu đề trở lại thông báo mở cửa sổ. Thử riêng mất biểu tượng trên mã trong ZIP, giao diện báo dừng và bộ đọc trả mẫu không hiển thị.
+
+SHA-256 danh sách băm sáu tệp Python thay đổi theo thứ tự LC_ALL=C là `ca2d8ed66b2b4ffe0ba61f9685f4187aecd538e971d94772b9d8f3bd2f3713d7`. Tối đa 208 dòng/tệp và 33 dòng/hàm. Wheel dự án khớp 180 tệp, SHA-256 `82668ad1614f64bb80ca6ab0fae82e5e1c28b589055d84c73a74993e8be9f1fc`. [Gói r18](../windows-agent-package/README.md#bản-r18-thông-báo-khi-mở-trạng-thái) qua hai lượt dựng và hai lượt cài/gỡ mô phỏng, một lượt nạp trực tiếp mã từ zipapp.
+
+**Windows Client NOT RUN.** [Hai bài Lab](../../../tests/lab/test_visibility.py) tách phép thử Tk với đầu vào giả khỏi phép thử biểu tượng thật. [Quy trình cho Client](../../windows-agent-handover.md#verify-status-ui-before-collecting-a-sample) cần xác nhận trên cả Windows 10 và 11. Phép đo bố cục chưa chứng minh người dùng nhìn thấy thông báo, trường hợp khởi động lại Service giữa hai lần lấy trạng thái, chuyển phiên, DPI hoặc tự dừng Core khi không phục hồi được hiển thị. Chưa thay SCM, cấu hình mạng hoặc quyền của tài khoản. S09–S12 và đánh giá độc lập còn mở.
+
 ## Biểu tượng Trạng thái và quyền lấy mẫu
 
 **P2/P3 bàn giao · PARTIAL.** I-01, NT1, F5, T007/T018 và T009/T020, FR/AC-001 và 008, 2D.2-15 và 2D.3-06. Nhánh `codex/ogk-handover-19899db`, đầu vào [9bb88e0](https://github.com/techeback-ctrl/OpenGuard/commit/9bb88e06774d22f46673e5826e92e3cc7346215d). Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1 và pytest 9.2.0. [Hợp đồng hiển thị](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-hiển-thị-trước-khi-lấy-mẫu).

@@ -7,7 +7,7 @@ from agent.tray.quota import QuotaPanel
 from agent.tray.child_dashboard import require_standard_user
 from agent.tray.dashboard_process import DashboardProcess
 from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, service_pipe
-from agent.tray.setup import SetupPanel
+from agent.tray.setup import SetupPanel, StartupNotice
 from agent.time.windows_session import WindowsSampler
 
 
@@ -21,8 +21,9 @@ class ProductWindow:
 
         self.window,self.clients=window,clients
         window.title("OpenGuard Kids - Trạng thái")
-        window.geometry("660x420")
-        window.minsize(420,320)
+        window.geometry("660x560")
+        window.minsize(420,480)
+        self.startup = StartupNotice(window)
         self.icon=NotificationIcon()
         self.quota,self.job=None,None
         self.dashboard=dashboard
@@ -43,12 +44,13 @@ class ProductWindow:
         if not hasattr(self,"child_button") or self.closed:
             return
         running=model["runtime"]=="running" and model["paired"]
+        self.startup.show(running)
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
         self.dashboard.bind_device(model["device_id"] if allowed else None)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if running and self.quota is None:
-            sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon)
+            sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon,self.startup)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler)
             self.quota.frame.pack(fill="x")
         if not running:
@@ -94,7 +96,7 @@ class ProductWindow:
             quota.dispose()
         self.icon.close()
         if destroy_widgets:
-            for widget in (self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice):
+            for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()

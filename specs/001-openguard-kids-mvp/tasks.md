@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P2 và P3 bàn giao · T007/T018 và T009/T020, FR/AC-001 và 008.** [Thông báo khi mở Trạng thái](../../docs/evidence/windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) có trong [gói r18](../../docs/evidence/windows-agent-package/README.md#bản-r18-thông-báo-khi-mở-trạng-thái). Đã kiểm tra trên Tk với Service và biểu tượng mô phỏng. Cần [thử trên Windows Client](../../tests/lab/test_visibility.py), quan sát khi Core khởi động lại, xác nhận phục hồi và tự dừng theo I-01, F5. Chưa đóng S09–S12.
+
 > **P1 và P4 bàn giao · T072/T079, T073/T080, T074/T081, T011/T022, T061/T069 và T086.** FR/AC-005, 027, 028, 041 và 043. [Báo cáo theo máy](../../docs/evidence/parent-child-report-ui/README.md#báo-cáo-riêng-từng-thiết-bị) trên Dashboard. Hai đường dẫn dự kiến của T072 và T073 đã có [kiểm tra đối chiếu](../../tests/integration/test_report_parity.py) và [kiểm tra Chrome](../../tests/integration/test_reports.py). Chưa có bằng chứng hai máy vật lý, giao diện Windows, điện thoại thật hoặc nghiệm thu độc lập.
 
 > **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Thử trình cài giao diện r17](../../docs/evidence/windows-agent-package/README.md#thử-trình-cài-khi-thiếu-thành-phần) trước khi tạo thư mục và khi mở gói lỗi. Có [31 ca kiểm thử](../../tests/unit/test_setup_preflight.py) dùng dữ liệu tổng hợp, không thay quyền cài đặt. Còn cài/gỡ trên Windows 10/11, Core Service, ACL, cấu hình liên máy và khôi phục.

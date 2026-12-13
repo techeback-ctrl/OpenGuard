@@ -32,6 +32,46 @@ def status_text(model):
             REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh."))
 
 
+class StartupNotice:
+    OPEN = "Trạng thái OpenGuard Kids đã mở · Lab"
+    STARTED = "Dịch vụ OpenGuard Kids đã khởi động · Lab"
+    DETAILS = ("Sau khi ghép nối và được phép quản lý, OpenGuard Kids có thể ghi tên ứng dụng, "
+               "thời gian sử dụng và tên miền thử nghiệm để phụ huynh xem báo cáo. "
+               "Em có thể mở Góc của em để xem báo cáo, xin thêm giờ hoặc báo chặn nhầm.")
+
+    def __init__(self, window):
+        from tkinter import ttk
+
+        self.title = ttk.Label(window, text=self.OPEN, font=("Segoe UI", 14, "bold"), wraplength=600)
+        self.body = ttk.Label(window, text=self.DETAILS, wraplength=600)
+        self.running = False
+        for label in (self.title, self.body):
+            label.bind("<Configure>", self.wrap, add="+")
+            label.pack(fill="x", padx=12, pady=(10 if label is self.title else 4, 0))
+
+    @staticmethod
+    def wrap(event):
+        if event.width > 12:
+            event.widget.configure(wraplength=event.width - 12)
+
+    def show(self, running):
+        if self.running != running:
+            self.title.configure(text=self.STARTED if running else self.OPEN)
+            self.running = running
+
+    def visible(self):
+        try:
+            return all(label.winfo_viewable() and label.winfo_height() >= label.winfo_reqheight()
+                       and label.winfo_width() >= label.winfo_reqwidth()
+                       for label in (self.title, self.body))
+        except Exception:
+            return False
+
+    def destroy(self):
+        self.title.destroy()
+        self.body.destroy()
+
+
 class SetupPanel:
     def __init__(self,parent,client,on_state=lambda _:None):
         import tkinter as tk
@@ -40,8 +80,6 @@ class SetupPanel:
         self.parent,self.client,self.on_state=parent,client,on_state
         self.frame=ttk.Frame(parent,padding=12)
         self.frame.bind("<Destroy>",self.close,add="+")
-        self.heading=ttk.Label(self.frame,text="OpenGuard Kids · Windows Lab",font=("Segoe UI",14,"bold"))
-        self.heading.pack(anchor="w")
         self.connection=ttk.Label(self.frame,wraplength=540)
         self.connection.pack(anchor="w")
         self.policy=ttk.Label(self.frame,wraplength=540)

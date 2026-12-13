@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 và P3 bàn giao · Thông báo khởi động
+
+[Trạng thái và quyền lấy mẫu](windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) ở ba kích thước cửa sổ Tk trên macOS. [Bản r18](windows-agent-package/README.md#bản-r18-thông-báo-khi-mở-trạng-thái) có cùng thông báo trong gói thử. Còn chờ nghiệm thu Windows 10/11 và tự dừng Core Service.
+
 ## P1 và P4 bàn giao · Báo cáo theo máy
 
 [Đối chiếu hai thiết bị của cùng hồ sơ](parent-child-report-ui/README.md#báo-cáo-riêng-từng-thiết-bị) trên HTTPS cục bộ. Đã thử chuyển ngày, tuần và về tổng, từ chối chéo quyền và tách biên nhận xóa. Có bản ghi hình web riêng, chưa có video nghiệm thu trên hai máy Windows.

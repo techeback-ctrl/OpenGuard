@@ -9,6 +9,7 @@ import pytest
 
 from agent.tray.child_dashboard import require_standard_user
 from agent.tray.notification import NotificationIcon, VisibleSampler
+from agent.tray.setup import StartupNotice
 
 
 def client_lab():
@@ -28,6 +29,37 @@ def wait_icon(window, icon, expected, timeout):
             return
         time.sleep(.05)
     pytest.fail("Lab taskbar did not reach the expected notification state")
+
+
+@pytest.mark.skipif(not client_lab(), reason="authorized Windows 10/11 x64 interactive Client Lab only")
+def test_notice_reflows_before_sampling_and_when_status_reopens():
+    require_standard_user()
+    import tkinter as tk
+
+    window = tk.Tk()
+    window.title("OpenGuard Kids · Kiểm tra thông báo trong Lab")
+    try:
+        notice = StartupNotice(window)
+        calls = []
+        signal = SimpleNamespace(read=lambda: calls.append(True) or {"visible": True})
+        sampler = VisibleSampler(signal, SimpleNamespace(visible=lambda: True), notice)
+        assert not sampler.read()["visible"] and not calls
+        for geometry in ("660x560", "420x480", "850x680"):
+            window.geometry(geometry)
+            window.update()
+            assert notice.visible() and sampler.read()["visible"]
+            assert notice.title.cget("text") == notice.OPEN
+            assert notice.body.cget("text") == notice.DETAILS
+        window.withdraw()
+        window.update()
+        assert not sampler.read()["visible"] and len(calls) == 3
+        window.deiconify()
+        window.update()
+        assert sampler.read()["visible"] and len(calls) == 4
+        notice.body.destroy()
+        assert not sampler.read()["visible"] and len(calls) == 4
+    finally:
+        window.destroy()
 
 
 @pytest.mark.skipif(not client_lab(), reason="authorized Windows 10/11 x64 interactive Client Lab only")
