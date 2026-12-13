@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Video Core trong Lab
+
+[Chỉ mục 13 cảnh, số đo và giới hạn](final-product-acceptance.md#video-từ-core-và-hai-phiên-web). Core ghi và đồng bộ hoạt động cho hai phiên web trên cùng máy. Xác minh hết giờ, duyệt thêm 15 phút, khóa thủ công và gỡ khóa. Windows và đồng hồ được mô phỏng.
+
 ## P1 và P3 bàn giao · Vòng đời Service với Core LAN
 
 [Kiểm tra khởi động, dừng và mở lại Core LAN](windows-agent-integration/README.md#vòng-đời-service-với-core-lan). Đã thử cả bốn tình huống với SCM mô phỏng và kết nối loopback. Cần xác minh trên Windows Client.

@@ -2,11 +2,13 @@
 
 **Bản làm việc trước nghiệm thu Windows 10/11 x64**
 
-Mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Video web ghi ở [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87). Các phép thử sau video gồm [mất ACK](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) và [khôi phục sau hết giờ](evidence/safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
+Mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bản ghi gần nhất dùng [Core tại f89e2ac](evidence/final-product-acceptance.md#video-từ-core-và-hai-phiên-web). Video web đầu tiên ghi ở [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87). Các phép thử sau video đầu tiên gồm [mất ACK](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) và [khôi phục sau hết giờ](evidence/safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
 
 ## 1. Bài toán và kết quả hiện tại
 
 Phụ huynh cần quản lý thời gian theo từng máy, nhận yêu cầu của trẻ và thấy tác động của quyết định từ xa. Trẻ cần biết khi nào giới hạn có hiệu lực, ai đặt luật, cách xin thêm giờ và dữ liệu nào được ghi nhận. Hệ thống phải duy trì các đường truy cập an toàn ngay cả khi hết giờ.
+
+Trong [video 13 cảnh](evidence/final-product-acceptance.md#video-từ-core-và-hai-phiên-web), phụ huynh thử mở khóa khi máy đã dùng hết 180 giây và qua 60 giây ân hạn. Core xác nhận đã gỡ khóa thủ công nhưng vẫn từ chối ứng dụng và kết nối HTTPS thử. Khi phụ huynh duyệt thêm 15 phút, kết nối mới thành công. Miền trường học luôn được phép và miền trò chơi vẫn bị chặn. Phụ huynh thử lại khóa và mở khóa trong lúc còn giờ. Lần này truy cập được khôi phục. Hai phiên web cùng hiển thị số liệu từ 13 sự kiện Core gửi lên và tám mục lịch sử. Hai bảng đo ở giây 11,83 và 45,33 do bộ thử tạo trên macOS. Vẫn cần kiểm tra tác động lên máy Windows thật.
 
 Trong lần [chạy tích hợp Server](evidence/server-runtime/README.md), hai thiết bị giả lập thuộc cùng một hồ sơ dùng khóa chính sách khác nhau. Phụ huynh duyệt lại cùng một yêu cầu hai lần. Thiết bị đích chỉ nhận thêm **900 giây một lần** trong sổ lệnh thử. Báo cáo tuần ghi một truy vấn cho thiết bị thứ nhất và không có truy vấn cho thiết bị thứ hai. Sau khi Server khởi động lại, hai thiết bị, chính sách và năm mục nhật ký vẫn đọc được.
 

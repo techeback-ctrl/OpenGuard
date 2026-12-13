@@ -12,7 +12,7 @@
 | 4 · P2 · Windows Client | [Hướng dẫn và các ca thử Client](../windows-agent-handover.md). Windows Server 2022 là môi trường riêng. | Hai VM được phép, snapshot, tài khoản Standard User, người lớn đóng vai, giám sát biểu tượng, mất mạng, reboot, Service, NT6 và biên bản từng hệ điều hành. |
 | 5 · P3 · Cài và gỡ | [Trình cài giao diện ngoại tuyến](windows-agent-package/README.md#trình-cài-giao-diện-lab), [đối chiếu Server ngoại tuyến](windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến), thử lỗi cài đặt, kiểm tra cây và gỡ trong môi trường mô phỏng. | Tích hợp Core, cấu hình Server tin cậy, ghép thiết bị, nâng cấp hoặc phục hồi, gỡ và đối chiếu trạng thái Windows trước/sau. |
 | 6 · P4 · Bảo mật và quyền riêng tư | [Kiểm kê SQLite](privacy-inventory/README.md), [mã hóa trường Server](private-fields/README.md), [thử khôi phục sau khi cấp sai khóa](offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động), [phản hồi đến muộn và mất quyền](parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền). | Kiểm chứng cấp, thay và thu hồi khóa, xử lý rủi ro phụ thuộc, DPAPI/ACL và các nơi lưu ngoài cơ sở dữ liệu, kiểm tra PQG và review độc lập. |
-| 7 · P4 · Hồ sơ | [Spec Kit trong checkout](spec-kit-activation/README.md#tích-hợp-vào-checkout), [đối chiếu đường dẫn kiểm thử](spec-kit-activation/README.md#đối-chiếu-đường-dẫn-kiểm-thử-của-41-must), [truy vết](../../specs/001-openguard-kids-mvp/traceability.md), [báo cáo](../report.md) và hai video web với thiết bị giả lập. | Đối chiếu Analyze trên bản cuối, xử lý phát hiện, nghiệm thu độc lập, hoàn tất hồ sơ và video từ chính bản cài Windows đã kiểm thử. |
+| 7 · P4 · Hồ sơ | [Spec Kit trong checkout](spec-kit-activation/README.md#tích-hợp-vào-checkout), [đối chiếu đường dẫn kiểm thử](spec-kit-activation/README.md#đối-chiếu-đường-dẫn-kiểm-thử-của-41-must), [truy vết](../../specs/001-openguard-kids-mvp/traceability.md), [báo cáo](../report.md), [video từ Core và hai phiên web](#video-từ-core-và-hai-phiên-web) cùng hai video dùng sự kiện mẫu. | Đối chiếu Analyze trên bản cuối, xử lý phát hiện, nghiệm thu độc lập, hoàn tất hồ sơ và video từ chính bản cài Windows đã kiểm thử. |
 
 **Cách đọc kết quả mở khóa.** UNLOCK gỡ khóa thủ công. Khi đã hết hạn mức, cần duyệt yêu cầu thêm giờ hoặc cấp ADD15 đúng thiết bị trong lịch cho phép. Không đánh dấu khôi phục nếu mới thấy lệnh được nhận. Phải thử lại ứng dụng, truy cập mạng và đối chiếu biên nhận.
 
@@ -39,6 +39,36 @@
 **PARTIAL · T054/T062, T057/T065, T076/T083.** [Bài thử cục bộ](child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) đã tách trường hợp Server chưa nhận và trường hợp mất phản hồi sau khi lưu. Trong tình huống 3 và 4 trên Client, [thử lại với hai máy](../windows-agent-handover.md#check-an-interrupted-request-in-the-authorized-lab). Xác minh không có POST khi mở lại, không lộ đối tượng khi mất quyền và không cộng giờ lần hai. Cần bằng chứng cho từng bản Windows.
 
 Owner direction: consolidate client-only checks at final product acceptance while continuing independent implementation. This is not a release approval.
+
+## Video từ Core và hai phiên web
+
+**P4 bàn giao · PARTIAL.** T029, T042, T053, T070, T085, T086 và T087. Dùng mã [f89e2ac](https://github.com/techeback-ctrl/OpenGuard/commit/f89e2ac69cde665b57e650ca3707d3440a82f4a9) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. Xem [ánh xạ bốn tình huống với FR/AC](#bốn-tình-huống-trong-một-lần-chạy-core). [Bài thử Core](../../tests/integration/test_product_journey.py) cung cấp đồng hồ, các điểm kiểm tra truy cập và đối chiếu báo cáo. Trong bản ghi này, kịch bản điều khiển chuột trên giao diện web trong hai phiên Chrome tách biệt. Lô hoạt động đến từ [ProductRuntime](../../agent/service/product.py) và [bộ ghi của Core](../../agent/sync/activity.py). Không nạp sẵn sự kiện báo cáo.
+
+**Tệp ngoài Git.** `OpenGuard-Kids-demo-Core-Lab-f89e2ac.mp4` có 1.764.435 byte, SHA-256 `84ad37f1e023730ed69ed42f92e636a60852b61c7d74eac47595161ff91daf22`. H.264, 1.600 × 900, 12 hình/giây, 1.111 khung, 92,58 giây, có lời dẫn bằng chữ và không có âm thanh. Cảnh 3 và 8 là bảng đo do bộ thử kết xuất từ kết quả quan sát trong lượt ghi. Mười một cảnh khác ghi vùng hiển thị của trang web. Các mốc dưới đây theo thời gian video.
+
+| Từ giây | Nội dung |
+|---:|---|
+| 0,00 | Dashboard hiển thị hồ sơ thử và một máy đã ghép đang trực tuyến. |
+| 5,67 | Xem chính sách phiên bản 1, ngày thường và cuối tuần đều 180 giây. |
+| 11,83 | Sau 60 giây ân hạn, còn 0 giây. Core từ chối mở reader.exe, DNS UDP/TCP trả REFUSED cho ordinary.test và game.test, NOERROR cho school.test. Kết nối HTTPS thử đã đóng. |
+| 18,83 | Gửi UNLOCK. Có biên nhận gỡ khóa thủ công. Kiểm tra lại vẫn bị hạn chế do hết giờ. |
+| 26,67 | Trẻ xin thêm 15 phút. |
+| 33,08 | Phụ huynh duyệt yêu cầu cho máy đã chọn. |
+| 39,75 | Trẻ cập nhật phản hồi. Biên nhận và sổ lệnh của Core xác nhận cộng 900 giây. |
+| 45,33 | Đã dùng 180 giây, còn 900 giây. Core cho mở ứng dụng. HTTPS kết nối mới thành công, game.test vẫn bị chặn. |
+| 52,33 | LOCK khi còn giờ. Ứng dụng và kết nối thử lại bị hạn chế. |
+| 60,17 | UNLOCK khôi phục truy cập. Giữ nguyên 900 giây. |
+| 68,00 | Báo cáo ngày của phụ huynh sau khi đồng bộ 13 sự kiện từ Core. |
+| 75,75 | Góc của em cùng ghi 180 giây dùng reader.exe, một truy vấn school.test, một lần chặn ứng dụng và một lần chặn miền. |
+| 83,50 | Đối chiếu tám mục nhật ký. Phụ huynh mở giá trị trước và sau khi duyệt. |
+
+**Cách kiểm tra.** macOS 26.6 arm64, CPython 3.14.5, Chrome 158.0.8127.109 và FFmpeg 9.0.2. [Máy chủ](../../server/app.py) và Core cùng tiến trình với SQLite, TLS, DNS và WSS trên loopback. Một hồ sơ và một máy được ghép qua HTTPS với sự đồng ý trong Lab trước cảnh đầu. Dùng một bộ khóa ngẫu nhiên riêng trong RAM cho lượt thử. Đăng nhập phụ huynh trên web, nhận mã dùng một lần cho phiên trẻ qua hàm xử lý IPC của Core. Bỏ qua các màn hình xác thực, che mã định danh và địa chỉ trong văn bản trước khi thu hình. Kịch bản một lần có SHA-256 `b970ed82db8880ac4c4be318d215aabc3529b924da0ac860b0501c3b71ac25b6`.
+
+Trong lượt chạy có một lần ghép, năm heartbeat và một kết nối WSS. Từng lệnh trên trang được đối chiếu bằng mã mới và biên nhận, sau đó thử lại ứng dụng và mạng. Giữa cảnh 10 và 11, bộ thử mô phỏng mất hiển thị, xác minh Core từ chối thêm một lệnh LOCK và giữ nguyên hàng đợi. Khôi phục hiển thị rồi đối chiếu ngày, tuần và nhật ký qua API trước khi xem trên web. Chỉ nguồn DNS thử có danh tính tạo lịch sử. Sau khi dừng, bộ thử kiểm tra Core, cổng DNS, cache và các miền đến resolver. Lượt chạy thử đầu dừng ở cảnh 7 vì nút cập nhật nằm ngoài vùng hiển thị. Sau khi sửa bước cuộn trong kịch bản, cả lượt rút gọn và lượt ghi đầy đủ đều hoàn tất. Đếm khung bằng ffprobe, giải mã toàn bộ bằng `ffmpeg -v error -xerror -i VIDEO.mp4 -map 0:v:0 -f null -` và xem một khung đại diện mỗi cảnh.
+
+**Đối chiếu sau ghi hình.** Chạy `python -B -m pytest -p no:cacheprovider -q tests/integration/test_product_journey.py tests/integration/test_lan_scm_adapter.py::test_four_scenarios_under_service_lifecycle tests/integration/test_child_web_browser.py tests/integration/test_requests_auth_browser.py tests/integration/test_requests_browser.py tests/integration/test_report_browser.py tests/integration/test_audit_browser.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no`. Có **21 ca đạt trong 35,39 giây**, mã 0. Spec Kit trả đúng thư mục feature. Đối chiếu được 23 liên kết cục bộ trong phần hồ sơ thay đổi. Không đổi mã sản phẩm hay đánh dấu hoàn thành task.
+
+**Giới hạn.** Hai phiên web trên cùng máy. Mô phỏng thời gian, Windows, danh tính, DPAPI, ACL, kênh IPC và mẫu hoạt động. Bài thử chỉ điều khiển kết nối hợp tác và kiểm tra quyết định mở ứng dụng mẫu. Không đo độ trễ từ video. Chưa nghiệm thu tác động đến Internet hay tiến trình Windows thật, kênh cấp khóa, bộ cài Core hoặc [bốn tình huống trên hai thiết bị](#bốn-tình-huống-cần-quay-trên-bản-cài-thực).
 
 ## Video đối chiếu báo cáo hai máy
 
