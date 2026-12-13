@@ -96,6 +96,8 @@ def manager(svc, *, create=False):
 
 def register(svc, name, command):
     """Create only a new record. Roll back only that handle if validation fails."""
+    if not isinstance(name, str) or not core_host.NAME.fullmatch(name):
+        raise ValueError("explicit Lab Service name required")
     with manager(svc, create=True) as db:
         rights = svc.SERVICE_QUERY_CONFIG | svc.SERVICE_QUERY_STATUS | svc.SERVICE_CHANGE_CONFIG | 0x10000
         handle = svc.CreateService(db, name, DISPLAY, rights, svc.SERVICE_WIN32_OWN_PROCESS,
@@ -171,6 +173,8 @@ def removed(svc, name):
 
 
 def lifecycle(svc, name, command, action):
+    if not isinstance(name, str) or not core_host.NAME.fullmatch(name):
+        raise ValueError("explicit Lab Service name required")
     rights = {"status": 0, "start": svc.SERVICE_START, "stop": svc.SERVICE_STOP,
               "restart": svc.SERVICE_START | svc.SERVICE_STOP,
               "remove": svc.SERVICE_STOP | svc.SERVICE_CHANGE_CONFIG | 0x10000}[action]
@@ -198,6 +202,7 @@ def operate(path, action):
 
     if action in ("install", "start", "restart"):
         verify_runtime_tree(root)
+        core_host.verify_stage(root)
     if action == "install":
         check_initial(root, config)
         register(svc, config["service_name"], command)

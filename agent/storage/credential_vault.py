@@ -22,6 +22,8 @@ def checked_binding(value):
     record = value["record"]
     if record is not None and not valid_record(record):
         raise ValueError("invalid credential state")
+    if "policy_key" in value and "binding_status" not in value:
+        raise ValueError("invalid protected policy key binding")
     # An old paired vault cannot prove it has never used its runtime.
     status = value.setdefault("binding_status", "unpaired" if record is None else "claimed")
     allowed = ("unpaired",) if record is None else ("pending", "claimed")

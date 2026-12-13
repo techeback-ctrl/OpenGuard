@@ -5,6 +5,7 @@ line. A first-start receipt prevents loss of the entire vault from becoming
 permission to create a second identity. Preserve it on normal removal.
 """
 import argparse
+import hashlib
 import json
 import re
 import stat
@@ -21,6 +22,10 @@ from shared.transport_policy import trusted_pins
 
 CONFIG = "core.json"
 RECEIPT = ".ogk-core-first-start"
+STAGE_RECEIPT = "core-stage.json"
+SITE = Path("python/Lib/site-packages")
+REQUIRED_SOURCE = {"agent/service/core_host.py", "agent/service/core_installer.py",
+                   "agent/sync/key_provisioning.py", "shared/__init__.py", "fixtures/domain_categories.csv"}
 MARKER = b"OGK-Lab-Core-First-Start-v1\n"
 NAME = re.compile(r"OpenGuardKidsLab-[a-f0-9]{32}")
 FIELDS = {"version", "service_name", "host", "port", "pin", "sid", "session", "domains", "dns_port"}
@@ -107,6 +112,57 @@ def require_runtime(root):
     return executable
 
 
+def source_manifest(data, revision, checksum):
+    if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
+            or not isinstance(checksum, str) or not re.fullmatch(r"[a-f0-9]{64}", checksum)
+            or not REQUIRED_SOURCE <= data.keys()):
+        raise ValueError("verified Core staging receipt required")
+    return {"kind": "ogk-core-stage-v1", "revision": revision, "delivery_sha256": checksum,
+            "sources": {name: hashlib.sha256(raw).hexdigest() for name, raw in sorted(data.items())}}
+
+
+def staged_sources(root):
+    """Inspect live allowlisted source trees, never receipt-supplied paths."""
+    site = root/SITE
+    sources = {}
+    for name in ("agent", "shared", "fixtures"):
+        folder = site/name
+        pending = [folder]
+        while pending:
+            directory = pending.pop()
+            if not stat.S_ISDIR(checked_stat(directory).st_mode):
+                raise ValueError("invalid staged Core source directory")
+            verify_private(directory, ipc.ADMINISTRATORS)
+            for path in directory.iterdir():
+                info = checked_stat(path)
+                if stat.S_ISDIR(info.st_mode):
+                    pending.append(path)
+                    continue
+                relative = path.relative_to(site).as_posix()
+                if (relative.startswith("agent/tray/") or
+                        (relative != "fixtures/domain_categories.csv" and not re.fullmatch(
+                            r"(agent|shared)/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+[.]py", relative))):
+                    raise ValueError("unexpected staged Core source")
+                protected_file(path)
+                if not 0 <= info.st_size <= 2_000_000:
+                    raise ValueError("invalid staged Core source size")
+                sources[relative] = path.read_bytes()
+    return sources
+
+
+def verify_stage(root):
+    receipt = protected_file(root/STAGE_RECEIPT)
+    with receipt.open("rb") as stream:
+        raw = stream.read(262145)
+    if not 0 < len(raw) <= 262144:
+        raise ValueError("invalid Core stage receipt")
+    value = json.loads(raw, object_pairs_hook=unique_object)
+    if (not isinstance(value, dict) or value != source_manifest(
+            staged_sources(root), value.get("revision"), value.get("delivery_sha256"))):
+        raise ValueError("staged Core source changed")
+    return value
+
+
 def claim_first_start(root):
     """Claim once before opening any state; interrupted first start needs review."""
     state, receipt = root/"state", root/RECEIPT
@@ -129,6 +185,7 @@ def run(path):
     scm._require_lan_host()
     root, config = configuration(path)
     require_runtime(root)
+    verify_stage(root)
     from agent.sync.lab_server import LabServer
     from agent.sync.lab_config import validate_dns
     from agent.sync.server_bundle import check_core_bundle
