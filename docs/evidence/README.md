@@ -2,6 +2,8 @@
 
 ## P1, P3 và P4 bàn giao · Cấu hình trước khi ghép
 
+[Đối chiếu Server ngoại tuyến](windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến) từ trình cài sau khi cài giao diện. Kiểm tra CA, chuỗi chứng chỉ, IP và dấu vân tay được cấp trước. Cần nghiệm thu riêng kết nối tới Server thật.
+
 [Kiểm tra Core trước khi tạo kho](windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép), kiểm tra lại khi đã có đồng ý và mở lại kho có sự kiện chờ gửi. [Gói thử cho Windows x64](windows-agent-package/README.md#trình-cài-giao-diện-lab) chứa mã nguồn Core. Phần cài đặt vẫn giới hạn ở giao diện.
 
 ## P1 và P4 bàn giao · Phiên phụ huynh trên hai thẻ

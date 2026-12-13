@@ -62,9 +62,26 @@ An explicitly reopened, paired SCM Lab fixture needs the original runtime direct
 
 Before resuming, check that an existing LOCK, exhausted quota, expired grace period and the pending batch survive together. UNLOCK alone must leave an exhausted device restricted. Simulate missing files only in disposable synthetic fixtures. A LAN client awaiting its first policy key can still lack a runtime directory. Without an independent record, a missing directory alone cannot establish first use. See [the restart evidence](evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) in the checkout.
 
+### Đối chiếu Server trước khi cấu hình Core
+
+Sau khi cài giao diện, đóng Trạng thái và Góc của em. Trong cùng trình cài, chọn **Đối chiếu Server ngoại tuyến** bằng tài khoản Standard User. Không cần tên dịch vụ. Nhập địa chỉ IPv4 riêng và cổng HTTPS được cấp. Nhập đường dẫn tuyệt đối đến thư mục cục bộ chứa hai tệp công khai do quản trị viên chuẩn bị. Dán dấu vân tay SHA-256 của chứng chỉ máy chủ nhận qua kênh tin cậy, gồm 64 ký tự hex thường, rồi chọn **Đối chiếu**.
+
+- `ca.pem` chỉ chứa một chứng chỉ CA hợp lệ. `server.pem` chứa chứng chỉ máy chủ trước, tiếp theo là các chứng chỉ trung gian theo thứ tự cấp nếu có. Có thể kèm lại đúng CA ở cuối chuỗi. Mỗi tệp tối đa 64 KiB trên ổ cố định. Không sao chép khóa riêng hoặc dùng thư mục chứa bí mật của Server.
+- Nếu dữ liệu không khớp, nhờ quản trị viên kiểm tra lại từng tệp và nguồn dấu vân tay. Sửa một ô sẽ xóa kết quả cũ. Khi tệp thay đổi, bấm **Đối chiếu** lại. Với chứng chỉ dự phòng, kiểm tra riêng bằng đúng chuỗi và dấu vân tay tương ứng.
+- Kết quả khớp xác nhận chuỗi chứng chỉ, thời hạn, mục đích máy chủ, IP trong SAN và dấu vân tay chứng chỉ đích. Với cổng, chỉ kiểm tra khoảng 1024–65535. Cửa sổ không truy cập mạng, không lưu cấu hình, không cấp khóa HMAC và không xác minh dịch vụ đang dùng bộ này. Đóng cửa sổ trước khi mở Trạng thái hoặc gỡ giao diện.
+
+Để tái lập bằng dòng lệnh trong môi trường Agent đã kiểm tra, dùng dữ liệu công khai được cấp. Ví dụ dưới đây dùng một IP Lab giả định. Thay IP, cổng và đường dẫn theo bộ thử. Không đưa khóa riêng, mã ghép hoặc token vào dòng lệnh.
+
+```powershell
+$pin = Read-Host 'SHA-256 do quản trị viên cấp'
+& "$env:LOCALAPPDATA\OpenGuardKidsLabUI\Scripts\python.exe" -I -B -m agent.sync.server_bundle --host 192.168.37.8 --port 8443 --ca C:\Lab\ca.pem --server C:\Lab\server.pem --pin $pin
+```
+
+Mã thoát 0 cho biết dữ liệu khớp. Dừng nếu lệnh trả về mã khác 0. Dòng lệnh không xác minh cây cài và không giữ biên nhận. Chỉ chạy khi đã xác minh bản cài và không có thao tác gỡ đang diễn ra.
+
 ### Separate LAN integration check
 
-Before opening a new vault, the Core checks its local inputs without contacting the Server. The Lab administrator must supply one public CA certificate in PEM format, at most 64 KiB, on a fixed local drive. Use a regular file with no links or redirected directories. Keep the directory and file under administrator control. Never transfer the CA key, the Server key or a bundle of certificates to the Agent. Verify the time range, CA role and signing usage. The leaf digest and the Server identity are checked separately over TLS.
+Before opening a new vault, the Core checks its local inputs without contacting the Server. The Lab administrator must supply one public CA certificate in PEM format, at most 64 KiB, on a fixed local drive. Use a regular file with no links or redirected directories. Keep the directory and file under administrator control. Never transfer the CA key or the Server key to the Agent. Do not use the Server chain as the trust store. Verify the time range, CA role and signing usage. The leaf digest and the Server identity are checked separately over TLS.
 
 For the event allowlist use only the approved lowercase, two-label synthetic names under `.test` or `.example`. When using the DNS fixture, check the six-category catalog and the dedicated loopback resolver at `127.0.0.1` on a port from 1024 through 65535. Leave Windows adapter settings unchanged. Core checks the files again before submitting a valid code with consent. If local validation failed before submission, the administrator can correct the inputs and retry with a still-valid code. For an uncertain result, follow [the recovery procedure](#if-the-pairing-result-is-uncertain). Never reset a paired vault to correct a configuration error.
 

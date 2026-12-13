@@ -81,7 +81,7 @@ def public_file(value):
     return path, info
 
 
-def public_certificate(value):
+def public_chain(value):
     path, before = public_file(value)
     if not 0 < before.st_size <= MAX_PEM:
         raise ValueError("unexpected Lab certificate size")
@@ -94,10 +94,23 @@ def public_certificate(value):
     if (len(raw) != before.st_size or before.st_mtime_ns != after.st_mtime_ns
             or after.st_nlink != 1 or not os.path.samestat(after, checked_stat(path))):
         raise ValueError("Lab certificate file changed")
-    cert = x509.load_pem_x509_certificate(raw)
-    if raw.replace(b"\r\n", b"\n").strip() != cert.public_bytes(Encoding.PEM).strip():
+    chain = x509.load_pem_x509_certificates(raw)
+    remaining = raw.replace(b"\r\n", b"\n").strip()
+    for cert in chain:
+        block = cert.public_bytes(Encoding.PEM).strip()
+        if not remaining.startswith(block):
+            raise ValueError("unexpected Lab certificate data")
+        remaining = remaining[len(block):].lstrip()
+    if remaining or not chain:
+        raise ValueError("unexpected Lab certificate data")
+    return chain
+
+
+def public_certificate(value):
+    chain = public_chain(value)
+    if len(chain) != 1:
         raise ValueError("one public Lab certificate required")
-    return cert
+    return chain[0]
 
 
 def validate_ca(path):
@@ -111,9 +124,10 @@ def validate_ca(path):
         try:
             usage = cert.extensions.get_extension_for_class(x509.KeyUsage).value
         except x509.ExtensionNotFound:
-            return
+            return cert
         if not usage.key_cert_sign:
             raise ValueError
+        return cert
     except (OSError, ValueError, UnsupportedAlgorithm, x509.ExtensionNotFound, x509.DuplicateExtension):
         raise ValueError("invalid public Lab CA file") from None
 

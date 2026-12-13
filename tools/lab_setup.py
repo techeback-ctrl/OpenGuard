@@ -460,8 +460,18 @@ def install(root, data, *, provision=provision_runtime, probe=probe_runtime):
 def launch(root, name, *, trusted):
     if not SERVICE.fullmatch(name):
         raise ValueError("Invalid service name")
+    return _launch_view(root, trusted, ("agent.tray.product", "--service", name))
+
+
+def launch_server_check(root, *, trusted):
+    if "agent/tray/server_check.py" not in trusted:
+        raise ValueError("Missing Server checker")
+    return _launch_view(root, trusted, ("agent.tray.server_check",))
+
+
+def _launch_view(root, trusted, target):
     entries = verify(root, trusted=trusted)
-    args = [root / "Scripts/pythonw.exe", "-I", "-B", "-m", "agent.tray.product", "--service", name]
+    args = [root / "Scripts/pythonw.exe", "-I", "-B", "-m", *target]
     with exclusive_use(root, entries, encode_receipt(entries)) as fd:
         if os.name != "nt":
             return subprocess.Popen(args, cwd=root, pass_fds=(fd,))

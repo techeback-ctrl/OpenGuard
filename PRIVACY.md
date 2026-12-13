@@ -571,6 +571,8 @@ L09 đáp ứng nhu cầu giữ yêu cầu đã gửi từ Dashboard qua gián �
 
 [Kiểm tra cấu hình Lab](docs/evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép) dùng các mục Server, tập pin, tham chiếu CA và DNS dưới đây. Core đọc có giới hạn tệp chứng chỉ công khai tại chỗ, không sao chép vào kho hay chuyển cho giao diện. Không đưa mã ghép, đường dẫn, nội dung PEM hoặc danh sách miền vào thông báo lỗi. Giữ nguyên thời hạn, điều kiện đồng ý và quyền quản trị tệp. Cần kiểm tra quyền trên máy Windows.
 
+[Đối chiếu Server ngoại tuyến](docs/evidence/windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến) dùng bản công khai do quản trị viên cấp và dữ liệu nhập tạm ở cửa sổ riêng của Standard User. Không đọc cấu hình bảo vệ của Service, không ghi thay đổi, không thu mã ghép hoặc lấy khóa riêng. Các trường biểu mẫu còn trong phiên cửa sổ đến khi sửa hoặc đóng. Chỉ hiển thị kết quả chung. Lệnh chẩn đoán tùy chọn dùng đối số công khai có thể xuất hiện trong danh sách tiến trình, không đưa dữ liệu bí mật vào đối số. Không thêm trường lưu trữ hoặc API.
+
 | Inventory ID | Data | Storage | Purpose | Protection/access | Retention/deletion | DM classification |
 |---|---|---|---|---|---|---|
 | `AGENT.OUTSIDE.Refresh_Token` | Refresh Token | DPAPI-protected credential blob | renew device auth | Service identity DPAPI + ACL; Core only | Q4 rotation/expiry/revoke | K |

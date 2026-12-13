@@ -16,6 +16,7 @@ class SetupWindow:
         self.window, self.root, self.data = window, root, data
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future = self.ui = None
+        self.active_view = self.pending_view = None
         window.title("OpenGuard Kids · Cài đặt giao diện Lab")
         pane = ttk.Frame(window, padding=24)
         pane.pack(fill="both", expand=True)
@@ -36,7 +37,10 @@ class SetupWindow:
             button = ttk.Button(actions, text=label, command=lambda op=action:self.start(op))
             button.pack(side="left", padx=(0,6))
             self.buttons.append(button)
-        self.notice = ttk.Label(pane, text="Chọn thao tác để bắt đầu.", wraplength=460)
+        compare = ttk.Button(pane, text="Đối chiếu Server ngoại tuyến", command=lambda: self.start("server"))
+        compare.pack(anchor="w", pady=(0, 10))
+        self.buttons.append(compare)
+        self.notice = ttk.Label(pane, text="Sau khi cài, có thể đối chiếu Server trước khi ghép máy.", wraplength=460)
         self.notice.pack(anchor="w", fill="x")
         window.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -45,12 +49,14 @@ class SetupWindow:
 
         if self.future is not None:
             return
-        if operation in ("open", "remove") and self.ui is not None and self.ui.poll() is None:
+        if operation in ("open", "server", "remove") and self.ui is not None and self.ui.poll() is None:
             message = ("Giao diện đang mở. Hãy kiểm tra cửa sổ Trạng thái." if operation == "open"
-                       else "Hãy đóng cửa sổ Trạng thái và Góc của em trước khi gỡ.")
+                       else "Hãy đóng cửa sổ Trạng thái và Góc của em trước khi tiếp tục.")
+            if getattr(self, "active_view", None) == "server":
+                message = "Hãy đóng cửa sổ Đối chiếu Server trước khi tiếp tục."
             self.notice.configure(text=message)
             return
-        name = self.service.get().strip()
+        name = self.service.get().strip() if operation == "open" else ""
         if operation == "open" and not core.SERVICE.fullmatch(name):
             self.notice.configure(text="Hãy nhập đúng tên dịch vụ Lab được cấp, bắt đầu bằng OpenGuardKidsLab.")
             return
@@ -62,6 +68,7 @@ class SetupWindow:
         for button in self.buttons:
             button.configure(state="disabled")
         self.notice.configure(text="Đang xử lý. Vui lòng chờ…")
+        self.pending_view = operation
         self.future = self.executor.submit(operate, self.root, self.data, operation, name)
         self.window.after(120, self.poll)
 
@@ -72,12 +79,7 @@ class SetupWindow:
         try:
             text, process = self.future.result()
             if process is not None:
-                self.ui = process
-                if process.poll() is not None:
-                    self.ui = None
-                    text = "Không mở được Trạng thái. Hãy kiểm tra bản cài và tài khoản Standard User."
-                else:
-                    self.window.after(1500, lambda: self.check_start(process))
+                text = self.track_view(process, text)
         except FileExistsError:
             text = "Thư mục đã tồn tại. Không ghi đè. Hãy kiểm tra bản đã cài."
         except core.PythonSetupError:
@@ -106,10 +108,25 @@ class SetupWindow:
         for button in self.buttons:
             button.configure(state="normal")
 
+    def track_view(self, process, text):
+        self.active_view = getattr(self, "pending_view", None)
+        result = process.poll()
+        if result is not None:
+            self.ui = None
+            return "Đã đóng cửa sổ." if result == 0 else self.view_error()
+        self.ui = process
+        self.window.after(1500, lambda: self.check_start(process))
+        return text
+
+    def view_error(self):
+        if self.active_view == "server":
+            return "Không mở được Đối chiếu Server. Kiểm tra bản cài và tài khoản Standard User."
+        return "Không mở được Trạng thái. Kiểm tra bản cài, tài khoản và tên dịch vụ."
+
     def check_start(self, process):
         if self.ui is process and self.future is None and process.poll() not in (None, 0):
             self.ui = None
-            self.notice.configure(text="Không mở được Trạng thái. Kiểm tra bản cài, tài khoản và tên dịch vụ.")
+            self.notice.configure(text=self.view_error())
 
     def close(self):
         if self.future is None:
@@ -124,6 +141,8 @@ def operate(root, data, action, name):
     if action == "check":
         core.check_runtime(root, trusted=data)
         return "Tệp và thư viện hợp lệ. Chưa kiểm tra kết nối dịch vụ.", None
+    if action == "server":
+        return "Đã yêu cầu mở Đối chiếu Server. Chưa kiểm tra kết nối.", core.launch_server_check(root, trusted=data)
     if action == "open":
         return "Đã gửi yêu cầu mở. Kiểm tra kết nối trong cửa sổ Trạng thái.", core.launch(root, name, trusted=data)
     if action == "remove":

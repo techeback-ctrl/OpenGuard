@@ -1,5 +1,37 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Đối chiếu Server ngoại tuyến
+
+**PARTIAL · P1 và P3 bàn giao.** T009/T020, T014/T025 và T086. FR/AC-008, 038 và 042. Q4-D và 2C-08. Ngày 13-12-2026 giờ Việt Nam, từ [f574c85](https://github.com/techeback-ctrl/OpenGuard/commit/f574c85234f43fd107878e0642806d4de8ad31e7) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, cryptography 51.0.1. Chỉ dùng chứng chỉ và địa chỉ tổng hợp. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#đối-chiếu-máy-chủ-từ-trình-cài) và [hướng dẫn trên Windows](../../windows-agent-handover.md#đối-chiếu-server-trước-khi-cấu-hình-core).
+
+[Trình cài](../../../tools/lab_setup_ui.py) xác minh cây tệp và [giữ biên nhận](../../../tools/lab_setup.py) trong lúc mở [cửa sổ đối chiếu](../../../agent/tray/server_check.py). Tiến trình con nhận tên mô-đun cố định. Trước khi mở biểu mẫu, tiến trình kiểm tra tài khoản Standard User và phiên tương tác. Địa chỉ, thư mục, cổng và pin chỉ được nhập sau khi mở. Khi sửa một ô, kết quả cũ biến mất. Phải bấm đối chiếu lần nữa khi nội dung tệp trên đĩa thay đổi.
+
+[Bộ kiểm tra](../../../agent/sync/server_bundle.py) chỉ đọc hai tệp công khai. [Đọc PEM](../../../agent/sync/lab_config.py) có giới hạn, dùng chính đối tượng CA đã kiểm tra. Xác minh chuỗi đúng thứ tự, SAN theo địa chỉ IP, thời gian, mục đích máy chủ và mã băm chứng chỉ đích. Không chấp nhận chứng chỉ thừa, khóa riêng lẫn trong tệp hay pin của CA trung gian. Chỉ xác nhận cổng nằm trong khoảng cho phép. Không cài CA, cấu hình Core, mở kết nối hoặc xác nhận Server đang lắng nghe. Lệnh tùy chọn dùng tham số công khai, khác với biểu mẫu. Không nhập bí mật trên dòng lệnh.
+
+### Kết quả kiểm tra từ trình cài
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` kèm `--tb=short --show-capture=no`. Các lượt bên dưới có ca trùng nhau.
+
+| Bước | Kết quả |
+|---|---|
+| [Kiểm tra chứng chỉ](../../../tests/integration/test_server_bundle_preflight.py) | Lần đầu thiếu mô-đun khi thu thập, không tính là RED. Sau khi có khung hàm, 5 lỗi do chưa hiện thực. Bản đầu đạt 1, 4 lỗi do lời báo lỗi chung. Giữ báo lỗi chung, sửa kỳ vọng và kiểm tra lại, 5 đạt rồi 6 đạt với dòng lệnh. Bản trung gian r27 chưa có cửa sổ và chưa thử cài, gỡ. |
+| RED bổ sung và GREEN | Phát hiện 4 lỗi hành vi trong 19 ca. Bộ kiểm tra đọc CA hai lần, nhận cờ lặp và bác hai chuỗi hợp lệ có CA trung gian. Sau sửa **19 đạt** trong 6,33 giây. Thử với hàm tạo socket và tra DNS bị chặn, đếm số lần đọc từng tệp, so toàn bộ nội dung trước và sau. |
+| [Mở từ trình cài](../../../tests/unit/test_setup_server.py) | 9 lỗi trong 0,20 giây. Thêm trường hợp thoát thành công ngay và kiểm tra đúng lỗi khi tệp bị sửa, cả hai đều lỗi trước sửa. Sau sửa, 73 đạt với `test_setup_lifecycle.py` và `test_lab_setup.py`. Tiến trình Python thử giữ biên nhận thật trên hệ điều hành dựng, mở Trạng thái và gỡ đều bị chặn cho đến khi tiến trình thoát. |
+| [Biểu mẫu](../../../tests/integration/test_server_check_ui.py) | 12 lỗi trong 12,93 giây với khung hàm. Sau sửa, cả ba tệp mới có **41 đạt** trong 5,50 giây. Kiểm tra cả trường hợp từ chối tài khoản sai, truyền tham số cho cửa sổ, thay từng ô và thay tệp sau kết quả khớp. |
+| Hồi quy liên quan | **401 đạt, 1 bỏ qua** trong 133,26 giây. Bài `tests/lab/test_runtime.py` cần Windows Client có cấp quyền. Lệnh đầy đủ bên dưới. |
+| Hồi quy toàn bộ | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` có **1.629 đạt, 0 lỗi, 34 bỏ qua** trong 884,91 giây, mã thoát 0. Có 32 ca cần Windows và 2 ca trình duyệt Linux cô lập. |
+| [Cây cài r28](../windows-agent-package/README.md#bản-r28-đối-chiếu-server-từ-trình-cài) | 188 đạt, 1 bài Named Pipe Windows bị bỏ qua trong 121,73 giây. Toàn bộ 90 mô-đun Agent và shared đã nạp từ cây mô phỏng, dùng thư viện máy dựng. Kiểm tra lỗi hết chỗ, biên nhận chỉ đọc và lỗi chia sẻ. Sau lỗi lúc xóa tệp thứ hai, kiểm lại 1.978 mục trước khi thử lại một lần. Gỡ sạch cây thử. |
+| Giao diện Tk thật trên máy dựng | Tk 9.0, Python 3.11, đọc giao diện từ PYZ và ZIP r28. Dùng cầu nối thử qua stdin tới Python 3.14 để chạy phép đối chiếu thật với hai PEM tổng hợp. Ở 420 × 480, 660 × 560 và 850 × 680, nhãn và nút đủ chỗ. Độ cao thông báo khớp và lỗi lần lượt là 36/52, 36/36 và 20/36 pixel. Cửa sổ cài 517 × 360. Nút khởi chạy dùng tiến trình mô phỏng, không cần tên Service. Chặn gỡ khi đang mở, không lỗi callback. |
+| Dòng lệnh r28 | Chạy mô-đun từ ZIP trong tiến trình riêng. Bộ đúng trả 0. Pin sai, cổng không hợp lệ, cờ thừa và cờ lặp đều trả 2. Không in lại IP, pin, chuỗi đánh dấu hoặc đường dẫn. Hai tệp công khai giữ nguyên. |
+| Đóng gói và truy vết | [Biên bản SHA-256](../windows-agent-package/README.md#bản-r28-đối-chiếu-server-từ-trình-cài) khớp kích thước và nội dung. Đã so 99 tệp dự án và kiểm tra cú pháp Python 3.13 trên máy dựng. Wheel dự án 184 tệp, SHA-256 `eeedd17121b80439d83a8be532383d9ddb467f89f2f27494a3ea52f84a2073ed`. Hai cảnh báo bỏ qua bytecode do `-B`. Tám tệp Python thay đổi, tối đa 490 dòng mỗi tệp và 35 dòng mỗi hàm. SHA-256 danh sách băm theo đường dẫn `LC_ALL=C` là `cd901dd6f3ab8724d5a0d36a57b54b954ddeda8e601a507390b9f64a3c2bd939`. |
+| Spec Kit | Điều kiện đầu vào chỉ đọc trả đúng feature. 6 bài hợp đồng đạt. 304 liên kết tới 112 tệp trong chỉ mục 41 MUST, không thiếu tệp. Tổng cộng 1.663 ca được pytest nhận diện ở 145 tệp. Giữ nguyên 90 dòng task, 44 cặp FR/AC và dấu hoàn thành của T005, T006. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_bundle_preflight.py tests/unit/test_setup_server.py tests/integration/test_server_check_ui.py tests/unit/test_setup_{lifecycle,ownership,preflight,recovery,sharing}.py tests/unit/test_{agent_bundle,lab_setup}.py tests/integration/test_{product_lan,core_preflight,pin_rotation,server_lan,server_lan_flow,service_binding,product_journey}.py tests/lab/test_{runtime,tls_loopback,wss_wire}.py -ra --tb=short --show-capture=no
+```
+
+**Còn mở.** Cần chạy cài và gỡ, kế thừa handle, kiểm tra tài khoản, ACL và cửa sổ trên cả hai Windows Client. Chưa cấp khóa HMAC cho Service LAN, chưa cài Core hoặc xác minh kết nối giữa hai thiết bị. Cần review độc lập, PQG và Safety Gate. Không dùng kết quả này để duyệt phát hành.
+
 ## Kiểm tra cấu hình Core trước khi ghép
 
 **PARTIAL · P1, P3 và P4 bàn giao.** T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. Ngày 13-12-2026 giờ Việt Nam, trên `codex/ogk-handover-19899db` từ [f90cc04](https://github.com/techeback-ctrl/OpenGuard/commit/f90cc049c3f64c5bd40ff1c3eae3f844e4372f1d). macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0 và cryptography 51.0.1. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-cấu-hình-core-trước-khi-ghép), [ca kiểm tra](../../../tests/integration/test_core_preflight.py) và [hướng dẫn Windows](../../windows-agent-handover.md#separate-lan-integration-check). Dữ liệu tổng hợp, xác nhận ghép trong bộ thử, hai đầu HTTPS trên loopback. Không thay đổi cấu hình máy.

@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Đối chiếu máy chủ từ trình cài
+
+P1 và P3 bàn giao. T009/T020, T014/T025 và T086. FR/AC-008, 038 và 042. Q4-D, 2C-08, 2D.2-01/02/03. Sau khi cài giao diện, người dùng Standard User có thể đối chiếu dữ liệu công khai do quản trị viên Lab cung cấp. Trình cài xác minh cây cài, giữ biên nhận khi chạy và chỉ mở mô-đun kiểm tra cố định. Không chuyển dữ liệu biểu mẫu qua tham số tiến trình, không yêu cầu quyền quản trị hoặc tên Service. Đóng cửa sổ này trước khi mở Trạng thái hoặc gỡ giao diện.
+
+Kiểm tra một bộ gồm IPv4 riêng, cổng 1024–65535, một dấu vân tay SHA-256 cấp trước và thư mục cục bộ chứa hai tệp công khai `ca.pem`, `server.pem`. Đối chiếu chuỗi chứng chỉ máy chủ với CA, hạn, địa chỉ IP trong SAN, mục đích máy chủ và dấu vân tay chứng chỉ đích. Từ chối khóa riêng hoặc dữ liệu lẫn trong PEM. Với chứng chỉ dự phòng, đối chiếu riêng bằng bộ tương ứng. Khi sửa bất kỳ đầu vào nào, bỏ kết quả cũ.
+
+Kết quả chỉ xác nhận các dữ liệu cung cấp khớp nhau và cổng có định dạng hợp lệ. Không kết nối mạng, không ghi cấu hình, không cấp pin, không can thiệp Core, kho hoặc ghép nối. Không suy ra Server đang nghe, thiết bị đang sử dụng bộ này hoặc có quyền kích hoạt LAN. Khi kết nối thật vẫn phải kiểm tra TLS, danh tính và pin.
+
 ## Kiểm tra cấu hình Core trước khi ghép
 
 P1, P3 và P4 bàn giao. T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. Q3, Q4-B/D/E, 2D.2-01/02/03 và 2D.3-13/14. Trước khi tạo kho mới, Core Lab kiểm tra tại chỗ danh sách miền sự kiện tổng hợp, địa chỉ đích DNS và danh mục sáu nhóm nếu bật DNS. Giữ bản sao danh sách đã kiểm tra. Với HTTPS Lab, kiểm tra tệp CA công khai do quản trị viên cung cấp. Chỉ nhận một chứng chỉ CA dạng PEM, còn hạn và có quyền ký nếu có phần KeyUsage. Tệp thường cục bộ, tối đa 64 KiB, không liên kết, không lẫn khóa riêng hoặc dữ liệu khác.
