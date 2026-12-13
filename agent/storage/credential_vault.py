@@ -6,7 +6,7 @@ from agent.storage.acl import current_sid,private_directory,verify_private
 from agent.storage.database import connect_store
 from agent.storage.keys import load_key
 from agent.sync.credentials import valid_record
-from shared.policy import canonical,valid_hash
+from shared.policy import canonical,valid_hash,valid_key
 from shared.policy_crypto import open_json,seal_json
 from shared.transport_policy import trusted_pins
 
@@ -14,8 +14,10 @@ PREFIX=b"OGK-CREDENTIAL-VAULT-V1\0"
 
 
 def checked_binding(value):
-    if (not isinstance(value, dict) or set(value) not in ({"fingerprint", "record"},
-            {"fingerprint", "record", "binding_status"}) or not valid_hash(value["fingerprint"])):
+    required = {"fingerprint", "record"}
+    if (not isinstance(value, dict) or not required <= value.keys()
+            or not value.keys() <= required | {"binding_status", "policy_key"}
+            or not valid_hash(value["fingerprint"])):
         raise ValueError("invalid credential state")
     record = value["record"]
     if record is not None and not valid_record(record):
@@ -25,6 +27,10 @@ def checked_binding(value):
     allowed = ("unpaired",) if record is None else ("pending", "claimed")
     if status not in allowed:
         raise ValueError("invalid credential state")
+    if "policy_key" in value:
+        key = value["policy_key"]
+        if record is None or not valid_hash(key) or key == "0"*64:
+            raise ValueError("invalid protected policy key")
     return value
 
 
@@ -103,6 +109,37 @@ class CredentialVault:
                 self._commit(db, current)
             else:
                 db.commit()
+
+    def policy_key(self, record):
+        """Read only the existing scope; a claimed runtime cannot acquire a new key."""
+        if not valid_record(record):
+            raise ValueError("paired runtime required")
+        with closing(self._connect()) as db:
+            current = self._state(db)
+            if current["fingerprint"] != self.fingerprint or current["record"] != record:
+                raise ValueError("credential binding changed")
+            key = current.get("policy_key")
+            if key is not None:
+                return bytes.fromhex(key)
+            if current["binding_status"] != "pending":
+                raise ValueError("protected policy key missing")
+            return None
+
+    def save_policy_key(self, record, key):
+        if not valid_record(record) or not valid_key(key) or key == bytes(32):
+            raise ValueError("invalid protected policy key")
+        with closing(self._connect()) as db:
+            current = self._writer(db, record)
+            previous = current.get("policy_key")
+            if previous is not None:
+                if previous != key.hex():
+                    raise ValueError("policy key replacement refused")
+                db.commit()
+                return
+            if current["binding_status"] != "pending":
+                raise ValueError("protected policy key missing")
+            current["policy_key"] = key.hex()
+            self._commit(db, current)
 
     def read(self):
         with closing(self._connect()) as db:

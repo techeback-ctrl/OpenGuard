@@ -43,12 +43,15 @@ from shared.policy import valid_key
 
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
                policy_keys=None, policy_storage_key=None, command_storage_key=None,
-               event_storage_key=None, event_domains=None, retention_interval=60, parent_auth_key=None):
+               event_storage_key=None, event_domains=None, retention_interval=60, parent_auth_key=None,
+               provision_policy_keys=False):
     _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,
                      command_storage_key, event_storage_key, event_domains)
     if parent_auth_key is not None and (db_path is None or not isinstance(parent_auth_key,bytes)
             or len(parent_auth_key)!=32 or parent_auth_key in (enrollment_key,policy_storage_key,command_storage_key,event_storage_key)):
         raise ValueError("distinct explicit parent authentication key and database required")
+    if type(provision_policy_keys) is not bool or (provision_policy_keys and policy_keys is None):
+        raise ValueError("explicit policy provisioning configuration required")
     commands = None
     app = create_private_app(docs_url=None, redoc_url=None, openapi_url=None,
                              lifespan=retention_lifespan)
@@ -61,7 +64,8 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         if device_lookup is not None:
             raise ValueError("external lookup cannot override database identity")
         device_lookup,commands = register_database(app,db_path,enrollment_key,consent_cipher,
-            policy_keys,policy_storage_key,command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key)
+            policy_keys,policy_storage_key,command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key,
+            provision_policy_keys)
     if commands is None:
         register_channel(app, device_lookup)
     else:
@@ -70,7 +74,8 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
 
 
 def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,policy_storage_key,
-                      command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key):
+                      command_storage_key,event_storage_key,event_domains,retention_interval,parent_auth_key,
+                      provision_policy_keys=False):
     enrollment = Enrollment(db_path, enrollment_key, consent_cipher)
     deletions = None
     if event_storage_key is not None:
@@ -97,7 +102,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
         app.state.parent_auth = ParentAuth(db_path,parent_auth_key)
         register_parent_auth(app,app.state.parent_auth,enrollment)
     commands = register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
-                                   command_storage_key,deletions)
+                                   command_storage_key,deletions,provision_policy_keys)
     if commands is not None and deletions is None:
         app.state.retention_scheduler = server_retention(commands, retention_interval)
     if parent_auth_key is not None and getattr(app.state, "audit_enabled", False):
@@ -107,7 +112,7 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
 
 
 def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
-                        command_storage_key,deletions):
+                        command_storage_key,deletions,provision_policy_keys=False):
     events,editor = None,None
     if deletions is not None:
         events = deletions.events
@@ -119,7 +124,7 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         register_child_web(app,app.state.child_web)
     if policy_keys is not None:
         policies = Policies(db_path, policy_keys, policy_storage_key, consent=enrollment.has_consent)
-        register_policy(app,policies)
+        register_policy(app,policies,provision_keys=provision_policy_keys)
         editor = ParentPolicies(policies,enrollment)
         register_parent_policy(app,editor)
     commands = None

@@ -50,7 +50,7 @@ def register_devices(app, devices):
         status, value = devices.heartbeat(token, data)
         return reply(value, status)
 
-def register_policy(app, policies):
+def register_policy(app, policies, *, provision_keys=False):
     @app.get("/policy")
     async def policy(request: Request):
         if request.url.scheme != "https":
@@ -63,3 +63,19 @@ def register_policy(app, policies):
         status, value = policies.latest(token)
         return reply(value, status)
 
+    if provision_keys is True:
+        @app.get("/device/policy-key")
+        async def device_policy_key(request: Request):
+            # Not a browser/session or arbitrary target lookup. No key in URL.
+            if request.url.scheme != "https":
+                return reply(status=403)
+            if (request.url.query or request.headers.get("cookie") is not None
+                    or request.headers.get("origin") is not None
+                    or request.headers.get("transfer-encoding") is not None
+                    or request.headers.get("content-length", "0") != "0"):
+                return reply(status=400)
+            token = bearer(request)
+            if token is None:
+                return reply(status=401)
+            status, value = policies.provision_key(token)
+            return reply(value, status)

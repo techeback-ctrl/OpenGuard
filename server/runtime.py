@@ -84,8 +84,10 @@ def check_database(path, initialize):
             raise ValueError("full protected database required")
 
 
-def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peers=()):
+def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peers=(), provision_policy_keys=False):
     endpoint = LabEndpoint.parse(port, lab_ip, peers)
+    if type(provision_policy_keys) is not bool or (provision_policy_keys and endpoint.host == LOOPBACK):
+        raise ValueError("policy provisioning requires explicit isolated LAN configuration")
     keys = read_keys(env)
     context = local_context(tls_dir, endpoint.host)
     # Require the pinned protocol implementation and report calendar before touching SQLite.
@@ -97,7 +99,8 @@ def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peer
                      consent_cipher=ConsentCipher(keys["CONSENT"]), parent_auth_key=keys["PARENT_AUTH"],
                      policy_keys=lambda device: policy_key(signing, device),
                      policy_storage_key=keys["POLICY_STORAGE"], command_storage_key=keys["COMMAND_STORAGE"],
-                     event_storage_key=keys["EVENT_STORAGE"], event_domains=("school.test", "game.test"))
+                     event_storage_key=keys["EVENT_STORAGE"], event_domains=("school.test", "game.test"),
+                     provision_policy_keys=provision_policy_keys)
     config = uvicorn.Config(endpoint.protect(app), host=endpoint.host, port=port, workers=1, lifespan="on",
                             ssl_context_factory=lambda *_: context, proxy_headers=False,
                             server_header=False, access_log=False, log_config=None, ws_max_size=16384,
@@ -119,6 +122,8 @@ def main():
     parser.add_argument("--port", type=int, default=8443)
     parser.add_argument("--lab-ip", action="append", help="One assigned private IPv4 in an authorized Lab.")
     parser.add_argument("--allow-peer", action="append", default=[], help="One approved private IPv4 per client.")
+    parser.add_argument("--provision-policy-keys", action="store_true",
+                        help="Enable scoped key delivery on the explicitly authorized private LAN.")
     args = parser.parse_args()
     # Only this dedicated CLI process configures diagnostics. F4 audit is stored by the app.
     logging.disable(logging.CRITICAL)
@@ -126,7 +131,8 @@ def main():
         if args.lab_ip and len(args.lab_ip) != 1:
             raise ValueError("select exactly one Lab IP")
         config = configuration(args.db, args.tls_dir, args.port, os.environ, initialize=args.init,
-                               lab_ip=args.lab_ip[0] if args.lab_ip else None, peers=args.allow_peer)
+                               lab_ip=args.lab_ip[0] if args.lab_ip else None, peers=args.allow_peer,
+                               provision_policy_keys=args.provision_policy_keys)
         if args.serve:
             uvicorn.Server(config).run()
     except (ImportError, SystemExit, ZoneInfoNotFoundError):

@@ -80,6 +80,21 @@ class Policies:
         verify_policy(value, self._key(device), device, child)
         return value
 
+    def provision_key(self, token):
+        """Read only the active, consented bearer device's derived key."""
+        with closing(connect(self.path)) as db:
+            db.execute("BEGIN")
+            row = consented_device(db, token, self.clock(), self.consent)
+            if row is None:
+                return 401, None
+            try:
+                key = self._key(row[0])
+                if key == bytes(32):
+                    raise ValueError("device signing key unavailable")
+                return 200, {"device_id": row[0], "child_id": row[1], "policy_key": key.hex()}
+            except (ValueError, TypeError, KeyError):
+                return 503, None
+
     def latest(self, token):
         with closing(connect(self.path)) as db:
             db.execute("BEGIN")
