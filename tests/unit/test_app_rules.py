@@ -203,3 +203,18 @@ def test_app_and_dns_do_not_reuse_authority_after_slow_read(tmp_path, monkeypatc
         monkeypatch.setattr(engine.clock, "read", unavailable)
     decision = native.application_decision(APP) if route == "app" else native.domain_state()
     assert decision.mode == "safe_stop"
+
+
+def test_manual_lock_requires_fresh_sampler_view_after_second_boundary(tmp_path):
+    engine, clock, native = build_runtime(tmp_path)
+    _, ack = command(engine, "lock", BASE)
+    assert ack["status"] == "applied"
+    assert native.tick()["reason"] == "manual"
+    controller = AppController(native.application_decision, synthetic=True)
+    assert controller.admission(APP) == AppOutcome("launch_denied", "manual")
+    clock.advance()
+    native.observe(signal(clock.tick*1000))
+    # New visibility alone cannot extend the previous quota decision.
+    assert controller.admission(APP) == AppOutcome("not_restricted", "scope_unavailable")
+    native.tick()
+    assert controller.admission(APP) == AppOutcome("launch_denied", "manual")

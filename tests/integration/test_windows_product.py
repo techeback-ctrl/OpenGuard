@@ -2,12 +2,15 @@
 import os
 import gc
 import threading
+import time
 import sys
 import uuid
 from types import SimpleNamespace
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from agent.policy.app_controller import AppOutcome
 from agent.service.ipc import caller,ReportPipeClient
 from agent.service.setup_ipc import SetupClient
 from agent.service.product import ProductRuntime
@@ -204,6 +207,51 @@ def exercise_child_windows(window,ui):
         print("Notification Area shell unavailable; fail-safe branch only",flush=True)
 
 
+def expect_owned_admission(window, service, identity, expected):
+    """Probe actual owned gate while Tk keeps the short visibility lease alive."""
+    deadline = time.monotonic() + 5
+    stale = AppOutcome("not_restricted", "scope_unavailable")
+    misses = 0
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        while time.monotonic() < deadline:
+            assert service.running.is_set(), "owned runtime unexpectedly stopped"
+            future = worker.submit(service.lab_application_admission, identity)
+            wait_ui(window, future.done, timeout=max(0, deadline-time.monotonic()),
+                    stage="owned application gate result")
+            outcome = future.result()
+            if outcome == expected:
+                print(f"Owned application gate: {outcome.state}/{outcome.reason}; "
+                      f"scope unavailable probes={misses}", flush=True)
+                return
+            # An expired observation must release restrictions. Only that
+            # explicit fail-safe result may be followed by a fresh probe.
+            assert outcome == stale, ("wrong live application decision", expected, outcome)
+            misses += 1
+    pytest.fail(f"owned application gate did not reach {expected.state}/{expected.reason}; "
+                f"scope unavailable probes={misses}", pytrace=False)
+
+
+def test_owned_admission_probe_rejects_wrong_live_decision():
+    state = threading.Event()
+    state.set()
+    service = SimpleNamespace(running=state, lab_application_admission=lambda _: AppOutcome(
+        "not_restricted", "ordinary_allowed"))
+    window = SimpleNamespace(update=lambda: None)
+    with pytest.raises(AssertionError, match="wrong live application decision"):
+        expect_owned_admission(window, service, object(), AppOutcome("launch_denied", "manual"))
+
+
+def test_owned_admission_probe_requires_actual_fresh_denial():
+    state = threading.Event()
+    state.set()
+    decisions = iter([AppOutcome("not_restricted", "scope_unavailable"),
+                      AppOutcome("launch_denied", "manual")])
+    service = SimpleNamespace(running=state, lab_application_admission=lambda _: next(decisions))
+    window = SimpleNamespace(update=lambda: None)
+    expect_owned_admission(window, service, object(), AppOutcome("launch_denied", "manual"))
+    assert next(decisions, None) is None
+
+
 def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     from dnslib import RCODE,QTYPE
     from agent.policy.app_rules import AppIdentity
@@ -216,21 +264,21 @@ def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     safety=AppIdentity("school.exe","c"*64,"school")
     dns=service.dns.endpoint
     wait_ui(window,lambda:quota.eligible() and panel.view["mode"]=="allowed",stage="integrated quota policy")
-    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    expect_owned_admission(window, service, ordinary, AppOutcome("not_restricted", "ordinary_allowed"))
     assert ask(dns,"ordinary.test").header.rcode==RCODE.NOERROR
     verify_activity_source(service,window)
     issue_command(lab,endpoint,scope,window,panel,quota,"lock","manual")
-    assert service.lab_application_admission(ordinary).state=="launch_denied"
-    assert service.lab_application_admission(safety).state=="not_restricted"
+    expect_owned_admission(window, service, ordinary, AppOutcome("launch_denied", "manual"))
+    expect_owned_admission(window, service, safety, AppOutcome("not_restricted", "nt6_or_safety"))
     assert ask(dns,"ordinary.test").header.rcode==RCODE.REFUSED
     assert ask(dns,"school.test",QTYPE.AAAA,tcp=True).header.rcode==RCODE.NOERROR
     issue_command(lab,endpoint,scope,window,panel,quota,"unlock","quota_available")
-    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    expect_owned_admission(window, service, ordinary, AppOutcome("not_restricted", "ordinary_allowed"))
     assert ask(dns,"ordinary.test",tcp=True).header.rcode==RCODE.NOERROR
     verify_activity_delivery(product,window)
     window.withdraw()
     wait_ui(window,lambda:not quota.eligible(),stage="integrated scope loss")
-    assert service.lab_application_admission(ordinary).state=="not_restricted"
+    assert service.lab_application_admission(ordinary)==AppOutcome("not_restricted", "scope_unavailable")
     assert ask(dns,"game-01.games.test").header.rcode==RCODE.NOERROR
     return dns,ordinary
 
