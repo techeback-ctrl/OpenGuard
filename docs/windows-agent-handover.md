@@ -102,6 +102,12 @@ Use matching Core and UI versions. Opening the new outbox upgrades its SQLite ve
 
 In Góc của em, try a 15-minute request and a mistaken-block report separately. Use the controlled Lab transport to interrupt a send before delivery, then repeat after the Server commits but before the reply arrives. Close and reopen the Dashboard and restart the authorized Core between attempts. Wait for authentication and time synchronization. An unavailable list must hide the previous details. A pending local request is separate from a Server decision. Refresh must never send it. Only use the retry button for the displayed original. Confirm one request, one parent decision and at most one 900-second grant. A second request must not overwrite an unconfirmed one. Do not capture credentials or request contents in diagnostic logs.
 
+## Check report deletion and session changes
+
+In the authorized two-machine Lab, use a fresh synthetic account and a distinct test application name. Verify a successful device report and the pending count. Use the controlled test transport to delay that report while keeping the separate event synchronization channel available. Delete activity in the parent view and confirm the Agent receipt before releasing the delayed response. Check that the child view does not show the removed application or the previous pending count. Refresh to check the new generation. Opening a report alone must never acknowledge deletion.
+
+Repeat with a failed connection between the state query and the report, and after a Service restart. Test loss of authorization during a report and an audit read. Check the one-use ticket case only on the separate loopback setup. A delayed reply must not grant access or invalidate a replacement session. Inspect the displays directly without recording any passwords, codes, tokens, IPC frames or private identifiers. [Local test evidence](evidence/parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) covers Core response handling. Measure the time until existing windows clear separately.
+
 ## Final installer and client acceptance still required
 
 - Independent administrator, consented dedicated Standard User, disposable Windows 10/11 VM identity and snapshot, signed/package-integrity review, install/uninstall and rollback receipts.

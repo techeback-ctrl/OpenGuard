@@ -1,5 +1,23 @@
 # Final product acceptance — T086/T087
 
+## Bảy hạng mục bàn giao
+
+**Chưa đủ điều kiện bàn giao.** Cập nhật ngày 13-12-2026 từ mốc [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Bốn tình huống](#bốn-tình-huống-trong-một-lần-chạy-core) đã chạy trong Lab cục bộ. Cả bốn vẫn cần [bản cài trên Windows 10 và 11 x64](#bốn-tình-huống-cần-quay-trên-bản-cài-thực). Các giai đoạn dưới đây là cách nhóm công việc bàn giao của Owner. Giữ nguyên 90 task và quy tắc nghiệm thu.
+
+| Hạng mục | Đã kiểm tra | Điều kiện còn thiếu |
+|---|---|---|
+| 1 · P1 · Vận hành liên máy | [Server với cấu hình LAN](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập), ghép thiết bị, chính sách, HTTPS/WSS và [ba kênh IPC](#kết-nối-core-lan-với-đúng-service) trên loopback. | Cấp khóa HMAC riêng cho Core sau ghép bằng phương thức được duyệt. Chạy Service LAN với tài khoản thật trong Lab và điều khiển từ máy thứ hai. |
+| 2 · P2 · Ứng dụng | [Quyết định trước khi mở và khi đang chạy](safe-lock-app-lab/README.md) trên ứng dụng hợp tác. | Kiểm tra ứng dụng thông thường đang mở và mở mới sau quota, đúng tài khoản, ngoại lệ NT6, cảnh báo và phục hồi. |
+| 3 · P2 · Mạng | [DNS UDP/TCP và đóng kết nối thử](network-safety-closure/README.md), lệnh và duyệt thêm giờ trong Lab. | Đo lưu lượng thực, kiểm tra kết nối đang mở, địa chỉ trực tiếp, IPv6, DoH/DoT, ngoại lệ trường học và kênh quản lý. Xác minh phục hồi chỉ các cấu hình OGK sở hữu. |
+| 4 · P2 · Windows Client | [Hướng dẫn và các ca thử Client](../windows-agent-handover.md). Windows Server 2022 là môi trường riêng. | Hai VM được phép, snapshot, tài khoản Standard User, người lớn đóng vai, giám sát biểu tượng, mất mạng, reboot, Service, NT6 và biên bản từng hệ điều hành. |
+| 5 · P3 · Cài và gỡ | [Trình cài giao diện ngoại tuyến](windows-agent-package/README.md#trình-cài-giao-diện-lab), thử lỗi cài đặt, kiểm tra cây và gỡ trong môi trường mô phỏng. | Tích hợp Core, cấu hình Server tin cậy, ghép thiết bị, nâng cấp hoặc phục hồi, gỡ và đối chiếu trạng thái Windows trước/sau. |
+| 6 · P4 · Bảo mật và quyền riêng tư | [Kiểm kê SQLite](privacy-inventory/README.md), [mã hóa trường Server](private-fields/README.md), [phản hồi đến muộn và mất quyền](parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền). | Kiểm chứng cấp, thay và thu hồi khóa, xử lý rủi ro phụ thuộc, DPAPI/ACL và các nơi lưu ngoài cơ sở dữ liệu, kiểm tra PQG và review độc lập. |
+| 7 · P4 · Hồ sơ | [Spec Kit trong checkout](spec-kit-activation/README.md#tích-hợp-vào-checkout), [truy vết](../../specs/001-openguard-kids-mvp/traceability.md), [báo cáo](../report.md) và hai video web với thiết bị giả lập. | Đối chiếu Analyze trên bản cuối, xử lý phát hiện, nghiệm thu độc lập, hoàn tất hồ sơ và video từ chính bản cài Windows đã kiểm thử. |
+
+**Cách đọc kết quả mở khóa.** UNLOCK gỡ khóa thủ công. Khi đã hết hạn mức, cần duyệt yêu cầu thêm giờ hoặc cấp ADD15 đúng thiết bị trong lịch cho phép. Không đánh dấu khôi phục nếu mới thấy lệnh được nhận. Phải thử lại ứng dụng, truy cập mạng và đối chiếu biên nhận.
+
+**Thử phản hồi đến muộn.** T074/T081 và T075/T082. Khi đang tải báo cáo, hoàn tất xóa và đối chiếu trạng thái trên Agent trước khi cho phản hồi cũ về. Lặp lại sau khi đổi phiên. [Quy trình](../windows-agent-handover.md#check-report-deletion-and-session-changes) tách trường hợp Core loại kết quả cũ khỏi thời điểm cửa sổ đã mở xóa nội dung.
+
 ## Kết nối Core LAN với đúng Service
 
 **PARTIAL · T009/T020, T010/T021 và T014/T025.** [Ba kênh IPC và xử lý khởi động lại](windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) đã chạy với mã trong bản cài giao diện mô phỏng. Khi thử tình huống 1, kiểm tra [tên dịch vụ, quyền và mã ghép](../windows-agent-handover.md#separate-lan-integration-check) trên đúng tài khoản. Tên đúng chưa chứng minh danh tính. Thu riêng kết quả sau khi Service khởi động lại lúc đang nhập mã và lúc đang chờ phản hồi. Còn chờ cấp khóa từng máy, Service LAN, kết nối ngoài loopback và phép thử Windows Client.
@@ -84,7 +102,7 @@ Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không ph
 
 ## Bốn tình huống cần quay trên bản cài thực
 
-Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r21](windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
+Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r22](windows-agent-package/README.md#bản-r22-kiểm-tra-quyền-trước-khi-trả-báo-cáo) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
 

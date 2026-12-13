@@ -2,7 +2,7 @@
 import time
 import uuid
 from threading import RLock
-from contextlib import closing
+from contextlib import closing, contextmanager
 
 from agent.storage.database import connect_store, create_store, require_tables
 from agent.sync.request_retry import RequestRetry
@@ -103,7 +103,8 @@ class Outbox:
             return None
         return server+elapsed
 
-    def _check_progress(self, old, state):
+    @staticmethod
+    def check_progress(old, state):
         if old is None:
             return
         a, b = old["current_generation"], state["current_generation"]
@@ -112,6 +113,23 @@ class Outbox:
         before, after = old["deleted_through"], state["deleted_through"]
         if (a == b and before != after) or (before is not None and (after is None or after < before)):
             raise ValueError("deletion cutoff regressed")
+
+    @contextmanager
+    def report_snapshot(self, state, previous):
+        """Read the committed deletion boundary and count together. Never reconcile from a view."""
+        with self._time_lock, closing(self._connect()) as db:
+            db.execute("BEGIN")
+            stored = self._state(db)
+            if state is not None:
+                validate_state(state, self.device, self.child)
+                self.check_progress(stored, state)
+                self.check_progress(previous, state)
+            local_generation = stored["current_generation"] if stored is not None else 0
+            known = state if state is not None else previous
+            if known is not None and known["current_generation"] > local_generation:
+                yield None
+            else:
+                yield db.execute("SELECT count(*) FROM outbox_event").fetchone()[0]
 
     def reconcile(self, state, *, not_before=None):
         with self._time_lock:
@@ -124,7 +142,7 @@ class Outbox:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             old = self._state(db)
-            self._check_progress(old, state)
+            self.check_progress(old, state)
             if old is None or old["current_generation"] != state["current_generation"]:
                 db.execute("DELETE FROM pending_batch")
             removed = self._prune(db, state["server_time_utc"], state["deleted_through"])

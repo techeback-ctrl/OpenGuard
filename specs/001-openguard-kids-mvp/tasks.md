@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P4 bàn giao · T072/T079, T074/T081, T075/T082, T077/T084, T011/T022 và T015/T026.** FR/AC-005, 028, 029, 034, 039 và 041. [Đối chiếu mốc xóa và phiên trước khi trả kết quả cho UI](../../docs/evidence/parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) trong [33 ca tích hợp](../../tests/integration/test_child_view_freshness.py). Cần thử liên máy, cửa sổ đang mở, khởi động lại, ACL và phiên người dùng thật trên Windows Client. PQG và nghiệm thu độc lập còn mở.
+
 > **P1 và P3 bàn giao · T009/T020, T010/T021 và T014/T025, FR/AC-008, 009, 038 và 042.** [Ba kênh IPC giữa giao diện và Core LAN](../../docs/evidence/windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) có [bài thử kết nối](../../tests/integration/test_service_binding.py) trên mã nguồn và [gói r21](../../docs/evidence/windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan). Đã kiểm tra đổi tiến trình trước và sau khi ghi. Vẫn chờ Windows Client, cấp khóa, SCM LAN và thử liên máy.
 
 > **P1 và P4 bàn giao · T054/T062, T057/T065 và T076/T083, FR/AC-003, 012 và 030.** [Một yêu cầu chưa rõ kết quả](../../docs/evidence/child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) được giữ qua khởi động lại Core trong Lab. Đã thử trước và sau khi Server ghi, kiểm tra hạn, [đối chiếu lưu trữ L09](../../PRIVACY.md#agent-sqlite-columns-in-the-lab) và thử lại thủ công. Còn [bài Windows](../../tests/integration/test_windows_requests.py), hai máy, mất mạng kéo dài, khởi động lại hệ điều hành và PQG.

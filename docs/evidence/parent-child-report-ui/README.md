@@ -1,5 +1,42 @@
 # Parent and child report UI — scoped Lab evidence
 
+## Phản hồi đến muộn sau khi xóa hoặc mất quyền
+
+**P4 bàn giao · PARTIAL.** T072/T079, T074/T081, T075/T082, T077/T084, T011/T022 và T015/T026. FR/AC-005, 028, 029, 034, 039 và 041. Q4, M02, M11, M12, 2C-26/29, 2D.2-25/27 và 2D.3-16/26. Từ [4fb1a9a](https://github.com/techeback-ctrl/OpenGuard/commit/4fb1a9a85046971680998565d73455721e059d49) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) và [kiểm thử](../../../tests/integration/test_child_view_freshness.py).
+
+### Dữ liệu và thứ tự xử lý
+
+1. Tạo thiết bị, chính sách và hoạt động tổng hợp qua HTTPS ghim chứng chỉ trên loopback. Dùng SQLite và AES-GCM thật, kho thông tin xác thực thử trong RAM. Giữ lại phản hồi báo cáo của thiết bị, gồm 180 giây dùng ứng dụng mẫu. Phụ huynh gửi biểu mẫu xóa hợp lệ. Agent xử lý thay đổi, xóa sự kiện chờ và xác nhận. Chỉ sau khi trang phụ huynh hiển thị đã xác nhận mới cho phản hồi cũ đến [bộ đọc](../../../agent/sync/report_source.py). Trước sửa, Core trả `online`. Sau sửa, giao diện không nhận tên ứng dụng hoặc số chờ cũ. Lần đọc mới trả thế hệ 1, không có sự kiện.
+2. Mở lại [kho Agent](../../../agent/sync/outbox.py) và gửi lại cả hai phản hồi cũ nhất quán với nhau. Kiểm tra mốc xóa đã commit khiến Core từ chối cặp này, dù chưa có mốc giờ mới trong RAM. Báo cáo lỗi hoặc bản ghi đồng bộ sai mã xác thực không được tự sửa hoặc ghi đè. Khi đã nhận mốc xóa mới nhưng chưa đối soát, số chờ của thế hệ trước bị ẩn. Chỉ đọc báo cáo không xóa sự kiện, tạo ACK hay gia hạn đồng hồ.
+3. Cắt kết nối giữa hai GET. Core giữ trong RAM thế hệ, mốc xóa và giờ đã thấy để không dùng lại kết quả cũ. Mốc đọc báo cáo thành công vẫn giữ nguyên. Với kết nối gián đoạn thông thường và quyền còn hiệu lực, chỉ hiện mốc đọc gần nhất và số sự kiện đang chờ. Nếu đồng bộ cùng thế hệ chen giữa hai GET, báo cáo mới vẫn đọc được.
+4. Thử [thay phiên thiết bị](../../../agent/sync/credentials.py) trong lúc chờ trạng thái, báo cáo, [nhật ký](../../../agent/sync/audit_source.py) và [mã đăng nhập web](../../../agent/sync/child_web_source.py). Chặn dữ liệu cũ khi token thay đổi, bị từ chối hoặc mất hiệu lực. Mô phỏng 401, 403 và 503 cho từng đường dẫn. Chỉ 401 và 403 báo mất quyền đối với token đã dùng. Lỗi đến muộn không làm mất phiên thay thế. Thử thêm thu hồi thật trong DB Server của bài thử. Không hiện số chờ, thời gian đọc hay báo cáo khi bị từ chối. Không phát lại yêu cầu hay trả mã web đã cấp cho phiên cũ. Mã đã phát hành trên Server vẫn theo quy tắc hết hạn và kiểm tra khi đổi mã.
+
+### Kết quả và cách chạy
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 29 lỗi và 2 đạt trong 13,00 giây. Chạy lại riêng ba trường hợp xóa xong, mở lại kho và thu hồi, cả ba đều lỗi trong 4,37 giây, 28 không chọn. |
+| GREEN | 31/31 đạt trong 14,14 giây. |
+| RED bổ sung | Mất mạng giữa hai GET còn hiện một sự kiện thuộc thế hệ trước. 1 lỗi, 1 đạt, 31 không chọn trong 1,55 giây. |
+| GREEN sau khi kiểm tra cả mốc đã nhận | 33/33 đạt trong 13,77 giây. |
+| Hồi quy nhóm | 250 đạt và 5 bỏ qua trong 80,15 giây. Còn bài Windows và SCM. |
+| Hồi quy đầy đủ | Hai lượt trả mã 0, mỗi lượt 1.434 đạt, 0 lỗi và 33 bỏ qua trong 503,49 và 506,79 giây. Có 31 ca Windows và hai ca cần trình duyệt Linux cô lập. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_child_view_freshness.py --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_child_view_freshness.py -k 'completed_local or reopen_history or real_server_revocation' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_child_view_freshness.py -k 'lost_second or same_generation' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_child_view_freshness.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{child_view_freshness,report_ui,report_parity,child_consent,child_web_session,deletion,deletion_receipt_lifecycle,offline_sync,agent_credentials,audit,request_recovery,service_binding,product_lan,product_journey,windows_product,scm_product}.py tests/unit/test_{audit_ipc,child_web_ipc,event_outbox,reporting}.py tests/contract/test_agent_inventory.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no
+```
+
+**[Gói r22](../windows-agent-package/README.md#bản-r22-kiểm-tra-quyền-trước-khi-trả-báo-cáo).** Dựng lại hai lần và đối chiếu từng byte. Dùng mã trình cài nhúng, pip ngoại tuyến với 13 wheel, trình chạy và thuộc tính chỉ đọc mô phỏng. Sau khi thử hết dung lượng và cài lại, chạy Python `-I -B` với các thư viện macOS. Nạp mã Agent và shared đã chép, dùng checkout cho Server và các bài `test_service_binding.py`, `test_child_view_freshness.py`, `test_report_ui.py`. Đạt 60/60 trong 21,67 giây. Đối chiếu đường dẫn của cả 86 mô-đun Agent và shared trong phiên đều thuộc cây cài. Giữ nguyên 1.779 tệp, 197 thư mục sau khi chạy và khi từ chối gỡ vì biên nhận chỉ đọc. Gỡ sạch sau khi bỏ mô phỏng. Không chạy nhị phân Windows.
+
+SHA-256 danh sách băm sáu tệp Python thay đổi theo thứ tự LC_ALL=C là `28689b2d1327b9d32ba1e7c0c5fa9536d9d9373f1cc57eeec0b7ab8c7ac5e8c4`. Tối đa 361 dòng/tệp và 29 dòng/hàm. Wheel dự án khớp 181 tệp, SHA-256 `f624f23ceffe65cdbb0fb62ea9b63ae20030da97a4af7fac9e2db87bcd07b19a`. Hai cảnh báo bỏ biên dịch bytecode khi dựng với `-B`.
+
+**Giới hạn.** Bằng chứng cho thời điểm Core quyết định trả dữ liệu với phiên được quản lý. Chưa đo độ trễ xóa nội dung đã hiển thị trước đó, hoặc thay đổi quyền sau lần kiểm tra cuối. Chưa chứng minh chống khôi phục đồng thời cả hai kho về cùng bản cũ. Không ghi thêm mốc vào đĩa, không thay giao thức, kho hay TTL. Các fixture với token tĩnh không chứng minh xoay khóa. [Kịch bản Windows Client](../../windows-agent-handover.md#check-report-deletion-and-session-changes) cần hai máy, phiên Standard User, ACL, DPAPI và Service thật. Không chạy CI, triển khai, sửa main hay tự đóng PQG, T086/T087 hoặc nghiệm thu độc lập.
+
 ## Báo cáo riêng từng thiết bị
 
 **P1 và P4 bàn giao · PARTIAL.** T072/T079, T073/T080, T074/T081, T011/T022, T061/T069 và T086. FR/AC-005, 027, 028, 041, 043. Q5-G/H, 2C-13, 2C-19–23 và phần báo cáo của 2D.3-26. Đầu vào [9e67ee7](https://github.com/techeback-ctrl/OpenGuard/commit/9e67ee74a03acc43e79cbf867a7662a27bb6d4b9), nhánh `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0 và Chrome 158.0.8127.109. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#báo-cáo-riêng-từng-thiết-bị-trên-dashboard) và [video bổ sung](../final-product-acceptance.md#video-đối-chiếu-báo-cáo-hai-máy).

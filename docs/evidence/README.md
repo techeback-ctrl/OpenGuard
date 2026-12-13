@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Phản hồi đến muộn sau khi xóa hoặc mất quyền
+
+[Thử phản hồi cũ sau khi xác nhận xóa và khi đổi phiên](parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) bằng HTTPS và SQLite. [Bản r22](windows-agent-package/README.md#bản-r22-kiểm-tra-quyền-trước-khi-trả-báo-cáo) đã được thử trên cây cài mô phỏng. Xem [bảy hạng mục còn mở](final-product-acceptance.md#bảy-hạng-mục-bàn-giao) để phân biệt kết quả này với nghiệm thu Windows.
+
 ## P1 và P3 bàn giao · Kết nối Core LAN với đúng Service
 
 [Ghép thiết bị, nhận mẫu và đọc báo cáo](windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) qua ba đường ống mô phỏng. Đã thử hai dạng tên Service, đổi PID và kiểm tra riêng mã nạp từ [gói r21](windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan). Cần SCM, Named Pipe thật và phép đo liên máy trên Windows 10/11.

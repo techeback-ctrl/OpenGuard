@@ -22,6 +22,25 @@ NETWORK_ERRORS = {errno.ENETDOWN, errno.ENETUNREACH, errno.ENETRESET, errno.EHOS
                   errno.ECONNREFUSED, errno.ECONNRESET, errno.ECONNABORTED, errno.ETIMEDOUT}
 
 
+def require_view_token(credentials, token):
+    """Product views must retain the same live token. Legacy static Lab callers have no rotation."""
+    if isinstance(credentials, Credentials) and not credentials.current(token):
+        raise InvalidResponse("device view no longer authorized")
+
+
+def view_request(transport, credentials, token, route, data=None):
+    require_view_token(credentials, token)
+    try:
+        reply = (transport.request(route, token) if data is None
+                 else transport.request(route, token, data))
+    except RemoteRejected as error:
+        if isinstance(credentials, Credentials) and error.status in (401, 403):
+            credentials.reject(token)
+        raise
+    require_view_token(credentials, token)
+    return reply
+
+
 def valid_record(value):
     return (isinstance(value,dict) and set(value)==FIELDS
             and valid_id(value["device_id"]) and valid_id(value["child_id"])

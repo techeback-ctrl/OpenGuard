@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Phản hồi đến muộn sau khi xóa hoặc mất quyền
+
+P4 bàn giao, T072/T079, T074/T081, T075/T082, T077/T084, T015/T026 và T011/T022, FR/AC-005, 028, 029, 034, 039 và 041. M02, M11, M12 và Q4. Khi đọc báo cáo cho Góc của em, đối chiếu thiết bị, hồ sơ, kỳ, thế hệ xóa, mốc xóa và giờ Server. Trước khi trả về IPC, kiểm tra tiếp với trạng thái đã lưu của hàng đợi Agent và mốc của báo cáo hợp lệ gần nhất trong phiên. Không chấp nhận phản hồi lùi, kể cả khi hai GET cùng trả về trạng thái cũ sau lần mở kho mới.
+
+Đọc báo cáo không thay trạng thái đồng bộ, xác nhận xóa, dọn hàng đợi hoặc gia hạn đồng hồ. Khi Server đã xóa mà Agent chưa đối soát xong, không hiển thị số chờ của thế hệ cũ. Nếu chỉ mất mạng và còn quyền, giữ lần đọc thành công gần nhất cùng số chờ riêng, ẩn nội dung báo cáo.
+
+Với phiên do Core quản lý, kiểm tra lại đúng quyền thiết bị khi lấy trạng thái xóa, báo cáo, nhật ký hoặc mã đăng nhập web và trước khi chuyển kết quả cho UI. Mất quyền hay đổi token trong lúc chờ thì bỏ kết quả, không cập nhật mốc thành công. Phản hồi 401/403 chỉ làm mất hiệu lực thông tin xác thực đã dùng, không ảnh hưởng token thay thế. Không tự gửi lại, cấp lại mã hoặc lưu thêm báo cáo. Giữ nguyên giới hạn máy cục bộ của mã web và các bước xác thực khi đổi mã.
+
 ## Kết nối Core LAN với đúng Service
 
 P1 và P3 bàn giao, T009/T020, T010/T021, T014/T025, FR/AC-008, 009, 038 và 042. Core LAN, Trạng thái và Góc của em cùng suy ra ba Named Pipe từ tên Service Lab. Chấp nhận `OpenGuardKidsLab` hoặc tên này với dấu gạch ngang và 32 ký tự hex thường. Không nhận tên ống riêng qua cấu hình LAN. Kiểm tra tên, SID hợp lệ của phiên tương tác và điều kiện Lab trước khi mở kho. Tên không thay thế xác thực của Windows.

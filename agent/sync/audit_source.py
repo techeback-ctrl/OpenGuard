@@ -2,6 +2,7 @@
 import http.client
 import ssl
 
+from agent.sync.credentials import require_view_token, view_request
 from shared.audit import PAGE_SIZE,valid_entry,valid_page
 from shared.commands import timestamp
 from shared.events import RETENTION_US
@@ -38,10 +39,12 @@ class ChildAuditSource:
         if not valid_page(page):
             return UNAVAILABLE.copy()
         try:
-            model=self.transport.request("/device/audit/"+str(page),self.credentials())
+            token = self.credentials()
+            model = view_request(self.transport, self.credentials, token, "/device/audit/"+str(page))
             if (not valid_model(model,self.scope,page)
                     or self.last_success is not None and model["server_time_utc"]<self.last_success):
                 raise InvalidResponse("invalid audit scope or freshness")
+            require_view_token(self.credentials, token)
             self.last_success=model["server_time_utc"]
             return {"status":"online","audit":model}
         except RemoteRejected as error:
