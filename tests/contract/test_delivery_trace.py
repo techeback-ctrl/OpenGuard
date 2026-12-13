@@ -44,9 +44,13 @@ def test_primary_trace_is_bidirectional():
                      for fr in re.findall(r"FR-\d{3}", entry)}
 
 
-def test_must_index_resolves_to_executable_tests():
-    rows = re.findall(r"^\| `(AC-\d{3})` \| ([^|]+) \| ([^|]+) \|$",
+def must_index():
+    return re.findall(r"^\| `(AC-\d{3})` \| ([^|]+) \| ([^|]+) \|$",
                       read("traceability.md"), re.M)
+
+
+def test_must_index_resolves_to_executable_tests():
+    rows = must_index()
     must = [row[4] for row in primary() if row[2] == "MUST"]
     assert len(must) == 41
     assert [ac for ac, _, _ in rows] == must
@@ -57,6 +61,24 @@ def test_must_index_resolves_to_executable_tests():
             module = ast.parse((ROOT / path).read_text(encoding="utf-8"))
             assert any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
                        and n.name.startswith("test_") for n in ast.walk(module)), path
+
+
+def test_must_red_and_implementation_use_the_same_indexed_tests():
+    checklist = dict(tasks())
+    by_ac = {ac: set(re.findall(r"\(\.\./\.\./(tests/[^)]+)\)", links))
+             for ac, links, _ in must_index()}
+    failures = {}
+    for _, _, priority, _, ac, entry, owners, _ in primary():
+        if priority != "MUST":
+            continue
+        red, implementation = re.findall(r"T\d{3}", owners)
+        assert "Viết test RED" in checklist[red] and "chạy lại" in checklist[implementation]
+        paths = [re.findall(r"tests/[\w/]+\.py", text)
+                 for text in (entry, checklist[red], checklist[implementation])]
+        matrix, before, after = paths
+        if not matrix or matrix != before or matrix != after or set(matrix) - by_ac[ac]:
+            failures[ac] = (red, implementation, paths, sorted(set(matrix) - by_ac[ac]))
+    assert not failures, failures
 
 
 def test_implementing_tasks_cite_logical_fields_without_aliases():

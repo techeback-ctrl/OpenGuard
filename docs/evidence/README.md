@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Đường dẫn kiểm thử trong hồ sơ
+
+[Đối chiếu 41 MUST](spec-kit-activation/README.md#đối-chiếu-đường-dẫn-kiểm-thử-của-41-must) giữa Tasks, ma trận và mã kiểm thử. Có 20 tên tệp dự kiến đã được thay bằng các bài liên quan và một cặp task mã hóa được bổ sung. Trạng thái nghiệm thu giữ nguyên.
+
 ## P4 bàn giao · Phản hồi đến muộn sau khi xóa hoặc mất quyền
 
 [Thử phản hồi cũ sau khi xác nhận xóa và khi đổi phiên](parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) bằng HTTPS và SQLite. [Bản r22](windows-agent-package/README.md#bản-r22-kiểm-tra-quyền-trước-khi-trả-báo-cáo) đã được thử trên cây cài mô phỏng. Xem [bảy hạng mục còn mở](final-product-acceptance.md#bảy-hạng-mục-bàn-giao) để phân biệt kết quả này với nghiệm thu Windows.
