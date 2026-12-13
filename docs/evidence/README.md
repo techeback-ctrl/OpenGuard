@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## Final acceptance execution from 4fd422e
+
+[Exact local Git checkout, recovered r33 UI kit, locked local tests and new CI](final-acceptance-ci/README.md). Verified 341 selected local tests, SCM hosted 6/6, source/toolchain/package artifacts; corrected synthetic resolver under the unchanged socket guard. Current final Linux/native CI pending; native Client, Core host/installer and independent release gates OPEN.
+
 ## P4 bàn giao · Video Core trong Lab
 
 [Chỉ mục 13 cảnh, số đo và giới hạn](final-product-acceptance.md#video-từ-core-và-hai-phiên-web). Core ghi và đồng bộ hoạt động cho hai phiên web trên cùng máy. Xác minh hết giờ, duyệt thêm 15 phút, khóa thủ công và gỡ khóa. Windows và đồng hồ được mô phỏng.

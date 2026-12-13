@@ -57,3 +57,29 @@ Local GREEN (pinned CPython 3.13 venv; `python -B -m tools.windows_lab_pytest -p
 - `tests/integration/test_product_lan.py::test_lan_fixture_never_resolves_logical_address tests/integration/test_product_journey.py::test_single_core_from_enrollment_to_restored_access_and_consistent_history`: **2 passed in 11.20s**.
 - `tests/integration/test_lan_scm_adapter.py::test_four_scenarios_under_service_lifecycle`: **1 passed in 11.75s**.
 - Larger combined local invocations reached the container command deadline; partial progress is not counted as a complete run. Exact changed local file Git blob 203b88045184e95359fb0a40911cd46c7852e339; `git diff --check` clean. Run full regression on the pushed fixture fix, keeping all product acceptance thresholds, guard and actual client gates. No normative status or source product code changed.
+
+## Package and acceptance checkpoint
+
+[Lab UI build job](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49095953302/job/151022848485) PASS; [artifact 16668721028](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49095953302/artifacts/16668721028), 29,317,688 bytes, ZIP SHA-256 `620ebc399b6ca6fa05457756b9488f1bf49a138843b53fdff5a8c98b2522acf5`. Built from exact 4fd422e, twice independently on hosted Linux with 13 hash-locked Windows wheels. Standalone Agent Lab ZIP and nested ZIP identical; checked CRC, manifest and 112 entries excluding manifest. The package hashes match existing r33 exactly:
+
+| Package | SHA-256 |
+|---|---|
+| OpenGuard-Kids-Agent-Lab-4fd422e-cp313-win-amd64.zip | 6fb37dda17a00c49f4adc33fb5499b8d7f16480abb426c31e1ba8d357aad5a4d |
+| OpenGuard-Kids-Lab-UI-Setup-4fd422e-cp313-x64.pyz | d714cd6ed255830e3b26705d5ea1d43963a2773992a0e0379f5c4ecaee33c30b |
+
+Artifact downloaded into local container, ZIP checksum and both SHA256SUMS verified, `python -I -B ...pyz --check` exit 0. No Windows install, Service registration, package signing or release. This recovers the existing r33 deliverable without making a new product revision.
+
+Additional pinned local tests under socket guard after fixture fix: `test_product_lan.py::test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine`, `::test_absent_device_key_leaves_paired_vault_but_no_runtime`, `::test_lost_runtime_is_not_a_new_device_waiting_for_its_key`: **3 passed in 10.81s**. Combined non-overlapping local selected cases: 335 contract/setup + 2 resolver/journey + 1 Service journey + 3 key/restart = 341 PASS across four completed invocations. The earlier 47 tests overlap; do not add them. Not full regression or physical LAN.
+
+Commit 9f5d522 fixture blob on GitHub verified identical to the local edited blob. [Linux full](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49096300947) and [native Windows three jobs](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49096300693) running at this checkpoint. Prior native e312877 cancelled by concurrency after the fixture fix, not PASS. [SCM e312877](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49095444990) 6/6 PASS; subsequent changes only Linux jobs, evidence and synthetic LAN fixture, no SCM product changes. Original baseline and Codex branch untouched.
+
+### Remaining release blockers, in order
+
+1. Finish the exact updated CI results and repair failures without lowering acceptance criteria.
+2. Owner-reviewed device key delivery and trusted Core host: existing L01 approval explicitly excludes changing HMAC key handoff. Current LAN factory receives a scoped callback in RAM and does not register a Service. Do not invent persistent storage or send master keys; no secrets in UI, logs, Git, or artifacts. The UI kit must not be executed as SYSTEM.
+3. Authorized disposable Windows 10 and 11 x64 Client environments, snapshots, independent administrator and dedicated Standard User; physical isolated LAN to a separately trusted Server. Hosted Windows Server ProductType 3 cannot substitute.
+4. Actual approved native app/network adapters and scope-limited foreground/DNS attribution: current AppController only cooperative owned fixtures; DNS listener and connected-session gate are Lab-only. Implement/review only within approved safety and NT6 boundary; prove normal stop, restoration, lack of impact outside scope, no stealth or anti-uninstall. Existing simulation PASS is not native enforcement.
+5. Complete Core + UI installer with trusted separate paths and integrity; normal uninstall, rollback and recovery verified on both client OSs.
+6. Independent dependency/privacy/security review, then T086/T087 actual measurements, final Spec Kit Analyze/Converge and task/AC reconciliation. Actual client video and final report reflect verified product, no fabricated runtime PASS. 90 tasks, 44 FR/AC and existing official statuses remain unchanged.
+
+No main/Codex branch edits, production deployment, real-child data or OpenAI API key. Work performed: actual local checkout, restored CI, offline locked environment, local regression and test fixture fix, recovered UI package. Product delivery remains blocked by the conditions above.
