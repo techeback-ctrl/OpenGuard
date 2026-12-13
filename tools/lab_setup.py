@@ -29,6 +29,15 @@ SERVICE = re.compile(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?")
 RESERVED = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", re.I)
 
 
+class ReadOnlySetupFile(PermissionError):
+    """Removal must not clear Windows file attributes on the user's behalf."""
+
+
+def check_removal(info):
+    if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_READONLY:
+        raise ReadOnlySetupFile("Read-only file in Lab installation")
+
+
 def valid_member(name):
     if not isinstance(name, str):
         return False
@@ -147,7 +156,7 @@ def inspect_entry(path, key, kind, allowed):
     return actual
 
 
-def inventory(root, allowed=None, *, locked_receipt=False):
+def inventory(root, allowed=None, *, locked_receipt=False, removing=False):
     check_parent(root)
     if attributes(root) != "directory":
         raise ValueError("Invalid Lab root")
@@ -161,6 +170,8 @@ def inventory(root, allowed=None, *, locked_receipt=False):
             if locked_receipt and key == RECEIPT:
                 continue  # Already checked via the exclusive handle.
             kind = attributes(path)
+            if removing and kind == "file":
+                check_removal(path.lstat())
             if key == RECEIPT:
                 if kind != "file":
                     raise ValueError("Invalid receipt")
@@ -221,12 +232,14 @@ def windows_receipt(path):
 
 
 @contextmanager
-def exclusive_use(root, entries, written):
+def exclusive_use(root, entries, written, *, removing=False):
     path = root / RECEIPT
     check_parent(path)
     if attributes(path) != "file":
         raise ValueError("Invalid receipt")
     before = path.lstat()
+    if removing:
+        check_removal(before)
     fd = windows_receipt(path) if os.name == "nt" else os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as receipt:
         if os.name != "nt":
@@ -237,16 +250,18 @@ def exclusive_use(root, entries, written):
         if (not os.path.samestat(current, before) or current.st_nlink != 1
                 or not stat.S_ISREG(current.st_mode) or receipt.read() != written):
             raise ValueError("Lab receipt changed")
-        if inventory(root, entries, locked_receipt=os.name == "nt") != entries:
+        if removing:
+            check_removal(current)
+        if inventory(root, entries, locked_receipt=os.name == "nt", removing=removing) != entries:
             raise ValueError("Lab directory changed")
         yield fd
 
 
 def remove_owned(root, entries, written):
     require_receipt(root, written)
-    guard = exclusive_use(root, entries, written) if written is not None else nullcontext()
+    guard = exclusive_use(root, entries, written, removing=True) if written is not None else nullcontext()
     with guard:
-        if written is None and inventory(root, entries) != entries:
+        if written is None and inventory(root, entries, removing=True) != entries:
             raise ValueError("Lab directory changed before rollback")
         remove_files(root, entries)
     require_receipt(root, written)
@@ -347,25 +362,36 @@ def materialize(base, name, raw):
         raise ValueError("Local directory required")
     for part in name.split("/")[:-1]:
         folder /= part
-        folder.mkdir(exist_ok=True)
         if attributes(folder) != "directory":
             raise ValueError("Invalid Lab destination")
     with path.open("xb") as stream:
         stream.write(raw)
 
 
-def copy_sources(root, data, runtime):
+def verified_runtime(root, runtime):
     before = inventory(root, allowed_tree(runtime))
     verify_interpreter(root, before, runtime)
     if (root / RECEIPT).exists():
         raise ValueError("Unexpected receipt")
-    expected = before | allowed_tree(source_layout(data))
-    for name, raw in data.items():
-        if name.startswith(("agent/", "shared/")) or name == CATALOG:
-            materialize(root / SITE, name, raw)
-    if inventory(root, expected) != expected:
+    return before
+
+
+def copy_sources(root, data, prepared):
+    # Commit ownership in memory only after each exclusive create succeeds.
+    sources = source_layout(data)
+    folders = [key for key, value in allowed_tree(sources).items() if value is None]
+    for key in sorted(folders, key=lambda name: name.count("/")):
+        if key not in prepared:
+            path = root / key
+            check_parent(path)
+            path.mkdir()
+            prepared[key] = None
+    for key, checksum in sources.items():
+        name = key.removeprefix(SITE)
+        materialize(root / SITE, name, data[name])
+        prepared[key] = checksum
+    if inventory(root, prepared) != prepared:
         raise ValueError("Unexpected changes during copy")
-    return expected
 
 
 def rollback(root, prepared, written):
@@ -386,11 +412,14 @@ def install(root, data, *, provision=provision_runtime, probe=probe_runtime):
     written = None
     try:
         with tempfile.TemporaryDirectory(dir=root.parent, prefix=".ogk-wheels-") as tmp:
+            (Path(tmp) / "wheels").mkdir()
+            (Path(tmp) / LOCK).parent.mkdir()
             for name, raw in data.items():
                 if name.startswith("wheels/") or name == LOCK:
                     materialize(Path(tmp), name, raw)
             provision(root, Path(tmp) / "wheels", Path(tmp) / LOCK)
-        prepared = copy_sources(root, data, runtime)
+        prepared = verified_runtime(root, runtime)
+        copy_sources(root, data, prepared)
         probe(root)
         if prepared != inventory(root, prepared):
             raise ValueError("Unexpected changes during validation")

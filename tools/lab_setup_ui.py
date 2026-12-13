@@ -1,5 +1,6 @@
 """Interactive per-user setup. Operates only on the UI files in one fixed Lab folder."""
 from concurrent.futures import ThreadPoolExecutor
+import errno
 import os
 from pathlib import Path
 import sys
@@ -84,12 +85,19 @@ class SetupWindow:
                     "rồi thử lại. Giữ nguyên các tệp đã có.")
         except FileNotFoundError:
             text = "Thiếu tệp cài đặt. Kiểm tra bản cài và môi trường Python."
+        except core.ReadOnlySetupFile:
+            text = ("Có tệp chỉ đọc. Đã dừng trước khi xóa. Giữ nguyên thư mục và nhờ quản trị viên "
+                    "kiểm tra thuộc tính tệp trước khi thử lại.")
         except (BlockingIOError, PermissionError):
             text = ("Tệp đang được sử dụng hoặc thiếu quyền truy cập. Đóng Trạng thái và Góc của em "
                     "ở mọi phiên, rồi thử lại bằng tài khoản đã cài.")
-        except Exception:
-            text = ("Không thể hoàn tất. Kiểm tra đúng bản cài, quyền, tệp thay đổi và các cửa sổ đang mở. "
-                    "Nếu còn tệp sau lỗi hãy giữ nguyên để quản trị viên kiểm tra.")
+        except Exception as error:
+            if isinstance(error, OSError) and error.errno == errno.ENOSPC:
+                text = ("Không đủ dung lượng đĩa. Nếu còn thư mục cài đặt, hãy giữ nguyên để quản trị viên "
+                        "kiểm tra. Nếu không, hãy giải phóng dung lượng rồi thử lại.")
+            else:
+                text = ("Không thể hoàn tất. Kiểm tra đúng bản cài, quyền, tệp thay đổi và các cửa sổ đang mở. "
+                        "Nếu còn tệp sau lỗi hãy giữ nguyên để quản trị viên kiểm tra.")
         self.notice.configure(text=text)
         self.future = None
         for button in self.buttons:

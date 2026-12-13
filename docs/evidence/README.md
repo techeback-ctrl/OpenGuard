@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Phục hồi khi cài và gỡ giao diện
+
+[Gói r19 và biên bản](windows-agent-package/README.md#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi) gồm bước thử lại sau khi sao chép bị gián đoạn và kiểm tra tệp chỉ đọc. Đã thử mã nhúng với pip ngoại tuyến, launcher và thuộc tính Windows mô phỏng. Còn chờ [bài thử trên Client](../../tests/lab/test_runtime.py) và cài/gỡ sản phẩm đầy đủ.
+
 ## P2 và P3 bàn giao · Thông báo khởi động
 
 [Trạng thái và quyền lấy mẫu](windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) ở ba kích thước cửa sổ Tk trên macOS. [Bản r18](windows-agent-package/README.md#bản-r18-thông-báo-khi-mở-trạng-thái) có cùng thông báo trong gói thử. Còn chờ nghiệm thu Windows 10/11 và tự dừng Core Service.

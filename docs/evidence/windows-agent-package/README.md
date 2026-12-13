@@ -2,9 +2,55 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r19 phục hồi khi sao chép bị gián đoạn
+
+**Bản thử cho VM được cấp quyền.** [Phục hồi khi cài hoặc gỡ giao diện gặp lỗi](#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi) giúp người dùng thử lại khi bước sao chép thất bại và dừng trước khi xóa nếu có tệp chỉ đọc. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+
+| Tệp ngoài Git | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r19.pyz` | 14.644.176 | `4ce22cba5f327357706caa2d91f1148620168427216991c88faffcde6059ab5e` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r19.zip` | 14.636.083 | `8b68d4865ca3e9fd946e9e284057b3b46904653c5e35888da5bd12495839dc46` |
+
+Ngày 13-12-2026 giờ Việt Nam, dựng hai lượt trên macOS khớp từng byte, CRC, manifest, ZIP nhúng, 95 tệp dự án và 13 wheel. Lệnh `--check` trả 0, yêu cầu cài trên macOS và `--admin` đều trả 2. [Thử pip ngoại tuyến](#kiểm-tra-cài-gỡ-ngoại-tuyến) với launcher mô phỏng, xác minh 1.778 tệp và 197 thư mục, gỡ sạch cây thử. Chưa cài trên Windows Client, chưa triển khai Service hay ký phát hành.
+
+#### Phục hồi khi cài hoặc gỡ giao diện gặp lỗi
+
+**P3 bàn giao · PARTIAL.** T002, T009/T020 và T086, phần cài giao diện của FR/AC-008 và 042, I-01, M02 và 2D.2-29. Ngày 13-12-2026 giờ Việt Nam, từ [f17b509](https://github.com/techeback-ctrl/OpenGuard/commit/f17b509e43a8562a45d3ea4670928eae0a6ecf3b) trên nhánh `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pip 26.1.1, pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi).
+
+**Sao chép bị gián đoạn.** Trước đây, trình cài chỉ nhận danh sách tệp sau khi chép xong toàn bộ mã. Khi không tạo được tệp thứ hai, thư mục còn dở, không có biên nhận để gỡ và không thể cài lại. [Mã cài đặt](../../../tools/lab_setup.py) nay kiểm tra cây Python trước khi sao chép. Danh sách trong RAM chỉ bổ sung thư mục sau khi tạo riêng thành công và mã băm từ gói tin cậy sau khi đóng tệp vừa ghi. Trước khi hoàn tác, so lại mọi đường dẫn và nội dung với danh sách đó. Không nhận một tệp chưa ghi thành công kể cả khi cùng tên, cùng nội dung. Khi có dữ liệu lạ, tệp dở, sửa đổi, thiếu tệp hoặc biên nhận không mong đợi, giữ nguyên cây để kiểm tra.
+
+**Tệp chỉ đọc.** [Windows từ chối xóa tệp chỉ đọc](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-deletefilew#remarks). Nếu chỉ biên nhận bị đánh dấu, phiên bản trước có thể phát hiện lỗi sau khi đã xóa toàn bộ ứng dụng. Trước thao tác xóa đầu tiên, kiểm tra [FILE_ATTRIBUTE_READONLY](https://docs.python.org/3.13/library/stat.html#stat.FILE_ATTRIBUTE_READONLY) của các tệp thường. Khi có biên nhận, kiểm tra cả trước khi giữ khóa và qua handle đang giữ. Vẫn có thể kiểm tra bản cài. Không sửa cờ hay ACL. [Giao diện](../../../tools/lab_setup_ui.py) báo riêng lỗi chỉ đọc và lỗi hết dung lượng, không in đường dẫn riêng hay kết luận đã dọn khi chưa chắc chắn.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | [18 lỗi, 10 đạt](../../../tests/unit/test_setup_recovery.py) trong 3,03 giây. Có 12 ca còn thư mục khi không tạo được tệp hoặc thư mục và 6 ca chưa phát hiện tệp chỉ đọc trước khi xóa. |
+| Sửa lần đầu | 28 lỗi trong 0,37 giây. Khi tách bước tạo thư mục, thiếu thư mục tạm chứa tệp khóa phụ thuộc nên chưa đến bước sao chép mã. |
+| GREEN | Sau khi tạo riêng cả hai thư mục tạm, 28/28 đạt trong 2,89 giây. |
+| RED bổ sung | Thông báo khi hết dung lượng chưa chỉ cách xử lý. 1 lỗi, 2 đạt, 28 không chọn trong 0,17 giây. |
+| GREEN bổ sung | 31/31 đạt trong 0,62 giây. |
+| Hồi quy nhóm | 177 đạt và 1 bỏ qua trong 2,34 giây. Bài thử mới yêu cầu Windows Client. |
+| Hồi quy đầy đủ | 1.338 đạt, không lỗi, 32 bỏ qua trong 283,75 giây, mã 0. Có 30 ca cần Windows và 2 ca cần trình duyệt Linux cô lập. Chạy lại riêng 5 kiểm tra Spec Kit và truy vết đều đạt trong 0,53 giây. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_recovery.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_recovery.py -k 'io_error or installation_checks' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_recovery.py tests/lab/test_runtime.py tests/unit/test_setup_preflight.py tests/unit/test_setup_lifecycle.py tests/unit/test_setup_ownership.py tests/unit/test_lab_setup.py tests/unit/test_agent_bundle.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=no --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no
+```
+
+**Thử gói đã dựng.** Kiểm tra gói được thực hiện trên hai cây tạm. Mã từ checkout hoàn tất cài, xác minh và gỡ. Mã nạp trực tiếp từ zipapp dùng pip ngoại tuyến với 13 wheel đã khóa và trình chạy trơ. Cả hai lần tạo môi trường của lượt thứ hai có 1.872 mục trước khi chép mã, không có đường dẫn lạ hay sai băm. Lần đầu, gây lỗi ENOSPC trước tệp nguồn thứ hai, kiểm tra không còn cây vừa tạo. Lần sau, cài lại cùng đích, xác minh 1.778 tệp và 197 thư mục. Mô phỏng thuộc tính chỉ đọc trên biên nhận, kiểm tra từ chối gỡ và mọi nội dung vẫn khớp. Bỏ mô phỏng, gỡ lại thành công. Không chạy mã nhị phân Windows.
+
+**Cửa sổ cài đặt.** Trên CPython 3.11.16 với Tk 9.0, nạp trực tiếp giao diện từ zipapp r19 đã kiểm tra băm. Thay hàm thực hiện thao tác bằng hai lỗi tổng hợp để thử thông báo trên cửa sổ thật, không cài vào máy. Trong cửa sổ 517 × 338, hai thông báo hết dung lượng và tệp chỉ đọc đều vừa vùng 469 × 36. Kích thước Tk yêu cầu lần lượt là 436 × 36 và 457 × 36. Cả bốn nút đều hoạt động trở lại sau khi nhận lỗi. Không có đường dẫn trong thông báo hay lỗi callback.
+
+[Kiểm thử Client](../../../tests/lab/test_runtime.py) yêu cầu quyền Lab, Standard User, Windows Client, CPython 3.13 x64, gói cục bộ có mã băm được cấp riêng và ba mô-đun trình cài khớp checkout. Trên macOS, chỉ gọi phần kiểm tra gói của bài này. R19 trả về 108 mục. Từ chối băm ngắn, băm sai, đường dẫn tương đối và r18 có băm hợp lệ nhưng khác mã cài đặt. [Quy trình Client](../../windows-agent-handover.md#verify-recovery-in-a-disposable-client-vm) kiểm tra cả tạo venv, thử lại sau lỗi, kiểm tra nhập thư viện và thuộc tính thật của chính biên nhận thử, trong thư mục riêng của pytest.
+
+SHA-256 danh sách băm bốn tệp Python thay đổi theo thứ tự LC_ALL=C là `cdada547b377c6b4bb372c1041a5069d9369a2ff0fcf7cdc3e08117192bc5df7`. Tối đa 455 dòng/tệp, 37 dòng/hàm. Wheel dự án khớp 180 tệp, SHA-256 `82668ad1614f64bb80ca6ab0fae82e5e1c28b589055d84c73a74993e8be9f1fc`.
+
+**Windows Client NOT RUN.** Chưa có bằng chứng xử lý mất điện, lỗi trước khi xác minh venv, tệp viết dở, khóa phát sinh sau bước kiểm tra hoặc thay đổi đồng thời trong khi xóa trên Windows. Không bảo đảm gỡ nguyên tử. Vẫn cần thử tương tác ở LocalAppData, Core Service, ACL, liên máy, khôi phục mạng và đánh giá độc lập. Không tự thay đổi quyền, cài đặt lên máy thật hoặc đóng gate.
+
 ### Bản r18 thông báo khi mở Trạng thái
 
-**Bản thử cho VM được cấp quyền.** [Lời nhắc cho trẻ](../windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) hiển thị cả khi chưa ghép nối. Giao diện kiểm tra lại bố cục và biểu tượng trước và sau khi lấy mẫu. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+**Bản r18 đã được thay thế bằng r19.** [Lời nhắc cho trẻ](../windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) hiển thị cả khi chưa ghép nối. Giao diện kiểm tra lại bố cục và biểu tượng trước và sau khi lấy mẫu. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
 
 | Tệp ngoài Git | Byte | SHA-256 |
 |---|---:|---|
@@ -301,8 +347,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r18.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r18.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r19.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r19.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 

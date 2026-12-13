@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Phục hồi khi cài hoặc gỡ giao diện gặp lỗi
+
+P3 bàn giao, T002, T009/T020 và T086, FR/AC-008 và 042. Sau khi xác minh cây Python riêng, theo dõi trong RAM những thư mục tạo mới và tệp nguồn đã ghi thành công. Nếu lỗi khi sao chép, chỉ hoàn tác khi khớp trọn cây đã biết và trạng thái biên nhận. Giữ nguyên khi có thay đổi ngoài dự kiến, kể cả tệp dở, thư mục lạ, liên kết hay biên nhận không thuộc lượt cài. Không suy quyền sở hữu từ tên đường dẫn hoặc danh sách trong biên nhận.
+
+Trước lần xóa đầu tiên khi gỡ hoặc hoàn tác, kiểm tra thuộc tính chỉ đọc của tệp thường, kể cả biên nhận nếu đã ghi. Khi gặp thuộc tính này, dừng và giải thích cách xử lý, không tự sửa thuộc tính hay ACL. Kiểm tra và mở giao diện chỉ đọc không bị cấm bởi thuộc tính này. Giữ khóa độc quyền, xác minh nội dung và điều kiện Standard User. Phạm vi là cây giao diện của một tài khoản, không bao gồm Service, dữ liệu quản lý hoặc cấu hình mạng.
+
 ## Thông báo khi mở Trạng thái
 
 NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Mỗi lần mở Status UI Lab, hiển thị một thông báo trong cửa sổ chính trước phần ghép nối. Nêu điều kiện ghi nhận, dữ liệu hoạt động mẫu, nơi xem báo cáo và gửi yêu cầu. Không mở hộp thoại chặn tương tác, thay đổi đồng ý hoặc ghi sự kiện. Việc mở cửa sổ không xác nhận Core đã khởi động, có kết nối hay đã áp dụng hạn chế.
