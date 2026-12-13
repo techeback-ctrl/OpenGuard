@@ -1,5 +1,42 @@
 # P1 bàn giao — Khởi tạo gia đình trong Lab
 
+## Ghép máy khi hồ sơ trùng biệt danh
+
+**P1 và P4 bàn giao · PARTIAL.** T010/T021, T011/T022, T077/T084, T086. FR/AC-009, 041 và 034. M03, M12, Q4-B/C, 2D.1-05/06, 2D.3-14. Ngày 13-12-2026 (UTC+7), từ [b67bad9](https://github.com/techeback-ctrl/OpenGuard/commit/b67bad90204d49bc67cd049933f1c4341aa83f81) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64, CPython 3.14.5, pytest 9.2.0, Chrome headless cục bộ. Dùng DB SQLite tạm, HTTPS loopback, tài khoản và hồ sơ tổng hợp. Không dùng dữ liệu trẻ.
+
+### Điều thay đổi
+
+[Biệt danh](../../../server/templates/profile_form.html) giúp phụ huynh nhận ra hồ sơ. Hai hồ sơ có thể cùng tên. [Bước xác nhận](../../../server/templates/dashboard.html) nay gắn ô đồng ý với cả tên và mã hồ sơ. [Mã giao diện](../../../server/static/dashboard.js) hiển thị tên theo chiều chữ riêng và luôn ghi đầy đủ mã hồ sơ ở dòng riêng. Nếu không đọc được tên, chỉ hiện mã. Không suy ra mã từ chữ trong biệt danh.
+
+Ví dụ hai hồ sơ đều tên **Mây Xanh 27**. Với hồ sơ mẫu mang mã ngắn **27**, trang cũ bỏ dòng mã vì tìm thấy chuỗi “27” trong tên. Chọn hồ sơ còn lại vẫn phải xác nhận đồng ý lại. [Bài thử](../../../tests/integration/test_pairing_labels.py) tạo hai hồ sơ mới cùng tên qua API có phiên xác thực và thêm hai dòng mẫu trực tiếp trong DB cho mã ngắn và tên không đọc được. Chỉ thiết bị ở hồ sơ đã chọn được ghép. Dùng lại mã ghép bị từ chối. Kiểm kê JSON và nhật ký tạo hai hồ sơ không chứa biệt danh. Mỗi mục chỉ ghi trạng thái mới là đã tạo, cùng các trường kiểm toán hiện có.
+
+### Kết quả thực thi
+
+| Bước | Kết quả |
+|---|---|
+| RED | 3 lỗi trong 8,95 giây. Chưa giải thích biệt danh, không có dòng mã riêng khi tên chứa mã và thiếu phần tử tách chiều chữ của biệt danh. |
+| GREEN | 3/3 đạt trong 20,34 giây. Thêm kiểm tra hai chiều rộng, nội dung kiểm kê sau giải mã JSON và việc xóa lựa chọn cũ. |
+| Hồi quy liên quan | 96/96 đạt trong 84,69 giây. Có Chrome ở 320 × 640, 390 × 844 và 1.366 × 768, HTTPS, chuyển tài khoản, ghép mã một lần, thu hồi, xem lịch sử và kiểm tra hợp đồng. |
+| Wheel | Dựng và cài thử ngoại tuyến. 184 tệp khớp. SHA-256 `bb7bb5ef0d97f09831c4aa4ffb3ff7eb2b313a59c2660d0a02c569a7e2501bc3`. Hai cảnh báo bỏ qua biên dịch bytecode khi chạy với -B. |
+| Kiểm tra giao diện | Sau thao tác chuột, tên, mã hồ sơ và ô đồng ý cùng nằm trong vùng nhìn thấy trên cả ba kích thước. Ở lần chụp minh họa, không có mã ghép được tạo. Hai ảnh chỉ chứa giao diện và thông tin mẫu. |
+| Hồi quy đầy đủ | **1.703 đạt, 0 lỗi, 34 bỏ qua** trong 565,62 giây, mã 0. Có 32 ca cần Windows và hai ca cần Linux cô lập. Không cộng dồn với các lượt trên. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_pairing_labels.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_pairing_labels.py tests/integration/test_ownership.py tests/integration/test_dashboard_session.py tests/integration/test_dashboard_browser.py tests/integration/test_parent_auth_browser.py tests/integration/test_enrollment.py tests/integration/test_device_revocation.py tests/integration/test_audit.py tests/integration/test_audit_browser.py tests/integration/test_server_lan_flow.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py tests/contract/test_privacy_inventory.py -ra --tb=short --show-capture=no
+node --check server/static/dashboard.js
+python -I -B tests/lab/check_installed_wheel.py "$PYTHON_BUILDER"
+python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách `shasum -a 256` cho ba tệp giao diện và tệp kiểm thử theo thứ tự LC_ALL=C là `40d3c461835ef912f1c1052bc77e97f4269617a33b5a3ab1a96f3a9c128fad59`. Không thay mã Agent. Đã đối chiếu lại [bộ cài r28](../windows-agent-package/README.md#bản-r28-đối-chiếu-server-từ-trình-cài) với 99 tệp dự án, 13 wheel và ba mô-đun trình cài. Hai video web [báo cáo](../final-product-acceptance.md#video-đối-chiếu-báo-cáo-hai-máy) và [điều khiển](../final-product-acceptance.md#video-web-trong-lab) giữ nguyên SHA-256, lần lượt 393 và 849 khung hình đọc được. Các video quay trước lần sửa này.
+
+Ảnh minh họa lưu ngoài Git. `OpenGuard-Kids-biet-danh-Lab.png` có SHA-256 `caef6ed65522143ef80cc20768f79f215b69c1e990f89cade2e43a403d9d5437`. `OpenGuard-Kids-ghep-ho-so-Lab.png` có SHA-256 `9484c796b58449f6da8915306233d987c319422fd1d45276dfafc2807eedd3f6`. Mã 27 là mã hồ sơ mẫu ngắn được đặt sẵn cho phép thử, khác mã ghép thiết bị. Script chụp vùng hiển thị có SHA-256 `0771c5e92f87b6bcacca6673fdb6fd5b4b40897d94676f1fdf9bf046bcbfb78c`.
+
+**Đối chiếu Spec Kit.** Đã kiểm tra đường dẫn tính năng, 90 task, 44 cặp FR/AC, 41 MUST với 310 liên kết tới 114 tệp kiểm thử và 80 trường của 15 thực thể. Giữ nguyên T005 và T006 đã đánh dấu. Không có đường dẫn kiểm thử dự kiến bị thiếu trong T001–T087. Toàn bộ 1.737 ca được thu thập từ 147 tệp. Giữ T001/QA06 và T087 mở.
+
+**Giới hạn.** [Hợp đồng ghép](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#phân-biệt-biệt-danh-và-mã-hồ-sơ-khi-ghép-máy) giữ nguyên phạm vi dữ liệu. Chưa cho phép sửa tên hoặc lưu biệt danh cũ và mới trong lịch sử. Còn kiểm tra trên hai thiết bị độc lập, Windows 10/11 x64, trình đọc màn hình, vòng đời khóa và đánh giá riêng tư độc lập. Không đóng task hoặc gate.
+
 ## Khi quay lại thẻ quản lý gia đình
 
 **P1 và P4 bàn giao · PARTIAL.** T013/T024, T011/T022, T010/T021, T061/T069 và T086. FR/AC-037, 041, 009 và 043, Q4-A/C, M12, 2D.3-27 và 2D.3-28. Từ [e58aae9](https://github.com/techeback-ctrl/OpenGuard/commit/e58aae93a0466515ae5711ea9c03fd8624b310b2) trên `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64, CPython 3.14.5, pytest 9.2.0, Chrome headless với hồ sơ tạm, SQLite WAL, HTTPS loopback. Chỉ dùng tài khoản, trẻ và thiết bị giả lập.

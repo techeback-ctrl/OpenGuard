@@ -54,8 +54,13 @@
     clearRevocations();
     clear();
     child = button.dataset.pairChild;
-    const label = button.closest("section").querySelector("h2").textContent;
-    target.textContent = label.includes(child) ? label : label + " · Mã hồ sơ " + child;
+    const label = button.closest("section").querySelector("[data-profile-label]");
+    if (label) {
+      const name = document.createElement("bdi");
+      name.textContent = label.textContent;
+      target.append(name, document.createElement("br"));
+    }
+    target.append("Mã hồ sơ " + child);
     panel.hidden = false;
     controls();
     consent.focus();

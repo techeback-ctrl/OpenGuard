@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Phân biệt biệt danh và mã hồ sơ khi ghép máy
+
+P1 và P4 bàn giao. T010/T021, T011/T022, T077/T084, T086. FR/AC-009, 041 và 034. M03, M12, Q4-B/C. Biệt danh giúp phụ huynh nhận ra hồ sơ và có thể trùng. Trước khi lấy xác nhận ghép, hiện riêng mã hồ sơ đầy đủ do Server cung cấp, kể cả khi biệt danh chứa chính mã này hoặc không đọc được biệt danh. Gắn phần đối chiếu với ô xác nhận đồng ý. Khi đổi hồ sơ, xóa lựa chọn và kết quả cũ. Gửi đúng mã hồ sơ đã chọn, Server kiểm tra lại quyền sở hữu.
+
+Chỉ cho phép tạo hồ sơ như hiện tại. Không thêm chức năng đổi biệt danh, không đổi mã, đường cấp quyền hay thời hạn lưu. Không đưa biệt danh vào yêu cầu cấp mã ghép, dữ liệu kiểm kê JSON, lịch sử hoặc đầu ra chẩn đoán.
+
 ## Đối chiếu DNS trong một phiên Windows
 
 P2 và P3 bàn giao. T009/T020, T045/T050, T086. FR/AC-008, 042 và 023. Q3, Q4-I, 2D.2-29. Sau kiểm tra quyền Lab, lấy mốc DNS ngay trước thao tác trên máy. Client cần đúng Windows 10/11 x64, Standard User và bộ cài đã đối chiếu. Ca SCM giữ điều kiện riêng trên runner dùng một lần. Chỉ đọc danh sách máy chủ DNS qua Windows PowerShell hệ thống, lệnh cố định, có thời hạn. Không chạy PowerShell từ PATH, không đổi cấu hình, không truy vấn tên miền.

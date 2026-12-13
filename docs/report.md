@@ -31,6 +31,8 @@ Khi Service khởi động lại trong lúc ghép nối, cửa sổ có thể v�
 
 ### 2.2. Luồng dữ liệu
 
+Biệt danh là tên phụ huynh nhìn thấy trên trang quản lý. Hai hồ sơ có thể cùng tên. Khi ghép máy, phụ huynh [đối chiếu mã hồ sơ](evidence/family-onboarding/README.md#ghép-máy-khi-hồ-sơ-trùng-biệt-danh) và xác nhận đồng ý cho đúng hồ sơ. Mã ghép nối dùng một lần là giá trị khác, chỉ nhập trên thiết bị cần ghép. Nhật ký tạo hồ sơ ghi nhận hồ sơ đã được tạo, không sao chép biệt danh.
+
 Sau khi cài giao diện, người dùng có thể [đối chiếu Server ngoại tuyến](evidence/windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến). Cửa sổ đối chiếu IP với SAN, kiểm tra chuỗi chứng chỉ, thời hạn, mục đích sử dụng và SHA-256 của chứng chỉ đích. Cổng chỉ được kiểm tra về định dạng và phạm vi. Không lưu thông tin này vào Core. Để xác nhận kết nối, cần kiểm tra TLS thực giữa hai máy và đối chiếu chứng chỉ mà Server gửi.
 
 Trước khi ghép máy, [Core kiểm tra cấu hình tại chỗ](evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép). Nếu danh sách miền sai, phiên bản cũ có thể dùng mất mã ghép rồi dừng khi tạo hàng đợi sự kiện. Trong phép thử mới, không có yêu cầu nào đến Server khi cấu hình sai. Sau khi sửa tệp, cùng mã còn hạn ghép được đúng một lần. Bước này không xác thực máy chủ từ xa. Mỗi kết nối vẫn cần kiểm tra chứng chỉ, tên hoặc IP đích và dấu vân tay đã cấp trước.

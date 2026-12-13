@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Nhận diện hồ sơ
+
+[Ghép máy khi hồ sơ trùng biệt danh](family-onboarding/README.md#ghép-máy-khi-hồ-sơ-trùng-biệt-danh). Kiểm tra riêng mã hồ sơ, đồng ý và lịch sử bằng trình duyệt trên loopback. Vẫn cần chạy giữa hai thiết bị độc lập.
+
 ## P2 và P3 bàn giao · Mốc so sánh DNS
 
 [Đối chiếu DNS khi cài, gỡ và phục hồi Service](network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ). Kết quả từ dữ liệu tổng hợp. Chưa kiểm tra thay đổi cấu hình hay kết nối thực trên Windows Client.
