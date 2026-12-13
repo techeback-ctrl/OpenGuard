@@ -15,6 +15,8 @@ def visit(browser,url,marker):
     assert result["success"]
     browser.call("Page.navigate",url=url)
     browser.wait("location.href==="+json.dumps(url)+" && document.readyState==='complete' && "+marker)
+    if url.endswith("/ui/parent"):
+        browser.wait("document.querySelector('#dashboard')?.dataset.pairReady==='true' && !document.querySelector('#dashboard').hidden")
 
 
 def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):

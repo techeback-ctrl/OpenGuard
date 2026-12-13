@@ -182,7 +182,8 @@ def test_new_family_mobile_browser(lab, endpoint, tmp_path):
     with Browser(binary, tmp_path/"new-family", tmp_path/"certs"/"server.pem") as browser:
         browser.mobile()
         submit_login(browser, origin)
-        browser.wait("location.pathname==='/ui/parent' && document.readyState==='complete'")
+        browser.wait("location.pathname==='/ui/parent' && document.readyState==='complete' && "
+                     "document.querySelector('#dashboard')?.dataset.pairReady==='true'")
         assert browser.value("!!document.querySelector('form[action=\"/parent/children\"]')")
         browser.value("document.querySelector('[name=alias]').value=" + json.dumps(ALIAS))
         browser.value("document.querySelector('[name=alias]').form.requestSubmit()")

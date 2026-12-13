@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Phiên phụ huynh trên hai thẻ
+
+[Chuyển tài khoản trong khi tải trang hoặc ghép thiết bị](family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) bằng hai tài khoản giả lập. Đối chiếu danh sách mới, kết quả cấp mã đến muộn và trạng thái khi phiên bị từ chối. Không thay phạm vi thu thập biệt danh.
+
 ## P1 và P4 bàn giao · Xác minh thiết bị sau khi ghép
 
 [Thử ghép khi phản hồi sai định danh hoặc bị mất](device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) sau khi Server đã ghi nhận máy. Đối chiếu trên Dashboard, thu hồi riêng máy thử cũ và ghép với sự đồng ý mới. Trạng thái thiết bị đã được kiểm tra qua hai tiến trình giao diện trên cùng máy.

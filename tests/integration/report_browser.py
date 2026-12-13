@@ -33,6 +33,27 @@ def certificate_spki(cert):
     return base64.b64encode(hashlib.sha256(raw).digest()).decode("ascii")
 
 
+def await_debug_port(path, process):
+    def published():
+        nonlocal port
+        if process.poll() is not None:
+            raise AssertionError("browser process exited")
+        try:
+            value, newline, _ = path.read_text(encoding="ascii").partition("\n")
+        except FileNotFoundError:
+            return False
+        if not newline:
+            return False
+        if not value.isdecimal() or len(value) > 5 or not 1 <= int(value) <= 65535:
+            raise AssertionError("invalid browser debug port")
+        port = int(value)
+        return True
+
+    port = None
+    wait_until(published, timeout=40)
+    return port
+
+
 class Browser:
     def __init__(self, binary, profile, cert, *,proxy_port=None):
         self.binary, self.profile, self.cert = binary, profile, cert
@@ -58,11 +79,7 @@ class Browser:
         self.process = subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         self._resources.callback(self._stop_process)
         try:
-            port_file = self.profile/"DevToolsActivePort"
-            wait_until(lambda:port_file.is_file() or self.process.poll() is not None,timeout=40)
-            if self.process.poll() is not None:
-                raise AssertionError("browser process exited")
-            port = int(port_file.read_text().splitlines()[0])
+            port = await_debug_port(self.profile/"DevToolsActivePort", self.process)
             opener = build_opener(ProxyHandler({}))
             with opener.open(f"http://127.0.0.1:{port}/json/list",timeout=5) as result:
                 targets = json.load(result)

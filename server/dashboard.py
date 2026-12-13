@@ -15,6 +15,10 @@ class Dashboard:
     def __init__(self,enrollment,clock=now_us):
         self.enrollment,self.clock = enrollment,clock
 
+    def active_parent(self, session):
+        with closing(connect(self.enrollment.path)) as db:
+            return parent_identity(db, session, self.clock()) is not None
+
     def snapshot(self,session,*,labels=False):
         with closing(connect(self.enrollment.path)) as db:
             db.execute("BEGIN")

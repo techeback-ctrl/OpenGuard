@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Khi quay lại thẻ quản lý gia đình
+
+P1 và P4 bàn giao, T013/T024, T011/T022, T010/T021 và T061/T069. FR/AC-037, 041, 009 và 043. Q4-A/C, M12, 2D.3-27 và 2D.3-28. Khi thẻ quản lý gia đình chuyển sang nền, rời trang hoặc mất mạng, dừng dùng danh sách cũ. Ẩn bảng quản lý, xóa nhãn và biệt danh đang nhập, mã ghép, lựa chọn đồng ý và xác nhận thu hồi. Phản hồi cấp mã đến sau đó không được hiển thị. Nếu Server từ chối quyền cấp mã, ngừng hiển thị hồ sơ của phiên đó.
+
+Khi trở lại thẻ đang trực tuyến, chỉ hiển thị danh sách sau khi tải lại bằng GET đã kiểm tra quyền của phiên hiện tại. Nếu đã đăng xuất, trở về trang đăng nhập. Không tự gửi lại biểu mẫu, thu hồi thiết bị, hủy mã còn hạn hay ghi dữ liệu vào bộ nhớ trình duyệt. Không thay thời hạn, dữ liệu kiểm toán hoặc quyền sửa hồ sơ.
+
+Trước khi hiện trang, kiểm tra phiên lần nữa để xử lý việc đổi tài khoản trong lúc tải mã giao diện. `HEAD /ui/parent` chỉ kiểm tra phiên phụ huynh đang có quyền và đối chiếu đúng một `X-CSRF-Token` của trang với cookie hiện tại. Cần HTTPS, không có chuỗi truy vấn, không lưu cache. Trả 204 khi khớp và 403 khi mất quyền hoặc sai phiên. Không trả nội dung, tạo hồ sơ hoặc gia hạn phiên. Khi không kiểm tra được, ẩn dữ liệu và cho phép tải lại bằng liên kết.
+
 ## Xác minh mã thiết bị trước khi lưu
 
 P1 và P4 bàn giao, T010/T021, T015/T026 và T009/T020, FR/AC-009, 039 và 008, Q4-B, M03, M05, M12. Định danh thiết bị do Server cấp khi ghép là UUIDv4 chuẩn dạng chữ thường có dấu gạch nối như khi cấp khóa chính sách và thu hồi. Core kiểm tra trước khi ghi kho, khi đọc lại và khi làm mới. Không tự sửa chuỗi sai dạng. Giữ nguyên định danh hồ sơ theo quy tắc hiện có. Khi làm mới, mã thiết bị phải khớp cả giá trị đã ghép. Trạng thái đã ghép qua IPC cũng phải có định danh đúng dạng. Không xác nhận kết nối, yêu cầu xác thực lại hoặc báo Core đang chạy khi chưa có liên kết thiết bị. Khi mất mạng hoặc không xác minh được phản hồi, giữ riêng cờ đã ghép theo kho thực tế.

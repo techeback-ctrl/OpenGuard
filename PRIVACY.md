@@ -989,6 +989,9 @@ Parent/child-view own scope; audit from Server, no credentials; retention Q4; no
 | `API.GET_audit.response.new_values` | response | `new_values` | new policy; no secret/activity copies | K |
 
 ### Browser and log inventory
+
+The [family dashboard session check](docs/evidence/family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) uses the existing cookie and CSRF header over HTTPS. The HEAD response has no body or new cookie. The page requires JavaScript to reveal the authorized view. Leaving the tab clears the form, pairing result and profile list. Returning fetches a fresh authorized view. Clearing the screen does not revoke an issued code or change the audit inventory.
+
 | Inventory ID | Data | Processing/storage | Purpose and lifecycle | Protection/authorized access | DM classification |
 |---|---|---|---|---|---|
 | `BROWSER_LOG.Session_ID` | Session ID | browser cookie; server digest | 12h validity, revoke logout; cleanup Q4 | HttpOnly, Secure, SameSite=Lax, scoped session | K |

@@ -18,6 +18,8 @@ from tls_fixture import tls_endpoint
 def navigate(browser,url,selector):
     browser.call("Page.navigate",url=url)
     browser.wait("location.href==="+json.dumps(url)+" && document.readyState==='complete' && document.querySelector("+json.dumps(selector)+")")
+    if url.endswith("/ui/parent"):
+        await_dashboard(browser)
 
 
 def submit_login(browser,origin):
@@ -29,6 +31,7 @@ def submit_login(browser,origin):
 
 def await_dashboard(browser):
     browser.wait("location.pathname==='/ui/parent' && document.readyState==='complete' && document.querySelector('#dashboard')?.dataset.pairReady==='true'")
+    assert browser.value("!document.querySelector('#dashboard').hidden")
     assert browser.value("!document.querySelector('[data-pair-child]').disabled")
 
 

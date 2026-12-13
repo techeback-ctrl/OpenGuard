@@ -1,6 +1,7 @@
 """T086: exercise the driver against a real loopback WebSocket without Chromium."""
 import io
 import json
+from pathlib import Path
 from threading import Event, Thread
 from unittest.mock import Mock
 
@@ -19,13 +20,17 @@ def stub_chromium(monkeypatch, profile, url):
     page = {"type": "page", "webSocketDebuggerUrl": url}
     opener = Mock()
     opener.open.return_value = io.BytesIO(json.dumps([page]).encode())
-    monkeypatch.setattr(report_browser, "build_opener", lambda _: opener)
+    monkeypatch.setattr(report_browser, "build_opener", Mock(return_value=opener))
     return process
 
 
 @pytest.mark.filterwarnings(r"error:connect\(\) must be used as a context manager:DeprecationWarning")
 @pytest.mark.parametrize("fail_startup", [False, True])
 def test_driver_closes_connection_and_process(monkeypatch, tmp_path, fail_startup):
+    exercise_driver(monkeypatch, tmp_path, fail_startup)
+
+
+def exercise_driver(monkeypatch, tmp_path, fail_startup):
     closed = Event()
     calls = []
 
@@ -60,3 +65,21 @@ def test_driver_closes_connection_and_process(monkeypatch, tmp_path, fail_startu
     assert not worker.is_alive()
     assert calls == (["Page.enable"] if fail_startup else
                      ["Page.enable", "Network.enable", "Runtime.enable"])
+
+
+def test_chromium_publishes_port_after_creating_empty_file(monkeypatch, tmp_path):
+    observed = []
+    read = Path.read_text
+
+    def staged(path, *args, **kwargs):
+        if path.name == "DevToolsActivePort":
+            observed.append(True)
+            if len(observed) < 3:
+                return "" if len(observed) == 1 else "123"
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", staged)
+    exercise_driver(monkeypatch, tmp_path, False)
+    assert len(observed) == 3
+    report_browser.build_opener.return_value.open.assert_called_once_with(
+        "http://127.0.0.1:12345/json/list", timeout=5)

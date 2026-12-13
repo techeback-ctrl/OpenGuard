@@ -2,6 +2,7 @@
 from fastapi import Request
 from fastapi.responses import HTMLResponse,Response,RedirectResponse
 
+from server.auth_ui import valid_session_csrf
 from server.dashboard import Dashboard
 from server.dashboard_views import dashboard_page
 from server.enrollment_api import reply
@@ -11,6 +12,15 @@ from server.report_views import ROOT
 
 def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False,auth_enabled=False):
     dashboard = Dashboard(enrollment)
+
+    @app.head("/ui/parent")
+    async def current(request: Request):
+        session = request.cookies.get("session")
+        tokens = request.headers.getlist("x-csrf-token")
+        allowed = (safe(request) and len(tokens) == 1
+                   and valid_session_csrf(enrollment, session, tokens[0])
+                   and dashboard.active_parent(session))
+        return Response(status_code=204 if allowed else 403, headers=HEADERS)
 
     @app.get("/parent/dashboard")
     async def model(request: Request):

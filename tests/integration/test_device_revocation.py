@@ -230,8 +230,13 @@ def check_consent_reset(browser):
     assert not browser.value(box + ".checked")
     browser.value("document.querySelector('.revoke summary').click()")
     browser.value(box + ".click()")
-    browser.value("Object.defineProperty(document,'hidden',{value:true,configurable:true});"
-                  "document.dispatchEvent(new Event('visibilitychange'));delete document.hidden")
+    assert browser.value("(() => {"
+                  "const panel=document.querySelector('.revoke'),box=panel.querySelector('[name=confirmation]');"
+                  "Object.defineProperty(document,'hidden',{value:true,configurable:true});"
+                  "document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;"
+                  "return !box.checked && !panel.open && !panel.isConnected;})()")
+    browser.value("document.dispatchEvent(new Event('visibilitychange'))")
+    browser.wait("document.querySelector('#dashboard')?.dataset.pairReady==='true' && document.querySelector('.revoke')")
     assert not browser.value(box + ".checked")
     assert not browser.value("document.querySelector('.revoke').open")
     browser.value("document.querySelector('.revoke summary').click()")

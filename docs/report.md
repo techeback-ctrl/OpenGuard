@@ -64,6 +64,8 @@ Trong [lần thử liên kết quota với ứng dụng và mạng](evidence/saf
 
 ## 4. Báo cáo, bảo mật và minh bạch
 
+Một máy tính có thể được hai phụ huynh dùng luân phiên. Trong [thử nghiệm hai thẻ](evidence/family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình), một người đang tạo mã ghép thì người kia đăng nhập. Khi trở lại thẻ cũ, trình duyệt chỉ hiện hồ sơ của người vừa đăng nhập. Nếu đã đăng xuất, thẻ cũ trở về trang đăng nhập. Khi tải trang, Dashboard dùng JavaScript để đối chiếu phiên trước khi hiện danh sách. Việc chuyển thẻ xóa nội dung đang nhập và kết quả ghép trên trang. Mã đã được Server cấp vẫn tuân theo thời hạn cũ.
+
 Một lần chỉnh chính sách có thể chứa cả bản cũ và bản mới. Trong [phép thử lịch sử](evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn), một mục như vậy chiếm 138.004 byte, vượt ngưỡng 120.000 byte của danh sách gửi tới thiết bị. Góc của em thông báo mục quá lớn và cho phép chọn **Cũ hơn** để xem hai thay đổi trước đó. Hai giao diện web có quyền vẫn nhận đủ ba mục. Khi thu hồi quyền của thiết bị, lần đọc tiếp theo không hiện nội dung cũ. Cần thử lại trên Windows khi lịch sử thay đổi trong lúc phân trang.
 
 Trong [kiểm thử quyền đọc](evidence/device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị), Server từ chối cấp mã web mới khi hồ sơ đã đổi chủ. Nếu mất biên nhận đồng ý sau khi cấp mã hoặc tạo phiên, Server kiểm tra lại trước khi đổi mã, đọc báo cáo, danh sách yêu cầu và nhật ký. Một thiết bị khác cùng hồ sơ vẫn dùng được nếu còn đủ quyền. Phép thử dùng tài khoản và dữ liệu tổng hợp trên HTTPS cục bộ.
@@ -119,6 +121,7 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [Gỡ giao diện r23](evidence/windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) | Khi mô phỏng tệp bị giữ trước khi gỡ, toàn bộ 1.779 tệp còn nguyên. Lỗi chia sẻ phát sinh sau lần xóa đầu tiên được thử lại một lần sau khi đối chiếu 1.975 mục còn lại. | Cần chạy trên Windows 10/11. Không tiếp tục từ bản cài dở nếu mất tiến trình. Chưa gỡ Core và khôi phục cấu hình mạng. |
 | [Góc của em r24](evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) | Đã mở lại hai mục cũ sau một thay đổi quá lớn. Nút Cũ hơn chỉ chuyển vị trí khi người dùng chọn. | Cần đo trên bản cài, kể cả khi có thay đổi mới trong lúc xem. |
 | [Ghép nối r25](evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) | Phản hồi sai định danh bị từ chối trước khi lưu. Phụ huynh có thể đối chiếu danh sách, xác nhận thu hồi và ghép lại bằng mã mới. | Còn DPAPI, ACL, Service LAN, cấp khóa và phép thử liên máy trên Windows Client. |
+| [Phiên phụ huynh trên hai thẻ](evidence/family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) | 24 bài kiểm tra tập trung đạt. Sau khi thay tài khoản, thẻ cũ không hiện lại nhãn hoặc mã ghép cũ. | Chrome trên macOS, dùng HTTPS cục bộ. Cần kiểm tra khi hai cửa sổ cùng hiển thị và trên thiết bị phụ huynh độc lập. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

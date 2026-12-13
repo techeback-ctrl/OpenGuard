@@ -13,7 +13,7 @@
   const revocations = [...root.querySelectorAll("details.revoke")];
   if (!panel || !target || !consent || !result || !submit || !close || !readiness) return;
 
-  let child = null, busy = false, ready = false, epoch = 0, timer;
+  let child = null, busy = false, ready = false, retired = false, epoch = 0, timer;
   function controls() {
     const usable = ready && !root.hidden && !busy;
     buttons.forEach(button => { button.disabled = !usable; });
@@ -72,6 +72,11 @@
         headers: {"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},
         body: JSON.stringify({child_id:selected,consent_confirmation:true})
       });
+      if (response.status === 401 || response.status === 403) {
+        suspend();
+        return;
+      }
+      if (attempt !== epoch) return;
       if (!response.ok) throw new Error("rejected");
       const value = await response.json();
       if (attempt !== epoch) return;
@@ -90,14 +95,31 @@
     }
   }
   function suspend() {
+    if (retired) return;
+    retired = true;
     ready = false;
+    readiness.hidden = true;
     root.dataset.pairReady = "false";
     root.hidden = true;
     clearRevocations();
     clear();
-    const alias = root.querySelector("[name=alias]");
-    if (alias) alias.value = "";
-    root.querySelectorAll("[data-profile-label]").forEach(node => { node.textContent = ""; });
+    delete root.dataset.csrf;
+    root.querySelectorAll("input").forEach(input => {
+      input.disabled = true;
+      input.value = input.defaultValue = "";
+    });
+    root.querySelectorAll("[data-profile-label],.identifier").forEach(node => { node.textContent = ""; });
+    buttons.length = 0;
+    revocations.length = 0;
+    root.replaceChildren();
+    document.getElementById("dashboard-paused").hidden = false;
+  }
+  let refreshing = false;
+  function resume() {
+    // A different parent can now have a valid cookie in this browser.
+    if (!retired || document.hidden || !navigator.onLine || refreshing) return;
+    refreshing = true;
+    location.replace("/ui/parent");
   }
 
   buttons.forEach(button => button.addEventListener("click", () => selectChild(button)));
@@ -105,20 +127,33 @@
   consent.addEventListener("change", controls);
   submit.addEventListener("click", issue);
   window.addEventListener("pagehide", suspend);
-  window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) resume();
+  });
   window.addEventListener("offline", suspend);
-  window.addEventListener("online", () => location.reload());
+  window.addEventListener("online", resume);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      clear();
-      clearRevocations();
-    }
+    if (document.hidden) suspend();
+    else resume();
   });
 
-  // Publish readiness only after all handlers are attached. The server markup
-  // disables pairing by default, including when this asset cannot execute.
-  ready = true;
-  controls();
-  readiness.hidden = true;
-  root.dataset.pairReady = "true";
+  async function initialize() {
+    if (document.hidden || !navigator.onLine) return suspend();
+    // The account may have changed while this script was loading.
+    try {
+      const response = await fetch("/ui/parent", {
+        method: "HEAD", credentials: "same-origin", cache: "no-store", redirect: "error",
+        headers: {"X-CSRF-Token": root.dataset.csrf}
+      });
+      if (response.status !== 204 || retired || document.hidden || !navigator.onLine) return suspend();
+    } catch (_) {
+      return suspend();
+    }
+    ready = true;
+    root.hidden = false;
+    controls();
+    readiness.hidden = true;
+    root.dataset.pairReady = "true";
+  }
+  initialize();
 })();

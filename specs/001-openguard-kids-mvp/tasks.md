@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P4 bàn giao · T013/T024, T011/T022, T010/T021, T061/T069 và T086.** FR/AC-037, 041, 009 và 043. [Kiểm tra lại phiên khi quay về trang quản lý](../../docs/evidence/family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) và [các ca trên hai thẻ](../../tests/integration/test_dashboard_session.py). Đã kiểm tra riêng thao tác đăng xuất, chuyển tài khoản và phản hồi ghép muộn trong Lab cục bộ. Còn kiểm tra trên thiết bị độc lập và review quyền riêng tư. Giữ nguyên M12 và F4, chưa bật sửa biệt danh.
+
 > **P1 và P4 bàn giao · T010/T021, T015/T026, T009/T020, FR/AC-009, 039 và 008.** [Xác minh mã thiết bị](../../docs/evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) trước khi lưu và sau khi mở lại. Đã thử [phản hồi sai, mất kết nối và đối chiếu sau khi phụ huynh thu hồi](../../tests/integration/test_pairing_identity.py). Chưa chạy trên Windows Client, cấp khóa thực hoặc nghiệm thu độc lập.
 
 > **P4 bàn giao · T077/T084, T017/T028 và T015/T026, FR/AC-034, 044 và 039.** [Đọc lịch sử sau mục quá lớn](../../docs/evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) và [bài kiểm tra phân trang](../../tests/integration/test_audit_pagination.py). Đã đối chiếu dữ liệu tĩnh của web với thiết bị và kiểm tra [khi mất quyền](../../tests/integration/test_child_view_freshness.py). Còn Named Pipe, hai máy Windows và trường hợp có thay đổi đồng thời giữa hai lần đọc.
