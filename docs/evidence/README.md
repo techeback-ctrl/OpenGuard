@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P3 bàn giao · Gỡ giao diện khi Windows đang giữ tệp
+
+[Biên bản r23](windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) ghi kết quả thử từ chối quyền xóa trước khi gỡ và trong lúc gỡ. Chỉ thử lại khi còn giữ khóa của lần gỡ đã xác minh. Hành vi Windows thực và cài gỡ Core còn mở.
+
 ## P1 và P4 bàn giao · Khôi phục sau khi cấp sai khóa
 
 [Đối chiếu khóa khi nhận lô và ghi hoạt động](offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) trong cùng giao dịch. Sau khi phục hồi khóa gốc, gửi lại lô đúng một lần và đối chiếu báo cáo. Xem [giới hạn khi mở lại DB](server-runtime/README.md#khi-mở-lại-cơ-sở-dữ-liệu-lab).

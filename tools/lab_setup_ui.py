@@ -88,6 +88,9 @@ class SetupWindow:
         except core.ReadOnlySetupFile:
             text = ("Có tệp chỉ đọc. Đã dừng trước khi xóa. Giữ nguyên thư mục và nhờ quản trị viên "
                     "kiểm tra thuộc tính tệp trước khi thử lại.")
+        except core.PartialRemovalError:
+            text = ("Việc gỡ giao diện chưa hoàn tất. Một số tệp đã bị xóa. Giữ nguyên phần còn lại "
+                    "và nhờ quản trị viên Lab kiểm tra trước khi cài hoặc gỡ tiếp.")
         except (BlockingIOError, PermissionError):
             text = ("Tệp đang được sử dụng hoặc thiếu quyền truy cập. Đóng Trạng thái và Góc của em "
                     "ở mọi phiên, rồi thử lại bằng tài khoản đã cài.")

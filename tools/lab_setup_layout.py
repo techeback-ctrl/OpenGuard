@@ -1,6 +1,7 @@
 """Trusted CPython and wheel layout for the offline Windows Lab installer."""
 import hashlib
 import io
+import os
 import sys
 import sysconfig
 from functools import lru_cache
@@ -9,6 +10,57 @@ from zipfile import ZipFile
 
 SITE = "Lib/site-packages/"
 GENERATED = object()
+DELETE_ACCESS = 0x00010000
+
+
+@lru_cache(maxsize=1)
+def windows_kernel(loader):
+    from ctypes import wintypes as w
+
+    kernel = loader("kernel32", use_last_error=True)
+    open_file = kernel.CreateFileW
+    open_file.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE]
+    open_file.restype = w.HANDLE
+    return kernel
+
+
+def windows_open(path, access, share, directory=False):
+    """Open an existing entry only. Never set delete-on-close or follow a final reparse point."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    kernel = windows_kernel(ctypes.WinDLL)
+    existing, open_reparse, open_directory = 3, 0x00200000, 0x02000000
+    flags = open_reparse | (open_directory if directory else 0)
+    handle = kernel.CreateFileW(str(path), access, share, None, existing, flags, None)
+    if handle == w.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return kernel, handle
+
+
+def windows_probe(path, directory):
+    """Test current DELETE access and sharing without changing the entry."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    share_read_write_delete = 1 | 2 | 4
+    kernel, handle = windows_open(path, DELETE_ACCESS, share_read_write_delete, directory)
+    if not kernel.CloseHandle(w.HANDLE(handle)):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+def windows_receipt(path, *, removing=False):
+    """Hold the exclusive receipt and check its delete access only for removal."""
+    import msvcrt
+    from ctypes import wintypes as w
+
+    access = 0x80000000 | (DELETE_ACCESS if removing else 0)
+    kernel, handle = windows_open(path, access, 0)
+    try:
+        return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
+    except BaseException:
+        kernel.CloseHandle(w.HANDLE(handle))
+        raise
 
 
 def digest(data):

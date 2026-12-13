@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Gỡ giao diện khi Windows đang giữ tệp
+
+P3 bàn giao, T002, T009/T020 và T086, FR/AC-008 và 042. Trước khi xóa mục đầu tiên, kiểm tra quyền mở để xóa trên thư mục gốc và từng mục đã xác minh của bản cài giao diện Lab. Khi gỡ, kiểm tra quyền này trên chính handle độc quyền của biên nhận. Thao tác Kiểm tra và Mở giao diện chỉ yêu cầu đọc như cũ. Không đặt cờ xóa khi đóng, đổi thuộc tính, sửa ACL, đóng tiến trình khác hay nâng quyền.
+
+Nếu phát sinh xung đột chia sẻ giữa lúc gỡ, chỉ thử lại một lần trong cùng lượt gỡ, khi còn giữ khóa. Trước khi tiếp tục, xác minh lại gốc, biên nhận và toàn bộ phần còn lại với danh sách đã kiểm tra trong RAM, chỉ bỏ mục đã xóa thành công. Không suy quyền từ một biên nhận bị rút gọn, không tự tiếp tục sau khi tiến trình đã dừng và không dùng lại danh sách qua lần chạy khác. Nếu đã xóa một phần và không thể hoàn tất, thông báo rõ, giữ nguyên phần còn lại để quản trị viên kiểm tra. Không thử lại sau khi nhả khóa hoặc trong quá trình hoàn tác chưa có biên nhận.
+
 ## Đối chiếu khóa trước khi ghi hoạt động
 
 P1 và P4 bàn giao, T057/T065, T016/T027, T054/T062, T071/T078 và T075/T082. FR/AC-012, 040, 003, 002, 026 và 029. Q2, Q4-C/E/G/H, M06 và M13. Trong cùng giao dịch ghi, sau khi xác thực quyền và đồng ý, đối chiếu khóa hoạt động với sự kiện còn hạn gần nhất của đúng máy và trẻ. Với subject đã mã hóa, xác thực AES-GCM theo dữ liệu liên kết của bản ghi trong RAM. Khi subject rỗng, dùng HMAC của nội dung đã ghi trên biên nhận sự kiện. Mọi loại cho phép subject rỗng đều có thời điểm bắt đầu bằng ts. Không đọc lịch sử của máy khác hoặc lùi qua mốc xóa để tìm bằng chứng.

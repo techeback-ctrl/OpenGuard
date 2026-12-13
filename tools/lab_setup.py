@@ -10,15 +10,16 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+import time
 from contextlib import contextmanager, nullcontext
 from zipfile import ZipFile
 
 if __package__:
     from .lab_setup_layout import (GENERATED, SITE, PythonSetupError, bootstrap_layout, digest,
-                                   interpreter_layout, wheel_layout)
+                                   interpreter_layout, wheel_layout, windows_probe, windows_receipt)
 else:
     from ogk_setup_layout import (GENERATED, SITE, PythonSetupError, bootstrap_layout, digest,
-                                  interpreter_layout, wheel_layout)
+                                  interpreter_layout, wheel_layout, windows_probe, windows_receipt)
 
 RECEIPT = ".ogk-ui-lab.json"
 LOCK = "requirements/agent-lab-windows-amd64-cp313.lock"
@@ -31,6 +32,15 @@ RESERVED = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?", re.I)
 
 class ReadOnlySetupFile(PermissionError):
     """Removal must not clear Windows file attributes on the user's behalf."""
+
+
+class PartialRemovalError(OSError):
+    """The verified tree is no longer complete. Do not resume from a shortened receipt."""
+
+
+def probe_removal(path, directory):
+    if os.name == "nt":
+        windows_probe(path, directory)
 
 
 def check_removal(info):
@@ -160,6 +170,8 @@ def inventory(root, allowed=None, *, locked_receipt=False, removing=False):
     check_parent(root)
     if attributes(root) != "directory":
         raise ValueError("Invalid Lab root")
+    if removing:
+        probe_removal(root, True)
     pending, entries = [root], {}
     while pending:
         directory = pending.pop()
@@ -177,6 +189,8 @@ def inventory(root, allowed=None, *, locked_receipt=False, removing=False):
                     raise ValueError("Invalid receipt")
                 continue
             entries[key] = inspect_entry(path, key, kind, allowed)
+            if removing:
+                probe_removal(path, kind == "directory")
             if kind == "directory":
                 pending.append(path)
     return entries
@@ -210,27 +224,6 @@ def verify(root, *, trusted):
     return actual
 
 
-def windows_receipt(path):
-    """Open the existing receipt read-only, without sharing or following a reparse point."""
-    import ctypes
-    from ctypes import wintypes as w
-    import msvcrt
-
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    open_file = kernel.CreateFileW
-    open_file.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE]
-    open_file.restype = w.HANDLE
-    read, existing, open_reparse = 0x80000000, 3, 0x00200000
-    handle = open_file(str(path), read, 0, None, existing, open_reparse, None)
-    if handle == w.HANDLE(-1).value:
-        raise ctypes.WinError(ctypes.get_last_error())
-    try:
-        return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
-    except BaseException:
-        kernel.CloseHandle(w.HANDLE(handle))
-        raise
-
-
 @contextmanager
 def exclusive_use(root, entries, written, *, removing=False):
     path = root / RECEIPT
@@ -240,7 +233,7 @@ def exclusive_use(root, entries, written, *, removing=False):
     before = path.lstat()
     if removing:
         check_removal(before)
-    fd = windows_receipt(path) if os.name == "nt" else os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    fd = windows_receipt(path, removing=removing) if os.name == "nt" else os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as receipt:
         if os.name != "nt":
             # POSIX is used only for the synthetic installer tests.
@@ -259,15 +252,45 @@ def exclusive_use(root, entries, written, *, removing=False):
 
 def remove_owned(root, entries, written):
     require_receipt(root, written)
+    remaining = entries.copy()
     guard = exclusive_use(root, entries, written, removing=True) if written is not None else nullcontext()
-    with guard:
-        if written is None and inventory(root, entries, removing=True) != entries:
-            raise ValueError("Lab directory changed before rollback")
-        remove_files(root, entries)
-    require_receipt(root, written)
-    if written is not None:
-        (root / RECEIPT).unlink()
-    root.rmdir()
+    try:
+        with guard as fd:
+            if written is None and inventory(root, entries, removing=True) != entries:
+                raise ValueError("Lab directory changed before rollback")
+            original = root.lstat()
+            try:
+                remove_files(root, remaining)
+            except OSError as error:
+                if fd is None or getattr(error, "winerror", None) != 32:
+                    raise
+                time.sleep(0.1)
+                recheck_removal(root, original, fd, written, remaining)
+                remove_files(root, remaining)
+        require_receipt(root, written)
+        if written is not None:
+            (root / RECEIPT).unlink()
+        root.rmdir()
+    except (OSError, ValueError) as error:
+        if len(remaining) != len(entries):
+            raise PartialRemovalError("Incomplete UI removal") from error
+        raise
+
+
+def recheck_removal(root, original, fd, written, remaining):
+    check_parent(root)
+    if attributes(root) != "directory" or not os.path.samestat(original, root.lstat()):
+        raise ValueError("Lab root changed")
+    if os.name != "nt" and not os.path.samestat(os.fstat(fd), (root / RECEIPT).lstat()):
+        raise ValueError("Lab receipt replaced")
+    with os.fdopen(os.dup(fd), "rb") as receipt:
+        receipt.seek(0)
+        info = os.fstat(receipt.fileno())
+        check_removal(info)
+        if info.st_nlink != 1 or receipt.read(len(written) + 1) != written:
+            raise ValueError("Lab receipt changed")
+    if inventory(root, remaining, locked_receipt=os.name == "nt", removing=True) != remaining:
+        raise ValueError("Lab tree changed during removal")
 
 
 def remove_files(root, entries):
@@ -280,6 +303,7 @@ def remove_files(root, entries):
         if attributes(path) != "file" or digest(path.read_bytes()) != entries[name]:
             raise ValueError("Lab file changed during removal")
         path.unlink()
+        del entries[name]
     for name in sorted(entries, key=lambda n: n.count("/"), reverse=True):
         if entries[name] is None:
             path = root / name
@@ -287,6 +311,7 @@ def remove_files(root, entries):
             if attributes(path) != "directory":
                 raise ValueError("Lab directory changed during removal")
             path.rmdir()
+            del entries[name]
 
 
 def uninstall(root, *, trusted):

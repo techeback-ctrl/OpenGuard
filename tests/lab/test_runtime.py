@@ -82,6 +82,26 @@ def try_read_only_receipt(root, data):
             receipt.chmod(stat.S_IWRITE)
 
 
+def try_shared_file(root, data):
+    """Hold only our fixture's config readable, without sharing delete access."""
+    import win32con
+    import win32file
+
+    before = setup.verify(root, trusted=data)
+    path = root / "pyvenv.cfg"
+    handle = win32file.CreateFile(str(path), win32con.GENERIC_READ,
+                                  win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                                  None, win32con.OPEN_EXISTING, win32con.FILE_ATTRIBUTE_NORMAL, None)
+    try:
+        assert setup.verify(root, trusted=data) == before
+        with pytest.raises(OSError) as error:
+            setup.uninstall(root, trusted=data)
+        assert error.value.winerror == 32
+        assert setup.verify(root, trusted=data) == before
+    finally:
+        handle.Close()
+
+
 @pytest.mark.skipif(not authorized_fixture(), reason="authorized Windows Client with verified UI kit only")
 def test_private_runtime_install_interruption_retry_and_uninstall(tmp_path, monkeypatch):
     setup.require_client()
@@ -96,5 +116,6 @@ def test_private_runtime_install_interruption_retry_and_uninstall(tmp_path, monk
     setup.install(root, data)
     setup.check_runtime(root, trusted=data)
     try_read_only_receipt(root, data)
+    try_shared_file(root, data)
     setup.uninstall(root, trusted=data)
     assert not root.exists() and not list(tmp_path.iterdir())

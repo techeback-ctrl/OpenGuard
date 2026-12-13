@@ -2,9 +2,44 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r23 kiểm tra tệp đang được sử dụng
+
+**Bản thử cho VM được cấp quyền.** [Thử xung đột khi gỡ](#gỡ-giao-diện-khi-windows-đang-giữ-tệp). Kiểm tra trước khi xóa và dừng nếu không xác minh được phần còn lại. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+
+| Tệp ngoài Git | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r23.pyz` | 14.650.853 | `a0813999e1f6aeb3f7bcfc98fdf1727971d357348e564ee6861ccad43ba01ba7` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r23.zip` | 14.642.206 | `c65940bd619947f322fe33c6835612f3326e01c5a225c42c968f5d47a6f4e635` |
+
+Ngày 13-12-2026 giờ Việt Nam, dựng hai lượt trên macOS khớp từng byte, CRC, manifest, ZIP nhúng, 96 tệp dự án và 13 wheel. Lệnh `--check` trả 0, yêu cầu cài trên macOS và `--admin` đều trả 2. [Thử pip ngoại tuyến](#kiểm-tra-cài-gỡ-ngoại-tuyến) với launcher mô phỏng, xác minh 1.779 tệp và 197 thư mục, gỡ sạch cây thử. Chưa cài trên Windows Client, chưa triển khai Service hay ký phát hành.
+
+#### Gỡ giao diện khi Windows đang giữ tệp
+
+**P3 bàn giao · PARTIAL.** T002, T009/T020 và T086, FR/AC-008 và 042, III.8, III.12, I-01. Từ [d8ba317](https://github.com/techeback-ctrl/OpenGuard/commit/d8ba317f0d953bf651fed6f75f6a42e8c2a647d7) trên `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam, macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Chỉ dùng cây thử tạm và tệp giả trong Lab. Chưa chạy trên Windows.
+
+**Phạm vi.** Một tệp có thể đọc được nhưng tiến trình khác chưa cho phép xóa. Trước sửa, khi mô phỏng tình trạng này tại `pyvenv.cfg`, trình gỡ đã xóa các tệp sâu hơn rồi mới gặp lỗi. Biên nhận nguyên vẹn không còn khớp với thư mục. Không thể suy ra các tệp còn lại thuộc bản cài chỉ bằng cách rút ngắn biên nhận.
+
+Theo [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp), [trình gỡ](../../../tools/lab_setup.py) kiểm tra quyền trước lần xóa đầu tiên. [Phần mở tệp](../../../tools/lab_setup_layout.py) yêu cầu quyền DELETE trên mục có sẵn, cho phép chia sẻ đọc, ghi và xóa, đóng từng handle khi kiểm tra xong. Biên nhận được kiểm tra trên chính handle độc quyền. Không đặt cờ xóa khi đóng hoặc sửa thuộc tính. Cách mở thư mục, cờ reparse và chia sẻ theo [Microsoft Learn, CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew). Việc mở thành công không bảo đảm tệp sẽ còn xóa được ở bước sau.
+
+Nếu gặp lỗi chia sẻ 32 sau lần kiểm tra, chờ 100 ms và thử lại tối đa một lần khi còn giữ khóa gốc. Xác minh lại gốc, nội dung biên nhận và toàn bộ phần còn lại với danh sách trong RAM. Chỉ bỏ mục sau khi việc xóa chính mục ấy đã thành công. Không thử lại tự động khi đổi cây, mất quyền, đã nhả khóa hoặc chưa có biên nhận. [Thông báo](../../../tools/lab_setup_ui.py) phân biệt chưa xóa được với đã xóa một phần. Không hứa hoàn tác nếu có sự cố sau lần xóa đầu tiên.
+
+| Lần chạy | Kết quả |
+|---|---|
+| RED · [kiểm thử chia sẻ](../../../tests/unit/test_setup_sharing.py) | 20 lỗi trong 0,40 giây. Có lỗi sau khi đã bắt đầu xóa, thiếu kiểm tra trước, thiếu thông báo đúng trạng thái và thiếu các hàm mở Win32. |
+| GREEN và bổ sung | 20/20 đạt trong 1,27 giây. Thêm bốn ca lỗi khi đóng handle hoặc thay gốc và biên nhận. Kiểm tra cả thay đổi nội dung, mất tệp, tệp lạ, lỗi dai dẳng, thiếu quyền và không tiếp tục từ biên nhận cũ. |
+| Nhóm cài đặt | 209 đạt, 1 bỏ qua trong 6,40 giây. Dùng `python -B -m pytest -p no:cacheprovider -q tests/unit/test_setup_*.py tests/unit/test_{lab_setup,windows_agent_lock,agent_bundle}.py tests/lab/test_runtime.py -ra --tb=short --show-capture=no`. |
+| Hồi quy | `python -B -m pytest -p no:cacheprovider -q tests/unit tests/contract tests/lab -ra --tb=short --show-capture=no` đạt 862, lỗi 0, bỏ qua 3 trong 20,76 giây. Các bài bỏ qua cần Client có giao diện. Không chạy lại toàn bộ tích hợp Server trong lần sửa trình cài này. |
+| Trực tiếp trên r23 | Dùng pip ngoại tuyến với đích cp313 win_amd64 và tệp khởi chạy trơ. Ngắt trước tệp nguồn thứ hai bằng ENOSPC, dọn cây, cài lại. Từ cây cài, chạy `tests/integration/test_{service_binding,child_view_freshness,report_ui}.py`, đạt 60/60 trong 20,18 giây. Cả 86 mô-đun Agent và shared đã nạp từ bản cài. Phụ thuộc thực thi là của macOS, IPC Windows mô phỏng. |
+| Gỡ trực tiếp trên r23 | Biên nhận chỉ đọc hoặc từ chối quyền xóa `pyvenv.cfg` ở bước kiểm tra đều giữ nguyên cây 1.779 tệp và 197 thư mục. Khi mô phỏng lỗi 32 ở lần xóa thứ hai, đối chiếu đúng 1.975 mục còn lại, thử lại một lần và gỡ sạch. Tổng 1.781 lượt gọi unlink tính cả lần bị từ chối và lần xóa biên nhận. |
+| Tk và tính toàn vẹn | Nạp trực tiếp giao diện nhúng trên CPython 3.11, cửa sổ Tk ẩn. Hai thông báo riêng, yêu cầu kích thước 517 × 338, không hiện đường dẫn giả, bốn nút về trạng thái khả dụng. Kiểm tra đầu vào VM nhận đúng 109 mục, từ chối dạng mã băm sai, sai giá trị, đường dẫn tương đối và gói cũ không khớp ba mô-đun. Không kích hoạt bài Client. |
+
+Năm tệp Python dài nhất 480 dòng, hàm dài nhất 40 dòng. SHA-256 của danh sách `shasum -a 256` theo đường dẫn sắp bằng `LC_ALL=C` là `e8450062a87ca6422ea8af63ff0542125f2a9495b762d05709072210d5fb9ade`. Các bộ kiểm thử có phần giao nhau. Không cộng số ca.
+
+**Còn mở.** [Kiểm thử dành riêng cho Client](../../../tests/lab/test_runtime.py) nay giữ tệp cấu hình của chính bản thử ở chế độ đọc, không cho xóa, yêu cầu mã 32 và cây còn nguyên trước khi nhả handle và gỡ lại. Cần chạy theo [hướng dẫn VM](../../windows-agent-handover.md#verify-recovery-in-a-disposable-client-vm) trên cả hai bản Windows. Chưa xác nhận hành vi Win32, thay đổi quyền trong lúc gỡ, gián đoạn nguồn, SCM, gỡ Core, phục hồi mạng hoặc bản cài đầy đủ. Không sửa ACL, không dừng ứng dụng ngoài, không chạy CI hoặc tự duyệt.
+
 ### Bản r22 kiểm tra quyền trước khi trả báo cáo
 
-**Bản thử cho VM được cấp quyền.** [Góc của em](../parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) không nhận báo cáo thuộc thế hệ đã xóa mà Core đã xác minh. Cần dùng cùng phiên bản Core để áp dụng kiểm tra này. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+**Bản r22 đã được thay thế bằng r23.** [Góc của em](../parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) không nhận báo cáo thuộc thế hệ đã xóa mà Core đã xác minh. Cần dùng cùng phiên bản Core để áp dụng kiểm tra này. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
 
 | Tệp ngoài Git | Byte | SHA-256 |
 |---|---:|---|
@@ -380,8 +415,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r22.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r22.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r23.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r23.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 
