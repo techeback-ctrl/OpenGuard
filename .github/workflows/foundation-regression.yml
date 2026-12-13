@@ -111,3 +111,63 @@ jobs:
           path: ${{ runner.temp }}/ogk-wheelhouse/
           if-no-files-found: error
           retention-days: 7
+  lab-ui-package:
+    # Reproduce the existing Lab UI package; never install a service on hosted Linux.
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '1ee76786a76c7e711cf2250a01139f314c39046e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4fd422edb7f24504d5da8adfb9a9c6530a8753cb'
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Build offline UI Lab kit twice from approved lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '4fd422edb7f24504d5da8adfb9a9c6530a8753cb'
+          test "$(git rev-parse HEAD^{tree})" = '67b6002a085156ee14d85f1507037ce3b8142410'
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/tooling/requirements.lock
+          mkdir -p "$RUNNER_TEMP/ogk-win-wheels" "$RUNNER_TEMP/ogk-ui-delivery" "$RUNNER_TEMP/ogk-ui-repeat"
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps --platform win_amd64 --implementation cp --python-version 3.13 --abi cp313 -r requirements/agent-lab-windows-amd64-cp313.lock --dest "$RUNNER_TEMP/ogk-win-wheels"
+          test "$(find "$RUNNER_TEMP/ogk-win-wheels" -name '*.whl' | wc -l)" = 13
+          for target in ogk-ui-delivery ogk-ui-repeat; do
+            python -B -m tools.agent_bundle --wheelhouse "$RUNNER_TEMP/ogk-win-wheels" --output "$RUNNER_TEMP/$target/OpenGuard-Kids-Agent-Lab-4fd422e-cp313-win-amd64.zip"
+            python -B -m tools.agent_bundle --ui-setup --wheelhouse "$RUNNER_TEMP/ogk-win-wheels" --output "$RUNNER_TEMP/$target/OpenGuard-Kids-Lab-UI-Setup-4fd422e-cp313-x64.pyz"
+          done
+          cd "$RUNNER_TEMP/ogk-ui-delivery"
+          for package in *.zip *.pyz; do
+            cmp "$package" "$RUNNER_TEMP/ogk-ui-repeat/$package"
+          done
+          python -I -B OpenGuard-Kids-Lab-UI-Setup-4fd422e-cp313-x64.pyz --check
+          python -I -B - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+          bundle = Path("OpenGuard-Kids-Agent-Lab-4fd422e-cp313-win-amd64.zip")
+          with ZipFile("OpenGuard-Kids-Lab-UI-Setup-4fd422e-cp313-x64.pyz") as setup:
+              assert setup.testzip() is None
+              assert setup.read("payload.zip") == bundle.read_bytes()
+          with ZipFile(bundle) as archive:
+              assert archive.testzip() is None
+              manifest = json.loads(archive.read("MANIFEST.json"))
+              assert manifest["installable"] is False
+              assert len([item for item in manifest["files"] if item["path"].startswith("wheels/")]) == 13
+              assert len(archive.namelist()) == len(manifest["files"]) + 1
+              for item in manifest["files"]:
+                  assert hashlib.sha256(archive.read(item["path"])).hexdigest() == item["sha256"]
+          print("Verified two identical builds, embedded ZIP, manifest and all 13 wheels")
+          PY
+          sha256sum *.zip *.pyz | tee SHA256SUMS
+          printf '%s\n' 'Lab UI only; no Core Service installer, no Windows Client acceptance.' 'Source 4fd422edb7f24504d5da8adfb9a9c6530a8753cb' > SCOPE.txt
+      - name: Upload verified Lab UI package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenGuard-Lab-UI-4fd422e
+          path: ${{ runner.temp }}/ogk-ui-delivery/
+          if-no-files-found: error
+          retention-days: 7
