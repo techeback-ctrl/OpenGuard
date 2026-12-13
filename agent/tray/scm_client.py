@@ -1,7 +1,5 @@
 """Read-only SCM identity discovery; never start, stop or configure a service."""
-import re
-
-from agent.service.ipc import ReportPipeClient, UNAVAILABLE
+from agent.service.ipc import ReportPipeClient, UNAVAILABLE, service_pipe
 from agent.service.quota_ipc import QuotaPipeClient
 from agent.time.quota import safe_stop
 
@@ -35,12 +33,6 @@ def running_pid(name):
         svc.CloseServiceHandle(manager)
 
 
-def service_pipe(name):
-    if not isinstance(name,str) or not re.fullmatch(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?",name):
-        raise ValueError("explicit OGK Lab service name required")
-    return "ogk-report-"+(name.split("-")[-1] if "-" in name else "lab")
-
-
 class ScmReportClient:
     """Resolve PID on each read and reject a reply if SCM identity changed."""
     def __init__(self,name,pipe,*,lookup=running_pid,client=ReportPipeClient):
@@ -60,16 +52,21 @@ class ScmReportClient:
             return UNAVAILABLE.copy()
 
 class ScmQuotaClient(ScmReportClient):
-    def __init__(self,name,pipe,*,lookup=running_pid,client=QuotaPipeClient):
+    def __init__(self,name,pipe,*,lookup=running_pid,client=QuotaPipeClient,confirmed=None):
         super().__init__(name,pipe,lookup=lookup,client=client)
+        self.confirmed = confirmed
+
+    def _current(self, pid):
+        return (self.confirmed is None or self.confirmed() == pid) and self.lookup(self.name) == pid
 
     def observe(self,sample):
         try:
             pid = self.lookup(self.name)
-            if type(pid) is not int or pid<=0:
+            if type(pid) is not int or pid<=0 or (self.confirmed is not None and self.confirmed() != pid):
                 return safe_stop("ipc_unavailable")
-            view = self.client(self.pipe+"-quota",pid).observe(sample)
-            return view if self.lookup(self.name)==pid else safe_stop("ipc_unavailable")
+            channel = self.client(self.pipe+"-quota", pid, before_send=lambda: self._current(pid))
+            view = channel.observe(sample)
+            return view if self._current(pid) else safe_stop("ipc_unavailable")
         except (OSError,ValueError):
             return safe_stop("ipc_unavailable")
 
@@ -106,23 +103,37 @@ class ScmSetupClient(ScmReportClient):
         from agent.service.setup_ipc import SetupClient
 
         super().__init__(name,pipe,lookup=lookup,client=client or SetupClient)
-        self.verified_pid = None
+        self._verified = (None, None)
+
+    @property
+    def verified_pid(self):
+        return self._verified[0]
+
+    def quota_pid(self):
+        pid, phase = self._verified
+        return pid if phase == "running" else None
 
     def _call(self,operation,*args):
         from agent.service.setup_ipc import UNAVAILABLE
 
-        self.verified_pid = None
+        confirmed = (None, None)
         try:
             pid=self.lookup(self.name)
             if type(pid) is not int or pid<=0:
                 return UNAVAILABLE.copy()
-            value=getattr(self.client(self.pipe+"-setup",pid),operation)(*args)
-            if self.lookup(self.name)!=pid:
+            if operation == "pair" and (self._verified != (pid, "waiting") or args[1] is not True):
                 return UNAVAILABLE.copy()
-            self.verified_pid = pid
+            channel = self.client(self.pipe+"-setup", pid, before_send=lambda: self.lookup(self.name) == pid)
+            value = getattr(channel, operation)(*args)
+            if self.lookup(self.name)!=pid or value == UNAVAILABLE:
+                return UNAVAILABLE.copy()
+            phase = "running" if value["paired"] else "waiting"
+            confirmed = (pid, phase if value.get("runtime") == phase else None)
             return value
         except (OSError,ValueError):
             return UNAVAILABLE.copy()
+        finally:
+            self._verified = confirmed
 
     def status(self):
         return self._call("status")

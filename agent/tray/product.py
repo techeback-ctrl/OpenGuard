@@ -112,8 +112,9 @@ class ProductWindow:
 
 def clients_for(service_name):
     pipe=service_pipe(service_name)
-    return SimpleNamespace(setup=ScmSetupClient(service_name,pipe),
-                           quota=ScmQuotaClient(service_name,pipe))
+    setup=ScmSetupClient(service_name,pipe)
+    quota=ScmQuotaClient(service_name,pipe,confirmed=setup.quota_pid)
+    return SimpleNamespace(setup=setup, quota=quota)
 
 
 def main():

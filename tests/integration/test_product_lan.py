@@ -73,7 +73,7 @@ def product(lan, **changes):
         lan.calls.append((device, child))
         return lan.keys.get((device, child))
     config = dict(host=HOST, port=8443, pin=certificate_pin(lan.root).hex(), cafile=lan.root/"ca.pem",
-                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=resolve,
+                  service_name="OpenGuardKidsLab", identity=("synthetic-sid", 1), policy_key_for=resolve,
                   domains=("school.test", "game.test"), synthetic=True, initialize=True)
     return ProductRuntime.for_lan_lab(lan.state, **{**config, **changes})
 
@@ -273,9 +273,9 @@ def lab_ca(tmp_path_factory):
     {"cafile": None}, {"cafile": "ca.pem"}, {"pin": "xyz"}, {"pin": ("0"*64, "0"*64)},
     {"identity": None}, {"identity": ("synthetic-sid",)},
 ])
-def test_explicit_lan_configuration_required_before_vault(tmp_path, lab_ca, change):
+def test_explicit_lan_configuration_required_before_vault(tmp_path, lab_ca, change, synthetic_agent_storage):
     params = dict(host=HOST, port=8443, pin="0"*64, cafile=lab_ca,
-                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
+                  service_name="OpenGuardKidsLab", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
                   domains=("school.test",), synthetic=True, initialize=True)
     with pytest.raises(ValueError):
         ProductRuntime.for_lan_lab(tmp_path, **{**params, **change})
@@ -296,12 +296,13 @@ def test_missing_or_linked_ca_rejected_before_pairing(tmp_path, lab_ca, monkeypa
     {"cafile": "//lab.invalid/ca/cert.pem"}, {"cafile": r"\\?\C:\lab\ca.pem"},
     {"state": r"\\lab.invalid\profile\core"},
 ])
-def test_no_path_probes_before_lab_opt_in_and_local_path_check(tmp_path, lab_ca, monkeypatch, change):
+def test_no_path_probes_before_lab_opt_in_and_local_path_check(
+        tmp_path, lab_ca, monkeypatch, change, synthetic_agent_storage):
     def unexpected_io(*_):
         pytest.fail("unexpected path probe")
 
     params = dict(state=tmp_path, host=HOST, port=8443, pin="0"*64, cafile=lab_ca,
-                  pipe="ogk-report-lan", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
+                  service_name="OpenGuardKidsLab", identity=("synthetic-sid", 1), policy_key_for=lambda *_: None,
                   domains=("school.test",), synthetic=True, initialize=True)
     with monkeypatch.context() as patch:
         patch.setattr(type(lab_ca), "is_symlink", unexpected_io)

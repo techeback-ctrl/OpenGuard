@@ -20,6 +20,8 @@ Trong [phép thử báo cáo theo máy](evidence/parent-child-report-ui/README.m
 
 ### 2.1. Thành phần và ranh giới tin cậy
 
+Khi Service khởi động lại trong lúc ghép nối, cửa sổ có thể vẫn hiển thị thông tin của tiến trình cũ. Trạng thái kiểm tra tiến trình trước khi gửi mã, kiểm tra lại trước khi dùng phản hồi và xóa mã cùng lựa chọn đồng ý nếu mất xác nhận. Góc của em dùng cùng tên Service cho các thao tác đọc và gửi yêu cầu. [Bài thử với mã trong gói cài](evidence/windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) kiểm tra cả ba kênh trên HTTPS cục bộ và Named Pipe mô phỏng. Phép thử Windows còn phải xác minh tài khoản, phiên, quyền truy cập và vòng đời Service.
+
 | Thành phần | Trách nhiệm và mã nguồn | Điểm cần phân biệt khi thử |
 |---|---|---|
 | Dashboard phụ huynh | [Đăng nhập](../server/auth_ui.py), [hồ sơ](../server/profile_ui.py), [chính sách](../server/parent_policy_api.py), [yêu cầu](../server/request_ui.py) và [báo cáo](../server/report_ui.py) | Server kiểm tra phiên, quyền sở hữu ở truy vấn và CSRF khi ghi. Chọn một máy để cấp thêm thời gian. |

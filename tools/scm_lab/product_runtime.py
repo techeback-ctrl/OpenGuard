@@ -1,6 +1,7 @@
 """Dedicated synthetic-only SCM bootstrap; no preissued device token in config."""
 import ssl
 
+from agent.service.ipc import service_pipe
 from agent.service.product import ProductRuntime
 from agent.storage.acl import verify_private
 from shared.pinned_https import PinnedHTTPS
@@ -28,7 +29,7 @@ def product_runtime(root,state,config):
     cafile=root/"ca.pem"
     verify_private(cafile,config["owner"])
     transport=PinnedHTTPS(f"https://localhost:{network['port']}",cafile,network["pin"])
-    pipe="ogk-report-"+config["name"].split("-")[-1]
+    pipe=service_pipe(config["name"])
     upstream=("127.0.0.1",network["dns_lab_port"]) if "dns_lab_port" in network else None
     core = ProductRuntime(state/"product",transport,pipe,(config["sid"],config["session"]),
                           SIGNING_FIXTURE,("school.test",),dns_upstream=upstream,

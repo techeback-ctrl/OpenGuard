@@ -106,6 +106,23 @@ def test_consent_can_be_withdrawn_before_submit():
     panel.worker.submit.assert_not_called()
 
 
+@pytest.mark.parametrize("replacement", [None, 42])
+def test_a_waiting_form_does_not_carry_code_or_consent_to_another_service(replacement):
+    panel = panel_for("ABCDEFGH")
+    panel.client.verified_pid = 23
+    panel.show(WAITING)
+    panel.code.delete.reset_mock()
+    panel.consent.set.reset_mock()
+    panel.show(WAITING)
+    panel.code.delete.assert_not_called()
+    panel.consent.set.assert_not_called()
+    panel.client.verified_pid = replacement
+    panel.show(UNAVAILABLE if replacement is None else WAITING)
+    panel.code.delete.assert_called_once_with(0, "end")
+    panel.consent.set.assert_called_once_with(False)
+    panel.worker.submit.assert_not_called()
+
+
 @pytest.mark.parametrize("code", [None, [], "ABCD1EFG", "ABCDEFß", "abcdefgh", "ABCDEFGH\n"])
 def test_pipe_rejects_noncanonical_codes_before_provider(code):
     provider = Mock()

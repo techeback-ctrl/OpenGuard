@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P3 bàn giao · T009/T020, T010/T021 và T014/T025, FR/AC-008, 009, 038 và 042.** [Ba kênh IPC giữa giao diện và Core LAN](../../docs/evidence/windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) có [bài thử kết nối](../../tests/integration/test_service_binding.py) trên mã nguồn và [gói r21](../../docs/evidence/windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan). Đã kiểm tra đổi tiến trình trước và sau khi ghi. Vẫn chờ Windows Client, cấp khóa, SCM LAN và thử liên máy.
+
 > **P1 và P4 bàn giao · T054/T062, T057/T065 và T076/T083, FR/AC-003, 012 và 030.** [Một yêu cầu chưa rõ kết quả](../../docs/evidence/child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) được giữ qua khởi động lại Core trong Lab. Đã thử trước và sau khi Server ghi, kiểm tra hạn, [đối chiếu lưu trữ L09](../../PRIVACY.md#agent-sqlite-columns-in-the-lab) và thử lại thủ công. Còn [bài Windows](../../tests/integration/test_windows_requests.py), hai máy, mất mạng kéo dài, khởi động lại hệ điều hành và PQG.
 
 > **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Phục hồi khi cài và gỡ giao diện r19](../../docs/evidence/windows-agent-package/README.md#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi). [Kiểm thử phục hồi](../../tests/unit/test_setup_recovery.py) đã chạy trên cây mô phỏng. [Bài kiểm tra ở đường dẫn T009](../../tests/lab/test_runtime.py) mới bao phủ phần cài môi trường riêng. Chưa chạy trên Windows Client, chưa nghiệm thu Service, IPC ba tiến trình, ACL hoặc cấu hình mạng.

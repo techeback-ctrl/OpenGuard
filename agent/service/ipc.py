@@ -16,6 +16,13 @@ CLIENT_ACCESS = 0x120183  # data read/write, attributes, READ_CONTROL, SYNCHRONI
 UNAVAILABLE = {"status":"unavailable","report":None,"last_success":None,"local_pending":None}
 
 
+def service_pipe(name):
+    """Single Lab service binding shared by Core and both standard-user clients."""
+    if not isinstance(name, str) or not re.fullmatch(r"OpenGuardKidsLab(?:-[a-f0-9]{32})?", name):
+        raise ValueError("explicit OGK Lab service name required")
+    return "ogk-report-" + (name.partition("-")[2] or "lab")
+
+
 def pipe_name(name):
     if not isinstance(name,str) or not re.fullmatch(r"ogk-report-[a-z0-9-]{1,64}",name):
         raise ValueError("explicit local OGK pipe name required")

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P3 bàn giao · Kết nối Core LAN với đúng Service
+
+[Ghép thiết bị, nhận mẫu và đọc báo cáo](windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) qua ba đường ống mô phỏng. Đã thử hai dạng tên Service, đổi PID và kiểm tra riêng mã nạp từ [gói r21](windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan). Cần SCM, Named Pipe thật và phép đo liên máy trên Windows 10/11.
+
 ## P1 và P4 bàn giao · Khôi phục yêu cầu chưa xác nhận
 
 [Đối chiếu khi đóng và mở lại](child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) gồm gián đoạn trước khi Server nhận hoặc sau khi đã ghi, duyệt hai lần, biên nhận sai, kiểm tra hạn và [kiểm kê L09](privacy-inventory/README.md#yêu-cầu-chưa-xác-nhận-trong-core). Còn thử Service, Named Pipe, DPAPI và thời gian sau reboot trên Windows Client.

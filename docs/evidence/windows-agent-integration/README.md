@@ -1,5 +1,43 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Kết nối Core LAN với đúng Service
+
+**PARTIAL · P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025. FR/AC-008, 009, 038, 042. I-01, M02, 2D.3-04/05, Q4. Ngày 13-12-2026 giờ Việt Nam, từ [34cb30a](https://github.com/techeback-ctrl/OpenGuard/commit/34cb30ab5462b5a88a4f0f7da379198b86b36fcc) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Tài khoản, thiết bị và dữ liệu tổng hợp. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kết-nối-core-lan-với-đúng-service).
+
+### Kiểm tra danh tính khi kết nối
+
+- [Bài LAN trước](../../../tests/integration/test_product_lan.py) từng dùng `ogk-report-lan`. Giao diện không thể tạo tên này từ một Service hợp lệ. [Core LAN](../../../agent/service/product.py) nay bắt buộc truyền `service_name` thay cho `pipe`. [Ánh xạ chung](../../../agent/service/ipc.py) cho hai dạng tên tại [hướng dẫn Windows](../../windows-agent-handover.md#separate-lan-integration-check). Kiểm tra tên, SID, phiên dương và điều kiện Lab trước khi thử CA và mở kho. Loại ba SID dịch vụ hệ thống. Bản thân tên và cú pháp SID không xác nhận Standard User.
+- [Trạng thái](../../../agent/tray/product.py) dùng PID của phản hồi đã xác minh. [Mã ghép](../../../agent/tray/scm_client.py) chỉ gửi cho tiến trình đang chờ và có đồng ý. Chỉ gửi mẫu cho tiến trình đã ghép, đang chạy. So lại PID khi mở được ống, trước khi ghi và sau phản hồi. Nếu PID đổi trước khi ghi, số lần ghi bằng 0. Nếu đổi sau khi ghi, bỏ phản hồi và không ghi lần hai. [Biểu mẫu](../../../agent/tray/setup.py) xóa mã và lựa chọn đồng ý khi thay đổi hay mất xác nhận PID.
+- [Kiểm thử tích hợp](../../../tests/integration/test_service_binding.py) chạy cả tên mặc định lẫn tên có hậu tố. Client thật dùng tên ống, mã hóa JSON, kiểm tra PID, SID, phiên, kích thước khung và đọc phản hồi qua các hàm Win32 mô phỏng. Mỗi tên chỉ dẫn đến đúng đối tượng đang phục vụ. Thử sai tên, chủ ống, tài khoản và phiên, không có POST ghép. Sau khi ghép một lần, Core lấy khóa trong RAM, nhận chính sách bản 1 qua HTTPS và chấp nhận mẫu. Góc của em đọc báo cáo, gửi yêu cầu thêm giờ, đọc lại cùng UUID và đối chiếu nhật ký với phụ huynh. Không cấp mã web cho máy chủ từ xa. Đóng hết handle và ba điểm phục vụ sau khi dừng.
+
+### Kết quả thử kết nối
+
+| Lượt | Kết quả |
+|---|---|
+| RED | 5 lỗi, 2 đạt, 10 không chọn trong 2,12 giây. Sai tên mặc định và có ghi khi PID đổi trước hoặc trong lúc mở ống. Hai ca thay sau khi gửi đã đạt. |
+| RED biểu mẫu | [Hai ca lỗi](../../../tests/unit/test_pairing_panel.py), 26 không chọn trong 0,13 giây. Còn mã khi mất PID hoặc chuyển tiến trình. |
+| GREEN | 63/63 đạt trong 13,93 giây. |
+| Bổ sung điều kiện lấy mẫu | 1 lỗi, 6 đạt, 11 không chọn trong 0,85 giây. Trạng thái đang chờ vẫn có thể gửi mẫu khi gọi trực tiếp client. Sau sửa, 7 đạt, 11 không chọn trong 0,75 giây. |
+| Hồi quy nhóm | 190 đạt, 5 bỏ qua trong 35,77 giây. Chưa chạy hosted SCM và cửa sổ Windows. |
+| Hồi quy đầy đủ | 1.401 đạt, 0 lỗi, 33 bỏ qua trong 377,25 giây, mã 0. Có 31 ca cần Windows và 2 ca cần Linux cô lập. Kiểm tra lại 5 ca Spec Kit và truy vết sau khi cập nhật ma trận đều đạt trong 1,96 giây. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_service_binding.py -k 'can_address or pid_change' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/unit/test_pairing_panel.py -k another_service --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_service_binding.py tests/unit/test_pairing_panel.py tests/unit/test_scm_client.py tests/unit/test_dashboard_lifecycle.py --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_service_binding.py -k 'waiting_or_lost or pid_change' --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{service_binding,product_lan,product_journey,scm_product,windows_product,pin_rotation,request_recovery}.py tests/unit/test_{pairing_panel,scm_client,dashboard_lifecycle,dashboard_process,dashboard_queue,setup_ipc,lab_setup,agent_bundle}.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no
+```
+
+**[Gói r21](../windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan).** Nạp mã trình cài từ zipapp, so ZIP nhúng với gói rời. Dùng pip ngoại tuyến, 13 wheel đã khóa và trình chạy trơ trên cây thử. Mô phỏng ENOSPC trước tệp nguồn thứ hai, xác nhận hoàn tác rồi cài lại. Chạy Python `-I -B` ở thư mục tạm với phụ thuộc của máy dựng. Nạp Agent và shared từ thư mục cài trước khi cho pytest chạy hai tệp `test_service_binding.py` và `test_pairing_panel.py`. Đạt 46/46 trong 3,94 giây. Xác nhận đường dẫn của cả 86 mô-đun Agent và shared đã nạp đều thuộc cây cài. Mã Server và kiểm thử đến từ checkout. Kiểm tra lại 1.779 tệp và 197 thư mục trước và sau lượt thử và sau lần từ chối gỡ với biên nhận chỉ đọc mô phỏng. Gỡ lại sạch. Không chạy nhị phân Windows.
+
+**Cửa sổ thật trên macOS.** CPython 3.11.16, Tk 9.0, nạp biểu mẫu từ ZIP r21 và thay client bằng mô phỏng. Ở ba cỡ 660 × 560, 420 × 480 và 850 × 680, ô nhập che mã mẫu. Làm mới cùng PID vẫn giữ mã và lựa chọn đồng ý. Đổi hoặc mất PID xóa cả hai. Sau khi kết nối trở lại, nút gửi vẫn bị vô hiệu hóa cho đến khi người dùng thao tác lại. Không gửi mã hoặc gặp lỗi callback.
+
+SHA-256 danh sách băm 9 tệp Python thay đổi theo thứ tự LC_ALL=C là `8a1de4466317cdaf06601a793e9ae2711660c8d10023f362afed6e95806e4863`. Tối đa 311 dòng/tệp và 33 dòng/hàm. Wheel dự án khớp 181 tệp, SHA-256 `2406e777153e012f644973befb22d6233e541f931ac7218ede753781dbcae4bd`. Hai cảnh báo bỏ biên dịch bytecode khi dựng với `-B`.
+
+**Giới hạn.** Chỉ chạy TLS loopback với địa chỉ mô phỏng, IPC trong tiến trình, đồng hồ điều khiển được và ACL, DPAPI, SCM giả lập. [SCM v3](../../../tools/scm_lab/product_runtime.py) vẫn dùng localhost và khóa thử. Không ghi thêm SID vào vault, không kiểm chứng được tái sử dụng cùng số PID, thay đổi sau lần kiểm tra cuối hay định danh bền vững qua reboot. Chưa có cơ chế cấp khóa liên máy được duyệt, Service LAN cài sẵn, bằng chứng kiểm tra tài khoản thật, Native, NT6 hoặc nghiệm thu độc lập. Không đăng ký Service, thay cấu hình Windows, chạy CI hoặc triển khai.
+
 ## Thông báo khi mở Trạng thái
 
 **P2 và P3 bàn giao · PARTIAL.** NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Liên quan 2D.2-15 và 2D.3-06. Từ [31a7460](https://github.com/techeback-ctrl/OpenGuard/commit/31a7460237a229534b716cf9731af9c7c8caf5c9) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#thông-báo-khi-mở-trạng-thái).

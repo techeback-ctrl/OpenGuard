@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Kết nối Core LAN với đúng Service
+
+P1 và P3 bàn giao, T009/T020, T010/T021, T014/T025, FR/AC-008, 009, 038 và 042. Core LAN, Trạng thái và Góc của em cùng suy ra ba Named Pipe từ tên Service Lab. Chấp nhận `OpenGuardKidsLab` hoặc tên này với dấu gạch ngang và 32 ký tự hex thường. Không nhận tên ống riêng qua cấu hình LAN. Kiểm tra tên, SID hợp lệ của phiên tương tác và điều kiện Lab trước khi mở kho. Tên không thay thế xác thực của Windows.
+
+Trạng thái chỉ chuyển mã sau khi xác nhận đúng tiến trình đang chờ ghép và người dùng đồng ý. Từ chối gửi mã hay mẫu khi PID đã đổi từ lần xác nhận, kể cả trong lúc chờ mở ống. Kiểm tra lại PID sau giao dịch. Nếu mất xác nhận sau khi ghi, không kết luận thành công, không tự gửi lại. Giữ xác thực SID và phiên ở Core, giới hạn thao tác của từng ống, kiểm tra phiên Dashboard và điều kiện hiển thị hiện có.
+
+Không lưu thêm định danh hoặc thay định dạng kho. Không cấp khóa, cài Service, mở listener LAN hay đổi phạm vi SCM v3 qua thao tác này. Xác nhận PID chỉ có hiệu lực trong giao dịch được quan sát. Vẫn cần xác minh vòng đời tiến trình, tài khoản và tệp cấu hình trên Windows Client.
+
 ## Khôi phục yêu cầu chưa xác nhận
 
 P1 và P4 bàn giao, T054/T062, T057/T065, T076/T083, FR/AC-003, 012 và 030. Trong ProductRuntime Lab, khi Core đã nhận thao tác gửi hợp lệ với phiên và giờ còn tin cậy, lưu một yêu cầu có cấu trúc trong L09 trước POST. UUID, loại và đối tượng không thay đổi. Nếu đang có bản chờ, báo bận và không ghi đè. Một chỗ chờ tương ứng với biểu mẫu hiện có, chưa phải nghiệm thu hàng đợi ngoại tuyến đầy đủ. Không lưu biểu mẫu chưa gửi, token, phản hồi hoặc bản sao lịch sử.

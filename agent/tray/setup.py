@@ -107,6 +107,11 @@ class SetupPanel:
 
     def show(self,model):
         self.model=model if valid_status(model) else UNAVAILABLE.copy()
+        pid = getattr(self.client, "verified_pid", None)
+        if getattr(self, "form_pid", pid) != pid and not self.model["paired"]:
+            self.code.delete(0, "end")
+            self.consent.set(False)
+        self.form_pid = pid
         status,policy,reason=status_text(self.model)
         self.connection.configure(text=status)
         self.policy.configure(text=policy)
