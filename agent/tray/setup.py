@@ -173,10 +173,12 @@ class SetupPanel:
             return
         messages={
             "unpaired":"Chưa ghép được. Kiểm tra mã còn hạn, chưa dùng hoặc xin mã mới.",
-            "offline":"Không kết nối được máy chủ. Kiểm tra mạng.",
-            "untrusted":"Không xác minh được kết nối hoặc nơi lưu thông tin. Liên hệ quản trị viên.",
+            "offline":"Mất kết nối. Kiểm tra mạng.",
+            "untrusted":"Chưa xác minh được kết quả. Báo quản trị viên.",
         }
         message=messages.get(model["state"],"Chưa xác nhận kết quả. Kiểm tra trạng thái dịch vụ.")
+        if model["state"] in ("offline", "untrusted"):
+            message += " Nhờ phụ huynh kiểm tra danh sách thiết bị trước khi xin mã mới."
         if model["runtime"]=="waiting":
             self.retry_message=message
             self.retry_at=monotonic()+RETRY_SECONDS

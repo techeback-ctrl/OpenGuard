@@ -31,6 +31,8 @@ Khi Service khởi động lại trong lúc ghép nối, cửa sổ có thể v�
 
 ### 2.2. Luồng dữ liệu
 
+Khi [mất phản hồi ghép nối](evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu), máy trẻ có thể vẫn báo chưa ghép dù Server đã dùng mã và thêm thiết bị. Lần thử với giao diện phụ huynh và cửa sổ ghép nối tách tiến trình bắt đầu từ hồ sơ trống. Phụ huynh xác định được đúng thiết bị mới xuất hiện, xác nhận thu hồi, tạo mã khác và chờ người dùng đồng ý lại. Sau khi làm mới phiên, Dashboard cho thấy thiết bị cũ đã thu hồi và thiết bị mới trực tuyến. Khi không thể xác định máy cần thu hồi, phải dừng để kiểm tra.
+
 Dashboard gửi yêu cầu qua HTTPS. Server ghi thay đổi cùng thông tin kiểm toán và công bố phiên bản chính sách cho thiết bị. Agent lấy bản có chữ ký, xác thực và đánh giá các điều kiện tại máy trẻ. Lệnh khẩn có kênh WSS riêng. Báo cáo lấy dữ liệu đã đồng bộ theo quyền của từng bên. Trình duyệt và tiến trình giao diện không được cấp khóa gốc của Server.
 
 Phiên kết nối còn sống chỉ cho biết kênh truyền đang hoạt động. Để đo hiệu lực một lệnh, cần ghi thời điểm phụ huynh gửi, Agent nhận, tác động quan sát được trên hệ điều hành và ACK tương ứng. Lúc mất mạng, giao diện phải phân biệt lệnh đang chờ với lệnh đã áp dụng.
@@ -115,6 +117,8 @@ Hoạt động hết hạn sau tối đa 90 ngày từ lúc xảy ra. Khi xóa, 
 | [Ghép nối qua ba đường ống](evidence/windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) và [gói r21](evidence/windows-agent-package/README.md#bản-r21-kết-nối-giao-diện-với-core-lan) | Giao diện và Core dùng cùng tên Service. Khi đổi tiến trình lúc chờ kết nối, giao diện không gửi mã hoặc mẫu quota. | Đã thử trên cửa sổ Tk macOS và IPC mô phỏng. Còn kiểm tra SCM, danh tính và phiên thật trên Windows. |
 | [Báo cáo đến muộn](evidence/parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) và [gói r22](evidence/windows-agent-package/README.md#bản-r22-kiểm-tra-quyền-trước-khi-trả-báo-cáo) | Phụ huynh xóa hoạt động khi báo cáo đang trên đường về. Sau khi Core xác nhận xóa, Góc của em không nhận lại tên ứng dụng từ phản hồi cũ. Nếu lúc đó chỉ có thông báo xóa, đọc báo cáo không tự xác nhận thay Agent. | Cần đo thời gian xóa nội dung trên cửa sổ đã hiển thị và thử đồng thời trên hai máy. |
 | [Gỡ giao diện r23](evidence/windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) | Khi mô phỏng tệp bị giữ trước khi gỡ, toàn bộ 1.779 tệp còn nguyên. Lỗi chia sẻ phát sinh sau lần xóa đầu tiên được thử lại một lần sau khi đối chiếu 1.975 mục còn lại. | Cần chạy trên Windows 10/11. Không tiếp tục từ bản cài dở nếu mất tiến trình. Chưa gỡ Core và khôi phục cấu hình mạng. |
+| [Góc của em r24](evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) | Đã mở lại hai mục cũ sau một thay đổi quá lớn. Nút Cũ hơn chỉ chuyển vị trí khi người dùng chọn. | Cần đo trên bản cài, kể cả khi có thay đổi mới trong lúc xem. |
+| [Ghép nối r25](evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) | Phản hồi sai định danh bị từ chối trước khi lưu. Phụ huynh có thể đối chiếu danh sách, xác nhận thu hồi và ghép lại bằng mã mới. | Còn DPAPI, ACL, Service LAN, cấp khóa và phép thử liên máy trên Windows Client. |
 
 Các hàng ở các phiên bản khác nhau và có bài chạy trùng nhau. Không cộng các con số để suy ra tỷ lệ hoàn thành sản phẩm.
 

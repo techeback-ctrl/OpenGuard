@@ -15,7 +15,7 @@ from test_policy_integrity import candidate
 from test_privacy_inventory import ACTIVITY, FORBIDDEN, PRIVACY, cells, sqlite_columns
 
 NOW = 1796880000000000
-SCOPE = {"device_id": "fixture-device", "child_id": "fixture-child"}
+SCOPE = {"device_id": "429522ff-92c3-4004-bdf2-b6b0bf37c181", "child_id": "fixture-child"}
 HEADING = "### Agent SQLite columns in the Lab\n"
 
 

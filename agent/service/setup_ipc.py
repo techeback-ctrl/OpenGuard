@@ -1,7 +1,7 @@
 """Enrollment/status pipe: trusted SID/session, no secrets in response."""
 from agent.service.ipc import ReportPipe,ReportPipeClient
 from shared.pairing import valid_pairing_code
-from shared.policy import valid_id
+from shared.commands import valid_command_id as valid_device_id
 
 UNAVAILABLE={"state":"unavailable","paired":False,"device_id":None,
              "runtime":"unavailable","heartbeat":"offline","policy_version":None,
@@ -10,11 +10,18 @@ STATES=("unavailable","unpaired","paired","connected","offline","untrusted","rea
 RUNTIMES=("waiting","starting","running","stopped","failed","unavailable")
 
 
+def valid_binding(value):
+    if value["paired"]:
+        return value["state"] not in ("unavailable", "unpaired") and valid_device_id(value["device_id"])
+    return (value["device_id"] is None and value["runtime"] not in ("running", "starting")
+            and value["state"] in ("unavailable", "unpaired", "offline", "untrusted"))
+
+
 def valid_status(value):
     return (isinstance(value,dict) and set(value)==set(UNAVAILABLE)
             and value["state"] in STATES and value["runtime"] in RUNTIMES
             and type(value["paired"]) is bool and type(value["dns_ready"]) is bool
-            and (valid_id(value["device_id"]) if value["paired"] else value["device_id"] is None)
+            and valid_binding(value)
             and value["heartbeat"] in ("online","offline","untrusted","unauthorized")
             and (value["policy_version"] is None or type(value["policy_version"]) is int and value["policy_version"]>=0)
             and isinstance(value["reason"],str) and len(value["reason"])<=64)

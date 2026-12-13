@@ -7,12 +7,13 @@ from types import SimpleNamespace
 import pytest
 
 from agent.policy.app_controller import AppController
+from agent.sync.command_journal import CommandJournal
 from agent.sync.commands import CommandConnection
 from agent.sync.credentials import Credentials
 from agent.sync.managed import RotatingCommandClient
 from agent.time.clock import MAX_AGE
 from test_app_rules import APP, build_runtime
-from test_command_journal import command as offer, journal, NOW
+from test_command_journal import command as offer, journal, NOW, KEY
 from test_quota_engine import BASE, command
 
 
@@ -83,9 +84,11 @@ def channel_for(journal, item, clock, on_receive):
 
 @pytest.mark.parametrize("stage", ["receive", "eligibility", "journal"])
 @pytest.mark.parametrize("loss", ["stop", "rotation"])
-def test_offer_abandoned_on_service_stop_or_credential_change(journal, monkeypatch, stage, loss):
+def test_offer_abandoned_on_service_stop_or_credential_change(tmp_path, monkeypatch, stage, loss):
     stop = threading.Event()
-    binding = {"device_id": "device", "child_id": "child", "refresh_token": "v"*43}
+    device = "efadc2f2-8932-44cd-abef-65042745feac"
+    journal = CommandJournal(tmp_path / "journal.db", device, "child", KEY, synthetic=True)
+    binding = {"device_id": device, "child_id": "child", "refresh_token": "v"*43}
     active = Credentials(None, SimpleNamespace(read=lambda: binding), clock=lambda: 0)
     active.token, active.state, active.due = "a"*43, "connected", 780
     original = active()
@@ -105,7 +108,7 @@ def test_offer_abandoned_on_service_stop_or_credential_change(journal, monkeypat
         return result
 
     monkeypatch.setattr(journal, "_pending", delayed)
-    item = offer("lock")
+    item = offer("lock", device=device)
     channel = channel_for(journal, item, lambda: 0, lambda: interrupt("receive"))
     client = RotatingCommandClient("unused", None, None, journal)
     client._consume(channel, stop, active, original, lambda: interrupt("eligibility"))

@@ -172,7 +172,7 @@ def test_pid_change_does_not_redirect_or_replay_frames(monkeypatch, operation, s
     base = ui.setup.pipe
     waiting = {**UNAVAILABLE, "state": "unpaired", "runtime": "waiting"}
     if operation == "quota":
-        waiting.update(runtime="running", state="connected", paired=True, device_id="device")
+        waiting.update(runtime="running", state="connected", paired=True, device_id=str(uuid.uuid4()))
     for suffix, reply in (("-setup", waiting), ("-quota", safe_stop("session_inactive"))):
         endpoint = SimpleNamespace(name=base + suffix, dispatch=lambda *_, result=reply: result)
         pipes.endpoints[ipc.pipe_name(endpoint.name)] = endpoint

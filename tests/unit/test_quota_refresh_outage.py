@@ -17,6 +17,8 @@ from shared.pinned_https import RemoteRejected
 from test_native_quota import signal
 from test_quota_engine import BASE, SECOND, Clock, make
 
+DEVICE = "2af96341-46a6-4098-8228-a0b4628f1a22"
+
 
 class Vault:
     fingerprint = "a"*64
@@ -39,7 +41,7 @@ class Peer:
         self.on_heartbeat = None
 
     def enrollment(self, route, data):
-        value = {"device_id": "device", "access_token": secrets.token_urlsafe(32),
+        value = {"device_id": DEVICE, "access_token": secrets.token_urlsafe(32),
                  "refresh_token": secrets.token_urlsafe(32), "expires_in": 900}
         if route == "/enroll":
             return dict(value, child_id="child")
@@ -63,7 +65,7 @@ def system(tmp_path):
     seconds = lambda: clock.tick/SECOND
     creds = Credentials(peer, vault, seconds)
     assert creds.pair("ABCD2345", True)["state"] == "connected"
-    engine = make(tmp_path, clock)
+    engine = make(tmp_path, clock, device=DEVICE)
     cycle = SyncCycle(Heartbeat(peer, seconds), PolicySync(peer, engine.cache))
     quota = ManagedQuota(QuotaRuntime(engine, cycle), 1, clock=lambda: clock.tick*1000, active=lambda _: True)
     return SimpleNamespace(clock=clock, peer=peer, vault=vault, creds=creds,

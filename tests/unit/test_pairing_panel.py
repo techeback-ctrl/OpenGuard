@@ -9,7 +9,7 @@ from agent.tray.setup import SetupPanel
 
 
 WAITING = dict(UNAVAILABLE, state="unpaired", runtime="waiting", reason="waiting_for_pairing")
-PAIRED = dict(WAITING, state="connected", paired=True, device_id="fixture-device")
+PAIRED = dict(WAITING, state="connected", paired=True, device_id="412e5159-bf41-4cef-ad42-d324bf0814e7")
 
 
 def panel_for(code, *, consent=True, status=WAITING):
@@ -79,6 +79,7 @@ def test_failed_pair_is_actionable_and_does_not_consume_second_code(state, monke
         assert "10" in message and "mã" in message
     if state in ("offline", "untrusted"):
         assert "hết hạn" not in message
+        assert "phụ huynh" in message and "danh sách thiết bị" in message
     panel.code.get.return_value = "PRSTUVWX"
     panel.code.delete.reset_mock()
     panel.pair()

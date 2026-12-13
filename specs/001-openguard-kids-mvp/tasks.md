@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P4 bàn giao · T010/T021, T015/T026, T009/T020, FR/AC-009, 039 và 008.** [Xác minh mã thiết bị](../../docs/evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) trước khi lưu và sau khi mở lại. Đã thử [phản hồi sai, mất kết nối và đối chiếu sau khi phụ huynh thu hồi](../../tests/integration/test_pairing_identity.py). Chưa chạy trên Windows Client, cấp khóa thực hoặc nghiệm thu độc lập.
+
 > **P4 bàn giao · T077/T084, T017/T028 và T015/T026, FR/AC-034, 044 và 039.** [Đọc lịch sử sau mục quá lớn](../../docs/evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) và [bài kiểm tra phân trang](../../tests/integration/test_audit_pagination.py). Đã đối chiếu dữ liệu tĩnh của web với thiết bị và kiểm tra [khi mất quyền](../../tests/integration/test_child_view_freshness.py). Còn Named Pipe, hai máy Windows và trường hợp có thay đổi đồng thời giữa hai lần đọc.
 
 > **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Trình gỡ r23](../../docs/evidence/windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) kiểm tra xung đột chia sẻ, xác minh phần còn lại trong cùng lần gỡ và thông báo nếu đã xóa dở. Đã [thử bằng mô phỏng](../../tests/unit/test_setup_sharing.py). Còn [bài trên Client có cấp quyền](../../tests/lab/test_runtime.py), Core Service và phục hồi mạng.

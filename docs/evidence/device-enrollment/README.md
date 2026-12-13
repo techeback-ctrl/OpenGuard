@@ -1,5 +1,39 @@
 # Device Enrollment — integration and CI closure (synthetic Linux lab)
 
+## Xác minh mã thiết bị trước khi lưu
+
+**P1 và P4 bàn giao · PARTIAL.** T010/T021, T015/T026, T009/T020, FR/AC-009, 039 và 008. M03, M05, M12, Q4-B, III.2, III.8–9. Từ [4e9cab6](https://github.com/techeback-ctrl/OpenGuard/commit/4e9cab6e39704196d6ce949f16ec6bfae08a649e) trên `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, SQLite WAL, HTTPS/WSS loopback ghim chứng chỉ. Mọi hồ sơ, thiết bị, khóa và lịch sử trong lần thử đều là dữ liệu tổng hợp.
+
+### Tình huống và kết quả
+
+[Server](../../../server/enrollment.py) tạo UUIDv4 cho mỗi thiết bị. Trước sửa, phản hồi sai định dạng sau giao dịch ghép được [Agent](../../../agent/sync/credentials.py) lưu và báo đã kết nối, dù [nguồn khóa chính sách](../../../agent/sync/lab_server.py) không thể nhận mã đó. Sau khi mở lại, Agent vẫn coi máy là đã ghép.
+
+Theo [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#xác-minh-mã-thiết-bị-trước-khi-lưu), Agent dùng cùng phép kiểm tra UUIDv4 ở lúc ghép, mở kho và làm mới. Một mã khác dù đúng định dạng cũng không thể thay thiết bị hiện tại khi làm mới. Nếu bản ghi cũ trong kho sai dạng, từ chối mở mà không sửa dữ liệu, kể cả khi cho phép khởi tạo. Không thay định dạng dữ liệu, thuật toán cấp khóa, thời hạn hoặc giao thức.
+
+[Trạng thái qua IPC](../../../agent/service/setup_ipc.py) không xác nhận Core đã chạy khi chưa ghép và không cấp quyền từ kết quả mâu thuẫn. Mất mạng có thể xảy ra trước hoặc sau khi ghép. [Thông báo trên giao diện](../../../agent/tray/setup.py) nhắc kiểm tra danh sách thiết bị trước khi xin mã mới nếu kết quả chưa chắc chắn. Không tự gửi lại hoặc tự thu hồi.
+
+[Ca tích hợp](../../../tests/integration/test_pairing_identity.py) can thiệp ở đầu nhận sau khi Server đã lưu, một lần thay mã thiết bị và một lần báo mất kết nối. Trong cả hai ca, Agent không lưu thông tin xác thực, không gọi nguồn khóa hay khởi động quản lý. Đăng nhập phụ huynh, xác định bản ghi duy nhất trong hồ sơ thử, xác nhận thu hồi, tạo mã mới và lấy lại sự đồng ý. Sau khi mở kho mới, chỉ một lần làm mới phiên. Chính sách v1 xác thực thành công. Lệnh LOCK và UNLOCK qua WSS có hai biên nhận. Dashboard hiển thị máy cũ đã thu hồi và máy mới trực tuyến. Nhật ký ghi đúng một lần thu hồi ở máy cũ và cả hai lệnh ở máy mới. Dùng khóa cấp trong RAM, mô phỏng địa chỉ LAN, quyền Windows và vòng chạy Service, không tác động đến hệ điều hành.
+
+### Kiểm thử và đối chiếu
+
+Chạy `python -B -m pytest -p no:cacheprovider -q` trên các nhóm dưới đây, kèm `-ra --tb=short --show-capture=no` hoặc `--tb=line` ở lượt RED đầu tiên. Dùng thư mục tạm riêng bên ngoài checkout. Không cộng những bộ thử giao nhau.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | `tests/integration/test_pairing_identity.py tests/unit/test_pairing_panel.py` có 16 lỗi, 35 đạt trong 3,27 giây. Sáu dạng ID được chấp nhận khi ghép và qua IPC, một ca kho, một ca phản hồi sai sau khi ghi và hai thông báo thiếu hướng dẫn. |
+| GREEN | 51 đạt trong 6,39 giây. Thay các ID giả rút gọn ở năm tệp thử bằng UUIDv4, giữ nguyên kiểm tra kho, quota, lệnh đang xử lý, ghép và đổi PID. |
+| RED và GREEN bổ sung | Với `-k "inconsistent_setup or loss_of_connectivity"`, 6 lỗi, 4 đạt trong 0,99 giây. Thêm trường hợp đang khởi động khi chưa ghép, sau sửa đạt 11/11 trong 0,68 giây. Sau khi mở rộng phục hồi đến WSS và nhật ký, hai tệp ban đầu đạt 62/62 trong 4,46 giây. |
+| Nhóm tích hợp và hợp đồng | 278 đạt, 1 bỏ qua trong 55,25 giây trước khi mở rộng hai ca WSS. `tests/integration/test_{pairing_identity,agent_credentials,enrollment,product_lan,server_lan_flow,product_journey,service_binding,core_storage_restart,pin_rotation,managed_commands,device_revocation,windows_credentials}.py`, `tests/contract/test_agent_inventory.py` và `tests/unit/test_{inflight_decisions,quota_refresh_outage,setup_ipc,pairing_panel,startup_notice,scm_client}.py`. |
+| Hai tiến trình giao diện | Chromium 390 × 844 đăng nhập bằng mật khẩu tổng hợp, tạo mã với xác nhận. Tk 3.11 ẩn dùng mẫu ghép từ [gói r25](../windows-agent-package/README.md#bản-r25-xác-minh-mã-thiết-bị-trước-khi-lưu). Thay định danh trong phản hồi đầu tại Client sau khi ghi. Tk từ chối, xóa mã và lựa chọn đồng ý. Qua Dashboard xác nhận thu hồi đúng máy, tạo mã khác và đồng ý lại. Mở lại phiên từ kho trong RAM rồi gửi heartbeat. Đối chiếu hai thẻ máy, hai mã đã dùng và một bản ghi truy cập còn lại. Thay Named Pipe bằng luồng vào ra của tiến trình thử, không in mã, token hoặc ID. |
+| Bố cục Tk | Hai thông báo mất kết nối và chưa xác minh được kết quả vừa khung ở 420 × 480, 660 × 560 và 850 × 680. Chiều cao thực và yêu cầu lần lượt 36 và 52 pixel trên máy thử. Không gửi lần hai khi nút bị vô hiệu hóa. |
+| Cây cài r25 | `tests/integration/test_{service_binding,child_view_freshness,report_ui,audit_pagination,pairing_identity,product_journey}.py` chạy bằng mã từ cây cài thử, đạt 118, bỏ qua 1 bài Windows trong 40,34 giây. Kiểm tra 87 mô-đun Agent và shared được nạp đúng. Dùng phụ thuộc macOS và tệp khởi chạy Windows mô phỏng. Thử gián đoạn, xung đột chia sẻ, kiểm tra lại cây và gỡ sạch. |
+| Wheel Python | Dựng và kiểm tra ngoại tuyến 181 tệp, SHA-256 `b332b0b16c22f7d5d2bb6d6129cae58a5f866b2e60a8420a3066228015f66e49`. Hai cảnh báo bỏ qua biên dịch bytecode khi dùng `-B`. |
+| Hồi quy toàn bộ | `python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no` đạt 1.538, không lỗi, 34 bỏ qua trong 523,29 giây. 32 bài yêu cầu Windows, 2 bài trình duyệt Linux cô lập. Chạy lại hai tệp hợp đồng truy vết và checkout Spec Kit sau khi ghi hồ sơ đạt 6/6 trong 2,18 giây. |
+
+Chín tệp Python thay đổi, dài nhất 233 dòng, hàm dài nhất 31 dòng. SHA-256 danh sách `shasum -a 256` sắp theo đường dẫn với `LC_ALL=C` là `096dc4035609f9cb9b4fbff4b852faec870528401cee3972bd6dd96c2bb7615e`. Đối chiếu 90 task và 44 cặp FR/AC giữ nguyên. 41 MUST có chỉ mục đến 107 tệp với 1.331 ca được thu thập.
+
+**Còn mở.** Đúng định dạng không chứng minh danh tính hay quyền sở hữu. Phản hồi đầu chứa một UUIDv4 khác nhưng hợp lệ không thể phát hiện chỉ bằng hình thức của mã. Không suy ra thiết bị cần thu hồi khi nhiều máy cùng ghép hoặc phiên không rõ. Cần [kiểm tra với quản trị viên](../../windows-agent-handover.md#if-the-pairing-result-is-uncertain), cấp khóa riêng từng máy, thử Service, DPAPI/ACL, hai máy Windows thật trong Lab được phép và nghiệm thu độc lập. Chưa có khôi phục tự động khi mất phản hồi đổi token, chưa đóng AC, task hoặc gate. Không chạy CI, cài Service hay thay đổi mạng.
+
 ## Dọn biên nhận đồng ý sau thu hồi
 
 **P4 bàn giao · PARTIAL.** T075/T082 và T076/T083, FR/AC-029 và 030, M03/M12, Q4-G/I. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#biên-nhận-đồng-ý-sau-thu-hồi-thiết-bị) và [kiểm kê](../../../PRIVACY.md#biên-nhận-đồng-ý-đã-dùng). Từ [c678ff3](https://github.com/techeback-ctrl/OpenGuard/commit/c678ff3d2abb75a84c64b0b053a902d5b8d40c06) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Tài khoản và thiết bị tổng hợp, HTTPS loopback, đồng hồ kiểm soát được.

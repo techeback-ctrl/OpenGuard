@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Xác minh thiết bị sau khi ghép
+
+[Thử ghép khi phản hồi sai định danh hoặc bị mất](device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) sau khi Server đã ghi nhận máy. Đối chiếu trên Dashboard, thu hồi riêng máy thử cũ và ghép với sự đồng ý mới. Trạng thái thiết bị đã được kiểm tra qua hai tiến trình giao diện trên cùng máy.
+
 ## P4 bàn giao · Xem tiếp lịch sử thay đổi
 
 [Biên bản đọc qua giới hạn kích thước](activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) ghi kết quả trên HTTPS và cửa sổ Tk, gồm lần làm mới sau 15 giây, chuyển trang chủ động và thu hồi thiết bị. Đã kiểm tra mã trong gói r24. Còn phép thử Windows qua Named Pipe và trên hai máy.

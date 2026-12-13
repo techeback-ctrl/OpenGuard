@@ -10,6 +10,7 @@ import ssl
 import time
 from threading import RLock
 
+from shared.commands import valid_command_id as valid_device_id
 from shared.pinned_https import InvalidResponse,RemoteRejected
 from shared.pairing import valid_pairing_code
 from shared.policy import valid_id
@@ -45,7 +46,7 @@ def view_request(transport, credentials, token, route, data=None):
 
 def valid_record(value):
     return (isinstance(value,dict) and set(value)==FIELDS
-            and valid_id(value["device_id"]) and valid_id(value["child_id"])
+            and valid_device_id(value["device_id"]) and valid_id(value["child_id"])
             and isinstance(value["refresh_token"],str) and TOKEN.fullmatch(value["refresh_token"]) is not None)
 
 

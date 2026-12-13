@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Xác minh mã thiết bị trước khi lưu
+
+P1 và P4 bàn giao, T010/T021, T015/T026 và T009/T020, FR/AC-009, 039 và 008, Q4-B, M03, M05, M12. Định danh thiết bị do Server cấp khi ghép là UUIDv4 chuẩn dạng chữ thường có dấu gạch nối như khi cấp khóa chính sách và thu hồi. Core kiểm tra trước khi ghi kho, khi đọc lại và khi làm mới. Không tự sửa chuỗi sai dạng. Giữ nguyên định danh hồ sơ theo quy tắc hiện có. Khi làm mới, mã thiết bị phải khớp cả giá trị đã ghép. Trạng thái đã ghép qua IPC cũng phải có định danh đúng dạng. Không xác nhận kết nối, yêu cầu xác thực lại hoặc báo Core đang chạy khi chưa có liên kết thiết bị. Khi mất mạng hoặc không xác minh được phản hồi, giữ riêng cờ đã ghép theo kho thực tế.
+
+Nếu phản hồi ghép sai, Core không lưu cặp thông tin xác thực, không yêu cầu khóa chính sách hoặc báo đã kết nối. Khi mất phản hồi hoặc chưa xác minh được kết quả, hướng dẫn phụ huynh đối chiếu Dashboard trước khi tạo mã mới. Không giả định giao dịch trên Server đã hoàn tác, không gửi lại, tự thu hồi, ghi đè kho hỏng hoặc tự ghép lại. Nếu kho đã lưu có bản ghi sai dạng, dừng trước khi dùng thông tin đó và bảo toàn bản ghi để quản trị viên kiểm tra.
+
 ## Xem lịch sử sau một mục quá lớn
 
 P4 bàn giao, T077/T084, T017/T028 và T015/T026, FR/AC-034, 044 và 039, Q4-C, 2C-25, 2D.1-15 và 2D.3-26. Trên thiết bị, `page` là vị trí đầu tính từ 1 trong nhật ký đã lọc và xếp mới nhất trước. Khi trả về dữ liệu, dùng `next_page` do Server tính từ số hàng thực sự gửi. Giữ giới hạn 10 mục, 120.000 byte cho danh sách qua đường thiết bị và vị trí bắt đầu tối đa 10.000.
