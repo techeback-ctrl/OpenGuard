@@ -17,6 +17,7 @@ from tools.scm_lab import product_runtime as host
 
 
 def client(tmp_path, lab_ca):
+    (tmp_path/"server.pem").write_bytes((lab_ca.parent/"server.pem").read_bytes())
     return SimpleNamespace(state=tmp_path/"client", root=lab_ca.parent, calls=[])
 
 
@@ -168,6 +169,7 @@ def test_inaccessible_store_is_not_treated_as_new(tmp_path, lab_ca, synthetic_ag
 @pytest.mark.parametrize("change", ["ca", "catalog", "direct"])
 def test_changed_files_before_consent_never_consume_code(lan, tmp_path, monkeypatch, change):
     ca = tmp_path/"public.pem"
+    (tmp_path/"server.pem").write_bytes((lan.root/"server.pem").read_bytes())
     raw = (lan.root/"ca.pem").read_bytes().replace(b"\n", b"\r\n")
     ca.write_bytes(raw)
     core = product(lan, cafile=ca, dns_upstream=("127.0.0.1", 8053))

@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Đối chiếu chứng chỉ trong Core LAN trước khi ghép
+
+P1 và P3 bàn giao. T009/T020, T010/T021, T014/T025, T016/T027, T086. FR/AC-008, 042, 009, 038 và 040. Q4-B/D/E, 2C-08, 2D.3-13/14. Trước khi tạo kho LAN mới và ngay trước khi gửi mã có sự đồng ý, Core tự đối chiếu cấu hình của chính mình với các tệp công khai do quản trị viên cấp. Cùng thư mục với tệp CA có `server.pem` và, khi đã cấp hai pin, `server-next.pem`. Mỗi tệp chứa một chứng chỉ đích kèm các chứng chỉ trung gian cần thiết. Cả hai chuỗi phải hợp lệ tại thời điểm đối chiếu, cùng địa chỉ IP và cùng gốc tin cậy. Mỗi pin phải khớp đúng một chứng chỉ đích, không phụ thuộc thứ tự. Không nhận kết quả hoặc cấu hình qua IPC từ giao diện.
+
+Lỗi đối chiếu ở lần khởi tạo phải dừng trước khi tạo kho, mở kết nối hoặc lấy khóa. Nếu tệp thay đổi sau khi mở, kiểm tra lại trước khi ghép, giữ kho chưa ghép và cho phép thử lại sau khi sửa. Không ghi nội dung, đường dẫn hoặc pin vào thông báo. Không thay thế pin, sửa hay xóa kho khi không mở được. Máy đã ghép không yêu cầu hai tệp chứng chỉ đích để mở lại. Việc kết nối vẫn kiểm tra CA, địa chỉ, pin và thời hạn qua TLS cho từng phiên HTTPS/WSS. Không thay đổi cách cấp khóa chính sách hoặc ràng buộc kho với địa chỉ, cổng và toàn bộ tập pin. SCM v3 trên loopback giữ riêng điều kiện hiện có.
+
 ## Phân biệt biệt danh và mã hồ sơ khi ghép máy
 
 P1 và P4 bàn giao. T010/T021, T011/T022, T077/T084, T086. FR/AC-009, 041 và 034. M03, M12, Q4-B/C. Biệt danh giúp phụ huynh nhận ra hồ sơ và có thể trùng. Trước khi lấy xác nhận ghép, hiện riêng mã hồ sơ đầy đủ do Server cung cấp, kể cả khi biệt danh chứa chính mã này hoặc không đọc được biệt danh. Gắn phần đối chiếu với ô xác nhận đồng ý. Khi đổi hồ sơ, xóa lựa chọn và kết quả cũ. Gửi đúng mã hồ sơ đã chọn, Server kiểm tra lại quyền sở hữu.

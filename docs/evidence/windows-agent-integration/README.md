@@ -1,5 +1,27 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Core đối chiếu chứng chỉ trước khi ghi kho
+
+**PARTIAL.** **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T016/T027 và T086. FR/AC-008, 042, 009, 038 và 040. Q4-B/D/E, 2C-08 và 2D.3-13/14. Ngày 13-12-2026 giờ Việt Nam, nhánh `codex/ogk-handover-19899db` từ [7866505](https://github.com/techeback-ctrl/OpenGuard/commit/7866505b979d1f9f50268574244627c9871345f5). macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, cryptography 51.0.1. Máy chủ, CA, người dùng và mã ghép tổng hợp. DNS và kết nối bên ngoài bị cấm trong ca kiểm tra tệp. Các ca kết nối dùng TLS trên loopback, địa chỉ LAN và lớp Windows mô phỏng.
+
+[Core LAN](../../../agent/service/product.py) từng tạo kho gắn với một dấu vân tay sai nhưng đủ 64 ký tự. Sau khi sửa thông số, dữ liệu xác thực của kho không còn khớp. [Kiểm tra mới](../../../agent/sync/server_bundle.py) so đúng tập dấu vân tay với một hoặc hai chuỗi công khai trước khi ghi kho và ngay trước khi gửi mã ghép. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#đối-chiếu-chứng-chỉ-trong-core-lan-trước-khi-ghép) và [tên tệp cần cấp](../../windows-agent-handover.md#separate-lan-integration-check). Không nhận kết quả của giao diện thay cho đối chiếu của Core.
+
+| Phép thử | Kết quả quan sát |
+|---|---|
+| [RED và GREEN](../../../tests/integration/test_core_server_bundle.py) | 6 lỗi trong 2,73 giây. Mở rộng thành 12 lỗi trong 8,48 giây. Sau sửa **12 đạt** trong 9,61 giây. Sai pin hoặc IP, thiếu tệp, lẫn khóa riêng, dự phòng trùng, sai CA, sai mục đích hoặc hết hạn đều dừng trước khi tạo kho. Ba tệp được đọc mỗi tệp một lần ở bước đối chiếu hai pin. |
+| Ghép và mở lại | Đổi tệp trước lúc đồng ý khiến Core từ chối cả lời gọi trực tiếp. Sửa lại rồi ghép một lần, nhận LOCK, mở lại khi không còn bản sao chứng chỉ đích và nhận UNLOCK. Quan sát 1 lần ghép và 2 phiên WSS. Thử riêng hai pin đảo thứ tự, cùng thiết bị và 1 lần làm mới. |
+| [Chứng chỉ trực tuyến](../../../tests/integration/test_product_lan.py) | Cấu hình địa phương khớp, chứng chỉ Server thực khác pin dù cùng CA và địa chỉ. Không có yêu cầu HTTP vào ứng dụng, không gọi nguồn khóa, chưa ghép. |
+| Hồi quy | **287 đạt** trong 66,67 giây, mã 0. Bao gồm 12 ca mới. Không cộng các lượt chạy trùng nhau. |
+| Kiểm tra mã và truy vết | Sáu tệp Python thay đổi, tối đa 317 dòng mỗi tệp và 33 dòng mỗi hàm. SHA-256 danh sách băm sắp theo đường dẫn LC_ALL=C `45b05047e21669141c37fa42d552ace2a7e124807b02c4ff962ae85c92a324a3`. Spec Kit trả đúng feature khi kiểm tra chỉ đọc. 315 liên kết đến 115 tệp trong chỉ mục 41 MUST. Pytest nhận 1.749 ca ở 148 tệp. Giữ 90 task, 44 cặp FR/AC và hai dấu hoàn thành T005, T006. |
+| Đóng gói | Wheel dự án đối chiếu 184 tệp, SHA-256 `b0fbf1115688b44aea1fe3a1c6a5e3d4a0757c3d5368e152c7f22fc4d0194cc5`, hai cảnh báo bỏ qua bytecode do `-B`. Bộ kiểm tra Client nhận đúng 112 mục của r29, từ chối bốn đầu vào sai. Chưa kích hoạt Client. |
+| [Cây cài r29](../windows-agent-package/README.md#bản-r29-kiểm-tra-chứng-chỉ-trong-core-lan) | 236 đạt, 1 ca Named Pipe Windows bỏ qua trong 76,15 giây. 90 mô-đun Agent và shared nạp từ cây cài, dùng thư viện máy dựng. Kiểm tra lỗi hết chỗ, biên nhận chỉ đọc, lỗi chia sẻ trước gỡ và sau lần xóa thứ nhất. Xác minh lại 1.978 mục còn lại, thử lại một lần rồi gỡ sạch cây thử. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{core_server_bundle,server_bundle_preflight,server_check_ui,core_preflight,product_lan,service_binding,product_journey,pin_rotation,agent_credentials,pairing_identity,core_storage_restart}.py tests/unit/test_{lab_setup,agent_bundle,setup_server}.py tests/contract/test_agent_inventory.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no
+```
+
+**Còn mở.** Không sửa tự động kho cũ đã gắn sai cấu hình. Cần xác minh kênh cấp tệp, thay đổi bộ pin trên thiết bị đã ghép, khóa HMAC, ACL và Service LAN, cài và gỡ trên Windows 10/11 Client, kiểm tra mạng thật, Safety Gate, PQG và review độc lập. Không thay điều kiện của SCM v3.
+
 ## Đối chiếu Server ngoại tuyến
 
 **PARTIAL · P1 và P3 bàn giao.** T009/T020, T014/T025 và T086. FR/AC-008, 038 và 042. Q4-D và 2C-08. Ngày 13-12-2026 giờ Việt Nam, từ [f574c85](https://github.com/techeback-ctrl/OpenGuard/commit/f574c85234f43fd107878e0642806d4de8ad31e7) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, cryptography 51.0.1. Chỉ dùng chứng chỉ và địa chỉ tổng hợp. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#đối-chiếu-máy-chủ-từ-trình-cài) và [hướng dẫn trên Windows](../../windows-agent-handover.md#đối-chiếu-server-trước-khi-cấu-hình-core).

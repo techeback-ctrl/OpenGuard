@@ -2,9 +2,20 @@
 
 ## Trình cài giao diện Lab
 
+### Bản r29 kiểm tra chứng chỉ trong Core LAN
+
+**Bản thử cho VM được cấp quyền.** [Core tự đối chiếu chứng chỉ](../windows-agent-integration/README.md#core-đối-chiếu-chứng-chỉ-trước-khi-ghi-kho) trước khi ghi kho và gửi mã ghép. Đường LAN cần tệp công khai cho từng dấu vân tay đã cấp. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+
+| Tệp ngoài Git | Byte | SHA-256 |
+|---|---:|---|
+| `OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r29.pyz` | 14.659.603 | `c5f34d4566bf719833c744d3c739317cc9f57d6941b1b0e4160a6910f9d15809` |
+| `OpenGuard-Kids-Agent-Lab-cp313-win-amd64-r29.zip` | 14.650.684 | `39c9771c4110dd4d7b94203ff9046653c3e6bfb29c3e6d12fd4c8d24b6eb75b8` |
+
+Ngày 13-12-2026 giờ Việt Nam, dựng hai lượt trên macOS khớp từng byte, CRC, manifest, ZIP nhúng, 99 tệp dự án và 13 wheel. Lệnh `--check` trả 0, yêu cầu cài trên macOS và `--admin` đều trả 2. [Thử pip ngoại tuyến](#kiểm-tra-cài-gỡ-ngoại-tuyến) với launcher mô phỏng, xác minh 1.782 tệp và 197 thư mục, gỡ sạch cây thử. Chưa cài trên Windows Client, chưa triển khai Service hay ký phát hành.
+
 ### Bản r28 đối chiếu Server từ trình cài
 
-**Bản thử cho VM được cấp quyền.** [Cửa sổ Đối chiếu Server](../windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến) xác minh IP, chuỗi chứng chỉ và dấu vân tay đã cấp. Chưa kết nối tới Server hoặc lưu cấu hình. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
+**Bản r28 đã được thay thế bằng r29.** [Cửa sổ Đối chiếu Server](../windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến) xác minh IP, chuỗi chứng chỉ và dấu vân tay đã cấp. Chưa kết nối tới Server hoặc lưu cấu hình. Trình cài chỉ cài giao diện cho Standard User. Cần CPython 3.13 x64 có Tk và Core Service riêng. [Quy trình sử dụng](#sử-dụng-trong-vm-được-phép) yêu cầu giữ đúng gói tương ứng để gỡ từng bản cài.
 
 | Tệp ngoài Git | Byte | SHA-256 |
 |---|---:|---|
@@ -470,8 +481,8 @@ Hai lần dựng cho kết quả giống nhau từng byte, 14.627.728 byte, SHA-
 
 ### Sử dụng trong VM được phép
 
-1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r28.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
-2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r28.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
+1. Dùng snapshot sạch, dữ liệu tổng hợp và tài khoản Standard User. Cần Windows 10/11 x64, CPython 3.13 x64 chuẩn với venv, ensurepip và Tcl/Tk. Xác minh bằng `Get-FileHash .\OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r29.pyz -Algorithm SHA256` trước khi thực thi và đối chiếu với biên bản từ nguồn tin cậy. Dừng nếu khác.
+2. Chạy `py -3.13 -I -B OpenGuard-Kids-Lab-UI-Setup-cp313-x64-r29.pyz --check` để kiểm tra nội dung nhúng. Kết quả chưa xác nhận máy đã đủ điều kiện. Chạy lại bỏ `--check` để mở cửa sổ. Chọn **Cài giao diện** để tạo môi trường riêng ở `%LOCALAPPDATA%\OpenGuardKidsLabUI`. Không dùng quyền quản trị. Thư mục đích phải chưa tồn tại. Nếu thiếu thành phần Python, nhờ quản trị viên Lab sửa bản Python gốc, mở lại trình cài bằng tài khoản thường và thử lại. Pip chỉ dùng các wheel đã khóa, tiếp theo chạy pip check và thử import bằng Python của bản cài.
 3. Chọn **Kiểm tra** để so khớp tệp và chạy lại kiểm tra thư viện. Muốn **Mở giao diện**, cần dịch vụ Lab đã được chuẩn bị riêng theo quyền được cấp. Điền tên dịch vụ được cấp. Kiểm tra kết nối trong cửa sổ Trạng thái. Thao tác mở chỉ khởi chạy tiến trình, không chứng minh đã ghép nối.
 4. Đóng Trạng thái và Góc của em trong mọi phiên trước khi chọn **Gỡ giao diện**. Trình gỡ kiểm tra nguồn với gói đã dùng, so cây thư mục, hash và biên nhận, từ chối tệp lạ, liên kết hoặc tệp bị sửa. Khi cài lỗi mà không chắc tệp nào thuộc về bản cài, giữ nguyên cây để quản trị viên kiểm tra. Khi gỡ, tệp đang bị khóa hoặc thay đổi đồng thời có thể gây gián đoạn. Biên nhận cùng tài khoản không phải chứng nhận chống sửa đổi.
 

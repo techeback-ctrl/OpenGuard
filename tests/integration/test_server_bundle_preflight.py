@@ -110,6 +110,14 @@ def issued(issuer, key, *, intermediate=False, kind="valid"):
     return recipe.sign(key, hashes.SHA256()), new_key
 
 
+def issue_public_leaf(root, destination, kind="valid"):
+    ca = x509.load_pem_x509_certificate((root/"ca.pem").read_bytes())
+    key = serialization.load_pem_private_key((root/"ca.key").read_bytes(), password=None)
+    leaf, _ = issued(ca, key, kind=kind)
+    destination.write_bytes(leaf.public_bytes(serialization.Encoding.PEM))
+    return leaf.fingerprint(hashes.SHA256()).hex()
+
+
 @pytest.fixture(scope="module")
 def authorities(tmp_path_factory):
     folder = tmp_path_factory.mktemp("public-chain")

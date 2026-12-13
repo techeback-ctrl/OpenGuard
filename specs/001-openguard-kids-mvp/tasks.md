@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T016/T027 và T086. FR/AC-008, 042, 009, 038 và 040. [Kiểm tra chứng chỉ trước khi tạo kho và gửi mã ghép](../../docs/evidence/windows-agent-integration/README.md#core-đối-chiếu-chứng-chỉ-trước-khi-ghi-kho). [Các ca thử](../../tests/integration/test_core_server_bundle.py) dùng tệp công khai tạo cục bộ và TLS trên loopback. Vẫn cần xác nhận kênh cấp chứng chỉ, nguồn khóa HMAC và vận hành trên hai thiết bị.
+
 > **P1 và P4 bàn giao.** T010/T021, T011/T022, T077/T084, T086. FR/AC-009, 041 và 034. [Ghép máy khi các hồ sơ trùng tên](../../docs/evidence/family-onboarding/README.md#ghép-máy-khi-hồ-sơ-trùng-biệt-danh) và [bài thử bằng trình duyệt](../../tests/integration/test_pairing_labels.py). Chỉ thay cách giải thích và xác nhận hồ sơ. Giữ nguyên quyền tạo hồ sơ, nội dung nhật ký và điều kiện kiểm tra trên Windows Client.
 
 > **P2 và P3 bàn giao.** T009/T020, T045/T050, T086. FR/AC-008, 042 và 023. [Đối chiếu DNS khi cài và gỡ](../../docs/evidence/network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ). Đã thử [dữ liệu tổng hợp](../../tests/integration/test_windows_dns_snapshot.py). Cần chạy [trên Client](../../tests/lab/test_runtime.py) và kiểm tra riêng [SCM](../../tests/integration/test_scm_dns.py). Chưa đo thay đổi và khôi phục mạng thật.

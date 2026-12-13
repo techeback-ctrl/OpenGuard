@@ -1,4 +1,5 @@
 """Offline comparison of public Server TLS material for an authorized Lab."""
+import hashlib
 import ipaddress
 import re
 import sys
@@ -10,7 +11,7 @@ from cryptography.x509.verification import PolicyBuilder, Store, VerificationErr
 
 from agent.sync.lab_config import public_chain, validate_ca
 from shared.lab_address import private_ipv4
-from shared.transport_policy import trusted_pins, verify_peer_pin
+from shared.transport_policy import trusted_pins
 
 
 def _verify_leaf(ca, chain, host):
@@ -26,18 +27,33 @@ def _verify_leaf(ca, chain, host):
     return leaf.public_bytes(Encoding.DER)
 
 
-def check_server_bundle(host, port, cafile, serverfile, pin):
+def _check_chains(host, port, cafile, files, pin):
     try:
         private_ipv4(host)
-        if type(port) is not int or not 1024 <= port <= 65535 or type(pin) is not str:
+        if type(port) is not int or not 1024 <= port <= 65535:
             raise ValueError
         pins = trusted_pins(pin)
+        expected = (pins,) if isinstance(pins, str) else pins
+        if len(files) != len(expected):
+            raise ValueError
         ca = validate_ca(cafile)
-        der = _verify_leaf(ca, public_chain(serverfile), host)
-        verify_peer_pin(der, pins)
+        leaves = (_verify_leaf(ca, public_chain(path), host) for path in files)
+        if tuple(sorted(hashlib.sha256(der).hexdigest() for der in leaves)) != expected:
+            raise ValueError
     except (OSError, ValueError, TypeError, x509.ExtensionNotFound, x509.DuplicateExtension,
             UnsupportedAlgorithm, VerificationError):
         raise ValueError("invalid public Server bundle") from None
+
+
+def check_core_bundle(server):
+    files = [server.cafile.with_name("server.pem")]
+    if isinstance(server.pin, tuple):
+        files.append(server.cafile.with_name("server-next.pem"))
+    _check_chains(server.host, server.port, server.cafile, files, server.pin)
+
+
+def check_server_bundle(host, port, cafile, serverfile, pin):
+    _check_chains(host, port, cafile, [serverfile], pin)
     return {"host": host, "port": port, "pin_match": True}
 
 

@@ -131,8 +131,14 @@ def test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine(lan):
             assert not any(item in raw for item in (lan.keys[identity], lan.server_root, token.encode(), rotated.encode()))
 
 
-def test_wrong_pin_never_sends_code_and_never_requests_a_key(lan):
-    core = product(lan, pin="0"*64)
+def test_wrong_pin_never_sends_code_and_never_requests_a_key(lan, tmp_path):
+    from test_server_bundle_preflight import issue_public_leaf
+
+    # A consistent local bundle must still fail against a different, CA-valid live leaf.
+    ca = tmp_path/"ca.pem"
+    ca.write_bytes((lan.root/"ca.pem").read_bytes())
+    pin = issue_public_leaf(lan.root, tmp_path/"server.pem")
+    core = product(lan, cafile=ca, pin=pin)
     assert core.pair(lan.code, True)["state"] == "untrusted"
     assert not lan.visits and not lan.calls and core.credentials.scope() is None
 

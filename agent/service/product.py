@@ -11,6 +11,7 @@ from agent.storage.credential_vault import CredentialVault
 from agent.sync.credentials import Credentials
 from agent.sync.lab_config import checked_domains, inspect_state, local_path, validate_ca, validate_dns
 from agent.sync.lab_server import LabServer, valid_setup
+from agent.sync.server_bundle import check_core_bundle
 from shared.pinned_https import PinnedHTTPS
 
 
@@ -60,7 +61,9 @@ class ProductRuntime:
 
     def _check_configuration(self, *, check_ca=True):
         validate_dns(self.dns_upstream)
-        if check_ca and isinstance(self.transport, (LabServer, PinnedHTTPS)):
+        if check_ca and isinstance(self.transport, LabServer):
+            check_core_bundle(self.transport)
+        elif check_ca and isinstance(self.transport, PinnedHTTPS):
             validate_ca(self.transport.cafile)
 
     def status(self):

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P3 bàn giao · Chứng chỉ của Core LAN
+
+[Core đối chiếu chứng chỉ trước khi ghi kho](windows-agent-integration/README.md#core-đối-chiếu-chứng-chỉ-trước-khi-ghi-kho). Đã thử cả chứng chỉ dự phòng, sửa tệp trước khi ghép và Server gửi chứng chỉ khác khi kết nối. Chưa dùng máy Windows thật.
+
 ## P1 và P4 bàn giao · Nhận diện hồ sơ
 
 [Ghép máy khi hồ sơ trùng biệt danh](family-onboarding/README.md#ghép-máy-khi-hồ-sơ-trùng-biệt-danh). Kiểm tra riêng mã hồ sơ, đồng ý và lịch sử bằng trình duyệt trên loopback. Vẫn cần chạy giữa hai thiết bị độc lập.
