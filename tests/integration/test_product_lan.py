@@ -39,6 +39,40 @@ def loopback_only(monkeypatch, local):
     for name in ("connect", "connect_ex"):
         monkeypatch.setattr(socket.socket, name, route(getattr(socket.socket, name)))
 
+    resolver = socket.getaddrinfo
+
+    def resolve(host, port, *args, **kwargs):
+        if host == HOST and port in (8443, "8443"):
+            host, port = local
+        if host not in ("127.0.0.1", "::1", "localhost", None):
+            raise AssertionError("fixture only permits loopback resolution")
+        return resolver(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+
+
+def test_lan_fixture_never_resolves_logical_address(monkeypatch):
+    physical = ("127.0.0.1", 49321)
+    calls = []
+
+    def resolver(host, port, *args, **kwargs):
+        calls.append((host, port))
+        if host == HOST:
+            raise AssertionError("logical Lab address reached the resolver")
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (host, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolver)
+    loopback_only(monkeypatch, physical)
+    result = socket.getaddrinfo(HOST, 8443, socket.AF_INET, socket.SOCK_STREAM)
+    assert result[0][-1] == physical and calls == [physical]
+    socket.getaddrinfo("localhost", 443)
+    assert calls[-1] == ("localhost", 443)
+    with pytest.raises(AssertionError):
+        socket.getaddrinfo(HOST, 8444)
+    with pytest.raises(AssertionError):
+        socket.getaddrinfo("example.invalid", 443)
+    assert calls == [physical, ("localhost", 443)]
+
 
 @pytest.fixture
 def lan(tmp_path, synthetic_agent_storage, monkeypatch):
