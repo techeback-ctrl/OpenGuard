@@ -373,27 +373,28 @@ def test_native_dispatch_requires_client_system_and_prepares_exact_service(monke
 
 
 @pytest.mark.parametrize("when", ["first-use", "consent"])
-def test_core_requires_administrator_owned_leaf_before_pairing(lan, host, monkeypatch, when):
+def test_core_requires_administrator_owned_leaf_before_pairing(journey, host, monkeypatch, when):
     platform_fixture(monkeypatch)
-    configure_workers(monkeypatch, lan.clock)
+    configure_workers(monkeypatch, journey.clock)
     pipes = Pipes(monkeypatch, USER)
-    config = options(lan)
+    config = options(journey)
     denied = when == "first-use"
 
     def guard(path, owner, **kw):
-        if denied and path == lan.root/"server.pem":
+        if denied and path == journey.root/"server.pem":
             raise PermissionError("private diagnostic must not escape")
 
     monkeypatch.setattr(scm, "verify_private", guard)
     if denied:
         with pytest.raises(ValueError, match="^untrusted Core public configuration$"):
             factory(config)([NAME]).SvcDoRun()
-        assert not lan.state.exists()
+        assert not journey.state.exists()
     else:
         with hosted(factory(config), NAME) as service:
             denied = True
             ui = pipes.clients(NAME)
-            status = ui.setup.pair(lan.code, True)
+            assert ui.setup.status()["state"] == "unpaired"
+            status = ui.setup.pair(journey.code, True)
             assert not status["paired"] and status["state"] == "untrusted"
             assert not service.runtime.agent_ready.is_set()
-    assert not lan.visits and not lan.calls and not (lan.state/"runtime").exists()
+    assert not journey.visits and not journey.calls and not (journey.state/"runtime").exists()
