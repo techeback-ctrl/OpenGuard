@@ -14,6 +14,7 @@ from server.runtime import policy_key
 from shared.domain_categories import FIXTURE
 from test_product_lan import composition_only, compose, lab_ca, lan, product
 from tools.scm_lab import product_runtime as host
+from tls_fixture import crlf_pem
 
 
 def client(tmp_path, lab_ca):
@@ -170,7 +171,7 @@ def test_inaccessible_store_is_not_treated_as_new(tmp_path, lab_ca, synthetic_ag
 def test_changed_files_before_consent_never_consume_code(lan, tmp_path, monkeypatch, change):
     ca = tmp_path/"public.pem"
     (tmp_path/"server.pem").write_bytes((lan.root/"server.pem").read_bytes())
-    raw = (lan.root/"ca.pem").read_bytes().replace(b"\n", b"\r\n")
+    raw = crlf_pem((lan.root/"ca.pem").read_bytes())
     ca.write_bytes(raw)
     core = product(lan, cafile=ca, dns_upstream=("127.0.0.1", 8053))
     with monkeypatch.context() as patch:

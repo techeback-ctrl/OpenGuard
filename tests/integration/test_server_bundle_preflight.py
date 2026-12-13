@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from agent.sync.server_bundle import check_server_bundle, main
 from test_server_lan import HOST
 from tools.lab_tls import certificate_pin, generate
+from tls_fixture import crlf_pem
 
 
 def test_matching_server_bundle_is_read_only(tmp_path, monkeypatch):
@@ -140,10 +141,33 @@ def test_chain_uses_matching_leaf_and_only_its_issuers(authorities, tmp_path, ki
                     "trailing": chain+other.read_bytes(), "mixed": chain+(ca.parent/"ca.key").read_bytes(),
                     "oversize": chain+b" "*65536}
     target = tmp_path/"server.pem"
-    target.write_bytes(alternatives.get(kind, chain).replace(b"\n", b"\r\n"))
+    target.write_bytes(crlf_pem(alternatives.get(kind, chain)))
     digest = (intermediate if kind == "wrong-level" else leaf).fingerprint(hashes.SHA256()).hex()
     if kind in ("valid", "root"):
         assert check_server_bundle(HOST, 8443, ca, target, digest)["pin_match"]
     else:
         with pytest.raises(ValueError, match="bundle"):
             check_server_bundle(HOST, 8443, other if kind == "other-ca" else ca, target, digest)
+
+
+@pytest.mark.parametrize("source_newline", [b"\n", b"\r\n"])
+def test_crlf_fixture_is_portable_and_idempotent(tmp_path, source_newline):
+    root = generate(tmp_path/"certs", lan_ip=HOST)
+    for name in ("ca.pem", "server.pem"):
+        path = root/name
+        source = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", source_newline)
+        converted = crlf_pem(source)
+        assert b"\r\r\n" not in converted and crlf_pem(converted) == converted
+        path.write_bytes(converted)
+    assert check_server_bundle(HOST, 8443, root/"ca.pem", root/"server.pem",
+                               certificate_pin(root).hex())["pin_match"]
+
+
+@pytest.mark.parametrize("name", ["ca.pem", "server.pem"])
+def test_double_cr_pem_is_not_a_valid_bundle(tmp_path, name):
+    root = generate(tmp_path/"certs", lan_ip=HOST)
+    pin = certificate_pin(root).hex()
+    path = root/name
+    path.write_bytes(crlf_pem(path.read_bytes()).replace(b"\r\n", b"\r\r\n"))
+    with pytest.raises(ValueError, match="bundle"):
+        check_server_bundle(HOST, 8443, root/"ca.pem", root/"server.pem", pin)

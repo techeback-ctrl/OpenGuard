@@ -19,6 +19,11 @@ GRACEFUL_SECONDS = 8
 JOIN_SECONDS = 15
 
 
+def crlf_pem(raw):
+    """Create CRLF test input from an LF or CRLF fixture, never CRCRLF."""
+    return raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+
+
 def windows_loop():
     loop = asyncio.SelectorEventLoop()
     asyncio.set_event_loop(loop)

@@ -8,7 +8,8 @@ from server import db, schema
 
 @pytest.fixture
 def conn(tmp_path):
-    connection = db.connect(tmp_path / 'aux.db')
+    # AUX is a reserved Windows device basename, even with an extension.
+    connection = db.connect(tmp_path / 'aux-schema.db')
     try:
         db.migrate(connection, schema.MIGRATIONS[:1])
         connection.execute('INSERT INTO parent VALUES (?,?,?,?,?)',
