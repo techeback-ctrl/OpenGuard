@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [focused, loopback, handover-contract-unit, handover-a, handover-b, handover-c]
+        suite: [recovery, focused, loopback, handover-contract-unit, handover-a, handover-b, handover-c]
     runs-on: windows-2022
     timeout-minutes: 50
     env:
@@ -78,6 +78,12 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: T086 targeted RED recovery and new safety regressions
+        if: matrix.suite == 'recovery'
+        shell: pwsh
+        run: |
+          python -m tools.windows_lab_pytest -vv -ra --tb=short --show-capture=no --durations=15 tests/contract/test_aux_schema.py tests/integration/test_core_preflight.py::test_changed_files_before_consent_never_consume_code tests/integration/test_server_bundle_preflight.py tests/unit/test_app_rules.py tests/integration/test_windows_product.py::test_owned_admission_probe_rejects_wrong_live_decision tests/integration/test_windows_product.py::test_owned_admission_probe_requires_actual_fresh_denial tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Focused DNS service lifecycle, IPv6 and owned TLS sessions
         if: matrix.suite == 'focused'
         run: python -m tools.windows_lab_pytest -q -s tests/integration/test_dns_service.py tests/integration/test_dns_existing_session.py tests/integration/test_windows_service_dns.py
