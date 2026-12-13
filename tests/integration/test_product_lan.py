@@ -441,6 +441,13 @@ def test_key_route_only_returns_authenticated_scope_and_rejects_revoked_device(l
     with pytest.raises(RemoteRejected) as rejected:
         first.transport.request("/device/policy-key", "invalid")
     assert rejected.value.status == 401
+    first.credentials.due = 0
+    rotated = first.credentials()
+    assert rotated and rotated != token
+    with pytest.raises(RemoteRejected) as rejected:
+        first.transport.request("/device/policy-key", token)
+    assert rejected.value.status == 401
+    token = rotated
     lan.parent.send("/parent/devices/"+own["device_id"]+"/revoke", expected=303,
                     form={"csrf": lan.headers["X-CSRF-Token"], "confirmation": "revoke"})
     with pytest.raises(RemoteRejected) as rejected:

@@ -59,6 +59,45 @@ The trusted native host entrypoint `agent.service.scm.dispatch_lan_service` acce
 
 This entrypoint has no CLI, registration, automatic restart configuration or key-file import. A separate trusted host launcher and normal install/uninstall procedure require the authorized key source and a disposable Windows Client. Decision L01 does not authorize a new HMAC key transfer or storage method. Do not build a launcher around a shared fixture key, Server master key, UI callback, command-line secret or untrusted path.
 
+### Cấp khóa và staging Core Service (ứng viên, không tự động cài máy)
+
+Bản mới chọn phương thức chuyển giao khóa theo scope đã ghép. Khởi động Server Lab LAN bằng cấu hình cũ (IP riêng, danh sách peer được phép, TLS và 7 khóa môi trường độc lập), thêm `--provision-policy-keys` khi phục vụ. Không bật trên loopback/default. Sau khi ghép và đồng ý, Core lấy đúng HMAC của device bằng HTTPS pin và bearer token, commit trong vault AES-GCM với khóa DPAPI/ACL. Không nhập hoặc sao chép khóa HMAC vào cấu hình, UI, lệnh hoặc thư mục công khai. Giữ bộ khóa Server cũ. Không thay khóa đã cấp, không reset kho. Nếu mất mạng trước khi lấy khóa, sửa kết nối và khởi động lại Core với vault pending gốc; không ghép lại.
+
+**Chuẩn bị tách biệt.** Dùng Windows 10/11 Client x64 trong snapshot Lab được phép, tài khoản quản trị viên và Standard User đã được cấp SID/session. Từ trusted checkout, xác minh gói Core/UI và SHA độc lập; admin chuẩn bị một thư mục cha và thư mục cài riêng với DACL bảo vệ, chỉ Administrators và SYSTEM có full control. Chuẩn bị CPython 3.13 x64 đầy đủ, pip đi kèm, mới và độc lập tại `<root>\python`, không dùng venv, Python trong LocalAppData hoặc thư mục UI. Kiểm tra owner và ACL toàn bộ cây Python; không có junction/hardlink hoặc nguồn ngoài cây. Công cụ staging không phân phối CPython và không cấp quyền admin.
+
+Chạy từ trusted checkout/môi trường quản trị riêng đã chuẩn bị dependency của công cụ (không chạy từ gói UI), trong Lab được phép:
+
+```powershell
+python -B -m tools.core_stage --root $Root --package $VerifiedPackage --sha256 $IndependentSHA --revision $Revision --authorized-lab
+```
+
+Chỉ stage từ gói đúng revision, 13 wheel hash-locked, không mạng, không ghi đè. Nếu pip/copy/ACL/receipt không đạt, giữ phần còn lại để quản trị viên kiểm tra, không đăng ký dịch vụ. Không tự sửa ACL rộng hoặc xóa đệ quy để thử lại. Receipt thành công mới cho phép đăng ký.
+
+Trong root tạo `public\ca.pem`, `public\server.pem` (và `server-next.pem` nếu hai pin) theo quy trình đối chiếu trước đó; chỉ public certificate, thư mục và tệp riêng cho SYSTEM/Administrators. Admin tạo `core.json` với đúng schema sau (giá trị minh họa; thay bằng cấu hình được cấp, không đưa secret):
+
+```json
+{
+  "version": 1,
+  "service_name": "OpenGuardKidsLab-11111111111111111111111111111111",
+  "host": "192.168.37.8",
+  "port": 8443,
+  "pin": "<64 lowercase hex from approved public leaf>",
+  "sid": "<approved standard-user SID>",
+  "session": 1,
+  "domains": ["school.test", "game.test"],
+  "dns_port": null
+}
+```
+
+Giữ `core.json` trong root bảo vệ. Từ cửa sổ admin, dùng chính Python đã stage:
+
+```powershell
+& "$Root\python\python.exe" -I -B -m agent.service.core_installer install --config "$Root\core.json" --authorized-lab
+& "$Root\python\python.exe" -I -B -m agent.service.core_installer start --config "$Root\core.json" --authorized-lab
+```
+
+Sau đăng ký, xác minh tên Service, trạng thái SCM, mở UI bằng Standard User đã cấp cùng tên Service và kiểm tra Setup thực sự sẵn sàng trước khi ghép. SCM RUNNING không chứng minh policy đã xác thực. Chỉ một lần crash-restart, không auto-start, không sửa DNS adapter/firewall. Lệnh `status`, `stop`, `restart`, `remove` dùng cùng cú pháp. Khi gỡ đóng UI, thu hồi đúng thiết bị trên Server, dùng `remove`; tool xác minh record, disable ngăn crash-restart đang chờ, stop bình thường, rồi xác minh SCM đã xóa. Nếu không xác nhận stop/remove, dừng và kiểm tra; không force kill. Tool chỉ gỡ đăng ký Core, giữ Python, code, cấu hình, receipt và state đã bảo vệ cho quy trình dọn/thu hồi được phép; gỡ UI bằng bộ cài UI riêng. Không tái sử dụng root cũ để cấp quota/danh tính mới. Chưa phải MSI/EXE one-click và chưa kiểm chứng full Client hoặc dọn dữ liệu vật lý.
+
 ## Lab operation (existing disposable SCM harness)
 
 ### Verify Status UI before collecting a sample

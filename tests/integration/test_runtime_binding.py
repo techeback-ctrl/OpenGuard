@@ -283,3 +283,12 @@ def test_windows_private_directory_cannot_create_on_reopen(tmp_path, monkeypatch
     with pytest.raises(ValueError):
         keys.load_key(tmp_path/"missing", "activity", initialize=False)
     assert not created and not (tmp_path/"missing").exists()
+
+def test_claimed_legacy_runtime_cannot_acquire_missing_provisioned_key(saved):
+    vault = saved.core.credentials.vault
+    before = sealed(vault)
+    with pytest.raises(ValueError, match="protected policy key missing"):
+        vault.policy_key(vault.read())
+    with pytest.raises(ValueError, match="protected policy key missing"):
+        vault.save_policy_key(vault.read(), b"x"*32)
+    assert sealed(vault) == before

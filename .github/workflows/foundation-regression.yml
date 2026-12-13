@@ -192,7 +192,7 @@ jobs:
 
   core-ui-delivery:
     # One candidate build from the exact recovery successor, not a release.
-    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '6df4d3a7e04f41f06190f6b22eff1971e4ab778c'
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '8948a94146a60bc2a501c94f80d90859e5763bed'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -234,7 +234,7 @@ jobs:
       - name: Upload verified paired Lab delivery
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: OpenGuard-Core-UI-Lab-candidate
+          name: OpenGuard-Core-UI-Lab-provisioning-installer-candidate
           path: ${{ runner.temp }}/ogk-core-delivery/
           if-no-files-found: error
           retention-days: 7
