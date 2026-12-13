@@ -42,6 +42,23 @@ The [offline wheel installation check](evidence/wheel-install/README.md) tests P
 
 From a trusted checkout use `python -m tools.agent_bundle --output ogk-agent-source.zip`. It writes a new source-only ZIP and SHA-256 manifest from an explicit allowlist (Agent, shared modules, category fixture, this runbook and existing dependency candidate locks). No private state, tokens, keys, CA private material, generated logs, arbitrary files or scripts for automatic installation are included. Do not mistake the ZIP for an MSI/EXE or dependency bundle. Python x64 / pywin32 / Tk and platform-specific dependency closure must be prepared and verified in the authorized client VM; inherit the pinned candidate lock procedure, do not install from an unpinned list.
 
+### Paired Core and UI Lab delivery
+
+The candidate delivery from one exact source revision contains `OpenGuard-Kids-Core-Lab.zip`, the existing Standard User `OpenGuard-Kids-Lab-UI-Setup.pyz`, and a role/revision/SHA-256 receipt. The Core archive excludes Agent Tray modules; the UI zipapp retains its existing unprivileged package. The same 13 pinned wheels and shared/core source bytes are checked across both packages. The Core archive is **not** an installer or a registered service. Never execute the UI installation or user-writable code as SYSTEM.
+
+From a trusted checkout, use the existing locked offline wheelhouse and a new output path:
+
+```sh
+python -m tools.core_delivery --wheelhouse "$WHEELS" --revision "$REVISION" --output "$NEW_ARCHIVE"
+python -m tools.core_delivery --revision "$REVISION" --output "$NEW_ARCHIVE" --expected-sha256 "$INDEPENDENT_SHA256"
+```
+
+The revision is the exact 40-character Git commit. Verify the externally communicated digest before inspecting or extracting either component. The checker reads archive bytes only; it does not provision Windows, register SCM, install a CA, fetch a key, or modify networking. A matching receipt does not establish signer identity or Windows installation success.
+
+The trusted native host entrypoint `agent.service.scm.dispatch_lan_service` accepts the existing explicit LAN configuration and an already authorized in-memory device key resolver from administrator-controlled code. It requires Windows 10/11 x64 Client, LocalSystem session zero and the approved Lab service name before calling the native SCM dispatcher. The Core rechecks the administrator-only ACL of the public CA directory and all required certificate files at first creation and at consent; on a paired restart it continues to require the protected CA and original binding without requiring retired leaf copies. The normal stop and restart rules, IPC identity and one-time L01 grant remain unchanged.
+
+This entrypoint has no CLI, registration, automatic restart configuration or key-file import. A separate trusted host launcher and normal install/uninstall procedure require the authorized key source and a disposable Windows Client. Decision L01 does not authorize a new HMAC key transfer or storage method. Do not build a launcher around a shared fixture key, Server master key, UI callback, command-line secret or untrusted path.
+
 ## Lab operation (existing disposable SCM harness)
 
 ### Verify Status UI before collecting a sample

@@ -189,3 +189,52 @@ jobs:
           path: ${{ runner.temp }}/ogk-ui-delivery/
           if-no-files-found: error
           retention-days: 7
+
+  core-ui-delivery:
+    # One candidate build from the exact recovery successor, not a release.
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '6df4d3a7e04f41f06190f6b22eff1971e4ab778c'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Build paired offline Core and UI candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/tooling/requirements.lock
+          mkdir -p "$RUNNER_TEMP/ogk-core-wheels" "$RUNNER_TEMP/ogk-core-delivery" "$RUNNER_TEMP/ogk-core-repeat"
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps --platform win_amd64 --implementation cp --python-version 3.13 --abi cp313 -r requirements/agent-lab-windows-amd64-cp313.lock --dest "$RUNNER_TEMP/ogk-core-wheels"
+          test "$(find "$RUNNER_TEMP/ogk-core-wheels" -name '*.whl' | wc -l)" = 13
+          for target in ogk-core-delivery ogk-core-repeat; do
+            python -B -m tools.core_delivery --wheelhouse "$RUNNER_TEMP/ogk-core-wheels" --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/$target/OpenGuard-Kids-Core-UI-Lab.zip"
+          done
+          package="$RUNNER_TEMP/ogk-core-delivery/OpenGuard-Kids-Core-UI-Lab.zip"
+          cmp "$package" "$RUNNER_TEMP/ogk-core-repeat/OpenGuard-Kids-Core-UI-Lab.zip"
+          sha="$(sha256sum "$package" | cut -d ' ' -f1)"
+          python -B -m tools.core_delivery --output "$package" --revision "$GITHUB_SHA" --expected-sha256 "$sha"
+          python -I -B - "$package" "$RUNNER_TEMP" <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              assert archive.testzip() is None
+              ui = archive.read("OpenGuard-Kids-Lab-UI-Setup.pyz")
+              (pathlib.Path(sys.argv[2]) / "verified-ui.pyz").write_bytes(ui)
+          PY
+          python -I -B "$RUNNER_TEMP/verified-ui.pyz" --check
+          cd "$RUNNER_TEMP/ogk-core-delivery"
+          sha256sum OpenGuard-Kids-Core-UI-Lab.zip | tee SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > SOURCE.txt
+      - name: Upload verified paired Lab delivery
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenGuard-Core-UI-Lab-candidate
+          path: ${{ runner.temp }}/ogk-core-delivery/
+          if-no-files-found: error
+          retention-days: 7
