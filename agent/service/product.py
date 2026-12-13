@@ -31,7 +31,7 @@ def require_lan_identity(synthetic, identity):
 class ProductRuntime:
     @classmethod
     def for_lan_lab(cls, state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
-                    domains, initialize=False, synthetic=False, dns_upstream=None):
+                    domains, initialize=False, synthetic=False, dns_upstream=None, public_guard=None):
         """The caller supplies a trusted Core-only key resolver. No default key or provisioning."""
         require_lan_identity(synthetic, identity)
         if not callable(policy_key_for):
@@ -41,13 +41,16 @@ class ProductRuntime:
         state = local_path(state)
         transport = LabServer(host, port, cafile, pin)
         return cls(state, transport, pipe, identity, policy_key_for, domains, initialize=initialize,
-                   synthetic=synthetic, dns_upstream=dns_upstream)
+                   synthetic=synthetic, dns_upstream=dns_upstream, public_guard=public_guard)
 
     def __init__(self,state,transport,pipe,identity,signing_key,domains,*,dns_upstream=None,
-                 initialize=False,synthetic=False):
+                 initialize=False,synthetic=False,public_guard=None):
         require_interactive_lab(synthetic, identity)
         if not valid_setup(transport, signing_key):
             raise ValueError("explicit interactive Lab configuration required")
+        if public_guard is not None and (type(transport) is not LabServer or not callable(public_guard)):
+            raise ValueError("trusted Core public guard required")
+        self.public_guard = public_guard
         state = local_path(state) if type(transport) is LabServer else Path(state)
         self.domains = checked_domains(domains)
         self.transport,self.dns_upstream=transport,dns_upstream
@@ -68,6 +71,8 @@ class ProductRuntime:
     def _check_configuration(self, *, check_ca=True):
         validate_dns(self.dns_upstream)
         if check_ca and isinstance(self.transport, LabServer):
+            if self.public_guard is not None:
+                self.public_guard(self.transport)
             check_core_bundle(self.transport)
         elif check_ca and isinstance(self.transport, PinnedHTTPS):
             validate_ca(self.transport.cafile)

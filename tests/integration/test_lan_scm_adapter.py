@@ -186,7 +186,7 @@ def test_lan_service_starts_pairs_stops_and_reopens(journey, monkeypatch, host, 
     assert host == ["acquire", "release"]*2 and all(h.closed for h in pipes.handles)
     assert not pipes.endpoints and journey.calls == [journey.calls[0]]*2
     expected = {(journey.root, ADMIN, True), (journey.root/"ca.pem", ADMIN, False),
-                (journey.state.parent, ADMIN, True)}
+                (journey.root/"server.pem", ADMIN, False), (journey.state.parent, ADMIN, True)}
     assert set(checks) == expected
 
 
@@ -347,3 +347,53 @@ def test_service_restart_before_consent_preserves_unpaired_vault(journey, monkey
         assert not resumed.runtime.agent_ready.is_set()
     assert not pipes.endpoints and not journey.visits and not journey.calls
     assert not (journey.state/"runtime").exists() and vault.path.read_bytes() == before
+
+
+def test_native_dispatch_requires_client_system_and_prepares_exact_service(monkeypatch, host, tmp_path):
+    platform_fixture(monkeypatch)
+    events = []
+    manager = SimpleNamespace(Initialize=lambda: events.append("initialize"),
+                              PrepareToHostSingle=lambda cls: events.append(cls),
+                              StartServiceCtrlDispatcher=lambda: events.append("dispatch"))
+    monkeypatch.setitem(sys.modules, "servicemanager", manager)
+    config = dict(state=tmp_path/"state", host=HOST, port=8443, cafile=tmp_path/"ca.pem",
+                  pin="0"*64, service_name=NAME, identity=USER, policy_key_for=lambda *_: None,
+                  domains=("school.test",), require_existing=False, synthetic=True)
+    monkeypatch.setattr(ipc, "caller", lambda: USER)
+    with pytest.raises(PermissionError, match="host"):
+        scm.dispatch_lan_service(**config)
+    assert not events
+    monkeypatch.setattr(ipc, "caller", lambda: (ipc.SYSTEM, 0))
+    with pytest.raises(ValueError):
+        scm.dispatch_lan_service(**{**config, "service_name": "unrelated"})
+    assert not events
+    scm.dispatch_lan_service(**config)
+    assert events[0] == "initialize" and events[1]._svc_name_ == NAME and events[2:] == ["dispatch"]
+    assert not host and not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("when", ["first-use", "consent"])
+def test_core_requires_administrator_owned_leaf_before_pairing(lan, host, monkeypatch, when):
+    platform_fixture(monkeypatch)
+    configure_workers(monkeypatch, lan.clock)
+    pipes = Pipes(monkeypatch, USER)
+    config = options(lan)
+    denied = when == "first-use"
+
+    def guard(path, owner, **kw):
+        if denied and path == lan.root/"server.pem":
+            raise PermissionError("private diagnostic must not escape")
+
+    monkeypatch.setattr(scm, "verify_private", guard)
+    if denied:
+        with pytest.raises(ValueError, match="^untrusted Core public configuration$"):
+            factory(config)([NAME]).SvcDoRun()
+        assert not lan.state.exists()
+    else:
+        with hosted(factory(config), NAME) as service:
+            denied = True
+            ui = pipes.clients(NAME)
+            status = ui.setup.pair(lan.code, True)
+            assert not status["paired"] and status["state"] == "untrusted"
+            assert not service.runtime.agent_ready.is_set()
+    assert not lan.visits and not lan.calls and not (lan.state/"runtime").exists()

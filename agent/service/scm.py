@@ -31,6 +31,22 @@ def _private_inputs(state, cafile):
     return root, ca
 
 
+def _guard_public_bundle(server):
+    """Require administrator-owned public material again at first use/consent."""
+    from agent.sync.lab_config import public_file
+
+    files = [server.cafile, server.cafile.with_name("server.pem")]
+    if isinstance(server.pin, tuple):
+        files.append(server.cafile.with_name("server-next.pem"))
+    try:
+        verify_private(server.cafile.parent, ipc.ADMINISTRATORS, directory=True)
+        for path in files:
+            checked, _ = public_file(path)
+            verify_private(checked, ipc.ADMINISTRATORS)
+    except Exception:
+        raise ValueError("untrusted Core public configuration") from None
+
+
 def lan_service_class(state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
                       domains, require_existing, synthetic=False, dns_upstream=None):
     """Create a class for a trusted Lab host. Never install or dispatch it here."""
@@ -48,12 +64,28 @@ def lan_service_class(state, *, host, port, cafile, pin, service_name, identity,
         core = ProductRuntime.for_lan_lab(
             root, host=host, port=port, cafile=ca, pin=pin, service_name=service_name, identity=identity,
             policy_key_for=policy_key_for, domains=domains, initialize=not require_existing,
-            synthetic=synthetic, dns_upstream=dns_upstream)
+            synthetic=synthetic, dns_upstream=dns_upstream, public_guard=_guard_public_bundle)
         if require_existing and core.credentials.scope() and not (root/"runtime").is_dir():
             raise ValueError("paired runtime missing on Service restart")
         return core
 
     return service_class(compose, name=service_name, preflight=_require_lan_host)
+
+
+def dispatch_lan_service(**configuration):
+    """Trusted, already provisioned host entrypoint, not a Service installer.
+
+    Only a LocalSystem Windows Client process may enter the native dispatcher.
+    A caller supplies the existing in-memory scoped device-key resolver.
+    Never accept a command line, user-selected module or persisted key here.
+    """
+    _require_lan_host()
+    cls = lan_service_class(**configuration)
+    import servicemanager
+
+    servicemanager.Initialize()
+    servicemanager.PrepareToHostSingle(cls)
+    servicemanager.StartServiceCtrlDispatcher()
 
 
 def forward_control(runtime,control,event_type,data):
