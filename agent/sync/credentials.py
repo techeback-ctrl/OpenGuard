@@ -36,6 +36,8 @@ def view_request(transport, credentials, token, route, data=None):
     except RemoteRejected as error:
         if isinstance(credentials, Credentials) and error.status in (401, 403):
             credentials.reject(token)
+        else:
+            require_view_token(credentials, token)
         raise
     require_view_token(credentials, token)
     return reply

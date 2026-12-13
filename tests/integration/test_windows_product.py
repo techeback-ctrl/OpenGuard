@@ -93,7 +93,7 @@ def test_dashboard_slow_initial_report_does_not_starve_other_tabs(window):
 
     def audit(page):
         calls.append("audit")
-        return dict(status="online", audit=dict(next_page=None, entries=[], server_time_utc=now))
+        return dict(status="online", audit=dict(page=page, next_page=None, entries=[], server_time_utc=now))
 
     server = AuditReportPipe(pipe, *caller(), report, SimpleNamespace(read=requests), SimpleNamespace(read=audit))
     with own_created_objects(), running_pipe(server):

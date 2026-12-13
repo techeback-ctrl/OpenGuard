@@ -2,6 +2,35 @@
 
 Scope: explicit synthetic, consented, owned Lab only. No real child observation, arbitrary process enumeration, OS-wide attribution, host networking changes, deployment, main edits or new third-party telemetry.
 
+## Xem lịch sử sau một mục quá lớn
+
+**P4 bàn giao · PARTIAL.** T077/T084, T017/T028, T015/T026, FR/AC-034, 044 và 039. Q4-C, 2C-25, 2D.1-15, 2D.3-26. Nhánh `codex/ogk-handover-19899db`, từ [7da6aa2](https://github.com/techeback-ctrl/OpenGuard/commit/7da6aa273656bc9854906088b65af685ed9873b8). Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, SQLite WAL, HTTPS loopback ghim chứng chỉ. Tài khoản, đồng ý, chính sách và chứng chỉ tổng hợp. Không dùng dữ liệu trẻ thật.
+
+### Tái hiện và đối chiếu
+
+1. Dùng [bộ dữ liệu thử](../../../tests/integration/test_audit_pagination.py). Trong cùng hồ sơ và thiết bị mới ghép, xuất bản chính sách nhỏ v1, sau đó v2 và v3. Mỗi bản nháp lớn có 250 quy tắc chặn miền `.test` khác nhau, dài 68.704 byte sau chuẩn hóa. Mỗi thay đổi ghi cả giá trị cũ và mới.
+2. Trên tập dữ liệu cố định, hai phiên web đúng quyền đều trả đủ ba thay đổi theo cùng thứ tự và nội dung. Danh sách chỉ gồm thay đổi v2 → v3 dài 138.004 byte. [Server](../../../server/audit.py) trả HTTP 413 cho thiết bị nếu ngay mục đầu tiên đã vượt 120.000 byte. Khi còn gửi được một vài mục đầu, vị trí tiếp theo do Server tính theo số mục đã gửi.
+3. Trước sửa, Góc của em ngừng ở mục lớn. Theo [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#xem-lịch-sử-sau-một-mục-quá-lớn), [giao diện](../../../agent/tray/audit.py) giữ vị trí khi tự cập nhật. Chỉ khi người dùng chọn **Cũ hơn**, kiểm tra từ vị trí tiếp theo. Gặp mục lớn liền kề phải chọn lại. Ở vị trí 10.000 không đi tiếp. Kết quả rỗng ở cuối không phủ nhận những mục trước.
+4. [Core](../../../agent/sync/credentials.py) kiểm tra lại quyền khi nhận lỗi. Nếu token đã bị từ chối, thay thế hoặc đến hạn làm mới, cửa sổ không cung cấp đường xem tiếp từ phản hồi 413 cũ. Mã 401/403 vẫn chỉ vô hiệu hóa thông tin xác thực đã bị từ chối. Không thay đổi API, giới hạn IPC 131.072 byte, quyền truy cập, dữ liệu lưu hoặc thời hạn.
+
+### Kết quả quan sát
+
+| Phép thử | Kết quả |
+|---|---|
+| RED | 7 lỗi, 8 đạt, 33 không chọn trong 3,55 giây. Không xem tiếp ở đầu, sau một trang ngắn và ngay trước mốc 10.000. Trang rỗng nhận sai vị trí kế. Ba trường hợp [mất quyền giữa chừng](../../../tests/integration/test_child_view_freshness.py) còn trả trạng thái mục lớn. |
+| GREEN | 15 đạt, 33 không chọn trong 4,46 giây. Dùng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_{audit_pagination,child_view_freshness}.py -k "oversized or empty_tail or full_page or no_navigation" --tb=short --show-capture=no` trước khi thêm hai ca lỗi trang và bài Windows. |
+| Phân trang | Đối chiếu 10.000 vị trí bắt đầu với 0–10 hàng và vị trí tiếp theo hợp lệ hoặc lệch một hàng. Trên HTTPS, ghép và làm mới phiên thật trong Lab, xuất bản đến v19 với các bản nháp lớn khi phiên bản trước là 3–6, 15 và 16. Các lần đọc bắt đầu ở 1, 3, 4, 12, 13, 14, 15 và 16. Đối chiếu 15 mục đọc được với web, bốn mục vượt giới hạn tại 3, 13, 14 và 15. Không lặp hay sót vị trí khi dữ liệu đứng yên. |
+| Cửa sổ Tk ẩn trên macOS | Đọc từ [gói r24](../windows-agent-package/README.md#bản-r24-xem-tiếp-lịch-sử-thay-đổi). Core 3.14 chuyển phản hồi qua ống chuẩn sang Tk 3.11, chỉ cấp hằng số thời hạn của Core thay cho mô-đun sự kiện ở tiến trình Tk. Lần đọc ở giây 0,376 và 15,457 cùng vị trí 1. Chọn **Cũ hơn** trả về hai mục, 71.167 byte gồm cả khung trả lời. Chọn **Mới nhất** quay lại vị trí 1. Thu hồi thiết bị trước lần đọc kế tiếp, kiểm tra nội dung đã ẩn và nút bị vô hiệu hóa. Không có lỗi callback. Không đo độ trễ Windows. |
+| Cây cài thử r24 | Trên mã chép từ gói, chạy `tests/integration/test_{service_binding,child_view_freshness,report_ui,audit_pagination}.py` đạt 77, bỏ qua 1 bài Windows trong 23,54 giây. Kiểm tra 87 mô-đun Agent và shared nạp đúng cây. Phụ thuộc thực thi của macOS. Lần đối chiếu đầu dùng nhầm mã băm r23 bị từ chối. Mã băm r24 nhận đúng 109 mục. Thử ngắt sao chép, biên nhận chỉ đọc, xung đột quyền xóa và gỡ sạch trên cây mô phỏng. |
+| Wheel Python | Dựng và kiểm tra ngoại tuyến đủ 181 tệp bằng [bài kiểm tra wheel](../../../tests/lab/check_installed_wheel.py). SHA-256 `8243698a16d992ee176faa19dd3d7f5c4411f415d85d39a4a58ca61b9e97680c`. Hai cảnh báo bỏ qua biên dịch bytecode khi chạy với `-B`. |
+| Truy vết | 6/6 ca hợp đồng về checkout và truy vết đạt trong 1,62 giây. 90 dòng task và 44 dòng ánh xạ gốc không đổi. 41 MUST dẫn đến 106 tệp có 1.297 ca được thu thập. Trạng thái task giữ nguyên. |
+| Trình duyệt | Mở đủ sáu khối giá trị cũ và mới của ba thay đổi trong Chromium, đối chiếu từng đối tượng với JSON chuẩn của API. Cả hai vai trò ở chiều rộng 390 và 1.366 pixel đều khớp, trang không tràn ngang và nội dung bị xóa khỏi DOM khi nhận sự kiện mất mạng giả lập. |
+| Hồi quy | `python -B -m pytest -p no:cacheprovider -q -ra --tb=no --show-capture=no` đạt 1.504, lỗi 0, bỏ qua 34 trong 408,65 giây. Có 32 bài cần Windows, gồm cả bài Named Pipe mới, và hai bài trình duyệt cần môi trường Linux cô lập. |
+
+Bảy tệp Python thay đổi, dài nhất 337 dòng và hàm dài nhất 39 dòng. SHA-256 của danh sách `shasum -a 256` sắp theo đường dẫn với `LC_ALL=C` là `ec7e1a1f230c09e094d4d1175d3d1e7195fd9c58cbb547acd6d8fb98f3a7b872`. Các lượt chạy có phần giao nhau.
+
+**Giới hạn.** Nhật ký phân trang theo vị trí. Khi có bản ghi mới hoặc hết hạn giữa hai yêu cầu, cùng một vị trí có thể trỏ tới mục khác. Trang web đầy đủ yêu cầu quyền riêng, Core LAN không cấp vé web cho trẻ. Còn [thử trên Client](../../windows-agent-handover.md#check-older-history-after-a-large-change), trước hết với Named Pipe và Tk trong cùng tiến trình thử, sau đó trên hai máy với Service đã cài. Không chạy CI hoặc nghiệm thu độc lập. Không đóng AC hoặc gate.
+
 ## Baseline and observed CI receipts
 - 4a8cdd0: Linux 520 passed / 26 skipped / 9 warnings ([run](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48949795335)); Windows hosted native 322 passed ([run](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48949795337)); SCM 6 passed on fbededb ([run](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48949717293)). Native UI teardown/restore and stopwatch 3/3; worst upper timing error 0.016 s against 2 s acceptance threshold.
 - 502fa7e: test-first ([run](https://github.com/techeback-ctrl/OpenGuard/actions/runs/48954165465)), 520 passed / 4 failed / 26 skipped. Expected missing activity module and audit endpoint.

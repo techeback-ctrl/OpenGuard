@@ -3,6 +3,7 @@ import json
 from datetime import timezone
 
 from agent.tray.lifecycle import dispose_polling, panel_executor
+from shared.audit import MAX_PAGE, valid_page, valid_window
 from shared.events import RETENTION_US
 from shared.reporting import from_us
 
@@ -12,11 +13,18 @@ LABELS={"policy":"Thay đổi chính sách","command":"Lệnh từ xa đã tạo
         "revocation":"Thu hồi thiết bị"}
 
 
-def audit_text(view):
-    if view.get("status")=="large_entry":
-        return "Mục lịch sử vượt giới hạn IPC; xem bản đầy đủ trên Child Web Dashboard được cấp quyền."
+LARGE_ENTRY = {"status": "large_entry", "audit": None}
+UNVERIFIED = "Chưa xác minh được lịch sử. Không hiển thị bản sao cũ."
+
+
+def audit_text(view, page=1):
+    if view == LARGE_ENTRY and valid_page(page):
+        hint = ("Chọn “Cũ hơn” để bỏ qua riêng mục này và kiểm tra phần tiếp theo."
+                if page < MAX_PAGE else "Đã đến giới hạn tra cứu trên thiết bị.")
+        return ("Mục này quá lớn để hiển thị trong Góc của em. " + hint
+                + "\nCó thể xem đầy đủ trên trang lịch sử web nếu được cấp quyền.")
     if view.get("status")!="online" or view.get("audit") is None:
-        return "Chưa xác minh được lịch sử. Không hiển thị bản sao cũ."
+        return UNVERIFIED
     model=view["audit"]
     lines=["Lịch sử thiết bị này và thay đổi cấp hồ sơ · tối đa 90 ngày.",
            "Lệnh đã tạo / policy đã xuất bản chưa phải xác nhận áp dụng.",
@@ -29,8 +37,22 @@ def audit_text(view):
                       "IP nguồn: "+row["source_ip"],"Trước: "+json.dumps(row["old_values"],ensure_ascii=False,indent=2),
                       "Sau: "+json.dumps(row["new_values"],ensure_ascii=False,indent=2)))
     if not model["entries"]:
-        lines.append("Chưa có thay đổi trong thời hạn lưu.")
+        lines.append("Chưa có thay đổi trong thời hạn lưu." if page == 1
+                     else "Không tìm thấy thay đổi cũ hơn trong thời hạn lưu.")
     return "\n".join(lines)
+
+
+def navigation(view, page):
+    if not valid_page(page):
+        raise ValueError("invalid history position")
+    if view == LARGE_ENTRY:
+        return page + 1 if page < MAX_PAGE else None
+    if view["status"] != "online":
+        return None
+    model = view["audit"]
+    if not valid_window(model, page):
+        raise ValueError("invalid history page")
+    return model["next_page"]
 
 
 class AuditPanel:
@@ -74,6 +96,7 @@ class AuditPanel:
         if self.closed or self.future is not None:
             return
         self.page=self.page if page is None else page
+        self.next_page=None
         if self.job is not None:
             self.parent.after_cancel(self.job)
         self.next.configure(state="disabled")
@@ -91,15 +114,16 @@ class AuditPanel:
         self.next_page=None
         try:
             view=self.future.result()
-            text=audit_text(view)
+            self.next_page=navigation(view,self.page)
+            text=audit_text(view,self.page)
             if view["status"]=="online":
                 model=view["audit"]
-                self.next_page=model["next_page"]
                 if model["entries"]:
                     remaining=min(row["timestamp"] for row in model["entries"])+RETENTION_US-model["server_time_utc"]
                     delay=max(50,min(delay,remaining//1000-1000))
         except Exception:
-            text="Chưa xác minh được lịch sử. Không hiển thị bản sao cũ."
+            self.next_page=None
+            text=UNVERIFIED
         self.future,self.job=None,None
         self.show(text)
         self.next.configure(state="normal" if self.next_page else "disabled")

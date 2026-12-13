@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Xem lịch sử sau một mục quá lớn
+
+P4 bàn giao, T077/T084, T017/T028 và T015/T026, FR/AC-034, 044 và 039, Q4-C, 2C-25, 2D.1-15 và 2D.3-26. Trên thiết bị, `page` là vị trí đầu tính từ 1 trong nhật ký đã lọc và xếp mới nhất trước. Khi trả về dữ liệu, dùng `next_page` do Server tính từ số hàng thực sự gửi. Giữ giới hạn 10 mục, 120.000 byte cho danh sách qua đường thiết bị và vị trí bắt đầu tối đa 10.000.
+
+Nếu ngay mục đầu tiên đã vượt kích thước, Server trả 413 cho lần đọc đúng quyền. Với phiên còn hiệu lực, Góc của em báo không hiện được mục đó, không cắt dữ liệu hoặc tự bỏ qua. Cho phép người dùng chọn Cũ hơn để kiểm tra từ vị trí kế tiếp nếu còn trong giới hạn. Không khẳng định có mục tiếp theo trước khi đọc. Giữ cách xem bản đầy đủ qua trang web riêng khi được cấp quyền. Mất quyền, đổi token giữa chừng, lỗi mạng hoặc phản hồi không hợp lệ không mở đường xem tiếp. Không đổi hợp đồng API, IPC, khóa, thời hạn lưu hay phạm vi. Vì dùng vị trí, kết quả có thể thay đổi khi nhật ký thay đổi giữa hai lần đọc.
+
 ## Gỡ giao diện khi Windows đang giữ tệp
 
 P3 bàn giao, T002, T009/T020 và T086, FR/AC-008 và 042. Trước khi xóa mục đầu tiên, kiểm tra quyền mở để xóa trên thư mục gốc và từng mục đã xác minh của bản cài giao diện Lab. Khi gỡ, kiểm tra quyền này trên chính handle độc quyền của biên nhận. Thao tác Kiểm tra và Mở giao diện chỉ yêu cầu đọc như cũ. Không đặt cờ xóa khi đóng, đổi thuộc tính, sửa ACL, đóng tiến trình khác hay nâng quyền.

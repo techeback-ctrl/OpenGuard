@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P4 bàn giao · Xem tiếp lịch sử thay đổi
+
+[Biên bản đọc qua giới hạn kích thước](activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) ghi kết quả trên HTTPS và cửa sổ Tk, gồm lần làm mới sau 15 giây, chuyển trang chủ động và thu hồi thiết bị. Đã kiểm tra mã trong gói r24. Còn phép thử Windows qua Named Pipe và trên hai máy.
+
 ## P3 bàn giao · Gỡ giao diện khi Windows đang giữ tệp
 
 [Biên bản r23](windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) ghi kết quả thử từ chối quyền xóa trước khi gỡ và trong lúc gỡ. Chỉ thử lại khi còn giữ khóa của lần gỡ đã xác minh. Hành vi Windows thực và cài gỡ Core còn mở.

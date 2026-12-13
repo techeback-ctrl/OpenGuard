@@ -14,6 +14,14 @@ def valid_page(page):
     return type(page) is int and 1<=page<=MAX_PAGE
 
 
+def valid_window(model, page):
+    """The next position follows the actual rows returned, including byte-limited pages."""
+    rows, target = model["entries"], model["next_page"]
+    return (valid_page(page) and valid_page(model["page"]) and model["page"] == page
+            and isinstance(rows, list) and len(rows) <= PAGE_SIZE
+            and (target is None or (len(rows) > 0 and valid_page(target) and target == page + len(rows))))
+
+
 def policy_values(old,new,scope):
     validate_policy(new)
     if new["scope"]!=scope:

@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P4 bàn giao · T077/T084, T017/T028 và T015/T026, FR/AC-034, 044 và 039.** [Đọc lịch sử sau mục quá lớn](../../docs/evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn) và [bài kiểm tra phân trang](../../tests/integration/test_audit_pagination.py). Đã đối chiếu dữ liệu tĩnh của web với thiết bị và kiểm tra [khi mất quyền](../../tests/integration/test_child_view_freshness.py). Còn Named Pipe, hai máy Windows và trường hợp có thay đổi đồng thời giữa hai lần đọc.
+
 > **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Trình gỡ r23](../../docs/evidence/windows-agent-package/README.md#gỡ-giao-diện-khi-windows-đang-giữ-tệp) kiểm tra xung đột chia sẻ, xác minh phần còn lại trong cùng lần gỡ và thông báo nếu đã xóa dở. Đã [thử bằng mô phỏng](../../tests/unit/test_setup_sharing.py). Còn [bài trên Client có cấp quyền](../../tests/lab/test_runtime.py), Core Service và phục hồi mạng.
 
 > **P1 và P4 bàn giao · T057/T065, T016/T027, T054/T062, T071/T078 và T075/T082.** FR/AC-012, 040, 003, 002, 026 và 029. [Gửi lại lô sau khi Server dùng nhầm khóa](../../docs/evidence/offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) và đối chiếu thêm T010/T021, T060/T068, T077/T084, T012/T023 cho FR/AC-009, 033, 034 và 035. [Bài kiểm tra khi ghi](../../tests/integration/test_event_key_continuity.py) và [kiểm tra qua CLI](../../tests/integration/test_server_runtime.py) dùng dữ liệu tổng hợp. Chưa có kiểm chứng toàn bộ khóa lúc khởi động, chuyển đổi khóa, DPAPI, Windows Client hoặc review độc lập.

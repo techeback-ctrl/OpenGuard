@@ -110,6 +110,12 @@ In the authorized two-machine Lab, use a fresh synthetic account and a distinct 
 
 Repeat with a failed connection between the state query and the report, and after a Service restart. Test loss of authorization during a report and an audit read. Check the one-use ticket case only on the separate loopback setup. A delayed reply must not grant access or invalidate a replacement session. Inspect the displays directly without recording any passwords, codes, tokens, IPC frames or private identifiers. [Local test evidence](evidence/parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) covers Core response handling. Measure the time until existing windows clear separately.
 
+## Check older history after a large change
+
+In the authorized synthetic Windows Lab, run `python -B -m pytest -p no:cacheprovider -q tests/integration/test_audit_pagination.py -ra` with the existing Lab prerequisites and `OGK_WINDOWS_LAB=1`. Confirm that the Windows Named Pipe and Tk case actually ran. It uses a temporary local Server and a pipe owned by the test process. It does not verify the installed Service.
+
+On the paired Client, repeat with the [synthetic policies and procedure](evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn). Open **Góc của em → Lịch sử**. A single change that exceeds the device limit must show an explanation and stay there after the 15-second refresh. Select **Cũ hơn** once. Check the two older versions against the parent view, then select **Mới nhất**. Repeat with lost authorization. Older history must remain unavailable until a fresh authorized read. Record only version numbers, sizes, status and timing. The LAN setup does not issue a child web ticket.
+
 ## Final installer and client acceptance still required
 
 - Independent administrator, consented dedicated Standard User, disposable Windows 10/11 VM identity and snapshot, signed/package-integrity review, install/uninstall and rollback receipts.

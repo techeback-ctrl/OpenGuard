@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from agent.sync.audit_source import ChildAuditSource
+from agent.sync.audit_source import ChildAuditSource, UNAVAILABLE
 from agent.sync.child_web_source import ChildWebSource
 from agent.sync.credentials import Credentials
 from agent.sync.event_sync import EventSync
@@ -221,6 +221,25 @@ def test_response_cannot_outlive_its_credential(family, monkeypatch, route, chan
     assert visits == ([STATE, REPORT] if route == REPORT else [route])
     assert family.audit.last_success is None and family.report.last_success is None
     assert not family.credentials.current(family.token)
+    if change == "rotate":
+        assert family.credentials.current(family.credentials.token)
+
+
+@pytest.mark.parametrize("change", ["reject", "rotate", "expire"])
+def test_oversized_result_cannot_outlive_its_credential(family, monkeypatch, change):
+    def interrupt(path, token, data=None):
+        assert path == AUDIT and token == family.token
+        if change == "reject":
+            family.credentials.reject(token)
+        else:
+            family.clock[0] += 780
+            if change == "rotate":
+                assert family.credentials() != token
+        raise RemoteRejected(413)
+
+    monkeypatch.setattr(family.wire, "request", interrupt)
+    assert family.audit.read(1) == UNAVAILABLE
+    assert family.audit.last_success is None and not family.credentials.current(family.token)
     if change == "rotate":
         assert family.credentials.current(family.credentials.token)
 

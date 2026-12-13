@@ -18,6 +18,8 @@
 
 **Thử phản hồi đến muộn.** T074/T081 và T075/T082. Khi đang tải báo cáo, hoàn tất xóa và đối chiếu trạng thái trên Agent trước khi cho phản hồi cũ về. Lặp lại sau khi đổi phiên. [Quy trình](../windows-agent-handover.md#check-report-deletion-and-session-changes) tách trường hợp Core loại kết quả cũ khỏi thời điểm cửa sổ đã mở xóa nội dung.
 
+**Thử lịch sử trong tình huống 4.** Trong [lần thử r24](activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn), mục chứa hai chính sách vượt giới hạn kênh thiết bị. Góc của em báo rõ việc bỏ qua một mục khi chọn **Cũ hơn**. Trên [Client được phép](../windows-agent-handover.md#check-older-history-after-a-large-change), kiểm tra lại hai phiên bản trước, nút **Mới nhất**, lần tự làm mới và tình huống thu hồi quyền. Đối chiếu nội dung đầy đủ của mục lớn trong phiên phụ huynh.
+
 ## Kết nối Core LAN với đúng Service
 
 **PARTIAL · T009/T020, T010/T021 và T014/T025.** [Ba kênh IPC và xử lý khởi động lại](windows-agent-integration/README.md#kết-nối-core-lan-với-đúng-service) đã chạy với mã trong bản cài giao diện mô phỏng. Khi thử tình huống 1, kiểm tra [tên dịch vụ, quyền và mã ghép](../windows-agent-handover.md#separate-lan-integration-check) trên đúng tài khoản. Tên đúng chưa chứng minh danh tính. Thu riêng kết quả sau khi Service khởi động lại lúc đang nhập mã và lúc đang chờ phản hồi. Còn chờ cấp khóa từng máy, Service LAN, kết nối ngoài loopback và phép thử Windows Client.
@@ -102,7 +104,7 @@ Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không ph
 
 ## Bốn tình huống cần quay trên bản cài thực
 
-Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r23](windows-agent-package/README.md#bản-r23-kiểm-tra-tệp-đang-được-sử-dụng) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
+Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r24](windows-agent-package/README.md#bản-r24-xem-tiếp-lịch-sử-thay-đổi) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
 

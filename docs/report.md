@@ -62,6 +62,8 @@ Trong [lần thử liên kết quota với ứng dụng và mạng](evidence/saf
 
 ## 4. Báo cáo, bảo mật và minh bạch
 
+Một lần chỉnh chính sách có thể chứa cả bản cũ và bản mới. Trong [phép thử lịch sử](evidence/activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn), một mục như vậy chiếm 138.004 byte, vượt ngưỡng 120.000 byte của danh sách gửi tới thiết bị. Góc của em thông báo mục quá lớn và cho phép chọn **Cũ hơn** để xem hai thay đổi trước đó. Hai giao diện web có quyền vẫn nhận đủ ba mục. Khi thu hồi quyền của thiết bị, lần đọc tiếp theo không hiện nội dung cũ. Cần thử lại trên Windows khi lịch sử thay đổi trong lúc phân trang.
+
 Trong [kiểm thử quyền đọc](evidence/device-enrollment/README.md#quyền-đọc-của-trẻ-và-thiết-bị), Server từ chối cấp mã web mới khi hồ sơ đã đổi chủ. Nếu mất biên nhận đồng ý sau khi cấp mã hoặc tạo phiên, Server kiểm tra lại trước khi đổi mã, đọc báo cáo, danh sách yêu cầu và nhật ký. Một thiết bị khác cùng hồ sơ vẫn dùng được nếu còn đủ quyền. Phép thử dùng tài khoản và dữ liệu tổng hợp trên HTTPS cục bộ.
 
 Khi [mất quyền điều khiển giữa phiên](evidence/device-enrollment/README.md#quyền-điều-khiển-trong-phiên-đang-mở), Server dừng giao lệnh và không ghi nhận ACK mới. Trong một lần thử, máy đã cộng 900 giây trước khi mất quyền. Phụ huynh thấy kết quả chưa xác nhận. Khi khôi phục đúng biên nhận trong dữ liệu thử, Agent gửi lại kết quả đã ghi. Tổng thời gian cộng vẫn là 900 giây. Đây là phép thử lỗi dữ liệu trong Lab, chưa kiểm chứng quy trình thu hồi và ghép lại máy Windows.

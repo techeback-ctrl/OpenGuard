@@ -3,7 +3,7 @@ import http.client
 import ssl
 
 from agent.sync.credentials import require_view_token, view_request
-from shared.audit import PAGE_SIZE,valid_entry,valid_page
+from shared.audit import valid_entry,valid_page,valid_window
 from shared.commands import timestamp
 from shared.events import RETENTION_US
 from shared.pinned_https import InvalidResponse,RemoteRejected
@@ -15,13 +15,9 @@ MODEL_FIELDS={"child_id","device_id","page","next_page","entries","server_time_u
 def valid_model(model,scope,page):
     if (not isinstance(model,dict) or set(model)!=MODEL_FIELDS
             or model["child_id"]!=scope.child or model["device_id"]!=scope.device
-            or not valid_page(model["page"]) or model["page"]!=page or not timestamp(model["server_time_utc"])
-            or not isinstance(model["entries"],list) or len(model["entries"])>PAGE_SIZE):
+            or not valid_window(model,page) or not timestamp(model["server_time_utc"])):
         return False
     rows=model["entries"]
-    nxt=model["next_page"]
-    if nxt is not None and (not rows or not valid_page(nxt) or nxt!=page+len(rows)):
-        return False
     now=model["server_time_utc"]
     if not all(valid_entry(row,scope.child,scope.device) and
                now-RETENTION_US<row["timestamp"]<=now for row in rows):
