@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T015/T026, T016/T027 và T086. FR/AC-008, 042, 009, 038, 039 và 040. [Vòng đời Service](../../docs/evidence/windows-agent-integration/README.md#vòng-đời-service-với-core-lan) và [bài thử với SCM mô phỏng](../../tests/integration/test_lan_scm_adapter.py). Giữ điều kiện xác minh SCM, phiên tương tác và vận hành liên máy thật.
+
 > **P1, P2 và P4 bàn giao.** T010/T021, T016/T027, T031/T037, T035/T041, T056/T064, T057/T065, T076/T083 và T086. FR/AC-009, 040, 014, 018, 011, 012 và 030. [Giữ quyền tạo kho một lần trong L01](../../docs/evidence/windows-agent-integration/README.md#quyền-khởi-tạo-kho-một-lần-trong-l01). [Ca mất toàn bộ kho](../../tests/integration/test_runtime_binding.py) và [kiểm kê](../../tests/contract/test_agent_inventory.py). Chưa nghiệm thu mất điện, khôi phục snapshot, DPAPI hay ACL Windows.
 
 > **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T016/T027 và T086. FR/AC-008, 042, 009, 038 và 040. [Kiểm tra chứng chỉ trước khi tạo kho và gửi mã ghép](../../docs/evidence/windows-agent-integration/README.md#core-đối-chiếu-chứng-chỉ-trước-khi-ghi-kho). [Các ca thử](../../tests/integration/test_core_server_bundle.py) dùng tệp công khai tạo cục bộ và TLS trên loopback. Vẫn cần xác nhận kênh cấp chứng chỉ, nguồn khóa HMAC và vận hành trên hai thiết bị.

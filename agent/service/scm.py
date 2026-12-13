@@ -3,8 +3,57 @@
 An authorized installer must provide the already validated runtime factory;
 this module does not register a service or change machine settings.
 """
+import platform
+import sys
 import threading
-from agent.storage.acl import own_created_objects
+
+from agent.service import ipc
+from agent.storage.acl import own_created_objects, verify_private
+
+
+def _require_lan_host():
+    windows = sys.getwindowsversion() if sys.platform == "win32" else None
+    if (windows is None or windows.major != 10 or windows.product_type != 1 or windows.build < 10240
+            or sys.maxsize <= 2**32 or platform.machine().lower() not in ("amd64", "x86_64")
+            or ipc.caller() != (ipc.SYSTEM, 0)):
+        raise PermissionError("Windows Client x64 LocalSystem Lab host required")
+
+
+def _private_inputs(state, cafile):
+    from agent.sync.lab_config import inspect_state, local_path, public_file
+
+    root = local_path(state)
+    inspect_state(root)
+    ca, _ = public_file(cafile)
+    verify_private(root.parent, ipc.ADMINISTRATORS, directory=True)
+    verify_private(ca.parent, ipc.ADMINISTRATORS, directory=True)
+    verify_private(ca, ipc.ADMINISTRATORS)
+    return root, ca
+
+
+def lan_service_class(state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
+                      domains, require_existing, synthetic=False, dns_upstream=None):
+    """Create a class for a trusted Lab host. Never install or dispatch it here."""
+    from agent.service.product import ProductRuntime, require_lan_identity
+    from agent.sync.lab_config import checked_domains
+
+    require_lan_identity(synthetic, identity)
+    ipc.service_pipe(service_name)
+    if type(require_existing) is not bool or not callable(policy_key_for):
+        raise ValueError("explicit Service storage mode and device key source required")
+    domains = checked_domains(domains)
+
+    def compose():
+        root, ca = _private_inputs(state, cafile)
+        core = ProductRuntime.for_lan_lab(
+            root, host=host, port=port, cafile=ca, pin=pin, service_name=service_name, identity=identity,
+            policy_key_for=policy_key_for, domains=domains, initialize=not require_existing,
+            synthetic=synthetic, dns_upstream=dns_upstream)
+        if require_existing and core.credentials.scope() and not (root/"runtime").is_dir():
+            raise ValueError("paired runtime missing on Service restart")
+        return core
+
+    return service_class(compose, name=service_name, preflight=_require_lan_host)
 
 
 def forward_control(runtime,control,event_type,data):
@@ -23,12 +72,30 @@ def forward_control(runtime,control,event_type,data):
     return 0
 
 
-def service_class(runtime_factory):
+def _run_service(service, factory, preflight):
+    if service.stop.is_set():
+        return
+    if preflight is not None:
+        preflight()
+    if service.stop.is_set():
+        return
+    with own_created_objects():
+        if service.stop.is_set():
+            return
+        service.runtime = factory()
+        try:
+            if not service.stop.is_set():
+                service.runtime.run(service.stop, service.ready)
+        finally:
+            service.runtime = None
+
+
+def service_class(runtime_factory, *, name="OpenGuardKidsLab", preflight=None):
     import win32service
     import win32serviceutil
 
     class OpenGuardService(win32serviceutil.ServiceFramework):
-        _svc_name_ = "OpenGuardKidsLab"
+        _svc_name_ = name
         _svc_display_name_ = "OpenGuard Kids - authorized Lab service"
 
         def __init__(self,args):
@@ -38,8 +105,8 @@ def service_class(runtime_factory):
             self.runtime = None
 
         def SvcStop(self):
-            self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
             self.stop.set()
+            self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
 
         def GetAcceptedControls(self):
             return (super().GetAcceptedControls() | win32service.SERVICE_ACCEPT_SESSIONCHANGE
@@ -49,11 +116,6 @@ def service_class(runtime_factory):
             return forward_control(self.runtime,control,event_type,data)
 
         def SvcDoRun(self):
-            with own_created_objects():
-                self.runtime = runtime_factory()
-                try:
-                    self.runtime.run(self.stop,self.ready)
-                finally:
-                    self.runtime = None
+            _run_service(self, runtime_factory, preflight)
 
     return OpenGuardService

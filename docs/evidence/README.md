@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P3 bàn giao · Vòng đời Service với Core LAN
+
+[Kiểm tra khởi động, dừng và mở lại Core LAN](windows-agent-integration/README.md#vòng-đời-service-với-core-lan). Đã thử cả bốn tình huống với SCM mô phỏng và kết nối loopback. Cần xác minh trên Windows Client.
+
 ## P1, P2 và P4 bàn giao · L01 khi khởi động lại
 
 [Quyền khởi tạo kho một lần trong L01](windows-agent-integration/README.md#quyền-khởi-tạo-kho-một-lần-trong-l01). Đã thử gián đoạn khi tạo kho, hai Core tranh quyền, xoay token và mất toàn bộ runtime. Giữ điều kiện kiểm tra snapshot và máy Windows thật.

@@ -29,7 +29,7 @@ class Pipes:
         self.pid = self.owner = PID
         self.identity, self.endpoints, self.sent, self.handles = identity, {}, [], []
         self.replace_at = None
-        native = SimpleNamespace(CreateFile=self.open, WriteFile=self.write,
+        native = SimpleNamespace(CreateFile=self.open, WriteFile=self.write, GetDriveType=lambda _: 3,
                                  ReadFile=lambda h, size: (0, h.raw[:size]))
         pipe = SimpleNamespace(WaitNamedPipe=self.wait, SetNamedPipeHandleState=lambda *_: None,
                                PeekNamedPipe=lambda h, _: (None, len(h.raw), len(h.raw)))

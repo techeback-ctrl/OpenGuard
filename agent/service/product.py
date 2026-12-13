@@ -22,17 +22,21 @@ def require_interactive_lab(synthetic, identity):
         raise ValueError("explicit interactive Lab configuration required")
 
 
+def require_lan_identity(synthetic, identity):
+    require_interactive_lab(synthetic, identity)
+    if identity[0] in (ipc.SYSTEM, "S-1-5-19", "S-1-5-20"):
+        raise ValueError("interactive Lab user required")
+
+
 class ProductRuntime:
     @classmethod
     def for_lan_lab(cls, state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
                     domains, initialize=False, synthetic=False, dns_upstream=None):
         """The caller supplies a trusted Core-only key resolver. No default key or provisioning."""
-        require_interactive_lab(synthetic, identity)
+        require_lan_identity(synthetic, identity)
         if not callable(policy_key_for):
             raise ValueError("device policy key provider required")
         pipe = ipc.service_pipe(service_name)
-        if identity[0] in (ipc.SYSTEM, "S-1-5-19", "S-1-5-20"):
-            raise ValueError("interactive Lab user required")
         ipc.safe_sid(identity[0])
         state = local_path(state)
         transport = LabServer(host, port, cafile, pin)
@@ -59,6 +63,7 @@ class ProductRuntime:
         self.phase="waiting"
         self.agent_ready=threading.Event()
         self.setup=SetupPipe(pipe+"-setup",*identity,self)
+        self.setup.require_standard = isinstance(transport, LabServer)
 
     def _check_configuration(self, *, check_ca=True):
         validate_dns(self.dns_upstream)

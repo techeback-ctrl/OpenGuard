@@ -1,5 +1,39 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Vòng đời Service với Core LAN
+
+**PARTIAL.** **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T015/T026, T016/T027 và T086. FR/AC-008, 042, 009, 038, 039 và 040. Q4-B/D/E, 2D.2-01/02/03/04/05. Ngày 13-12-2026 giờ Việt Nam, từ [02cf0a2](https://github.com/techeback-ctrl/OpenGuard/commit/02cf0a261d25fc274d06eec91dc8d17fad3613bb) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5 và pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#vòng-đời-service-với-core-lan) và [điều kiện của host](../../windows-agent-handover.md#separate-lan-integration-check).
+
+[Lớp Service](../../../agent/service/scm.py) nhận cấu hình trong RAM từ host tin cậy, kiểm tra môi trường trước khi đặt chủ sở hữu tệp, kiểm tra quyền trên thư mục và tệp CA trước khi mở [Core LAN](../../../agent/service/product.py). Dùng một tên Service để kết nối cả ba Named Pipe. [Kiểm tra token](../../../agent/service/ipc.py) loại cả thành viên nhóm Administrators có cờ deny-only. Việc xác minh danh tính và phiên vẫn diễn ra cho từng yêu cầu. Không thay cấu hình SCM v3, cài Service hay lưu SID vào kho.
+
+### Kết quả vòng đời Service
+
+[Bộ thử](../../../tests/integration/test_lan_scm_adapter.py) dùng SCM, token, ACL, khóa Windows, UI, phiên và thời gian giả lập. Máy chủ, HTTPS/WSS, DNS UDP/TCP cục bộ, mã hóa SQLite và các luồng Core chạy thật với dữ liệu tổng hợp. Mô phỏng hai địa chỉ mạng riêng qua loopback. Các số build là đầu vào tổng hợp, không đại diện kết quả chạy trên Windows.
+
+- Tên mặc định và tên riêng đều ghép đúng một lần với sự đồng ý. Đối chiếu ba kênh, tải chính sách, đọc báo cáo, gửi yêu cầu, so lịch sử, chuyển phiên và nguồn điện, dừng, mở lại và làm mới thông tin xác thực một lần. Phân biệt chế độ mở lại bắt buộc với lần cấu hình đầu đang chờ khóa. Kiểm tra dừng trước và trong lúc dựng Core. Dừng trước không thay quyền mặc định của tiến trình.
+- [Bốn tình huống trong một lần chạy](../../../tests/integration/test_product_journey.py) được lặp lại dưới lớp Service. Từ lúc ghép qua kênh thiết lập đến khi dừng có 5 heartbeat, 1 phiên WSS, 180 giây sử dụng, 60 giây ân hạn. Khi hết giờ, từ chối ứng dụng hợp tác và đóng kết nối HTTPS thử. Ngoại lệ trường học vẫn được trả lời. UNLOCK không xóa quota. Duyệt thêm 900 giây một lần, kiểm tra lại mạng và ứng dụng, thử LOCK/UNLOCK riêng. Đối chiếu báo cáo ngày, tuần và lịch sử. Mất hiển thị thì từ chối lệnh. Khi dừng không còn kênh thử, cache DNS hay listener.
+- Các ca âm kiểm tra môi trường Server, sai kiến trúc, phiên của host, tài khoản hệ thống làm trẻ, sai tên, thiếu nguồn khóa, ACL đầu vào và token IPC. Chỉ dùng token mô phỏng trong bài thử mạo danh. Bài nhiều kênh mô phỏng lớp truyền và chuyển trực tiếp đến hàm xử lý theo SID, phiên. Cần xác minh kết hợp hai phần này trên Named Pipe thực.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | Hai ca dừng và ba ca từ chối nhóm quản trị hoặc lỗi truy vấn token thất bại, một ca đạt trong 1,36 giây. Khi bổ sung khung tạo lớp, 16 lỗi và 1 đạt trong 4,70 giây. |
+| GREEN và mở rộng | 17 đạt trong 6,78 giây. Thêm chế độ mở lại, bốn tình huống và các cấu hình sai. 3 lỗi và 25 đạt trong 17,87 giây. Dời bước từ chối SID dịch vụ lên lúc dựng lớp, **28 đạt** trong 11,34 giây. |
+| Hồi quy | Hệ thống xét quyền hết thời gian trước lần chạy đầu. Thử lại cùng bộ, **171 đạt, 1 bỏ qua** trong 49,77 giây. Bài SCM thật cần runner đã cấp quyền. |
+| Đóng gói | Wheel dự án 184 tệp khớp, SHA-256 `3964773dcef7fc77c5c950583a6732f7e0565572582c8e72744aa4a3ea1cb804`. Hai cảnh báo bỏ qua bytecode do `-B`. Xác minh đầu vào Client đúng 112 mục và 4 đầu vào bị từ chối. |
+| Truy vết | Spec Kit chỉ đọc trả đúng feature. 15 thực thể với 80 trường được dẫn đầy đủ. 90 task, 44 cặp FR/AC, giữ dấu hoàn thành T005, T006. 328 liên kết tới 117 tệp cho 41 MUST. Thu thập 1.816 ca trong 150 tệp. Sáu tệp Python thay đổi, tối đa 349 dòng mỗi tệp và 37 dòng mỗi hàm. SHA-256 danh sách băm theo đường dẫn LC_ALL=C `081e1b449a867f12291c9b98f5c5947f99af57896269085a42e9a38713e9d16c`. |
+| [Cây cài r32](../windows-agent-package/README.md#bản-r32-tích-hợp-lớp-service-lan) | **345 đạt, 1 bỏ qua** trong 86,27 giây. Ca Named Pipe trong test_audit_pagination cần Windows. Nạp 91 mô-đun Agent và shared từ cây cài, phụ thuộc của máy dựng. Đã thử lỗi thiếu dung lượng, biên nhận chỉ đọc, xung đột chia sẻ, đối chiếu lại 1.978 mục và gỡ sạch. |
+| Hồi quy r32 | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` có **1.778 đạt và 34 bỏ qua** trong 538,44 giây, mã 0. |
+| RED bổ sung | Khi hàm trả danh tính của luồng gặp lỗi, ống vẫn có thể nhận thêm thông điệp. Ba ca lỗi với token thường, nhóm quản trị chỉ dùng để từ chối, và lỗi truy vấn nhóm. Một ca mở lại kho chưa ghép đạt, 28 ca không được chọn trong 2,88 giây. |
+| GREEN r33 | Báo dừng Core, kết thúc kênh lỗi và không chuyển yêu cầu cho hàm xử lý. Kho chưa ghép giữ đúng fingerprint, không tự gửi yêu cầu sau khi mở lại. **32 đạt** trong 14,17 giây. Dựng lại wheel dự án 184 tệp với SHA-256 `684edce9fb65daaf11125bd04aad566afaaaea007339ded1be69797b71575e58`. |
+| [Cây cài r33](../windows-agent-package/README.md#bản-r33-dừng-khi-không-thể-trả-danh-tính-service) | **349 đạt, 1 bỏ qua** trong 91,40 giây. Ca Named Pipe trong test_audit_pagination cần Windows. Đối chiếu 91 mô-đun từ cây cài, 1.782 tệp và 197 thư mục. Lỗi thiếu dung lượng được hoàn tác, có thể thử lại. Khi biên nhận chỉ đọc hoặc tệp đang bị giữ, bảo toàn cây trước khi gỡ. Thử lại một lần sau xung đột trong lúc gỡ, không còn cây thử. |
+| Hồi quy r33 | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` có **1.782 đạt, 34 bỏ qua** trong 481,00 giây, mã 0. Có 32 ca cần Lab Windows và 2 ca cần Linux cô lập. Kiểm tra riêng hai inventory, truy vết, Spec Kit và gói có 43 ca đạt trong 3,86 giây. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_lan_scm_adapter.py tests/integration/test_service_binding.py tests/integration/test_product_journey.py tests/integration/test_product_lan.py tests/integration/test_core_storage_restart.py tests/integration/test_runtime_binding.py tests/integration/test_pin_rotation.py tests/integration/test_scm_product.py tests/unit/test_setup_ipc.py tests/unit/test_scm_client.py tests/unit/test_child_web_ipc.py tests/unit/test_request_ipc.py tests/contract/test_delivery_trace.py -ra --tb=short --show-capture=no
+```
+
+**Chưa nghiệm thu.** Lớp Service cần host riêng với mã và nguồn khóa tin cậy. Gói UI chưa có chức năng cài host. Chưa đăng ký dịch vụ, cấu hình khởi động, bật hạn chế, kiểm tra máy Windows hoặc vận hành LAN thật. Cần xác minh khôi phục khi Service lỗi, ACL, việc hiển thị, NT6, mạng, quản trị khóa và đánh giá độc lập.
+
 ## Quyền khởi tạo kho một lần trong L01
 
 **PARTIAL.** **P1, P2 và P4 bàn giao.** T010/T021, T016/T027, T031/T037, T035/T041, T056/T064, T057/T065, T076/T083 và T086. FR/AC-009, 040, 014, 018, 011, 012 và 030. Q2/Q4/Q5 và 2D.2-06/09/18/19/28. Thực hiện ngày 13-12-2026 giờ Việt Nam trên `codex/ogk-handover-19899db`, từ [e57cba8](https://github.com/techeback-ctrl/OpenGuard/commit/e57cba83e9532fda9a57d0585843a8469f269174). macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Ghép với dữ liệu tổng hợp. SQLite, mã hóa và TLS loopback thật. Giả lập khóa DPAPI, ACL, thời gian và điểm khởi chạy worker. [Phạm vi Owner cho phép](../../decisions.md#l01--quyền-khởi-tạo-kho-một-lần-ngày-13-12-2026), [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#mở-lại-kho-của-core-trong-lab) và [kiểm kê](../../../PRIVACY.md#agent-sqlite-columns-in-the-lab).

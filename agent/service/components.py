@@ -5,7 +5,7 @@ from agent.storage.acl import current_sid,private_directory,verify_private
 from agent.storage.keys import load_key
 from agent.sync.command_journal import CommandJournal
 from agent.sync.heartbeat import Heartbeat
-from agent.sync.lab_server import scoped_key
+from agent.sync.lab_server import LabServer, scoped_key
 from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
 from agent.sync.activity import ActivityProducer
@@ -70,5 +70,8 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
         from agent.dns.service import DnsService
 
         dns=DnsService(dns_upstream,quota.domain_state,synthetic=True)
-    return ServiceRuntime(ManagedEventSync(transport,outbox),transport,credentials,pipe,*identity,
-                          quota=quota,command_client=command,dns=dns,requests_lab=True)
+    service = ServiceRuntime(ManagedEventSync(transport,outbox),transport,credentials,pipe,*identity,
+                             quota=quota,command_client=command,dns=dns,requests_lab=True)
+    if isinstance(transport, LabServer):
+        service.pipe.require_standard = service.quota_pipe.require_standard = True
+    return service

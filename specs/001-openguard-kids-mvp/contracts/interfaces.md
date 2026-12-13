@@ -78,6 +78,14 @@ Với phiên do Core quản lý, kiểm tra lại đúng quyền thiết bị kh
 
 ## Kết nối Core LAN với đúng Service
 
+### Vòng đời Service với Core LAN
+
+**P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T015/T026, T016/T027 và T086. FR/AC-008, 042, 009, 038, 039 và 040. Q4-B/D/E, 2D.2-01/02/03/04/05. Host tin cậy có thể dựng một lớp Service cho Lab từ cấu hình trong bộ nhớ. Kiểm tra tên Service, phiên đích và điều kiện Lab. Trước khi chuẩn bị quyền sở hữu tệp hoặc mở Core, phải xác nhận host là LocalSystem phiên 0 trên Windows 10/11 Client x64. Thư mục cha của kho và thư mục cấp CA là các thư mục riêng do quản trị viên chuẩn bị, chỉ SYSTEM và Administrators có toàn quyền. Kiểm tra cả tệp CA. Không dùng đường dẫn mạng, thư mục chuyển hướng hoặc mã do Standard User có thể sửa làm mã chạy của Service.
+
+Dùng cùng tên cho lớp Service, Core và ba ống. Với LAN, mỗi thông điệp phải đi qua token Windows thuộc phiên tương tác đã gắn, không có nhóm Administrators kể cả khi chỉ dùng để từ chối quyền. Gỡ mạo danh và đóng token cả khi từ chối. Nếu không trả được luồng về danh tính ban đầu, dừng kênh và báo dừng Core trước khi xử lý thêm. Giữ phạm vi loopback của fixture v3. Kho chưa ghép có thể mở lại đúng danh tính cài đặt ban đầu, vẫn phải đợi mã và xác nhận. Từ chối mở lại khi bắt buộc kho cũ nhưng kho đã ghép thiếu runtime. Giữ trạng thái chờ khóa trong lần cấu hình đầu và quy tắc L01. Không tự tìm SID, cấp khóa, tăng quyền, đăng ký Service, tạo cấu hình bền vững hay bật hạn chế.
+
+Đã nhận lệnh dừng thì không gọi tiếp hàm tạo Core hoặc chạy Core vừa dựng. Khi dừng trong lúc hoạt động, chuyển tín hiệu dừng cho Core và thu hồi các kênh IPC. Không tự khởi động lại. Cần thử riêng SCM, ACL, Standard User, mất điện và kết nối giữa các máy thật.
+
 P1 và P3 bàn giao, T009/T020, T010/T021, T014/T025, FR/AC-008, 009, 038 và 042. Core LAN, Trạng thái và Góc của em cùng suy ra ba Named Pipe từ tên Service Lab. Chấp nhận `OpenGuardKidsLab` hoặc tên này với dấu gạch ngang và 32 ký tự hex thường. Không nhận tên ống riêng qua cấu hình LAN. Kiểm tra tên, SID hợp lệ của phiên tương tác và điều kiện Lab trước khi mở kho. Tên không thay thế xác thực của Windows.
 
 Trạng thái chỉ chuyển mã sau khi xác nhận đúng tiến trình đang chờ ghép và người dùng đồng ý. Từ chối gửi mã hay mẫu khi PID đã đổi từ lần xác nhận, kể cả trong lúc chờ mở ống. Kiểm tra lại PID sau giao dịch. Nếu mất xác nhận sau khi ghi, không kết luận thành công, không tự gửi lại. Giữ xác thực SID và phiên ở Core, giới hạn thao tác của từng ống, kiểm tra phiên Dashboard và điều kiện hiển thị hiện có.

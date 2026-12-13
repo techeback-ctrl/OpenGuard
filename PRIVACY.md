@@ -613,6 +613,8 @@ The field names below are candidates, not frozen wire schema. For each field the
 Decision references: C01/C02/C05/C06; DM04/DM05/DM06/DM08; M01–M13 where applicable. Group/route context applies to each row; no new persistence inferred from wire fields.
 
 ### RAM — Windows measurement
+
+Trên [ba kênh của Core LAN](docs/evidence/windows-agent-integration/README.md#vòng-đời-service-với-core-lan), Core dùng token của bên gọi để kiểm tra SID, phiên và loại tài khoản như giao diện Standard User. Chỉ xét nhóm Administrators để từ chối cả token đã lọc quyền. Đóng token, kết thúc mạo danh trước khi xử lý yêu cầu. Không gửi danh sách nhóm, SID hay số phiên tới Server, không ghi lịch sử hoặc trả các giá trị này về IPC.
 Authorized Status UI/Core Service; RAM during measurement only; raw values not sent to Railway.
 
 | Inventory ID | Field/data | Purpose | Protection / storage boundary | DM classification |

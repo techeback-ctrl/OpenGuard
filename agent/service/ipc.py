@@ -11,6 +11,7 @@ from agent.storage.acl import SYSTEM, attributes, current_sid, safe_sid
 from shared.commands import decode_message
 
 REQUEST_MAX = 1024
+ADMINISTRATORS = "S-1-5-32-544"
 REPLY_MAX = 131072
 CLIENT_ACCESS = 0x120183  # data read/write, attributes, READ_CONTROL, SYNCHRONIZE
 UNAVAILABLE = {"status":"unavailable","report":None,"last_success":None,"local_pending":None}
@@ -49,7 +50,7 @@ def caller():
         token.Close()
 
 
-def pipe_caller(handle):
+def pipe_caller(handle, stop, *, standard=False):
     import win32api
     import win32con
     import win32pipe
@@ -59,11 +60,22 @@ def pipe_caller(handle):
     try:
         token = win32security.OpenThreadToken(win32api.GetCurrentThread(),win32con.TOKEN_QUERY,True)
         try:
-            return identity(token)
+            principal = identity(token)
+            if standard:
+                groups = win32security.GetTokenInformation(token, win32security.TokenGroups)
+                if principal[1] <= 0 or any(win32security.ConvertSidToStringSid(sid) == ADMINISTRATORS
+                                             for sid, _ in groups):
+                    raise PermissionError("interactive standard account required")
+            return principal
         finally:
             token.Close()
     finally:
-        win32security.RevertToSelf()
+        try:
+            win32security.RevertToSelf()
+        except Exception:
+            # A worker with an uncertain identity must never serve another request.
+            stop.set()
+            raise RuntimeError("IPC identity restoration failed") from None
 
 
 def read_message(handle, limit, stop, timeout=8):
@@ -138,6 +150,8 @@ def create_pipe(name, user_sid):
 
 
 class ReportPipe:
+    require_standard = False
+
     def __init__(self,name,user_sid,session,read_report):
         self.name,self.user_sid = name,safe_sid(user_sid)
         if type(session) is not int or session<0 or not callable(read_report):
@@ -180,7 +194,8 @@ class ReportPipe:
             while self._connected(handle,stop):
                 try:
                     request = read_message(handle,REQUEST_MAX,stop)
-                    result = self.dispatch(request,pipe_caller(handle))
+                    actual = pipe_caller(handle, stop, standard=self.require_standard)
+                    result = self.dispatch(request, actual)
                     send(handle,result,REPLY_MAX)
                     # Wait for the client to read/close, bounded by the read timeout.
                     try:
