@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Đối chiếu khóa trước khi ghi hoạt động
+
+P1 và P4 bàn giao, T057/T065, T016/T027, T054/T062, T071/T078 và T075/T082. FR/AC-012, 040, 003, 002, 026 và 029. Q2, Q4-C/E/G/H, M06 và M13. Trong cùng giao dịch ghi, sau khi xác thực quyền và đồng ý, đối chiếu khóa hoạt động với sự kiện còn hạn gần nhất của đúng máy và trẻ. Với subject đã mã hóa, xác thực AES-GCM theo dữ liệu liên kết của bản ghi trong RAM. Khi subject rỗng, dùng HMAC của nội dung đã ghi trên biên nhận sự kiện. Mọi loại cho phép subject rỗng đều có thời điểm bắt đầu bằng ts. Không đọc lịch sử của máy khác hoặc lùi qua mốc xóa để tìm bằng chứng.
+
+Không xác thực được bản ghi dùng để đối chiếu thì trả lỗi tạm thời 503, không ghi hoạt động, không xác nhận lô và hoàn tác thay đổi nghiệp vụ đi kèm sự kiện. Giữ nguyên UUID và dữ liệu đang chờ trên Agent. Sau khi khôi phục đúng khóa, thử lại theo cơ chế đối chiếu hiện có. Giữ nguyên thời hạn, điều kiện xóa, kiểm tra quyền, cấu trúc bảy trường và giao thức ACK.
+
+Máy chưa có dữ liệu còn hạn sau khi ghép, hết hạn hoặc xóa có thể bắt đầu ghi bình thường. Không dùng sự vắng mặt của dữ liệu để xác nhận bộ khóa. Kiểm tra này chỉ bảo vệ đường ghi ActivityEvent trong phạm vi đã xác thực, không xác nhận đủ bảy khóa khi khởi động hoặc khôi phục kho đã lẫn nhiều khóa.
+
 ## Phản hồi đến muộn sau khi xóa hoặc mất quyền
 
 P4 bàn giao, T072/T079, T074/T081, T075/T082, T077/T084, T015/T026 và T011/T022, FR/AC-005, 028, 029, 034, 039 và 041. M02, M11, M12 và Q4. Khi đọc báo cáo cho Góc của em, đối chiếu thiết bị, hồ sơ, kỳ, thế hệ xóa, mốc xóa và giờ Server. Trước khi trả về IPC, kiểm tra tiếp với trạng thái đã lưu của hàng đợi Agent và mốc của báo cáo hợp lệ gần nhất trong phiên. Không chấp nhận phản hồi lùi, kể cả khi hai GET cùng trả về trạng thái cũ sau lần mở kho mới.

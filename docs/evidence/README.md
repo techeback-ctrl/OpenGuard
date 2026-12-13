@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Khôi phục sau khi cấp sai khóa
+
+[Đối chiếu khóa khi nhận lô và ghi hoạt động](offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) trong cùng giao dịch. Sau khi phục hồi khóa gốc, gửi lại lô đúng một lần và đối chiếu báo cáo. Xem [giới hạn khi mở lại DB](server-runtime/README.md#khi-mở-lại-cơ-sở-dữ-liệu-lab).
+
 ## P4 bàn giao · Đường dẫn kiểm thử trong hồ sơ
 
 [Đối chiếu 41 MUST](spec-kit-activation/README.md#đối-chiếu-đường-dẫn-kiểm-thử-của-41-must) giữa Tasks, ma trận và mã kiểm thử. Có 20 tên tệp dự kiến đã được thay bằng các bài liên quan và một cặp task mã hóa được bổ sung. Trạng thái nghiệm thu giữ nguyên.

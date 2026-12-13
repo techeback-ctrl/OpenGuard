@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P4 bàn giao · T057/T065, T016/T027, T054/T062, T071/T078 và T075/T082.** FR/AC-012, 040, 003, 002, 026 và 029. [Gửi lại lô sau khi Server dùng nhầm khóa](../../docs/evidence/offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) và đối chiếu thêm T010/T021, T060/T068, T077/T084, T012/T023 cho FR/AC-009, 033, 034 và 035. [Bài kiểm tra khi ghi](../../tests/integration/test_event_key_continuity.py) và [kiểm tra qua CLI](../../tests/integration/test_server_runtime.py) dùng dữ liệu tổng hợp. Chưa có kiểm chứng toàn bộ khóa lúc khởi động, chuyển đổi khóa, DPAPI, Windows Client hoặc review độc lập.
+
 > **P4 bàn giao · T086/T087.** [Đối chiếu các đường dẫn kiểm thử](../../docs/evidence/spec-kit-activation/README.md#đối-chiếu-đường-dẫn-kiểm-thử-của-41-must) cho 41 MUST. Dùng cùng tệp trong bước RED và bước chạy lại của từng cặp task. [Chỉ mục theo AC](traceability.md#kiểm-thử-hiện-có-cho-41-yêu-cầu-bắt-buộc) nêu rõ phần cần bổ sung trên Windows Client và khi nghiệm thu độc lập. Giữ nguyên các ca bắt buộc, kể cả khi đường dẫn hiện có chỉ kiểm tra một phần.
 
 > **P4 bàn giao · T072/T079, T074/T081, T075/T082, T077/T084, T011/T022 và T015/T026.** FR/AC-005, 028, 029, 034, 039 và 041. [Đối chiếu mốc xóa và phiên trước khi trả kết quả cho UI](../../docs/evidence/parent-child-report-ui/README.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) trong [33 ca tích hợp](../../tests/integration/test_child_view_freshness.py). Cần thử liên máy, cửa sổ đang mở, khởi động lại, ACL và phiên người dùng thật trên Windows Client. PQG và nghiệm thu độc lập còn mở.

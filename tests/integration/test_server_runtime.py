@@ -239,3 +239,45 @@ def test_separate_server_same_family_two_devices_and_restart(tmp_path):
         assert verify_policy(retained, one, first_id, child) == verify_policy(policy, one, first_id, child)
         rows = json.loads(request(endpoint, f"/parent/{child}/audit/1", cookies=cookies)[2])["entries"]
         assert sorted(r["kind"] for r in rows) == ["command", "policy", "policy", "profile", "request"]
+
+
+@pytest.mark.parametrize("key,route,expected", [
+    ("ENROLLMENT", "/device/audit/1", 503),
+    ("CONSENT", "/policy", 401),
+    ("PARENT_AUTH", "/auth/login", 401),
+    ("POLICY_STORAGE", "/policy", 503),
+    ("POLICY_SIGNING", "/policy", 503),
+    ("COMMAND_STORAGE", "/device/audit/1", 503),
+])
+def test_reopening_with_wrong_key_rejects_dependent_read_then_recovers(tmp_path, key, route, expected):
+    """Scoped probes only. Startup alone does not validate the keys against the DB."""
+    from shared.pinned_https import RemoteRejected
+    from test_commands import payload as command_payload
+    from test_parent_auth import attempt
+
+    generate(tmp_path / "certs")
+    keys = secrets_env()
+    assert initialize(tmp_path, keys).returncode == 0
+    provision_parent(tmp_path / "family.db", bytes.fromhex(keys["OGK_PARENT_AUTH_KEY"]), LOGIN, PASSWORD)
+    with running(tmp_path, keys) as endpoint:
+        child, headers = onboard(endpoint)
+        client = paired(endpoint, tmp_path, headers, child)
+        assert post(endpoint, "/commands", command_payload(client.scope()), headers)[0] == 202
+        token = client()
+        original = client.transport.request("/policy", token)
+        entries = client.transport.request("/device/audit/1", token)["entries"]
+        assert {row["kind"] for row in entries} == {"policy", "command", "profile"}
+    changed = {**keys, f"OGK_{key}_KEY": secrets.token_hex(32)}
+    with running(tmp_path, changed) as endpoint:
+        if key == "PARENT_AUTH":
+            status, _, _, cookies = attempt(endpoint)
+            assert status == expected and "session" not in cookies
+        else:
+            with pytest.raises(RemoteRejected) as rejected:
+                wire(endpoint, tmp_path).request(route, token)
+            assert rejected.value.status == expected
+    with running(tmp_path, keys) as endpoint:
+        assert attempt(endpoint)[0] == 303
+        restored = wire(endpoint, tmp_path)
+        assert restored.request("/policy", token) == original
+        assert restored.request("/device/audit/1", token)["entries"] == entries

@@ -1,5 +1,9 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Đối chiếu khóa trước khi ghi hoạt động
+
+Trong [giao dịch nhận lô](server/events.py) và [giao dịch ghi hoạt động của yêu cầu](server/request_activity.py), Server chỉ kiểm tra dữ liệu của thiết bị và trẻ sau khi xác minh quyền, đồng ý và mốc xóa. Đối chiếu một ActivityEvent mới nhất còn hạn để tránh ghi trùng khi khóa xác định lô thay đổi. Nếu có subject, dùng AES-GCM xác thực với các trường liên kết trong RAM rồi bỏ ngay kết quả. Nếu subject rỗng, dùng lại HMAC của nội dung trong event_key_receipt. Không trả nội dung cho bên gửi, không ghi log, không thêm mã nhận dạng khóa, cột, bản sao lịch sử, thời hạn hoặc bên nhận. [Kiểm thử đổi nhầm khóa](docs/evidence/offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) chưa bao quát mọi đường ghi, kho trống hoặc luân chuyển khóa.
+
 ## Biên nhận đồng ý đã dùng
 
 Theo Q4-G/I, giữ biên nhận trong thời gian quản lý và 90 ngày sau khi kết thúc. [Lịch dọn Server](server/retention_scheduler.py) gọi [giao dịch dọn](server/retention.py) khi khởi động và định kỳ. Chỉ xóa cặp enrollment và enrollment_binding của thiết bị đã thu hồi, có mốc thời gian hợp lệ và duy nhất một liên kết đúng chủ, đúng trẻ. Giữ lại nếu còn bản ghi F4 thu hồi mới hơn chưa hết hạn. Không giải mã biên nhận khi dọn, không tạo bảng hoặc trường mới. Thiết bị, dữ liệu thu hồi và trạng thái xóa chờ vẫn theo vòng đời riêng.

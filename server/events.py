@@ -10,7 +10,7 @@ from shared.commands import timestamp
 from shared.events import (RETENTION_US, domain_allowlist, event_eligible,
                            receipt_for, validate_batch)
 from shared.policy import canonical, valid_key
-from shared.policy_crypto import seal_json
+from shared.policy_crypto import open_json, seal_json
 from server.request_activity import TYPES as SERVER_EVENT_TYPES
 from server.deletion_refs import purge_receipts
 from server.child_web_state import cleanup_web
@@ -48,6 +48,31 @@ class Events:
 
     def _digest(self, purpose, data):
         return hmac.digest(self.mac, purpose+b"\0"+canonical(data), "sha256")
+
+    def can_write_activity(self, db, device, child, now, cutoff):
+        """After authorization, verify one retained event before using keyed retry IDs."""
+        if not db.in_transaction:
+            raise ValueError("transactional event write required")
+        lower = max(now - RETENTION_US, cutoff if cutoff is not None else -1)
+        row = db.execute("""SELECT ts,device_id,child_id,type,subject,duration_sec,policy_id
+            FROM activity_event WHERE device_id=? AND child_id=? AND ts>? AND ts<=?
+            ORDER BY ts DESC,rowid DESC LIMIT 1""", (device, child, lower, now)).fetchone()
+        if row is None:
+            # No proof is expected for an empty scope. Orphaned live receipts are not empty.
+            return db.execute("""SELECT 1 FROM event_key_receipt
+                WHERE device_id=? AND expires_at>? LIMIT 1""", (device, now)).fetchone() is None
+        event = dict(zip(("ts", "device_id", "child_id", "type", "subject", "duration_sec", "policy_id"), row))
+        if event["subject"] is not None:
+            try:
+                open_json(event["subject"], self.key, subject_aad(event))
+            except ValueError:
+                return False
+            return True
+        # A null subject is only valid for instantaneous events (start == ts).
+        digest = self._digest(b"event-payload", [event, event["ts"]])
+        return db.execute("""SELECT 1 FROM event_key_receipt
+            WHERE device_id=? AND expires_at=? AND payload_digest=? LIMIT 1""",
+            (device, event["ts"] + RETENTION_US, digest)).fetchone() is not None
 
     def _connect(self):
         db = connect(self.path)
@@ -100,6 +125,8 @@ class Events:
                 return 409, None
             if any(not event_eligible(e, start, now, cutoff) for _, start, e in checked):
                 return 422, None
+            if not self.can_write_activity(db, device, child, now, cutoff):
+                return 503, None
             purge_expired(db, now)
             return self._ingest(db, device, batch, checked)
 

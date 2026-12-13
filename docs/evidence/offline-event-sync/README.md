@@ -1,5 +1,52 @@
 # Offline event synchronization and durable outbox — scoped Lab evidence
 
+## Đối chiếu khóa trước khi ghi hoạt động
+
+**P1 và P4 bàn giao · PARTIAL.** T057/T065, T016/T027, T054/T062, T071/T078 và T075/T082, FR/AC-012, 040, 003, 002, 026 và 029. Kiểm tra liên quan T010/T021, T060/T068, T077/T084 và T012/T023, FR/AC-009, 033, 034 và 035. Q2, Q4-C/E/G/H, M06, M13, 2C-11/12/17, 2D.1-14/21 và 2D.3-24. [Đầu vào c0a00d0](https://github.com/techeback-ctrl/OpenGuard/commit/c0a00d05bcd4b71a178da8afc6b34cdddba9ef95) trên `codex/ogk-handover-19899db`. Ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Tài khoản, hoạt động, khóa và chứng chỉ tổng hợp. SQLite WAL và HTTPS ghim chứng chỉ trên loopback. Không dùng dữ liệu trẻ thật.
+
+### Lỗi quan sát được và cách khắc phục
+
+Mất ACK sau khi Server đã ghi một truy vấn. Đổi duy nhất khóa lưu hoạt động thành một giá trị đúng định dạng. [Server](../../../server/events.py) dẫn xuất cả khóa mã hóa và khóa nhận dạng lô từ khóa này. Trước sửa, cùng một lô nhận ACK lần nữa với hai hàng hoạt động, hai biên nhận lô và hai biên nhận sự kiện. Agent dọn hàng chờ. Lỗi xảy ra với cả bảy loại Agent được gửi.
+
+Theo [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động), trong giao dịch ghi đã xác thực, chọn đúng một sự kiện của máy và trẻ, sau mốc xóa, chưa đủ 90 ngày và không vượt giờ Server. Nếu có subject, xác thực AES-GCM với dữ liệu liên kết rồi bỏ kết quả trong RAM. Khi subject rỗng, kiểm tra HMAC có sẵn trên biên nhận cùng máy và cùng hạn. Không cần thêm dữ liệu vào [inventory](../../../PRIVACY.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động). Không tìm thấy sự kiện hợp lệ nhưng còn biên nhận sự kiện chưa hết hạn thì từ chối ghi.
+
+Kiểm tra ba truy vấn bằng `EXPLAIN QUERY PLAN` trên schema SQLite thử in-memory, không tạo tệp. SQLite chọn chỉ mục `activity_device_time` cho khoảng thời gian của máy, `event_key_expiry` cho biên nhận cùng hạn và khóa chính của biên nhận cho trường hợp không có hoạt động. Đây là quan sát về kế hoạch truy vấn, chưa đo KPI khi có tải.
+
+Khi không khớp, trả 503 không kèm dữ liệu. [Yêu cầu và quyết định cấp giờ](../../../server/request_activity.py) tạo hoạt động trong cùng giao dịch nên cũng hoàn tác, kể cả ADD15 đã đưa vào hàng chờ. [Bộ đồng bộ](../../../agent/sync/managed.py) nhận `rejected`, đặt cờ dừng và giữ lô. Sau khi khôi phục khóa và mở lại hàng đợi, đúng biên nhận cũ mới cho phép dọn lô. Xem [hướng dẫn khi Agent đã dừng](../server-runtime/README.md#khi-mở-lại-cơ-sở-dữ-liệu-lab). Không giả định tự nối lại.
+
+### Mỗi lần đổi một khóa
+
+[Khởi chạy CLI](../../../tests/integration/test_server_runtime.py) với `--init`, cấp phụ huynh, `--serve`, đăng nhập, tạo hồ sơ, ghép, phát chính sách. Dùng ba tiến trình Server liên tiếp cho mỗi trường hợp, với cùng DB và chứng chỉ. Lần thứ hai chỉ thay một khóa. Cả bảy lần Server vẫn trả thành công ở `/health`. Chỉ kiểm tra thao tác nêu trong bảng, không suy rộng sang mọi API.
+
+| Khóa thay sai | Quan sát ở lần thứ hai | Dùng lại bộ khóa ban đầu |
+|---|---|---|
+| ENROLLMENT | Đọc audit của thiết bị trả 503 khi không xác thực được trường người thực hiện. | Đăng nhập được, chính sách và ba mục audit giữ nguyên. |
+| CONSENT | Đọc chính sách thiết bị trả 401. | Như trên. |
+| PARENT_AUTH | Đăng nhập hợp lệ của dữ liệu thử trả 401, không cấp cookie phiên. | Như trên. |
+| POLICY_STORAGE | Đọc chính sách trả 503. | Như trên. |
+| POLICY_SIGNING | Đọc chính sách trả 503. | Như trên. |
+| COMMAND_STORAGE | Đọc audit có lệnh đã ghi trả 503. | Như trên. |
+| EVENT_STORAGE | [Gửi lại lô](../../../tests/integration/test_event_key_continuity.py) trả 503. | Nhận đúng ACK cũ. Báo cáo tuần của phụ huynh và thiết bị đều ghi đúng một truy vấn. |
+
+### Kết quả thực thi
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` với các đường dẫn dưới đây, `-ra --tb=short --show-capture=no` cho các nhóm và `-ra --tb=no --show-capture=no` cho hồi quy toàn bộ. Không cộng các lượt trùng nhau.
+
+| Lượt | Kết quả |
+|---|---|
+| RED · `tests/integration/test_event_key_continuity.py` | 11 lỗi, 1 đạt trong 2,42 giây. Ghi trùng, ACK sai, không từ chối dữ liệu đã đổi và quyết định duyệt vẫn được lưu. |
+| GREEN ban đầu | 12 đạt trong 5,12 giây. Thêm kiểm tra quyền, thời gian, hàng đã sửa, tình huống nhiều sự kiện trùng thời điểm và biên nhận của máy khác. |
+| Nhóm lưu trữ và nghiệp vụ | 151 đạt trong 39,23 giây. Gồm `tests/integration/test_{event_key_continuity,offline_sync,request_activity,requests,deletion,report_parity,server_runtime}.py`, `tests/unit/test_{event_outbox,crypto}.py` và `tests/contract/test_field_migration.py`. |
+| CLI và luồng Core | 44 đạt trong 43,07 giây với `tests/integration/test_{event_key_continuity,server_runtime,product_journey,server_lan_flow}.py`. Kiểm tra thêm dừng luồng đồng bộ và mở lại hàng đợi. |
+| Hồi quy lần đầu | 1.454 đạt, 1 lỗi, 33 bỏ qua trong 308,98 giây. Chạy trước khi bổ sung bảy ca CLI. [Ca lọc hết hạn](../../../tests/integration/test_report_ui.py) trả 503 thay vì 200 khi đồng hồ thử lùi hai giây. Tái hiện riêng. |
+| RED bổ sung và sửa | Ca mới `test_key_proof_does_not_open_a_future_row` cũng lỗi 503. Chuyển biên trên vào truy vấn để chọn bản ghi hợp lệ gần nhất. Giữ nguyên kiểm thử cũ. Cả hai ca và ba biến thể dữ liệu không nhất quán đạt 5/5 trong 1,19 giây. |
+| Hồi quy cuối | 1.463 đạt, 0 lỗi, 33 bỏ qua trong 578,13 giây. Có 31 ca cần Windows và hai ca cần trình duyệt Linux cô lập. Bộ hiện tại thu thập được 1.496 ca. Chỉ mục 41 MUST dẫn tới 104 tệp, gồm 1.255 ca. |
+| Wheel ngoại tuyến | [Dựng, cài tách biệt và kiểm tra](../../../tests/lab/check_installed_wheel.py) đủ 181 tệp. SHA-256 `1d7a4b53e9b4f41cc9a58e5e6dcdbdddcfb16ec52d773e8f95f48afa8911c9b7`. Hai cảnh báo bỏ qua biên dịch bytecode do dùng `-B`. Gói giao diện và Agent r22 không chứa mã Server đã sửa. |
+
+Bốn tệp Python thay đổi dài nhất 283 dòng, hàm dài nhất 32 dòng. SHA-256 của danh sách `shasum -a 256` theo đường dẫn sắp với `LC_ALL=C` là `5950b27cf829b95d298d306cb76ee8af0ab322baa42adea16067421d9a70707b`.
+
+**Giới hạn.** Dữ liệu trống, đã hết hạn hoặc đã xóa không cho biết khóa gốc. Một bản ghi không chứng minh toàn kho đồng nhất, không sửa dữ liệu đã ghi bằng nhiều khóa, không phát hiện mọi hỏng hóc hoặc xác minh mọi đường ghi khác như từ chối yêu cầu không phát sinh hoạt động. Chưa có xác minh bộ khóa khi khởi động, cấp phát, luân chuyển an toàn hoặc thử DPAPI/ACL trên Client. Không thay schema, thời hạn, thông tin xác thực, giao thức hoặc quyền. Không chạy CI, mở LAN, can thiệp Windows hay tự duyệt PQG, AC hoặc nghiệm thu độc lập.
+
 Date: 2026-12-10 (UTC+7). Branch: `001-openguard-kids-mvp`.
 Baseline [ec1499a](https://github.com/techeback-ctrl/OpenGuard/commit/ec1499ae20ff9237fdaa9c0f11f5c47e83d4b3a2).
 Existing T057/T065, FR-012/AC-012; related FR-002, FR-007, FR-029 and M06/M07. This is a synthetic Server/Agent network and persistence increment, not full product or Windows acceptance.

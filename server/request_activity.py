@@ -23,6 +23,8 @@ def record_transition(events,db,request_id,child,device,kind,now,subject=None):
     value=validate_event(value,now,events.domains,device,child)
     if not event_eligible(value,now,now,cutoff):
         return False
+    if not events.can_write_activity(db, device, child, now, cutoff):
+        raise ValueError("activity storage unavailable")
     # Separate internal namespace cannot collide with UUIDv4 batch event keys.
     result=events._insert_event(db,"request:"+request_id+":"+kind,now,value)
     if result!=200:

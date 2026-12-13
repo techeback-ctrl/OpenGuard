@@ -1,5 +1,11 @@
 # Server HTTPS/WSS cục bộ và hai thiết bị giả lập
 
+## Khi mở lại cơ sở dữ liệu Lab
+
+Dùng đúng bộ khóa đã cấp cho cơ sở dữ liệu. [Kiểm tra lúc đọc và ghi](../offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) diễn ra theo từng thao tác đã cấp quyền. Phản hồi thành công của `/health` chỉ xác nhận Server đang đáp ứng. Khi dữ liệu cũ không còn đọc được, dừng thử nghiệm, đối chiếu nguồn cấu hình được bảo vệ và khôi phục bộ khóa gốc. Không tạo lại DB, không thay khóa bằng giá trị ngẫu nhiên và không xóa hàng đợi của thiết bị.
+
+Nếu Agent đã dừng vì lô bị từ chối, người quản trị Lab cần khởi động lại trong phạm vi đã được phép sau khi khôi phục Server. Xác minh lại phiên, đồng ý, trạng thái xóa, chính sách và biên nhận của lô, sau đó đối chiếu báo cáo hai phía. Không tự kích hoạt lại một máy đã bị quản trị viên dừng hoặc đã thu hồi quyền. Nếu thiếu khóa gốc hoặc nghi ngờ kho chứa nhiều khóa, giữ nguyên dữ liệu và chuyển cho người có thẩm quyền xử lý. Chưa có quy trình luân chuyển khóa được nghiệm thu.
+
 ## Cấu hình Server cho Lab LAN cô lập
 
 **PARTIAL · P1 bàn giao.** T014/T025 (FR/AC-038, 2C-08, 2B-03 và 2D.3-13). Đối chiếu thêm ghép nối T010/T021 (009), phiên T013/T024 (037), chính sách T060/T068 (033), xóa T075/T082 (029) và lịch sử T077/T084 (034). Đầu vào [01af0ab](https://github.com/techeback-ctrl/OpenGuard/commit/01af0abc321d5deb3ab570b3bfcf60046fb424a5). Cùng mã [Server](../../../server/runtime.py) dùng được cho cấu hình loopback hoặc một địa chỉ IPv4 riêng do quản trị viên chọn theo [Plan](../../../specs/001-openguard-kids-mvp/plan.md#final-specification--plan--owner-approval-2026-12-08). Đã thử giao thức trên máy cục bộ, chưa mở cổng trên LAN hoặc xác minh truy cập liên máy.
