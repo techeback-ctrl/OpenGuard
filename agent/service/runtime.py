@@ -18,7 +18,7 @@ class ServiceRuntime:
         if requests_lab is True:
             from agent.service.request_ipc import RequestReportPipe
             from agent.sync.request_source import ChildRequestSource
-            requests=ChildRequestSource(transport,credentials,sync.outbox)
+            requests=ChildRequestSource(transport,credentials,sync.outbox,durable=True)
             if getattr(quota,"activity",None) is not None:
                 from agent.service.child_web_ipc import ChildWebReportPipe
                 from agent.sync.audit_source import ChildAuditSource

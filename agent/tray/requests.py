@@ -8,16 +8,22 @@ STATUS={"pending":"Đang chờ","granted":"Đã chấp thuận","denied":"Đã t
 EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận (Lab)",
         "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
         "published":"Policy đã xuất bản; chưa xác nhận áp dụng","superseded":"Policy đã được thay thế"}
+HINT = "Chỉ gửi thông tin có cấu trúc. Không nhập nội dung riêng tư."
+
+
+def title(row):
+    return "Xin thêm 15 phút" if row["kind"] == "extra_time" else "Báo chặn nhầm: " + row["subject"]
 
 
 def request_text(view):
     if view.get("status")!="online":
         return "Chưa tải được phản hồi. Không hiển thị dữ liệu cũ."
     lines=[]
+    if view.get("retry"):
+        lines.append("Trên máy này · Chưa xác nhận · " + title(view["retry"]))
     for row in view["requests"]:
-        title="Xin thêm 15 phút" if row["kind"]=="extra_time" else "Báo chặn nhầm: "+row["subject"]
         detail=EFFECT.get((row["effect"] or {}).get("status"),"")
-        lines.append(title+" · "+STATUS[row["status"]]+(" · "+detail if detail else ""))
+        lines.append(title(row)+" · "+STATUS[row["status"]]+(" · "+detail if detail else ""))
     return "\n".join(lines) if lines else "Chưa có yêu cầu."
 
 
@@ -29,15 +35,17 @@ class RequestPanel:
         self.parent,self.client=parent,client
         self.worker=panel_executor(self,executor)
         self.future,self.job,self.pending,self.closed=None,None,None,False
+        self.saved = self.can_send = False
         self.frame=ttk.Frame(parent,padding=12)
         ttk.Label(self.frame,text="Yêu cầu và phản hồi",font=("Segoe UI",14,"bold")).pack(anchor="w")
         self.kind=tk.StringVar(master=parent,value="extra_time")
-        ttk.Combobox(self.frame,state="readonly",textvariable=self.kind,
-                     values=("extra_time","app","domain")).pack(fill="x")
+        self.choice = ttk.Combobox(self.frame,state="readonly",textvariable=self.kind,
+                                   values=("extra_time","app","domain"))
+        self.choice.pack(fill="x")
         ttk.Label(self.frame,text="extra_time = 15 phút · app = .exe · domain = miền Lab").pack(anchor="w")
         self.subject=ttk.Entry(self.frame)
         self.subject.pack(fill="x")
-        self.notice=ttk.Label(self.frame,text="Chỉ gửi thông tin cấu trúc; không nhập nội dung riêng tư.")
+        self.notice=ttk.Label(self.frame,text=HINT,wraplength=380)
         self.notice.pack(anchor="w")
         toolbar=ttk.Frame(self.frame)
         toolbar.pack(fill="x",pady=8)
@@ -71,7 +79,7 @@ class RequestPanel:
         self._start(self.client.list)
 
     def submit(self):
-        if self.future is not None or self.closed:
+        if self.future is not None or self.closed or not self.can_send:
             return
         if self.pending is None:
             kind=self.kind.get()
@@ -79,7 +87,49 @@ class RequestPanel:
                           "kind":"extra_time" if kind=="extra_time" else "mistaken_block",
                           "subject_type":None if kind=="extra_time" else kind,
                           "subject":None if kind=="extra_time" else self.subject.get().strip().lower()}
-        self._start(self.client.submit,self.pending)
+        payload = {"request_id": self.pending["request_id"]} if self.saved else self.pending
+        self._start(self.client.submit,payload)
+
+    def _result(self, status):
+        messages = {"accepted": "Đã ghi nhận yêu cầu.", "busy": "Đã có yêu cầu chưa xác nhận trên máy.",
+                    "stale": "Yêu cầu cũ không còn chờ trên máy. Hãy kiểm tra danh sách.",
+                    "invalid": "Kiểm tra loại yêu cầu, tên ứng dụng hoặc miền Lab.",
+                    "rejected": "Máy chủ đã từ chối yêu cầu. Hãy kiểm tra danh sách."}
+        if status in messages:
+            self.pending, self.saved = None, False
+        self.notice.configure(text=messages.get(status, "Chưa xác minh được. Hãy cập nhật trước khi thử lại."))
+
+    def _view(self, view):
+        online = view["status"] == "online"
+        restoring = self.saved
+        if not online:
+            self.pending, self.saved = None, False
+            self.notice.configure(text="Chưa thể đối chiếu yêu cầu. Bấm Cập nhật khi có kết nối.")
+        elif "retry" in view:
+            previous = self.pending
+            self.pending = view["retry"]
+            self.saved = self.pending is not None
+            if self.saved:
+                self.notice.configure(text="Xem yêu cầu chưa xác nhận bên dưới. Chỉ gửi lại nếu em muốn.")
+            elif previous and any(all(row.get(k) == v for k, v in previous.items()) for row in view["requests"]):
+                self.notice.configure(text="Máy chủ đã ghi nhận yêu cầu.")
+            elif previous:
+                self.notice.configure(text="Không còn bản chờ trên máy. Hãy kiểm tra danh sách.")
+            elif not self.can_send:
+                self.notice.configure(text=HINT)
+        self.can_send = online
+        if self.saved or restoring:
+            self.subject.configure(state="normal")
+            self.subject.delete(0, "end")
+            original = self.pending or {}
+            self.kind.set(original.get("subject_type") or "extra_time")
+            if original.get("subject"):
+                self.subject.insert(0, original["subject"])
+        self.choice.configure(state="disabled" if self.pending else "readonly")
+        self.subject.configure(state="disabled" if self.pending else "normal")
+        self.send.configure(text="Thử lại cùng yêu cầu" if self.pending else "Gửi yêu cầu",
+                            state="normal" if online else "disabled")
+        self._show(request_text(view))
 
     def _poll(self,write):
         if self.closed or self.future is None:
@@ -95,14 +145,12 @@ class RequestPanel:
         self.send.configure(state="normal")
         self.refresh_button.configure(state="normal")
         if write:
-            if value["status"] in ("accepted","invalid","rejected"):
-                self.pending=None
-            self.notice.configure(text="Đã ghi nhận yêu cầu." if value["status"]=="accepted" else
-                                  "Chưa xác minh; thử lại cùng mã." if self.pending else "Yêu cầu bị từ chối hoặc không hợp lệ.")
-            self.send.configure(text="Thử lại cùng yêu cầu" if self.pending else "Gửi yêu cầu")
+            self.subject.configure(state="normal")
+            self.subject.delete(0, "end")
+            self._result(value["status"])
             self.refresh()
         else:
-            self._show(request_text(value))
+            self._view(value)
 
     def dispose(self):
         if dispose_polling(self,self.worker):

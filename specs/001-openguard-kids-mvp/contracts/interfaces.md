@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Khôi phục yêu cầu chưa xác nhận
+
+P1 và P4 bàn giao, T054/T062, T057/T065, T076/T083, FR/AC-003, 012 và 030. Trong ProductRuntime Lab, khi Core đã nhận thao tác gửi hợp lệ với phiên và giờ còn tin cậy, lưu một yêu cầu có cấu trúc trong L09 trước POST. UUID, loại và đối tượng không thay đổi. Nếu đang có bản chờ, báo bận và không ghi đè. Một chỗ chờ tương ứng với biểu mẫu hiện có, chưa phải nghiệm thu hàng đợi ngoại tuyến đầy đủ. Không lưu biểu mẫu chưa gửi, token, phản hồi hoặc bản sao lịch sử.
+
+Sau GET đã xác thực đúng trẻ và thiết bị, `requests_read` có thể trả thêm `retry` rỗng hoặc bốn trường của yêu cầu chưa rõ kết quả. Không hiển thị chi tiết khi mất quyền hay chưa xác minh. Khớp đầy đủ với biên nhận POST hoặc hàng trong GET mới được xác nhận. Danh sách giới hạn 100 hàng, vắng mã không chứng minh chưa nhận. Khi thử lại, `request_submit` chỉ nhận UUID để Core tìm đúng bản đang chờ và đối chiếu lại trước khi gửi. Không dùng nội dung sửa trong biểu mẫu. Giữ quyền SID, phiên, PID Service và hợp đồng HTTP. Mở cửa sổ, làm mới và khởi động lại không tự POST.
+
+Không gia hạn mốc lưu ban đầu. Xóa bản cục bộ khi xác nhận đúng, bị từ chối dứt điểm vì dữ liệu sai hay xung đột (400/409), hoặc đủ 90 ngày theo giờ tin cậy. Không gửi bản cũ sau khi dọn, khi chưa có mốc sau khởi động hoặc khi mất quyền. Đây là yêu cầu nghiệp vụ, tách khỏi lô ActivityEvent, thao tác xóa hoạt động và lệnh ADD15. Không tạo thêm giờ, quyết định hoặc sự kiện từ bản lưu tạm.
+
 ## Phục hồi khi cài hoặc gỡ giao diện gặp lỗi
 
 P3 bàn giao, T002, T009/T020 và T086, FR/AC-008 và 042. Sau khi xác minh cây Python riêng, theo dõi trong RAM những thư mục tạo mới và tệp nguồn đã ghi thành công. Nếu lỗi khi sao chép, chỉ hoàn tác khi khớp trọn cây đã biết và trạng thái biên nhận. Giữ nguyên khi có thay đổi ngoài dự kiến, kể cả tệp dở, thư mục lạ, liên kết hay biên nhận không thuộc lượt cài. Không suy quyền sở hữu từ tên đường dẫn hoặc danh sách trong biên nhận.

@@ -114,10 +114,12 @@ def test_agent_drift_is_detected(stores, change):
 
 def test_no_plaintext_canaries_in_database_or_open_sidecars(stores):
     populate(stores)
+    pending = save_pending(stores)
     assert set(stores.keys) == {"activity", "credential-vault", "quota-journal", "quota-policy"}
     markers = [stores.response[k].encode() for k in ("access_token", "refresh_token")]
     markers += [stores.vault.fingerprint.encode(), b"inventory-canary.exe", b"school.test",
                 stores.signing, *stores.keys.values()]
+    markers += [pending["request_id"].encode(), pending["subject"].encode()]
     databases = list(stores.root.rglob("*.db"))
     assert len(databases) == 4
     for path in databases:
@@ -125,6 +127,36 @@ def test_no_plaintext_canaries_in_database_or_open_sidecars(stores):
             raw = path.with_name(path.name+suffix).read_bytes()
             if any(marker in raw for marker in markers):
                 pytest.fail("sensitive canary in Agent SQLite files", pytrace=False)
+
+
+def save_pending(stores):
+    from agent.sync.request_source import ChildRequestSource
+    from unittest.mock import Mock
+
+    data = {"request_id": str(uuid.uuid4()), "kind": "mistaken_block",
+            "subject_type": "app", "subject": "request-canary.exe"}
+    credential = Mock(return_value="fixture")
+    credential.current.return_value = True
+    transport = Mock()
+    transport.request.side_effect = TimeoutError("fixture")
+    client = ChildRequestSource(transport, credential, stores.box, durable=True)
+    assert client.submit(data)["status"] == "uncertain"
+    transport.request.assert_called_once()
+    return data
+
+
+def test_request_cache_only_holds_creation_time_and_the_structured_original(stores):
+    populate(stores)
+    data = save_pending(stores)
+    box = stores.box
+    with closing(box._connect()) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+        (slot, sealed), = db.execute("SELECT * FROM pending_request").fetchall()
+        created, original = open_json(sealed, box.key, box._aad("pending_request"))
+        assert slot == 1 and type(created) is int and NOW <= created <= box.estimated_now()
+        assert original == data
+        with pytest.raises(ValueError):
+            open_json(sealed, box.key, box._aad("batch"))
 
 
 def test_nested_fields_and_batch_references(stores):

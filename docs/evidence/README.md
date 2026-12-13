@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1 và P4 bàn giao · Khôi phục yêu cầu chưa xác nhận
+
+[Đối chiếu khi đóng và mở lại](child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) gồm gián đoạn trước khi Server nhận hoặc sau khi đã ghi, duyệt hai lần, biên nhận sai, kiểm tra hạn và [kiểm kê L09](privacy-inventory/README.md#yêu-cầu-chưa-xác-nhận-trong-core). Còn thử Service, Named Pipe, DPAPI và thời gian sau reboot trên Windows Client.
+
 ## P3 bàn giao · Phục hồi khi cài và gỡ giao diện
 
 [Gói r19 và biên bản](windows-agent-package/README.md#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi) gồm bước thử lại sau khi sao chép bị gián đoạn và kiểm tra tệp chỉ đọc. Đã thử mã nhúng với pip ngoại tuyến, launcher và thuộc tính Windows mô phỏng. Còn chờ [bài thử trên Client](../../tests/lab/test_runtime.py) và cài/gỡ sản phẩm đầy đủ.

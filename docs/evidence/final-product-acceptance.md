@@ -1,5 +1,9 @@
 # Final product acceptance — T086/T087
 
+## Khôi phục yêu cầu khi mạng gián đoạn
+
+**PARTIAL · T054/T062, T057/T065, T076/T083.** [Bài thử cục bộ](child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) đã tách trường hợp Server chưa nhận và trường hợp mất phản hồi sau khi lưu. Trong tình huống 3 và 4 trên Client, [thử lại với hai máy](../windows-agent-handover.md#check-an-interrupted-request-in-the-authorized-lab). Xác minh không có POST khi mở lại, không lộ đối tượng khi mất quyền và không cộng giờ lần hai. Cần bằng chứng cho từng bản Windows.
+
 Owner direction: consolidate client-only checks at final product acceptance while continuing independent implementation. This is not a release approval.
 
 ## Video đối chiếu báo cáo hai máy
@@ -76,7 +80,7 @@ Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không ph
 
 ## Bốn tình huống cần quay trên bản cài thực
 
-Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r19](windows-agent-package/README.md#bản-r19-phục-hồi-khi-sao-chép-bị-gián-đoạn) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
+Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r20](windows-agent-package/README.md#bản-r20-khôi-phục-yêu-cầu-chưa-xác-nhận) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
 

@@ -49,7 +49,7 @@ class Pipe:
 
 def ui(monkeypatch):
     tk = SimpleNamespace(ttk=Mock(), Text=Mock(),
-                         StringVar=lambda master, value: SimpleNamespace(get=lambda: value))
+                         StringVar=lambda master, value: SimpleNamespace(get=lambda: value, set=Mock()))
     monkeypatch.setitem(sys.modules, "tkinter", tk)
     return Mock()
 
@@ -256,3 +256,47 @@ def test_manual_retry_keeps_request_id_and_never_replays_by_itself(monkeypatch):
         requests.submit()
         requests.future.result(timeout=3)
         assert len(posted) == 2 and posted[0] == posted[1] == requests.pending
+
+
+def test_reopen_shows_original_request_and_retries_by_id_only_after_click(monkeypatch):
+    import uuid
+
+    with loading(monkeypatch) as (board, pipe):
+        panel, posted = board.panels[1], []
+        data = {"request_id": str(uuid.uuid4()), "kind": "mistaken_block",
+                "subject_type": "app", "subject": "fixture.exe"}
+        reply = {"status": "online", "requests": [], "retry": data, "last_success": 1}
+        pipe.list = lambda: reply.copy()
+        pipe.submit = lambda value: posted.append(value) or {"status": "uncertain", "request": None}
+        pipe.release.set()
+        panel.future.result(timeout=3)
+        panel._poll(False)
+        assert not posted and panel.pending == data
+        assert "fixture.exe" in str(panel.text.insert.call_args)
+        panel.kind.set.assert_called_with("app")
+        panel.subject.insert.assert_called_with(0, "fixture.exe")
+        assert "disabled" in str(panel.subject.configure.call_args)
+        panel.submit()
+        panel.future.result(timeout=3)
+        assert posted == [{"request_id": data["request_id"]}]
+        reply.update(status="unavailable", requests=[], last_success=None)
+        reply.pop("retry")
+        panel._poll(True)
+        panel.future.result(timeout=3)
+        panel._poll(False)
+        assert panel.pending is None and "fixture.exe" not in str(panel.text.insert.call_args)
+        panel.kind.set.assert_called_with("extra_time")
+        panel.subject.delete.assert_called_with(0, "end")
+        assert any(call.kwargs.get("state") == "disabled" for call in panel.send.configure.call_args_list[-2:])
+        panel.submit()
+        assert panel.future is None
+        assert len(posted) == 1
+
+
+def test_closed_dashboard_does_not_send_while_opening_request_pipe(monkeypatch):
+    stop = threading.Event()
+    client = dashboard_clients(NAME, 23, lookup=lambda _: None if stop.is_set() else 23)
+    handle, sent = emulate_pipe(monkeypatch, lambda *_: stop.set(), None)
+    assert client.requests.submit({"request_id": "synthetic"})["status"] == "uncertain"
+    sent.assert_not_called()
+    handle.Close.assert_called_once()

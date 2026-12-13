@@ -1,6 +1,5 @@
 """Structured child requests, no free text, URL, file path or attachments."""
 from shared.commands import valid_command_id
-from shared.events import APP
 from shared.policy import valid_id
 
 CREATE_FIELDS = {"request_id","device_id","kind","subject_type","subject"}
@@ -14,12 +13,17 @@ def valid_create(data,domains):
     if (not isinstance(data,dict) or set(data)!=CREATE_FIELDS
             or not valid_command_id(data["request_id"]) or not valid_id(data["device_id"])):
         return False
-    kind,typ,subject = data["kind"],data["subject_type"],data["subject"]
+    return valid_subject(data["kind"], data["subject_type"], data["subject"], domains)
+
+
+def valid_subject(kind, typ, subject, domains):
     if kind=="extra_time":
         return typ is None and subject is None
     if kind!="mistaken_block" or not isinstance(subject,str):
         return False
     if typ=="app":
+        from shared.events import APP
+
         return APP.fullmatch(subject) is not None
     return typ=="domain" and subject in domains and subject.endswith(".test")
 

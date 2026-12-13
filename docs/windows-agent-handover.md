@@ -92,6 +92,12 @@ Record the three distinct process IDs and roles for Core, Status UI and Góc c�
 
 The UI panel fixture in `tests/integration/test_windows_product.py` uses one Tk interpreter so it can inspect widget callbacks. Only the actual CLI above exercises the two UI processes with SCM. See [current evidence and limits](evidence/windows-agent-integration/README.md#tiến-trình-góc-của-em).
 
+## Check an interrupted request in the authorized Lab
+
+Use matching Core and UI versions. Opening the new outbox upgrades its SQLite version from 0 to 1. Return to the VM snapshot for rollback. Do not mix binaries or restore an old database into an active enrollment. The [Windows request test](../tests/integration/test_windows_requests.py) reopens a DPAPI-backed store and a real Named Pipe with a synthetic session and a controlled link interruption.
+
+In Góc của em, try a 15-minute request and a mistaken-block report separately. Use the controlled Lab transport to interrupt a send before delivery, then repeat after the Server commits but before the reply arrives. Close and reopen the Dashboard and restart the authorized Core between attempts. Wait for authentication and time synchronization. An unavailable list must hide the previous details. A pending local request is separate from a Server decision. Refresh must never send it. Only use the retry button for the displayed original. Confirm one request, one parent decision and at most one 900-second grant. A second request must not overwrite an unconfirmed one. Do not capture credentials or request contents in diagnostic logs.
+
 ## Final installer and client acceptance still required
 
 - Independent administrator, consented dedicated Standard User, disposable Windows 10/11 VM identity and snapshot, signed/package-integrity review, install/uninstall and rollback receipts.

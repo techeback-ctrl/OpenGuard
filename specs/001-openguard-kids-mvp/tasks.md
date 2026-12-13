@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1 và P4 bàn giao · T054/T062, T057/T065 và T076/T083, FR/AC-003, 012 và 030.** [Một yêu cầu chưa rõ kết quả](../../docs/evidence/child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận) được giữ qua khởi động lại Core trong Lab. Đã thử trước và sau khi Server ghi, kiểm tra hạn, [đối chiếu lưu trữ L09](../../PRIVACY.md#agent-sqlite-columns-in-the-lab) và thử lại thủ công. Còn [bài Windows](../../tests/integration/test_windows_requests.py), hai máy, mất mạng kéo dài, khởi động lại hệ điều hành và PQG.
+
 > **P3 bàn giao · T002, T009/T020 và T086, FR/AC-008 và 042.** [Phục hồi khi cài và gỡ giao diện r19](../../docs/evidence/windows-agent-package/README.md#phục-hồi-khi-cài-hoặc-gỡ-giao-diện-gặp-lỗi). [Kiểm thử phục hồi](../../tests/unit/test_setup_recovery.py) đã chạy trên cây mô phỏng. [Bài kiểm tra ở đường dẫn T009](../../tests/lab/test_runtime.py) mới bao phủ phần cài môi trường riêng. Chưa chạy trên Windows Client, chưa nghiệm thu Service, IPC ba tiến trình, ACL hoặc cấu hình mạng.
 
 > **P2 và P3 bàn giao · T007/T018 và T009/T020, FR/AC-001 và 008.** [Thông báo khi mở Trạng thái](../../docs/evidence/windows-agent-integration/README.md#thông-báo-khi-mở-trạng-thái) có trong [gói r18](../../docs/evidence/windows-agent-package/README.md#bản-r18-thông-báo-khi-mở-trạng-thái). Đã kiểm tra trên Tk với Service và biểu tượng mô phỏng. Cần [thử trên Windows Client](../../tests/lab/test_visibility.py), quan sát khi Core khởi động lại, xác nhận phục hồi và tự dừng theo I-01, F5. Chưa đóng S09–S12.

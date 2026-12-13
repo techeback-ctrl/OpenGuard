@@ -5,6 +5,7 @@ from threading import RLock
 from contextlib import closing
 
 from agent.storage.database import connect_store, create_store, require_tables
+from agent.sync.request_retry import RequestRetry
 from shared.commands import timestamp, valid_command_id
 from shared.deletion import deletion_ack
 from shared.events import (ANCHOR_US, BATCH_MAX, QUEUE_MAX, RETENTION_US, domain_allowlist,
@@ -27,6 +28,7 @@ class Outbox:
         self.anchor, self.last_tick = None, None
         self.generation,self.collection_floor = None,None
         self._time_lock = RLock()
+        self.request_retry = RequestRetry(self)
         create = create_store(path, initialize)
         with closing(self._connect(create=create)) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -35,6 +37,7 @@ class Outbox:
             else:
                 require_tables(db, "sync_state", "outbox_event", "pending_batch", "retention_floor")
             state = self._state(db)
+            self.request_retry.initialize(db)
             if state is not None:
                 if db.execute("SELECT 1 FROM retention_floor WHERE slot=1").fetchone() is None:
                     raise ValueError("missing outbox retention floor")
@@ -172,6 +175,7 @@ class Outbox:
 
     def _prune(self, db, now, cutoff):
         now = self._floor(db, now)
+        self.request_retry.prune(db, now)
         removed = db.execute("DELETE FROM outbox_event WHERE ts<=?", (now-RETENTION_US,)).rowcount
         if cutoff is not None:
             removed += db.execute("DELETE FROM outbox_event WHERE interval_start<=?", (cutoff,)).rowcount

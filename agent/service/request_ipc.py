@@ -1,6 +1,9 @@
 """Opt-in Lab request operations on the same SID/session and trusted PID pipe."""
 from agent.service.ipc import ReportPipe,ReportPipeClient,report_request
-from agent.sync.request_source import INPUT_FIELDS,UNAVAILABLE,SUBMIT_UNAVAILABLE
+from agent.sync.request_source import INPUT_FIELDS, UNAVAILABLE, SUBMIT_UNAVAILABLE, retry_id
+from shared.commands import timestamp, valid_command_id
+from shared.policy import valid_domain
+from shared.requests import valid_subject
 
 
 def request_dispatch(message,actual,expected,provider):
@@ -10,7 +13,7 @@ def request_dispatch(message,actual,expected,provider):
         return provider.read()
     if set(message)=={"operation","request"} and message["operation"]=="request_submit":
         value=message["request"]
-        if isinstance(value,dict) and set(value)==INPUT_FIELDS:
+        if isinstance(value,dict) and (set(value)==INPUT_FIELDS or retry_id(value)):
             return provider.submit(value)
     return UNAVAILABLE.copy()
 
@@ -26,10 +29,27 @@ class RequestReportPipe(ReportPipe):
         return request_dispatch(message,actual,self.expected,self.requests)
 
 
+def valid_retry(value):
+    if not isinstance(value, dict) or set(value) != INPUT_FIELDS:
+        return False
+    subject = value["subject"]
+    domains = (subject,) if valid_domain(subject) and subject.count(".") == 1 else ()
+    # The UI knows the syntax only. Core verifies the actual Lab allowlist and device.
+    return (valid_command_id(value["request_id"])
+            and valid_subject(value["kind"], value["subject_type"], subject, domains))
+
+
 class RequestPipeClient(ReportPipeClient):
     def list(self):
         value=self.exchange({"operation":"requests_read"})
-        return value if isinstance(value,dict) and set(value)==set(UNAVAILABLE) else UNAVAILABLE.copy()
+        if isinstance(value, dict):
+            if set(value) == set(UNAVAILABLE):
+                return value
+            if (set(value) == set(UNAVAILABLE) | {"retry"} and value["status"] == "online"
+                    and timestamp(value["last_success"]) and isinstance(value["requests"], list)
+                    and (value["retry"] is None or valid_retry(value["retry"]))):
+                return value
+        return UNAVAILABLE.copy()
 
     def submit(self,data):
         value=self.exchange({"operation":"request_submit","request":data})

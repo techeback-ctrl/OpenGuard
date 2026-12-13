@@ -1,5 +1,9 @@
 # SQLite inventory evidence
 
+## Yêu cầu chưa xác nhận trong Core
+
+[Bài kiểm kê mới](../../../tests/contract/test_agent_inventory.py) đối chiếu [bốn DB, mười bảng STRICT và 25 cột](../../../PRIVACY.md#agent-sqlite-columns-in-the-lab). So với ảnh chụp bên dưới, chỉ thêm `pending_request` trong `runtime/outbox.db`. Một hàng gồm `slot` và `sealed` giữ mốc tạo và đúng bốn trường ban đầu khi cần khôi phục. Bộ thử còn tìm UUID và tên ứng dụng của yêu cầu mẫu trong cả 12 tệp DB, WAL, SHM đang mở. Không tìm thấy hai giá trị ở dạng rõ tại thời điểm đọc. Chưa xác minh dấu vết trên đĩa sau khi xóa, DPAPI hoặc quyền của tài khoản Windows. [Lý do lưu, nâng cấp và thử lỗi](../child-request-approval/README.md#khôi-phục-yêu-cầu-chưa-xác-nhận).
+
 ## Agent Lab
 
 Ngày 13-12-2026 giờ Việt Nam, từ [295d743](https://github.com/techeback-ctrl/OpenGuard/commit/295d74355c8c159ec846fd86b967cc0eda4fde3f) trên `codex/ogk-handover-19899db`. T076/T083, FR-030/AC-030, 2D.2-30 và T057/T065, FR-012/AC-012. Môi trường macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Dữ liệu tổng hợp, không mở Service, pipe hoặc kết nối mạng trong [bài kiểm kê](../../../tests/contract/test_agent_inventory.py).
