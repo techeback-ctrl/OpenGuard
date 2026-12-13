@@ -60,7 +60,11 @@ In the trusted checkout with the Windows Lab environment already authorized, run
 
 An explicitly reopened, paired SCM Lab fixture needs the original runtime directory. If the credential vault, quota counters, command receipts, policy store or outbox are missing or inconsistent, stop the run. Preserve the protected files and let the authorized lab administrator investigate. Never delete the remaining state, copy a database from another device or request a fresh quota to get past the error.
 
-Before resuming, check that an existing LOCK, exhausted quota, expired grace period and the pending batch survive together. UNLOCK alone must leave an exhausted device restricted. Simulate missing files only in disposable synthetic fixtures. A LAN client awaiting its first policy key can still lack a runtime directory. Without an independent record, a missing directory alone cannot establish first use. See [the restart evidence](evidence/windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) in the checkout.
+Before resuming, check that an existing LOCK, exhausted quota, expired grace period and the pending batch survive together. UNLOCK alone must leave an exhausted device restricted. Simulate missing files only in disposable synthetic fixtures.
+
+The [encrypted L01 binding](evidence/windows-agent-integration/README.md#quyền-khởi-tạo-kho-một-lần-trong-l01) permits first creation only after a fresh pairing. A LAN client waiting for its first policy key can reopen without a runtime while that grant is pending. Core consumes it before creating any runtime files. Changing a refresh token never issues a second grant. If an interruption occurs between that commit and a complete runtime, stop and preserve the remaining state for investigation. Do not edit the binding or reset the vault.
+
+Older paired Lab vaults have no proof that creation is still pending. They require their complete original runtime even if the previous build was waiting for a key. Older unpaired vaults can still pair. Keep the exact software and protected state together for the trial. If the credential database is absent but a key or sidecar remains, stop. An old valid encrypted pending record could still be replayed after loss of the runtime. These local checks cannot establish snapshot freshness.
 
 ### Đối chiếu Server trước khi cấu hình Core
 

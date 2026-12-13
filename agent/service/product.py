@@ -50,8 +50,9 @@ class ProductRuntime:
         self._runtime_exists, vault_exists = inspect_state(state)
         first_use = initialize is True and not self._runtime_exists and not vault_exists
         self._check_configuration(check_ca=first_use)
-        self.root=private_directory(state)
-        vault=CredentialVault(self.root/"credentials",transport,initialize=first_use)
+        self.root=private_directory(state, create=first_use)
+        vault=CredentialVault(self.root/"credentials",transport,initialize=first_use,
+                              runtime_exists=self._runtime_exists)
         self.credentials=Credentials(transport,vault,before_pair=self._check_configuration)
         self.pipe,self.identity,self.signing_key=pipe,identity,signing_key
         self.runtime=None

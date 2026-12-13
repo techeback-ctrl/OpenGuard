@@ -117,7 +117,7 @@ def test_no_plaintext_canaries_in_database_or_open_sidecars(stores):
     pending = save_pending(stores)
     assert set(stores.keys) == {"activity", "credential-vault", "quota-journal", "quota-policy"}
     markers = [stores.response[k].encode() for k in ("access_token", "refresh_token")]
-    markers += [stores.vault.fingerprint.encode(), b"inventory-canary.exe", b"school.test",
+    markers += [stores.vault.fingerprint.encode(), b"binding_status", b"inventory-canary.exe", b"school.test",
                 stores.signing, *stores.keys.values()]
     markers += [pending["request_id"].encode(), pending["subject"].encode()]
     databases = list(stores.root.rglob("*.db"))
@@ -164,7 +164,8 @@ def test_nested_fields_and_batch_references(stores):
     engine, box = stores.engine, stores.box
     with closing(stores.vault._connect()) as db:
         vault = stores.vault._state(db)
-        assert set(vault) == {"fingerprint", "record"}
+        assert set(vault) == {"fingerprint", "record", "binding_status"}
+        assert vault["binding_status"] == "claimed"
         assert set(vault["record"]) == {"device_id", "child_id", "refresh_token"}
     assert set(engine.journal.state()) == {"day", "manual_locked", "bonus_sec", "last_time", "last_issued"}
     assert set(engine.store.snapshot()) == {"day", "used_sec", "floor_us", "paid_second",

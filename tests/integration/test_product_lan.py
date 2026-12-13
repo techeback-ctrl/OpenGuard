@@ -207,6 +207,30 @@ def test_absent_device_key_leaves_paired_vault_but_no_runtime(lan):
     assert service.quota.runtime.cycle.policy_state == "updated"
 
 
+def test_lost_runtime_is_not_a_new_device_waiting_for_its_key(lan):
+    core = product(lan)
+    device = core.pair(lan.code, True)["device_id"]
+    with pytest.raises(ValueError, match="policy key"):
+        core._run_agent(threading.Event())
+    lan.keys[(device, lan.child)] = policy_key(lan.server_root, device)
+    first = product(lan, initialize=False)
+    service, token = compose(lan, first, 1)
+    round_trip(lan, first, service, token, "lock")
+    directory = lan.state/"runtime"
+    held = directory.rename(lan.state/"held-runtime")
+    before = list(lan.visits), list(lan.calls)
+    for initialize in (True, False):
+        with pytest.raises(ValueError, match="runtime"):
+            product(lan, initialize=initialize)
+        assert not directory.exists() and before == (lan.visits, lan.calls)
+    held.rename(directory)
+    resumed = product(lan, initialize=False)
+    service, token = compose(lan, resumed, 2)
+    assert service.command_client.journal.state()["manual_locked"]
+    round_trip(lan, resumed, service, token, "unlock")
+    assert lan.visits.count(("http", "/enroll")) == 1
+
+
 def test_wrong_device_key_never_activates_the_policy(lan):
     core = product(lan, policy_key_for=lambda *_: b"x"*32)
     assert core.pair(lan.code, True)["paired"]

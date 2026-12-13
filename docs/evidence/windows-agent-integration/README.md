@@ -1,5 +1,37 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Quyền khởi tạo kho một lần trong L01
+
+**PARTIAL.** **P1, P2 và P4 bàn giao.** T010/T021, T016/T027, T031/T037, T035/T041, T056/T064, T057/T065, T076/T083 và T086. FR/AC-009, 040, 014, 018, 011, 012 và 030. Q2/Q4/Q5 và 2D.2-06/09/18/19/28. Thực hiện ngày 13-12-2026 giờ Việt Nam trên `codex/ogk-handover-19899db`, từ [e57cba8](https://github.com/techeback-ctrl/OpenGuard/commit/e57cba83e9532fda9a57d0585843a8469f269174). macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. Ghép với dữ liệu tổng hợp. SQLite, mã hóa và TLS loopback thật. Giả lập khóa DPAPI, ACL, thời gian và điểm khởi chạy worker. [Phạm vi Owner cho phép](../../decisions.md#l01--quyền-khởi-tạo-kho-một-lần-ngày-13-12-2026), [hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#mở-lại-kho-của-core-trong-lab) và [kiểm kê](../../../PRIVACY.md#agent-sqlite-columns-in-the-lab).
+
+Lỗi ở [bản trước](https://github.com/techeback-ctrl/OpenGuard/blob/e57cba8/agent/service/components.py) xảy ra khi cả thư mục runtime biến mất trước lúc mở Core. Thiết bị đã hết giờ được mở như lần đầu. [Kho xác thực](../../../agent/storage/credential_vault.py) nay giữ trạng thái hiện tại trong cùng bản mã L01. Chỉ ghép thành công mới tạo quyền. Khi đã nhận khóa đúng phạm vi và định dạng, [Core](../../../agent/service/components.py) đối chiếu lại fingerprint, bản ghi xác thực và trạng thái trong giao dịch `BEGIN IMMEDIATE`. So sánh bản mã vừa ghi, commit rồi mới tạo thư mục. Kiểm tra chữ ký chính sách vẫn là bước riêng.
+
+| Trường hợp | Kết quả |
+|---|---|
+| [Mất thư mục trước khi mở](../../../tests/integration/test_runtime_binding.py) | Cả hai giá trị initialize đều dừng. Không thay bản mã, tạo kho hay khởi động worker. Đưa đúng kho thử về vị trí cũ, xác minh lại giờ, kiểm tra giữ nguyên trạng thái, chính sách, LOCK, biên nhận, lô và khóa chống trùng. UNLOCK vẫn để quota ở trạng thái hết giờ. |
+| Hai Core, xoay token và gián đoạn | Tạm giữ Core thứ nhất sau commit, trước lúc tạo thư mục. Core thứ hai không được tạo. Thử làm mới token khi đang chờ và sau khi đã dùng quyền, cả với bản ghi đọc trước đó. Bản cũ đã ghép chỉ mở lại kho nguyên vẹn. Trạng thái không hợp lệ hoặc mâu thuẫn bị từ chối. Không tạo quyền mới nếu gián đoạn sau commit. |
+| [Tích hợp với Server](../../../tests/integration/test_product_lan.py) | Thiếu khóa sau ghép thì chưa tạo kho. Sau khi cấp qua callback trong RAM, mở được, nhận LOCK và xoay refresh token. Khi mất thư mục, dừng trước cả callback lẫn kết nối. Trả đúng kho, nhận lại chính sách và xử lý UNLOCK qua WSS. Một lần ghép. |
+| [Kiểm kê](../../../tests/contract/test_agent_inventory.py) | Bốn DB, mười bảng, 25 cột như cũ. Kiểm tra trường lồng trong bản mã và dò chuỗi đánh dấu trong DB, WAL và SHM đang mở. Không thêm trường vào record ba phần, báo cáo, IPC hoặc ActivityEvent. |
+
+### Lượt chạy L01
+
+- RED ban đầu 12 lỗi, 8 đạt trong 1,25 giây. Thêm ca đổi danh tính, fingerprint, tương thích và kiểm kê, 17 lỗi và 25 đạt trong 2,32 giây. Lượt trung gian 5 lỗi và 65 đạt do bộ thử thiếu thuộc tính cafile. Sửa bộ thử, chạy lại với ba mô-đun Core lấy từ Git `e57cba8` trong bộ nhớ, 19 lỗi và 25 đạt trong 4,31 giây.
+- Thử riêng hai trường hợp SQLite bỏ qua lệnh ghi hoặc hoàn nguyên dòng ngay trong giao dịch, 2 lỗi trong 0,66 giây. Sau khi đối chiếu bản mã trước commit, nhóm kho, kiểm kê, mở lại, mất thư mục và chờ khóa có **74 đạt** trong 11,57 giây.
+- Hồi quy liên quan **428 đạt, 2 bỏ qua** trong 77,33 giây, mã 0. Đó là ca Windows credentials và ca SCM dùng một lần trên hosted runner. Không cộng số ca trùng giữa các lượt.
+- Sau rà soát, thử rút thư mục giữa lúc kiểm tra và mở, để lại khóa hoặc WAL/SHM khi mất DB và thử riêng hàm mở khóa với Win32 mô phỏng. **8 lỗi** trong 1,31 giây. Sửa [chế độ mở thư mục](../../../agent/storage/acl.py) và [đọc khóa](../../../agent/storage/keys.py), từ chối tạo DB mới trong thư mục kho xác thực còn tệp. Chạy lại nhóm tập trung, **82 đạt** trong 8,24 giây. Hồi quy r31 có **436 đạt, 2 bỏ qua** trong 141,66 giây. Hai ca Windows vẫn chưa chạy.
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_runtime_binding.py tests/contract/test_agent_inventory.py tests/integration/test_core_storage_restart.py tests/integration/test_product_lan.py::test_lost_runtime_is_not_a_new_device_waiting_for_its_key tests/integration/test_product_lan.py::test_absent_device_key_leaves_paired_vault_but_no_runtime -ra --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_{runtime_binding,core_server_bundle,offline_sync,quota_recovery,windows_credentials,scm_product,server_bundle_preflight,server_check_ui,core_preflight,product_lan,service_binding,product_journey,pin_rotation,agent_credentials,pairing_identity,core_storage_restart}.py tests/unit/test_{quota_engine,command_journal,event_outbox,lab_setup,agent_bundle,setup_server}.py tests/contract/test_{agent_inventory,privacy_inventory,policy_integrity}.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no
+```
+
+- Spec Kit chỉ đọc xác nhận đúng feature, 322 liên kết tới 116 tệp cho 41 MUST. Pytest thu thập 1.784 ca ở 149 tệp. 90 dòng task, 44 cặp FR/AC và hai dấu hoàn thành T005, T006 giữ nguyên.
+- Chín tệp Python thay đổi, tối đa 341 dòng mỗi tệp và 33 dòng mỗi hàm. SHA-256 danh sách băm theo đường dẫn LC_ALL=C `7dc93298c2fd528e0acba9b29eacd521472b82cf03f81e4c5327051e9214cb5a`. Wheel Python dự án đối chiếu 184 tệp, SHA-256 `a32f0ae1cfa1f4a12ceee807fce9a2e47f7bf04cbba02b181d8fcfd11820ff89`, hai cảnh báo bỏ qua bytecode do `-B`. Kiểm tra trước khi chạy Client xác minh đúng 112 mục và bác bốn đầu vào sai.
+- [Gói trung gian r30](../windows-agent-package/README.md#bản-r30-bảo-vệ-quyền-khởi-tạo-kho) chạy từ cây cài thử với thư viện máy dựng, **309 đạt và 1 bỏ qua** trong 81,49 giây. Ca bỏ qua cần Windows ở test_audit_pagination. Đối chiếu vị trí 90 mô-đun Agent và shared, không có đường dẫn ngoài danh sách hay sai băm. Đã thử thiếu dung lượng, biên nhận chỉ đọc, lỗi chia sẻ trước gỡ và sau lần xóa thứ nhất. Kiểm lại 1.978 mục còn lại trước lần thử lại duy nhất rồi gỡ sạch.
+- [Bản r31](../windows-agent-package/README.md#bản-r31-không-tạo-lại-thư-mục-khi-mở-kho) sau sửa đường mở lại có **317 đạt và 1 bỏ qua** trong 116,47 giây, cùng ca cần Windows. Vẫn nạp cả 90 mô-đun từ gói cài, đối chiếu 1.782 tệp và 197 thư mục, thử lại phục hồi cài và gỡ, không còn cây cài thử.
+
+**Giới hạn và khôi phục.** [Quy trình dừng và bảo toàn kho](../../windows-agent-handover.md#restart-with-existing-state). Nếu đã commit nhưng lỗi trước khi tạo đủ kho, quản trị viên cần kiểm tra, không cấp lại tự động. Bản cũ đã ghép nhưng còn chờ khóa cũng dừng nếu không có kho. Khôi phục riêng một bản mã L01 cũ còn quyền chờ khi runtime bị mất có thể cấp lại quyền. Cũng chưa phát hiện được việc mất sạch cả hai kho. Cạnh tranh lúc tạo kho không chứng minh chỉ có một Service đang chạy. Chưa thử mất điện, DPAPI hay ACL thật. Còn Windows Client, PQG, Safety Gate và kiểm tra độc lập.
+
 ## Core đối chiếu chứng chỉ trước khi ghi kho
 
 **PARTIAL.** **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T016/T027 và T086. FR/AC-008, 042, 009, 038 và 040. Q4-B/D/E, 2C-08 và 2D.3-13/14. Ngày 13-12-2026 giờ Việt Nam, nhánh `codex/ogk-handover-19899db` từ [7866505](https://github.com/techeback-ctrl/OpenGuard/commit/7866505b979d1f9f50268574244627c9871345f5). macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0, cryptography 51.0.1. Máy chủ, CA, người dùng và mã ghép tổng hợp. DNS và kết nối bên ngoài bị cấm trong ca kiểm tra tệp. Các ca kết nối dùng TLS trên loopback, địa chỉ LAN và lớp Windows mô phỏng.
@@ -264,7 +296,7 @@ python -B -m pytest -p no:cacheprovider -q tests/integration/test_tls_teardown.p
 python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no
 ```
 
-**Còn mở.** Mất cả thư mục runtime trước khi mở Core LAN vẫn có thể trùng với tình trạng ghép mới đang đợi khóa. Khi không có dấu mốc độc lập chưa phân biệt được hai trường hợp này hoặc snapshot cũ nhất quán. Không phục hồi từ bản sao thật, không tự dọn khi khởi tạo dở. Kiểm thử kiểm tra tệp, một số liên kết và mốc, không phát hiện mọi dạng mất dữ liệu. Chưa có thử mất điện, WAL và ACL thực, hiệu lực qua reboot hoặc dừng WSS sản phẩm trên Windows Client. Cần nghiệm thu độc lập. Không đóng AC, task hay gate.
+**Giới hạn tại r11.** Mất cả thư mục runtime trước khi mở Core LAN vẫn có thể trùng với tình trạng ghép mới đang đợi khóa. Khi không có dấu mốc độc lập chưa phân biệt được hai trường hợp này hoặc snapshot cũ nhất quán. Không phục hồi từ bản sao thật, không tự dọn khi khởi tạo dở. Kiểm thử kiểm tra tệp, một số liên kết và mốc, không phát hiện mọi dạng mất dữ liệu. [Kiểm tra L01 mới](#quyền-khởi-tạo-kho-một-lần-trong-l01) xử lý riêng việc mất thư mục khi còn kho ghép đã mã hóa. Chưa có thử mất điện, WAL và ACL thực, hiệu lực qua reboot hoặc dừng WSS sản phẩm trên Windows Client. Cần nghiệm thu độc lập. Không đóng AC, task hay gate.
 
 ## Kết nối Core với Server LAN
 

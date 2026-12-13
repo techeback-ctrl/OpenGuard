@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1, P2 và P4 bàn giao · L01 khi khởi động lại
+
+[Quyền khởi tạo kho một lần trong L01](windows-agent-integration/README.md#quyền-khởi-tạo-kho-một-lần-trong-l01). Đã thử gián đoạn khi tạo kho, hai Core tranh quyền, xoay token và mất toàn bộ runtime. Giữ điều kiện kiểm tra snapshot và máy Windows thật.
+
 ## P1 và P3 bàn giao · Chứng chỉ của Core LAN
 
 [Core đối chiếu chứng chỉ trước khi ghi kho](windows-agent-integration/README.md#core-đối-chiếu-chứng-chỉ-trước-khi-ghi-kho). Đã thử cả chứng chỉ dự phòng, sửa tệp trước khi ghép và Server gửi chứng chỉ khác khi kết nối. Chưa dùng máy Windows thật.

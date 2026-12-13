@@ -66,8 +66,11 @@ def synthetic_agent_storage(monkeypatch):
     from agent.storage import credential_vault
 
     keys = {}
-    def directory(path):
-        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    def directory(path, *, create=True):
+        if create is True:
+            path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not path.is_dir():
+            raise ValueError("missing private directory")
         return path
     def load(path, name, *, initialize):
         # Match load_key: initialize allows creation but reopens an existing key.

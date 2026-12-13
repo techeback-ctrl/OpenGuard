@@ -100,7 +100,7 @@ def verify_private(path, owner, *, directory=False):
         raise ValueError("incomplete private DACL")
 
 
-def private_directory(path):
+def private_directory(path, *, create=True):
     if sys.platform != "win32":
         raise ValueError("Windows private directory required")
     import win32file
@@ -108,7 +108,7 @@ def private_directory(path):
     path = Path(path).absolute()
     owner = safe_sid(current_sid())
     reject_reparse(path.parent)
-    if not path.exists():
+    if create is True and not path.exists():
         principals = sorted({owner,SYSTEM})
         sddl = "O:"+owner+"D:P"+"".join(f"(A;OICI;FA;;;{sid})" for sid in principals)
         win32file.CreateDirectory(str(path),attributes(sddl))

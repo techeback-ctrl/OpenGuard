@@ -1,5 +1,11 @@
 # OpenGuard Kids — Decision & approval log
 
+## L01 · Quyền khởi tạo kho một lần ngày 13-12-2026
+
+Owner trả lời “Đồng ý, dùng trạng thái L01 đã mã hóa” cho việc phân biệt thiết bị đang chờ khóa với thiết bị đã mất toàn bộ `runtime/`. Dùng [AGENT.L01.binding_status](../PRIVACY.md#agent-sqlite-columns-in-the-lab) trong dữ liệu xác thực đã mã hóa của Core. Chỉ ghi trạng thái hiện tại. Không thêm lịch sử, dữ liệu trẻ, tệp đánh dấu hoặc quyền của giao diện. Quyết định này không cấp quyền thay đổi cách giao khóa HMAC, khôi phục snapshot cũ, chạy thử trên máy thật hoặc thay đổi nhật ký biệt danh.
+
+[Hợp đồng mở kho](../specs/001-openguard-kids-mvp/contracts/interfaces.md#mở-lại-kho-của-core-trong-lab) yêu cầu tiêu thụ quyền một lần trước khi ghi dữ liệu runtime. Nếu không còn bằng chứng cho phép khởi tạo, giữ nguyên phần dữ liệu còn lại và dừng an toàn. Không suy ra quyền từ việc thiếu thư mục hoặc từ tham số `initialize`.
+
 ## T001 / QA06 · Tích hợp công cụ ngày 13-12-2026
 
 [Biên bản kiểm tra](evidence/spec-kit-activation/README.md#tích-hợp-vào-checkout) cập nhật kết quả cài trong thư mục tạm. Đã đưa script, template và skill Codex từ bản 1.4.8 vào nhánh bàn giao. Chọn đường dẫn feature bằng biến môi trường để giữ nguyên hồ sơ hiện có. Không cài workflow, không thay đổi Q1–Q5 hoặc Constitution. T001/QA06 và T087 còn mở cho phần thực thi, đối chiếu cuối và xét duyệt liên quan. Đây là ghi nhận kỹ thuật, không cấp thêm quyền.

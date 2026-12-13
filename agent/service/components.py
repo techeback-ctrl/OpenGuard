@@ -18,7 +18,7 @@ from agent.time.runtime import QuotaRuntime
 def build_quota(state,scope,transport,session,signing_key,*,initialize):
     if not initialize and not (state/"quota").is_dir():
         raise ValueError("missing quota storage")
-    root=private_directory(state/"quota")
+    root=private_directory(state/"quota", create=initialize)
     paths=(root/"command.db",root/"policy.db")
     for path in paths:
         if not initialize:
@@ -41,11 +41,15 @@ def build_quota(state,scope,transport,session,signing_key,*,initialize):
 
 def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None,
                 require_existing=False):
+    if (credentials.vault.root != state/"credentials" or credentials.transport is not transport
+            or scope is None or scope != credentials.scope()):
+        raise ValueError("paired runtime binding required")
     signing_key = scoped_key(transport, credentials, scope, signing_key)
     initialize = not (state/"runtime").exists()
     if require_existing and initialize:
         raise ValueError("existing runtime missing")
-    root=private_directory(state/"runtime")
+    credentials.vault.authorize_runtime(credentials.record, initialize=initialize)
+    root=private_directory(state/"runtime", create=initialize)
     path=root/"outbox.db"
     if not initialize:
         if not path.is_file():

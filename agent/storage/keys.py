@@ -9,7 +9,7 @@ from agent.storage.crypto import protect_key, unprotect_key
 def load_key(directory, name, *, initialize=False):
     if not isinstance(name,str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,39}",name):
         raise ValueError("invalid key name")
-    root = private_directory(directory)
+    root = private_directory(directory, create=initialize)
     path = root/(name+".dpapi")
     owner = current_sid()
     if path.exists():

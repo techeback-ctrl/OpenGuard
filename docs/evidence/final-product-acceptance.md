@@ -16,6 +16,8 @@
 
 **Cách đọc kết quả mở khóa.** UNLOCK gỡ khóa thủ công. Khi đã hết hạn mức, cần duyệt yêu cầu thêm giờ hoặc cấp ADD15 đúng thiết bị trong lịch cho phép. Không đánh dấu khôi phục nếu mới thấy lệnh được nhận. Phải thử lại ứng dụng, truy cập mạng và đối chiếu biên nhận.
 
+**Thử khởi động lại sau khi hết giờ.** [L01 đã mã hóa](windows-agent-integration/README.md#quyền-khởi-tạo-kho-một-lần-trong-l01) phân biệt thiết bị đang chờ khóa và thiết bị đã dùng quyền khởi tạo kho. Trong bản thử tổng hợp, mất thư mục runtime sau khi hết giờ khiến Core dừng. Khi trả đúng kho và xác thực lại thời gian, UNLOCK vẫn không cấp lại quota. Trên Client, kiểm tra [khôi phục đồng bộ các kho](../windows-agent-handover.md#restart-with-existing-state) và ghi nhận riêng trường hợp mất điện. Không chỉnh L01 để tiếp tục bài thử.
+
 **Thử phản hồi đến muộn.** T074/T081 và T075/T082. Khi đang tải báo cáo, hoàn tất xóa và đối chiếu trạng thái trên Agent trước khi cho phản hồi cũ về. Lặp lại sau khi đổi phiên. [Quy trình](../windows-agent-handover.md#check-report-deletion-and-session-changes) tách trường hợp Core loại kết quả cũ khỏi thời điểm cửa sổ đã mở xóa nội dung.
 
 **Thử lịch sử trong tình huống 4.** Trong [lần thử r24](activity-audit-integration/README.md#xem-lịch-sử-sau-một-mục-quá-lớn), mục chứa hai chính sách vượt giới hạn kênh thiết bị. Góc của em báo rõ việc bỏ qua một mục khi chọn **Cũ hơn**. Trên [Client được phép](../windows-agent-handover.md#check-older-history-after-a-large-change), kiểm tra lại hai phiên bản trước, nút **Mới nhất**, lần tự làm mới và tình huống thu hồi quyền. Đối chiếu nội dung đầy đủ của mục lớn trong phiên phụ huynh.
@@ -112,7 +114,7 @@ Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không ph
 
 ## Bốn tình huống cần quay trên bản cài thực
 
-Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r29](windows-agent-package/README.md#bản-r29-kiểm-tra-chứng-chỉ-trong-core-lan) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
+Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r31](windows-agent-package/README.md#bản-r31-không-tạo-lại-thư-mục-khi-mở-kho) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
 

@@ -13,15 +13,30 @@ from shared.transport_policy import trusted_pins
 PREFIX=b"OGK-CREDENTIAL-VAULT-V1\0"
 
 
+def checked_binding(value):
+    if (not isinstance(value, dict) or set(value) not in ({"fingerprint", "record"},
+            {"fingerprint", "record", "binding_status"}) or not valid_hash(value["fingerprint"])):
+        raise ValueError("invalid credential state")
+    record = value["record"]
+    if record is not None and not valid_record(record):
+        raise ValueError("invalid credential state")
+    # An old paired vault cannot prove it has never used its runtime.
+    status = value.setdefault("binding_status", "unpaired" if record is None else "claimed")
+    allowed = ("unpaired",) if record is None else ("pending", "claimed")
+    if status not in allowed:
+        raise ValueError("invalid credential state")
+    return value
+
+
 class CredentialVault:
-    def __init__(self,directory,transport,*,initialize=False):
+    def __init__(self,directory,transport,*,initialize=False,runtime_exists=None):
         pins = trusted_pins(transport.pin)
-        self.root=private_directory(directory)
+        self.root=private_directory(directory, create=initialize)
         self.path=self.root/"credentials.db"
         self.owner=current_sid()
         self.aad=PREFIX+canonical([transport.host,transport.port,pins])
         exists=self.path.exists()
-        if not exists and initialize is not True:
+        if not exists and (initialize is not True or any(self.root.iterdir())):
             raise ValueError("credential vault missing")
         if exists:
             verify_private(self.path,self.owner)
@@ -30,9 +45,11 @@ class CredentialVault:
             db.execute("BEGIN IMMEDIATE")
             if not exists:
                 db.execute("CREATE TABLE credential_state(slot INTEGER PRIMARY KEY CHECK(slot=1),sealed BLOB NOT NULL) STRICT")
-                db.execute("INSERT INTO credential_state VALUES (1,?)",
-                           (seal_json({"fingerprint":secrets.token_hex(32),"record":None},self.key,self.aad),))
+                empty = {"fingerprint": secrets.token_hex(32), "record": None, "binding_status": "unpaired"}
+                db.execute("INSERT INTO credential_state VALUES (1,?)", (seal_json(empty,self.key,self.aad),))
             state=self._state(db)
+            if runtime_exists is not None and runtime_exists != (state["binding_status"] == "claimed"):
+                raise ValueError("inconsistent runtime storage")
             self.fingerprint=state["fingerprint"]
             db.commit()
 
@@ -57,11 +74,35 @@ class CredentialVault:
         row=db.execute("SELECT sealed FROM credential_state WHERE slot=1").fetchone()
         if row is None:
             raise ValueError("credential state missing")
-        value=open_json(row[0],self.key,self.aad)
-        if (not isinstance(value,dict) or set(value)!={"fingerprint","record"}
-                or not valid_hash(value["fingerprint"]) or value["record"] is not None and not valid_record(value["record"])):
-            raise ValueError("invalid credential state")
-        return value
+        return checked_binding(open_json(row[0],self.key,self.aad))
+
+    def _writer(self, db, previous):
+        db.execute("BEGIN IMMEDIATE")
+        current = self._state(db)
+        if current["fingerprint"] != self.fingerprint or current["record"] != previous:
+            raise ValueError("credential writer conflict")
+        return current
+
+    def _commit(self, db, state):
+        blob = seal_json(state, self.key, self.aad)
+        db.execute("UPDATE credential_state SET sealed=? WHERE slot=1", (blob,))
+        if db.execute("SELECT sealed FROM credential_state WHERE slot=1").fetchone() != (blob,):
+            raise ValueError("credential update failed")
+        db.commit()
+
+    def authorize_runtime(self, record, *, initialize):
+        """Commit the sole pending claim before creating any runtime files."""
+        if not valid_record(record) or type(initialize) is not bool:
+            raise ValueError("paired runtime required")
+        with closing(self._connect()) as db:
+            current = self._writer(db, record)
+            if current["binding_status"] != ("pending" if initialize else "claimed"):
+                raise ValueError("inconsistent runtime storage")
+            if initialize:
+                current["binding_status"] = "claimed"
+                self._commit(db, current)
+            else:
+                db.commit()
 
     def read(self):
         with closing(self._connect()) as db:
@@ -71,10 +112,10 @@ class CredentialVault:
         if not valid_record(value):
             raise ValueError("invalid credential record")
         with closing(self._connect()) as db:
-            db.execute("BEGIN IMMEDIATE")
-            current=self._state(db)
-            if current["record"]!=previous:
-                raise ValueError("credential writer conflict")
+            current = self._writer(db, previous)
+            if previous is None:
+                current["binding_status"] = "pending"
+            elif any(previous[k] != value[k] for k in ("device_id", "child_id")):
+                raise ValueError("credential binding changed")
             current["record"]=value
-            db.execute("UPDATE credential_state SET sealed=? WHERE slot=1",(seal_json(current,self.key,self.aad),))
-            db.commit()
+            self._commit(db, current)
