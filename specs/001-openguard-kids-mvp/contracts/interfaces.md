@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## Kiểm tra cấu hình Core trước khi ghép
+
+P1, P3 và P4 bàn giao. T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. Q3, Q4-B/D/E, 2D.2-01/02/03 và 2D.3-13/14. Trước khi tạo kho mới, Core Lab kiểm tra tại chỗ danh sách miền sự kiện tổng hợp, địa chỉ đích DNS và danh mục sáu nhóm nếu bật DNS. Giữ bản sao danh sách đã kiểm tra. Với HTTPS Lab, kiểm tra tệp CA công khai do quản trị viên cung cấp. Chỉ nhận một chứng chỉ CA dạng PEM, còn hạn và có quyền ký nếu có phần KeyUsage. Tệp thường cục bộ, tối đa 64 KiB, không liên kết, không lẫn khóa riêng hoặc dữ liệu khác.
+
+Khi cấu hình sai, dừng trước khi tạo kho, gọi nhà cung cấp khóa hay gửi mã. Kiểm tra lại đầu vào từ tệp trước lần ghép có đồng ý. Cho sửa cấu hình và thử lại với mã còn hạn theo quy tắc hiện hành. Không ghi nội dung tệp, đường dẫn, miền hoặc mã vào thông báo. Giữ cách mở lại kho đã ghép khi ngoại tuyến, không xóa hay tạo lại trạng thái. Mọi lần nối mạng vẫn xác minh CA, danh tính Server và pin. Bước này không cấp khóa HMAC, không mở cổng, không đổi cấu hình Windows hoặc mở rộng quyền của UI.
+
 ## Khi quay lại thẻ quản lý gia đình
 
 P1 và P4 bàn giao, T013/T024, T011/T022, T010/T021 và T061/T069. FR/AC-037, 041, 009 và 043. Q4-A/C, M12, 2D.3-27 và 2D.3-28. Khi thẻ quản lý gia đình chuyển sang nền, rời trang hoặc mất mạng, dừng dùng danh sách cũ. Ẩn bảng quản lý, xóa nhãn và biệt danh đang nhập, mã ghép, lựa chọn đồng ý và xác nhận thu hồi. Phản hồi cấp mã đến sau đó không được hiển thị. Nếu Server từ chối quyền cấp mã, ngừng hiển thị hồ sơ của phiên đó.

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P1, P3 và P4 bàn giao · Cấu hình trước khi ghép
+
+[Kiểm tra Core trước khi tạo kho](windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép), kiểm tra lại khi đã có đồng ý và mở lại kho có sự kiện chờ gửi. [Gói thử cho Windows x64](windows-agent-package/README.md#trình-cài-giao-diện-lab) chứa mã nguồn Core. Phần cài đặt vẫn giới hạn ở giao diện.
+
 ## P1 và P4 bàn giao · Phiên phụ huynh trên hai thẻ
 
 [Chuyển tài khoản trong khi tải trang hoặc ghép thiết bị](family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) bằng hai tài khoản giả lập. Đối chiếu danh sách mới, kết quả cấp mã đến muộn và trạng thái khi phiên bị từ chối. Không thay phạm vi thu thập biệt danh.

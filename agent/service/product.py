@@ -1,6 +1,7 @@
 """Visible, explicitly consented Lab bootstrap from unpaired to composed runtime."""
 import threading
 import time
+from pathlib import Path
 
 from agent.service import ipc
 from agent.service.components import build_agent
@@ -8,7 +9,9 @@ from agent.service.setup_ipc import SetupPipe,UNAVAILABLE
 from agent.storage.acl import private_directory
 from agent.storage.credential_vault import CredentialVault
 from agent.sync.credentials import Credentials
-from agent.sync.lab_server import LabServer, local_path, valid_setup
+from agent.sync.lab_config import checked_domains, inspect_state, local_path, validate_ca, validate_dns
+from agent.sync.lab_server import LabServer, valid_setup
+from shared.pinned_https import PinnedHTTPS
 
 
 def require_interactive_lab(synthetic, identity):
@@ -40,18 +43,25 @@ class ProductRuntime:
         require_interactive_lab(synthetic, identity)
         if not valid_setup(transport, signing_key):
             raise ValueError("explicit interactive Lab configuration required")
-        if type(transport) is LabServer:
-            state = local_path(state)
+        state = local_path(state) if type(transport) is LabServer else Path(state)
+        self.domains = checked_domains(domains)
+        self.transport,self.dns_upstream=transport,dns_upstream
+        self._runtime_exists, vault_exists = inspect_state(state)
+        first_use = initialize is True and not self._runtime_exists and not vault_exists
+        self._check_configuration(check_ca=first_use)
         self.root=private_directory(state)
-        self._runtime_exists = (self.root/"runtime").exists()
-        first_use = initialize is True and not self._runtime_exists
-        self.credentials=Credentials(transport,CredentialVault(self.root/"credentials",transport,initialize=first_use))
-        self.transport,self.pipe,self.identity=transport,pipe,identity
-        self.signing_key,self.domains,self.dns_upstream=signing_key,tuple(domains),dns_upstream
+        vault=CredentialVault(self.root/"credentials",transport,initialize=first_use)
+        self.credentials=Credentials(transport,vault,before_pair=self._check_configuration)
+        self.pipe,self.identity,self.signing_key=pipe,identity,signing_key
         self.runtime=None
         self.phase="waiting"
         self.agent_ready=threading.Event()
         self.setup=SetupPipe(pipe+"-setup",*identity,self)
+
+    def _check_configuration(self, *, check_ca=True):
+        validate_dns(self.dns_upstream)
+        if check_ca and isinstance(self.transport, (LabServer, PinnedHTTPS)):
+            validate_ca(self.transport.cafile)
 
     def status(self):
         model={**UNAVAILABLE,**self.credentials.status(),"runtime":self.phase}

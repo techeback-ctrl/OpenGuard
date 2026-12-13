@@ -568,6 +568,9 @@ Các tệp khóa riêng của cấu hình Lab là `credentials/credential-vault.
 L09 đáp ứng nhu cầu giữ yêu cầu đã gửi từ Dashboard qua gián đoạn mạng hoặc khởi động lại. Hai trường subject_type và subject là safe_subject có cấu trúc. AAD dùng chung phạm vi của kho. PRAGMA user_version của outbox chuyển từ 0 sang 1 trong giao dịch tạo bảng, không chứa định danh hoặc nội dung yêu cầu. Không có bảng L12. Mốc chính sách xác thực và tham chiếu monotonic còn ở RAM. last_remaining là số dư cục bộ phục vụ cảnh báo, không chứng minh số dư được Server xác nhận. Chưa nghiệm thu khôi phục mốc giờ sau reboot, bảo vệ SID, DPAPI và ACL, xóa vật lý, cấu hình ngoài SQLite hay toàn bộ API/IPC. [Phạm vi phép đo](docs/evidence/privacy-inventory/README.md).
 
 ### Outside SQLite — reviewed storage/security/config
+
+[Kiểm tra cấu hình Lab](docs/evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép) dùng các mục Server, tập pin, tham chiếu CA và DNS dưới đây. Core đọc có giới hạn tệp chứng chỉ công khai tại chỗ, không sao chép vào kho hay chuyển cho giao diện. Không đưa mã ghép, đường dẫn, nội dung PEM hoặc danh sách miền vào thông báo lỗi. Giữ nguyên thời hạn, điều kiện đồng ý và quyền quản trị tệp. Cần kiểm tra quyền trên máy Windows.
+
 | Inventory ID | Data | Storage | Purpose | Protection/access | Retention/deletion | DM classification |
 |---|---|---|---|---|---|---|
 | `AGENT.OUTSIDE.Refresh_Token` | Refresh Token | DPAPI-protected credential blob | renew device auth | Service identity DPAPI + ACL; Core only | Q4 rotation/expiry/revoke | K |

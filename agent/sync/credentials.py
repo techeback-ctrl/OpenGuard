@@ -66,8 +66,9 @@ def reply_record(value,old):
 
 
 class Credentials:
-    def __init__(self,transport,vault,clock=time.monotonic):
+    def __init__(self,transport,vault,clock=time.monotonic,*,before_pair=None):
         self.transport,self.vault,self.clock=transport,vault,clock
+        self._before_pair=before_pair
         self.lock=RLock()
         self.record=vault.read()
         if self.record is not None and not valid_record(self.record):
@@ -153,6 +154,12 @@ class Credentials:
             now=self.clock()
             if now<self.retry:
                 return self.status()
+            if self._before_pair is not None:
+                try:
+                    self._before_pair()
+                except ValueError:
+                    self.state="untrusted"
+                    return self.status()
             self._exchange("/enroll",{"pairing_code":code,"device_fingerprint":self.vault.fingerprint},now)
             return self.status()
 

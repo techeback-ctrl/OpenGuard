@@ -1,5 +1,36 @@
 # Windows Agent — product integration (hosted Lab candidate)
 
+## Kiểm tra cấu hình Core trước khi ghép
+
+**PARTIAL · P1, P3 và P4 bàn giao.** T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. Ngày 13-12-2026 giờ Việt Nam, trên `codex/ogk-handover-19899db` từ [f90cc04](https://github.com/techeback-ctrl/OpenGuard/commit/f90cc049c3f64c5bd40ff1c3eae3f844e4372f1d). macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0 và cryptography 51.0.1. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-cấu-hình-core-trước-khi-ghép), [ca kiểm tra](../../../tests/integration/test_core_preflight.py) và [hướng dẫn Windows](../../windows-agent-handover.md#separate-lan-integration-check). Dữ liệu tổng hợp, xác nhận ghép trong bộ thử, hai đầu HTTPS trên loopback. Không thay đổi cấu hình máy.
+
+### Lỗi đã tái hiện và kết quả
+
+**Chạy đối chiếu trên hai bản sao riêng.** 10 giờ 47 ngày 13-12-2026 giờ Việt Nam. Cùng cấu hình miền viết hoa `School.test` với kho mới và mã thử hợp lệ. Tại `f90cc04`, Server nhận đúng một lần ghép. Core để lại `command.db`, `policy.db` và thiếu `outbox.db`. Mở lại sau khi sửa tên vẫn gặp `incomplete runtime storage`. Tại r26, lỗi đầu vào không tạo kho, không sinh khóa và không gửi HTTP. Sửa thành `school.test`, chỉ ghép một lần, nhận chính sách bản 1 rồi bản 2 sau khi mở lại cùng thiết bị. Lệnh `python -I -B ogk-f90cc04-r26-preflight.py` chạy riêng bên ngoài Git, mã thoát 0. SHA-256 script dùng một lần `e631148502ca173dd478dd9b06697481fb850f9b70f98967236ffbbc47981d81`.
+
+Trước sửa, [Core](../../../agent/service/product.py) tạo kho trước khi kiểm danh sách miền. [Outbox](../../../agent/sync/outbox.py) chỉ bác miền sai sau khi ghép và mở kho quota. Bước khởi tạo cũng chấp nhận tệp CA lẫn khóa riêng. Khi ghép hai bản sao chứng chỉ vào một tệp hoặc làm hỏng danh mục sau lúc khởi tạo, Server vẫn ghi nhận thiết bị. Xóa kho để ghép lại có thể làm mất dữ liệu và tạo thêm định danh.
+
+- [Kiểm tra cục bộ](../../../agent/sync/lab_config.py) trước khi tạo mới. Giữ bản sao danh sách miền hợp lệ cho sự kiện, dùng lại quy tắc đích DNS và danh mục khi bật DNS. Kiểm tra theo thứ tự từ thư mục gốc trước khi đọc tệp. Một CA công khai duy nhất còn hạn, chấp nhận CRLF, từ chối chứng chỉ máy chủ, lẫn khóa, dữ liệu thừa, quá 64 KiB và sai quyền ký. Kiểm tra cả [cấu hình LAN](../../../agent/sync/lab_server.py) và HTTPS của bộ thử SCM v3 ở bước tạo mới.
+- [Bộ xử lý ghép nối](../../../agent/sync/credentials.py) kiểm tra lại các tệp trong cùng lần xử lý yêu cầu, sau khi xác minh mã đúng dạng và có đồng ý. Trong ba ca đổi tệp, có 0 yêu cầu ghép, 0 lần gọi nguồn khóa, chưa tạo thư mục runtime. Trạng thái trả về là `untrusted`. Sau khi sửa, cùng mã còn hạn tạo đúng một POST tới `/enroll` ở mỗi ca. Nếu không rõ Server đã nhận hay chưa, vẫn cần [đối chiếu danh sách máy](../device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu).
+- Sau khi sửa danh sách miền, ghép máy và nhận chính sách bản 1. Đưa một sự kiện vào hàng đợi. Thay CA bằng CA hết hạn và mở lại với cả hai giá trị `initialize`. Giữ nguyên liên kết thiết bị, chính sách và một mục đang chờ. Làm mới bị từ chối trước HTTP. Đây là lỗi TLS có chủ đích, chưa đo khởi động lại Windows khi mất mạng.
+
+### Nhật ký kiểm thử cấu hình
+
+Dùng `python -B -m pytest -p no:cacheprovider -q` và `--tb=short --show-capture=no` trừ khi ghi riêng. Thư mục tạm và sản phẩm dựng nằm ngoài Git. Các nhóm sau có ca trùng nhau.
+
+| Lượt | Kết quả |
+|---|---|
+| RED | `tests/integration/test_core_preflight.py`, 32 lỗi trong 5,20 giây với `--tb=no`. Kiểm tra nguyên nhân bằng `--tb=line`. Cấu hình sai không bị từ chối, `None` gây TypeError muộn. Bổ sung đường ghép trực tiếp, `-k changed_files` có 3 lỗi trong 8,85 giây, cả ba đều báo đã ghép. |
+| GREEN | Thêm `tests/integration/test_{product_lan,core_storage_restart}.py`, 97 đạt trong 21,93 giây. |
+| RED và GREEN bổ sung | `-k "junction or replaced_file"` có 3 lỗi, 2 đạt trong 1,20 giây. Sau sửa, thêm `tests/integration/test_{service_binding,pairing_identity,product_journey}.py` và `tests/contract/test_agent_inventory.py` vào nhóm trước, 179 đạt trong 76,76 giây. Ca `-k inaccessible` phát hiện lỗi quyền có đường dẫn trong 6,12 giây. Sau sửa báo lỗi chung, kho và khóa giữ nguyên. |
+| Hồi quy liên quan | **298 đạt trong 60,92 giây**, không bỏ qua. Gồm 39 ca cấu hình và các nhóm ở trên, thêm `tests/unit/test_{lab_setup,agent_bundle,categories,event_outbox}.py` và `tests/integration/test_{pin_rotation,agent_credentials,dns_proxy,dns_service}.py`. |
+| Hồi quy toàn bộ | `python -B -m pytest -p no:cacheprovider -q -ra --tb=short --show-capture=no` có **1.588 đạt, 0 lỗi, 34 bỏ qua** trong 763,75 giây, mã thoát 0. Có 32 ca cần Windows và 2 ca trình duyệt Linux cô lập. |
+| Cây cài [r26](../windows-agent-package/README.md#bản-r26-kiểm-tra-cấu-hình-trước-khi-ghép) | `tests/integration/test_{service_binding,child_view_freshness,report_ui,audit_pagination,pairing_identity,product_journey,core_preflight}.py`, **157 đạt và 1 bỏ qua** trong 73,25 giây. Bài Named Pipe cần Windows. Cả 88 mô-đun Agent và shared được nạp từ cây cài, phụ thuộc chạy theo máy dựng. Thử hết chỗ khi chép, xác minh 1.780 tệp và 197 thư mục, thử biên nhận chỉ đọc và lỗi chia sẻ. Lỗi lúc xóa tệp thứ hai dẫn đến kiểm lại 1.976 mục còn lại rồi thử lại một lần, gỡ sạch cây mô phỏng. |
+| Gói và kiểm tra tĩnh | Hai lượt dựng khớp mã băm. Khớp kích thước và SHA-256 của hai tệp với biên bản. Kiểm tra cú pháp 3.13 của 94 mô-đun bằng AST trên máy dựng. Không thấy dấu đầu khối chứng chỉ PEM, khóa riêng PEM thông dụng hay tiêu đề SQLite trong 97 tệp dự án. Wheel dự án 182 tệp, SHA-256 `8e1a7e6660962ba0265ad9e1856d00b75d78eaac97acc88223a3196a28a3d449`. Hai cảnh báo bỏ qua bytecode vì dùng `-B`. Năm tệp Python thay đổi có tối đa 214 dòng, hàm dài nhất 33 dòng. SHA-256 danh sách `shasum -a 256` các tệp Python này theo thứ tự `LC_ALL=C` là `ec45d674444b37af9e19ef8755b4473a0ba5969960fe06c355e60dd43424d0be`. |
+| Spec Kit | Kiểm tra điều kiện đầu vào chỉ đọc và `--collect-only -q -ra` tìm đủ 109 tệp trong 297 liên kết cho 41 MUST. Tổng cộng 1.622 ca được nhận diện trong 142 tệp. Giữ nguyên 90 task, 44 cặp FR/AC, 15 thực thể, 80 trường, chỉ T005/T006 có dấu hoàn thành. |
+
+**Giới hạn.** Mô phỏng SID, ACL, DPAPI, loại ổ và dấu reparse. Kiểm tra thêm 10 đường dẫn bằng `PureWindowsPath` với hàm loại ổ mô phỏng, 1 chấp nhận và 9 từ chối. Chưa xác minh ổ thật, ACL, lỗi đồng thời hoặc việc thay tệp giữa bước kiểm và khi TLS đọc lại. Cần quản trị viên bảo vệ tệp và đối chiếu pin. Không cấp khóa HMAC thực, không thử cài SCM, không xác nhận Client, CI mới, PQG, Safety Gate, G3 hoặc quyền phát hành. Chưa có nghiệm thu độc lập.
+
 ## Kết nối Core LAN với đúng Service
 
 **PARTIAL · P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025. FR/AC-008, 009, 038, 042. I-01, M02, 2D.3-04/05, Q4. Ngày 13-12-2026 giờ Việt Nam, từ [34cb30a](https://github.com/techeback-ctrl/OpenGuard/commit/34cb30ab5462b5a88a4f0f7da379198b86b36fcc) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64 25G72, CPython 3.14.5, pytest 9.2.0. Tài khoản, thiết bị và dữ liệu tổng hợp. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#kết-nối-core-lan-với-đúng-service).

@@ -31,6 +31,8 @@ Khi Service khởi động lại trong lúc ghép nối, cửa sổ có thể v�
 
 ### 2.2. Luồng dữ liệu
 
+Trước khi ghép máy, [Core kiểm tra cấu hình tại chỗ](evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép). Nếu danh sách miền sai, phiên bản cũ có thể dùng mất mã ghép rồi dừng khi tạo hàng đợi sự kiện. Trong phép thử mới, không có yêu cầu nào đến Server khi cấu hình sai. Sau khi sửa tệp, cùng mã còn hạn ghép được đúng một lần. Bước này không xác thực máy chủ từ xa. Mỗi kết nối vẫn cần kiểm tra chứng chỉ, tên hoặc IP đích và dấu vân tay đã cấp trước.
+
 Khi [mất phản hồi ghép nối](evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu), máy trẻ có thể vẫn báo chưa ghép dù Server đã dùng mã và thêm thiết bị. Lần thử với giao diện phụ huynh và cửa sổ ghép nối tách tiến trình bắt đầu từ hồ sơ trống. Phụ huynh xác định được đúng thiết bị mới xuất hiện, xác nhận thu hồi, tạo mã khác và chờ người dùng đồng ý lại. Sau khi làm mới phiên, Dashboard cho thấy thiết bị cũ đã thu hồi và thiết bị mới trực tuyến. Khi không thể xác định máy cần thu hồi, phải dừng để kiểm tra.
 
 Dashboard gửi yêu cầu qua HTTPS. Server ghi thay đổi cùng thông tin kiểm toán và công bố phiên bản chính sách cho thiết bị. Agent lấy bản có chữ ký, xác thực và đánh giá các điều kiện tại máy trẻ. Lệnh khẩn có kênh WSS riêng. Báo cáo lấy dữ liệu đã đồng bộ theo quyền của từng bên. Trình duyệt và tiến trình giao diện không được cấp khóa gốc của Server.

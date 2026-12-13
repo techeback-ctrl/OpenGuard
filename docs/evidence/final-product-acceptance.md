@@ -6,7 +6,7 @@
 
 | Hạng mục | Đã kiểm tra | Điều kiện còn thiếu |
 |---|---|---|
-| 1 · P1 · Vận hành liên máy | [Server với cấu hình LAN](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập), ghép thiết bị, chính sách, HTTPS/WSS và [ba kênh IPC](#kết-nối-core-lan-với-đúng-service) trên loopback. | Cấp khóa HMAC riêng cho Core sau ghép bằng phương thức được duyệt. Chạy Service LAN với tài khoản thật trong Lab và điều khiển từ máy thứ hai. |
+| 1 · P1 · Vận hành liên máy | [Server với cấu hình LAN](server-runtime/README.md#cấu-hình-server-cho-lab-lan-cô-lập), [kiểm tra cấu hình trước khi ghép](windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép), ghép thiết bị, chính sách, HTTPS/WSS và [ba kênh IPC](#kết-nối-core-lan-với-đúng-service) trên loopback. | Cấp khóa HMAC riêng cho Core sau ghép bằng phương thức được duyệt. Chạy Service LAN với tài khoản thật trong Lab và điều khiển từ máy thứ hai. |
 | 2 · P2 · Ứng dụng | [Quyết định trước khi mở và khi đang chạy](safe-lock-app-lab/README.md) trên ứng dụng hợp tác. | Kiểm tra ứng dụng thông thường đang mở và mở mới sau quota, đúng tài khoản, ngoại lệ NT6, cảnh báo và phục hồi. |
 | 3 · P2 · Mạng | [DNS UDP/TCP và đóng kết nối thử](network-safety-closure/README.md), lệnh và duyệt thêm giờ trong Lab. | Đo lưu lượng thực, kiểm tra kết nối đang mở, địa chỉ trực tiếp, IPv6, DoH/DoT, ngoại lệ trường học và kênh quản lý. Xác minh phục hồi chỉ các cấu hình OGK sở hữu. |
 | 4 · P2 · Windows Client | [Hướng dẫn và các ca thử Client](../windows-agent-handover.md). Windows Server 2022 là môi trường riêng. | Hai VM được phép, snapshot, tài khoản Standard User, người lớn đóng vai, giám sát biểu tượng, mất mạng, reboot, Service, NT6 và biên bản từng hệ điều hành. |
@@ -110,7 +110,7 @@ Lần chạy này chỉ ghi bằng chứng từ chức năng đã có. Không ph
 
 ## Bốn tình huống cần quay trên bản cài thực
 
-Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r25](windows-agent-package/README.md#bản-r25-xác-minh-mã-thiết-bị-trước-khi-lưu) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
+Đã [chạy trước tình huống hết giờ và khôi phục](safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ) bằng đồng hồ mô phỏng và kết nối loopback. Bài kiểm tra phân biệt UNLOCK với duyệt thêm giờ và kiểm tra luật chặn miền còn hiệu lực sau khi khôi phục. Đây là lần chạy sau video web. Trên VM được phép, dùng [trình cài giao diện r26](windows-agent-package/README.md#bản-r26-kiểm-tra-cấu-hình-trước-khi-ghép) và Core cùng phiên bản. Gói này chưa cài đặt Core. [Kiểm thử Core với cấu hình LAN](windows-agent-integration/README.md#kết-nối-core-với-server-lan) chỉ thay địa chỉ trong bộ thử và cấp khóa trong RAM. Chưa có tích hợp LAN trong Service cài trên Windows.
 
 Mốc đối chiếu [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bốn giai đoạn bàn giao của Owner gom các task hiện có. Giữ nguyên lộ trình P0–P8 trong hồ sơ thiết kế. Tất cả các dòng sau còn **NOT RUN trên Windows Client**.
 

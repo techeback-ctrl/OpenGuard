@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P1, P3 và P4 bàn giao.** T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. [Kiểm tra cấu hình trước khi tạo kho và gửi mã](../../docs/evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép). [Ca thử cấu hình Core](../../tests/integration/test_core_preflight.py) dùng HTTPS loopback, sự kiện tổng hợp và kho SQLite. Cần kiểm tra trên Windows Client với quyền, tệp CA, khóa riêng từng máy và đường truyền giữa các thiết bị độc lập.
+
 > **P1 và P4 bàn giao · T013/T024, T011/T022, T010/T021, T061/T069 và T086.** FR/AC-037, 041, 009 và 043. [Kiểm tra lại phiên khi quay về trang quản lý](../../docs/evidence/family-onboarding/README.md#khi-quay-lại-thẻ-quản-lý-gia-đình) và [các ca trên hai thẻ](../../tests/integration/test_dashboard_session.py). Đã kiểm tra riêng thao tác đăng xuất, chuyển tài khoản và phản hồi ghép muộn trong Lab cục bộ. Còn kiểm tra trên thiết bị độc lập và review quyền riêng tư. Giữ nguyên M12 và F4, chưa bật sửa biệt danh.
 
 > **P1 và P4 bàn giao · T010/T021, T015/T026, T009/T020, FR/AC-009, 039 và 008.** [Xác minh mã thiết bị](../../docs/evidence/device-enrollment/README.md#xác-minh-mã-thiết-bị-trước-khi-lưu) trước khi lưu và sau khi mở lại. Đã thử [phản hồi sai, mất kết nối và đối chiếu sau khi phụ huynh thu hồi](../../tests/integration/test_pairing_identity.py). Chưa chạy trên Windows Client, cấp khóa thực hoặc nghiệm thu độc lập.
