@@ -47,15 +47,17 @@ def _guard_public_bundle(server):
         raise ValueError("untrusted Core public configuration") from None
 
 
-def lan_service_class(state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
-                      domains, require_existing, synthetic=False, dns_upstream=None):
+def lan_service_class(state, *, host, port, cafile, pin, service_name, identity, domains,
+                      require_existing, policy_key_for=None, provision_policy_key=False,
+                      synthetic=False, dns_upstream=None):
     """Create a class for a trusted Lab host. Never install or dispatch it here."""
     from agent.service.product import ProductRuntime, require_lan_identity
     from agent.sync.lab_config import checked_domains
 
     require_lan_identity(synthetic, identity)
     ipc.service_pipe(service_name)
-    if type(require_existing) is not bool or not callable(policy_key_for):
+    if (type(require_existing) is not bool or type(provision_policy_key) is not bool or
+            (policy_key_for is not None if provision_policy_key else not callable(policy_key_for))):
         raise ValueError("explicit Service storage mode and device key source required")
     domains = checked_domains(domains)
 
@@ -64,8 +66,10 @@ def lan_service_class(state, *, host, port, cafile, pin, service_name, identity,
         core = ProductRuntime.for_lan_lab(
             root, host=host, port=port, cafile=ca, pin=pin, service_name=service_name, identity=identity,
             policy_key_for=policy_key_for, domains=domains, initialize=not require_existing,
-            synthetic=synthetic, dns_upstream=dns_upstream, public_guard=_guard_public_bundle)
-        if require_existing and core.credentials.scope() and not (root/"runtime").is_dir():
+            synthetic=synthetic, dns_upstream=dns_upstream, public_guard=_guard_public_bundle,
+            provision_policy_key=provision_policy_key)
+        if (require_existing and not provision_policy_key and core.credentials.scope()
+                and not (root/"runtime").is_dir()):
             raise ValueError("paired runtime missing on Service restart")
         return core
 
@@ -76,8 +80,8 @@ def dispatch_lan_service(**configuration):
     """Trusted, already provisioned host entrypoint, not a Service installer.
 
     Only a LocalSystem Windows Client process may enter the native dispatcher.
-    A caller supplies the existing in-memory scoped device-key resolver.
-    Never accept a command line, user-selected module or persisted key here.
+    A caller supplies an existing scoped resolver or explicitly enables the
+    authenticated, DPAPI-backed provisioning mode. Never accept raw key input.
     """
     _require_lan_host()
     cls = lan_service_class(**configuration)

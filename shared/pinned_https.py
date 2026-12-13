@@ -8,6 +8,15 @@ from shared.pinned_wss import PinnedContext
 from shared.transport_policy import trusted_pins
 
 
+def unique_object(pairs):
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError("duplicate response field")
+        result[name] = value
+    return result
+
+
 class RemoteRejected(Exception):
     def __init__(self, status):
         super().__init__(f"device request rejected ({status})")
@@ -67,7 +76,7 @@ class PinnedHTTPS:
             if len(raw) > 131072:
                 raise InvalidResponse("oversized response")
             try:
-                result = json.loads(raw)
+                result = json.loads(raw, object_pairs_hook=unique_object)
             except (ValueError, UnicodeError, RecursionError):
                 raise InvalidResponse("invalid JSON response") from None
             if not isinstance(result, dict):

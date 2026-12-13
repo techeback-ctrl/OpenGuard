@@ -35,3 +35,31 @@ def test_vault_reopen_and_bound_origin(lab,endpoint,tmp_path):
             CredentialVault(root,wire(endpoint,tmp_path,"0"*64))
         with pytest.raises(ValueError):
             reopened.save(before,before)
+
+
+def test_device_policy_key_is_protected_and_survives_native_refresh(lab, endpoint, tmp_path):
+    import secrets
+
+    root = tmp_path/"protected-policy"
+    transport = wire(endpoint, tmp_path)
+    with own_created_objects():
+        vault = CredentialVault(root, transport, initialize=True)
+        credentials = Credentials(transport, vault)
+        _, code = issue(lab, endpoint)
+        assert credentials.pair(code["pairing_code"], True)["paired"]
+        key = secrets.token_bytes(32)
+        vault.save_policy_key(credentials.record, key)
+        vault.authorize_runtime(credentials.record, initialize=True)
+        reopened = CredentialVault(root, transport, runtime_exists=True)
+        assert reopened.policy_key(reopened.read()) == key
+        manager = Credentials(transport, reopened)
+        assert manager() and reopened.policy_key(manager.record) == key
+        from agent.storage.acl import current_sid, verify_private
+        verify_private(root, current_sid(), directory=True)
+        for file in root.iterdir():
+            if file.is_file():
+                verify_private(file, current_sid())
+                raw = file.read_bytes()
+                assert key not in raw and key.hex().encode() not in raw
+        with pytest.raises(ValueError, match="replacement"):
+            reopened.save_policy_key(manager.record, b"z"*32)

@@ -9,6 +9,7 @@ from agent.service.setup_ipc import SetupPipe,UNAVAILABLE
 from agent.storage.acl import private_directory
 from agent.storage.credential_vault import CredentialVault
 from agent.sync.credentials import Credentials
+from agent.sync.key_provisioning import ProvisionedPolicyKey
 from agent.sync.lab_config import checked_domains, inspect_state, local_path, validate_ca, validate_dns
 from agent.sync.lab_server import LabServer, valid_setup
 from agent.sync.server_bundle import check_core_bundle
@@ -30,23 +31,28 @@ def require_lan_identity(synthetic, identity):
 
 class ProductRuntime:
     @classmethod
-    def for_lan_lab(cls, state, *, host, port, cafile, pin, service_name, identity, policy_key_for,
-                    domains, initialize=False, synthetic=False, dns_upstream=None, public_guard=None):
-        """The caller supplies a trusted Core-only key resolver. No default key or provisioning."""
+    def for_lan_lab(cls, state, *, host, port, cafile, pin, service_name, identity, domains,
+                    policy_key_for=None, provision_policy_key=False, initialize=False, synthetic=False,
+                    dns_upstream=None, public_guard=None):
+        """Explicit existing resolver or opted-in authenticated Core-only provisioning."""
         require_lan_identity(synthetic, identity)
-        if not callable(policy_key_for):
-            raise ValueError("device policy key provider required")
+        if (type(provision_policy_key) is not bool or
+                (policy_key_for is not None if provision_policy_key else not callable(policy_key_for))):
+            raise ValueError("one explicit device policy key source required")
         pipe = ipc.service_pipe(service_name)
         ipc.safe_sid(identity[0])
         state = local_path(state)
         transport = LabServer(host, port, cafile, pin)
         return cls(state, transport, pipe, identity, policy_key_for, domains, initialize=initialize,
-                   synthetic=synthetic, dns_upstream=dns_upstream, public_guard=public_guard)
+                   synthetic=synthetic, dns_upstream=dns_upstream, public_guard=public_guard,
+                   provision_policy_key=provision_policy_key)
 
     def __init__(self,state,transport,pipe,identity,signing_key,domains,*,dns_upstream=None,
-                 initialize=False,synthetic=False,public_guard=None):
+                 initialize=False,synthetic=False,public_guard=None,provision_policy_key=False):
         require_interactive_lab(synthetic, identity)
-        if not valid_setup(transport, signing_key):
+        if (type(provision_policy_key) is not bool or
+                (type(transport) is not LabServer or signing_key is not None if provision_policy_key
+                 else not valid_setup(transport, signing_key))):
             raise ValueError("explicit interactive Lab configuration required")
         if public_guard is not None and (type(transport) is not LabServer or not callable(public_guard)):
             raise ValueError("trusted Core public guard required")
@@ -61,7 +67,8 @@ class ProductRuntime:
         vault=CredentialVault(self.root/"credentials",transport,initialize=first_use,
                               runtime_exists=self._runtime_exists)
         self.credentials=Credentials(transport,vault,before_pair=self._check_configuration)
-        self.pipe,self.identity,self.signing_key=pipe,identity,signing_key
+        self.pipe,self.identity=pipe,identity
+        self.signing_key = ProvisionedPolicyKey(self.credentials) if provision_policy_key else signing_key
         self.runtime=None
         self.phase="waiting"
         self.agent_ready=threading.Event()

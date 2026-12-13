@@ -75,10 +75,11 @@ def test_lan_fixture_never_resolves_logical_address(monkeypatch):
 
 
 @pytest.fixture
-def lan(tmp_path, synthetic_agent_storage, monkeypatch):
+def lan(tmp_path, synthetic_agent_storage, monkeypatch, request):
     root, db = generate(tmp_path/"certs", lan_ip=HOST), tmp_path/"family.db"
     keys = secrets_env()
-    app = configuration(db, root, 8443, keys, initialize=True, lab_ip=HOST, peers=PEERS).loaded_app
+    app = configuration(db, root, 8443, keys, initialize=True, lab_ip=HOST, peers=PEERS,
+                        provision_policy_keys=getattr(request, "param", False)).loaded_app
     provision_parent(db, bytes.fromhex(keys["OGK_PARENT_AUTH_KEY"]), LOGIN, PASSWORD)
     visits = []
 
@@ -93,7 +94,7 @@ def lan(tmp_path, synthetic_agent_storage, monkeypatch):
         code = parent.send("/enroll/code", data=data, headers=headers)["pairing_code"]
         yield SimpleNamespace(parent=parent, headers=headers, child=child, code=code, calls=[],
                               visits=visits, keys={}, root=root, state=tmp_path/"client",
-                              server_root=bytes.fromhex(keys["OGK_POLICY_SIGNING_KEY"]))
+                              db=db, server_root=bytes.fromhex(keys["OGK_POLICY_SIGNING_KEY"]))
 
 
 @pytest.fixture(autouse=True)
@@ -373,3 +374,93 @@ def test_no_path_probes_before_lab_opt_in_and_local_path_check(
         patch.setattr(type(lab_ca), "is_file", unexpected_io)
         with pytest.raises(ValueError):
             ProductRuntime.for_lan_lab(**{**params, **change})
+
+
+def provisioned_product(lan, **changes):
+    return product(lan, **{"policy_key_for": None, "provision_policy_key": True, **changes})
+
+
+def test_provisioning_route_is_disabled_by_default(lan):
+    from shared.pinned_https import RemoteRejected
+
+    core = provisioned_product(lan)
+    assert core.pair(lan.code, True)["paired"]
+    with pytest.raises(RemoteRejected) as rejected:
+        core.transport.request("/device/policy-key", core.credentials())
+    assert rejected.value.status == 404
+    with pytest.raises(ValueError, match="policy key"):
+        core._run_agent(threading.Event())
+    assert not (lan.state/"runtime").exists()
+
+
+@pytest.mark.parametrize("lan", [True], indirect=True)
+def test_scoped_provisioning_once_then_offline_reopen(lan):
+    core = provisioned_product(lan)
+    assert not core.pair(lan.code, False)["paired"] and not lan.visits
+    assert core.pair(lan.code, True)["paired"]
+    scope = core.credentials.scope()
+    service, token = compose(lan, core, 1)
+    expected = policy_key(lan.server_root, scope["device_id"])
+    assert core.credentials.vault.policy_key(core.credentials.record) == expected
+    assert lan.visits.count(("http", "/device/policy-key")) == 1
+    assert not lan.calls
+    round_trip(lan, core, service, token, "lock")
+    before = list(lan.visits)
+    resumed = provisioned_product(lan, initialize=False)
+    assert resumed._run_agent(threading.Event()) == "composed"
+    assert lan.visits == before
+    assert resumed.runtime.command_client.journal.state()["manual_locked"]
+    assert resumed.credentials.vault.policy_key(resumed.credentials.record) == expected
+    for file in lan.state.rglob("*"):
+        if file.is_file():
+            raw = file.read_bytes()
+            assert all(value not in raw for value in (expected, expected.hex().encode(), lan.server_root))
+    with pytest.raises(ValueError, match="replacement"):
+        resumed.credentials.vault.save_policy_key(resumed.credentials.record, b"x"*32)
+
+
+@pytest.mark.parametrize("lan", [True], indirect=True)
+def test_key_route_only_returns_authenticated_scope_and_rejects_revoked_device(lan):
+    from shared.pinned_https import RemoteRejected
+
+    first = provisioned_product(lan)
+    assert first.pair(lan.code, True)["paired"]
+    own = first.credentials.scope()
+    token = first.credentials()
+    other_code = lan.parent.send("/enroll/code", data={"child_id": lan.child, "consent_confirmation": True},
+                                 headers=lan.headers)["pairing_code"]
+    second = first.transport.enrollment("/enroll", {"pairing_code": other_code, "device_fingerprint": "a"*64})
+    value = first.transport.request("/device/policy-key", token)
+    another = first.transport.request("/device/policy-key", second["access_token"])
+    assert {k: value[k] for k in own} == own
+    assert value["policy_key"] == policy_key(lan.server_root, own["device_id"]).hex()
+    assert another["device_id"] == second["device_id"] and another["policy_key"] != value["policy_key"]
+    with pytest.raises(ValueError):
+        first.transport.request("/device/policy-key", token, {"device_id": second["device_id"]})
+    lan.parent.send("/device/policy-key", expected=400)
+    with pytest.raises(RemoteRejected) as rejected:
+        first.transport.request("/device/policy-key", "invalid")
+    assert rejected.value.status == 401
+    lan.parent.send("/parent/devices/"+own["device_id"]+"/revoke", expected=303,
+                    form={"csrf": lan.headers["X-CSRF-Token"], "confirmation": "revoke"})
+    with pytest.raises(RemoteRejected) as rejected:
+        first.transport.request("/device/policy-key", token)
+    assert rejected.value.status == 401
+    assert first.transport.request("/device/policy-key", second["access_token"]) == another
+    assert not (lan.state/"runtime").exists()
+
+
+@pytest.mark.parametrize("lan", [True], indirect=True)
+@pytest.mark.parametrize("fault", ["device", "child", "zero", "extra"])
+def test_bad_provisioning_response_cannot_claim_runtime(lan, monkeypatch, fault):
+    core = provisioned_product(lan)
+    assert core.pair(lan.code, True)["paired"]
+    scope = core.credentials.scope()
+    result = {**scope, "policy_key": "a"*64}
+    changes = {"device": {"device_id": str(uuid.uuid4())}, "child": {"child_id": "other"},
+               "zero": {"policy_key": "0"*64}, "extra": {"secret": "not allowed"}}
+    monkeypatch.setattr(type(core.transport), "request", lambda *_: {**result, **changes[fault]})
+    with pytest.raises(ValueError, match="policy key"):
+        core._run_agent(threading.Event())
+    assert core.credentials.vault.policy_key(core.credentials.record) is None
+    assert not (lan.state/"runtime").exists()
