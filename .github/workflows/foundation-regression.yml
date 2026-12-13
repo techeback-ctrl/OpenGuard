@@ -41,7 +41,25 @@ jobs:
       - name: Isolated regression
         run: |
           python -VV
-          sudo unshare --net -- bash -c 'set -e; ip link set lo up; ip -brief link; exec runuser -u "$1" -- "$2" -m pytest -q -ra --tb=short --show-capture=no' _ "$(id -un)" "$(command -v python)"
+          # Chromium treats a loopback-only namespace as offline. Give the
+          # disposable namespace a synthetic carrier, not a connection to a peer.
+          # A /32 documentation address has no connected remote subnet.
+          sudo unshare --net -- bash -c '
+            set -euo pipefail
+            ip link set lo up
+            ip link add ogkci0 type dummy
+            sysctl -qw net.ipv6.conf.ogkci0.disable_ipv6=1
+            ip address add 192.0.2.1/32 dev ogkci0 noprefixroute
+            ip link set ogkci0 up
+            ip -brief link
+            test "$(ls /sys/class/net | sort | tr "\n" " ")" = "lo ogkci0 "
+            test -z "$(ip -4 route show default)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 198.51.100.1 >/dev/null 2>&1; then exit 1; fi
+            if ip -6 route get 2001:db8::1 >/dev/null 2>&1; then exit 1; fi
+            echo "Isolated namespace: synthetic carrier; no external route"
+            exec runuser -u "$1" -- "$2" -m pytest -q -ra --tb=short --show-capture=no --durations=15
+          ' _ "$(id -un)" "$(command -v python)"
   baseline-checkout:
     # One source handoff for the exact requested ancestor. Not a test verdict.
     if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '4fd422edb7f24504d5da8adfb9a9c6530a8753cb'

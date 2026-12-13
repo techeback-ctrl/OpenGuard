@@ -123,7 +123,18 @@ class Browser:
         return result["result"].get("value")
 
     def wait(self, expression):
-        wait_until(lambda:self.value("Boolean("+expression+")"))
+        try:
+            wait_until(lambda:self.value("Boolean("+expression+")"))
+        except AssertionError as exc:
+            # Only fixed, non-secret booleans; never report URLs, cookies or DOM text.
+            try:
+                state = self.value("""({online:navigator.onLine,hidden:document.hidden,
+                    complete:document.readyState==='complete',
+                    dashboard:!!document.querySelector('#dashboard'),
+                    ready:document.querySelector('#dashboard')?.dataset.pairReady==='true'})""")
+            except Exception:
+                state = "unavailable"
+            raise AssertionError(f"browser condition not reached; fixture state={state}") from exc
 
     def visit(self, url, session):
         result = self.call("Network.setCookie",name="session",value=session,url=url,
