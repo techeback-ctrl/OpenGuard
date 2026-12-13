@@ -1,5 +1,32 @@
 # Network Safety & DNS Integration Closure — scoped service Lab
 
+## Đối chiếu DNS trong phiên cài và gỡ
+
+**P2 và P3 bàn giao · PARTIAL.** T009/T020, T045/T050, T086. FR/AC-008, 042 và 023. Q3, Q4-I, 2D.2-29. Ngày 13-12-2026, khoảng 14 giờ 04–14 giờ 11 (UTC+7), nhánh `codex/ogk-handover-19899db`, từ [2d061b2](https://github.com/techeback-ctrl/OpenGuard/commit/2d061b2a21df064cd52c8f070e6e37f94e095dc9). macOS 26.6 arm64, CPython 3.14.5, pytest 9.2.0. Dùng địa chỉ mẫu, lệnh Windows giả lập và DNS loopback. Không chạy PowerShell, thay đổi máy, khởi động Service, đăng ký CI hoặc dùng dữ liệu trẻ.
+
+[Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#đối-chiếu-dns-trong-một-phiên-windows) và [quy trình Client](../../lab-safety.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ). Bài SCM cũ trả thẳng JSON. Khi so sánh sai, pytest có thể in cả hai danh sách. [Bộ đối chiếu](../../../tools/windows_lab_dns.py) đọc ba thuộc tính từ [Get-DnsClientServerAddress](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientserveraddress?view=windowsserver2025-ps) và dùng [ConvertTo-Json](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json?view=powershell-5.1) với một mảng đầu vào. Giới hạn 30 giây mỗi lần. So theo chỉ số giao diện, họ IP và thứ tự máy chủ. [Giới hạn dữ liệu](../../../PRIVACY.md#kiểm-tra-dns-của-máy-thử) áp dụng cả khi PowerShell lỗi hoặc hết thời gian.
+
+[Ca Client](../../../tests/lab/test_runtime.py) lấy mốc sau khi đối chiếu bộ cài, trước khi thử ngắt sao chép. Đọc lại sau từng bước. Khi đã cài thành công, luôn thử gỡ bằng biên nhận đã xác minh trước khi đo lần cuối. [Hai ca SCM](../../../tests/integration/test_scm_dns.py) giữ điều kiện riêng, kiểm tra sau dừng hoặc phục hồi, rồi sau dọn. Nếu bài thử đã lỗi và DNS cuối phiên cũng lỗi, giữ lỗi ban đầu và thêm kết quả DNS. Mốc cuối khớp không xóa sai lệch ở mốc giữa.
+
+| Lượt | Dữ liệu và kết quả |
+|---|---|
+| RED | 10 lỗi trong 0,52 giây trên hàm cũ. Chín bộ sai vẫn làm được mốc. Địa chỉ mẫu xuất hiện trong biểu diễn mốc. |
+| GREEN | 10/10 đạt trong 0,05 giây sau khi đổi bộ đọc và tách đối chiếu. |
+| RED bổ sung | 57 đạt, 2 lỗi trong 0,09 giây. Còn tham chiếu khóa khi thoát và có thể lộ nội dung lỗi ngoài dự kiến. |
+| GREEN và kiểm tra mốc | 59/59 đạt trong 0,06 giây. Thêm kiểm tra quyền và điều phối cài gỡ. Sửa một cảnh báo của pytest về tham số dạng iterator. [70/70 đạt](../../../tests/integration/test_windows_dns_snapshot.py) trong 0,68 giây với cảnh báo tính là lỗi. |
+| Hồi quy liên quan | 336 đạt, 0 lỗi, 9 bỏ qua trong 46,38 giây. Bảy ca cần Windows, hai ca cần Linux cô lập. Không cộng dồn các lượt. |
+| Kiểm tra sau khi sửa hồ sơ | 42/42 đạt trong 3,45 giây. Spec Kit đọc đúng thư mục tính năng. 90 task, 44 cặp FR/AC, 41 MUST có 307 liên kết đến 113 tệp, 15 thực thể và 80 trường. Chỉ T005 và T006 đã đánh dấu. Thu thập 1.733 bài trong 146 tệp, chưa chạy lại toàn bộ ở lượt này. |
+
+```sh
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_windows_dns_snapshot.py -W error --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/integration/test_windows_dns_snapshot.py tests/integration/test_dns_*.py tests/integration/test_windows_service_dns.py tests/integration/test_scm_dns.py tests/unit/test_setup_*.py tests/unit/test_{lab_setup,windows_agent_lock,agent_bundle}.py tests/lab/test_runtime.py tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py -ra --tb=short --show-capture=no
+python -B -m pytest -p no:cacheprovider -q tests/contract/test_delivery_trace.py tests/contract/test_spec_kit_checkout.py tests/contract/test_privacy_inventory.py tests/contract/test_agent_inventory.py --tb=short --show-capture=no
+```
+
+SHA-256 của danh sách `shasum -a 256` cho bốn tệp Python thay đổi theo thứ tự đường dẫn LC_ALL=C là `b6893e3d9d9dc859f2b2149dbc108a125fc3ff1d31aa68e30a85fd21327126b1`. Mã đo nằm ngoài [gói r28](../windows-agent-package/README.md#trình-cài-giao-diện-lab). Không đổi nội dung bộ cài.
+
+**NOT RUN trên Windows.** Chưa có VM được phép hoặc đánh giá độc lập. Cần kiểm tra đầu ra PowerShell thực, việc cấp DNS động hoặc tĩnh, thay đổi của quản trị viên, quyền theo tài khoản, khả năng truy cập, firewall, Edge và phục hồi sau reboot trên từng bản Windows 10/11 x64. Không dùng hai mốc từ hai tiến trình độc lập để xác nhận cấu hình đã khôi phục. Kết quả này không xác nhận nghiệm thu ứng dụng, mạng hoặc G3.
+
 ## Xung đột cổng tạm giữa TCP và UDP
 
 **P2 và P3 bàn giao · T045/T050, T086, FR/AC-023 · PARTIAL.** Ngày 13-12-2026 giờ Việt Nam, nhánh `codex/ogk-handover-19899db`, từ [a21deda](https://github.com/techeback-ctrl/OpenGuard/commit/a21dedacefa90cf1a119bffce06a5ea541ca6d04). macOS 26.6 arm64 25G72, CPython 3.14.5 và pytest 9.2.0. [Lượt hồi quy trước](../windows-agent-integration/README.md#mở-lại-kho-khi-thiếu-dữ-liệu) ghi nhận errno 48 trong test_loopback_ptr_diagnostic_local_only. TCP được cấp một số cổng đã có socket UDP sử dụng.

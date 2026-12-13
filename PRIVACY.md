@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Kiểm tra DNS của máy thử
+
+[Phép so sánh trong Lab](tools/windows_lab_dns.py) chỉ phục vụ nghiệm thu trên máy Windows đã được phép. Chỉ số giao diện, họ địa chỉ và danh sách máy chủ DNS đi qua đường ống cục bộ từ PowerShell đến tiến trình kiểm thử. Dữ liệu thô chỉ dùng trong RAM khi đọc, không ghi ra tệp hoặc chuyển tới Agent, Server hay bên ngoài. Mỗi lần thử dùng khóa ngẫu nhiên riêng để so sánh HMAC theo hai họ địa chỉ. Bỏ tham chiếu đến khóa và dấu so sánh khi kết thúc. Không cam kết xóa vật lý bộ nhớ hoặc nhật ký do hệ điều hành quản lý.
+
+Đầu ra của phép đo chỉ gồm mốc, trạng thái và họ IP nếu khác. Không lưu địa chỉ, chỉ số, khóa, dấu so sánh hay lỗi thô vào biên bản. Không phân giải tên, gán hoạt động cho tài khoản, tạo ActivityEvent, thay đổi thời hạn lưu hay mở rộng dữ liệu sản phẩm. [Đường thử trên Client](docs/lab-safety.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ) và bài phục hồi SCM có quyền thực thi riêng.
+
 ## Đối chiếu khóa trước khi ghi hoạt động
 
 Trong [giao dịch nhận lô](server/events.py) và [giao dịch ghi hoạt động của yêu cầu](server/request_activity.py), Server chỉ kiểm tra dữ liệu của thiết bị và trẻ sau khi xác minh quyền, đồng ý và mốc xóa. Đối chiếu một ActivityEvent mới nhất còn hạn để tránh ghi trùng khi khóa xác định lô thay đổi. Nếu có subject, dùng AES-GCM xác thực với các trường liên kết trong RAM rồi bỏ ngay kết quả. Nếu subject rỗng, dùng lại HMAC của nội dung trong event_key_receipt. Không trả nội dung cho bên gửi, không ghi log, không thêm mã nhận dạng khóa, cột, bản sao lịch sử, thời hạn hoặc bên nhận. [Kiểm thử đổi nhầm khóa](docs/evidence/offline-event-sync/README.md#đối-chiếu-khóa-trước-khi-ghi-hoạt-động) chưa bao quát mọi đường ghi, kho trống hoặc luân chuyển khóa.

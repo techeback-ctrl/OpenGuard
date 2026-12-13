@@ -2,6 +2,8 @@
 
 ## Mốc bàn giao và tiêu chí từng story
 
+> **P2 và P3 bàn giao.** T009/T020, T045/T050, T086. FR/AC-008, 042 và 023. [Đối chiếu DNS khi cài và gỡ](../../docs/evidence/network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ). Đã thử [dữ liệu tổng hợp](../../tests/integration/test_windows_dns_snapshot.py). Cần chạy [trên Client](../../tests/lab/test_runtime.py) và kiểm tra riêng [SCM](../../tests/integration/test_scm_dns.py). Chưa đo thay đổi và khôi phục mạng thật.
+
 > **P1 và P3 bàn giao.** T009/T020, T014/T025 và T086. FR/AC-008, 038 và 042. [Đối chiếu Server từ trình cài](../../docs/evidence/windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến). Đã thử riêng [chuỗi chứng chỉ và pin](../../tests/integration/test_server_bundle_preflight.py), [biểu mẫu](../../tests/integration/test_server_check_ui.py) và [vòng đời cửa sổ](../../tests/unit/test_setup_server.py). Cần kiểm tra trên Windows Client, cài Core, cấp khóa, cấu hình và kết nối giữa các máy được phép.
 
 > **P1, P3 và P4 bàn giao.** T009/T020, T010/T021, T014/T025, T045/T050, T046/T051, T071/T078 và T086. FR/AC-008, 042, 009, 038, 023, 024 và 026. [Kiểm tra cấu hình trước khi tạo kho và gửi mã](../../docs/evidence/windows-agent-integration/README.md#kiểm-tra-cấu-hình-core-trước-khi-ghép). [Ca thử cấu hình Core](../../tests/integration/test_core_preflight.py) dùng HTTPS loopback, sự kiện tổng hợp và kho SQLite. Cần kiểm tra trên Windows Client với quyền, tệp CA, khóa riêng từng máy và đường truyền giữa các thiết bị độc lập.

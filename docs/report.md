@@ -139,4 +139,6 @@ Chạy `python -B -m pytest -p no:cacheprovider -q tests/integration/test_produc
 
 Trên mỗi bản Windows 10 và 11 x64 được phép, dùng VM có snapshot, người lớn đóng vai và tài khoản Standard User. Ghi mã bản dựng, SHA-256 bộ cài và trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. Đối chiếu DNS, firewall, chính sách trình duyệt, Service và thay đổi của quản trị viên. Chỉ dọn tài nguyên do OGK tạo.
 
+Trong [bài cài và gỡ giao diện](lab-safety.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ), cùng một tiến trình đối chiếu danh sách DNS từng giao diện sau khi cài gián đoạn, cài lại, kiểm tra, thử gỡ bị từ chối và thoát. [Thử với dữ liệu tổng hợp](evidence/network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ) phát hiện đổi máy chủ hoặc đảo thứ tự ưu tiên mà không in địa chỉ. Cần đo thêm cách cấp DNS, lưu lượng thực và khả năng khôi phục sau khi khởi động lại.
+
 [Bốn cảnh cần ghi từ phần mềm thật](evidence/final-product-acceptance.md) gồm quản lý từ máy thứ hai, hết giờ và ngoại lệ an toàn, khôi phục từ xa, đối chiếu báo cáo với yêu cầu và lịch sử. Không ghi mật khẩu, mã ghép nối, token hoặc thông tin thật. **Chưa có video nghiệm thu, bộ cài hoàn chỉnh hoặc biên bản độc lập.** Đây là các điều kiện còn thiếu trước khi nộp bản cuối.

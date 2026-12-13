@@ -1,5 +1,19 @@
 # Lab safety — T003 setup
 
+## Đối chiếu DNS trong phiên cài và gỡ
+
+Chỉ dùng trong VM Windows Client được phép, theo [điều kiện, bộ cài và lệnh kiểm tra](windows-agent-handover.md#verify-recovery-in-a-disposable-client-vm). Giữ bản chụp VM và đường phục hồi độc lập. Không bật cờ dành cho runner trên Client. Sau khi xác minh gói, [bài thử](../tests/lab/test_runtime.py) đọc danh sách DNS bằng Windows PowerShell hệ thống, không nâng quyền. Không chỉnh DNS để làm cho bài thử đạt. Để xem các mốc trên máy thử, thêm `-s --tb=short` vào lệnh pytest trong hướng dẫn. Chỉ chép các dòng DNS đã kiểm tra vào biên bản.
+
+| Mốc | Thao tác ngay trước khi đối chiếu |
+|---|---|
+| baseline | Đã xác minh nền tảng, tài khoản, gói và thư mục trống. Nếu không lấy được mốc, chưa thử cài. |
+| interruption | Đã mô phỏng hết chỗ và kiểm tra hoàn tác. |
+| installed, checked | Lần lượt sau khi cài và sau khi kiểm tra môi trường. |
+| read-only, shared | Sau khi thử gỡ với biên nhận chỉ đọc và với tệp đang bị giữ. |
+| exit | Sau khi thoát khỏi phần thử, kể cả khi có lỗi. Đối chiếu riêng việc gỡ và thư mục còn lại. |
+
+`MATCH` chỉ áp dụng tại mốc ghi trên dòng. `CHANGED` cho biết IPv4, IPv6 hoặc cả hai đã khác mốc đầu. `BLOCKED` báo không thể xác minh. Ghi **mọi** sai lệch dù mốc cuối khớp, dừng ca thử và để quản trị viên xác minh nguyên nhân trước khi tiếp tục. Không ghi hoặc gửi địa chỉ. Không suy ra DNS do OGK đổi. Không chép cấu hình cũ đè lên thay đổi của quản trị viên. Hai phiên trước và sau khởi động lại có mốc riêng. Xem [kết quả và giới hạn](evidence/network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ).
+
 **Default today: non-enforcing, synthetic, local-only.** No active Windows restrictions, real child accounts/data, external DNS, emergency calls, service activation, CI or deployment is authorized by this document. Follow Constitution II/III/IV/V and PRIVACY.md. Keep T002 dependency/Windows client runbook and risk decisions open.
 
 ## Practical lab boundaries

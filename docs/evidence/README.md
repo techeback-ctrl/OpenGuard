@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## P2 và P3 bàn giao · Mốc so sánh DNS
+
+[Đối chiếu DNS khi cài, gỡ và phục hồi Service](network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ). Kết quả từ dữ liệu tổng hợp. Chưa kiểm tra thay đổi cấu hình hay kết nối thực trên Windows Client.
+
 ## P1, P3 và P4 bàn giao · Cấu hình trước khi ghép
 
 [Đối chiếu Server ngoại tuyến](windows-agent-integration/README.md#đối-chiếu-server-ngoại-tuyến) từ trình cài sau khi cài giao diện. Kiểm tra CA, chuỗi chứng chỉ, IP và dấu vân tay được cấp trước. Cần nghiệm thu riêng kết nối tới Server thật.

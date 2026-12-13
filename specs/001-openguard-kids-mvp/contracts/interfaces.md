@@ -1,5 +1,13 @@
 # Interface contracts (design draft)
 
+## Đối chiếu DNS trong một phiên Windows
+
+P2 và P3 bàn giao. T009/T020, T045/T050, T086. FR/AC-008, 042 và 023. Q3, Q4-I, 2D.2-29. Sau kiểm tra quyền Lab, lấy mốc DNS ngay trước thao tác trên máy. Client cần đúng Windows 10/11 x64, Standard User và bộ cài đã đối chiếu. Ca SCM giữ điều kiện riêng trên runner dùng một lần. Chỉ đọc danh sách máy chủ DNS qua Windows PowerShell hệ thống, lệnh cố định, có thời hạn. Không chạy PowerShell từ PATH, không đổi cấu hình, không truy vấn tên miền.
+
+So với mốc đầu trong cùng tiến trình sau các lần thử và khi thoát, kể cả khi có lỗi. Nhận diện từng hàng theo chỉ số giao diện và họ địa chỉ, bỏ qua thứ tự hàng, giữ thứ tự ưu tiên các máy chủ. Giữ cả danh sách trống của giao diện. Thiếu hẳn IPv4 hoặc IPv6, trùng khóa, lỗi đọc hoặc dữ liệu không hợp lệ phải dừng với BLOCKED. Khác biệt phải báo CHANGED theo họ địa chỉ và dừng thử, kể cả thay đổi hợp lệ của quản trị viên. Dọn tài nguyên của ca thử theo biên nhận. Không tự ghi lại giá trị ban đầu.
+
+Chỉ giữ dấu so sánh có khóa ngẫu nhiên trong RAM theo phiên. Không in dữ liệu PowerShell, địa chỉ, chỉ số, khóa hay dấu so sánh. MATCH chỉ có nghĩa danh sách khớp tại mốc đo. Không suy ra nguồn DHCP, khả năng truy cập, phục hồi qua reboot hoặc tình trạng firewall và trình duyệt.
+
 ## Đối chiếu máy chủ từ trình cài
 
 P1 và P3 bàn giao. T009/T020, T014/T025 và T086. FR/AC-008, 038 và 042. Q4-D, 2C-08, 2D.2-01/02/03. Sau khi cài giao diện, người dùng Standard User có thể đối chiếu dữ liệu công khai do quản trị viên Lab cung cấp. Trình cài xác minh cây cài, giữ biên nhận khi chạy và chỉ mở mô-đun kiểm tra cố định. Không chuyển dữ liệu biểu mẫu qua tham số tiến trình, không yêu cầu quyền quản trị hoặc tên Service. Đóng cửa sổ này trước khi mở Trạng thái hoặc gỡ giao diện.

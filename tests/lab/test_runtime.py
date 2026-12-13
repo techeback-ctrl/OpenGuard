@@ -13,6 +13,7 @@ import pytest
 
 from agent.tray.child_dashboard import require_standard_user
 from tools import lab_setup as setup
+from tools.windows_lab_dns import dns_watch
 
 
 def authorized_fixture():
@@ -112,10 +113,22 @@ def test_private_runtime_install_interruption_retry_and_uninstall(tmp_path, monk
     setup.check_parent(root)
     data = checked_payload(Path(os.environ["OGK_LAB_UI_SETUP"]), os.environ["OGK_LAB_UI_SHA256"].lower())
     assert not root.exists() and not list(tmp_path.iterdir())
-    interrupt_copy(root, data, monkeypatch)
-    setup.install(root, data)
-    setup.check_runtime(root, trusted=data)
-    try_read_only_receipt(root, data)
-    try_shared_file(root, data)
-    setup.uninstall(root, trusted=data)
+    install_cycle(root, data, monkeypatch)
     assert not root.exists() and not list(tmp_path.iterdir())
+
+
+def install_cycle(root, data, monkeypatch):
+    with dns_watch("client") as dns:
+        interrupt_copy(root, data, monkeypatch)
+        dns.check("interruption")
+        setup.install(root, data)
+        try:
+            dns.check("installed")
+            setup.check_runtime(root, trusted=data)
+            dns.check("checked")
+            try_read_only_receipt(root, data)
+            dns.check("read-only")
+            try_shared_file(root, data)
+            dns.check("shared")
+        finally:
+            setup.uninstall(root, trusted=data)
