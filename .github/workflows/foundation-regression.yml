@@ -41,7 +41,7 @@ jobs:
       - name: Isolated regression
         run: |
           python -VV
-          # Chromium treats a loopback-only namespace as offline. Give the
+          # Chromium may treat a loopback-only namespace as offline. Give the
           # disposable namespace a synthetic carrier, not a connection to a peer.
           # A /32 documentation address has no connected remote subnet.
           sudo unshare --net -- bash -c '
@@ -52,7 +52,7 @@ jobs:
             ip address add 192.0.2.1/32 dev ogkci0 noprefixroute
             ip link set ogkci0 up
             ip -brief link
-            test "$(ls /sys/class/net | sort | tr "\n" " ")" = "lo ogkci0 "
+            test "$(ip -o link show | cut -d: -f2 | tr -d " " | sort | tr "\n" " ")" = "lo ogkci0 "
             test -z "$(ip -4 route show default)"
             test -z "$(ip -6 route show default)"
             if ip -4 route get 198.51.100.1 >/dev/null 2>&1; then exit 1; fi
