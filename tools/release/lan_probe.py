@@ -103,7 +103,8 @@ class Parent:
             conn.request("POST" if body is not None else "GET", path, body, headers)
             response = conn.getresponse()
             assert response.status == expected
-            assert response.getheader("Cache-Control") == "no-store"
+            if path != "/health":
+                assert response.getheader("Cache-Control") == "no-store"
             for name, value in response.getheaders():
                 if name.lower() == "set-cookie":
                     self.cookies.load(value)

@@ -44,6 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          New-Item -ItemType Directory -Path $work | Out-Null
           New-Item -ItemType Directory -Path "$work\agent-wheels","$work\server-wheels","$work\deliver" | Out-Null
           python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r requirements/agent-lab-windows-amd64-cp313.lock --dest "$work\agent-wheels"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
