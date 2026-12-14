@@ -100,3 +100,61 @@ def test_install_verifies_before_creating_destination(tmp_path, monkeypatch):
 def test_lock_requires_exact_versions_and_hashes(line):
     with pytest.raises(ValueError):
         pins_from([line])
+
+def wheel_fixture(tmp_path,name="argon2_cffi_bindings-25.1.0-cp39-abi3-win_amd64.whl",
+                  pin="argon2-cffi-bindings==25.1.0", content=b"inert wheel fixture"):
+    path=tmp_path/name
+    path.write_bytes(content)
+    return path,(pin+" --hash=sha256:"+setup.digest(content)+"\n").encode()
+
+
+@pytest.mark.parametrize("name,pin",[
+    ("argon2_cffi_bindings-25.1.0-cp39-abi3-win_amd64.whl","argon2-cffi-bindings==25.1.0"),
+    ("cryptography-51.0.1-cp311-abi3-win_amd64.whl","cryptography==51.0.1"),
+    ("pydantic_core-2.50.5-cp313-cp313-win_amd64.whl","pydantic-core==2.50.5"),
+    ("colorama-0.4.6-py2.py3-none-any.whl","colorama==0.4.6"),
+])
+def test_server_wheel_target_is_independent_of_build_host(tmp_path,monkeypatch,name,pin):
+    from packaging.tags import Tag
+    from tools import server_bundle as bundle
+
+    # Host tags may change after provisioning another Python installation.
+    # The artifact contract is still CPython 3.13 Windows AMD64.
+    monkeypatch.setattr(bundle,"sys_tags",lambda:iter([Tag("cp314","cp314","manylinux_2_28_x86_64")]))
+    path,lock=wheel_fixture(tmp_path,name,pin)
+    try:
+        actual=bundle.wheels(tmp_path,lock)
+    except ValueError:
+        pytest.fail("RED: server wheel verification depends on build host tags",pytrace=False)
+    assert actual=={"wheels/"+name:path.read_bytes()}
+
+
+@pytest.mark.parametrize("name,pin,reason",[
+    ("inert-1.0-cp313-cp313-win_arm64.whl","inert==1.0","platform"),
+    ("inert-1.0-cp313-cp313t-win_amd64.whl","inert==1.0","platform"),
+    ("inert-1.0-cp314-cp314-win_amd64.whl","inert==1.0","platform"),
+    ("inert-1.0-cp313-cp313-manylinux_2_28_x86_64.whl","inert==1.0","platform"),
+    ("inert-1.0-py3-none-any.whl","inert==2.0","version"),
+    ("inert-1.0-py3-none-any.whl","other==1.0","unlocked_or_duplicate"),
+])
+def test_server_wheel_refusal_names_file_and_reason(tmp_path,name,pin,reason):
+    from tools import server_bundle as bundle
+    path,lock=wheel_fixture(tmp_path,name,pin)
+    with pytest.raises(ValueError) as failure:
+        bundle.wheels(tmp_path,lock)
+    assert path.name in str(failure.value) and reason in str(failure.value)
+
+
+def test_server_wheel_digest_mismatch_remains_fatal(tmp_path):
+    from tools import server_bundle as bundle
+    path,lock=wheel_fixture(tmp_path)
+    path.write_bytes(b"changed fixture")
+    with pytest.raises(ValueError) as failure:
+        bundle.wheels(tmp_path,lock)
+    assert path.name in str(failure.value) and "sha256" in str(failure.value)
+
+
+def test_server_pin_version_uses_pep440_equivalence(tmp_path):
+    from tools import server_bundle as bundle
+    path,lock=wheel_fixture(tmp_path,"inert-1.0-py3-none-any.whl","inert==1.0.0")
+    assert bundle.wheels(tmp_path,lock)=={"wheels/"+path.name:path.read_bytes()}
