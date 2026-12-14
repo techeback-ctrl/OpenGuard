@@ -303,3 +303,115 @@ def test_delayed_policy_fetch_preserves_authenticated_receipt_clock(tmp_path):
     assert view["reason"]=="manual" and view["remaining_sec"]==before+900
     assert engine.journal.apply(data,BASE+clock.tick,eligible=True)==ack
     assert engine.journal.state()["bonus_sec"]==900
+
+@pytest.fixture
+def lease_lab(tmp_path):
+    clock = Clock()
+    engine = make(tmp_path,clock,weekday=180)
+    wire = object()
+    runtime = QuotaRuntime(engine,SyncCycle(Heartbeat(wire),PolicySync(wire,engine.cache)))
+    quota = NativeQuota(runtime,1,clock=lambda:clock.tick*1000,active=lambda _:True)
+    quota.observe(signal(0))
+    assert quota.tick()["used_sec"] == 1
+    return quota,clock,engine
+
+
+@pytest.mark.parametrize("method",["eligible","command_lease"])
+def test_command_read_does_not_starve_fresh_observation(lease_lab,monkeypatch,method):
+    """A delayed SQLite eligibility read must not hold the native sample lock."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    quota,clock,engine = lease_lab
+    entered,release = Event(),Event()
+    original = quota.runtime.eligible
+
+    def delayed(sample):
+        entered.set()
+        assert release.wait(8), "controlled eligibility read was not released"
+        return original(sample)
+
+    monkeypatch.setattr(quota.runtime,"eligible",delayed)
+    with ThreadPoolExecutor(max_workers=2) as worker:
+        result = worker.submit(getattr(quota,method))
+        try:
+            assert entered.wait(5)
+            clock.advance()  # original sample is now older than the 900ms lease
+            observation = worker.submit(quota.observe,signal(clock.tick*1000))
+            # No new command, fake lease or clock refresh. Require the actual
+            # newer sample to be accepted while the eligibility read is held.
+            from concurrent.futures import TimeoutError as FutureTimeout
+            try:
+                observation.result(timeout=2)
+            except FutureTimeout:
+                pytest.fail("RED: eligibility read blocks fresh native observation",pytrace=False)
+        finally:
+            release.set()
+        value = result.result(timeout=5)
+    from agent.sync.command_journal import CommandLease
+    assert value is True if method=="eligible" else isinstance(value,CommandLease) and value.current()
+    assert engine.store.snapshot()["used_sec"] == 1  # read-only, no new quota
+
+
+@pytest.mark.parametrize("change",["hidden","transition","power","epoch","anchor","stale"])
+def test_command_read_rechecks_scope_before_lease(lease_lab,monkeypatch,change):
+    """A read that overlapped a trust change cannot authorize a later effect."""
+    from test_quota_engine import confirm
+
+    quota,clock,engine = lease_lab
+    original = quota.runtime.eligible
+
+    def changed(sample):
+        allowed = original(sample)
+        assert allowed
+        clock.advance()
+        if change=="hidden":
+            quota.observe(signal(clock.tick*1000,visible=False))
+        elif change=="transition":
+            quota.session_event(1,7)
+            quota.session_event(1,8)
+            clock.tick += 1
+            quota.observe(signal(clock.tick*1000))
+        elif change=="power":
+            quota.power_event(4)
+            quota.power_event(18)
+            confirm(engine,BASE+clock.tick)
+            clock.tick += 1
+            quota.observe(signal(clock.tick*1000))
+        elif change=="epoch":
+            quota.runtime.invalidate("fixture")
+            confirm(engine,BASE+clock.tick)
+            quota.observe(signal(clock.tick*1000))
+        elif change=="anchor":
+            confirm(engine,BASE+clock.tick)
+            quota.observe(signal(clock.tick*1000))
+        return allowed
+
+    monkeypatch.setattr(quota.runtime,"eligible",changed)
+    assert quota.command_lease() is False
+    assert not engine.journal.state()["manual_locked"]
+    assert engine.store.snapshot()["used_sec"] == 1
+
+
+def test_expired_native_lease_rejects_unlock_without_quota_reset(lease_lab):
+    import uuid
+    from agent.sync.command_journal import CommandLease
+    from shared.commands import command_expiry
+
+    quota,clock,engine = lease_lab
+    from test_quota_engine import command
+    _,locked = command(engine,"lock",BASE)
+    assert locked["manual_locked"]
+    lease = quota.command_lease()
+    assert isinstance(lease,CommandLease) and lease.current()
+    clock.advance()
+    now = BASE+clock.tick
+    data = {"command_id":str(uuid.uuid4()),"device_id":engine.journal.device,
+            "kind":"unlock","issued_at":now,"expires_at":command_expiry("unlock",now)}
+    receipt = engine.journal.apply(data,now,eligible=lease)
+    assert receipt["status"]=="rejected" and receipt["manual_locked"]
+    quota.observe(signal(clock.tick*1000))
+    fresh = quota.command_lease()
+    assert fresh.current()
+    assert engine.journal.apply(data,now,eligible=fresh)==receipt
+    assert engine.journal.state()["manual_locked"] and engine.store.snapshot()["used_sec"]==1
