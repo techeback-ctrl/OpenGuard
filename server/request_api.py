@@ -1,5 +1,6 @@
 """Authenticated HTTPS API adapters for structured child requests."""
 from fastapi import Request
+from starlette.concurrency import run_in_threadpool
 
 from server.device_api import bearer,read_object
 from server.enrollment_api import reply
@@ -49,8 +50,12 @@ def register_parent_routes(app,service):
     async def decide(request: Request,request_id: str):
         if not safe(request):
             return reply(status=403)
-        code,value=service.decide(session(request),csrf(request),request_id,await read_object(request),
-                                  request.client.host if request.client else None)
+        data = await read_object(request)
+        # SQLite may wait for a writer or fsync. Keep the transaction intact in
+        # one worker, never block the ASGI event loop or retry an uncertain write.
+        code,value = await run_in_threadpool(
+            service.decide, session(request), csrf(request), request_id, data,
+            request.client.host if request.client else None)
         return reply(value,code)
 
 

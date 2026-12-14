@@ -1,6 +1,7 @@
 """Native same-origin request forms backed by the exact JSON API state machine."""
 from fastapi import Request
 from fastapi.responses import HTMLResponse,RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 from server.auth_forms import read_form,same_origin
 from server.enrollment_api import reply
@@ -72,5 +73,8 @@ def register_request_forms(app,service):
         if raw and (not raw.isascii() or not raw.isdecimal() or len(raw)>19):
             return reply(status=400)
         data={"decision":form["decision"],"expected_version":int(raw) if raw else None}
-        code,_=service.decide(session,form["csrf"],request_id,data,request.client.host if request.client else None)
-        return result(service,"parent",session,code)
+        code,_ = await run_in_threadpool(
+            service.decide, session, form["csrf"], request_id, data,
+            request.client.host if request.client else None)
+        # The error page can also read SQLite; keep that work off the event loop.
+        return await run_in_threadpool(result, service, "parent", session, code)
