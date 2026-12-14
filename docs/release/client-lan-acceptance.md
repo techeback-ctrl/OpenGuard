@@ -4,7 +4,9 @@ This is an execution checklist for the authorized adult Lab operator. It is not 
 
 ## Candidate files
 
-- `OpenGuard-Kids-Setup.exe`: unsigned native x64 UI installer bootstrap, asInvoker. It embeds the exact verified UI zipapp. It does not install or elevate Core, or bundle CPython. Double-click from the authorized Standard User and select a trusted local CPython 3.13 x64 with venv/pip/Tcl/Tk.
+- `OpenGuard-Kids-Setup.exe`: unsigned native x64 UI installer bootstrap, asInvoker. It embeds the exact verified UI zipapp and binds the companion `OpenGuard-Python-Runtime.zip` digest. With that companion it prepares the current user's application-local Python automatically (no interpreter picker). It never elevates or registers Core.
+- `OpenGuard-Python-Runtime.zip`: full portable CPython 3.13.17 Lab runtime, standard library, Tcl/Tk, venv and bundled pip wheel; not a security-current production binary (3.13.18 is source-only). No PATH or registry change when staging.
+- `Core-Setup.ps1`: explicit administrator-only integrated staging/registration and lifecycle wrapper. [Integrated setup guide](integrated-setup.md).
 - `OpenGuard-Kids-Core-UI-Lab.zip`: verified paired source and offline UI kit, one revision.
 - `OpenGuard-Core-Admin-Tools.zip`: companion administrator staging toolkit, same Core bytes and 13 pinned wheels; no credentials or automatic elevation.
 - `OpenGuard-Server.zip` and `server_setup.py`: fresh Windows Server-side runtime with offline wheels, not a machine Service or deployed server.
@@ -14,8 +16,8 @@ This is an execution checklist for the authorized adult Lab operator. It is not 
 
 1. Record the exact candidate revision and each SHA-256; compare externally. Record Windows edition/build, x64/Python version, authorized Lab scope and rollback snapshot. Do not record PIN/token/HMAC/password, SID, full DB or real personal data in receipts.
 2. On Server/parent machine, create a new private installation folder with `server_setup.py` (see README inside Server archive); verify installed imports, prepare the original independent Server keys and public TLS bundle, initialize DB once, provision synthetic parent interactively. Use the documented explicit LAN IP and authorized peers, including the parent machine if it is also the Server. Start with `--provision-policy-keys`. Confirm HTTPS health without ignoring certificate errors. Use only an authorized isolated browser trust profile, not a globally installed CA.
-3. On Client as administrator, verify and unpack the Core Admin Tools archive into a separate protected staging directory. Use its `requirements/agent-lab-windows-amd64-cp313.lock` and `wheels/` to prepare the trusted staging Python environment offline (no-index, require-hashes). Follow CORE-HANDOVER for a dedicated full CPython installation and protected root, public CA/leaf, explicit core.json, `tools.core_stage` against the independently verified paired ZIP, and `agent.service.core_installer install/start`. Do not use Standard User Python or files for Core. Record SCM status and verified setup IPC. Core is deliberately demand-start and restricted to the synthetic Lab.
-4. Switch to the authorized Standard User. Open Setup.exe, choose trusted CPython, install UI, enter the exact approved Service name and open Tray. Pair only after visible consent. Verify correct device/child on Dashboard. A running SCM record is not proof of authorization.
+3. On Client as administrator, follow [Integrated setup](integrated-setup.md) to prepare the protected Program Files Lab parent, independently verify the receipt and candidate, provide approved public CA/leaf and core.json, then run Core-Setup.ps1 Install and Start explicitly. The wrapper stages bundled Python, offline wheels, source and registers SCM last. Do not use Standard User Python or files for Core. Record SCM status and verified setup IPC. Core is demand-start and restricted to the synthetic Lab.
+4. Switch to the authorized Standard User. Open Setup.exe with its matching Python archive from a separate user copy of the candidate, install UI using the automatic application-local runtime, enter the exact approved Service name and open Tray. Pair only after visible consent. Verify correct device/child on Dashboard. A running SCM record is not proof of authorization.
 
 ## Acceptance matrix
 
@@ -34,12 +36,12 @@ Use PASS only when the expected observable result is captured from the actual in
 | C09 | Disconnect/reconnect authorized LAN, offline pending survives, policy expiry and durable ACK; no lost/duplicated report after restart | NOT RUN | NOT RUN |
 | C10 | Normal stop/start, restart, one crash-recovery in disposable fixture, same binding/vault/quota; missing state stops without re-pair | NOT RUN | NOT RUN |
 | C11 | Revocation, retention and deletion generation/ACK, old data cannot reappear; separate authorized cleanup of keys/state | NOT RUN | NOT RUN |
-| C12 | Normal remove: close UI, revoke correct device, remove owned SCM record, verify stopped/absent, remove UI, compare DNS/network baseline and NT6; preserve protected state for separate deletion | NOT RUN | NOT RUN |
+| C12 | Normal remove: close UI, revoke correct device, remove owned SCM record, verify stopped/absent, remove UI then verified user runtime, compare DNS/network baseline and NT6; preserve protected Core state for separate deletion | NOT RUN | NOT RUN |
 | C13 | Installer failure, partial staging, wrong hash and existing directory; no overwrite or partial service; documented administrator rollback | NOT RUN | NOT RUN |
 | C14 | Independent reviewer accepts complete evidence and actual demo video from both installed candidates; Spec Kit task/FR/AC trace and Privacy/Safety gates reviewed | NOT RUN | NOT RUN |
 
 ## Evidence and release decision
 
-The Linux namespace probe, when GREEN, uses two actual virtual IP interfaces, TLS pinned to the server IP, WSS and durable **synthetic** command journal, event/report round trip, and actual veth link loss/recovery. It does not run Windows Agent/Tray, DPAPI, native quota, DNS proxy, a physical LAN or Windows installer. The Windows packaging job runs EXE non-interactive verification and Server install/HTTPS smoke on Windows Server 2022, not Client installation. These results must be recorded separately.
+The Linux namespace probe, when GREEN, uses two actual virtual IP interfaces, TLS pinned to the server IP, WSS and durable **synthetic** command journal, event/report round trip, and actual veth link loss/recovery. It does not run Windows Agent/Tray, DPAPI, native quota, DNS proxy, a physical LAN or Windows installer. The Windows packaging job verifies native EXE, stages and probes the relocated Python runtime, exercises refusal controls and installed Server HTTPS smoke on Windows Server 2022. The Core wrapper must reject this hosted OS. No Client GUI install or actual integrated SCM start/uninstall is counted. These results must be recorded separately.
 
 Keep a redacted log for each case and a reviewer decision. Never upload certificate private keys, raw credentials, DBs, traces containing secrets or real activity. No official task/AC closure, release tag, or deployment until evidence and outstanding review gates are complete.

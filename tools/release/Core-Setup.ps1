@@ -133,7 +133,7 @@ function Install-Core {
     Invoke-Checked $runner @('-I','-B','-m','pip','--isolated','check')
     } finally { Pop-Location }
     Assert-Tree $boot
-    $entry='import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("tools.integrated_core",run_name="__main__")'
+    $entry="import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('tools.integrated_core',run_name='__main__')"
     # Use an explicit trusted import root, never the UI or process working directory.
     Push-Location $boot
     try {
@@ -145,7 +145,19 @@ function Install-Core {
 Require-AdminClient
 if (-not [IO.Path]::IsPathRooted($CoreRoot) -or $CoreRoot.StartsWith('\\') -or
     [IO.Path]::GetFullPath($CoreRoot) -cne $CoreRoot) { throw 'Explicit absolute local Core root required' }
-if ($Action -eq 'Install') { Install-Core; exit 0 }
+# The privileged workflow always originates inside a fixed administrator-
+# protected Program Files parent, never an arbitrary user-writable folder.
+$base = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'OpenGuardKidsLab'
+Assert-Private $base -Directory
+if ($PSScriptRoot -ine (Join-Path $base 'Delivery') -or $CoreRoot -ine (Join-Path $base 'Core')) {
+    throw 'Use the fixed administrator-controlled Lab installation paths'
+}
+Assert-Private $PSScriptRoot -Directory
+if ($Action -eq 'Install') {
+    if ($ConfigDir -ine (Join-Path $base 'Config')) { throw 'Use the fixed protected configuration directory' }
+    Install-Core
+    exit 0
+}
 Assert-Private $CoreRoot -Directory
 $python=Join-Path $CoreRoot 'python\python.exe'
 Assert-Private $python

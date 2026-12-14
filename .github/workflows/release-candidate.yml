@@ -161,6 +161,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "$work\installed-server\runtime\Scripts\python.exe" -I -B tools/server_package_smoke.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = Start-Process -FilePath "$out\OpenGuard-Kids-Setup.exe" -ArgumentList @('--check-runtime',('"'+ "$work\relocated-python"+'"')) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Server installation modified bundled base runtime' }
       - name: Administrator setup syntax and hosted Client guard
         shell: pwsh
         run: |

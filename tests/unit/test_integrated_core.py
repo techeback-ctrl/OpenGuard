@@ -62,3 +62,25 @@ def test_existing_root_is_not_reinstalled(monkeypatch,tmp_path):
     with pytest.raises(FileExistsError):
         install.install(tmp_path,tmp_path,"a"*64,"b"*40,tmp_path)
     read.assert_not_called()
+
+def test_receipt_mismatch_prevents_archive_reads(monkeypatch,tmp_path):
+    read=Mock(return_value=b"invalid receipt")
+    monkeypatch.setattr(install.core_host,"protected_directory",lambda p:p)
+    monkeypatch.setattr(install,"read_bounded",read)
+    with pytest.raises(ValueError,match="checksum receipt mismatch"):
+        install.verified_inputs(tmp_path,"0"*64,"b"*40)
+    read.assert_called_once_with(tmp_path/"SHA256SUMS",32768)
+
+
+def test_input_validation_occurs_before_any_root_creation(monkeypatch,tmp_path):
+    monkeypatch.setattr(install.core_installer,"require_admin",lambda:None)
+    monkeypatch.setattr(install.core_host,"protected_directory",lambda p:p)
+    monkeypatch.setattr(install,"verified_inputs",Mock(return_value=(b"runtime",tmp_path/"pair.zip","a"*64)))
+    monkeypatch.setattr(install,"config_inputs",Mock(side_effect=ValueError("unapproved scope")))
+    sequence=Mock()
+    monkeypatch.setattr(install,"sequence",sequence)
+    target=tmp_path/"core"
+    with pytest.raises(ValueError,match="unapproved scope"):
+        install.install(target,tmp_path,"a"*64,"b"*40,tmp_path)
+    assert not target.exists()
+    sequence.assert_not_called()
