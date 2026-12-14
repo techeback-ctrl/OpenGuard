@@ -231,3 +231,37 @@ def test_native_service_quota_panel_and_real_stopwatch(lab,endpoint,tmp_path,win
                 exercise(window,panel,quota,lab,endpoint,device,metrics)
             finally:
                 panel.frame.destroy()
+
+def test_command_convergence_keeps_ui_pumping_during_service_read(monkeypatch):
+    """The acceptance observer itself must never stop the session heartbeat."""
+    from types import SimpleNamespace
+    from agent.time.quota import safe_stop
+
+    owner=threading.get_ident()
+    reading,progress=threading.Event(),threading.Event()
+    calls=[]
+    view={**safe_stop("manual"),"mode":"restricted","restricted":True,"remaining_sec":123}
+
+    def status_read():
+        reading.set()
+        if not progress.wait(1):
+            pytest.fail("RED: command convergence blocked the UI owner",pytrace=False)
+        assert threading.get_ident()!=owner
+        return view.copy()
+
+    def update():
+        if reading.is_set():
+            progress.set()
+
+    def receipt(*args):
+        calls.append("one command")
+        return {"manual_locked":True,"added_sec":0}
+
+    monkeypatch.setitem(globals(),"payload",lambda *args:{"kind":"lock"})
+    monkeypatch.setitem(globals(),"parent_receipt",receipt)
+    timer,status_text,_=quota_text(view)
+    panel=SimpleNamespace(view=view,timer=SimpleNamespace(cget=lambda _:timer),
+                          status=SimpleNamespace(cget=lambda _:status_text))
+    issue_command(None,None,None,SimpleNamespace(update=update),panel,
+                  SimpleNamespace(status=status_read),"lock","manual")
+    assert calls==["one command"] and progress.is_set()
