@@ -1,6 +1,8 @@
 """Persistent, authenticated WSS delivery with resume-before-delivery."""
 import asyncio
 
+from starlette.concurrency import run_in_threadpool
+
 from fastapi import WebSocket
 from starlette.websockets import WebSocketDisconnect
 
@@ -23,11 +25,11 @@ async def resume(ws, commands, token):
     receipts = message["receipts"]
     if not isinstance(receipts, list) or len(receipts) > MAX_RESUME:
         raise ValueError("invalid receipt batch")
-    if not receipts and commands.identity(token) is None:
+    if not receipts and await run_in_threadpool(commands.identity, token) is None:
         raise ValueError("session no longer authorized")
     confirmed = []
     for receipt in receipts:
-        if commands.acknowledge(token, receipt) != 200:
+        if await run_in_threadpool(commands.acknowledge, token, receipt) != 200:
             raise ValueError("receipt reconciliation rejected")
         confirmed.append(receipt["command_id"])
     await ws.send_json({"type": "resumed", "confirmed": confirmed})
@@ -41,7 +43,7 @@ async def deliver(ws, commands, token, offer):
     receipt = message["receipt"]
     if not isinstance(receipt, dict) or receipt.get("command_id") != offer["command"]["command_id"]:
         raise ValueError("ACK command mismatch")
-    if commands.acknowledge(token, receipt) != 200:
+    if await run_in_threadpool(commands.acknowledge, token, receipt) != 200:
         raise ValueError("ACK rejected")
     await ws.send_json({"type": "confirmed", "command_id": receipt["command_id"]})
 
@@ -49,7 +51,7 @@ async def deliver(ws, commands, token, offer):
 async def serve(ws, commands, token):
     await resume(ws, commands, token)
     while True:
-        status, offer = commands.offer(token)
+        status, offer = await run_in_threadpool(commands.offer, token)
         if status != 200:
             await ws.close(code=1008)
             return
@@ -67,7 +69,7 @@ def register_command_channel(app, commands):
     @app.websocket("/commands")
     async def channel(ws: WebSocket):
         token = bearer(ws)
-        identity = commands.identity(token) if ws.url.scheme == "wss" and not ws.url.query else None
+        identity = await run_in_threadpool(commands.identity, token) if ws.url.scheme == "wss" and not ws.url.query else None
         if identity is None:
             await ws.close(code=1008)
             return
