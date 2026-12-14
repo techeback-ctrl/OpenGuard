@@ -64,7 +64,9 @@ class ManagedQuota(NativeQuota):
         with self.lock:
             if not confirmed and self.runtime.engine.clock.anchor is None and generation == self.generation:
                 self.clear("policy_confirmation_failed")
-            return confirmed and guard() and self.eligible()
+        # Eligibility can perform SQLite reads. Recheck the reconnect guard
+        # on both sides without holding the native observation lock.
+        return confirmed and guard() and self.eligible() and guard()
 
     def sync(self,stop,credentials):
         managed = isinstance(credentials, Credentials)

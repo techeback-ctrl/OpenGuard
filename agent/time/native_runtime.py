@@ -128,18 +128,34 @@ class NativeQuota:
                 return DomainState.verified(None,None)
             return DomainState.verified(policy,view)
 
-    def eligible(self):
+    def _command_context(self):
+        """Permit fresh IPC observations during read-only eligibility I/O."""
+        clock = self.runtime.engine.clock
         with self.lock:
-            return (self.runtime.eligible(self._sample(self.clock()))
-                    and self._sample(self.clock()).managed)
+            sample = self._sample(self.clock())
+            context = self.generation, self.runtime.epoch, clock.anchor
+            if not sample.managed or context[2] is None:
+                return None
+        # SQLite may wait on a writer. Do not hold the native observation
+        # lock across that read. A new valid sample of the SAME session may
+        # renew its lease, but any trust/lifecycle transition fails closed.
+        if not self.runtime.eligible(sample):
+            return None
+        with self.lock:
+            if (context != (self.generation, self.runtime.epoch, clock.anchor)
+                    or not self._sample(self.clock()).managed):
+                return None
+            return context
+
+    def eligible(self):
+        return self._command_context() is not None
 
     def command_lease(self):
-        with self.lock:
-            if not self.eligible():
-                return False
-            generation, epoch = self.generation, self.runtime.epoch
-            clock = self.runtime.engine.clock
-            anchor = clock.anchor
+        context = self._command_context()
+        if context is None:
+            return False
+        generation, epoch, anchor = context
+        clock = self.runtime.engine.clock
 
         def current():
             # The journal owns the write transaction. Do not take sampler locks,
