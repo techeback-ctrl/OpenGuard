@@ -86,6 +86,7 @@ internal static class Setup {
             var start = new ProcessStartInfo(python, "-I -B \"" + path + "\"");
             start.UseShellExecute = false;
             start.WorkingDirectory = directory;
+            start.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
             using (Process process = Process.Start(start)) {
                 if (process == null) throw new IOException("UI did not start.");
                 process.WaitForExit();

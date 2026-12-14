@@ -18,7 +18,7 @@ permissions:
 jobs:
   windows-delivery:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PYTHONUTF8: '1'
     steps:
@@ -55,6 +55,26 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r "$work\server.lock" --dest "$work\server-wheels"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify official full Python installer and build application-local Lab runtime
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $vendor = "$work\python-3.13.17-amd64.exe"
+          $uri = 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe'
+          $expected = '5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190'
+          Invoke-WebRequest -Uri $uri -OutFile $vendor
+          if ((Get-FileHash $vendor -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'PSF installer digest mismatch' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $vendor
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw 'PSF signature not verified' }
+          $target = "$work\vendor-python"
+          if (Test-Path $target) { throw 'Vendor target must be fresh' }
+          $arguments = '/quiet InstallAllUsers=0 TargetDir="'+$target+'" Include_launcher=0 Include_test=0 Include_doc=0 Include_pip=1 Include_tcltk=1 Include_dev=1 Include_tools=1 PrependPath=0 AppendPath=0 Shortcuts=0 AssociateFiles=0 CompileAll=0'
+          $result = Start-Process -FilePath $vendor -ArgumentList $arguments -Wait -PassThru
+          if ($result.ExitCode -ne 0 -or -not (Test-Path "$target\python.exe")) { throw 'PSF install not confirmed' }
+          python -B -m tools.runtime_bundle --root $target --vendor $vendor --output "$work\deliver\OpenGuard-Python-Runtime.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host 'PSF installer hash and Authenticode verified; portable full 3.13.17 Lab runtime created'
+          Write-Host '3.13.18 is source-only security release. Official product release gate remains OPEN.'
       - name: Build paired package, Core administrator kit and native UI EXE
         shell: pwsh
         run: |
@@ -71,7 +91,7 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (-not (Test-Path $csc)) { throw 'Windows Framework C# compiler unavailable' }
           $exe = "$out\OpenGuard-Kids-Setup.exe"
-          python -B -m tools.build_windows_setup --delivery $pair --sha256 $sha --revision $env:GITHUB_SHA --compiler $csc --output $exe --work "$work\exe"
+          python -B -m tools.build_windows_setup --delivery $pair --sha256 $sha --revision $env:GITHUB_SHA --compiler $csc --output $exe --work "$work\exe" --runtime "$out\OpenGuard-Python-Runtime.zip"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $check = Start-Process -FilePath $exe -ArgumentList '--check' -Wait -PassThru
           if ($check.ExitCode -ne 0) { throw 'EXE embedded payload rejected' }
@@ -85,6 +105,45 @@ jobs:
           $check = Start-Process -FilePath $exe -ArgumentList @('--extract-ui',$quoted) -Wait -PassThru
           if ($check.ExitCode -ne 2) { throw 'EXE accepted an existing destination' }
           Write-Host 'Native x64 UI EXE payload, no-overwrite and zipapp check PASS; GUI install not run'
+      - name: Native portable runtime staging, relocation, integrity and refusal controls
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $out = "$work\deliver"
+          $exe = "$out\OpenGuard-Kids-Setup.exe"
+          $target = "$work\relocated-python"
+          $quoted = '"'+$target+'"'
+          $check = Start-Process -FilePath $exe -ArgumentList @('--prepare-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Bundled runtime staging failed' }
+          $check = Start-Process -FilePath $exe -ArgumentList @('--prepare-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 2) { throw 'Runtime overwrite accepted' }
+          $check = Start-Process -FilePath $exe -ArgumentList @('--check-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Runtime verification failed' }
+          python -B -c "from tools.runtime_bundle import PROBE; import subprocess,sys; subprocess.run([sys.argv[1],'-I','-B','-c',PROBE],check=True,timeout=60)" "$target\python.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          & "$target\python.exe" -I -B -m venv "$work\runtime-probe-venv"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$work\runtime-probe-venv\Scripts\python.exe" -I -B -m pip --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = Start-Process -FilePath $exe -ArgumentList @('--check-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Base runtime changed after venv creation' }
+          $info = "$target\OGK-RUNTIME.json"
+          $before = [IO.File]::ReadAllBytes($info)
+          [IO.File]::AppendAllText($info,'fixture')
+          $check = Start-Process -FilePath $exe -ArgumentList @('--check-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 2) { throw 'Runtime tampering accepted' }
+          [IO.File]::WriteAllBytes($info,$before)
+          $check = Start-Process -FilePath $exe -ArgumentList @('--check-runtime',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Restored test runtime not verified' }
+          $bad = "$work\bad-companion"
+          New-Item -ItemType Directory -Path $bad | Out-Null
+          Copy-Item $exe "$bad\OpenGuard-Kids-Setup.exe"
+          [IO.File]::WriteAllText("$bad\OpenGuard-Python-Runtime.zip",'inert invalid fixture')
+          $destination = "$work\must-not-exist"
+          $check = Start-Process -FilePath "$bad\OpenGuard-Kids-Setup.exe" -ArgumentList @('--prepare-runtime',('"'+$destination+'"')) -Wait -PassThru
+          if ($check.ExitCode -ne 2 -or (Test-Path $destination)) { throw 'Invalid runtime created a destination' }
+          Write-Host 'Native relocated CPython/Tcl/Tk/venv, no-overwrite and tamper rejection PASS; no Client install claimed'
       - name: Build reproducible Server package and install offline from it
         shell: pwsh
         run: |
@@ -98,14 +157,31 @@ jobs:
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($sha -ne (Get-FileHash "$work\repeat-server.zip").Hash.ToLowerInvariant()) { throw 'Server archive not reproducible' }
           Copy-Item tools/server_setup.py "$out\server_setup.py"
-          python -I -B "$out\server_setup.py" --package $zip --sha256 $sha --revision $env:GITHUB_SHA --destination "$work\installed-server"
+          & "$work\relocated-python\python.exe" -I -B "$out\server_setup.py" --package $zip --sha256 $sha --revision $env:GITHUB_SHA --destination "$work\installed-server"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "$work\installed-server\runtime\Scripts\python.exe" -I -B tools/server_package_smoke.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Administrator setup syntax and hosted Client guard
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $script = (Resolve-Path tools/release/Core-Setup.ps1).Path
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw 'Core setup script parse failed' }
+          $destination = "$work\not-client-install"
+          $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+          $arguments = '-NoProfile -NonInteractive -File "'+$script+'" -Action Install -CoreRoot "'+$destination+'" -AuthorizedLab'
+          $check = Start-Process -FilePath $ps -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
+          if ($check.ExitCode -eq 0 -or (Test-Path $destination)) { throw 'Windows Server bypassed Client guard' }
+          Write-Host 'Core installer syntax and hosted Windows Server rejection PASS; actual Client SCM install NOT RUN'
       - name: Record checksums and candidate handover
         shell: pwsh
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build\deliver'
+          Copy-Item tools/release/Core-Setup.ps1 "$out\Core-Setup.ps1"
+          Copy-Item docs/release/integrated-setup.md "$out\INTEGRATED-SETUP.md"
           Copy-Item docs/release/client-lan-acceptance.md "$out\CLIENT-LAN-ACCEPTANCE.md"
           Copy-Item docs/release/RELEASE-NOTES.md "$out\RELEASE-NOTES.md"
           Copy-Item docs/windows-agent-handover.md "$out\CORE-HANDOVER.md"
@@ -114,6 +190,7 @@ jobs:
             (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name
           } | Set-Content -Encoding ascii "$out\SHA256SUMS"
           Get-Content "$out\SHA256SUMS"
+          Write-Host ("SHA256SUMS receipt SHA256: "+(Get-FileHash "$out\SHA256SUMS").Hash.ToLowerInvariant())
       - name: Upload unsigned release candidate (not a GitHub Release)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -87,6 +87,8 @@ def run(command, root):
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("PIP_", "PYTHON"))}
     env["PIP_CONFIG_FILE"] = os.devnull
+    # venv may launch ensurepip without -B; do not mutate a shared base runtime.
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     subprocess.run([str(arg) for arg in command], cwd=root, env=env,
                    stdin=subprocess.DEVNULL, check=True, timeout=240)
 

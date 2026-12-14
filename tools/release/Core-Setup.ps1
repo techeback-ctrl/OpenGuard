@@ -112,7 +112,7 @@ function Install-Core {
     $exe=Join-Path $PSScriptRoot 'OpenGuard-Kids-Setup.exe'
     $runtime=Join-Path $boot 'python'
     $argsLine='--prepare-runtime "'+$runtime+'"'
-    $result=Start-Process -FilePath $exe -ArgumentList $argsLine -Wait -PassThru
+    $result=Start-Process -FilePath $exe -ArgumentList $argsLine -WorkingDirectory $boot -Wait -PassThru
     if ($result.ExitCode -ne 0) { throw 'Offline bootstrap runtime rejected' }
     $kit=Join-Path $boot 'kit'
     New-Private $kit
@@ -120,13 +120,18 @@ function Install-Core {
     Assert-Tree $kit
     $python=Join-Path $runtime 'python.exe'
     $venv=Join-Path $boot 'venv'
-    Invoke-Checked $python @('-I','-B','-m','venv',$venv)
+    $env:PYTHONDONTWRITEBYTECODE='1'
+    Push-Location $boot
+    try { Invoke-Checked $python @('-I','-B','-m','venv',$venv) } finally { Pop-Location }
     $runner=Join-Path $venv 'Scripts\python.exe'
     $env:PIP_CONFIG_FILE='NUL'
+    Push-Location $boot
+    try {
     Invoke-Checked $runner @('-I','-B','-m','pip','--isolated','--disable-pip-version-check','--no-cache-dir',
         'install','--no-index','--no-deps','--only-binary=:all:','--require-hashes','--no-compile',
         '--find-links',(Join-Path $kit 'wheels'),'-r',(Join-Path $kit 'requirements\agent-lab-windows-amd64-cp313.lock'))
     Invoke-Checked $runner @('-I','-B','-m','pip','--isolated','check')
+    } finally { Pop-Location }
     Assert-Tree $boot
     $entry='import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("tools.integrated_core",run_name="__main__")'
     # Use an explicit trusted import root, never the UI or process working directory.
@@ -145,5 +150,8 @@ Assert-Private $CoreRoot -Directory
 $python=Join-Path $CoreRoot 'python\python.exe'
 Assert-Private $python
 Assert-Tree (Join-Path $CoreRoot 'python')
-Invoke-Checked $python @('-I','-B','-m','agent.service.core_installer',$Action.ToLowerInvariant(),
-                         '--config',(Join-Path $CoreRoot 'core.json'),'--authorized-lab')
+Push-Location $CoreRoot
+try {
+    Invoke-Checked $python @('-I','-B','-m','agent.service.core_installer',$Action.ToLowerInvariant(),
+                             '--config',(Join-Path $CoreRoot 'core.json'),'--authorized-lab')
+} finally { Pop-Location }

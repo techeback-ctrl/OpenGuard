@@ -5,6 +5,7 @@ independently verified admin kit. Never execute an elevated path from UI.
 Registration is the final operation; no consent, start or pairing is implied.
 """
 import argparse
+import io
 import json
 import re
 import subprocess
@@ -12,9 +13,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from agent.service import core_host, core_installer, ipc, scm
-from agent.storage.acl import attributes, verify_private
+from agent.storage.acl import attributes
 from agent.storage.keys import write_new
-from agent.sync.lab_config import local_path, public_chain
+from agent.sync.lab_config import local_path
 from agent.sync.lab_server import LabServer
 from agent.sync.server_bundle import check_core_bundle
 from tools import core_delivery, core_stage, runtime_bundle
@@ -82,7 +83,7 @@ def verified_inputs(delivery, receipt, revision):
 
 def extract_runtime(raw, root):
     target = new_private_directory(root/"python")
-    with ZipFile(__import__("io").BytesIO(raw)) as archive:
+    with ZipFile(io.BytesIO(raw)) as archive:
         # verified_inputs has already authenticated names, sizes, hashes and metadata
         for entry in archive.infolist():
             path = target/entry.filename
