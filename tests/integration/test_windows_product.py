@@ -277,28 +277,29 @@ def wait_eligible(window, quota, panel):
     pytest.fail("integrated quota policy never became eligible", pytrace=False)
 
 
-def trace_leases(quota):
-    """Observe actual guard results in memory only, including at commit."""
+def trace_leases(monkeypatch):
+    """Capture the actual bound command worker callback before service startup."""
     from agent.sync.command_journal import CommandLease
+    from agent.time.managed_quota import ManagedQuota
 
     history = deque(maxlen=12)
-    original = quota.command_lease
+    original = ManagedQuota.command_lease
 
-    def record(stage, valid):
+    def record(quota, stage, valid):
         sample = quota.sample
         age = None if sample is None else (quota.clock()-sample["sampled_ns"])//1_000_000
         history.append((stage, valid, age, quota.blocked, quota.sleeping,
                         quota.runtime.engine.clock.anchor is not None))
         return valid
 
-    def observed():
-        lease = original()
-        record("initial", isinstance(lease, CommandLease))
+    def observed(quota):
+        lease = original(quota)
+        record(quota, "initial", isinstance(lease, CommandLease))
         if not isinstance(lease, CommandLease):
             return lease
-        return CommandLease(lambda: record("commit", lease.current()))
+        return CommandLease(lambda: record(quota, "commit", lease.current()))
 
-    quota.command_lease = observed
+    monkeypatch.setattr(ManagedQuota, "command_lease", observed)
     return history
 
 
@@ -337,8 +338,11 @@ def verify_activity_source(service,window):
     from dnslib import DNSRecord,RCODE
 
     quota=service.quota
-    wait_ui(window,lambda:quota.activity.outbox.collection_stamp() is not None
-            and quota.activity_policy() is not None,stage="trusted activity source scope")
+    def activity_ready():
+        return quota.activity.outbox.collection_stamp() is not None and quota.activity_policy() is not None
+
+    wait_ui(window,lambda:run_while_ui(window,activity_ready,stage="read activity scope"),
+            stage="trusted activity source scope")
     # Only the explicit owned fixture ingress attributes these queries.
     for name,expected in (("school.test",RCODE.NOERROR),("game.test",RCODE.REFUSED)):
         answer=run_while_ui(window,service.lab_dns_query,DNSRecord.question(name).pack(),
@@ -362,7 +366,7 @@ def verify_activity_delivery(product,window):
     assert AuditPipeClient(product.pipe,os.getpid()+1000).read_audit(1)["status"]=="unavailable"
 
 
-def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_path,window):
+def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_path,window,monkeypatch):
     from agent.dns.listener import listening
     from agent.tray.quota import QuotaPanel
     from dns_fixture import Resolver
@@ -379,6 +383,7 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
         assert product.credentials.pair(issued["pairing_code"],True)["paired"]
         scope=product.credentials.scope()
         assert publish(lab,endpoint,scope,draft())[0]==201
+        history=trace_leases(monkeypatch)
         with running(product):
             wait_ui(window,product.agent_ready.is_set,stage="product workers ready")
             quota=product.runtime.quota
@@ -386,7 +391,6 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
             panel=QuotaPanel(window,QuotaPipeClient(pipe+"-quota",os.getpid()).observe,
                              VisibleLabSignal(window.winfo_id()))
             panel.frame.pack(fill="x")
-            history=trace_leases(quota)
             try:
                 dns,ordinary=verify_owned_gates(lab,endpoint,scope,window,product,panel)
             finally:
