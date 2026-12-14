@@ -1,0 +1,144 @@
+name: Lab release candidate packaging and isolated LAN
+on:
+  push:
+    branches: [feature/ogk-final-acceptance-4fd422e]
+    paths:
+      - 'agent/**'
+      - 'server/**'
+      - 'shared/**'
+      - 'tools/**'
+      - 'requirements/**'
+      - 'tests/**'
+      - 'fixtures/**'
+      - 'docs/release/**'
+      - 'docs/windows-agent-handover.md'
+      - '.github/workflows/release-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  windows-delivery:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Verify revision and install pinned build tooling
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/agent/tooling/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
+            $gitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+            if (-not (Test-Path (Join-Path $gitBin 'openssl.exe'))) { throw 'OpenSSL unavailable' }
+            $gitBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+      - name: Obtain existing pinned Lab wheel candidates
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          New-Item -ItemType Directory -Path "$work\agent-wheels","$work\server-wheels","$work\deliver" | Out-Null
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r requirements/agent-lab-windows-amd64-cp313.lock --dest "$work\agent-wheels"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (@(Get-ChildItem "$work\agent-wheels" -Filter *.whl).Count -ne 13) { throw 'Agent wheel count' }
+          python tools/windows_lab_lock.py "$work\combined.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tools.server_bundle --lock-from "$work\combined.lock" --lock "$work\server.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r "$work\server.lock" --dest "$work\server-wheels"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build paired package, Core administrator kit and native UI EXE
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $out = "$work\deliver"
+          $pair = "$out\OpenGuard-Kids-Core-UI-Lab.zip"
+          python -B -m tools.core_delivery --wheelhouse "$work\agent-wheels" --revision $env:GITHUB_SHA --output $pair
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sha = (Get-FileHash $pair -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -B -m tools.core_delivery --output $pair --revision $env:GITHUB_SHA --expected-sha256 $sha
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tools.build_core_admin_kit --package $pair --sha256 $sha --revision $env:GITHUB_SHA --output "$out\OpenGuard-Core-Admin-Tools.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path $csc)) { throw 'Windows Framework C# compiler unavailable' }
+          $exe = "$out\OpenGuard-Kids-Setup.exe"
+          python -B -m tools.build_windows_setup --delivery $pair --sha256 $sha --revision $env:GITHUB_SHA --compiler $csc --output $exe --work "$work\exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = Start-Process -FilePath $exe -ArgumentList '--check' -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'EXE embedded payload rejected' }
+          $extract = "$work\verified-ui.pyz"
+          $quoted = '"' + $extract + '"'
+          $check = Start-Process -FilePath $exe -ArgumentList @('--extract-ui',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'EXE extraction failed' }
+          if ((Get-FileHash $extract).Hash -ne (Get-FileHash "$work\exe\payload.pyz").Hash) { throw 'EXE payload mismatch' }
+          python -I -B $extract --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = Start-Process -FilePath $exe -ArgumentList @('--extract-ui',$quoted) -Wait -PassThru
+          if ($check.ExitCode -ne 2) { throw 'EXE accepted an existing destination' }
+          Write-Host 'Native x64 UI EXE payload, no-overwrite and zipapp check PASS; GUI install not run'
+      - name: Build reproducible Server package and install offline from it
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $out = "$work\deliver"
+          $zip = "$out\OpenGuard-Server.zip"
+          foreach ($target in @($zip,"$work\repeat-server.zip")) {
+            python -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --revision $env:GITHUB_SHA --output $target
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha -ne (Get-FileHash "$work\repeat-server.zip").Hash.ToLowerInvariant()) { throw 'Server archive not reproducible' }
+          Copy-Item tools/server_setup.py "$out\server_setup.py"
+          python -I -B "$out\server_setup.py" --package $zip --sha256 $sha --revision $env:GITHUB_SHA --destination "$work\installed-server"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$work\installed-server\runtime\Scripts\python.exe" -I -B tools/server_package_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record checksums and candidate handover
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build\deliver'
+          Copy-Item docs/release/client-lan-acceptance.md "$out\CLIENT-LAN-ACCEPTANCE.md"
+          Copy-Item docs/release/RELEASE-NOTES.md "$out\RELEASE-NOTES.md"
+          Copy-Item docs/windows-agent-handover.md "$out\CORE-HANDOVER.md"
+          $env:GITHUB_SHA | Set-Content -Encoding ascii "$out\SOURCE.txt"
+          Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
+            (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name
+          } | Set-Content -Encoding ascii "$out\SHA256SUMS"
+          Get-Content "$out\SHA256SUMS"
+      - name: Upload unsigned release candidate (not a GitHub Release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenGuard-Windows-Lab-release-candidate
+          path: ${{ runner.temp }}/ogk-delivery-build/deliver/
+          if-no-files-found: error
+          retention-days: 14
+  isolated-lan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install exact existing Server and synthetic Agent candidates
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/server/runtime/requirements.lock
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/device-enrollment/requirements-linux-cp313.lock
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
+          python -m pip check
+      - name: Two real virtual interfaces with no external route
+        run: |
+          sudo --preserve-env=GITHUB_ACTIONS unshare --net --mount --propagation private -- bash tools/release/lan_namespaces.sh "$(id -un)" "$(command -v python)" "$RUNNER_TEMP"

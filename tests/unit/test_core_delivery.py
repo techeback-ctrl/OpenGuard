@@ -95,3 +95,48 @@ def test_build_writes_once_and_verification_is_read_only(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         delivery.build(tmp_path, path, tmp_path, REVISION)
     assert path.read_bytes() == before and list(tmp_path.iterdir()) == [path]
+
+
+def test_admin_toolkit_contains_same_core_and_no_tray(tmp_path):
+    from tools import build_core_admin_kit as admin
+    root = tmp_path/"source"
+    for name in admin.TOOLS:
+        path = root/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"# staged tool")
+    raw = delivery.assemble(synthetic_ui(), REVISION)
+    package = tmp_path/"paired.zip"
+    package.write_bytes(raw)
+    target = tmp_path/"admin.zip"
+    digest = admin.build(root, package, delivery.digest(raw), REVISION, target)
+    files = delivery.members(target.read_bytes())
+    assert delivery.digest(target.read_bytes()) == digest
+    assert all(name in files for name in admin.TOOLS)
+    assert "agent/service/core_installer.py" in files
+    assert not any(name.startswith("agent/tray/") for name in files)
+
+
+def test_setup_compiler_embeds_exact_ui_and_never_overwrites(tmp_path, monkeypatch):
+    from tools import build_windows_setup as builder
+    package = tmp_path/"paired.zip"
+    raw = delivery.assemble(synthetic_ui(), REVISION)
+    package.write_bytes(raw)
+    target, work = tmp_path/"Setup.exe", tmp_path/"build"
+    calls = []
+
+    def fake_compile(args, **kwargs):
+        calls.append(args)
+        assert "/platform:x64" in args and "/target:winexe" in args
+        assert any(item.endswith(",OGK.UI.pyz") for item in args)
+        assert (work/"payload.pyz").read_bytes() == delivery.members(raw)[delivery.UI]
+        target.write_bytes(b"inert PE fixture")
+
+    monkeypatch.setattr(builder.subprocess, "run", fake_compile)
+    with pytest.raises(ValueError, match="SHA-256"):
+        builder.compile_setup(package, "0"*64, REVISION, target, "compiler", work)
+    assert not work.exists() and not target.exists()
+    assert builder.compile_setup(package, delivery.digest(raw), REVISION, target, "compiler", work)
+    assert len(calls) == 1
+    with pytest.raises(FileExistsError):
+        builder.compile_setup(package, delivery.digest(raw), REVISION, target, "compiler", tmp_path/"repeat")
+    assert len(calls) == 1 and target.read_bytes() == b"inert PE fixture"

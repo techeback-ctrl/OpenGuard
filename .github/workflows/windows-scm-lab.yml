@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/scm_lab/**'
       - 'agent/service/**'
+      - 'server/**'
       - 'agent/storage/**'
       - 'agent/tray/**'
       - 'agent/time/**'
