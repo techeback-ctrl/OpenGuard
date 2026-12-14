@@ -1,6 +1,11 @@
 """T054/T062: scoped child request and atomic parent decision over actual HTTPS."""
+import http.client
 import json
+import sqlite3
+import threading
+import time
 import uuid
+from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
@@ -317,7 +322,14 @@ def test_grant_expired_without_an_offer_is_not_uncertain(lab, endpoint, device, 
 def test_unrelated_command_cannot_supply_a_grant_status(lab, endpoint, device, tmp_path, change):
     data = payload(device)
     assert create(lab, endpoint, data)[0] == 200
-    assert decide(lab, endpoint, data["request_id"])[0] == 200
+    started = time.monotonic()
+    try:
+        assert decide(lab, endpoint, data["request_id"])[0] == 200
+    except TimeoutError:
+        pytest.fail(f"parent decision HTTPS outcome unconfirmed after {time.monotonic()-started:.3f}s",
+                    pytrace=False)
+    finally:
+        print(f"Synthetic parent decision HTTPS elapsed: {time.monotonic()-started:.3f}s", flush=True)
     _, code = issue(lab, endpoint)
     _, other = enroll(endpoint, code["pairing_code"])
     with closing(connect(lab[0])) as db:
@@ -328,3 +340,73 @@ def test_unrelated_command_cannot_supply_a_grant_status(lab, endpoint, device, t
         else:
             db.execute("UPDATE remote_command SET issued_at=issued_at-1,expires_at=expires_at-1")
     assert_effect(endpoint, tmp_path, device, data["request_id"], "unavailable")
+
+def paused_decision_wire(lab, endpoint, ident, surface):
+    """Longer budget for explicit injected pause only; ordinary post() stays at 5s."""
+    port, context = endpoint
+    headers = {"Cookie": "session="+SESSION}
+    csrf = lab[1].csrf(SESSION)
+    if surface == "json":
+        route = "/parent/requests/"+ident+"/decision"
+        headers.update({"Content-Type": "application/json", "X-CSRF-Token": csrf})
+        body = json.dumps({"decision": "grant", "expected_version": None})
+    else:
+        route = "/ui/parent/requests/"+ident+"/decision"
+        headers.update({"Content-Type": "application/x-www-form-urlencoded",
+                        "Origin": f"https://localhost:{port}"})
+        body = urlencode({"decision": "grant", "expected_version": "", "csrf": csrf,
+                          "confirmation": "yes"})
+    with closing(http.client.HTTPSConnection("localhost", port, context=context, timeout=25)) as conn:
+        conn.request("POST", route, body, headers)
+        reply = conn.getresponse()
+        assert reply.getheader("Cache-Control") == "no-store"
+        reply.read()
+        return reply.status
+
+
+def decision_snapshot(path, ident):
+    # A separate read-only SQLite connection sees only committed rows during the pause.
+    with closing(sqlite3.connect(path.as_uri()+"?mode=ro", uri=True, timeout=2)) as db:
+        status, = db.execute("SELECT status FROM child_request WHERE id=?", (ident,)).fetchone()
+        commands, = db.execute("SELECT count(*) FROM remote_command").fetchone()
+        audits, = db.execute("SELECT count(*) FROM audit_entry WHERE audit_id=?", ("request:"+ident,)).fetchone()
+        grants, = db.execute("SELECT count(*) FROM activity_event WHERE type='override_granted'").fetchone()
+        return status, commands, audits, grants
+
+
+@pytest.mark.parametrize("surface", ["json", "form"])
+def test_parent_decision_does_not_block_tls_health_or_publish_early(lab, endpoint, device, monkeypatch, surface):
+    from server.requests import Requests
+
+    ident = payload(device)
+    assert create(lab, endpoint, ident)[0] == 200
+    request_id = ident["request_id"]
+    entered, release = threading.Event(), threading.Event()
+    original = Requests._decide
+
+    def paused(self, db, *args):
+        assert db.in_transaction
+        entered.set()
+        if not release.wait(20):
+            raise RuntimeError("controlled transaction pause expired")
+        return original(self, db, *args)
+
+    monkeypatch.setattr(Requests, "_decide", paused)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        decision = worker.submit(paused_decision_wire, lab, endpoint, request_id, surface)
+        try:
+            assert entered.wait(8), "decision transaction was not entered"
+            try:
+                code, _, body = read_page(endpoint, "/health")
+            except TimeoutError:
+                pytest.fail("RED: decision blocked independent TLS health before commit", pytrace=False)
+            assert code == 200 and json.loads(body) == {"status": "ok"}
+            assert not decision.done(), "decision response returned before release"
+            assert decision_snapshot(lab[0], request_id) == ("pending", 0, 0, 0)
+        finally:
+            release.set()
+        assert decision.result(timeout=15) == (200 if surface == "json" else 303)
+    assert decision_snapshot(lab[0], request_id) == ("granted", 1, 1, 1)
+    # Same request can be reconciled after an uncertain response, not granted twice.
+    assert decide(lab, endpoint, request_id)[0] == 200
+    assert decision_snapshot(lab[0], request_id) == ("granted", 1, 1, 1)
