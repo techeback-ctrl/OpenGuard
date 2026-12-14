@@ -1,0 +1,128 @@
+name: Patched Windows runtime qualification
+on:
+  push:
+    branches: [feature/ogk-final-acceptance-4fd422e]
+    paths:
+      - 'tools/patched_runtime.py'
+      - 'tests/unit/test_patched_runtime.py'
+      - '.github/workflows/patched-runtime-qualification.yml'
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  qualify-patched-runtime:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_CONFIG_FILE: NUL
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Exact revision and archive refusal regression
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Wrong candidate revision' }
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/agent/tooling/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_patched_runtime.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
+            $gitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+            if (-not (Test-Path (Join-Path $gitBin 'openssl.exe'))) { throw 'OpenSSL unavailable' }
+            $gitBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+      - name: Obtain pinned upstream asset and verify publisher provenance before execution
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-patched-qualification'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path "$work\evidence","$work\agent-wheels","$work\server-wheels" | Out-Null
+          $name = 'cpython-3.13.18+20261211-x86_64-pc-windows-msvc-install_only.tar.gz'
+          $sha = 'b2beeb6595d743546592a04c476f80b0f840073c04f281993b07499f7c80fa9e'
+          $release = gh api repos/astral-sh/python-build-standalone/releases/tags/20261211 --jq '{tag_name,immutable,assets:[.assets[] | select(.id==866116347) | {name,id,size,digest,browser_download_url}]}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $release = $release | ConvertFrom-Json
+          if (-not $release.immutable -or $release.tag_name -cne '20261211' -or $release.assets.Count -ne 1 -or
+              $release.assets[0].name -cne $name -or $release.assets[0].digest -cne "sha256:$sha" -or
+              $release.assets[0].size -ne 48601828) { throw 'Pinned release metadata mismatch' }
+          $archive = "$work\evidence\$name"
+          $url = 'https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.13.18%2B20261211-x86_64-pc-windows-msvc-install_only.tar.gz'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne 48601828 -or (Get-FileHash -LiteralPath $archive).Hash.ToLowerInvariant() -cne $sha) { throw 'Upstream archive mismatch' }
+          $proof = gh attestation verify $archive --repo astral-sh/python-build-standalone --format json
+          if ($LASTEXITCODE -ne 0) { throw 'Publisher attestation unavailable or invalid; candidate execution forbidden' }
+          $proof | Set-Content -Encoding utf8 "$work\evidence\UPSTREAM-ATTESTATION.json"
+          Write-Host 'Pinned immutable upstream archive and repository attestation verified'
+      - name: Native patched runtime and GUI compatibility probe
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-patched-qualification'
+          $name = 'cpython-3.13.18+20261211-x86_64-pc-windows-msvc-install_only.tar.gz'
+          python -B -m tools.patched_runtime --archive "$work\evidence\$name" --destination "$work\candidate-python" --revision $env:GITHUB_SHA --receipt "$work\evidence\RUNTIME-QUALIFICATION.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content "$work\evidence\RUNTIME-QUALIFICATION.json"
+      - name: Verify existing CPython 3.13 Agent wheels and native imports in new offline venv
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-patched-qualification'
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r requirements/agent-lab-windows-amd64-cp313.lock --dest "$work\agent-wheels"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$work\candidate-python\python.exe" -I -B -m venv "$work\agent-venv"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $candidate = "$work\agent-venv\Scripts\python.exe"
+          & $candidate -I -B -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --no-deps --only-binary=:all: --require-hashes --no-compile --find-links "$work\agent-wheels" -r requirements/agent-lab-windows-amd64-cp313.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $candidate -I -B -m pip --isolated check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $candidate -I -B -c "import sys, psutil, win32service, win32crypt, win32security, win32file, cryptography, websockets, dnslib; assert sys.version_info[:3]==(3,13,18); print('Patched runtime Agent locked wheels/native imports PASS')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Server candidate and install from locked wheelhouse with patched interpreter
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-patched-qualification'
+          python tools/windows_lab_lock.py "$work\combined.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tools.server_bundle --lock-from "$work\combined.lock" --lock "$work\server.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r "$work\server.lock" --dest "$work\server-wheels"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --check-wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = "$work\OpenGuard-Server.zip"
+          python -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --revision $env:GITHUB_SHA --output $package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sha = (Get-FileHash $package).Hash.ToLowerInvariant()
+          & "$work\candidate-python\python.exe" -I -B tools/server_setup.py --package $package --sha256 $sha --revision $env:GITHUB_SHA --destination "$work\installed-server"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $server = "$work\installed-server\runtime\Scripts\python.exe"
+          & $server -I -B -c "import sys; assert sys.version_info[:3]==(3,13,18)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $server -I -B tools/server_package_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item "$work\installed-server\INSTALL-RECEIPT.json" "$work\evidence\SERVER-INSTALL-RECEIPT.json"
+          Write-Host 'Patched-runtime Server offline install and TLS smoke PASS (hosted Server only)'
+      - name: Record scope and upload qualification evidence only
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'ogk-patched-qualification\evidence'
+          'Qualification only: upstream archive; no integrated EXE, no Windows Client acceptance, no release permission.' | Set-Content -Encoding ascii "$out\SCOPE.txt"
+          Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
+            (Get-FileHash $_.FullName).Hash.ToLowerInvariant()+'  '+$_.Name
+          } | Set-Content -Encoding ascii "$out\SHA256SUMS"
+          Get-Content "$out\SHA256SUMS"
+      - name: Upload patched-runtime qualification candidate, not product release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OpenGuard-CPython-3.13.18-qualification-only
+          path: ${{ runner.temp }}/ogk-patched-qualification/evidence/
+          if-no-files-found: error
+          retention-days: 14
