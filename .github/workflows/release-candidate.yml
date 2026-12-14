@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 10
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.13'
@@ -40,6 +41,36 @@ jobs:
             if (-not (Test-Path (Join-Path $gitBin 'openssl.exe'))) { throw 'OpenSSL unavailable' }
             $gitBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           }
+      - name: TDD RED control - Server artifact target coupled to build host
+        if: github.event.before == '28d3d8f79787325a969f7baf69b2237a69927b73'
+        shell: pwsh
+        run: |
+          $base = '28d3d8f79787325a969f7baf69b2237a69927b73'
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline commit unavailable' }
+          git restore --source=$base --worktree -- tools/server_bundle.py
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot restore original wheel verifier' }
+          try {
+            $log = Join-Path $env:RUNNER_TEMP 'ogk-wheel-red.log'
+            $PSNativeCommandUseErrorActionPreference = $false
+            python -B -m pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_server_delivery.py::test_server_wheel_target_is_independent_of_build_host 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $message = Get-Content -Raw $log
+            if ($code -ne 1 -or $message -notmatch '4 failed' -or ([regex]::Matches($message,'RED: server wheel verification depends on build host tags')).Count -lt 4 -or $message -match 'ERROR at setup|ERROR at teardown') {
+              throw 'Expected four specifically diagnosed host-tag failures'
+            }
+            Write-Host 'Wheel target RED control confirmed on original verifier'
+          } finally {
+            git restore --source=HEAD --worktree -- tools/server_bundle.py
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot restore candidate wheel verifier' }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+      - name: Server delivery GREEN - target, version, hash and refusal tests
+        shell: pwsh
+        run: |
+          python -B -m pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_server_delivery.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Obtain existing pinned Lab wheel candidates
         shell: pwsh
         run: |
@@ -55,6 +86,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --index-url https://pypi.org/simple --require-hashes --only-binary=:all: --no-deps -r "$work\server.lock" --dest "$work\server-wheels"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $builder = Join-Path $env:pythonLocation 'python.exe'
+          if (-not (Test-Path $builder)) { throw 'Pinned build interpreter missing' }
+          & $builder -VV
+          & $builder -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --check-wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Get-FileHash "$work\server.lock" -Algorithm SHA256).Hash | Set-Content -Encoding ascii "$work\server-lock-sha.txt"
       - name: Verify official full Python installer and build application-local Lab runtime
         shell: pwsh
         run: |
@@ -150,8 +187,16 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
           $out = "$work\deliver"
           $zip = "$out\OpenGuard-Server.zip"
+          $builder = Join-Path $env:pythonLocation 'python.exe'
+          if (-not (Test-Path $builder)) { throw 'Pinned build interpreter missing' }
+          & $builder -VV
+          if ((Get-FileHash "$work\server.lock" -Algorithm SHA256).Hash -cne (Get-Content "$work\server-lock-sha.txt" -Raw).Trim()) {
+            throw 'Server lock changed after vendor installation'
+          }
+          & $builder -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --check-wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           foreach ($target in @($zip,"$work\repeat-server.zip")) {
-            python -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --revision $env:GITHUB_SHA --output $target
+            & $builder -B -m tools.server_bundle --lock "$work\server.lock" --wheelhouse "$work\server-wheels" --revision $env:GITHUB_SHA --output $target
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()

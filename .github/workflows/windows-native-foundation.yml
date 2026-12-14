@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 6
+          fetch-depth: 10
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.13'
@@ -151,12 +151,46 @@ jobs:
             python -m tools.windows_lab_pytest -vv -ra --tb=short --no-showlocals --show-capture=no --capture=tee-sys --durations=5 tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: TDD RED control - synchronous service observation on Tk owner
+        if: matrix.suite == 'recovery' && github.event.before == '28d3d8f79787325a969f7baf69b2237a69927b73'
+        shell: pwsh
+        run: |
+          $base = '28d3d8f79787325a969f7baf69b2237a69927b73'
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline commit unavailable' }
+          git restore --source=$base --worktree -- tests/integration/test_windows_quota_native.py
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot restore original acceptance observer' }
+          try {
+            $log = Join-Path $env:RUNNER_TEMP 'ogk-lock-convergence-red.log'
+            $PSNativeCommandUseErrorActionPreference = $false
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/integration/test_command_convergence.py::test_command_convergence_keeps_ui_pumping_during_service_read 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $message = Get-Content -Raw $log
+            if ($code -ne 1 -or $message -notmatch '1 failed' -or $message -notmatch 'RED: command convergence blocked the UI owner' -or $message -match 'ERROR at setup|ERROR at teardown') {
+              throw 'Expected the diagnosed synchronous observation failure'
+            }
+            Write-Host 'LOCK convergence RED control confirmed original UI owner blocked'
+          } finally {
+            git restore --source=HEAD --worktree -- tests/integration/test_windows_quota_native.py
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot restore candidate observer' }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+      - name: LOCK convergence GREEN - service and Tray must both agree
+        if: matrix.suite == 'recovery'
+        shell: pwsh
+        run: |
+          python -m tools.windows_lab_pytest -vv -ra --tb=short --no-showlocals --show-capture=no --capture=tee-sys tests/integration/test_command_convergence.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: T086 targeted RED recovery and new safety regressions
         if: matrix.suite == 'recovery'
         shell: pwsh
         run: |
-          python -m tools.windows_lab_pytest -vv -ra --tb=short --show-capture=no --durations=15 tests/contract/test_aux_schema.py tests/integration/test_core_preflight.py::test_changed_files_before_consent_never_consume_code tests/integration/test_server_bundle_preflight.py tests/unit/test_app_rules.py tests/integration/test_windows_product.py::test_owned_admission_probe_rejects_wrong_live_decision tests/integration/test_windows_product.py::test_owned_admission_probe_requires_actual_fresh_denial tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          for ($iteration = 1; $iteration -le 3; $iteration++) {
+            Write-Host "Original T086 grouped recovery repetition $iteration/3"
+            python -m tools.windows_lab_pytest -vv -ra --tb=short --show-capture=no --no-showlocals --capture=tee-sys --durations=15 tests/contract/test_aux_schema.py tests/integration/test_core_preflight.py::test_changed_files_before_consent_never_consume_code tests/integration/test_server_bundle_preflight.py tests/unit/test_app_rules.py tests/integration/test_windows_product.py::test_owned_admission_probe_rejects_wrong_live_decision tests/integration/test_windows_product.py::test_owned_admission_probe_requires_actual_fresh_denial tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Trusted Core host and installer integration regression
         if: matrix.suite == 'recovery'
         shell: pwsh
