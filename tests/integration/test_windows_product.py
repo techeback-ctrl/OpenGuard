@@ -5,6 +5,7 @@ import threading
 import time
 import sys
 import uuid
+from collections import deque
 from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 
@@ -252,10 +253,58 @@ def test_owned_admission_probe_requires_actual_fresh_denial():
     assert next(decisions, None) is None
 
 
+def run_while_ui(window, operation, *args, stage, **kwargs):
+    """Do not starve real Tk visibility IPC with synchronous Lab I/O."""
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        future = worker.submit(operation, *args, **kwargs)
+        wait_ui(window, future.done, timeout=5, stage=stage)
+        return future.result()
+
+
+def expect_dns(window, dns, name, expected, *args, **kwargs):
+    from dns_fixture import ask
+
+    answer = run_while_ui(window, ask, dns, name, *args, stage="owned DNS response", **kwargs)
+    assert answer.header.rcode == expected
+
+
+def wait_eligible(window, quota, panel):
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if (run_while_ui(window, quota.eligible, stage="read command eligibility")
+                and panel.view["mode"] == "allowed"):
+            return
+    pytest.fail("integrated quota policy never became eligible", pytrace=False)
+
+
+def trace_leases(quota):
+    """Observe actual guard results in memory only, including at commit."""
+    from agent.sync.command_journal import CommandLease
+
+    history = deque(maxlen=12)
+    original = quota.command_lease
+
+    def record(stage, valid):
+        sample = quota.sample
+        age = None if sample is None else (quota.clock()-sample["sampled_ns"])//1_000_000
+        history.append((stage, valid, age, quota.blocked, quota.sleeping,
+                        quota.runtime.engine.clock.anchor is not None))
+        return valid
+
+    def observed():
+        lease = original()
+        record("initial", isinstance(lease, CommandLease))
+        if not isinstance(lease, CommandLease):
+            return lease
+        return CommandLease(lambda: record("commit", lease.current()))
+
+    quota.command_lease = observed
+    return history
+
+
 def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     from dnslib import RCODE,QTYPE
     from agent.policy.app_rules import AppIdentity
-    from dns_fixture import ask
     from test_windows_quota_native import issue_command
 
     service=product.runtime
@@ -263,23 +312,23 @@ def verify_owned_gates(lab,endpoint,scope,window,product,panel):
     ordinary=AppIdentity("ordinary.exe","b"*64,"ordinary")
     safety=AppIdentity("school.exe","c"*64,"school")
     dns=service.dns.endpoint
-    wait_ui(window,lambda:quota.eligible() and panel.view["mode"]=="allowed",stage="integrated quota policy")
+    wait_eligible(window,quota,panel)
     expect_owned_admission(window, service, ordinary, AppOutcome("not_restricted", "ordinary_allowed"))
-    assert ask(dns,"ordinary.test").header.rcode==RCODE.NOERROR
+    expect_dns(window,dns,"ordinary.test",RCODE.NOERROR)
     verify_activity_source(service,window)
     issue_command(lab,endpoint,scope,window,panel,quota,"lock","manual")
     expect_owned_admission(window, service, ordinary, AppOutcome("launch_denied", "manual"))
     expect_owned_admission(window, service, safety, AppOutcome("not_restricted", "nt6_or_safety"))
-    assert ask(dns,"ordinary.test").header.rcode==RCODE.REFUSED
-    assert ask(dns,"school.test",QTYPE.AAAA,tcp=True).header.rcode==RCODE.NOERROR
+    expect_dns(window,dns,"ordinary.test",RCODE.REFUSED)
+    expect_dns(window,dns,"school.test",RCODE.NOERROR,QTYPE.AAAA,tcp=True)
     issue_command(lab,endpoint,scope,window,panel,quota,"unlock","quota_available")
     expect_owned_admission(window, service, ordinary, AppOutcome("not_restricted", "ordinary_allowed"))
-    assert ask(dns,"ordinary.test",tcp=True).header.rcode==RCODE.NOERROR
+    expect_dns(window,dns,"ordinary.test",RCODE.NOERROR,tcp=True)
     verify_activity_delivery(product,window)
     window.withdraw()
     wait_ui(window,lambda:not quota.eligible(),stage="integrated scope loss")
     assert service.lab_application_admission(ordinary)==AppOutcome("not_restricted", "scope_unavailable")
-    assert ask(dns,"game-01.games.test").header.rcode==RCODE.NOERROR
+    expect_dns(window,dns,"game-01.games.test",RCODE.NOERROR)
     return dns,ordinary
 
 
@@ -292,7 +341,8 @@ def verify_activity_source(service,window):
             and quota.activity_policy() is not None,stage="trusted activity source scope")
     # Only the explicit owned fixture ingress attributes these queries.
     for name,expected in (("school.test",RCODE.NOERROR),("game.test",RCODE.REFUSED)):
-        answer=service.lab_dns_query(DNSRecord.question(name).pack())
+        answer=run_while_ui(window,service.lab_dns_query,DNSRecord.question(name).pack(),
+                            stage="owned activity query")
         assert DNSRecord.parse(answer).header.rcode==expected
 
 
@@ -300,13 +350,13 @@ def verify_activity_delivery(product,window):
     report=ReportPipeClient(product.pipe,os.getpid())
     audit=AuditPipeClient(product.pipe,os.getpid())
     def delivered():
-        data=report.read("day")
+        data=run_while_ui(window,report.read,"day",stage="owned report response")
         if data["status"]!="online" or not data["report"]:
             return False
         view=data["report"]
         return view["domain_query_count"]>=1 and view["blocked_domain_count"]>=1 and view["blocked_app_count"]>=1
     wait_ui(window,delivered,stage="owned runtime events in synchronized report")
-    model=audit.read_audit(1)
+    model=run_while_ui(window,audit.read_audit,1,stage="owned audit response")
     assert model["status"]=="online"
     assert any(row["kind"]=="policy" for row in model["audit"]["entries"])
     assert AuditPipeClient(product.pipe,os.getpid()+1000).read_audit(1)["status"]=="unavailable"
@@ -336,9 +386,12 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
             panel=QuotaPanel(window,QuotaPipeClient(pipe+"-quota",os.getpid()).observe,
                              VisibleLabSignal(window.winfo_id()))
             panel.frame.pack(fill="x")
+            history=trace_leases(quota)
             try:
                 dns,ordinary=verify_owned_gates(lab,endpoint,scope,window,product,panel)
             finally:
+                print("Native command lease observations (stage, valid, age_ms, blocked, sleeping, anchor): "
+                      +str(list(history)),flush=True)
                 panel.frame.destroy()
         assert product.runtime.dns.endpoint is None
         assert product.runtime.lab_application_admission(ordinary).state=="not_restricted"
@@ -383,3 +436,18 @@ def test_dispose_panels_with_inflight_ipc(window,monkeypatch):
     gc.collect()
     window.update()
     assert not errors,errors
+
+def test_owned_io_keeps_tk_owner_pumping_without_retry():
+    """An owned I/O result must complete while the UI owner keeps observing."""
+    main=threading.get_ident()
+    progress=threading.Event()
+    calls=[]
+
+    def read():
+        calls.append(threading.get_ident())
+        assert calls[-1]!=main and progress.wait(2)
+        return "actual result"
+
+    window=SimpleNamespace(update=progress.set)
+    assert run_while_ui(window,read,stage="controlled owned I/O")=="actual result"
+    assert len(calls)==1
