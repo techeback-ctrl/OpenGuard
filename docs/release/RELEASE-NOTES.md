@@ -19,3 +19,7 @@ Proposed release: v1.0.0 (after acceptance). Build identity is the exact Git SHA
 - Only after Owner approval and evidence: create a release tag on exact reviewed commit, attach verified files and receipts, publish the approved release. Do not substitute the CI artifact from an older commit.
 
 Artifacts are CI candidates with limited retention; download and independently verify them. This draft is not a release authorization.
+
+## 14 December 2026 — runtime qualification and release review
+
+A separate, pinned third-party CPython 3.13.18 Windows x64 candidate is being qualified; the PSF source-only statement still applies to PSF binaries. See [reviewer handover and release blockers](final-readiness-review.md). The existing integrated Lab artifact still uses 3.13.17. Qualification-only assets are not integrated installers. The v1.0.0 decision remains NO-GO; actual Windows 10/11 C01-C14, independent Privacy/Safety review, patched integrated delivery and real video evidence must be recorded.
