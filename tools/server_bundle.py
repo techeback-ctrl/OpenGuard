@@ -6,6 +6,8 @@ from zipfile import ZipFile
 
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
+from packaging.version import Version
+from tools.check_dependency_lock import windows_agent_target
 from tools.agent_bundle import safe_source, write_entry
 from tools.server_setup import LOCK, digest, manifest, verify
 import json
@@ -29,7 +31,7 @@ def pins_from(lines):
         name = canonicalize_name(match[1])
         if name in pins:
             raise ValueError("duplicate wheel pin")
-        pins[name] = (match[2], frozenset(re.findall(r"[a-f0-9]{64}", match[3])))
+        pins[name] = (Version(match[2]), frozenset(re.findall(r"[a-f0-9]{64}", match[3])))
     return pins
 
 
@@ -60,22 +62,43 @@ def source_files(root):
     return result
 
 
-def wheels(folder, lock):
+def wheels(folder, lock, *, diagnostic=False):
+    """Validate the artifact target, not the possibly different build host."""
     pins = pins_from(lock.decode("utf-8").splitlines())
-    allowed = set(sys_tags())
+    allowed = windows_agent_target().tags
+    host = set(sys_tags()) if diagnostic else set()
     data = {}
     for path in sorted(Path(folder).iterdir()):
-        if path.is_symlink() or not path.is_file() or path.suffix != ".whl" or path.stat().st_size > 32_000_000:
-            raise ValueError("unexpected wheel")
+        if (path.is_symlink() or not path.is_file()
+                or not re.fullmatch(r"[A-Za-z0-9_.+-]+\.whl", path.name)
+                or path.stat().st_size > 32_000_000):
+            raise ValueError("unexpected wheelhouse entry")
         name, version, _, tags = parse_wheel_filename(path.name)
         raw = path.read_bytes()
-        expected = pins.pop(name, None)
-        if expected is None or str(version) != expected[0] or not tags & allowed or digest(raw) not in expected[1]:
-            raise ValueError("wheel does not match platform or lock")
+        expected = pins.get(name)
+        reason = wheel_mismatch(version, tags, raw, expected, allowed)
+        if reason:
+            raise ValueError(f"Server wheel rejected: {path.name} ({reason})")
+        if diagnostic:
+            print(f"Server wheel verified: {path.name} sha256={digest(raw)} "
+                  f"host_tag_match={bool(tags & host)} target_tag_match=True")
+        pins.pop(name)
         data["wheels/"+path.name] = raw
     if pins:
-        raise ValueError("missing locked wheels")
+        raise ValueError("missing locked wheels: "+", ".join(sorted(pins)))
     return data
+
+
+def wheel_mismatch(version, tags, raw, expected, allowed):
+    if expected is None:
+        return "unlocked_or_duplicate"
+    if version != expected[0]:
+        return "version"
+    if not tags & allowed:
+        return "platform"
+    if digest(raw) not in expected[1]:
+        return "sha256"
+    return None
 
 
 def build(root, lock, wheelhouse, revision, output):
@@ -95,6 +118,7 @@ def build(root, lock, wheelhouse, revision, output):
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--lock-from", type=Path)
+    parser.add_argument("--check-wheelhouse", action="store_true")
     parser.add_argument("--lock", required=True, type=Path)
     parser.add_argument("--wheelhouse", type=Path)
     parser.add_argument("--revision")
@@ -102,6 +126,11 @@ def main():
     args = parser.parse_args()
     if args.lock_from:
         server_lock(args.lock_from, args.lock)
+    elif args.check_wheelhouse:
+        if not args.wheelhouse:
+            parser.error("wheelhouse required")
+        data = wheels(args.wheelhouse, args.lock.read_bytes(), diagnostic=True)
+        print(f"Verified {len(data)} exact locked Windows CPython 3.13 AMD64 wheels")
     else:
         if not (args.wheelhouse and args.revision and args.output):
             parser.error("build requires wheelhouse, revision and output")
