@@ -51,6 +51,13 @@ internal static class Setup {
                             "OpenGuard Kids", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 2;
         }
+        if (BuildInfo.RuntimeSha256.Length == 64) {
+            MessageBox.Show("OpenGuard Kids Lab - source " + BuildInfo.Revision.Substring(0, 12) +
+                "\n\nThe supplied offline Python runtime will be verified and prepared for your user." +
+                "\nCore must have been prepared by the Lab administrator. No elevation or automatic management.",
+                "OpenGuard Kids Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return Launch(RuntimePack.UserPython(), data);
+        }
         MessageBox.Show("OpenGuard Kids Lab - source " + BuildInfo.Revision.Substring(0, 12) +
             "\n\nSelect an existing local CPython 3.13 x64 python.exe with Tcl/Tk, venv and pip." +
             "\nThis installer installs or removes only the current user's UI. " +
@@ -94,7 +101,23 @@ internal static class Setup {
     private static int Main(string[] args) {
         try {
             byte[] data = Payload();
-            if (args.Length == 1 && args[0] == "--check") return 0;
+            if (args.Length == 1 && args[0] == "--check") {
+                if (BuildInfo.RuntimeSha256.Length == 64) RuntimePack.CheckArchive();
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--prepare-runtime") {
+                RuntimePack.Prepare(args[1]);
+                return 0;
+            }
+            if (args.Length == 2 && args[0] == "--check-runtime") {
+                RuntimePack.Check(args[1]);
+                return 0;
+            }
+            if (args.Length == 1 && args[0] == "--remove-user-runtime") {
+                if (!StandardUser()) return 2;
+                RuntimePack.RemoveUser();
+                return 0;
+            }
             if (args.Length == 2 && args[0] == "--extract-ui") {
                 WriteNew(args[1], data);
                 return 0;
