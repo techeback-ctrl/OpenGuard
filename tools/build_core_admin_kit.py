@@ -6,7 +6,8 @@ from tools import core_delivery
 from tools.agent_bundle import safe_source, write_bundle
 
 TOOLS = ("tools/core_stage.py", "tools/core_delivery.py", "tools/agent_bundle.py",
-         "tools/lab_setup.py", "tools/lab_setup_layout.py")
+         "tools/lab_setup.py", "tools/lab_setup_layout.py", "tools/runtime_bundle.py",
+         "tools/integrated_core.py")
 KIND = "windows-core-admin-stage-toolkit"
 
 
