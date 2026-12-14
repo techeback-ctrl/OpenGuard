@@ -91,3 +91,21 @@ def test_producer_rejects_existing_receipt(exchange):
     source,_,_=exchange
     with pytest.raises(FileExistsError):
         handoff.produce(source,REV)
+
+def test_release_workflow_has_separate_hosted_runtime_and_builder_jobs():
+    from pathlib import Path
+
+    workflow=(Path(__file__).resolve().parents[2]/".github/workflows/release-candidate.yml").read_text()
+    producer=workflow.split("\n  runtime-provision:\n",1)[1].split("\n  windows-delivery:\n",1)[0]
+    builder=workflow.split("\n  windows-delivery:\n",1)[1].split("\n  isolated-lan:\n",1)[0]
+    assert "runs-on: windows-2022" in producer and "runs-on: windows-2022" in builder
+    assert "uses: actions/setup-python" not in producer
+    assert "Start-Process -FilePath $vendor" in producer
+    assert "Start-Process -FilePath $vendor" not in builder and "Invoke-WebRequest" not in builder
+    assert "needs: runtime-provision" in builder
+    assert "tools.runtime_handoff accept" in builder
+    assert "needs.runtime-provision.outputs.runtime_sha256" in builder
+    assert "needs.runtime-provision.outputs.receipt_sha256" in builder
+    assert builder.count("Build-PythonEvidence.ps1 -Mode Verify")==3
+    assert builder.index("tools.runtime_handoff accept")<builder.index("tools.build_windows_setup")
+    assert builder.index("server_package_smoke.py")<builder.index("Upload unsigned release candidate")

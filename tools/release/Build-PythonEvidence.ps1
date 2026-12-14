@@ -24,7 +24,7 @@ print(json.dumps(value, sort_keys=True, ensure_ascii=True))
 '@
 $raw=& $builder -I -B -c $probe $builder
 if ($LASTEXITCODE -ne 0) { throw 'Build interpreter fingerprint failed' }
-$raw=($raw -join [Environment]::NewLine).Trim()
+$raw=($raw -join ([Environment]::NewLine)).Trim()
 $null=$raw | ConvertFrom-Json
 $receipt=Join-Path $env:RUNNER_TEMP 'ogk-build-python-evidence.json'
 if ($Mode -eq 'Capture') {

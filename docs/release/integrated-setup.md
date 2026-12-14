@@ -90,3 +90,7 @@ Chỉ xóa file thuộc archive khớp SHA, không xóa dữ liệu người dù
 ## Hồ sơ nghiệm thu
 
 Ghi Git SHA, SHA256SUMS, Windows edition/build, kiến trúc, hai IP Lab, thời lượng, trạng thái PASS/FAIL/NOT RUN cho C01-C14 trên cả Windows 10 và 11. Không chụp mã ghép, token, mật khẩu, SID hoặc khóa. Chỉ có video từ bản cài thật khi đã chạy. Hosted Windows Server 2022 chỉ chứng minh build/runtime/SCM fixture, Linux veth chỉ chứng minh giao thức qua IP; không thay Client. Nghiệm thu, runtime đã vá, review Privacy/Safety và owner approval là gate trước tag/release v1.0.0.
+
+### CI provenance of the portable runtime
+
+The PSF installer executes only on the dedicated hosted `runtime-provision` worker. The independent `windows-delivery` job receives just the portable archive and `RUNTIME-PROVENANCE.json`, verifies both against producer job outputs and the current Git revision, then builds the complete delivery. The final SHA256SUMS also covers the provenance receipt. The short-retention intermediate artifact is **not** the full installer. Download only the final release-candidate artifact once packaging and regression are verified. This isolation is not a security patch for Python 3.13.17 or Windows Client acceptance.

@@ -276,6 +276,10 @@ jobs:
           Copy-Item tools/server_setup.py "$out\server_setup.py"
           & "$work\relocated-python\python.exe" -I -B "$out\server_setup.py" --package $zip --sha256 $sha --revision $env:GITHUB_SHA --destination "$work\installed-server"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content "$work\installed-server\INSTALL-RECEIPT.json" -Raw | ConvertFrom-Json
+          if ($receipt.kind -cne 'ogk-server-windows-amd64-cp313-lab' -or $receipt.revision -cne $env:GITHUB_SHA -or
+              $receipt.package_sha256 -cne $sha -or $receipt.installed -ne $true) { throw 'Installed Server receipt mismatch' }
+          Write-Host 'Installed Server receipt matches verified package and revision'
           & "$work\installed-server\runtime\Scripts\python.exe" -I -B tools/server_package_smoke.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $check = Start-Process -FilePath "$out\OpenGuard-Kids-Setup.exe" -ArgumentList @('--check-runtime',('"'+ "$work\relocated-python"+'"')) -Wait -PassThru
@@ -309,6 +313,16 @@ jobs:
           Copy-Item docs/release/RELEASE-NOTES.md "$out\RELEASE-NOTES.md"
           Copy-Item docs/windows-agent-handover.md "$out\CORE-HANDOVER.md"
           $env:GITHUB_SHA | Set-Content -Encoding ascii "$out\SOURCE.txt"
+          $expected = @('OpenGuard-Kids-Setup.exe','OpenGuard-Python-Runtime.zip','RUNTIME-PROVENANCE.json',
+                        'OpenGuard-Kids-Core-UI-Lab.zip','OpenGuard-Core-Admin-Tools.zip','OpenGuard-Server.zip',
+                        'server_setup.py','Core-Setup.ps1','INTEGRATED-SETUP.md','CLIENT-LAN-ACCEPTANCE.md',
+                        'RELEASE-NOTES.md','CORE-HANDOVER.md','SOURCE.txt')
+          $actual = @(Get-ChildItem $out -Force)
+          if (@($actual | Where-Object { $_.PSIsContainer -or $_.Length -le 0 }).Count -ne 0 -or
+              @(Compare-Object ($expected | Sort-Object) ($actual.Name | Sort-Object) -CaseSensitive).Count -ne 0) {
+            throw 'Final candidate inventory incomplete or unexpected'
+          }
+          Write-Host "Verified all $($expected.Count) expected delivery files before checksum receipt"
           Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
             (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name
           } | Set-Content -Encoding ascii "$out\SHA256SUMS"
