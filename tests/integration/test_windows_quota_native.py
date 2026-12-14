@@ -4,6 +4,7 @@ import sys
 import threading
 import time
 import uuid
+from collections import deque
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 
@@ -166,6 +167,47 @@ def command_diagnostic(panel,quota):
           f"bonus_sec={journal['bonus_sec']} panel_inflight={panel.future is not None}",flush=True)
 
 
+def wait_command_view(window,panel,quota,kind,reason):
+    """Keep Tk responsive while observing the real service and Tray agreement."""
+    history=deque(maxlen=16)
+    deadline=time.monotonic()+5
+    future=None
+    next_read=0
+
+    def read_service():
+        view=quota.status()
+        return time.monotonic(),view
+
+    def agreed():
+        nonlocal future,next_read
+        now=time.monotonic()
+        if future is None:
+            if now>=next_read:
+                future=worker.submit(read_service)
+            return False
+        if not future.done():
+            return False
+        observed,service=future.result()
+        future=None
+        now=time.monotonic()
+        next_read=now+0.1
+        tray=panel.view
+        history.append((service["mode"],service["reason"],tray["mode"],tray["reason"],
+                        round(now-observed,3)))
+        return (now<deadline and 0<=now-observed<0.9 and service["reason"]==reason
+                and tray["reason"]==reason and panel.timer.cget("text")!="--:--")
+
+    def diagnostic():
+        # No DB or lock wait on the UI owner, even on timeout.
+        print("Command convergence (service mode/reason, Tray mode/reason, read age s): "
+              +str(list(history)),flush=True)
+        print(f"Command convergence final: tray={panel.view['mode']}/{panel.view['reason']} "
+              f"service_read_pending={future is not None and not future.done()}",flush=True)
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        wait_ui(window,agreed,timeout=5,stage=kind+" service and Tray",diagnostic=diagnostic)
+
+
 def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
     data = payload(device,kind)
     start = time.monotonic()
@@ -175,9 +217,7 @@ def issue_command(lab,endpoint,device,window,panel,quota,kind,reason):
         receipt = future.result()
     assert receipt["manual_locked"]==(reason=="manual")
     assert receipt["added_sec"]==(900 if kind=="add15" else 0)
-    wait_ui(window,lambda:quota.status()["reason"]==reason
-            and panel.view["reason"]==reason and panel.timer.cget("text")!="--:--",
-            timeout=5,stage=kind+" service and Tray",diagnostic=lambda:command_diagnostic(panel,quota))
+    wait_command_view(window,panel,quota,kind,reason)
     assert panel.status.cget("text")==quota_text(panel.view)[1]
     assert panel.timer.cget("text")==quota_text(panel.view)[0]
     print(f"Native quota command {kind}: ACK and UI in {time.monotonic()-start:.3f}s",flush=True)
@@ -265,3 +305,26 @@ def test_command_convergence_keeps_ui_pumping_during_service_read(monkeypatch):
     issue_command(None,None,None,SimpleNamespace(update=update),panel,
                   SimpleNamespace(status=status_read),"lock","manual")
     assert calls==["one command"] and progress.is_set()
+
+@pytest.mark.parametrize("service_reason,tray_reason",[
+    ("quota_available","manual"),("manual","quota_available"),
+])
+def test_command_convergence_requires_both_service_and_tray(monkeypatch,service_reason,tray_reason):
+    from types import SimpleNamespace
+    from agent.time.quota import safe_stop
+
+    # An accelerated monotonic deadline here only tests the observer's negative
+    # path; the actual Windows command acceptance retains its original five seconds.
+    view={**safe_stop(service_reason),"mode":"restricted","remaining_sec":123}
+    tray={**view,"reason":tray_reason}
+    panel=SimpleNamespace(view=tray,timer=SimpleNamespace(cget=lambda _:"02:03"))
+    quota=SimpleNamespace(status=lambda:view)
+    real_wait=wait_ui
+    observed=[]
+    def short_wait(window,predicate,timeout=15,**kwargs):
+        observed.append(timeout)
+        return real_wait(window,predicate,timeout=0.3,**kwargs)
+    monkeypatch.setitem(globals(),"wait_ui",short_wait)
+    with pytest.raises(pytest.fail.Exception,match="lock service and Tray"):
+        wait_command_view(SimpleNamespace(update=lambda:None),panel,quota,"lock","manual")
+    assert observed==[5]
