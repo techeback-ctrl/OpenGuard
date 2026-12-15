@@ -24,6 +24,8 @@ $group = 'OpenGuard isolated Client Lab'
 
 function Assert-Isolated {
     if ($nic.Status -ne 'Up') { throw 'Adapter unavailable' }
+    $up = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
+    if ($up.Count -ne 1 -or $up[0].InterfaceGuid -ne $adapterId) { throw 'Other active adapter present' }
     $defaults = @(Get-NetRoute | Where-Object { $_.DestinationPrefix -in @('0.0.0.0/0','::/0') })
     if ($defaults.Count) { throw 'Default route present; not isolated' }
     $interfaces = @(Get-NetIPInterface -InterfaceIndex $index)
@@ -37,7 +39,10 @@ function Assert-Isolated {
         $ipv6.Count -ne 1 -or $ipv6[0].IPAddress -ne '2001:db8::10' -or $ipv6[0].PrefixLength -ne 64) {
         throw 'Unexpected Lab addresses'
     }
+    $programRoot = Get-Item -LiteralPath 'C:\OGK-Lab' -Force
+    if ($programRoot.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Redirected Lab root' }
     if (-not (Test-Path -LiteralPath $program -PathType Leaf) -or
+        ((Get-Item -LiteralPath $program -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
         (Get-FileHash -LiteralPath $program -Algorithm SHA256).Hash.ToLowerInvariant() -cne $data.program_hash) {
         throw 'Registered test executable unavailable'
     }
