@@ -27,6 +27,7 @@ on:
       - 'shared/pinned_https.py'
       - 'tests/integration/test_scm_dns.py'
       - 'tests/integration/test_dns_service.py'
+      - 'tests/integration/test_dns_ephemeral.py'
       - 'tests/integration/dns_fixture.py'
       - 'tests/integration/test_scm_security.py'
       - 'tests/integration/test_enrollment.py'
