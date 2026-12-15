@@ -264,5 +264,9 @@ def test_receipt_exclusive_and_exact_recovery_identity(tmp_path, monkeypatch):
         record.finish()
     assert (root / "lease.json").is_file()
     (root / "attempt-dns4").write_bytes(record.raw)
+    with pytest.raises(ValueError, match="unrestored recovery"):
+        record.finish()
+    record.clear("dns4")
+    assert record.attempted() == []
     record.finish()
     assert not list(root.iterdir())
