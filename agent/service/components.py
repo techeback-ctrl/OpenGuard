@@ -69,7 +69,7 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
     if dns_upstream is not None:
         from agent.dns.service import DnsService
 
-        dns=DnsService(dns_upstream,quota.domain_state,synthetic=True)
+        dns=DnsService(dns_upstream,quota.domain_state,synthetic=True,dual_stack=True)
     service = ServiceRuntime(ManagedEventSync(transport,outbox),transport,credentials,pipe,*identity,
                              quota=quota,command_client=command,dns=dns,requests_lab=True)
     if isinstance(transport, LabServer):
