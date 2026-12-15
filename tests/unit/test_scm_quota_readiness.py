@@ -70,13 +70,16 @@ def test_cleanup_clears_readiness_and_preserves_restart_state(tmp_path, monkeypa
     root = tmp_path / "fixture"
     root.mkdir()
     state = private(root / "service-state")
-    receipt = tmp_path / "quota-ready"
+    receipt = root / "quota-ready"
     receipt.write_text("ready", encoding="ascii")
+    unrelated = tmp_path / "quota-ready"
+    unrelated.write_text("unrelated", encoding="ascii")
     fixture = host.FixtureRuntime.__new__(host.FixtureRuntime)
     fixture.config = configuration(False)
     fixture.state = state
     fixture.cleanup()
     assert not receipt.exists()
+    assert unrelated.read_text(encoding="ascii") == "unrelated"
     assert state.is_dir()
 
 
