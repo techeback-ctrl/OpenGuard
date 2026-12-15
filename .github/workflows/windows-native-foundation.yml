@@ -233,6 +233,41 @@ jobs:
           $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
           if ([int]$suite.tests -lt 70 -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'Targeted runtime tests must execute and pass' }
           Write-Host 'Runtime reliability GREEN: observation, durable capture, source and report controls PASS'
+      - name: DNS activity second-boundary RED and privacy scope GREEN
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $base = '619df0a97927b62732ca7bc0900b7effad4868cb'
+          $paths = @('agent/time/managed_quota.py','agent/service/runtime.py','agent/sync/activity.py','agent/sync/outbox.py','agent/dns/proxy.py')
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            git fetch --no-tags --depth=1 origin $base
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git restore --source=$base --worktree -- $paths
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          try {
+            $log = Join-Path $env:RUNNER_TEMP 'dns-activity-red.log'
+            $PSNativeCommandUseErrorActionPreference = $false
+            python -m tools.windows_lab_pytest -q --tb=short --no-showlocals --show-capture=no tests/unit/test_dns_activity_scope.py::test_owned_dns_activity_across_quota_second 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $message = Get-Content -Raw $log
+            if ($code -ne 1 -or $message -notmatch '2 failed' -or
+                $message -notmatch 'RED: owned DNS event lost at quota-second boundary' -or
+                $message -match 'ERROR at setup|ERROR at teardown') { throw 'Expected two specifically diagnosed DNS activity RED failures' }
+            Write-Host 'DNS activity RED confirmed: allowed and blocked queries lose attribution at quota-second boundary'
+          } finally {
+            git restore --source=HEAD --worktree -- $paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $xml = Join-Path $env:RUNNER_TEMP 'dns-activity-green.xml'
+          python -m tools.windows_lab_pytest -vv -ra --tb=short --no-showlocals --show-capture=no --junitxml $xml tests/unit/test_dns_activity_scope.py tests/integration/test_dns_proxy.py tests/integration/test_activity_sources.py tests/unit/test_quota_refresh_outage.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+          if ([int]$suite.tests -lt 17 -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'DNS attribution and privacy regressions must all execute and pass' }
+          Write-Host 'DNS activity GREEN: current scope, owned ingress, no extra quota and deletion/stop guards PASS'
       - name: Five WSS restart and ten Activity Report acceptance repetitions
         if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
         shell: pwsh

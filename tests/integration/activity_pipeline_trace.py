@@ -7,6 +7,7 @@ def trace_activity_pipeline(monkeypatch):
     from agent.sync.activity import ActivityProducer
     from agent.sync.event_sync import EventSync
     from agent.sync.report_source import ChildReportSource
+    from agent.time.managed_quota import ManagedQuota
     from server.events import Events
 
     history = deque(maxlen=96)
@@ -42,6 +43,8 @@ def trace_activity_pipeline(monkeypatch):
         return (result["status"], result.get("local_pending"),
                 *(view.get(k) for k in ("domain_query_count", "blocked_domain_count", "blocked_app_count")))
 
+    wrap(ManagedQuota, "dns_activity_context", "dns-scope", lambda args, kwargs, result: (result is not None,))
+    wrap(ManagedQuota, "collect_dns_activity", "dns-attribution", lambda args, kwargs, result: (result is True,))
     wrap(ActivityProducer, "_emit", "producer", emission)
     wrap(EventSync, "tick", "outbox-sync", lambda args, kwargs, result: (result,))
     wrap(Events, "ingest", "server-ingest", ingestion)
