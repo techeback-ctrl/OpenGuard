@@ -30,6 +30,8 @@ class NativeQuota:
             raise ValueError("explicit interactive session required")
         self.runtime,self.session,self.clock,self.active = runtime,session,clock,active
         self.lock = threading.RLock()
+        # Native observations must not wait for SQLite or policy I/O.
+        self._observations = threading.RLock()
         self.sample = None
         self.generation = 0
         self.last_stamp = -1
@@ -37,45 +39,58 @@ class NativeQuota:
         self.view = safe_stop("no_visible_session")
         self.view_at,self.warning_until = -1,-1
 
+    def _clear_locked(self,reason):
+        self.generation += 1
+        self.sample = None
+        self.view = safe_stop(reason)
+        self.view_at,self.warning_until = -1,-1
+
+    def _after_clear(self):
+        """Optional source cleanup, never under the observation lock."""
+
     def clear(self,reason):
-        with self.lock:
-            self.generation += 1
-            self.sample = None
-            self.view = safe_stop(reason)
-            self.view_at,self.warning_until = -1,-1
+        with self._observations:
+            self._clear_locked(reason)
+        self._after_clear()
 
     def session_event(self,session,event):
         if session!=self.session or event not in range(1,9):
             return
-        with self.lock:
-            # WTS connect/logon/unlock do not restore a stale observation.
+        with self._observations:
             self.blocked = event not in (1,3,5,8)
             self.last_stamp = max(self.last_stamp,self.clock())
-            self.clear("session_transition")
+            self._clear_locked("session_transition")
+        self._after_clear()
 
     def power_event(self,event):
         if event not in (4,6,7,18):
             return
+        # Serialize clock invalidation with the decision worker, but never
+        # keep the observation lock during runtime/producer operations.
         with self.lock:
-            self.sleeping = event==4
-            self.last_stamp = max(self.last_stamp,self.clock())
-            self.clear("power_transition")
+            with self._observations:
+                self.sleeping = event==4
+                self.last_stamp = max(self.last_stamp,self.clock())
+                self._clear_locked("power_transition")
             self.runtime.invalidate("power_transition")
+        self._after_clear()
 
     def observe(self,value):
-        with self.lock:
+        with self._observations:
             now = self.clock()
             if not valid_sample(value,now) or value["sampled_ns"]<=self.last_stamp:
                 return safe_stop("invalid_observation")
             self.last_stamp = value["sampled_ns"]
             self.sample = value.copy()
-            if not value["visible"] or value["locked"] or self.blocked or self.sleeping:
-                self.clear("session_inactive")
-                return self.view.copy()
-            return self.status()
+            if value["visible"] and not value["locked"] and not self.blocked and not self.sleeping:
+                return self.status()
+            self._clear_locked("session_inactive")
+            result = self.view.copy()
+        self._after_clear()
+        return result
 
     def status(self):
-        with self.lock:
+        with self._observations:
             now = self.clock()
             if not self._fresh(now) or not 0<=now-self.view_at<LEASE_NS or not self.active(self.session):
                 return safe_stop("observation_unavailable")
@@ -87,16 +102,16 @@ class NativeQuota:
                 and valid_sample(self.sample,now))
 
     def _sample(self,now):
-        if not self._fresh(now) or not self.active(self.session):
-            return Sample(False,False,True,self.sleeping,False,300)
-        value = self.sample
-        return Sample(True,value["foreground"],False,False,True,value["idle_sec"])
+        with self._observations:
+            if not self._fresh(now) or not self.active(self.session):
+                return Sample(False,False,True,self.sleeping,False,300)
+            value = self.sample
+            return Sample(True,value["foreground"],False,False,True,value["idle_sec"])
 
-    def tick(self):
-        with self.lock:
-            now = self.clock()
-            sample = self._sample(now)
-            view = self.runtime.observe(sample)
+    def _publish_tick(self,generation,now,view):
+        with self._observations:
+            if generation!=self.generation:
+                return self.view.copy()
             if view["warning_sec"] is not None:
                 self.warning_until = now+5_000_000_000
             elif (now<self.warning_until and view["mode"]=="allowed"
@@ -104,7 +119,28 @@ class NativeQuota:
                   and view["remaining_sec"]<=self.view["warning_sec"]):
                 view = {**view,"warning_sec":self.view["warning_sec"]}
             self.view,self.view_at = view,now
-            return view.copy()
+            return self.view.copy()
+
+    def tick(self):
+        with self.lock:
+            with self._observations:
+                generation = self.generation
+            observed_at = self.clock()
+
+            def current():
+                nonlocal observed_at
+                with self._observations:
+                    observed_at = self.clock()
+                    if generation!=self.generation:
+                        return Sample(False,False,True,self.sleeping,False,300)
+                    return self._sample(observed_at)
+
+            # Production runtime selects the sample after the durable writer
+            # transaction is acquired. Lightweight synthetic recorders retain
+            # the original single-sample interface.
+            observe_current = getattr(self.runtime,"observe_current",None)
+            view = observe_current(current) if callable(observe_current) else self.runtime.observe(current())
+            return self._publish_tick(generation,observed_at,view)
 
     def network(self,token):
         with self.lock:
@@ -115,23 +151,29 @@ class NativeQuota:
 
     def application_decision(self,identity):
         with self.lock:
-            result = self.runtime.application_decision(identity,self._sample(self.clock()))
+            with self._observations:
+                generation,sample = self.generation,self._sample(self.clock())
+            result = self.runtime.application_decision(identity,sample)
             # The SQLite read can outlive the visible session's observation.
-            if result.mode!="exempt" and not self._sample(self.clock()).managed:
-                return AppDecision("safe_stop","scope_unavailable")
+            with self._observations:
+                if result.mode!="exempt" and (generation!=self.generation or not self._sample(self.clock()).managed):
+                    return AppDecision("safe_stop","scope_unavailable")
             return result
 
     def domain_state(self):
         with self.lock:
-            policy,view = self.runtime.domain_snapshot(self._sample(self.clock()))
-            if not self._sample(self.clock()).managed:
-                return DomainState.verified(None,None)
+            with self._observations:
+                generation,sample = self.generation,self._sample(self.clock())
+            policy,view = self.runtime.domain_snapshot(sample)
+            with self._observations:
+                if generation!=self.generation or not self._sample(self.clock()).managed:
+                    return DomainState.verified(None,None)
             return DomainState.verified(policy,view)
 
     def _command_context(self):
         """Permit fresh IPC observations during read-only eligibility I/O."""
         clock = self.runtime.engine.clock
-        with self.lock:
+        with self._observations:
             sample = self._sample(self.clock())
             context = self.generation, self.runtime.epoch, clock.anchor
             if not sample.managed or context[2] is None:
@@ -141,7 +183,7 @@ class NativeQuota:
         # renew its lease, but any trust/lifecycle transition fails closed.
         if not self.runtime.eligible(sample):
             return None
-        with self.lock:
+        with self._observations:
             if (context != (self.generation, self.runtime.epoch, clock.anchor)
                     or not self._sample(self.clock()).managed):
                 return None

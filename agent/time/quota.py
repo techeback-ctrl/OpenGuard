@@ -120,9 +120,19 @@ class QuotaEngine:
             self.clock.invalidate()
             return safe_stop("untrusted_state",self.clock.anomaly)
 
-    def _tick(self,sample):
+    def tick_current(self,current):
+        """Native provider supplies a fresh minimal sample at the writer boundary."""
+        if not callable(current):
+            raise ValueError("trusted native sample provider required")
+        try:
+            return self._tick(None,current=current)
+        except (ValueError,OverflowError,sqlite3.Error,OSError):
+            self.clock.invalidate()
+            return safe_stop("untrusted_state",self.clock.anomaly)
+
+    def _tick(self,sample,*,current=None):
         stamp = self.clock.read()
-        if stamp is None or not sample.visible:
+        if stamp is None or (current is None and not sample.visible):
             return safe_stop("time_or_visibility_unavailable",self.clock.anomaly)
         now,version = stamp
         policy = self.cache.current()
@@ -131,6 +141,13 @@ class QuotaEngine:
         with closing(self.journal._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             state,commands = self.store.read(db),self.journal._state(db)
+            if current is not None:
+                stamp = self.clock.read()
+                sample = current()
+                if (stamp is None or stamp[1]!=version or not isinstance(sample,Sample)
+                        or not sample.visible or not sample.managed):
+                    return safe_stop("time_or_visibility_unavailable",self.clock.anomaly)
+                now = stamp[0]
             if now<state["floor_us"] or now<commands["last_time"]:
                 return safe_stop("trusted_time_not_caught_up",self.clock.anomaly)
             result = self._step(state,commands,policy,now,sample)

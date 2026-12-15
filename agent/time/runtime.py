@@ -97,6 +97,14 @@ class QuotaRuntime:
             self.latest_version = stamp[1] if stamp is not None else None
             return self.latest
 
+    def observe_current(self,current):
+        """Sample at the writer boundary, not before a potentially slow lock wait."""
+        with self.lock:
+            self.latest = self.engine.tick_current(current)
+            stamp = self.engine.clock.read()
+            self.latest_version = stamp[1] if stamp is not None else None
+            return self.latest
+
     def eligible(self,sample):
         with self.lock:
             return self.engine.command_eligible(sample)

@@ -12,10 +12,15 @@ class ManagedQuota(NativeQuota):
 
     def activity_policy(self,*,active=False):
         with self.lock:
-            sample=self._sample(self.clock())
-            if active and not sample.active:
+            with self._observations:
+                generation,sample=self.generation,self._sample(self.clock())
+            if not sample.managed or (active and not sample.active):
                 return None
             policy,_=self.runtime.verified_view(sample)
+            with self._observations:
+                latest=self._sample(self.clock())
+                if generation!=self.generation or not latest.managed or (active and not latest.active):
+                    return None
             return policy
 
     def tick(self):
@@ -34,8 +39,7 @@ class ManagedQuota(NativeQuota):
                         producer.quota(policy["policy_id"] if policy else None,view)
         return view
 
-    def clear(self,reason):
-        super().clear(reason)
+    def _after_clear(self):
         if self.activity is not None:
             self.activity.discard()
 
