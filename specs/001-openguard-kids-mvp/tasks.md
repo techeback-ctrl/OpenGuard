@@ -1,5 +1,36 @@
 # Tasks: OpenGuard Kids MVP
 
+## Trạng thái nghiệm thu và thứ tự hoàn thành — 15-12-2026
+
+Mốc đã đối chiếu: [5ac3fd3](https://github.com/techeback-ctrl/OpenGuard/commit/5ac3fd3fa6ab89ebec5d44871ca8d6b706f5b5c4). Foundation Regression, Windows Native Foundation (7/7 nhóm) và Lab Release Candidate PASS; [SCM Lifecycle](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49482493119) FAIL tại quota probe Stage 34, sau đó cleanup gặp WinError 5. Không chuyển các kết quả này thành PASS của Windows Client.
+
+| Task hiện có | Trạng thái triển khai / bằng chứng | Điều kiện còn mở |
+|---|---|---|
+| T001–T004 | PARTIAL; hồ sơ Spec Kit, nền tảng và Lab đã có | Đối chiếu công cụ, phụ thuộc, threat model và nghiệm thu cuối |
+| T005–T006 | DONE theo checklist hiện hành | Giữ hồi quy schema, TLS và an toàn Lab |
+| T007–T029 | PARTIAL; enrollment, TLS, UI/SCM và kho bảo vệ có bằng chứng Lab | SCM readiness, cleanup, Windows Client, kiểm tra liên máy và quyền |
+| T030–T042 | PARTIAL; quota, clock, lịch, warning và runtime có mã/test Lab | SCM quota 10 lượt, native timing và tác động thực |
+| T043–T053 | PARTIAL; quyết định chặn app hợp tác, DNS proxy UDP/TCP và catalog Lab | Kiểm soát app/mạng trên Windows Client trong phạm vi đồng ý; NT6, rollback, đo Direct IP/IPv6/DoH/DoT và SafeSearch |
+| T054–T070 | PARTIAL; heartbeat, policy, WSS command, durable ACK, request và offline có mã/test | Tác động thực, thời gian truyền, reconnect, ownership và LAN |
+| T071–T085 | PARTIAL; ActivityEvent, báo cáo, retention, deletion và audit có mã/test | End-to-end thực, privacy, các gate độc lập và demo |
+| T086–T087 | OPEN; Release Candidate ứng viên có CI Lab | Full Regression All Green, Windows 10/11, Spec Kit, báo cáo/video và nghiệm thu cuối |
+| T088–T090 | DEFERRED | SHOULD/BONUS chỉ sau mọi MUST |
+
+### Giai đoạn 1 — Final SCM Quota Readiness & Secure Cleanup Closure (IN PROGRESS)
+
+Không tạo task ID mới. Ánh xạ T009/T020, T016/T027, T031/T037, T033/T039, T035/T041, T055/T063, T059/T067, T060/T068, T086.
+
+- Đã commit bản sửa ứng viên: [4bc77cc](https://github.com/techeback-ctrl/OpenGuard/commit/4bc77ccec82ab4a323b9d76af3502b1a5e6cdf3f) xác thực policy/clock trước các worker Lab; [e9eaf51](https://github.com/techeback-ctrl/OpenGuard/commit/e9eaf5197254b55186bec306613bd80f91059cfb) receipt và cleanup dưới SYSTEM; [3d5ed46](https://github.com/techeback-ctrl/OpenGuard/commit/3d5ed467c5a923356a1daf672bc602be64bf8230) stop-during-factory; [503eb15](https://github.com/techeback-ctrl/OpenGuard/commit/503eb1561d20e8005717ad9942be56e63eea1ab2) bảo toàn lỗi gốc.
+- Đã bổ sung [native negative control](../../tests/integration/test_scm_quota.py), [regression unit](../../tests/unit/test_scm_quota_readiness.py) và [SCM workflow](../../.github/workflows/windows-scm-lab.yml) với 10 lần độc lập; chưa xác nhận GREEN ở mốc tài liệu này.
+- Chưa đóng: nguyên nhân gốc Stage 34 chưa được xác minh thực nghiệm trên candidate; kiểm tra RED/GREEN, lỗi khởi tạo thật, 10/10 SCM, DNS socket 100/100, Runtime Acceptance 25/25, SCM DNS/product và tất cả workflow thành công trên cùng SHA. Không giảm điều kiện ACL/DPAPI hoặc consent/NT6.
+
+### Giai đoạn 2 — Native Application & Network Enforcement (NEXT sau Giai đoạn 1)
+
+T030/T036, T043–T053, T058/T066, T086. Phạm vi chỉ Windows 10/11 x64 Lab được phép, tài khoản Standard User và ứng dụng/mạng được quản lý; không triển khai trên máy thật chưa được cấp quyền. Bổ sung kiểm thử/khắc phục adapter ứng dụng và mạng thực tế, ngoại lệ NT6, ứng dụng đang mở/mở mới, kết nối đang mở/mới, DNS và các đường truy cập ngoài DNS, restore cấu hình do OGK sở hữu. Không coi AppController hợp tác hoặc DNS listener loopback là kiểm soát OS-wide đã nghiệm thu.
+
+Sau đó: Integrated Installer → Windows Client và LAN Acceptance → Privacy/Safety/Architecture và review độc lập → báo cáo, demo, Spec Kit → Release v1.0.0 khi mọi MUST đạt. Xem [Final Product Acceptance](../../docs/evidence/final-product-acceptance.md). Giữ nguyên 90 task gốc (2 đã đóng, 88 chưa đóng); trạng thái PARTIAL là bằng chứng triển khai, không phải xác nhận AC PASS. Không phát sinh vòng duyệt thiết kế hoặc tính năng ngoài phạm vi.
+
+
 ## Mốc bàn giao và tiêu chí từng story
 
 > **P4 bàn giao · PARTIAL.** T029, T042, T053, T070, T085, T086 và T087. [Video Core và hai phiên web](../../docs/evidence/final-product-acceptance.md#video-từ-core-và-hai-phiên-web) ghi một lượt tích hợp cục bộ. Còn cần các demo độc lập, nghiệm thu trên Client và video từ bản cài Windows.
