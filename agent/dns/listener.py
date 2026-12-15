@@ -6,7 +6,7 @@ import socketserver
 import sys
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack,contextmanager
 
 from agent.dns.wire import read_frame,frame,TIMEOUT,MAX_WIRE
 
@@ -103,31 +103,73 @@ class ListenerPair:
             raise RuntimeError("DNS Lab shutdown incomplete")
 
 
+def _windows_collision(error):
+    return getattr(error,"winerror",None) in (10013,10048)
+
+
+def _candidate_collision(error):
+    return error.errno==errno.EADDRINUSE or _windows_collision(error)
+
+
+@contextmanager
+def _bound_server(kind,address,handler):
+    # Bind without listen/activation; close even if server_bind raises.
+    with kind(address,handler,bind_and_activate=False) as server:
+        server.server_bind()
+        yield server
+
+
+def _try_ephemeral_pair(host,first_spec,second_spec,owned):
+    """Reserve distinct OS-selected candidates; no partial listener is activated."""
+    error = None
+    with ExitStack() as rejected:
+        for _ in range(EPHEMERAL_ATTEMPTS):
+            with ExitStack() as candidate:
+                first_type,first_handler = first_spec
+                first = candidate.enter_context(_bound_server(first_type,(host,0),first_handler))
+                try:
+                    second_type,second_handler = second_spec
+                    second = candidate.enter_context(_bound_server(second_type,first.server_address,second_handler))
+                except OSError as failure:
+                    if not _candidate_collision(failure):
+                        raise
+                    error = failure
+                    # Keep only our bound, inactive first socket until this
+                    # direction ends. The kernel cannot pick it again. Failed
+                    # second sockets close immediately; all rejected first
+                    # sockets close before either activation or direction change.
+                    rejected.enter_context(candidate.pop_all())
+                    continue
+                owned.enter_context(candidate.pop_all())
+                return (first,second),None
+    return None,error
+
+
 @contextmanager
 def _socket_pair(host,port):
     tcp_type,udp_type = (LabTCP6,LabUDP6) if host=="::1" else (LabTCP,LabUDP)
-    attempts = EPHEMERAL_ATTEMPTS if port==0 else 1
-    for attempt in range(attempts):
-        with tcp_type((host,port),TcpHandler) as tcp:
-            # A port chosen by TCP may already be in use by another UDP owner.
-            try:
-                udp = udp_type(tcp.server_address,UdpHandler)
-            except OSError as error:
-                # Winsock may report a conflicting exclusive/reserved UDP
-                # port as WSAEACCES (10013), not just WSAEADDRINUSE (10048).
-                # Only the second bind of an OS-selected ephemeral pair can
-                # select a different candidate. Keep exclusive ownership,
-                # release the partial TCP socket, and propagate the original
-                # error if all candidates fail. Never retry a fixed port or
-                # an ordinary POSIX permission failure.
-                busy = (error.errno==errno.EADDRINUSE or
-                        getattr(error,"winerror",None) in (10048,10013))
-                if port!=0 or not busy or attempt+1==attempts:
-                    raise
-                continue
-            with udp:
-                yield tcp,udp
-            return
+    if port!=0:
+        # Preserve the exact explicitly approved fixed-port behavior.
+        with tcp_type((host,port),TcpHandler) as tcp,udp_type(tcp.server_address,UdpHandler) as udp:
+            yield tcp,udp
+        return
+    tcp_spec,udp_spec = (tcp_type,TcpHandler),(udp_type,UdpHandler)
+    with ExitStack() as owned:
+        pair,error = _try_ephemeral_pair(host,tcp_spec,udp_spec,owned)
+        if pair is None and _windows_collision(error):
+            # Windows keeps independent dynamic TCP/UDP pools. If all TCP
+            # candidates collide, ask the UDP allocator instead. Only explicit
+            # Winsock collision codes qualify; a first-bind or unrelated
+            # permission failure still propagates immediately.
+            pair,error = _try_ephemeral_pair(host,udp_spec,tcp_spec,owned)
+            if pair is not None:
+                pair = pair[::-1]
+        if pair is None:
+            raise error
+        tcp,udp = pair
+        tcp.server_activate()
+        udp.server_activate()
+        yield tcp,udp
 
 
 @contextmanager

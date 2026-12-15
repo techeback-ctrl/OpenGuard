@@ -269,10 +269,13 @@ def test_persistent_windows_access_denial_is_bounded_and_never_publishes(monkeyp
     with pytest.raises(PermissionError) as error:
         with bound_listeners(Resolver().handle, host=host):
             pytest.fail("partial listener published")
-    assert error.value is original and len(tried) == listener.EPHEMERAL_ATTEMPTS
-    # A rejected UDP port need not become available: the OS or another
-    # owner may still reserve it. Verify our actual handles were closed.
-    assert len(opened) == 2 * len(tried)
+    # Four second-bind collisions permit one reverse-direction first bind.
+    # This fixture denies that first UDP bind too; never retry genuine
+    # first-bind denial, change privileges or publish any partial pair.
+    n = listener.EPHEMERAL_ATTEMPTS
+    assert error.value is original and len(tried) == n + 1
+    assert tried[-1] == (host, 0)
+    assert len(opened) == 2 * n + 1
     assert all(sock.fileno() == -1 for sock in opened)
 
 

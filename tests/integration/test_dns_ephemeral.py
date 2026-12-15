@@ -55,7 +55,8 @@ def test_exhausted_tcp_candidates_switch_to_udp_selection(monkeypatch, host, cod
             for tcp in (False, True):
                 assert ask(pair.endpoint, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
     except OSError as error:
-        if getattr(error, "winerror", None) == code and not dynamic_udp:
+        if (getattr(error, "winerror", None) == code and not dynamic_udp
+                and len(rejected) == listener.EPHEMERAL_ATTEMPTS):
             pytest.fail("RED: exhausted TCP candidates never switch to UDP-first selection", pytrace=False)
         raise
     assert all(sock.fileno() == -1 for sock in opened)
@@ -92,7 +93,7 @@ def test_both_selection_directions_exhaust_without_leaks(monkeypatch, host):
 
 
 def test_activation_failure_rolls_back_both_bound_sockets(monkeypatch):
-    opened = []
+    opened, activations = [], []
 
     def track(bind):
         def wrapped(server):
@@ -105,13 +106,14 @@ def test_activation_failure_rolls_back_both_bound_sockets(monkeypatch):
     error = windows_bind_error(10013)
 
     def failed_activation(server):
+        activations.append(server.socket)
         raise error
 
     monkeypatch.setattr(listener.LabTCP, "server_activate", failed_activation)
     with pytest.raises(PermissionError) as result:
         with listener.bound_listeners(Resolver().handle):
             pytest.fail("failed activation published")
-    assert result.value is error and len(opened) == 2
+    assert result.value is error and len(activations) == 1 and len(opened) >= 2
     assert all(sock.fileno() == -1 for sock in opened)
 
 
