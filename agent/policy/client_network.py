@@ -102,9 +102,13 @@ class NetworkLease:
         if failed:
             raise RecoveryRequired("owned restoration incomplete; preserve foreign state")
 
-    def recover(self):
-        """Explicit local admin recovery using the same pre-recorded plan."""
-        self._owned = list(self.plan.changes)
+    def recover(self, attempted=None):
+        """Explicit recovery of operations recorded before native mutation."""
+        keys = tuple(item.key for item in self.plan.changes)
+        selected = keys if attempted is None else tuple(attempted)
+        if len(set(selected)) != len(selected) or any(key not in keys for key in selected):
+            raise ValueError("unknown recovery operation")
+        self._owned = [item for item in self.plan.changes if item.key in selected]
         self.close()
 
     def _activate(self, live):
