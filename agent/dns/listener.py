@@ -67,9 +67,28 @@ class LabUDP6(LabUDP):
     address_family = socket.AF_INET6
 
 
-def validate_bind(host,port):
+def _require_client_listener():
+    """Fixed port only for an explicitly enabled isolated Client admin fixture."""
+    if (sys.platform != "win32" or os.getenv("GITHUB_ACTIONS") == "true"
+            or os.getenv("OGK_CLIENT_NETWORK_LAB") != "1"):
+        raise ValueError("explicit isolated Windows Client listener required")
+    import ctypes
+
+    version = sys.getwindowsversion()
+    if version.major != 10 or version.product_type != 1 or not ctypes.windll.shell32.IsUserAnAdmin():
+        raise ValueError("Windows Client administrator required")
+
+
+def validate_bind(host,port,*,client_lab=False):
     if host not in ("127.0.0.1","::1") or type(port) is not int:
         raise ValueError("loopback-only DNS listener required")
+    if client_lab is True:
+        if port != 53:
+            raise ValueError("fixed Client DNS port required")
+        _require_client_listener()
+        return
+    if client_lab is not False:
+        raise ValueError("invalid listener scope")
     if port!=0 and not (port==53 and host=="127.0.0.1" and sys.platform=="win32"
             and os.getenv("GITHUB_ACTIONS")=="true" and os.getenv("OGK_WINDOWS_LAB")=="1"):
         raise ValueError("explicit disposable listener required")
@@ -173,8 +192,11 @@ def _socket_pair(host,port):
 
 
 @contextmanager
-def bound_listeners(resolve,*,host="127.0.0.1",port=0):
-    validate_bind(host,port)
+def bound_listeners(resolve,*,host="127.0.0.1",port=0,client_lab=False):
+    if client_lab is False:
+        validate_bind(host,port)
+    else:
+        validate_bind(host,port,client_lab=client_lab)
     with _socket_pair(host,port) as (tcp,udp):
         pair = ListenerPair(tcp,udp,resolve)
         try:
