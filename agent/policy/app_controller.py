@@ -116,6 +116,12 @@ class OwnedApplications:
                 entry.outcome = outcome
 
     def run(self, stop):
-        while not stop.is_set():
-            self.poll(lambda: not stop.is_set())
-            stop.wait(0.25)
+        try:
+            while not stop.is_set():
+                self.poll(lambda: not stop.is_set())
+                stop.wait(0.25)
+        finally:
+            # A registration belongs to this service lifetime only.
+            with self._lock:
+                for entry in self._entries:
+                    entry.active = False
