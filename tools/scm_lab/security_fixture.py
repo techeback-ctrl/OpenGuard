@@ -36,8 +36,15 @@ def workspace(sid):
         for probe in ("standard_probe.py","quota_probe.py","dns_probe.py"):
             shutil.copy2(Path(__file__).with_name(probe),path/probe)
         yield path
-    finally:
-        # SYSTEM private fixture state is removed by graceful service shutdown.
+    except BaseException as error:
+        # Preserve the primary acceptance error if protected state remains.
+        # Do not take ownership, change ACLs, or suppress cleanup failure.
+        try:
+            shutil.rmtree(path)
+        except OSError:
+            error.add_note("Runner cleanup failed; protected SCM fixture retained for inspection")
+        raise
+    else:
         shutil.rmtree(path)
 
 
