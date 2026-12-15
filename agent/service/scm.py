@@ -108,7 +108,7 @@ def forward_control(runtime,control,event_type,data):
     return 0
 
 
-def _run_service(service, factory, preflight):
+def _run_service(service, factory, preflight, abort_start=None):
     if service.stop.is_set():
         return
     if preflight is not None:
@@ -122,11 +122,13 @@ def _run_service(service, factory, preflight):
         try:
             if not service.stop.is_set():
                 service.runtime.run(service.stop, service.ready)
+            elif abort_start is not None:
+                abort_start(service.runtime)
         finally:
             service.runtime = None
 
 
-def service_class(runtime_factory, *, name="OpenGuardKidsLab", preflight=None):
+def service_class(runtime_factory, *, name="OpenGuardKidsLab", preflight=None, abort_start=None):
     import win32service
     import win32serviceutil
 
@@ -152,6 +154,6 @@ def service_class(runtime_factory, *, name="OpenGuardKidsLab", preflight=None):
             return forward_control(self.runtime,control,event_type,data)
 
         def SvcDoRun(self):
-            _run_service(self, runtime_factory, preflight)
+            _run_service(self, runtime_factory, preflight, abort_start)
 
     return OpenGuardService
