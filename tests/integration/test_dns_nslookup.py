@@ -8,8 +8,10 @@ import pytest
 
 from agent.dns.listener import bound_listeners
 from dns_fixture import dns_lab,ask
-from dnslib import RCODE
+from dnslib import QTYPE, RCODE
 from test_dns_service import assert_closed
+from agent.policy.domain_rules import DomainState
+from tools.windows_lab_dns import dns_watch, query_owned_resolver
 
 pytestmark = pytest.mark.skipif(sys.platform!="win32" or os.getenv("OGK_WINDOWS_LAB")!="1"
     or os.getenv("GITHUB_ACTIONS")!="true",reason="explicit hosted Windows DNS Lab")
@@ -50,3 +52,34 @@ def test_owned_port53_conflict_rollback_and_recovery():
             assert ask(endpoint,"ordinary.test",tcp=tcp).header.rcode==RCODE.NOERROR
     assert_closed(address)
     print("Owned port 53 conflict: partial TCP bind rolled back; UDP/TCP recovery and final release verified",flush=True)
+
+
+@pytest.mark.skipif(os.getenv("OGK_SCM_SECURITY_LAB") != "1", reason="explicit hosted adapter comparison")
+def test_native_resolver_policy_and_unchanged_adapter():
+    trace = []
+    with dns_watch("hosted") as baseline:
+        with dns_lab(trace=trace, port=53) as (endpoint, proxy, resolver, state):
+            baseline.check("installed")
+            for kind, tcp in (("A", False), ("AAAA", True)):
+                assert query_owned_resolver("ordinary.test", kind, tcp=tcp) == 0
+                qtype = getattr(QTYPE, kind)
+                assert ("ordinary.test.", qtype, tcp, RCODE.NOERROR) in trace
+            state[0] = DomainState(2, "restricted", ())
+            baseline.check("checked")
+            count = len(resolver.received)
+            trace.clear()
+            for kind, tcp in (("A", False), ("AAAA", True)):
+                query_owned_resolver("ordinary.test", kind, tcp=tcp)
+                assert ("ordinary.test.", getattr(QTYPE, kind), tcp, RCODE.REFUSED) in trace
+            assert len(resolver.received) == count
+            assert query_owned_resolver("school.test", "A") == 0
+            assert query_owned_resolver("ogk-server.test", "AAAA", tcp=True) == 0
+            assert ("school.test.", QTYPE.A, False, RCODE.NOERROR) in trace
+            assert ("ogk-server.test.", QTYPE.AAAA, True, RCODE.NOERROR) in trace
+            state[0] = DomainState(3, "allowed", ())
+            assert query_owned_resolver("ordinary.test", "A") == 0
+            assert ("ordinary.test.", QTYPE.A, False, RCODE.NOERROR) in trace
+            baseline.check("recovery")
+        assert_closed(endpoint)
+        baseline.check("stop")
+    print("Native explicit DNS resolver: UDP/TCP, NT6, policy recovery and unchanged adapter PASS", flush=True)
