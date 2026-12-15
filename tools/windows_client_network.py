@@ -22,6 +22,7 @@ from agent.dns.service import DnsService
 from agent.dns.wire import clean_query, exchange
 from agent.policy.client_network import NetworkLease, RecoveryRequired, Rule, make_plan
 from tools.windows_lab_dns import _system_directory
+from tools.windows_client_receipt import RecoveryReceipt
 
 CONFIRMATION = "ISOLATED-CLIENT-SNAPSHOT-AND-CONSOLE-RECOVERY"
 SCRIPT = Path(__file__).with_suffix(".ps1")
@@ -66,6 +67,7 @@ class WindowsClientBackend:
                 or type(program_hash) is not str or not re.fullmatch(r"[a-f0-9]{64}", program_hash)):
             raise ValueError("local child SID and trusted fixture hash required")
         self.plan, self.confirmation = plan, confirmation
+        self.receipt = None
         self.scope = dict(adapter=plan.adapter, run_id=plan.run_id,
                           child_sid=child_sid, program_hash=program_hash)
 
@@ -125,6 +127,12 @@ class WindowsClientBackend:
             raise ValueError("invalid native transition")
         if before == item.before and after == item.after and not resolver_ready():
             raise RecoveryRequired("NT6 resolver unavailable")
+        if self.receipt is None:
+            raise RecoveryRequired("protected recovery record required")
+        if before == item.before:
+            self.receipt.mark(item.key)
+        elif item.key not in self.receipt.attempted():
+            raise RecoveryRequired("unrecorded recovery operation")
         result = self._invoke("change", key=item.key, before=self._wire(before), after=self._wire(after))
         if self._decode(item, result) != after:
             raise RecoveryRequired("native read-back mismatch")
@@ -133,7 +141,10 @@ class WindowsClientBackend:
 def recover(plan, child_sid, program_hash, confirmation):
     """Explicit recovery with the pre-recorded plan; no fresh scope adoption."""
     backend = WindowsClientBackend(plan, child_sid, program_hash, confirmation)
-    NetworkLease(plan, backend).recover()
+    receipt = RecoveryReceipt(backend.scope, [item.key for item in plan.changes])
+    backend.receipt = receipt
+    NetworkLease(plan, backend).recover(receipt.attempted())
+    receipt.finish()
 
 
 class ClientNetworkSession:
@@ -185,15 +196,23 @@ def client_network_session(plan, child_sid, program_hash, confirmation, upstream
             ready.set()
 
     worker = threading.Thread(target=serve, name="ogk-client-network-lab")
+    receipt = None
     worker.start()
     try:
         if not ready.wait(5) or errors or stop.is_set():
             raise RecoveryRequired("Client resolver startup failed")
         backend.preflight()
+        if any(backend.read(item) != item.before for item in plan.changes):
+            raise RecoveryRequired("Client baseline unavailable")
+        candidate = RecoveryReceipt(backend.scope, [item.key for item in plan.changes])
+        candidate.begin()
+        backend.receipt = receipt = candidate
         yield ClientNetworkSession(lease, state, authorized, stop, errors)
     finally:
         try:
             lease.close()
+            if receipt is not None:
+                receipt.finish()
         finally:
             stop.set()
             worker.join(15)
