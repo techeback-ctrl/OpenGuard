@@ -534,6 +534,38 @@ jobs:
           $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
           if ($suite.tests -ne '8' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { throw 'All eight scoped enforcement tests must run and pass' }
           Write-Host 'Scoped native owned enforcement GREEN 8/8 (not Windows Client OS-wide enforcement)'
+      - name: Client adapter contract RED GREEN and native PowerShell syntax
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $base = 'ee13e218171584ab68d5b7092743b08995d639a8'
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'Adapter baseline unavailable' }
+          git restore --source=$base --worktree -- agent/policy/client_network.py
+          if ($LASTEXITCODE -ne 0) { throw 'Adapter baseline restore failed' }
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $log = Join-Path $env:RUNNER_TEMP 'ogk-client-adapter-red.log'
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_client_network_lease.py::test_authority_exception_releases_active_lease 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $body = Get-Content -Raw $log
+            if ($code -ne 1 -or $body -notmatch '1 failed' -or $body -notmatch 'RED: authority exception left restrictions active' -or $body -match 'ERROR at setup|ERROR at teardown') { throw 'Expected exact authority-loss RED' }
+          } finally {
+            git restore --source=HEAD --worktree -- agent/policy/client_network.py
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+          $tokens = $null
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'tools/windows_client_network.ps1').Path, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -ne 0) { throw 'Native adapter PowerShell syntax invalid' }
+          $xml = Join-Path $env:RUNNER_TEMP 'ogk-client-adapter-green.xml'
+          python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/unit/test_client_network_lease.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+          if ($suite.tests -ne '22' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { throw 'All Client adapter contract tests must execute and pass' }
+          Write-Host 'Client adapter contract GREEN 22/22; PowerShell parsed; no native mutation on Runner'
       - name: Authenticated command receipt and stale-close safety (five repetitions)
         if: matrix.suite == 'handover-b'
         shell: pwsh
