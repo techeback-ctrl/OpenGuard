@@ -46,7 +46,11 @@ class OwnedHttpsSession:
         try:
             self.connection.request("GET","/"+self.resource)
             reply = self.connection.getresponse()
-            return "connected",(reply.status,reply.read(4096))
+            payload = reply.status, reply.read(4096)
+            if self.state()!=state:
+                self.close()
+                return "policy_changed",None
+            return "connected",payload
         except OSError:
             self.close()
             raise
