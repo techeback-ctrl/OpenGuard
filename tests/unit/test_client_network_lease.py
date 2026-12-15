@@ -131,3 +131,87 @@ def test_fresh_activation_refuses_existing_state_even_if_identical():
 def test_invalid_or_ambiguous_identity(adapter, run):
     with pytest.raises(ValueError):
         implementation().make_plan(adapter, run)
+
+
+def test_authority_exception_releases_active_lease():
+    m, plan, backend = fixture()
+    initial = backend.values.copy()
+    lease = m.NetworkLease(plan, backend)
+    locked = domain_rules.DomainState(1, "restricted", ())
+    lease.reconcile(locked, lambda: True)
+
+    def unavailable():
+        raise OSError("synthetic scope failure")
+
+    with pytest.raises(OSError, match="scope failure"):
+        lease.reconcile(locked, unavailable)
+    assert backend.values == initial, "RED: authority exception left restrictions active"
+
+
+def test_failed_restore_cannot_be_reused_as_an_active_lease():
+    m, plan, backend = fixture()
+    lease = m.NetworkLease(plan, backend)
+    locked = domain_rules.DomainState(1, "restricted", ())
+    lease.reconcile(locked, lambda: True)
+    backend.values["dns6"] = ("2001:db8::99",)
+    with pytest.raises(m.RecoveryRequired):
+        lease.close()
+    assert lease.active
+    backend.values["dns6"] = plan.changes[1].after
+    with pytest.raises(m.RecoveryRequired):
+        lease.reconcile(locked, lambda: True)
+    assert not lease.active
+    assert all(backend.values[item.key] == item.before for item in plan.changes)
+
+
+def test_native_bridge_denies_hosted_and_wrong_confirmation(monkeypatch):
+    from tools import windows_client_network as native
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("OGK_CLIENT_NETWORK_LAB", "1")
+    with pytest.raises(PermissionError):
+        native.require_client_admin(native.CONFIRMATION)
+    monkeypatch.delenv("GITHUB_ACTIONS")
+    with pytest.raises(PermissionError):
+        native.require_client_admin("not-confirmed")
+
+
+def test_fixed_client_dns_never_enabled_by_default_or_on_hosted(monkeypatch):
+    from agent.dns import listener
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("OGK_CLIENT_NETWORK_LAB", "1")
+    with pytest.raises(ValueError):
+        listener.validate_bind("::1", 53)
+    with pytest.raises(ValueError):
+        listener.validate_bind("127.0.0.1", 53, client_lab=True)
+    with pytest.raises(ValueError):
+        listener.validate_bind("0.0.0.0", 53, client_lab=True)
+
+
+def test_native_bridge_only_transitions_exact_plan_and_checks_readback(monkeypatch):
+    from tools import windows_client_network as native
+    m, plan, _ = fixture()
+    monkeypatch.setattr(native, "require_client_admin", lambda _: None)
+    monkeypatch.setattr(native, "resolver_ready", lambda: True)
+    backend = native.WindowsClientBackend(plan, "S-1-5-21-1-2-3-1001",
+                                          "a"*64, native.CONFIRMATION)
+    calls = []
+
+    def invoke(action, **fields):
+        calls.append((action, fields))
+        return {"value": ["127.0.0.1"]}
+
+    monkeypatch.setattr(backend, "_invoke", invoke)
+    item = plan.changes[0]
+    backend.change(item, item.before, item.after)
+    assert calls == [("change", {"key": "dns4", "before": item.before, "after": item.after})]
+    with pytest.raises(ValueError):
+        backend.change(item, item.before, ("192.0.2.99",))
+    with pytest.raises(ValueError):
+        backend.read(replace(item, key="unowned"))
+    monkeypatch.setattr(native, "resolver_ready", lambda: False)
+    with pytest.raises(m.RecoveryRequired, match="NT6"):
+        backend.change(item, item.before, item.after)
+    monkeypatch.setattr(backend, "_invoke", lambda *_args, **_kwargs: {"value": ["192.0.2.53"]})
+    backend.change(item, item.after, item.before)  # release must not depend on resolver health
