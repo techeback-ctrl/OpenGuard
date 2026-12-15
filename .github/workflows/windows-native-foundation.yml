@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 10
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.13'
@@ -506,6 +506,34 @@ jobs:
           # Its exact revocation browser case remains in the full Linux regression.
           python -m tools.windows_lab_pytest -vv -ra --tb=short --show-capture=no --durations=15 tests/integration/test_audit_pagination.py tests/integration/test_child_view_freshness.py tests/integration/test_child_consent.py tests/integration/test_consent_reconnect.py tests/integration/test_consent_retention.py tests/integration/test_control_consent.py tests/integration/test_core_preflight.py tests/integration/test_core_server_bundle.py tests/integration/test_core_storage_restart.py tests/integration/test_device_revocation.py tests/integration/test_event_key_continuity.py tests/integration/test_lan_scm_adapter.py --deselect=tests/integration/test_device_revocation.py::test_mobile_parent_confirms_the_exact_device_and_audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native owned application and network transition RED GREEN
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $base = '6cd186c4293f4f5c4bee6d4b83e35624e22c6171'
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'Native enforcement baseline unavailable' }
+          git restore --source=$base --worktree -- tools/app_lab/owned.py tools/dns_lab/session.py
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $log = Join-Path $env:RUNNER_TEMP 'ogk-owned-enforcement-red.log'
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_app_rules.py::test_owned_launch_rechecks_policy_after_process_start tests/integration/test_dns_existing_session.py::test_owned_https_drops_response_if_lock_commits_during_request 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $body = Get-Content -Raw $log
+            if ($code -ne 1 -or $body -notmatch '2 failed' -or $body -notmatch 'RED: stale launch admission' -or $body -notmatch 'RED: stale HTTPS response delivered' -or $body -match 'ERROR at setup|ERROR at teardown') { throw 'Expected two specific transition RED assertions' }
+          } finally {
+            git restore --source=HEAD --worktree -- tools/app_lab/owned.py tools/dns_lab/session.py
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+          $xml = Join-Path $env:RUNNER_TEMP 'ogk-owned-enforcement-green.xml'
+          python -m tools.windows_lab_pytest -q -s --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/unit/test_app_rules.py::test_owned_application_supervisor_only_reconciles_registered_targets tests/unit/test_app_rules.py::test_owned_application_rechecks_registration_after_slow_probe tests/unit/test_app_rules.py::test_owned_launch_rechecks_policy_after_process_start tests/integration/test_dns_service.py::test_dual_stack_service_shares_policy_and_closes_all_sockets tests/integration/test_dns_service.py::test_dual_stack_failure_never_publishes_partial_readiness tests/integration/test_dns_existing_session.py::test_owned_https_drops_response_if_lock_commits_during_request tests/integration/test_dns_network.py::test_owned_dot_route_and_dns_only_boundary tests/integration/test_windows_app_lab.py::test_service_supervises_owned_windows_and_keeps_nt6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+          if ($suite.tests -ne '8' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { throw 'All eight scoped enforcement tests must run and pass' }
+          Write-Host 'Scoped native owned enforcement GREEN 8/8 (not Windows Client OS-wide enforcement)'
       - name: Authenticated command receipt and stale-close safety (five repetitions)
         if: matrix.suite == 'handover-b'
         shell: pwsh
