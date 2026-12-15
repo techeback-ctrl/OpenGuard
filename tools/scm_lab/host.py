@@ -18,6 +18,7 @@ from agent.storage.acl import SYSTEM, current_sid, private_directory, verify_pri
 from agent.storage.keys import load_key
 from agent.storage.crypto import protect_key
 from tools.scm_lab.live_runtime import live_runtime, validate_network
+from tools.scm_lab.quota_runtime import confirm_startup
 from tools.scm_lab.product_runtime import product_runtime,validate_product_network
 from tools.windows_lab_pytest import guard
 from agent.sync.outbox import Outbox
@@ -43,10 +44,42 @@ class OfflineSync:
         return "stopped"
 
 
+def publish_receipt(path, value):
+    """The fixture directory already admits only the runner and SYSTEM."""
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(value, encoding="ascii")
+    temporary.replace(path)
+
+
+class FixtureReady:
+    """A listener-ready receipt, not an authorization or quota grant."""
+    def __init__(self, event, receipt):
+        self.event, self.receipt = event, receipt
+
+    def set(self):
+        publish_receipt(self.receipt, "ready")
+        self.event.set()
+
+
 class FixtureRuntime:
     def __init__(self,root,config):
         self.config = config
         self.state = private_directory(root/"service-state")
+        try:
+            if self.quota_lab:
+                for name in ("quota-ready", "quota-ready.tmp", "quota-failure", "quota-failure.tmp"):
+                    (root / name).unlink(missing_ok=True)
+            self._compose(root, config)
+        except Exception as error:
+            self._failed("bootstrap", error)
+            self._cleanup_after_error(error)
+            raise
+
+    @property
+    def quota_lab(self):
+        return self.config.get("network", {}).get("quota_lab") is True
+
+    def _compose(self, root, config):
         if config["marker"]==PRODUCT_MARKER:
             self.runtime=product_runtime(root,self.state,config)
             return
@@ -74,16 +107,48 @@ class FixtureRuntime:
     def on_power_event(self,event):
         self.runtime.on_power_event(event)
 
-    def run(self,stop,ready):
+    def _failed(self, stage, error):
+        if self.quota_lab:
+            try:
+                publish_receipt(self.state.parent / "quota-failure", stage)
+            except OSError:
+                error.add_note("SCM fixture failure receipt unavailable")
+
+    def _cleanup_after_error(self, error):
         try:
-            return self.runtime.run(stop,ready)
-        finally:
-            if self.config.get("network",{}).get("dns_lab_port") is not None:
-                (self.state.parent.parent/"dns-endpoint.json").unlink(missing_ok=True)
-                (self.state.parent.parent/"dns-endpoint.tmp").unlink(missing_ok=True)
-            if self.config["cleanup"]:
-                verify_private(self.state,SYSTEM,directory=True)
-                shutil.rmtree(self.state)
+            self.cleanup()
+        except Exception:
+            error.add_note("SCM fixture secure cleanup failed; protected state retained")
+
+    def cleanup(self):
+        if self.quota_lab:
+            for name in ("quota-ready", "quota-ready.tmp", "quota-failure.tmp"):
+                (self.state.parent / name).unlink(missing_ok=True)
+        if self.config.get("network", {}).get("dns_lab_port") is not None:
+            (self.state.parent.parent / "dns-endpoint.json").unlink(missing_ok=True)
+            (self.state.parent.parent / "dns-endpoint.tmp").unlink(missing_ok=True)
+        if self.config["cleanup"] and self.state.exists():
+            verify_private(self.state, SYSTEM, directory=True)
+            shutil.rmtree(self.state)
+
+    def run(self, stop, ready):
+        stage = "policy"
+        try:
+            if self.quota_lab:
+                if not confirm_startup(self.runtime.quota, self.config["network"], stop):
+                    if stop.is_set():
+                        self.cleanup()
+                        return "stopped"
+                    raise RuntimeError("authenticated SCM quota startup unavailable")
+                ready = FixtureReady(ready, self.state.parent / "quota-ready")
+            stage = "runtime"
+            result = self.runtime.run(stop, ready)
+        except Exception as error:
+            self._failed(stage, error)
+            self._cleanup_after_error(error)
+            raise
+        self.cleanup()
+        return result
 
 
 def read_fixture(path):
@@ -122,7 +187,8 @@ def main():
     path = Path(sys.argv[2])
     sys.addaudithook(guard)
     config = read_fixture(path)
-    cls = service_class(lambda:FixtureRuntime(path.parent,config))
+    cls = service_class(lambda:FixtureRuntime(path.parent,config),
+                        abort_start=lambda runtime: runtime.cleanup())
     cls._svc_name_ = config["name"]
     servicemanager.Initialize()
     servicemanager.PrepareToHostSingle(cls)
