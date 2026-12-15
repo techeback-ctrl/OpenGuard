@@ -131,3 +131,38 @@ def test_wss_safe_lock_and_unlock_owned_apps(lab,endpoint,tmp_path,window):
             with admitted_window(controller) as (outcome,reopened):
                 assert outcome.state=="not_restricted" and reopened is not None
                 assert reopened.running() and safe.running() and outside.running()
+
+
+def test_service_supervises_owned_windows_and_keeps_nt6(lab, endpoint, tmp_path, window):
+    with own_created_objects():
+        device, name, quota, service = compose_service(lab, endpoint, tmp_path)
+        with running(service), owned_window() as ordinary, owned_window("school") as school, owned_window("unknown") as outside:
+            client = QuotaPipeClient(name + "-quota", os.getpid())
+            panel = QuotaPanel(window, client.observe, VisibleLabSignal(window.winfo_id()))
+            notice = ExplanationPanel(window)
+            panel.frame.pack(fill="x")
+            notice.frame.pack(fill="x")
+            try:
+                wait_ui(window, lambda: quota.eligible() and panel.view["mode"] == "allowed",
+                        stage="owned supervisor ready")
+                with service.lab_watch_application(ordinary.identity, ordinary) as watched, service.lab_watch_application(school.identity, school):
+                    assert ordinary.running() and school.running() and outside.running()
+                    issue_command(lab, endpoint, device, window, panel, quota, "lock", "manual")
+                    wait_ui(window, lambda: watched.outcome is not None,
+                            stage="automatic registered app close")
+                    assert watched.outcome.state == "closed" and watched.outcome.reason == "manual"
+                    assert ordinary.process.poll() == 0 and school.running() and outside.running()
+                    notice.show(watched.outcome)
+                    assert "đã đóng" in notice.heading.cget("text")
+                    assert "phụ huynh" in notice.author.cget("text")
+                    issue_command(lab, endpoint, device, window, panel, quota, "add15", "manual")
+                    assert quota.runtime.engine.journal.state()["bonus_sec"] == 900
+                    assert service.lab_application_admission(ordinary.identity).state == "launch_denied"
+                    issue_command(lab, endpoint, device, window, panel, quota, "unlock", "quota_available")
+                    with admitted_window(service.app_controller) as (outcome, fresh):
+                        assert outcome.state == "not_restricted" and fresh is not None and fresh.running()
+                    assert school.running() and outside.running()
+                print("Owned native supervision: LOCK exit, ADD15, UNLOCK launch and NT6 PASS", flush=True)
+            finally:
+                notice.frame.destroy()
+                panel.frame.destroy()
