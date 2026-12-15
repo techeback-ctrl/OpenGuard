@@ -140,6 +140,50 @@ jobs:
           }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+      - name: WSS timeout authorization RED and GREEN
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $base = 'ea6b7c85ba41b8e29666f0559467671b121ea6eb'
+          git fetch --no-tags --depth=1 origin $base
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git restore --source=$base --worktree -- server/command_channel.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          try {
+            $log = Join-Path $env:RUNNER_TEMP 'wss-timeout-red.log'
+            $PSNativeCommandUseErrorActionPreference = $false
+            python -m tools.windows_lab_pytest -q --tb=short --no-showlocals --show-capture=no tests/unit/test_command_channel_responsiveness.py::test_timeout_rechecks_identity_off_owner_and_preserves_close_code 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $message = Get-Content -Raw $log
+            if ($code -ne 1 -or $message -notmatch '1 failed' -or $message -notmatch 'timeout identity blocks ASGI owner' -or $message -match 'ERROR at setup|ERROR at teardown') { throw 'Expected specifically diagnosed timeout authorization RED' }
+          } finally {
+            git restore --source=HEAD --worktree -- server/command_channel.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m tools.windows_lab_pytest -vv --tb=short --no-showlocals --show-capture=no tests/unit/test_command_channel_responsiveness.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Five independent WSS restart and Activity Report acceptance repetitions
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $cases = @(
+            'tests/integration/test_product_lan.py::test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine',
+            'tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss'
+          )
+          for ($iteration = 1; $iteration -le 5; $iteration++) {
+            for ($index = 0; $index -lt $cases.Count; $index++) {
+              $xml = Join-Path $env:RUNNER_TEMP "ogk-final-$iteration-$index.xml"
+              Write-Host "Independent runtime acceptance $iteration/5 : $($cases[$index])"
+              python -m tools.windows_lab_pytest -vv -ra --tb=short --no-showlocals --show-capture=no --capture=tee-sys --junitxml $xml $cases[$index]
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              if (-not (Test-Path $xml)) { throw 'Missing test receipt' }
+              $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+              if ($suite.tests -ne '1' -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'Expected exactly one executed passing test' }
+              Write-Host 'Independent runtime acceptance PASS (not skipped)'
+            }
+          }
       - name: Remote unlock GREEN and repeated real Windows integration
         if: matrix.suite == 'recovery'
         shell: pwsh
