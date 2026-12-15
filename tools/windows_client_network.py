@@ -121,6 +121,12 @@ class WindowsClientBackend:
         self._item(item)
         return self._decode(item, self._invoke("read", key=item.key))
 
+    def restored(self, item):
+        self._item(item)
+        if self.receipt is None:
+            raise RecoveryRequired("protected recovery record required")
+        self.receipt.clear(item.key)
+
     def change(self, item, before, after):
         self._item(item)
         if (before, after) not in ((item.before, item.after), (item.after, item.before)):
