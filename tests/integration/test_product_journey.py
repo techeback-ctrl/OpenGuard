@@ -146,11 +146,13 @@ def check_access(service, web, mode):
     assert service.quota.domain_state().mode == mode
     assert service.quota.application_decision(APP).mode == ("block" if restricted else "allow")
     assert service.quota.application_decision(replace(APP, role="school")).mode == "exempt"
-    for tcp in (False, True):
-        assert ask(service.dns.endpoint, "ordinary.test", tcp=tcp).header.rcode == (
-            RCODE.REFUSED if restricted else RCODE.NOERROR)
-        assert ask(service.dns.endpoint, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
-        assert ask(service.dns.endpoint, "game.test", tcp=tcp).header.rcode == RCODE.REFUSED
+    assert {address[0] for address in service.dns.endpoints} == {"127.0.0.1", "::1"}
+    for address in service.dns.endpoints:
+        for tcp in (False, True):
+            assert ask(address, "ordinary.test", tcp=tcp).header.rcode == (
+                RCODE.REFUSED if restricted else RCODE.NOERROR)
+            assert ask(address, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
+            assert ask(address, "game.test", tcp=tcp).header.rcode == RCODE.REFUSED
     assert web.request()[0] == ("denied_policy" if restricted else "connected")
 
 
@@ -301,12 +303,15 @@ def test_single_core_from_enrollment_to_restored_access_and_consistent_history(j
             assert core.agent_ready.wait(5)
             service = core.runtime
             endpoint = service.dns.endpoint
+            endpoints = service.dns.endpoints
             with closing(OwnedHttpsSession(web, endpoint, service.quota.domain_state,
                                            "ordinary", synthetic=True)) as session:
                 exercise(journey, session)
         assert core.phase == "stopped" and not service.running.is_set()
         assert service.dns.endpoint is None and not service.dns.proxy.cache.entries
-        assert_closed(endpoint)
+        assert service.dns.endpoints == ()
+        for address in endpoints:
+            assert_closed(address)
     assert {row[0] for row in resolver.received} == {"ordinary.test", "school.test"}
 
 
