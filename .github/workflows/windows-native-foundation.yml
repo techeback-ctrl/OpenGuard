@@ -506,6 +506,21 @@ jobs:
           # Its exact revocation browser case remains in the full Linux regression.
           python -m tools.windows_lab_pytest -vv -ra --tb=short --show-capture=no --durations=15 tests/integration/test_audit_pagination.py tests/integration/test_child_view_freshness.py tests/integration/test_child_consent.py tests/integration/test_consent_reconnect.py tests/integration/test_consent_retention.py tests/integration/test_control_consent.py tests/integration/test_core_preflight.py tests/integration/test_core_server_bundle.py tests/integration/test_core_storage_restart.py tests/integration/test_device_revocation.py tests/integration/test_event_key_continuity.py tests/integration/test_lan_scm_adapter.py --deselect=tests/integration/test_device_revocation.py::test_mobile_parent_confirms_the_exact_device_and_audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Authenticated command receipt and stale-close safety (five repetitions)
+        if: matrix.suite == 'handover-b'
+        shell: pwsh
+        run: |
+          $failed = $false
+          for ($iteration = 1; $iteration -le 5; $iteration++) {
+            $xml = Join-Path $env:RUNNER_TEMP "ogk-command-receipt-$iteration.xml"
+            Remove-Item -LiteralPath $xml -ErrorAction SilentlyContinue
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_product_journey.py::test_service_rechecks_before_owned_close
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $xml)) { $failed = $true; continue }
+            $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+            if ($suite.tests -ne '3' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { $failed = $true; continue }
+            Write-Host "Authenticated command receipt and stale-close safety $iteration/5 PASS"
+          }
+          if ($failed) { exit 1 }
       - name: Handover b regression
         if: matrix.suite == 'handover-b'
         shell: pwsh
