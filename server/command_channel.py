@@ -80,6 +80,7 @@ def register_command_channel(app, commands):
         except WebSocketDisconnect:
             return
         except asyncio.TimeoutError:
-            await ws.close(code=1008 if commands.identity(token) is None else 1013)
+            identity = await run_in_threadpool(commands.identity, token)
+            await ws.close(code=1008 if identity is None else 1013)
         except (ValueError, KeyError, TypeError):
             await ws.close(code=1008)
