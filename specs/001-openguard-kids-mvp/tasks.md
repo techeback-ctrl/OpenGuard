@@ -16,7 +16,7 @@ Mốc đã đối chiếu: [5ac3fd3](https://github.com/techeback-ctrl/OpenGuard
 | T086–T087 | OPEN; Release Candidate ứng viên có CI Lab | Full Regression All Green, Windows 10/11, Spec Kit, báo cáo/video và nghiệm thu cuối |
 | T088–T090 | DEFERRED | SHOULD/BONUS chỉ sau mọi MUST |
 
-### Giai đoạn 1 — Final SCM Quota Readiness & Secure Cleanup Closure (IN PROGRESS)
+### Giai đoạn 1 — Final SCM Quota Readiness & Secure Cleanup Closure (HISTORICAL CANDIDATE)
 
 Không tạo task ID mới. Ánh xạ T009/T020, T016/T027, T031/T037, T033/T039, T035/T041, T055/T063, T059/T067, T060/T068, T086.
 
@@ -24,7 +24,7 @@ Không tạo task ID mới. Ánh xạ T009/T020, T016/T027, T031/T037, T033/T039
 - Đã bổ sung [native negative control](../../tests/integration/test_scm_quota.py), [regression unit](../../tests/unit/test_scm_quota_readiness.py) và [SCM workflow](../../.github/workflows/windows-scm-lab.yml) với 10 lần độc lập; chưa xác nhận GREEN ở mốc tài liệu này.
 - Chưa đóng: nguyên nhân gốc Stage 34 chưa được xác minh thực nghiệm trên candidate; kiểm tra RED/GREEN, lỗi khởi tạo thật, 10/10 SCM, DNS socket 100/100, Runtime Acceptance 25/25, SCM DNS/product và tất cả workflow thành công trên cùng SHA. Không giảm điều kiện ACL/DPAPI hoặc consent/NT6.
 
-### Final SCM Regression & Command Receipt Closure — 15-12-2026 (IN PROGRESS)
+### Final SCM Regression & Command Receipt Closure — 15-12-2026 (CI LAB PASS; history below)
 
 Bằng chứng tại [c1f1eb6](https://github.com/techeback-ctrl/OpenGuard/commit/c1f1eb64ed696b38c7b7dc4856ad962ef7b72052): [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49496291582) 1982 passed, 1 failed, 38 skipped; [Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49496291602) 5/7 nhóm PASS; [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49496291585) RED 2/2 đúng lỗi, GREEN 15/16; [Release Candidate](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49496291577) PASS 3/3 job. DNS socket 100/100 và Runtime Acceptance 25/25 đã đạt tại mốc này, cần chạy lại trên SHA cuối. SCM quota 0/10 vì bước GREEN lỗi, chưa xác nhận Stage 34.
 
@@ -33,7 +33,25 @@ Bằng chứng tại [c1f1eb6](https://github.com/techeback-ctrl/OpenGuard/commi
 - [d8d12ad](https://github.com/techeback-ctrl/OpenGuard/commit/d8d12ad26216dbe12d70b9bba21feab47b4b0f1e): giữ matrix 7 nhóm, bổ sung 5 lượt độc lập (3 tình huống mỗi lượt) cho receipt/stale-close; giữ nguyên các gate 100 DNS, 25 Runtime và 10 SCM.
 - Chờ bằng chứng trên commit mới: GREEN 16/16, negative control khởi tạo LocalSystem, SCM quota 10/10, receipt/stale-close 5/5, DNS 100/100, Runtime 25/25, SCM DNS/product, Full Regression và CI 4/4. Không đóng task/AC hoặc chuyển sang Giai đoạn 2 nếu gate chưa đạt.
 
-### Giai đoạn 2 — Native Application & Network Enforcement (NEXT sau Giai đoạn 1)
+### Giai đoạn 1 — CI Lab closure đã xác minh
+
+Commit [6cd186c](https://github.com/techeback-ctrl/OpenGuard/commit/6cd186c4293f4f5c4bee6d4b83e35624e22c6171), ngày 15-12-2026: [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020088) 1983 PASS / 38 SKIP / 0 FAIL; [Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020042) 7/7 nhóm PASS, DNS socket 100/100 (50 IPv4, 50 IPv6), 25 runtime (5 WSS restart, 10 Activity Report, 10 stopwatch), receipt/stale-close 15/15; [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506019927) RED 2/2 đúng kỳ vọng, GREEN 16/16, quota 10/10, failed-start cleanup, DNS restart/crash recovery và product bootstrap PASS; [Release Candidate](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020836) 3/3 job PASS. CI 4/4. Stage 34 không tái diễn trong 10 lượt; không khẳng định đã chứng minh mọi nguyên nhân gốc. Đóng giai đoạn CI Lab, không đóng AC Windows Client, không coi SKIP là PASS.
+
+### Giai đoạn 2 — Native Application & Network Enforcement (IN PROGRESS)
+
+Ánh xạ T030/T036, T043–T053, T058/T066, T086, FR/AC-006, 021–025. Mốc code ứng viên từ 6cd186c; kết quả mới chờ CI trên SHA nghiệm thu.
+
+| Phạm vi | Code/test ứng viên | Gate còn mở |
+|---|---|---|
+| Managed application | [a2ecf67](https://github.com/techeback-ctrl/OpenGuard/commit/a2ecf67a3addb7f7c57d0e6ddd6fc8282dfcb831), [897c40f](https://github.com/techeback-ctrl/OpenGuard/commit/897c40f500432cdd1dd432cb68bdff327f17b05a): registry tạm thời và Service worker; [11cdb9c](https://github.com/techeback-ctrl/OpenGuard/commit/11cdb9ca0c8af923452b7aa6ee5ae178d60ca62c) recheck khi khởi chạy | Windows hosted: tiến trình cửa sổ Lab được đăng ký, thực sự thoát, NT6 và out-of-scope không ảnh hưởng; chưa quản lý ứng dụng bất kỳ toàn máy |
+| Network | [88bbf56](https://github.com/techeback-ctrl/OpenGuard/commit/88bbf56353748a8c7dd81b94381f39638613b01e), [225ac3c](https://github.com/techeback-ctrl/OpenGuard/commit/225ac3c0d480a231898501ae4b3177942dbf3c09): IPv4/IPv6 loopback, chung policy/cache, atomic readiness và giải phóng cả hai listener; [f4f2544](https://github.com/techeback-ctrl/OpenGuard/commit/f4f2544df5dca2c13ccec60f2a2d63140ed785ff): loại phản hồi HTTPS cũ sau đổi policy | Native socket và kết nối Lab sở hữu; chưa WFP/Firewall hoặc kết nối OS-wide |
+| Direct IP/DoH/DoT | [cc34267](https://github.com/techeback-ctrl/OpenGuard/commit/cc34267d8551dca03ceca815d44e2dd9366a7beb), [4636d8c](https://github.com/techeback-ctrl/OpenGuard/commit/4636d8c961048cdb9df651428c7d4b406501bcb1): route Lab và TLS DNS framing loopback với negative control | Không tuyên bố DNS-only ngăn mọi truy cập ngoài DNS |
+| DNS adapter | [06caac5](https://github.com/techeback-ctrl/OpenGuard/commit/06caac55671b7902d723007280fd6cacd2703485), [a0c59e0](https://github.com/techeback-ctrl/OpenGuard/commit/a0c59e0c4cdb9cbd04f4b5997c06e396430d31c4): native nslookup system executable, cố định resolver 127.0.0.1:53, UDP/TCP, đối chiếu adapter read-only trước/sau | Chưa thay đổi Windows DNS adapter, chưa restore DHCP/static settings thật; cần VM Client được phép có snapshot và phục hồi admin độc lập |
+| CI | [0460a43](https://github.com/techeback-ctrl/OpenGuard/commit/0460a434b1669f7b129da249924748000a8c3c15), [74441a0](https://github.com/techeback-ctrl/OpenGuard/commit/74441a0216b1bce45f393a89b8ffb9e3677d4894): hai RED đối chứng, tám GREEN bắt buộc và native resolver không skip | Chờ chạy; giữ SCM 10/10, DNS socket 100/100, runtime 25/25, receipt 15/15 và Full CI 4/4 |
+
+Không thêm IPC điều khiển PID, không quyền mới, không can thiệp tiến trình ngoài registry, không đổi DNS/Firewall/registry/adapter máy Runner. [Lab safety](../../docs/lab-safety.md) vẫn áp dụng. Các ca Native Windows Client OS-wide và rollback cấu hình thực tế còn BLOCKED vì chưa có VM Windows 10/11 x64 được xác minh. T043–T053 và T086 chưa đủ bằng chứng đóng; không phát sinh task ID hoặc vòng duyệt thiết kế.
+
+### Phạm vi nghiệm thu Giai đoạn 2 (tiếp tục sau CI)
 
 T030/T036, T043–T053, T058/T066, T086. Phạm vi chỉ Windows 10/11 x64 Lab được phép, tài khoản Standard User và ứng dụng/mạng được quản lý; không triển khai trên máy thật chưa được cấp quyền. Bổ sung kiểm thử/khắc phục adapter ứng dụng và mạng thực tế, ngoại lệ NT6, ứng dụng đang mở/mở mới, kết nối đang mở/mới, DNS và các đường truy cập ngoài DNS, restore cấu hình do OGK sở hữu. Không coi AppController hợp tác hoặc DNS listener loopback là kiểm soát OS-wide đã nghiệm thu.
 
