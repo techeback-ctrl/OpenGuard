@@ -1,6 +1,8 @@
 """Actual HTTPS keep-alive with a cooperative owned connection and negative control."""
 import http.client
 
+from fastapi import FastAPI, Response
+
 from agent.policy.domain_rules import DomainState
 from tools.dns_lab.session import OwnedHttpsSession
 from tools.lab_tls import generate
@@ -37,3 +39,23 @@ def test_owned_connections_reconcile_without_interfering_with_other_connections(
                 school.close()
                 raw.close()
     print("Owned TLS session closed on reconciliation; safety and independent connection remained",flush=True)
+
+
+def test_owned_https_drops_response_if_lock_commits_during_request(tmp_path):
+    state = [DomainState(1, "allowed", ())]
+    app = FastAPI()
+
+    @app.get("/ordinary")
+    def ordinary():
+        state[0] = DomainState(2, "restricted", ())
+        return Response("synthetic in-flight response")
+
+    with dns_lab(provider=lambda: state[0]) as (dns, proxy, resolver, _):
+        with tls_endpoint(app, generate(tmp_path / "inflight")) as endpoint:
+            owned = OwnedHttpsSession(endpoint, dns, lambda: state[0], "ordinary", synthetic=True)
+            try:
+                assert owned.request() == ("policy_changed", None), "RED: stale HTTPS response delivered"
+                assert owned.connection is None
+                assert owned.request() == ("denied_policy", None)
+            finally:
+                owned.close()
