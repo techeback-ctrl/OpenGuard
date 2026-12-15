@@ -79,3 +79,41 @@ def test_resume_offer_and_ack_storage_are_off_asgi_owner(monkeypatch):
         assert [message["type"] for message in sent] == ["resumed", "command", "confirmed"]
 
     asyncio.run(scenario())
+
+
+def test_timeout_rechecks_identity_off_owner_and_preserves_close_code(monkeypatch):
+    async def scenario(valid):
+        owner = threading.get_ident()
+        calls, closed, sent = [], [], []
+
+        def identity(_):
+            assert threading.get_ident() != owner, "timeout identity blocks ASGI owner"
+            calls.append("identity")
+            return {"device_id": "synthetic"} if len(calls) == 1 or valid else None
+
+        async def accept():
+            sent.append("accepted")
+
+        async def send(value):
+            sent.append(value["type"])
+
+        async def close(*, code):
+            closed.append(code)
+
+        async def timed_out(*_):
+            raise asyncio.TimeoutError
+
+        app = FastAPI()
+        channel.register_command_channel(app, SimpleNamespace(identity=identity))
+        route = next(r.endpoint for r in app.routes if r.path == "/commands")
+        monkeypatch.setattr(channel, "bearer", lambda _: "synthetic")
+        monkeypatch.setattr(channel, "serve", timed_out)
+        ws = SimpleNamespace(url=SimpleNamespace(scheme="wss", query=""),
+                             accept=accept, send_json=send, close=close)
+        await route(ws)
+        assert calls == ["identity", "identity"]
+        assert sent == ["accepted", "command_session"]
+        assert closed == [1013 if valid else 1008]
+
+    for valid in (True, False):
+        asyncio.run(scenario(valid))
