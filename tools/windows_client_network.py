@@ -7,12 +7,17 @@ recovery. Never log raw cmdlet output or real browsing data.
 import ctypes
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import subprocess
 import sys
+import threading
+from contextlib import contextmanager
 
-from dnslib import QTYPE, RCODE
+from dnslib import DNSError, QTYPE, RCODE
+
+from agent.dns.service import DnsService
 
 from agent.dns.wire import clean_query, exchange
 from agent.policy.client_network import NetworkLease, RecoveryRequired, Rule, make_plan
@@ -29,6 +34,7 @@ def require_client_admin(confirmation):
         raise PermissionError("explicit Client Lab admin authorization required")
     version = sys.getwindowsversion()
     if (version.major != 10 or version.product_type != 1 or sys.maxsize <= 2**32
+            or platform.machine().lower() not in ("amd64", "x86_64")
             or not ctypes.windll.shell32.IsUserAnAdmin()):
         raise PermissionError("Windows 10/11 x64 local admin required")
 
@@ -46,7 +52,7 @@ def resolver_ready():
                             or not any(str(rr.rdata) == expected for rr in reply.rr)):
                         return False
         return True
-    except (OSError, EOFError, ValueError):
+    except (OSError, EOFError, ValueError, DNSError):
         return False
 
 
@@ -128,3 +134,70 @@ def recover(plan, child_sid, program_hash, confirmation):
     """Explicit recovery with the pre-recorded plan; no fresh scope adoption."""
     backend = WindowsClientBackend(plan, child_sid, program_hash, confirmation)
     NetworkLease(plan, backend).recover()
+
+
+class ClientNetworkSession:
+    """Opt-in local composition, driven by the existing verified quota snapshot."""
+    def __init__(self, lease, state, authorized, stop, errors):
+        self.lease, self.state, self.authorized = lease, state, authorized
+        self.stop, self.errors = stop, errors
+
+    def reconcile(self):
+        try:
+            snapshot = self.state()
+
+            def current():
+                return (not self.stop.is_set() and not self.errors
+                        and self.authorized() is True and self.state() == snapshot
+                        and resolver_ready())
+
+            self.lease.reconcile(snapshot, current)
+        except BaseException as error:
+            try:
+                self.lease.close()
+            except RecoveryRequired:
+                error.add_note("independent Client recovery required")
+            raise
+
+
+@contextmanager
+def client_network_session(plan, child_sid, program_hash, confirmation, upstream, state, authorized):
+    """Hold the resolver open until all owned native mutations are restored.
+
+    Call only from the independently authorized Client Lab supervisor. The
+    supplied state and authorization are trusted local callbacks, never an
+    HTTP/IPC caller, and must reflect consent, visible session and NT6 health.
+    """
+    backend = WindowsClientBackend(plan, child_sid, program_hash, confirmation)
+    if not callable(state) or not callable(authorized) or authorized() is not True:
+        raise PermissionError("live local Lab authorization required")
+    service = DnsService(upstream, state, synthetic=True, port=53, dual_stack=True, client_lab=True)
+    stop, ready = threading.Event(), threading.Event()
+    errors = []
+    lease = NetworkLease(plan, backend)
+
+    def serve():
+        try:
+            service.run(stop, ready)
+        except Exception:
+            errors.append("resolver")
+            stop.set()
+            ready.set()
+
+    worker = threading.Thread(target=serve, name="ogk-client-network-lab")
+    worker.start()
+    try:
+        if not ready.wait(5) or errors or stop.is_set():
+            raise RecoveryRequired("Client resolver startup failed")
+        backend.preflight()
+        yield ClientNetworkSession(lease, state, authorized, stop, errors)
+    finally:
+        try:
+            lease.close()
+        finally:
+            stop.set()
+            worker.join(15)
+            if worker.is_alive():
+                raise RecoveryRequired("Client resolver shutdown incomplete")
+        if errors:
+            raise RecoveryRequired("Client resolver failed")
