@@ -27,6 +27,8 @@ on:
       - 'shared/pinned_https.py'
       - 'tests/integration/test_scm_dns.py'
       - 'tests/integration/test_dns_service.py'
+      - 'tests/integration/test_dns_nslookup.py'
+      - 'tools/windows_lab_dns.py'
       - 'tests/integration/test_dns_ephemeral.py'
       - 'tests/integration/dns_fixture.py'
       - 'tests/integration/test_scm_security.py'
@@ -134,5 +136,13 @@ jobs:
       - name: LocalSystem DNS restart, active-process crash recovery and unchanged network configuration
         run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py
 
+      - name: Native explicit DNS resolver and read-only adapter recovery
+        shell: pwsh
+        run: |
+          $xml = Join-Path $env:RUNNER_TEMP 'ogk-native-resolver.xml'
+          python -m tools.windows_lab_pytest -q -s --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_dns_nslookup.py::test_native_resolver_policy_and_unchanged_adapter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+          if ($suite.tests -ne '1' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { throw 'Native explicit resolver acceptance must execute and pass' }
       - name: Product bootstrap pairing, credential restart and normal removal
         run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_product.py
