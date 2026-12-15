@@ -51,9 +51,9 @@ class ActivityProducer:
 
     def foreground(self,policy,identity,active):
         """Trusted owned-app observation, not a process-start event or client IPC."""
-        with self.lock:
+        with self.lock,self.outbox.collection() as stamp:
             name=ordinary_name(identity) if active is True and valid_id(policy) else None
-            stamp,tick=self.outbox.collection_stamp(),self.clock()
+            tick=self.clock()
             old=self.interval
             if stamp is None or old is not None and tick<old["last_tick"]:
                 self.interval=None
@@ -83,21 +83,22 @@ class ActivityProducer:
                 return
             warning=view.get("warning_sec")
             restricted=view.get("restricted") is True
-            stamp=self.outbox.collection_stamp()
-            if warning in (60,300,600) and warning!=self.warning:
-                self._emit(policy,"quota_warning",None,stamp)
-            if restricted and not self.restricted:
-                self._emit(policy,"locked",None,stamp)
+            with self.outbox.collection() as stamp:
+                if warning in (60,300,600) and warning!=self.warning:
+                    self._emit(policy,"quota_warning",None,stamp)
+                if restricted and not self.restricted:
+                    self._emit(policy,"locked",None,stamp)
             self.warning,self.restricted=warning,restricted
 
     def blocked_app(self,policy,identity):
         name=ordinary_name(identity)
         if name is not None:
-            return self._emit(policy,"blocked_app",name,self.outbox.collection_stamp())
+            with self.outbox.collection() as stamp:
+                return self._emit(policy,"blocked_app",name,stamp)
         return False
 
     def dns(self,policy,name,blocked):
         if not isinstance(name,str) or name not in self.outbox.domains or type(blocked) is not bool:
             return False
-        return self._emit(policy,"blocked_domain" if blocked else "domain_query",
-                          name,self.outbox.collection_stamp())
+        with self.outbox.collection() as stamp:
+            return self._emit(policy,"blocked_domain" if blocked else "domain_query",name,stamp)

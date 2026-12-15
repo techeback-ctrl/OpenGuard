@@ -207,6 +207,16 @@ class Outbox:
             now = self._estimated_now()
             return None if now is None or self.generation is None else (self.generation, now)
 
+    @contextmanager
+    def collection(self):
+        """Keep an observed timestamp and its durable insert on one anchor.
+
+        No transport I/O occurs here. A concurrent deletion/reanchor must
+        either precede the observation or follow its committed insertion.
+        """
+        with self._time_lock:
+            yield self.collection_stamp()
+
     def enqueue(self, event_key, event, interval_start):
         return self._enqueue(event_key,event,interval_start,None)
 
