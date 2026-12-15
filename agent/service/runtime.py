@@ -6,7 +6,7 @@ from agent.service.quota_ipc import QuotaPipe
 from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
-from agent.policy.app_controller import AppController,AppOutcome
+from agent.policy.app_controller import AppController,AppOutcome,OwnedApplications
 from agent.policy.app_rules import AppDecision
 
 
@@ -43,6 +43,7 @@ class ServiceRuntime:
                 raise ValueError("DNS worker requires matching bound quota scope")
         self.dns = dns
         self.app_controller = None if quota is None else AppController(self._app_decision,synthetic=True)
+        self.owned_applications = None if self.app_controller is None else OwnedApplications(self.app_controller)
         self.running = threading.Event()
         self._stop = None
 
@@ -100,6 +101,13 @@ class ServiceRuntime:
             return AppOutcome("not_restricted","scope_unavailable")
         return self.app_controller.reconcile(identity,owned)
 
+    def lab_watch_application(self, identity, owned):
+        """Local, explicit Lab registration; never exposed through remote IPC."""
+        if (not self.running.is_set() or self._stop is None or self._stop.is_set()
+                or self.owned_applications is None):
+            raise RuntimeError("owned application Lab unavailable")
+        return self.owned_applications.watch(identity, owned)
+
     def on_session_event(self,session,event):
         if self.quota is not None:
             self.quota.session_event(session,event)
@@ -122,6 +130,8 @@ class ServiceRuntime:
             jobs.extend([("quota-ipc",lambda:self.quota_pipe.serve(stop,quota_ready)),
                          ("quota-sampler",lambda:self.quota.run(stop)),
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
+        if self.owned_applications is not None:
+            jobs.append(("owned-applications",lambda:self.owned_applications.run(stop)))
         if self.command_client is not None:
             jobs.append(("commands",lambda:self._run_commands(stop)))
         events = [report_ready]
