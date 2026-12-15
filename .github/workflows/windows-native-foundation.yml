@@ -196,7 +196,44 @@ jobs:
           $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
           if ([int]$suite.tests -lt 18 -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'DNS lifecycle and refusal controls must all execute and pass' }
           Write-Host 'DNS paired socket GREEN: lifecycle, IPv4/IPv6 and bounded rollback controls PASS'
-      - name: Five independent WSS restart and Activity Report acceptance repetitions
+      - name: Activity pipeline and quota transaction RED and GREEN
+        if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
+        shell: pwsh
+        run: |
+          $base = '3b0c264468e5674be20f809e98531f473d84d95f'
+          $paths = @('agent/time/native_runtime.py','agent/time/runtime.py','agent/time/quota.py','agent/time/managed_quota.py','agent/sync/outbox.py','agent/sync/activity.py','server/event_api.py','server/report_api.py','server/deletion_api.py')
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            git fetch --no-tags --depth=1 origin $base
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git restore --source=$base --worktree -- $paths
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          try {
+            $log = Join-Path $env:RUNNER_TEMP 'runtime-reliability-red.log'
+            $PSNativeCommandUseErrorActionPreference = $false
+            python -m tools.windows_lab_pytest -q --tb=short --no-showlocals --show-capture=no tests/unit/test_runtime_reliability.py 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $message = Get-Content -Raw $log
+            if ($code -ne 1 -or $message -notmatch '6 failed' -or
+                $message -notmatch 'RED: quota transaction blocks native observation' -or
+                $message -notmatch 'RED: activity timestamp is not protected' -or
+                $message -notmatch 'RED: activity storage blocks ASGI owner' -or
+                $message -match 'ERROR at setup|ERROR at teardown') { throw 'Expected six specifically diagnosed baseline failures' }
+            Write-Host 'Runtime reliability RED confirmed for all three failure mechanisms'
+          } finally {
+            git restore --source=HEAD --worktree -- $paths
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $xml = Join-Path $env:RUNNER_TEMP 'runtime-reliability-green.xml'
+          python -m tools.windows_lab_pytest -vv --tb=short --no-showlocals --show-capture=no --junitxml $xml tests/unit/test_runtime_reliability.py tests/unit/test_activity_generation.py tests/unit/test_event_outbox.py tests/unit/test_native_quota.py tests/unit/test_quota_engine.py tests/integration/test_activity_sources.py tests/integration/test_report_ui.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+          if ([int]$suite.tests -lt 70 -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'Targeted runtime tests must execute and pass' }
+          Write-Host 'Runtime reliability GREEN: observation, durable capture, source and report controls PASS'
+      - name: Five WSS restart and ten Activity Report acceptance repetitions
         if: matrix.suite == 'recovery' && github.ref_name == 'feature/ogk-final-acceptance-4fd422e'
         shell: pwsh
         run: |
@@ -204,18 +241,21 @@ jobs:
             'tests/integration/test_product_lan.py::test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine',
             'tests/integration/test_windows_product.py::test_paired_product_runtime_shares_quota_app_dns_and_wss'
           )
-          for ($iteration = 1; $iteration -le 5; $iteration++) {
+          $failed = $false
+          for ($iteration = 1; $iteration -le 10; $iteration++) {
             for ($index = 0; $index -lt $cases.Count; $index++) {
+              if ($index -eq 0 -and $iteration -gt 5) { continue }
+              $required = if ($index -eq 0) { 5 } else { 10 }
               $xml = Join-Path $env:RUNNER_TEMP "ogk-final-$iteration-$index.xml"
-              Write-Host "Independent runtime acceptance $iteration/5 : $($cases[$index])"
+              Write-Host "Independent runtime acceptance $iteration/$required : $($cases[$index])"
               python -m tools.windows_lab_pytest -vv -ra --tb=short --no-showlocals --show-capture=no --capture=tee-sys --junitxml $xml $cases[$index]
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              if (-not (Test-Path $xml)) { throw 'Missing test receipt' }
+              if ($LASTEXITCODE -ne 0 -or -not (Test-Path $xml)) { $failed = $true; continue }
               $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
-              if ($suite.tests -ne '1' -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { throw 'Expected exactly one executed passing test' }
+              if ($suite.tests -ne '1' -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { $failed = $true; continue }
               Write-Host 'Independent runtime acceptance PASS (not skipped)'
             }
           }
+          if ($failed) { exit 1 }
       - name: Remote unlock GREEN and repeated real Windows integration
         if: matrix.suite == 'recovery'
         shell: pwsh
@@ -299,15 +339,19 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }
           if ($failed) { exit 1 }
-      - name: Native quota command and stopwatch (three repetitions)
+      - name: Native quota command and stopwatch (ten independent repetitions)
         if: ${{ matrix.suite == 'focused' && !cancelled() && steps.lab-dependencies.outcome == 'success' && steps.auth-dependencies.outcome == 'success' }}
         shell: pwsh
         run: |
           $failed = $false
-          for ($iteration = 1; $iteration -le 3; $iteration++) {
-            Write-Host "Native stopwatch repetition $iteration"
-            python -m tools.windows_lab_pytest -q -s tests/integration/test_windows_quota_native.py::test_native_service_quota_panel_and_real_stopwatch
-            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          for ($iteration = 1; $iteration -le 10; $iteration++) {
+            Write-Host "Native stopwatch repetition $iteration/10"
+            $xml = Join-Path $env:RUNNER_TEMP "ogk-stopwatch-$iteration.xml"
+            python -m tools.windows_lab_pytest -q -s --junitxml $xml tests/integration/test_windows_quota_native.py::test_native_service_quota_panel_and_real_stopwatch
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $xml)) { $failed = $true; continue }
+            $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
+            if ($suite.tests -ne '1' -or $suite.failures -ne '0' -or $suite.errors -ne '0' -or $suite.skipped -ne '0') { $failed = $true; continue }
+            Write-Host 'Native stopwatch acceptance PASS (not skipped; unchanged 2s upper error)'
           }
           if ($failed) { exit 1 }
       - name: Focused WSS lifecycle regression (three repetitions)

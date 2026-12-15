@@ -28,8 +28,10 @@ class ManagedQuota(NativeQuota):
         producer=self.activity
         if producer is not None:
             with self.lock:
-                sample=self._sample(self.clock())
-                if view["collection"] is not True or not sample.managed:
+                with self._observations:
+                    sample=self._sample(self.clock())
+                    current=self.status()
+                if view["collection"] is not True or current["collection"] is not True or not sample.managed:
                     producer.discard()
                 else:
                     if not sample.active or view["restricted"]:
@@ -54,7 +56,7 @@ class ManagedQuota(NativeQuota):
             return self._sample(self.clock()).managed
 
     def confirm_reconnect(self, token, current):
-        with self.lock:
+        with self.lock,self._observations:
             sample, generation = self._sample(self.clock()), self.generation
             if not sample.managed:
                 return False

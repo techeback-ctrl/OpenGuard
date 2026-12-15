@@ -373,7 +373,9 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
     from test_dns_service import assert_closed
     from test_dashboard_policy import draft,publish
     from test_windows_quota_native import VisibleLabSignal
+    from activity_pipeline_trace import trace_activity_pipeline
 
+    dump_activity = trace_activity_pipeline(monkeypatch)
     transport=wire(endpoint,tmp_path)
     pipe="ogk-report-"+uuid.uuid4().hex
     with listening(Resolver().handle) as upstream,own_created_objects():
@@ -394,6 +396,7 @@ def test_paired_product_runtime_shares_quota_app_dns_and_wss(lab,endpoint,tmp_pa
             try:
                 dns,ordinary=verify_owned_gates(lab,endpoint,scope,window,product,panel)
             finally:
+                dump_activity()
                 print("Native command lease observations (stage, valid, age_ms, blocked, sleeping, anchor): "
                       +str(list(history)),flush=True)
                 panel.frame.destroy()
