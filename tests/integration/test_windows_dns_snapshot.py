@@ -257,3 +257,26 @@ def test_client_setup_halts_on_drift_and_only_removes_installed_tree(monkeypatch
     operations = ["interrupt_copy", "install", "check_runtime", "try_read_only_receipt", "try_shared_file"]
     assert events == operations[:change] + (["uninstall"] if change >= 2 else [])
     assert calls == ["client"] * (min(change + 2, 7) if change else 1)
+
+
+@pytest.mark.parametrize("name,kind,tcp", [("external.invalid", "A", False),
+    ("ordinary.test", "TXT", False), ("ordinary.test", "A", 1)])
+def test_native_explicit_resolver_rejects_unowned_query(monkeypatch, name, kind, tcp):
+    monkeypatch.setattr(dns, "_authorize", lambda _: None)
+    monkeypatch.setattr(dns, "_system_directory", lambda: pytest.fail("unowned query reached OS"))
+    with pytest.raises(ValueError, match="fixed synthetic resolver"):
+        dns.query_owned_resolver(name, kind, tcp=tcp)
+
+
+def test_native_explicit_resolver_uses_system_executable_and_fixed_loopback(monkeypatch):
+    seen = []
+    def run(args, **options):
+        seen.append((args, options))
+        return SimpleNamespace(returncode=0)
+    mock_system(monkeypatch, run)
+    assert dns.query_owned_resolver("school.test", "AAAA", tcp=True) == 0
+    (args, options), = seen
+    assert args == [r"C:\Windows\System32\nslookup.exe", "-nosearch", "-timeout=2",
+                    "-retry=1", "-vc", "-type=AAAA", "school.test.", "127.0.0.1"]
+    assert options["cwd"] == r"C:\Windows\System32"
+    assert options["capture_output"] and options["timeout"] == 15
