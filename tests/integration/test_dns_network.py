@@ -1,16 +1,20 @@
 """Live WSS, authenticated quota, DNS proxy and cooperative HTTPS Lab routes."""
 import time
 import http.client
+import socket
+import ssl
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 from dnslib import DNSRecord,QTYPE,RCODE,RR,A
 from fastapi import FastAPI,Request,Response
 
 from agent.time.native_runtime import NativeQuota
 from agent.policy.domain_rules import DomainState
-from agent.dns.wire import clean_query
+from agent.dns.wire import clean_query, frame, read_frame
 from shared.commands import local_day
 from tools.dns_lab.network import ManagedLabClient
-from tools.lab_tls import generate
+from tools.lab_tls import generate, server_context
 from tls_fixture import tls_endpoint
 from dns_fixture import dns_lab,ask
 from test_enrollment import lab as base_lab,endpoint
@@ -118,3 +122,52 @@ def test_dns_only_boundary_on_disposable_tls_endpoint(tmp_path):
                 connection.close()
         assert calls==["ordinary","doh"] and not resolver.received
     print("DNS-only boundary verified: independent local TLS endpoints unaffected",flush=True)
+
+
+@contextmanager
+def owned_dot(root, received):
+    """One fixed synthetic TLS resolver; never listens on a public address."""
+    context = server_context(root)
+    client = ssl.create_default_context(cafile=str(root / "ca.pem"))
+    client.minimum_version = ssl.TLSVersion.TLSv1_2
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(5)
+
+        def serve():
+            connection, _ = listener.accept()
+            with connection, context.wrap_socket(connection, server_side=True) as peer:
+                query = DNSRecord.parse(read_frame(peer, time.monotonic() + 3))
+                received.append(str(query.q.qname))
+                answer = query.reply()
+                answer.add_answer(RR(query.q.qname, QTYPE.A, ttl=1, rdata=A("127.0.0.1")))
+                peer.sendall(frame(answer.pack()))
+
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            future = worker.submit(serve)
+            yield listener.getsockname()[1], client
+            future.result(timeout=6)
+
+
+def test_owned_dot_route_and_dns_only_boundary(tmp_path):
+    route = [DomainState(1, "allowed", ())]
+    received = []
+    with dns_lab(provider=lambda: route[0]) as (dns, _, resolver, _):
+        with owned_dot(generate(tmp_path / "dot-certs"), received) as dot:
+            client = ManagedLabClient(None, dns, lambda: route[0],
+                                      synthetic=True, dot_endpoint=dot)
+            assert client.request("dot") == ("denied_route", None)
+            route[0] = DomainState(2, "restricted", ())
+            assert client.request("dot") == ("denied_policy", None)
+            assert ask(dns, "ordinary.test").header.rcode == RCODE.REFUSED
+            assert not resolver.received and not received
+            # Independent, explicitly owned TLS traffic is NOT controlled
+            # by DNS alone. This does not exercise any real external resolver.
+            unmanaged = ManagedLabClient(None, dns, lambda: DomainState(0, "safe_stop", ()),
+                                         synthetic=True, dot_endpoint=dot)
+            result, data = unmanaged.request("dot")
+            assert result == "connected"
+            assert DNSRecord.parse(data).rr[0].rtype == QTYPE.A
+        assert received == ["ordinary.test."]
+    print("DoT Lab: owned route denied; DNS-only negative control remains reachable", flush=True)
