@@ -97,6 +97,9 @@ class DnsProxy:
         # loopback listener does not prove the querying user's identity.
         if (activity is not None and state.mode!="safe_stop" and reason!="outside_lab"
                 and query.q.qtype in TYPES):
+            # The observer reauthorizes the exact snapshot and may decline
+            # attribution. Its outcome must not change the DNS decision or
+            # invent an event for an unowned query.
             activity(name,blocked(reason),state)
             # An owned event write can outlive the policy that authorized the query.
             if self.state()!=state:

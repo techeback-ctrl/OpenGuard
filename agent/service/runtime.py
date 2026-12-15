@@ -79,13 +79,20 @@ class ServiceRuntime:
         """Owned fixture ingress only; no attribution of arbitrary listener clients."""
         if not self.running.is_set() or self.dns is None:
             raise RuntimeError("owned DNS Lab unavailable")
+        quota=self.quota
+        producer=getattr(quota,"activity",None)
+        context=quota.dns_activity_context() if producer is not None else None
+        stamp=producer.outbox.collection_stamp() if context is not None else None
+
+        def live():
+            return (self.running.is_set() and self._stop is not None and not self._stop.is_set()
+                    and self.quota is quota and quota.activity is producer)
+
         def collect(name,blocked,snapshot):
-            producer=getattr(self.quota,"activity",None)
-            if producer is not None:
-                with self.quota.lock:
-                    policy=self.quota.activity_policy()
-                    if policy is not None and policy["version"]==snapshot.version and self.quota.domain_state()==snapshot:
-                        producer.dns(policy["policy_id"],name,blocked)
+            if context is None or stamp is None:
+                return False
+            return quota.collect_dns_activity(context,stamp[0],name,blocked,snapshot,live=live)
+
         return self.dns.proxy.handle(wire,tcp,activity=collect)
 
     def lab_application_reconcile(self,identity,owned):

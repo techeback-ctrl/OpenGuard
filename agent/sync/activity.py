@@ -26,14 +26,16 @@ class ActivityProducer:
         self.interval=None
         self.warning,self.restricted=None,False
 
-    def _emit(self,policy,kind,subject,stamp,*,start=None,duration=None):
+    def _emit(self,policy,kind,subject,stamp,*,start=None,duration=None,current=None):
         if stamp is None or not valid_id(policy):
             return False
         generation,ts=stamp
         value={"ts":ts,"device_id":self.outbox.device,"child_id":self.outbox.child,
                "type":kind,"subject":subject,"duration_sec":duration,"policy_id":policy}
         try:
-            return self.outbox.enqueue_observed(str(uuid.uuid4()),value,ts if start is None else start,generation)
+            options={} if current is None else {"current":current}
+            return self.outbox.enqueue_observed(str(uuid.uuid4()),value,ts if start is None else start,
+                                                generation,**options)
         except (ValueError,sqlite3.Error,OSError,RuntimeError):
             # Never change enforcement or invent an event on collection failure.
             return False
@@ -97,8 +99,12 @@ class ActivityProducer:
                 return self._emit(policy,"blocked_app",name,stamp)
         return False
 
-    def dns(self,policy,name,blocked):
+    def dns(self,policy,name,blocked,*,expected_generation=None,current=None):
         if not isinstance(name,str) or name not in self.outbox.domains or type(blocked) is not bool:
             return False
         with self.outbox.collection() as stamp:
-            return self._emit(policy,"blocked_domain" if blocked else "domain_query",name,stamp)
+            if stamp is None or expected_generation is not None and stamp[0]!=expected_generation:
+                return False
+            if current is not None and current() is not True:
+                return False
+            return self._emit(policy,"blocked_domain" if blocked else "domain_query",name,stamp,current=current)

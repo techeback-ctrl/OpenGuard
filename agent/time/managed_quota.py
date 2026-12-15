@@ -4,6 +4,8 @@ import time
 
 from agent.sync.credentials import Credentials
 from agent.time.native_runtime import NativeQuota
+from agent.time.clock import MAX_AGE
+from agent.policy.domain_rules import DomainState
 from shared.commands import local_day
 
 
@@ -22,6 +24,40 @@ class ManagedQuota(NativeQuota):
                 if generation!=self.generation or not latest.managed or (active and not latest.active):
                     return None
             return policy
+
+    def dns_activity_context(self):
+        """Transient authority for an owned DNS query; never a quota grant."""
+        with self._observations:
+            clock=self.runtime.engine.clock
+            anchor=clock.anchor
+            if (anchor is None or not 0<=clock.mono()-anchor[1]<MAX_AGE*1000
+                    or self.runtime.latest_version!=anchor[2]
+                    or self.status()["collection"] is not True):
+                return None
+            return self.generation,self.runtime.epoch,anchor
+
+    def collect_dns_activity(self,context,generation,name,blocked,snapshot,*,live):
+        """Reauthorize the exact DNS decision, not the previous reserved second."""
+        with self.lock:
+            producer=self.activity
+
+            def current():
+                return (producer is not None and producer is self.activity and live()
+                        and context is not None and self.dns_activity_context()==context
+                        and self.runtime.latest_version==snapshot.version)
+
+            if type(generation) is not int or not current() or snapshot.mode=="safe_stop":
+                return False
+            # policy_view checks the signed cache, authenticated clock, durable
+            # counter floor and latest command/schedule state without charging.
+            # Its result must match the resolver's snapshot. The prior tick's
+            # next-second deadline is a reservation boundary, not a fresh DNS
+            # authorization; do not extend it or reuse its policy decision.
+            policy,view=self.runtime.domain_snapshot(self._sample(self.clock()))
+            if DomainState.verified(policy,view)!=snapshot or not current():
+                return False
+            return producer.dns(policy["policy_id"],name,blocked,
+                                expected_generation=generation,current=current)
 
     def tick(self):
         view=super().tick()

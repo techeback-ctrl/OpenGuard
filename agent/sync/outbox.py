@@ -220,13 +220,13 @@ class Outbox:
     def enqueue(self, event_key, event, interval_start):
         return self._enqueue(event_key,event,interval_start,None)
 
-    def enqueue_observed(self,event_key,event,interval_start,generation):
-        """Internal producer only: interval started under this authenticated generation."""
-        if type(generation) is not int or generation<0:
-            raise ValueError("invalid collection generation")
-        return self._enqueue(event_key,event,interval_start,generation)
+    def enqueue_observed(self,event_key,event,interval_start,generation,*,current=None):
+        """Internal producer only: authenticated generation and optional live-source guard."""
+        if type(generation) is not int or generation<0 or current is not None and not callable(current):
+            raise ValueError("invalid collection generation or guard")
+        return self._enqueue(event_key,event,interval_start,generation,current=current)
 
-    def _enqueue(self,event_key,event,interval_start,generation):
+    def _enqueue(self,event_key,event,interval_start,generation,*,current=None):
         if not valid_command_id(event_key):
             raise ValueError("stable event UUID required")
         value = validate_event(event, interval_start, self.domains, self.device, self.child)
@@ -236,11 +236,14 @@ class Outbox:
                     or generation is not None and (generation!=self.generation
                         or self.collection_floor is None or interval_start<self.collection_floor)):
                 raise ValueError("trusted collection interval unavailable")
-            return self._enqueue_transaction(event_key,value,interval_start,now,generation)
+            return self._enqueue_transaction(event_key,value,interval_start,now,generation,current=current)
 
-    def _enqueue_transaction(self,event_key,value,interval_start,now,generation):
+    def _enqueue_transaction(self,event_key,value,interval_start,now,generation,*,current=None):
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
+            # The writer wait can outlive the native lease or owning session.
+            if current is not None and current() is not True:
+                return False
             state = self._state(db)
             if (state is None or generation is not None and generation!=state["current_generation"]
                     or not event_eligible(value, interval_start, now, state["deleted_through"])):
@@ -260,6 +263,9 @@ class Outbox:
             db.execute("INSERT INTO outbox_event VALUES (?,?,?,?)",
                        (event_key, ts, interval_start, seal_json(record, self.key,
                         self._aad([event_key, ts, interval_start]))))
+            # Roll back the whole insertion if the live source was invalidated.
+            if current is not None and current() is not True:
+                return False
             db.commit()
             return True
 
