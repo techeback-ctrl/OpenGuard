@@ -311,3 +311,52 @@ def test_fixed_port_windows_access_denial_does_not_retry(monkeypatch):
         with bound_listeners(Resolver().handle, port=53):
             pytest.fail("fixed port denial bypassed")
     assert error.value is original and tried == [("127.0.0.1", 53)]
+
+
+def test_dual_stack_service_shares_policy_and_closes_all_sockets():
+    state = [DomainState(1, "allowed", ())]
+    with listening(Resolver().handle) as upstream:
+        service = DnsService(upstream, lambda: state[0], synthetic=True, dual_stack=True)
+        with running_dns(service):
+            addresses = service.endpoints
+            assert {address[0] for address in addresses} == {"127.0.0.1", "::1"}
+            for address in addresses:
+                for tcp in (False, True):
+                    assert ask(address, "ordinary.test", QTYPE.AAAA, tcp).header.rcode == RCODE.NOERROR
+            state[0] = DomainState(2, "restricted", ())
+            for address in addresses:
+                for tcp in (False, True):
+                    assert ask(address, "ordinary.test", QTYPE.AAAA, tcp).header.rcode == RCODE.REFUSED
+                    assert ask(address, "school.test", QTYPE.AAAA, tcp).header.rcode == RCODE.NOERROR
+            state[0] = DomainState(3, "allowed", ())
+            assert all(ask(address, "ordinary.test").header.rcode == RCODE.NOERROR
+                       for address in addresses)
+        assert service.endpoints == ()
+        for address in addresses:
+            assert_closed(address)
+
+
+def test_dual_stack_failure_never_publishes_partial_readiness(monkeypatch):
+    from agent.dns import service as module
+
+    seen = []
+    original = module.bound_listeners
+
+    @contextmanager
+    def bind(resolve, *, host, port):
+        if host == "::1":
+            raise OSError("synthetic IPv6 startup fault")
+        with original(resolve, host=host, port=port) as pair:
+            seen.append(pair.endpoint)
+            yield pair
+
+    monkeypatch.setattr(module, "bound_listeners", bind)
+    with listening(Resolver().handle) as upstream:
+        service = DnsService(upstream, lambda: DomainState(1, "allowed", ()),
+                             synthetic=True, dual_stack=True)
+        ready = threading.Event()
+        with pytest.raises(OSError, match="IPv6 startup fault"):
+            service.run(threading.Event(), ready)
+        assert not ready.is_set() and service.endpoint is None and service.endpoints == ()
+        assert len(seen) == 1
+        assert_closed(seen[0])
