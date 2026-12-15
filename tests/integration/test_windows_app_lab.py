@@ -157,8 +157,9 @@ def test_service_supervises_owned_windows_and_keeps_nt6(lab, endpoint, tmp_path,
                     assert "phụ huynh" in notice.author.cget("text")
                     issue_command(lab, endpoint, device, window, panel, quota, "add15", "manual")
                     assert quota.runtime.engine.journal.state()["bonus_sec"] == 900
-                    assert service.lab_application_admission(ordinary.identity).state == "launch_denied"
+                    wait_admission(window, service.app_controller, ordinary.identity, "launch_denied")
                     issue_command(lab, endpoint, device, window, panel, quota, "unlock", "quota_available")
+                    wait_admission(window, service.app_controller, ordinary.identity, "not_restricted")
                     with admitted_window(service.app_controller) as (outcome, fresh):
                         assert outcome.state == "not_restricted" and fresh is not None and fresh.running()
                     assert school.running() and outside.running()
