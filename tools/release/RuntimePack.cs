@@ -10,11 +10,11 @@ using System.Text.RegularExpressions;
 internal static class RuntimePack {
     internal const string Name = "OpenGuard-Python-Runtime.zip";
     private const long Limit = 256L * 1024 * 1024;
-    private static readonly Regex Part = new Regex(@"^[A-Za-z0-9_.+-]+$");
+    private static readonly Regex Part = new Regex(@"^[A-Za-z0-9_.+ -]+$");
     private static readonly Regex Reserved = new Regex(@"^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$", RegexOptions.IgnoreCase);
     private static readonly HashSet<string> Roots = new HashSet<string> {
         "python.exe","pythonw.exe","python313.dll","python3.dll","LICENSE.txt",
-        "NEWS.txt","README.txt","vcruntime140.dll","vcruntime140_1.dll","OGK-RUNTIME.json"
+        "NEWS.txt","README.txt","vcruntime140.dll","vcruntime140_1.dll","OGK-RUNTIME.json","OGK-UPSTREAM-ATTESTATION.json"
     };
     private static readonly HashSet<string> Folders = new HashSet<string> {"Lib","DLLs","tcl","include","libs"};
 
@@ -53,9 +53,11 @@ internal static class RuntimePack {
 
     private static bool SafeName(string name) {
         string[] parts = name.Split('/');
-        if (parts.Any(p => !Part.IsMatch(p) || p == "." || p == ".." || p.EndsWith(".") || Reserved.IsMatch(p)))
+        if (parts.Any(p => !Part.IsMatch(p) || p == "." || p == ".." || (p.EndsWith(".") || p.EndsWith(" ")) || Reserved.IsMatch(p)))
             return false;
         if (parts.Length == 1) return Roots.Contains(name);
+        if (parts[0] == "licenses") return parts.Length == 2 &&
+            Regex.IsMatch(parts[1], @"^(LICENSE(\.[A-Za-z0-9_-]+\.txt)?|python-licenses\.rst)$");
         return Folders.Contains(parts[0]) &&
             !parts.Any(p => p.Equals("site-packages", StringComparison.OrdinalIgnoreCase) ||
                             p.Equals("__pycache__", StringComparison.OrdinalIgnoreCase)) &&
@@ -74,7 +76,8 @@ internal static class RuntimePack {
         }
         foreach (string required in new [] {"python.exe","pythonw.exe","python313.dll","python3.dll","LICENSE.txt",
                     "Lib/os.py","Lib/venv/__init__.py","Lib/ensurepip/__init__.py","Lib/tkinter/__init__.py",
-                    "DLLs/_tkinter.pyd","DLLs/_ssl.pyd","OGK-RUNTIME.json"})
+                    "DLLs/_tkinter.pyd","DLLs/_ssl.pyd","OGK-RUNTIME.json","OGK-UPSTREAM-ATTESTATION.json",
+                    "licenses/LICENSE.cpython.txt"})
             if (!result.ContainsKey(required)) throw new IOException("Incomplete runtime.");
         return result;
     }
