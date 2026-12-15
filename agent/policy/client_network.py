@@ -82,13 +82,15 @@ class NetworkLease:
 
     def _restore(self, item):
         current = self.backend.read(item)
-        if current == item.before:
-            return
-        if current != item.after:
-            raise RecoveryRequired("foreign change")
-        self.backend.change(item, item.after, item.before)
-        if self.backend.read(item) != item.before:
-            raise RecoveryRequired("restoration not verified")
+        if current != item.before:
+            if current != item.after:
+                raise RecoveryRequired("foreign change")
+            self.backend.change(item, item.after, item.before)
+            if self.backend.read(item) != item.before:
+                raise RecoveryRequired("restoration not verified")
+        confirmed = getattr(self.backend, "restored", None)
+        if callable(confirmed):
+            confirmed(item)
 
     def close(self):
         failed = []
