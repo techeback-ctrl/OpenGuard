@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from agent.policy.app_rules import AppIdentity
+from agent.policy.app_controller import AppOutcome
 from agent.service.ipc import caller
 from agent.time.windows_session import foreground_in_scope
 
@@ -111,4 +112,10 @@ def admitted_window(controller,role="ordinary"):
         yield outcome,None
         return
     with owned_window(role) as target:
-        yield outcome,target
+        if target.identity != identity:
+            yield AppOutcome("unavailable", "target_unavailable"), None
+            return
+        fresh = controller.admission(identity)
+        if fresh.state == "launch_denied":
+            fresh = controller.reconcile(identity, target)
+        yield fresh, target if fresh.state == "not_restricted" else None
