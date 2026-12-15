@@ -1,4 +1,5 @@
 """A consented synthetic journey. Physical LAN, Windows IPC, visibility and time are simulated."""
+import threading
 import time
 import uuid
 from collections import Counter
@@ -12,7 +13,7 @@ from dnslib import DNSRecord, RCODE
 from agent.dns.listener import listening
 from agent.service import product as product_module
 from agent.service.ipc import ReportPipe
-from agent.sync.managed import ManagedEventSync
+from agent.sync.managed import ManagedEventSync, RotatingCommandClient
 from agent.time.clock import SECOND, TrustedClock
 from agent.time.managed_quota import ManagedQuota
 from dns_fixture import Resolver, ask
@@ -176,15 +177,21 @@ def expire(family, web):
 
 def observed_ack(family, ident, *, status="applied", added=0):
     deadline = time.monotonic() + 5
+    status_seen, uncertain = "unavailable", False
     while time.monotonic() < deadline:
         row = family.parent.send("/commands/" + ident)
+        status_seen = row.get("status", "unavailable")
+        uncertain = row.get("delivery_uncertain") is True
         if "receipt" in row:
             ack = row["receipt"]
             assert ack["command_id"] == ident and ack["mode"] == "synthetic"
             assert ack["status"] == status and ack["added_sec"] == added
             return ack
         time.sleep(.05)
-    pytest.fail("no authenticated command receipt")
+    # Status only: never print command identifiers, receipts or credentials.
+    if status_seen not in ("queued", "applied", "rejected", "expired"):
+        status_seen = "unavailable"
+    pytest.fail(f"no authenticated command receipt (status={status_seen}, offered={uncertain})", pytrace=False)
 
 
 def manual(family, kind, **expected):
@@ -303,14 +310,34 @@ def test_single_core_from_enrollment_to_restored_access_and_consistent_history(j
     assert {row[0] for row in resolver.received} == {"ordinary.test", "school.test"}
 
 
+def command_consumer_ready(monkeypatch):
+    """Signal only after actual pinned WSS resume and eligibility checks.
+
+    This is a fixture observer, not a substitute for a Server ACK. Startup
+    and reconnect tests still submit commands before delivery is ready.
+    """
+    ready = threading.Event()
+    consume = RotatingCommandClient._consume
+
+    def observed(client, channel, *args):
+        ready.set()
+        return consume(client, channel, *args)
+
+    monkeypatch.setattr(RotatingCommandClient, "_consume", observed)
+    return ready
+
+
 @pytest.mark.parametrize("transition", ["unlock", "stop", "hidden"])
 def test_service_rechecks_before_owned_close(journey, monkeypatch, transition):
     configure_workers(monkeypatch, journey.clock)
+    delivery_ready = command_consumer_ready(monkeypatch)
     core = enroll(journey, None)
     with running(core):
         assert core.agent_ready.wait(5)
         service = core.runtime
         assert sample(journey, 0)["mode"] == "allowed"
+        assert delivery_ready.wait(5), "authenticated WSS resume not ready before LOCK"
+        assert service.quota.eligible() and service.running.is_set()
         journey.clock.elapsed += 100_000
         assert manual(journey, "lock")["manual_locked"]
         assert service.lab_application_admission(APP).state == "launch_denied"
