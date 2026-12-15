@@ -33,6 +33,7 @@ on:
       - 'tests/integration/test_enrollment.py'
       - 'tests/integration/tls_fixture.py'
       - 'tests/unit/test_scm_client.py'
+      - 'tests/unit/test_scm_quota_readiness.py'
       - '.github/workflows/windows-scm-lab.yml'
       - '.github/workflows/windows-native-foundation.yml'
 permissions:
@@ -41,7 +42,7 @@ jobs:
   scm-lifecycle:
     if: github.repository == 'techeback-ctrl/OpenGuard'
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 35
     env:
       OGK_WINDOWS_LAB: '1'
       OGK_SCM_SECURITY_LAB: '1'
@@ -50,6 +51,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.13'
@@ -89,8 +91,46 @@ jobs:
         run: python -m tools.windows_lab_pytest -q tools/scm_lab/test_scm_lifecycle.py
       - name: Live LocalSystem and Standard User recovery acceptance
         run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
-      - name: LocalSystem quota and separate Standard User idle signal
-        run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_quota.py
+      - name: SCM readiness and secure cleanup deterministic RED and GREEN
+        shell: pwsh
+        run: |
+          $base = '5ac3fd3fa6ab89ebec5d44871ca8d6b706f5b5c4'
+          git cat-file -e "$base^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'SCM baseline missing' }
+          git restore --source=$base --worktree -- tools/scm_lab/host.py
+          if ($LASTEXITCODE -ne 0) { throw 'SCM baseline restore failed' }
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $log = Join-Path $env:RUNNER_TEMP 'ogk-scm-readiness-red.log'
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py::test_constructor_failure_removes_owned_state tests/unit/test_scm_quota_readiness.py::test_policy_confirmation_precedes_listeners 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            $body = Get-Content -Raw $log
+            if ($code -ne 1 -or $body -notmatch '2 failed' -or $body -notmatch 'RED: failed startup leaked protected state' -or $body -notmatch 'RED: listeners started before authenticated policy' -or $body -match 'ERROR at setup|ERROR at teardown') { throw 'Expected two specific SCM RED assertions' }
+          } finally {
+            git restore --source=HEAD --worktree -- tools/scm_lab/host.py
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
+          python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Failed LocalSystem bootstrap secure cleanup negative control
+        run: python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/integration/test_scm_quota.py::test_failed_quota_bootstrap_cleans_private_state
+      - name: LocalSystem quota and separate Standard User idle signal (ten independent repetitions)
+        shell: pwsh
+        run: |
+          $failed = $false
+          for ($iteration = 1; $iteration -le 10; $iteration++) {
+            $xml = Join-Path $env:RUNNER_TEMP "ogk-scm-quota-$iteration.xml"
+            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_scm_quota.py::test_local_system_quota_and_standard_user_idle
+            $code = $LASTEXITCODE
+            if ($code -ne 0 -or -not (Test-Path $xml)) { $failed = $true; continue }
+            [xml]$result = Get-Content -Raw $xml
+            $suite = $result.testsuites.testsuite
+            if ($suite.tests -ne '1' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { $failed = $true; continue }
+            Write-Host "SCM quota acceptance $iteration/10 PASS"
+          }
+          if ($failed) { exit 1 }
       - name: LocalSystem DNS restart, active-process crash recovery and unchanged network configuration
         run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py
 
