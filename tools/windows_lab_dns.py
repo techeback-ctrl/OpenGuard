@@ -158,3 +158,24 @@ def dns_watch(scope):
         baseline.check("exit")
     finally:
         baseline.close()
+
+
+def query_owned_resolver(name, kind, *, tcp=False):
+    """Native Windows DNS client against only the explicitly owned port 53.
+
+    No adapter setting, DNS cache flush, public resolution or registry edit.
+    The caller verifies synthetic wire receipts, not localized stdout.
+    """
+    _authorize("hosted")
+    if (type(name) is not str or name not in ("ordinary.test", "school.test", "ogk-server.test")
+            or type(kind) is not str or kind not in ("A", "AAAA") or type(tcp) is not bool):
+        raise ValueError("fixed synthetic resolver query required")
+    directory = _system_directory()
+    executable = directory / "nslookup.exe"
+    args = [str(executable), "-nosearch", "-timeout=2", "-retry=1",
+            "-vc" if tcp else "-novc", "-type=" + kind, name + ".", "127.0.0.1"]
+    try:
+        return subprocess.run(args, cwd=str(directory), stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=15, check=False).returncode
+    except (OSError, subprocess.TimeoutExpired):
+        raise DnsCheckError("DNS native resolver BLOCKED") from None
