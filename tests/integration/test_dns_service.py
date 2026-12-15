@@ -215,9 +215,19 @@ def windows_bind_error(code):
 @pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
 def test_ephemeral_second_bind_recovers_from_windows_collision(monkeypatch, winerror, host):
     udp = listener.LabUDP6 if host == "::1" else LabUDP
+    tcp_type = listener.LabTCP6 if host == "::1" else listener.LabTCP
+    tcp_bind = tcp_type.server_bind
+    opened = []
+
+    def track_tcp(server):
+        opened.append(server.socket)
+        tcp_bind(server)
+
+    monkeypatch.setattr(tcp_type, "server_bind", track_tcp)
     bind = udp.server_bind
     tried = []
     def bind_on_retry(server):
+        opened.append(server.socket)
         tried.append(server.server_address[:2])
         if len(tried) == 1:
             raise windows_bind_error(winerror)
@@ -229,17 +239,29 @@ def test_ephemeral_second_bind_recovers_from_windows_collision(monkeypatch, wine
         assert pair.servers[0].server_address[:2] == pair.servers[1].server_address[:2]
         for tcp in (False, True):
             assert ask(pair.endpoint, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
-    for address in tried:
-        assert_closed(address)
+    # A rejected UDP port need not become available: the OS or another
+    # owner may still reserve it. Verify our actual handles were closed.
+    assert len(opened) == 2 * len(tried)
+    assert all(sock.fileno() == -1 for sock in opened)
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
 def test_persistent_windows_access_denial_is_bounded_and_never_publishes(monkeypatch, host):
     udp = listener.LabUDP6 if host == "::1" else LabUDP
+    tcp_type = listener.LabTCP6 if host == "::1" else listener.LabTCP
+    tcp_bind = tcp_type.server_bind
+    opened = []
+
+    def track_tcp(server):
+        opened.append(server.socket)
+        tcp_bind(server)
+
+    monkeypatch.setattr(tcp_type, "server_bind", track_tcp)
     tried = []
     original = windows_bind_error(10013)
 
     def fail(server):
+        opened.append(server.socket)
         tried.append(server.server_address[:2])
         raise original
 
@@ -248,8 +270,10 @@ def test_persistent_windows_access_denial_is_bounded_and_never_publishes(monkeyp
         with bound_listeners(Resolver().handle, host=host):
             pytest.fail("partial listener published")
     assert error.value is original and len(tried) == listener.EPHEMERAL_ATTEMPTS
-    for address in tried:
-        assert_closed(address)
+    # A rejected UDP port need not become available: the OS or another
+    # owner may still reserve it. Verify our actual handles were closed.
+    assert len(opened) == 2 * len(tried)
+    assert all(sock.fileno() == -1 for sock in opened)
 
 
 def test_first_tcp_bind_access_denial_does_not_retry(monkeypatch):
