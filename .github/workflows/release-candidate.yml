@@ -282,6 +282,33 @@ jobs:
           $check = Start-Process -FilePath "$bad\OpenGuard-Kids-Setup.exe" -ArgumentList @('--prepare-runtime',('"'+$destination+'"')) -Wait -PassThru
           if ($check.ExitCode -ne 2 -or (Test-Path $destination)) { throw 'Invalid runtime created a destination' }
           Write-Host 'Native relocated CPython/Tcl/Tk/venv, no-overwrite and tamper rejection PASS; no Client install claimed'
+      - name: Offline Core bootstrap dependencies from exact integrated admin kit
+        shell: pwsh
+        env:
+          PIP_CONFIG_FILE: NUL
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'ogk-delivery-build'
+          $out = "$work\deliver"
+          $kit = "$work\offline-admin-kit"
+          $venv = "$work\offline-agent-venv"
+          if ((Test-Path $kit) -or (Test-Path $venv)) { throw 'Offline probe destination exists' }
+          Expand-Archive -LiteralPath "$out\OpenGuard-Core-Admin-Tools.zip" -DestinationPath $kit
+          & "$work\relocated-python\python.exe" -I -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = "$venv\Scripts\python.exe"
+          & $python -I -B -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --no-deps --only-binary=:all: --require-hashes --no-compile --find-links "$kit\wheels" -r "$kit\requirements\agent-lab-windows-amd64-cp313.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip --isolated check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $checksum = (Get-FileHash "$out\OpenGuard-Python-Runtime.zip").Hash.ToLowerInvariant()
+          $probe = "import sys, pathlib, psutil, win32service, win32crypt, win32security, win32file, cryptography, websockets, dnslib; assert sys.version_info[:3]==(3,13,18); sys.path.insert(0,sys.argv[1]); from tools import integrated_core, runtime_bundle; runtime_bundle.verify(pathlib.Path(sys.argv[2]).read_bytes(),sys.argv[3]); print('Patched Core admin kit imports and exact runtime verification PASS')"
+          & $python -I -B -c $probe $kit "$out\OpenGuard-Python-Runtime.zip" $checksum
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = "$out\OpenGuard-Kids-Setup.exe"
+          $check = Start-Process -FilePath $exe -ArgumentList @('--check-runtime',('"' + "$work\relocated-python" + '"')) -Wait -PassThru
+          if ($check.ExitCode -ne 0) { throw 'Offline Agent bootstrap modified base runtime' }
+          Write-Host 'Core offline bootstrap PASS; actual Client SCM registration remains NOT RUN'
       - name: Build reproducible Server package and install offline from it
         shell: pwsh
         run: |

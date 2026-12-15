@@ -112,6 +112,7 @@ def test_admin_toolkit_contains_same_core_and_no_tray(tmp_path):
     files = delivery.members(target.read_bytes())
     assert delivery.digest(target.read_bytes()) == digest
     assert all(name in files for name in admin.TOOLS)
+    assert {"tools/patched_runtime.py", "tools/runtime_licenses.py", "tools/runtime_bundle.py"} <= files.keys()
     assert "agent/service/core_installer.py" in files
     assert not any(name.startswith("agent/tray/") for name in files)
 

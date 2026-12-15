@@ -1,6 +1,6 @@
 # OpenGuard Kids — candidate release notes (draft, not published)
 
-Proposed release: v1.0.0 (after acceptance). Build identity is the exact Git SHA in SOURCE.txt. Candidate from the final-acceptance feature branch, no main merge, no release tag or release publication. The OGK EXE is unsigned. The candidate includes an application-local CPython runtime derived from the pinned PSF offline installer; this is not a security-current production release.
+Proposed release: v1.0.0 (after acceptance). Build identity is the exact Git SHA in SOURCE.txt. Candidate from the final-acceptance feature branch, no main merge, no release tag or release publication. The OGK EXE is unsigned. The candidate source now targets application-local CPython 3.13.18 from the pinned, attested Astral archive; verify actual CI delivery at the exact revision. This is not a security-current production release.
 
 ## Included
 
@@ -15,7 +15,7 @@ Proposed release: v1.0.0 (after acceptance). Build identity is the exact Git SHA
 - Windows 10 and 11 Client installation with two-machine authorized LAN, actual quota/DNS/command/recovery/uninstall evidence.
 - Key lifecycle and cleanup, dependency provenance/independent review, Privacy/Safety/architecture gates, official FR/AC and task traceability, final report and demo from actual installed build.
 - Verify the two-stage integrated Core/UI installation on both real Client OS versions, including rollback and removal. The roles must remain distinct. No single-click elevated UI installer. Confirm Authenticode signing and CPython redistribution notice/license review.
-- **Security BLOCKER:** PSF 3.13.17 was the final 3.13 binary installer; 3.13.18 is a newer source-only security release. Candidate is limited to the isolated synthetic Lab, with no public Internet. Provide a reproducibly verified patched Windows runtime (or an approved migration with a fresh dependency lock) before publishing v1.0.0. See https://www.python.org/downloads/release/python-31318/ and https://www.python.org/downloads/release/python-31317/.
+- **Security gate:** require verified patched 3.13.18 integrated artifact, redistribution/dependency review and independent approval. PSF 3.13.18 remains a source-only release; the Windows candidate uses Astral's distinct distribution. No fallback to 3.13.17.
 - Only after Owner approval and evidence: create a release tag on exact reviewed commit, attach verified files and receipts, publish the approved release. Do not substitute the CI artifact from an older commit.
 
 Artifacts are CI candidates with limited retention; download and independently verify them. This draft is not a release authorization.
@@ -23,3 +23,7 @@ Artifacts are CI candidates with limited retention; download and independently v
 ## 14 December 2026 — runtime qualification and release review
 
 A separate, pinned third-party CPython 3.13.18 Windows x64 candidate is being qualified; the PSF source-only statement still applies to PSF binaries. See [reviewer handover and release blockers](final-readiness-review.md). The existing integrated Lab artifact still uses 3.13.17. Qualification-only assets are not integrated installers. The v1.0.0 decision remains NO-GO; actual Windows 10/11 C01-C14, independent Privacy/Safety review, patched integrated delivery and real video evidence must be recorded.
+
+## 15 December 2026 — patched integration candidate
+
+The release-candidate workflow now requires exact upstream archive provenance, retained publisher attestation and license notices, exact 3.13.18 native runtime after relocation, offline Core admin kit compatibility and Server install smoke before final patched artifact upload. No CI PASS or Client acceptance is asserted by this source change. Existing 3.13.17 artifacts are historical Lab evidence only. The independent review, signing decision and real Windows 10/11 Client / two-machine LAN remain release blockers.
