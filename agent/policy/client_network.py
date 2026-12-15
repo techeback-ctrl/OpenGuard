@@ -74,6 +74,7 @@ class NetworkLease:
             raise ValueError("fixed Lab plan required")
         self.plan, self.backend = plan, backend
         self._owned = []
+        self._needs_recovery = False
 
     @property
     def active(self):
@@ -97,6 +98,7 @@ class NetworkLease:
             except Exception:
                 failed.append(item)
         self._owned = list(reversed(failed))
+        self._needs_recovery = bool(failed)
         if failed:
             raise RecoveryRequired("owned restoration incomplete; preserve foreign state")
 
@@ -133,15 +135,21 @@ class NetworkLease:
         if not isinstance(state, DomainState) or not callable(live):
             self.close()
             raise ValueError("verified current policy scope required")
-        if state.mode != "restricted" or live() is not True:
-            self.close()
-            return
-        if self.active:
-            try:
-                if any(self.backend.read(item) != item.after for item in self._owned):
-                    raise RecoveryRequired("active lease drift")
-            except BaseException:
+        try:
+            if state.mode != "restricted" or live() is not True:
                 self.close()
-                raise
-            return
-        self._activate(live)
+                return
+            if self._needs_recovery:
+                raise RecoveryRequired("previous restoration incomplete")
+            if self.active:
+                if (tuple(self._owned) != self.plan.changes
+                        or any(self.backend.read(item) != item.after for item in self._owned)):
+                    raise RecoveryRequired("active lease drift")
+                return
+            self._activate(live)
+        except BaseException as error:
+            try:
+                self.close()
+            except RecoveryRequired:
+                error.add_note("independent admin recovery required")
+            raise
