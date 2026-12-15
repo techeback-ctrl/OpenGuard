@@ -276,3 +276,31 @@ def test_owned_application_rechecks_registration_after_slow_probe():
         assert watched.outcome is None
     live[0] = True
     registry.poll(lambda: live[0])
+
+
+def test_owned_launch_rechecks_policy_after_process_start(monkeypatch):
+    from contextlib import contextmanager
+    from tools.app_lab import owned
+
+    mode = ["allowed"]
+    running = [True]
+
+    def close():
+        running[0] = False
+        return True
+
+    target = SimpleNamespace(identity=APP, running=lambda: running[0], request_close=close)
+
+    @contextmanager
+    def spawn(role):
+        mode[0] = "restricted"
+        yield target
+
+    controller = AppController(lambda app: evaluate(
+        app, [], view(mode[0], "manual" if mode[0] == "restricted" else "quota_available"),
+        authorized=True), synthetic=True)
+    monkeypatch.setattr(owned, "fixture_identity", lambda _: APP)
+    monkeypatch.setattr(owned, "owned_window", spawn)
+    with owned.admitted_window(controller) as (outcome, process):
+        assert outcome == AppOutcome("closed", "manual"), "RED: stale launch admission"
+        assert process is None and not running[0]
