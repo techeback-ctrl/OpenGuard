@@ -37,7 +37,7 @@ Bằng chứng tại [c1f1eb6](https://github.com/techeback-ctrl/OpenGuard/commi
 
 Commit [6cd186c](https://github.com/techeback-ctrl/OpenGuard/commit/6cd186c4293f4f5c4bee6d4b83e35624e22c6171), ngày 15-12-2026: [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020088) 1983 PASS / 38 SKIP / 0 FAIL; [Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020042) 7/7 nhóm PASS, DNS socket 100/100 (50 IPv4, 50 IPv6), 25 runtime (5 WSS restart, 10 Activity Report, 10 stopwatch), receipt/stale-close 15/15; [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506019927) RED 2/2 đúng kỳ vọng, GREEN 16/16, quota 10/10, failed-start cleanup, DNS restart/crash recovery và product bootstrap PASS; [Release Candidate](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49506020836) 3/3 job PASS. CI 4/4. Stage 34 không tái diễn trong 10 lượt; không khẳng định đã chứng minh mọi nguyên nhân gốc. Đóng giai đoạn CI Lab, không đóng AC Windows Client, không coi SKIP là PASS.
 
-### Giai đoạn 2 — Native Application & Network Enforcement (IN PROGRESS)
+### Giai đoạn 2 — Native Application & Network Enforcement (CI LAB PASS; historical candidate below)
 
 Ánh xạ T030/T036, T043–T053, T058/T066, T086, FR/AC-006, 021–025. Mốc code ứng viên từ 6cd186c; kết quả mới chờ CI trên SHA nghiệm thu.
 
@@ -50,6 +50,25 @@ Commit [6cd186c](https://github.com/techeback-ctrl/OpenGuard/commit/6cd186c4293f
 | CI | [0460a43](https://github.com/techeback-ctrl/OpenGuard/commit/0460a434b1669f7b129da249924748000a8c3c15), [74441a0](https://github.com/techeback-ctrl/OpenGuard/commit/74441a0216b1bce45f393a89b8ffb9e3677d4894): hai RED đối chứng, tám GREEN bắt buộc và native resolver không skip | Chờ chạy; giữ SCM 10/10, DNS socket 100/100, runtime 25/25, receipt 15/15 và Full CI 4/4 |
 
 Không thêm IPC điều khiển PID, không quyền mới, không can thiệp tiến trình ngoài registry, không đổi DNS/Firewall/registry/adapter máy Runner. [Lab safety](../../docs/lab-safety.md) vẫn áp dụng. Các ca Native Windows Client OS-wide và rollback cấu hình thực tế còn BLOCKED vì chưa có VM Windows 10/11 x64 được xác minh. T043–T053 và T086 chưa đủ bằng chứng đóng; không phát sinh task ID hoặc vòng duyệt thiết kế.
+
+### Giai đoạn 2 — CI Lab evidence verified (15-12-2026)
+
+Commit [c8ce205](https://github.com/techeback-ctrl/OpenGuard/commit/c8ce2052ba233f99a64d3349d6205d1761adcd5d): [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49520096314) 1994 PASS / 40 SKIP / 0 FAIL; [Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49520096300) matrix 7/7, owned enforcement RED 2/2 đúng lỗi, GREEN 8/8, DNS socket 100/100, runtime 25/25, receipt 15/15; [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49520096313) GREEN 16/16, quota 10/10, native explicit resolver và DNS installed/checked/recovery/stop/exit MATCH; [Release Candidate](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49520096532) PASS 3/3. CI 4/4. Chỉ đóng phần Lab; không đánh dấu các yêu cầu OS-wide/Windows Client là PASS.
+
+### Final Windows Enforcement & Adapter Integration Closure — IN PROGRESS
+
+T030/T036, T043–T053, T058/T066, T086; giữ nguyên FR/AC và phạm vi đề bài.
+
+| Hạng mục | Mã nguồn ứng viên | Nghiệm thu |
+|---|---|---|
+| Giao dịch mạng | [client_network.py](../../agent/policy/client_network.py): một lease cố định, read-back, rollback khi scope mất/exception, không nhận trạng thái ngoại lai | CI contract pending |
+| Windows Firewall | [Windows cmdlet backend](../../tools/windows_client_network.ps1): luật outbound TCP/UDP giới hạn executable, child SID, NIC, đích/port mô phỏng, NT6 tách biệt; không đổi default policy | PowerShell syntax pending; hiệu lực trên Windows Client NOT RUN |
+| DNS Adapter | [Native bridge](../../tools/windows_client_network.py): đổi static DNS IPv4/IPv6 đúng adapter GUID, cổng 53 loopback hai ngăn xếp chỉ opt-in, kiểm tra NT6 trước apply, restore theo baseline | Client native NOT RUN; DHCP và mạng thật OPEN |
+| Recovery | [Protected receipt](../../tools/windows_client_receipt.py): ghi marker trước thao tác, clear sau read-back, recovery chỉ marker đã ghi, không ghi đè drift | CI giả lập pending; crash/reboot thật OPEN |
+| Native test | [Opt-in Windows Client actuator acceptance](../../tests/lab/test_client_network_native.py), dùng synthetic quota state và cmdlet thật nếu được chạy trong VM; [Lab safety](../../docs/lab-safety.md) | NOT RUN (chưa có Client VM được xác minh); WSS/peer/noncooperative/NT6 traffic vẫn OPEN |
+| Regression | [22 adapter contract cases](../../tests/unit/test_client_network_lease.py), TDD RED đối chứng authority exception và parse PowerShell trên Runner; giữ nguyên mọi gate từ c8ce205 | CI candidate pending |
+
+Native adapter chỉ compose theo lựa chọn cục bộ của quản trị viên trong Lab cố định, không kích hoạt qua bộ cài hoặc IPC từ xa. Không tuyên bố ngăn toàn bộ Internet/DoH/DoT/IPv6 hay ứng dụng OS-wide. Không chạy native mutation trên hosted CI. Không phát sinh task ID, vòng duyệt thiết kế, hoặc SHOULD/BONUS. Chỉ chuyển sang final installer sau khi đủ bằng chứng bắt buộc; có thể build candidate song song nhưng không phát hành v1.0.0.
 
 ### Phạm vi nghiệm thu Giai đoạn 2 (tiếp tục sau CI)
 
