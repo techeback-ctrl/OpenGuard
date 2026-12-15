@@ -113,8 +113,16 @@ def _socket_pair(host,port):
             try:
                 udp = udp_type(tcp.server_address,UdpHandler)
             except OSError as error:
-                busy = error.errno==errno.EADDRINUSE or getattr(error,"winerror",None)==10048
-                if not busy or attempt+1==attempts:
+                # Winsock may report a conflicting exclusive/reserved UDP
+                # port as WSAEACCES (10013), not just WSAEADDRINUSE (10048).
+                # Only the second bind of an OS-selected ephemeral pair can
+                # select a different candidate. Keep exclusive ownership,
+                # release the partial TCP socket, and propagate the original
+                # error if all candidates fail. Never retry a fixed port or
+                # an ordinary POSIX permission failure.
+                busy = (error.errno==errno.EADDRINUSE or
+                        getattr(error,"winerror",None) in (10048,10013))
+                if port!=0 or not busy or attempt+1==attempts:
                     raise
                 continue
             with udp:
