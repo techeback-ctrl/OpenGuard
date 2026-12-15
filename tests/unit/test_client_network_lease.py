@@ -197,6 +197,9 @@ def test_native_bridge_only_transitions_exact_plan_and_checks_readback(monkeypat
     backend = native.WindowsClientBackend(plan, "S-1-5-21-1-2-3-1001",
                                           "a"*64, native.CONFIRMATION)
     calls = []
+    recorded = []
+    backend.receipt = SimpleNamespace(mark=lambda key: recorded.append(key),
+                                      attempted=lambda: recorded.copy())
 
     def invoke(action, **fields):
         calls.append((action, fields))
@@ -206,6 +209,7 @@ def test_native_bridge_only_transitions_exact_plan_and_checks_readback(monkeypat
     item = plan.changes[0]
     backend.change(item, item.before, item.after)
     assert calls == [("change", {"key": "dns4", "before": item.before, "after": item.after})]
+    assert recorded == ["dns4"]
     with pytest.raises(ValueError):
         backend.change(item, item.before, ("192.0.2.99",))
     with pytest.raises(ValueError):
@@ -215,3 +219,50 @@ def test_native_bridge_only_transitions_exact_plan_and_checks_readback(monkeypat
         backend.change(item, item.before, item.after)
     monkeypatch.setattr(backend, "_invoke", lambda *_args, **_kwargs: {"value": ["192.0.2.53"]})
     backend.change(item, item.after, item.before)  # release must not depend on resolver health
+
+
+def test_recovery_does_not_adopt_unrecorded_changes():
+    m, plan, backend = fixture()
+    first, second = plan.changes[:2]
+    backend.values[first.key] = first.after
+    backend.values[second.key] = second.after
+    m.NetworkLease(plan, backend).recover([first.key])
+    assert backend.values[first.key] == first.before
+    assert backend.values[second.key] == second.after
+    with pytest.raises(ValueError):
+        m.NetworkLease(plan, backend).recover(["unowned"])
+
+
+def test_receipt_exclusive_and_exact_recovery_identity(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from tools import windows_client_receipt as receipts
+
+    def directory(path, *, create=True):
+        if create:
+            path.mkdir(exist_ok=True)
+        assert path.is_dir()
+        return path
+
+    monkeypatch.setattr(receipts, "current_sid", lambda: "synthetic")
+    monkeypatch.setattr(receipts, "private_directory", directory)
+    monkeypatch.setattr(receipts, "verify_private", lambda *args, **kwargs: None)
+    monkeypatch.setattr(receipts, "own_created_objects", nullcontext)
+    root = tmp_path / "receipt"
+    scope = {"adapter": GUID, "run_id": RUN}
+    record = receipts.RecoveryReceipt(scope, ["dns4", "dns6"], root=root)
+    record.begin()
+    record.mark("dns4")
+    record.mark("dns4")
+    assert record.attempted() == ["dns4"]
+    with pytest.raises(ValueError, match="existing recovery"):
+        receipts.RecoveryReceipt(scope, ["dns4", "dns6"], root=root).begin()
+    with pytest.raises(ValueError, match="identity mismatch"):
+        receipts.RecoveryReceipt({**scope, "run_id": GUID}, ["dns4", "dns6"],
+                                  root=root).attempted()
+    (root / "attempt-dns4").write_bytes(b"foreign")
+    with pytest.raises(ValueError, match="operation mismatch"):
+        record.finish()
+    assert (root / "lease.json").is_file()
+    (root / "attempt-dns4").write_bytes(record.raw)
+    record.finish()
+    assert not list(root.iterdir())
