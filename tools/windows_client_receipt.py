@@ -75,8 +75,15 @@ class RecoveryReceipt:
         else:
             self._write(path, self.raw)
 
+    def clear(self, key):
+        self.check()
+        path = self._marker(key)
+        if path.exists():
+            if self._read(path) != self.raw:
+                raise ValueError("recovery operation mismatch")
+            path.unlink()
+
     def finish(self):
-        # Caller must verify restoration before removing records.
-        for key in self.attempted():
-            self._marker(key).unlink()
+        if self.attempted():
+            raise ValueError("unrestored recovery operations")
         self.plan_path.unlink()
