@@ -218,3 +218,61 @@ def test_manual_lock_requires_fresh_sampler_view_after_second_boundary(tmp_path)
     assert controller.admission(APP) == AppOutcome("not_restricted", "scope_unavailable")
     native.tick()
     assert controller.admission(APP) == AppOutcome("launch_denied", "manual")
+
+
+def test_owned_application_supervisor_only_reconciles_registered_targets():
+    from agent.policy import app_controller
+
+    assert hasattr(app_controller, "OwnedApplications"), "RED: no owned application supervisor"
+    mode = ["allowed"]
+    controller = AppController(lambda app: evaluate(
+        app, [], view(mode[0], "manual" if mode[0] == "restricted" else "quota_available"),
+        authorized=True), synthetic=True)
+    registry = app_controller.OwnedApplications(controller)
+    calls = []
+
+    def target(identity):
+        running = [True]
+
+        def close():
+            calls.append(identity.role)
+            running[0] = False
+            return True
+
+        return SimpleNamespace(identity=identity, running=lambda: running[0], request_close=close)
+
+    ordinary = target(APP)
+    safe = target(replace(APP, role="school"))
+    outside = target(APP)
+    with registry.watch(APP, ordinary) as watched, registry.watch(safe.identity, safe):
+        registry.poll(lambda: True)
+        assert watched.outcome is None and not calls
+        mode[0] = "restricted"
+        registry.poll(lambda: True)
+        assert watched.outcome == AppOutcome("closed", "manual")
+        assert calls == ["ordinary"] and not ordinary.running()
+        assert safe.running() and outside.running()
+        registry.poll(lambda: True)
+        assert calls == ["ordinary"]
+
+
+def test_owned_application_rechecks_registration_after_slow_probe():
+    from agent.policy import app_controller
+
+    assert hasattr(app_controller, "OwnedApplications"), "RED: no owned application supervisor"
+    controller = AppController(lambda app: evaluate(app, [BLOCK], view(), authorized=True),
+                               synthetic=True)
+    registry = app_controller.OwnedApplications(controller)
+    live = [True]
+
+    def running():
+        live[0] = False
+        return True
+
+    target = SimpleNamespace(identity=APP, running=running,
+                             request_close=lambda: pytest.fail("stale registration close"))
+    with registry.watch(APP, target) as watched:
+        registry.poll(lambda: live[0])
+        assert watched.outcome is None
+    live[0] = True
+    registry.poll(lambda: live[0])
