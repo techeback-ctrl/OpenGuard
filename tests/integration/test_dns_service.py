@@ -1,6 +1,7 @@
 """Disposable DNS worker lifecycle, real IPv6 transport and rollback."""
 import errno
 import socket
+import sys
 import threading
 import time
 from contextlib import contextmanager, nullcontext
@@ -144,6 +145,8 @@ def test_ephemeral_bind_releases_partial_tcp_and_keeps_existing_udp(host, monkey
     bind = udp.server_bind
     tried = []
     with socket.socket(family, socket.SOCK_DGRAM) as other:
+        if sys.platform == "win32":
+            other.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         def collide_once(server):
             address = server.server_address[:2]
             tried.append(address)
@@ -200,25 +203,84 @@ def test_no_retry_of_fixed_port_or_caller(monkeypatch):
     assert_closed(pair.endpoint)
 
 
-@pytest.mark.parametrize("winerror,expect_retry", [(10048, True), (10013, False)])
-def test_windows_simulated_udp_errors_respect_permissions(monkeypatch, winerror, expect_retry):
-    bind = LabUDP.server_bind
+def windows_bind_error(code):
+    # Explicit Windows error metadata permits the same control on Linux.
+    error = PermissionError(errno.EACCES, "simulated Windows bind failure") if code == 10013 else OSError(
+        errno.EADDRINUSE, "simulated Windows bind failure")
+    error.winerror = code
+    return error
+
+
+@pytest.mark.parametrize("winerror", [10048, 10013])
+@pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
+def test_ephemeral_second_bind_recovers_from_windows_collision(monkeypatch, winerror, host):
+    udp = listener.LabUDP6 if host == "::1" else LabUDP
+    bind = udp.server_bind
     tried = []
     def bind_on_retry(server):
         tried.append(server.server_address[:2])
         if len(tried) == 1:
-            error = OSError("simulated Windows bind failure")
-            error.winerror = winerror
-            raise error
+            raise windows_bind_error(winerror)
         bind(server)
-    monkeypatch.setattr(LabUDP, "server_bind", bind_on_retry)
-    if expect_retry:
-        with bound_listeners(Resolver().handle) as pair:
-            assert pair.endpoint == tried[-1] and len(tried) >= 2
-    else:
-        with pytest.raises(OSError) as error:
-            with bound_listeners(Resolver().handle):
-                pytest.fail("access failure must not be retried")
-        assert error.value.winerror == winerror and len(tried) == 1
+
+    monkeypatch.setattr(udp, "server_bind", bind_on_retry)
+    with bound_listeners(Resolver().handle, host=host) as pair:
+        assert pair.endpoint == tried[-1] and 2 <= len(tried) <= listener.EPHEMERAL_ATTEMPTS
+        assert pair.servers[0].server_address[:2] == pair.servers[1].server_address[:2]
+        for tcp in (False, True):
+            assert ask(pair.endpoint, "school.test", tcp=tcp).header.rcode == RCODE.NOERROR
     for address in tried:
         assert_closed(address)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "::1"])
+def test_persistent_windows_access_denial_is_bounded_and_never_publishes(monkeypatch, host):
+    udp = listener.LabUDP6 if host == "::1" else LabUDP
+    tried = []
+    original = windows_bind_error(10013)
+
+    def fail(server):
+        tried.append(server.server_address[:2])
+        raise original
+
+    monkeypatch.setattr(udp, "server_bind", fail)
+    with pytest.raises(PermissionError) as error:
+        with bound_listeners(Resolver().handle, host=host):
+            pytest.fail("partial listener published")
+    assert error.value is original and len(tried) == listener.EPHEMERAL_ATTEMPTS
+    for address in tried:
+        assert_closed(address)
+
+
+def test_first_tcp_bind_access_denial_does_not_retry(monkeypatch):
+    tried = []
+    original = windows_bind_error(10013)
+
+    def fail(server):
+        tried.append(server.server_address[:2])
+        raise original
+
+    monkeypatch.setattr(listener.LabTCP, "server_bind", fail)
+    with pytest.raises(PermissionError) as error:
+        with bound_listeners(Resolver().handle):
+            pytest.fail("first bind denial bypassed")
+    assert error.value is original and tried == [("127.0.0.1", 0)]
+
+
+def test_fixed_port_windows_access_denial_does_not_retry(monkeypatch):
+    # Do not actually bind port 53. Exercise only the allocation transaction.
+    tried = []
+    original = windows_bind_error(10013)
+
+    def fail(address, handler):
+        tried.append(address)
+        raise original
+
+    monkeypatch.setattr(listener, "validate_bind", lambda *_: None)
+    monkeypatch.setattr(listener, "LabTCP",
+                        lambda address, _: nullcontext(SimpleNamespace(server_address=address)))
+    monkeypatch.setattr(listener, "LabUDP", fail)
+    with pytest.raises(PermissionError) as error:
+        with bound_listeners(Resolver().handle, port=53):
+            pytest.fail("fixed port denial bypassed")
+    assert error.value is original and tried == [("127.0.0.1", 53)]
