@@ -5,7 +5,7 @@ This is an execution checklist for the authorized adult Lab operator. It is not 
 ## Candidate files
 
 - `OpenGuard-Kids-Setup.exe`: unsigned native x64 UI installer bootstrap, asInvoker. It embeds the exact verified UI zipapp and binds the companion `OpenGuard-Python-Runtime.zip` digest. With that companion it prepares the current user's application-local Python automatically (no interpreter picker). It never elevates or registers Core.
-- `OpenGuard-Python-Runtime.zip`: full portable CPython 3.13.17 Lab runtime, standard library, Tcl/Tk, venv and bundled pip wheel; not a security-current production binary (3.13.18 is source-only). No PATH or registry change when staging.
+- `OpenGuard-Python-Runtime.zip`: portable CPython 3.13.18 x64 Lab runtime from Astral Python Build Standalone 20261211, with standard library, Tcl/Tk, venv and bundled pip wheel. Check RUNTIME-PROVENANCE.json. Production approval remains open. No PATH or registry change when staging.
 - `Core-Setup.ps1`: explicit administrator-only integrated staging/registration and lifecycle wrapper. [Integrated setup guide](integrated-setup.md).
 - `OpenGuard-Kids-Core-UI-Lab.zip`: verified paired source and offline UI kit, one revision.
 - `OpenGuard-Core-Admin-Tools.zip`: companion administrator staging toolkit, same Core bytes and 13 pinned wheels; no credentials or automatic elevation.

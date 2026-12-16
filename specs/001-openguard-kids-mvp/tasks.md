@@ -1,5 +1,11 @@
 # Tasks: OpenGuard Kids MVP
 
+## T086–T087 — Windows Client & Product Acceptance, 16-12-2026
+
+Ứng viên `507afd3` đạt CI Lab 4/4. [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352257) 2.024 PASS, 41 SKIP. [Windows Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352166) 7/7, Runtime 25/25, DNS 100 vòng. [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352190) 16/16 và quota 10/10. [Packaging và LAN cô lập](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352209) 3/3 job.
+
+[Biên bản kiểm tra gói](../../docs/release/client-507afd3.md) và [bảng Client](../../docs/release/client-results-507afd3.csv). Đã kiểm tra 13/13 tệp. C01–C14 Windows 10/11 còn 28 mục NOT RUN. T086–T087 OPEN, chưa phát hành.
+
 ## T055/T063, T071–T085, T086 — Windows Recovery & Runtime Acceptance, 16-12-2026
 
 - [Windows Native #122](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49551477501/job/152566646746) tại `e43bb59` đạt 6/7 nhóm. Bước gộp 5 lượt WSS và 10 lượt Activity Report lỗi. Chưa xác định lượt lỗi từ log cũ.
