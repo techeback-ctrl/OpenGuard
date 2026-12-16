@@ -1,0 +1,29 @@
+tests/integration/test_enrollment.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_enrollment_wire_and_encrypted_receipt
+PASS    test_issue_denied[p2-child-True-synthetic-parent-session-None]
+PASS    test_issue_denied[p1-child-False-synthetic-parent-session-None]
+PASS    test_issue_denied[p1-child-True-unknown-None]
+PASS    test_issue_denied[p1-child-True-synthetic-parent-session-wrong]
+PASS    test_issue_denied[admin-child-True-admin-session-None]
+PASS    test_wrong_expired_and_scope_input
+PASS    test_revoked_and_expired_parent_session
+PASS    test_single_consumer_concurrent
+PASS    test_transaction_rolls_back_on_insert_failure
+PASS    test_refresh_rotation_and_wss_revocation
+PASS    test_access_and_refresh_exact_expiry
+PASS    test_pairing_exact_expiry
+PASS    test_cipher_wrong_binding_and_tamper
+PASS    test_non_ascii_csrf_fails_closed
+PASS    test_corrupt_pending_consent_fails_closed
+PASS    test_consent_actor_cannot_change
+PASS    test_enrolled_device_pinned_wss
+PASS    test_pinned_wss_no_upgrade_before_peer_verification[pin]
+PASS    test_pinned_wss_no_upgrade_before_peer_verification[ca]
+PASS    test_pinned_wss_no_upgrade_before_peer_verification[hostname]
+PASS    test_pinned_wss_valid_peer_rejects_invalid_credential
+PASS    test_pinned_wss_rejects_unapproved_endpoint[ws://localhost/commands]
+PASS    test_pinned_wss_rejects_unapproved_endpoint[wss://localhost/other]
+PASS    test_pinned_wss_rejects_unapproved_endpoint[wss://user@localhost/commands]
+PASS    test_pinned_wss_rejects_unapproved_endpoint[wss://localhost/commands?q=x]

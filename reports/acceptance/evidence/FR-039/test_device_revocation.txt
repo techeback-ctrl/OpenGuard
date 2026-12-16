@@ -1,0 +1,19 @@
+tests/integration/test_device_revocation.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_page_requires_confirmation_and_stops_offering_revoked_controls
+PASS    test_revoke_one_device_disconnects_wss_credentials_tickets_and_child_session
+PASS    test_no_unauthorized_or_ambiguous_revoke
+PASS    test_concurrent_retry_has_one_encrypted_audit_and_no_activity
+PASS    test_failed_audit_preserves_original_state_and_ticket
+PASS    test_owner_can_stop_management_even_if_regular_controls_are_unavailable[expired]
+PASS    test_owner_can_stop_management_even_if_regular_controls_are_unavailable[missing]
+PASS    test_owner_can_stop_management_even_if_regular_controls_are_unavailable[tamper]
+PASS    test_rotation_cannot_restore_revoked_device
+PASS    test_revoke_neither_erases_data_nor_confirms_pending_erasure
+ERROR    test_mobile_parent_confirms_the_exact_device_and_audit
+PASS    test_revocation_keeps_encrypted_activity_and_blocks_new_upload
+PASS    test_stop_targets_only_the_original_device_and_audit_is_bound
+PASS    test_managed_core_stops_using_a_lock_after_parent_revokes
+PASS    test_audit_expiry_does_not_reactivate_or_reaudit_a_revoked_device
+Chromium không khởi động được ở môi trường cục bộ. Cần chạy lại ở môi trường có trình duyệt.

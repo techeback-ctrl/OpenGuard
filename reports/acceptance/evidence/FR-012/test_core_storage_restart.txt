@@ -1,0 +1,31 @@
+tests/integration/test_core_storage_restart.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_incomplete_runtime_never_reinitialized[paths0]
+PASS    test_incomplete_runtime_never_reinitialized[paths1]
+PASS    test_incomplete_runtime_never_reinitialized[paths2]
+PASS    test_incomplete_runtime_never_reinitialized[paths3]
+PASS    test_incomplete_runtime_never_reinitialized[paths4]
+PASS    test_incomplete_runtime_never_reinitialized[paths5]
+PASS    test_missing_table_is_not_recreated_on_restart[outbox.db-sync_state]
+PASS    test_missing_table_is_not_recreated_on_restart[outbox.db-pending_batch]
+PASS    test_missing_table_is_not_recreated_on_restart[outbox.db-outbox_event]
+PASS    test_missing_table_is_not_recreated_on_restart[outbox.db-retention_floor]
+PASS    test_missing_table_is_not_recreated_on_restart[quota/command.db-lab_command_state]
+PASS    test_missing_table_is_not_recreated_on_restart[quota/command.db-lab_command_receipt]
+PASS    test_missing_table_is_not_recreated_on_restart[quota/command.db-lab_quota_state]
+PASS    test_missing_table_is_not_recreated_on_restart[quota/policy.db-current_policy]
+PASS    test_missing_singleton_is_not_replaced[outbox.db-sync_state]
+PASS    test_missing_singleton_is_not_replaced[quota/command.db-lab_quota_state]
+PASS    test_missing_singleton_is_not_replaced[outbox.db-retention_floor]
+PASS    test_missing_singleton_is_not_replaced[quota/policy.db-current_policy]
+PASS    test_lost_file_during_use_is_not_recreated[journal]
+PASS    test_lost_file_during_use_is_not_recreated[policy]
+PASS    test_lost_file_during_use_is_not_recreated[outbox]
+PASS    test_lost_file_during_use_is_not_recreated[vault]
+PASS    test_explicit_scm_reopen_requires_original_paired_runtime
+PASS    test_missing_vault_cannot_issue_a_new_identity_over_runtime[True]
+PASS    test_missing_vault_cannot_issue_a_new_identity_over_runtime[False]
+PASS    test_bad_pending_batch_stops_before_workers
+PASS    test_restart_checks_batch_references_without_reading_event_contents
+PASS    test_removing_runtime_after_vault_open_cannot_reclassify_first_use

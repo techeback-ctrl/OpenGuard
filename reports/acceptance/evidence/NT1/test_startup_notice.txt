@@ -1,0 +1,18 @@
+tests/unit/test_startup_notice.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_notice_precedes_pairing_and_does_not_grant_consent
+PASS    test_status_polling_dashboard_and_icon_loss_do_not_replace_explanation
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model0]
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model1]
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model2]
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model3]
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model4]
+PASS    test_window_does_not_claim_running_service_after_loss_of_confirmation[model5]
+PASS    test_sampling_will_not_begin_without_visible_notice_and_icon[hidden]
+PASS    test_sampling_will_not_begin_without_visible_notice_and_icon[too_short]
+PASS    test_sampling_will_not_begin_without_visible_notice_and_icon[too_narrow]
+PASS    test_sampling_will_not_begin_without_visible_notice_and_icon[destroyed]
+PASS    test_sampling_will_not_begin_without_visible_notice_and_icon[icon]
+PASS    test_notice_lost_during_sample_discards_result_and_can_recover
+PASS    test_notice_wrap_tracks_current_widget_width

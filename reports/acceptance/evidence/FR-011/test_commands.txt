@@ -1,0 +1,17 @@
+tests/integration/test_commands.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_heartbeat_previews_queue_without_delivery_or_cross_device_leak
+PASS    test_heartbeat_omits_expired_future_and_unverified_command
+PASS    test_preview_limit_never_truncates_the_actual_command_queue
+PASS    test_reconnect_drops_expired_receipt_before_wss_resume
+PASS    test_live_lock_unlock_add15_and_latency
+PASS    test_parent_scope_csrf_and_idempotent_submission
+PASS    test_sealed_issuer_cannot_move_between_commands_or_owners
+PASS    test_disconnect_after_local_commit_then_reconnect
+PASS    test_disconnect_after_server_commit_before_confirmation
+PASS    test_live_revocation_closes_channel
+PASS    test_expiry_and_late_durable_receipt
+PASS    test_expired_never_offered_and_cross_device_ack
+PASS    test_server_add15_expiry_is_capped_at_quota_midnight
+PASS    test_rejected_effect_is_reported_not_applied

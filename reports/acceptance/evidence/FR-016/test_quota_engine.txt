@@ -1,0 +1,30 @@
+tests/unit/test_quota_engine.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_independent_device_and_duplicate_sampling
+PASS    test_excluded_samples_do_not_charge[sample0]
+PASS    test_excluded_samples_do_not_charge[sample1]
+PASS    test_excluded_samples_do_not_charge[sample2]
+PASS    test_excluded_samples_do_not_charge[sample3]
+PASS    test_excluded_samples_do_not_charge[sample4]
+PASS    test_excluded_samples_do_not_charge[sample5]
+PASS    test_excluded_samples_do_not_charge[sample6]
+PASS    test_idle_exact_boundary
+PASS    test_warning_thresholds_and_short_quota
+PASS    test_full_15_minute_threshold_math
+PASS    test_grace_exact_60_seconds_and_restart
+PASS    test_manual_lock_and_add15_no_bypass_schedule
+PASS    test_nt6_not_restricted_even_manual
+PASS    test_midnight_weekday_weekend_and_no_credit_carry
+PASS    test_wall_clock_rollback_and_monotonic_reset
+PASS    test_offline_expiry_and_restart_without_fresh_time
+PASS    test_policy_change_keeps_consumed_and_zero_no_grace
+PASS    test_add15_rearms_warning_and_cannot_unlock_manual
+PASS    test_tamper_and_missing_state_fail_safe
+PASS    test_failed_counter_commit_is_not_a_grant
+PASS    test_schedule_slot_boundary_and_weekend
+PASS    test_persisted_warning_rearmed_after_add15
+PASS    test_three_minute_quota_full_countdown
+PASS    test_untrusted_visibility_never_reserves
+PASS    test_receipt_anchor_rejects_future_and_expired_ticks
+PASS    test_receipt_anchor_respects_projected_durable_floor

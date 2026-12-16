@@ -1,0 +1,38 @@
+tests/integration/test_runtime_binding.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_loss_before_reopen_never_reissues_quota[False-False]
+PASS    test_loss_before_reopen_never_reissues_quota[False-True]
+PASS    test_loss_before_reopen_never_reissues_quota[True-False]
+PASS    test_loss_before_reopen_never_reissues_quota[True-True]
+PASS    test_only_new_pairing_can_authorize_first_creation[False]
+PASS    test_only_new_pairing_can_authorize_first_creation[True]
+PASS    test_failure_before_first_mkdir_cannot_return_consumed_authority
+PASS    test_two_open_cores_cannot_both_create_runtime
+PASS    test_token_rotation_cannot_restore_consumed_authority
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[pending]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[unpaired]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[True]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[1]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[status4]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[status5]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[None]
+PASS    test_existing_runtime_rejects_inconsistent_or_unknown_status_without_writing[other]
+PASS    test_existing_directory_is_never_evidence_for_a_new_binding[True]
+PASS    test_existing_directory_is_never_evidence_for_a_new_binding[False]
+PASS    test_stale_core_cannot_claim_after_refresh
+PASS    test_refresh_must_keep_same_binding[device_id]
+PASS    test_refresh_must_keep_same_binding[child_id]
+PASS    test_changed_fingerprint_cannot_be_used_by_an_open_core
+PASS    test_legacy_pair_is_not_granted_rights_after_refresh
+PASS    test_uncommitted_claim_never_opens_runtime[BEFORE UPDATE ON credential_state BEGIN SELECT RAISE(IGNORE); END]
+PASS    test_uncommitted_claim_never_opens_runtime[AFTER UPDATE ON credential_state BEGIN UPDATE credential_state SET sealed=OLD.sealed; END]
+PASS    test_directory_disappears_after_stat_without_being_recreated[runtime]
+PASS    test_directory_disappears_after_stat_without_being_recreated[quota]
+PASS    test_directory_disappears_after_stat_without_being_recreated[credentials]
+PASS    test_directory_disappears_after_stat_without_being_recreated[state]
+PASS    test_remaining_key_or_sidecar_is_not_a_clean_install[credential-vault.dpapi]
+PASS    test_remaining_key_or_sidecar_is_not_a_clean_install[credentials.db-wal]
+PASS    test_remaining_key_or_sidecar_is_not_a_clean_install[credentials.db-shm]
+PASS    test_windows_private_directory_cannot_create_on_reopen
+PASS    test_claimed_legacy_runtime_cannot_acquire_missing_provisioned_key

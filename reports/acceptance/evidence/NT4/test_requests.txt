@@ -1,0 +1,19 @@
+tests/integration/test_requests.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_extra_time_approval_wss_once
+PASS    test_mistaken_block_scoped_policy_revision[app-game.exe]
+PASS    test_mistaken_block_scoped_policy_revision[domain-game.test]
+PASS    test_request_scope_validation_and_denial
+PASS    test_atomic_request_approval_rollback
+PASS    test_pinned_device_request_and_revocation
+PASS    test_foreign_scope_revocation_and_no_broad_domain_override
+PASS    test_request_retention_boundary_and_encrypted_decision
+PASS    test_policy_grant_rollback_and_preserve_scope
+PASS    test_grant_offered_without_ack_remains_uncertain_until_reconciled
+PASS    test_grant_expired_without_an_offer_is_not_uncertain
+PASS    test_unrelated_command_cannot_supply_a_grant_status[kind]
+PASS    test_unrelated_command_cannot_supply_a_grant_status[issued_at]
+PASS    test_unrelated_command_cannot_supply_a_grant_status[device]
+PASS    test_parent_decision_does_not_block_tls_health_or_publish_early[json]
+PASS    test_parent_decision_does_not_block_tls_health_or_publish_early[form]

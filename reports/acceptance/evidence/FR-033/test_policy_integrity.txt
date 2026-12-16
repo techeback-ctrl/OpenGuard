@@ -1,0 +1,13 @@
+tests/contract/test_policy_integrity.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_hmac_tamper_and_scope
+PASS    test_policy_rejects_invalid_fields[change0]
+PASS    test_policy_rejects_invalid_fields[change1]
+PASS    test_policy_rejects_invalid_fields[change2]
+PASS    test_policy_rejects_invalid_fields[change3]
+PASS    test_policy_rejects_invalid_fields[change4]
+PASS    test_policy_rejects_invalid_fields[change5]
+PASS    test_policy_rejects_invalid_fields[change6]
+PASS    test_policy_rejects_invalid_fields[change7]
+PASS    test_cache_rollback_and_restart

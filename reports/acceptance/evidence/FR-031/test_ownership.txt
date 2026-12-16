@@ -1,0 +1,11 @@
+tests/integration/test_ownership.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_operator_can_provision_full_database
+PASS    test_first_owned_profile_pair_and_audit
+PASS    test_profile_rejects_forgery_and_invalid_fields
+PASS    test_multiple_children_repeat_conflict_and_isolation
+PASS    test_profile_and_audit_commit_together
+PASS    test_profile_limit_and_unreadable_alias
+ERROR    test_new_family_mobile_browser
+Chromium không khởi động được ở môi trường cục bộ. Cần chạy lại ở môi trường có trình duyệt.

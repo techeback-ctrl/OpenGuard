@@ -1,0 +1,30 @@
+tests/unit/test_notification_visibility.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_visible_requires_own_registered_icon_and_taskbar
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[missing]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[overflow]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[hidden]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[empty]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[outside]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[unowned]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[covered]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[api]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[replaced]
+PASS    test_icon_lost_between_polls_never_reads_foreground_or_idle[no_shell]
+PASS    test_loss_while_reading_discards_sample_and_suppresses_late_click
+PASS    test_no_recovery_loop_or_silent_resume_after_failed_registration
+PASS    test_restart_messages_cannot_bypass_delay_or_budget
+PASS    test_added_icon_alone_does_not_authorize_even_at_startup
+PASS    test_no_shell_at_initialization_recovery_is_bounded_even_without_a_taskbar
+PASS    test_pump_quit_stops_observation_and_never_restarts
+PASS    test_missing_poll_until_after_last_recovery_window_never_reauthorizes
+PASS    test_pump_failure_cannot_be_masked_by_successful_registration
+PASS    test_one_public_retry_can_restore_only_the_new_taskbar
+PASS    test_partial_cover_and_negative_monitor_coordinates
+PASS    test_startup_requires_both_registration_and_proof[exception]
+PASS    test_startup_requires_both_registration_and_proof[false]
+PASS    test_startup_requires_both_registration_and_proof[absent]
+PASS    test_icon_loss_withdraws_app_network_and_command_scope[delivered]
+PASS    test_icon_loss_withdraws_app_network_and_command_scope[lost]
+PASS    test_status_explains_suspension_and_terminal_stop

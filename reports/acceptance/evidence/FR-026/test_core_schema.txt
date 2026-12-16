@@ -1,0 +1,32 @@
+tests/contract/test_core_schema.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_schema_shape
+PASS    test_allowed_types[app_start-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-None]
+PASS    test_allowed_types[app_stop-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-0]
+PASS    test_allowed_types[domain_query-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-None]
+PASS    test_allowed_types[blocked_app-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-None]
+PASS    test_allowed_types[blocked_domain-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-None]
+PASS    test_allowed_types[quota_warning-None-None]
+PASS    test_allowed_types[locked-None-None]
+PASS    test_allowed_types[unlock_request-None-None]
+PASS    test_allowed_types[override_granted-None-None]
+PASS    test_allowed_types[override_granted-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-None]
+PASS    test_reject_invalid_events[kwargs0]
+PASS    test_reject_invalid_events[kwargs1]
+PASS    test_reject_invalid_events[kwargs2]
+PASS    test_reject_invalid_events[kwargs3]
+PASS    test_reject_invalid_events[kwargs4]
+PASS    test_reject_invalid_events[kwargs5]
+PASS    test_reject_invalid_events[kwargs6]
+PASS    test_reject_invalid_events[kwargs7]
+PASS    test_reject_invalid_events[kwargs8]
+PASS    test_reject_invalid_events[kwargs9]
+PASS    test_reject_invalid_events[kwargs10]
+PASS    test_reject_invalid_events[kwargs11]
+PASS    test_reject_invalid_events[kwargs12]
+PASS    test_immutable_policy_and_scope
+PASS    test_deletion_state_monotonic
+PASS    test_batch_uniqueness
+PASS    test_policy_rollback
+PASS    test_deletion_requires_cutoff

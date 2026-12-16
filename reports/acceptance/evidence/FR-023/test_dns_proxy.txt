@@ -1,0 +1,22 @@
+tests/integration/test_dns_proxy.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_f2_fifty_blocked_twenty_education[False]
+PASS    test_f2_fifty_blocked_twenty_education[True]
+PASS    test_cache_ttl_revision_and_safe_stop
+PASS    test_cache_monotonic_rollback_and_close
+PASS    test_tcp_fallback_and_fragmented_pipeline
+PASS    test_upstream_metadata_stripped_and_transaction_matches
+PASS    test_alias_to_blocked_name_is_not_returned
+PASS    test_resolver_error_and_wrong_id_no_fallback
+PASS    test_bad_queries_refused_without_forwarding
+PASS    test_requires_explicit_local_resolver
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[unlock-False]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[unlock-True]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[safe_stop-False]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[safe_stop-True]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[lock-False]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[lock-True]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[policy-False]
+PASS    test_dns_discards_decision_if_authority_changes_in_observer[policy-True]
+PASS    test_loopback_ptr_diagnostic_local_only

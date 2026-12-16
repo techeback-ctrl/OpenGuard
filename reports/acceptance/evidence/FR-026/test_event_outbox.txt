@@ -1,0 +1,27 @@
+tests/unit/test_event_outbox.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_exact_nine_types[app_start-notepad.exe-None]
+PASS    test_exact_nine_types[app_stop-notepad.exe-2]
+PASS    test_exact_nine_types[domain_query-school.test-None]
+PASS    test_exact_nine_types[blocked_app-notepad.exe-None]
+PASS    test_exact_nine_types[blocked_domain-school.test-None]
+PASS    test_exact_nine_types[quota_warning-None-None]
+PASS    test_exact_nine_types[locked-None-None]
+PASS    test_exact_nine_types[unlock_request-None-None]
+PASS    test_exact_nine_types[override_granted-None-None]
+PASS    test_invalid_event_minimization[app_start-C:\\users\\file.exe-None-1796880000000000]
+PASS    test_invalid_event_minimization[app_stop-notepad.exe--1-1796880000000000]
+PASS    test_invalid_event_minimization[app_stop-notepad.exe-4-1796879997000000]
+PASS    test_invalid_event_minimization[app_stop-window title-0-1796880000000000]
+PASS    test_invalid_event_minimization[blocked_domain-a.school.test-None-1796880000000000]
+PASS    test_invalid_event_minimization[locked-notepad.exe-None-1796880000000000]
+PASS    test_invalid_event_minimization[domain_query-school.test-1-1796880000000000]
+PASS    test_invalid_event_minimization[app_start-notepad.exe-None-1796879999999999]
+PASS    test_trusted_anchor_required_and_rollback
+PASS    test_generation_rollback_and_invalid_ack
+PASS    test_retention_at_boundary_on_restart
+PASS    test_corrupted_event_cannot_upload
+PASS    test_anchor_expires_and_no_real_configuration
+PASS    test_server_time_regression_against_live_anchor
+PASS    test_caller_loop_retries_network_loss_and_drains

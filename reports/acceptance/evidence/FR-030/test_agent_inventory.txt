@@ -1,0 +1,21 @@
+tests/contract/test_agent_inventory.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_real_agent_files_and_columns
+PASS    test_agent_drift_is_detected[database]
+PASS    test_agent_drift_is_detected[extra]
+PASS    test_agent_drift_is_detected[column]
+PASS    test_agent_drift_is_detected[generated]
+PASS    test_agent_drift_is_detected[view]
+PASS    test_no_plaintext_canaries_in_database_or_open_sidecars
+PASS    test_request_cache_only_holds_creation_time_and_the_structured_original
+PASS    test_nested_fields_and_batch_references
+PASS    test_reject_malformed_sealed_batch_before_upload[bad_id]
+PASS    test_reject_malformed_sealed_batch_before_upload[duplicate]
+PASS    test_reject_malformed_sealed_batch_before_upload[empty]
+PASS    test_reject_malformed_sealed_batch_before_upload[bool]
+PASS    test_reject_malformed_sealed_batch_before_upload[stale]
+PASS    test_reject_malformed_sealed_batch_before_upload[extra]
+PASS    test_reject_malformed_sealed_batch_before_upload[invalid_ref]
+PASS    test_vault_binds_entire_preconfigured_pin_pair_without_order_or_fallback
+PASS    test_existing_single_pin_vault_is_not_silently_upgraded

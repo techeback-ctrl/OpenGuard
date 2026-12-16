@@ -1,0 +1,18 @@
+tests/integration/test_audit_pagination.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_oversized_pair_requires_an_explicit_click[False]
+PASS    test_oversized_pair_requires_an_explicit_click[True]
+PASS    test_full_page_uses_server_position
+PASS    test_no_navigation_on_limit_or_unverified_result[10000-reply0]
+PASS    test_no_navigation_on_limit_or_unverified_result[True-reply1]
+PASS    test_no_navigation_on_limit_or_unverified_result[0-reply2]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply3]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply4]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply5]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply6]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply7]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply8]
+PASS    test_no_navigation_on_limit_or_unverified_result[2-reply9]
+PASS    test_empty_tail_does_not_claim_no_history
+SKIPPED    test_oversized_history_through_windows_pipe

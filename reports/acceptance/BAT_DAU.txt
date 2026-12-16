@@ -1,0 +1,8 @@
+OpenGuard Kids • 16/12/2026
+Giải nén đầy đủ vào một thư mục riêng. Không mở trực tiếp trong ZIP.
+1. Mở index.html trong trình duyệt hoặc OpenGuard.xlsx trong Excel desktop.
+2. Chọn NT1 → D01 và D02. Đọc evidence/NT1/TRUOC_RELEASE.txt.
+3. Chọn W01–W08 và lưu ảnh vào evidence/NT1/ theo mã, ví dụ W01.png. Tải lại trang để xem. Chỉ dùng máy được phép và hồ sơ giả. Không lưu dữ liệu nhạy cảm.
+4. Ghi kết quả vào CongViec cột D và minh chứng cột M. Tỷ lệ Excel tự tính. HTML là bản tĩnh, không đọc thay đổi Excel. Giữ nguyên tên, thứ tự các dòng, dùng bộ lọc để xem từng yêu cầu.
+5. Các bài Windows chưa chạy không được ghi là đạt. Giữ riêng bản sao cho từng đợt nghiệm thu.
+Nếu Excel không mở đúng đoạn trang, mở NT1.html rồi chọn mã tương ứng.

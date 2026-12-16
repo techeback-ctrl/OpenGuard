@@ -1,0 +1,14 @@
+tests/integration/test_report_parity.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_parent_view_matches_selected_agent[0-paint.exe-school.test-90-2-day]
+PASS    test_parent_view_matches_selected_agent[0-paint.exe-school.test-90-2-week]
+PASS    test_parent_view_matches_selected_agent[1-notes.exe-museum.test-45-1-day]
+PASS    test_parent_view_matches_selected_agent[1-notes.exe-museum.test-45-1-week]
+PASS    test_total_sums_concurrent_device_time_and_preserves_child_parity[day]
+PASS    test_total_sums_concurrent_device_time_and_preserves_child_parity[week]
+PASS    test_wrong_session_profile_or_period_never_reveals_device_activity
+PASS    test_deletion_is_profile_only_and_device_view_never_reads_its_receipt
+PASS    test_unrelated_ciphertext_is_never_decrypted
+PASS    test_readable_labels_and_device_expiry_are_scoped
+PASS    test_parent_without_reporting_configuration_has_no_device_link

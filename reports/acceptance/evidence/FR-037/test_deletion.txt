@@ -1,0 +1,26 @@
+tests/integration/test_deletion.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_parent_delete_initial_receipt
+PASS    test_delete_requires_parent_csrf_confirmation[synthetic-parent-session-bad-True-403]
+PASS    test_delete_requires_parent_csrf_confirmation[admin-session-None-True-403]
+PASS    test_delete_requires_parent_csrf_confirmation[unknown-None-True-403]
+PASS    test_delete_requires_parent_csrf_confirmation[child-session-None-True-403]
+PASS    test_delete_requires_parent_csrf_confirmation[synthetic-parent-session-None-False-400]
+PASS    test_delete_requires_parent_csrf_confirmation[synthetic-parent-session-None-1-400]
+PASS    test_scope_and_idempotent_request
+PASS    test_two_devices_offline_lost_ack_and_reports
+PASS    test_upload_requires_ack_and_new_data_survives
+PASS    test_multiple_generations_ack_latest_and_reject_stale
+PASS    test_revoked_device_never_false_complete
+PASS    test_cross_device_and_cutoff_ack_rejected
+PASS    test_delete_transaction_rolls_back_on_audit_failure
+PASS    test_concurrent_parent_retry_same_generation
+PASS    test_expiry_countdown_filters_without_cleanup
+PASS    test_unicode_csrf_fails_closed
+PASS    test_local_delete_failure_never_acks
+PASS    test_old_agent_snapshot_cannot_repopulate_server
+PASS    test_no_device_scope_can_confirm_immediately
+PASS    test_delete_preserves_other_child_and_policy
+PASS    test_real_delete_upload_race_never_resurrects
+PASS    test_new_enrollment_does_not_falsely_confirm_existing_target

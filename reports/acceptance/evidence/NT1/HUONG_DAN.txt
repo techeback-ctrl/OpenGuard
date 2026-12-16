@@ -1,0 +1,14 @@
+Chỉ lưu bằng chứng Lab đã che thông tin riêng tư. Ảnh tự hiển thị khi mở lại HTML, không tự đổi trạng thái.
+A01.png  •  Kiểm thử thông báo
+A02.png  •  Kiểm thử biểu tượng
+D01.png  •  Windows • Thông báo co giãn và mở lại
+D02.png  •  Windows • Gỡ và phục hồi biểu tượng OGK
+W01.png  •  Thông báo khi đăng nhập
+W02.png  •  Kiểm tra khay hệ thống
+W03.png  •  Nhấn biểu tượng và mở lại
+W04.png  •  Đóng Góc của em
+W05.png  •  Khôi phục sau khi Explorer khởi động lại
+W06.png  •  Mất biểu tượng kéo dài
+W07.png  •  Khởi động lại Agent trong phiên
+W08.png  •  Đóng hoặc mất cửa sổ trạng thái
+Đặt XML, nhật ký và video theo cùng mã. Dùng mã máy giả, phiên bản, SHA và thời điểm. Không ghi mật khẩu hoặc token.
