@@ -7,8 +7,14 @@ import subprocess
 from pathlib import Path
 
 
-def generate(directory, *, lan_ip=None):
+def generate(directory, *, lan_ip=None, cloud_dns=None):
     host, san = "localhost", "DNS:localhost,IP:127.0.0.1"
+    if cloud_dns is not None:
+        from shared.lab_address import cloud_host
+        if lan_ip is not None:
+            raise ValueError("select one test identity")
+        host = cloud_host(cloud_dns)
+        san = "DNS:" + host
     if lan_ip is not None:
         from shared.lab_address import private_ipv4
 
