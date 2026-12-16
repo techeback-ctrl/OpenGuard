@@ -1,0 +1,13 @@
+**
+!docs/evidence/t002-network-transport/server/runtime/requirements.lock
+!docs/evidence/device-enrollment/requirements-linux-cp313.lock
+!docs/evidence/parent-authentication/requirements.lock
+!docs/evidence/dns-filtering/requirements.lock
+!server/**/*.py
+!server/**/*.html
+!server/**/*.css
+!server/**/*.js
+!shared/**/*.py
+!fixtures/__init__.py
+!fixtures/domain_categories.csv
+!tools/provision_parent.py

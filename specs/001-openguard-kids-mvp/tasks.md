@@ -2,6 +2,12 @@
 
 > **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng đo C01–C14](../../docs/final/windows11-cloud.csv). T086–087 OPEN. Các dòng theo commit bên dưới là lịch sử.
 
+## Cloud Architecture Integration & Railway Readiness — 16/12/2026
+
+- T009/T020, T014/T025, T055/T063, T060/T068, T086–087. [Cloud Lab](../../ops/railway/README.md) có cấu hình Server riêng, kiểm tra proxy, volume, khóa, Core v2 DNS:443 và TLS pin. Giữ Core v1 LAN. Chưa deploy.
+- RED 3 ca cấu hình trước khi sửa. GREEN cục bộ [3 ca cấu hình](../../tests/unit/test_cloud_readiness.py) và [3 ca tích hợp](../../tests/integration/test_cloud_edge.py). TLS/WSS thật trên loopback, proxy và mount mô phỏng, xác thực, ghép nối, heartbeat, HMAC, LOCK/UNLOCK/ADD15 và ACK giả lập.
+- Đối chiếu CI đúng SHA bản push. C01–C14 còn NOT RUN trên Railway và Windows 11. Chưa xác nhận Docker build, CIDR ingress, chuyển pin khi gia hạn, dữ liệu sau redeploy hoặc độ trễ qua hai mạng.
+
 ## Lịch sử T086–T087 — Windows Client & Product Acceptance, 16-12-2026
 
 Ứng viên `507afd3` đạt CI Lab 4/4. [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352257) 2.024 PASS, 41 SKIP. [Windows Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352166) 7/7, Runtime 25/25, DNS 100 vòng. [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352190) 16/16 và quota 10/10. [Packaging và LAN cô lập](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352209) 3/3 job.
