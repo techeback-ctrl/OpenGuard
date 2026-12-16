@@ -5,7 +5,7 @@ from pathlib import Path
 from agent.sync.credentials import Credentials
 from agent.sync.lab_config import public_file
 from shared.commands import valid_command_id
-from shared.lab_address import private_ipv4
+from shared.lab_address import endpoint
 from shared.pinned_https import PinnedHTTPS
 from shared.policy import valid_id, valid_key
 from shared.transport_policy import trusted_pins
@@ -18,10 +18,10 @@ class LabServer:
     cafile: Path
     pin: str | tuple[str, str]
 
+    cloud: bool = False
+
     def __post_init__(self):
-        private_ipv4(self.host)
-        if type(self.port) is not int or not 1024 <= self.port <= 65535:
-            raise ValueError("explicit Lab port required")
+        endpoint(self.host, self.port, self.cloud)
         object.__setattr__(self, "pin", trusted_pins(self.pin))
         ca, _ = public_file(self.cafile)
         object.__setattr__(self, "cafile", ca)

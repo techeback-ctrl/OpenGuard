@@ -17,7 +17,7 @@ from agent.service.product import require_lan_identity
 from agent.storage.acl import verify_private
 from agent.storage.keys import write_new
 from agent.sync.lab_config import checked_domains, checked_stat, inspect_state, local_path, public_file
-from shared.lab_address import private_ipv4
+from shared.lab_address import endpoint
 from shared.transport_policy import trusted_pins
 
 CONFIG = "core.json"
@@ -64,16 +64,16 @@ def unique_object(pairs):
 
 def options(root, value):
     if (not isinstance(value, dict) or set(value) != FIELDS or type(value["version"]) is not int
-            or value["version"] != 1 or not isinstance(value["service_name"], str)
+            or value["version"] not in (1, 2) or not isinstance(value["service_name"], str)
             or not NAME.fullmatch(value["service_name"])):
         raise ValueError("explicit Core Lab configuration required")
     identity = (value["sid"], value["session"])
     require_lan_identity(True, identity)
     ipc.safe_sid(identity[0])
-    host = private_ipv4(value["host"])
+    cloud = value["version"] == 2
+    host = endpoint(value["host"], value["port"], cloud)
     port, dns_port = value["port"], value["dns_port"]
-    if (type(port) is not int or not 1024 <= port <= 65535 or
-            (dns_port is not None and (type(dns_port) is not int or not 1024 <= dns_port <= 65535))):
+    if dns_port is not None and (type(dns_port) is not int or not 1024 <= dns_port <= 65535):
         raise ValueError("invalid Lab port")
     pin = tuple(value["pin"]) if type(value["pin"]) is list else value["pin"]
     if not isinstance(value["domains"], list):
@@ -81,7 +81,7 @@ def options(root, value):
     return dict(state=root/"state", cafile=root/"public"/"ca.pem", host=host, port=port,
                 pin=trusted_pins(pin), service_name=value["service_name"], identity=identity,
                 domains=checked_domains(value["domains"]), dns_upstream=None if dns_port is None else
-                ("127.0.0.1", dns_port), synthetic=True, provision_policy_key=True)
+                ("127.0.0.1", dns_port), synthetic=True, provision_policy_key=True, **({"cloud": True} if cloud else {}))
 
 
 def configuration(path):
@@ -192,7 +192,7 @@ def run(path):
 
     # Validate the entire first-use bundle before consuming the installation grant.
     if not present(root/RECEIPT):
-        server = LabServer(config["host"], config["port"], config["cafile"], config["pin"])
+        server = LabServer(config["host"], config["port"], config["cafile"], config["pin"], cloud=config.get("cloud", False))
         scm._guard_public_bundle(server)
         check_core_bundle(server)
         validate_dns(config["dns_upstream"])

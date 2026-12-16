@@ -49,7 +49,7 @@ def _guard_public_bundle(server):
 
 def lan_service_class(state, *, host, port, cafile, pin, service_name, identity, domains,
                       require_existing, policy_key_for=None, provision_policy_key=False,
-                      synthetic=False, dns_upstream=None):
+                      synthetic=False, dns_upstream=None, cloud=False):
     """Create a class for a trusted Lab host. Never install or dispatch it here."""
     from agent.service.product import ProductRuntime, require_lan_identity
     from agent.sync.lab_config import checked_domains
@@ -67,7 +67,7 @@ def lan_service_class(state, *, host, port, cafile, pin, service_name, identity,
             root, host=host, port=port, cafile=ca, pin=pin, service_name=service_name, identity=identity,
             policy_key_for=policy_key_for, domains=domains, initialize=not require_existing,
             synthetic=synthetic, dns_upstream=dns_upstream, public_guard=_guard_public_bundle,
-            provision_policy_key=provision_policy_key)
+            provision_policy_key=provision_policy_key, **({"cloud": True} if cloud else {}))
         if (require_existing and not provision_policy_key and core.credentials.scope()
                 and not (root/"runtime").is_dir()):
             raise ValueError("paired runtime missing on Service restart")

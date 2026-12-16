@@ -54,7 +54,7 @@ def config_inputs(directory, root):
     material = {name:read_bounded(public/name,131072) for name in names}
     # Verify existing public bundle against explicit pins before making any
     # target directory. No automatic trust-store installation or download.
-    server = LabServer(config["host"],config["port"],public/"ca.pem",config["pin"])
+    server = LabServer(config["host"],config["port"],public/"ca.pem",config["pin"], cloud=config.get("cloud", False))
     scm._guard_public_bundle(server)
     check_core_bundle(server)
     return raw,material

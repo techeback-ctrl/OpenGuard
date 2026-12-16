@@ -58,7 +58,7 @@ def verify_runtime_tree(root):
 def check_initial(root, config):
     if core_host.present(root/core_host.RECEIPT) or core_host.present(root/"state"):
         raise ValueError("existing Core state must be preserved, not reinstalled")
-    server = LabServer(config["host"], config["port"], config["cafile"], config["pin"])
+    server = LabServer(config["host"], config["port"], config["cafile"], config["pin"], cloud=config.get("cloud", False))
     scm._guard_public_bundle(server)
     check_core_bundle(server)
     validate_dns(config["dns_upstream"])

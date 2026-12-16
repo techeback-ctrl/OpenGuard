@@ -10,14 +10,14 @@ from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.verification import PolicyBuilder, Store, VerificationError
 
 from agent.sync.lab_config import public_chain, validate_ca
-from shared.lab_address import private_ipv4
+from shared.lab_address import endpoint
 from shared.transport_policy import trusted_pins
 
 
-def _verify_leaf(ca, chain, host):
+def _verify_leaf(ca, chain, host, cloud=False):
     leaf = chain[0]
     verifier = (PolicyBuilder().store(Store([ca]))
-                .build_server_verifier(x509.IPAddress(ipaddress.ip_address(host))))
+                .build_server_verifier(x509.DNSName(host) if cloud else x509.IPAddress(ipaddress.ip_address(host))))
     actual = verifier.verify(leaf, chain[1:])
     if chain != actual and chain != actual[:-1]:
         raise ValueError("unexpected certificates or chain order")
@@ -27,17 +27,15 @@ def _verify_leaf(ca, chain, host):
     return leaf.public_bytes(Encoding.DER)
 
 
-def _check_chains(host, port, cafile, files, pin):
+def _check_chains(host, port, cafile, files, pin, cloud=False):
     try:
-        private_ipv4(host)
-        if type(port) is not int or not 1024 <= port <= 65535:
-            raise ValueError
+        endpoint(host, port, cloud)
         pins = trusted_pins(pin)
         expected = (pins,) if isinstance(pins, str) else pins
         if len(files) != len(expected):
             raise ValueError
         ca = validate_ca(cafile)
-        leaves = (_verify_leaf(ca, public_chain(path), host) for path in files)
+        leaves = (_verify_leaf(ca, public_chain(path), host, cloud) for path in files)
         if tuple(sorted(hashlib.sha256(der).hexdigest() for der in leaves)) != expected:
             raise ValueError
     except (OSError, ValueError, TypeError, x509.ExtensionNotFound, x509.DuplicateExtension,
@@ -49,7 +47,7 @@ def check_core_bundle(server):
     files = [server.cafile.with_name("server.pem")]
     if isinstance(server.pin, tuple):
         files.append(server.cafile.with_name("server-next.pem"))
-    _check_chains(server.host, server.port, server.cafile, files, server.pin)
+    _check_chains(server.host, server.port, server.cafile, files, server.pin, server.cloud)
 
 
 def check_server_bundle(host, port, cafile, serverfile, pin):

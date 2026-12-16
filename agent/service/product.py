@@ -33,7 +33,7 @@ class ProductRuntime:
     @classmethod
     def for_lan_lab(cls, state, *, host, port, cafile, pin, service_name, identity, domains,
                     policy_key_for=None, provision_policy_key=False, initialize=False, synthetic=False,
-                    dns_upstream=None, public_guard=None):
+                    dns_upstream=None, public_guard=None, cloud=False):
         """Explicit existing resolver or opted-in authenticated Core-only provisioning."""
         require_lan_identity(synthetic, identity)
         if (type(provision_policy_key) is not bool or
@@ -42,7 +42,7 @@ class ProductRuntime:
         pipe = ipc.service_pipe(service_name)
         ipc.safe_sid(identity[0])
         state = local_path(state)
-        transport = LabServer(host, port, cafile, pin)
+        transport = LabServer(host, port, cafile, pin, cloud=cloud)
         return cls(state, transport, pipe, identity, policy_key_for, domains, initialize=initialize,
                    synthetic=synthetic, dns_upstream=dns_upstream, public_guard=public_guard,
                    provision_policy_key=provision_policy_key)
