@@ -1,6 +1,8 @@
 # OpenGuard Kids · Báo cáo kỹ thuật đồ án Mạng máy tính
 
-**Bản làm việc trước nghiệm thu Windows 10/11 x64**
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. Phần dưới ghi lại quá trình kỹ thuật trước khi chuyển sang Cloud.
+
+**Hồ sơ kỹ thuật các bản Lab**
 
 Mốc bàn giao [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). Bản ghi gần nhất dùng [Core tại f89e2ac](evidence/final-product-acceptance.md#video-từ-core-và-hai-phiên-web). Video web đầu tiên ghi ở [f6889ab](https://github.com/techeback-ctrl/OpenGuard/commit/f6889ab139a62796603dc0ec3ac4ba5f52784d87). Các phép thử sau video đầu tiên gồm [mất ACK](evidence/child-request-approval/README.md#xác-nhận-cộng-giờ-sau-khi-mất-kết-nối) và [khôi phục sau hết giờ](evidence/safe-lock-app-lab/README.md#hết-hạn-mức-và-khôi-phục-sau-khi-duyệt-thêm-giờ). [Đề bài](source/MoTa_Doan_QLyViecSuDungPCCuaTre.extracted.md) · [Mã bài kiểm thử và giới hạn theo AC](../specs/001-openguard-kids-mvp/traceability.md) · [Biên bản chạy](evidence/README.md).
 
@@ -143,8 +145,8 @@ Từ bản nguồn [ae3b8e3](https://github.com/techeback-ctrl/OpenGuard/commit/
 
 Chạy `python -B -m pytest -p no:cacheprovider -q tests/integration/test_product_journey.py` để tái lập [bốn tình huống trong cùng một lần chạy Core](evidence/final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core). Kiểm tra riêng Server với hai thiết bị bằng `python -B -m pytest -p no:cacheprovider -q tests/integration/test_server_runtime.py` trong [môi trường lab](evidence/server-runtime/README.md). Bài này tự tạo CA, khóa và dữ liệu tổng hợp, không cần nhập bí mật vào báo cáo.
 
-Trên mỗi bản Windows 10 và 11 x64 được phép, dùng VM có snapshot, người lớn đóng vai và tài khoản Standard User. Ghi mã bản dựng, SHA-256 bộ cài và trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. Đối chiếu DNS, firewall, chính sách trình duyệt, Service và thay đổi của quản trị viên. Chỉ dọn tài nguyên do OGK tạo.
+Trên một máy Windows 11 x64 được phép, dùng điểm khôi phục, người lớn đóng vai và tài khoản Standard User. Ghi mã bản dựng, SHA-256 bộ cài và trạng thái trước cài, sau khởi động lại, sau dừng và sau gỡ. Đối chiếu DNS, firewall, chính sách trình duyệt, Service và thay đổi của quản trị viên. Chỉ dọn tài nguyên do OGK tạo.
 
 Trong [bài cài và gỡ giao diện](lab-safety.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ), cùng một tiến trình đối chiếu danh sách DNS từng giao diện sau khi cài gián đoạn, cài lại, kiểm tra, thử gỡ bị từ chối và thoát. [Thử với dữ liệu tổng hợp](evidence/network-safety-closure/README.md#đối-chiếu-dns-trong-phiên-cài-và-gỡ) phát hiện đổi máy chủ hoặc đảo thứ tự ưu tiên mà không in địa chỉ. Cần đo thêm cách cấp DNS, lưu lượng thực và khả năng khôi phục sau khi khởi động lại.
 
-[Bốn cảnh cần ghi từ phần mềm thật](evidence/final-product-acceptance.md) gồm quản lý từ máy thứ hai, hết giờ và ngoại lệ an toàn, khôi phục từ xa, đối chiếu báo cáo với yêu cầu và lịch sử. Không ghi mật khẩu, mã ghép nối, token hoặc thông tin thật. **Chưa có video nghiệm thu, bộ cài hoàn chỉnh hoặc biên bản độc lập.** Đây là các điều kiện còn thiếu trước khi nộp bản cuối.
+[Bốn cảnh cần ghi từ phần mềm thật](evidence/final-product-acceptance.md) gồm quản lý qua trình duyệt trên mạng khác, hết giờ và ngoại lệ an toàn, khôi phục từ xa, đối chiếu báo cáo với yêu cầu và lịch sử. Không ghi mật khẩu, mã ghép nối, token hoặc thông tin thật. **Chưa có video nghiệm thu, bộ cài hoàn chỉnh hoặc biên bản độc lập.** Đây là các điều kiện còn thiếu trước khi nộp bản cuối.

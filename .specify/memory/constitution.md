@@ -1,5 +1,7 @@
 # OpenGuard Kids Constitution
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Ghi chú áp dụng IV.6 cho đợt nghiệm thu Cloud theo yêu cầu chủ dự án. Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. Giữ nguyên văn bản phê duyệt v0.1.34 bên dưới để truy vết. Không xác nhận phê duyệt phiên bản mới.
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](../../docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](../../AGENTS.md) · [Integrator plan](../../specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > Historical amendment snapshot (superseded as to status): v0.1.27, SC01–SC16 below. Earlier conflicting decisions are historical.
@@ -144,6 +146,8 @@ IV.1–IV.16 (Review 4A–4D) APPROVED BY OWNER — principle and design directi
 **IV.4 — Change Control và kiểm soát phiên bản (4A).** Đánh giá tác động requirement/schema/quyền/hạn chế/dependency/provider/AC; cập nhật đồng bộ Spec, Plan, Data Model, Contracts, Tasks, Traceability, inventory, threat model và test khi áp dụng theo PQG12. Chủ thể có thẩm quyền duyệt thay đổi scope trước hiện thực; thay đổi yêu cầu nghiệm thu phải có giảng viên khi cần. Giữ evidence cũ lịch sử, không tự áp dụng cho build mới.
 
 **IV.5 — Phân tầng kiểm thử (4B).** Tách Unit (logic), Contract (schema/API/inventory), Integration (Server/SQLite/sync/RBAC), Windows Lab (OS/service/UI/IPC/ACL/DPAPI/DNS/NT6/lifecycle); E2E phối hợp nhiều tầng theo AC, không bắt buộc thư mục/framework mới. Mock không thay native; không chốt tỷ lệ test/code coverage.
+
+> Phạm vi nghiệm thu áp dụng ngày 16/12 cho IV.6 là một máy Windows 11 x64 trong Lab được phép, có điểm khôi phục, kết nối Railway. Đoạn sau giữ nguyên bản phê duyệt trước đó.
 
 **IV.6 — Lab Safety và tính xác thực môi trường (4B).** Local/Local LAN Python và server cho unit/contract/integration; Windows 10 và 11 x64 VM cho native; browser responsive theo AC; Railway chỉ sau II.4 và quyền deploy riêng. Lab đồng ý, người lớn role-play, dữ liệu giả lập, quyền gỡ và phương án khôi phục; không trẻ thật, dữ liệu cá nhân, nội dung người lớn hay gọi thật dịch vụ khẩn cấp. Snapshot VM lab không là Cloud Backup/Restore; giữ restore fence II.8/Q4. Kiểm chứng thực tế service, icon, ACL, DPAPI, IPC, SCM, TLS endpoint phù hợp; mock không đủ.
 

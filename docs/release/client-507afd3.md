@@ -1,5 +1,7 @@
 # Nghiệm thu Windows Client tại 507afd3 — 16/12/2026
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](../final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 **Chưa đủ điều kiện phát hành.** Đã xác minh gói Lab. Chưa có biên bản chạy trên Client Windows 10/11 hoặc LAN hai máy. Mỗi hệ điều hành có 14 ca độc lập trong [bảng kết quả](client-results-507afd3.csv). Không lấy kết quả trên Windows Server để điền vào bảng.
 
 ## Kiểm tra gói trước khi cài

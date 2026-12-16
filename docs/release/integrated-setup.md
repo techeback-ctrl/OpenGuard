@@ -1,5 +1,7 @@
 # OpenGuard Kids — Quy trình cài đặt tích hợp (ứng viên Lab)
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](../final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 **Phạm vi:** Windows 10/11 Client x64 và một máy Server/Parent trong mạng Lab cô lập được phép; chỉ dữ liệu tổng hợp. Đây là hướng dẫn chạy thật, chưa phải kết quả nghiệm thu. Không dùng trên máy trẻ thật hoặc mạng Internet. Giữ nguyên yêu cầu consent, NT6, LocalSystem/Standard User, certificate pinning và khả năng dừng/gỡ bình thường. Không thay DNS adapter, firewall, kho CA hệ thống, PATH hoặc cài launcher Python.
 
 Bộ giao hàng: OpenGuard-Kids-Setup.exe, OpenGuard-Python-Runtime.zip, Core-Setup.ps1, OpenGuard-Core-Admin-Tools.zip, OpenGuard-Kids-Core-UI-Lab.zip, OpenGuard-Server.zip, server_setup.py, SOURCE.txt, SHA256SUMS và các hướng dẫn. Setup.exe không ký Authenticode; kiểm tra digest và revision từ kênh độc lập trước khi chạy.

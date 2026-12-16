@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng đo](../../docs/final/windows11-cloud.csv). C01–03 gắn US1, C04 gắn US2, C05 và C09 gắn US4, C06–07 gắn US3, C08 và C11 gắn US5. C10, C12–14 kiểm tra xuyên các story và T086–087.
+
 **P4 bàn giao · PARTIAL.** T029, T042, T053, T070, T085, T086 và T087. [Bốn tình huống và FR/AC](../../docs/evidence/final-product-acceptance.md#bốn-tình-huống-trong-một-lần-chạy-core) → [luồng Core](../../tests/integration/test_product_journey.py) → [video và phép đo](../../docs/evidence/final-product-acceptance.md#video-từ-core-và-hai-phiên-web). Ghi nhận phạm vi loopback. Giữ nguyên các điều kiện nghiệm thu độc lập và Windows.
 
 **P1 và P3 bàn giao.** T009/T020, T010/T021, T014/T025, T015/T026, T016/T027 và T086. FR/AC-008, 042, 009, 038, 039 và 040. [Hợp đồng](contracts/interfaces.md#vòng-đời-service-với-core-lan) → [lớp Service](../../agent/service/scm.py) → [kiểm tra token trên Named Pipe](../../agent/service/ipc.py) → [bài thử](../../tests/integration/test_lan_scm_adapter.py) → [kết quả](../../docs/evidence/windows-agent-integration/README.md#vòng-đời-service-với-core-lan). Các ca này mô phỏng Win32 và SCM.

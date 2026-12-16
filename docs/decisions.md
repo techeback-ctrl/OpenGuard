@@ -1,5 +1,7 @@
 # OpenGuard Kids — Decision & approval log
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. Thay yêu cầu hai phiên bản Windows và hai máy LAN cho T086–T087. Giữ nguyên các điều kiện an toàn, phê duyệt deploy và phát hành. Các quyết định cũ được lưu theo thời điểm.
+
 ## L01 · Quyền khởi tạo kho một lần ngày 13-12-2026
 
 Owner trả lời “Đồng ý, dùng trạng thái L01 đã mã hóa” cho việc phân biệt thiết bị đang chờ khóa với thiết bị đã mất toàn bộ `runtime/`. Dùng [AGENT.L01.binding_status](../PRIVACY.md#agent-sqlite-columns-in-the-lab) trong dữ liệu xác thực đã mã hóa của Core. Chỉ ghi trạng thái hiện tại. Không thêm lịch sử, dữ liệu trẻ, tệp đánh dấu hoặc quyền của giao diện. Quyết định này không cấp quyền thay đổi cách giao khóa HMAC, khôi phục snapshot cũ, chạy thử trên máy thật hoặc thay đổi nhật ký biệt danh.

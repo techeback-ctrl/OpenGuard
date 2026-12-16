@@ -1,5 +1,7 @@
 # Windows Client and two-machine LAN acceptance — NOT RUN on Windows Client
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](../final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 This is an execution checklist for the authorized adult Lab operator. It is not a PASS receipt. Scope: Windows 10 and Windows 11 x64 client VMs, separate from hosted Windows Server 2022 SCM tests. One Server/parent machine plus one Client at a time; repeat the Client rows on both operating systems. Use only synthetic profiles, owned test applications/domains and a disposable isolated private network with snapshots, no default Internet route, no real child data, and a normal administrator stop/removal path. Do not bypass the Windows Client guard, NT6, consent, certificate validation or IPC identity. No system-wide CA trust, global DNS/firewall modifications, process termination outside the owned Lab or public deployment.
 
 ## Candidate files

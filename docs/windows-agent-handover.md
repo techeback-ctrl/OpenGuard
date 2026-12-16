@@ -1,5 +1,7 @@
 # Windows Agent — source handover and authorized Lab lifecycle
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 **Status: source integration candidate, not a production installer.** The target product remains Windows 10/11 x64; current native CI uses Windows Server 2022, synthetic accounts and loopback only. This document does not authorize real child monitoring or arbitrary host restrictions. See [Lab safety](lab-safety.md) and [final acceptance checklist](evidence/final-product-acceptance.md).
 
 ## Prepare an inspectable package

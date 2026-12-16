@@ -1,5 +1,7 @@
 # Feature Specification: OpenGuard Kids MVP
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. FR-009–013, FR-032–033, FR-038–039 và FR-043 được kiểm chứng qua Internet. Cổng công khai 443. Kết quả CI không thay thế kiểm tra tác động tại máy trẻ.
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](../../docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](../../AGENTS.md) · [Integrator plan](../../specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > **Historical amendment snapshot (superseded as to status) v0.1.27 (SC01–SC16):** See [Owner decision](https://github.com/techeback-ctrl/OpenGuard/blob/001-openguard-kids-mvp/docs/decisions.md). Independent daily quota per managed device replaces shared-child quota, including offline semantics; ADD15 targets selected authorized device; no regrant. Earlier conflicting draft rows require reconciliation before approval. No staffing/time design constraint. Retain generation and cutoff pending Q4, all inventory and controls, Q1–Q5 OPEN, SS03 unresolved, blockers and gates unchanged. No schema or protocol freeze. Spec/Plan NOT APPROVED.
@@ -265,7 +267,7 @@ Parent, Child, Device, Enrollment, Session, DeviceCredential, PolicyVersion, Act
 - **SC-002**: Quota 3 phút đúng quy tắc đã duyệt; lịch <=5 giây; đo 60 phút sai số <=30 giây; cảnh báo 10/5/1 và ân hạn 60 giây; lùi đồng hồ không tăng quota.
 - **SC-003**: >=95% (tối thiểu 48/50) miền thử chặn, 0/20 miền giáo dục chặn nhầm; >=200 mục an toàn, đủ 6 nhóm; SafeSearch được chứng minh trên trình duyệt/NSLOOKUP.
 - **SC-004**: Policy online <=60 giây; lệnh khẩn <5 giây; không đếm sự kiện trùng, kiểm tra offline và toàn vẹn.
-- **SC-005**: Báo cáo hai chiều khớp; xóa 90 ngày và xóa theo yêu cầu có biên nhận, không hồi sinh; security/ACL/TLS/IDOR pass; bằng chứng Windows 10 và 11 x64 riêng.
+- **SC-005**: Báo cáo hai chiều khớp; xóa 90 ngày và xóa theo yêu cầu có biên nhận, không hồi sinh; security/ACL/TLS/IDOR pass; bằng chứng trên Windows 11 x64 qua Railway, phụ huynh và máy trẻ dùng hai mạng khác nhau.
 - **SC-006**: Không thu dữ liệu cấm, không chạy ẩn, không thử trên trẻ thật, không làm mất tiếp cận khẩn cấp.
 
 ## Assumptions & Clarifications

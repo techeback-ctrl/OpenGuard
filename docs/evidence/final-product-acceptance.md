@@ -1,5 +1,7 @@
 # Final product acceptance — T086/T087
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](../final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 ## Bảy hạng mục bàn giao
 
 **Chưa đủ điều kiện bàn giao.** Cập nhật ngày 13-12-2026 từ mốc [19899db](https://github.com/techeback-ctrl/OpenGuard/commit/19899db436e8704865558cf16673744a8773107c). [Bốn tình huống](#bốn-tình-huống-trong-một-lần-chạy-core) đã chạy trong Lab cục bộ. Cả bốn vẫn cần [bản cài trên Windows 10 và 11 x64](#bốn-tình-huống-cần-quay-trên-bản-cài-thực). Các giai đoạn dưới đây là cách nhóm công việc bàn giao của Owner. Giữ nguyên 90 task và quy tắc nghiệm thu.

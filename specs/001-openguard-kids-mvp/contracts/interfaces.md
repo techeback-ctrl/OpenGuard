@@ -1,5 +1,7 @@
 # Interface contracts (design draft)
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../../docs/final/README.md) · HTTPS và WSS công khai qua tên miền cổng 443. Agent mở kết nối ra ngoài. Kiểm tra TLS, pin, Origin, Host, phạm vi và thời hạn. Heartbeat mỗi 60 giây, cập nhật policy trong 60 giây, lệnh online dưới 5 giây. Hợp đồng LAN bên dưới chỉ áp dụng cho Lab nội bộ.
+
 ## Đối chiếu chứng chỉ trong Core LAN trước khi ghép
 
 P1 và P3 bàn giao. T009/T020, T010/T021, T014/T025, T016/T027, T086. FR/AC-008, 042, 009, 038 và 040. Q4-B/D/E, 2C-08, 2D.3-13/14. Trước khi tạo kho LAN mới và ngay trước khi gửi mã có sự đồng ý, Core tự đối chiếu cấu hình của chính mình với các tệp công khai do quản trị viên cấp. Cùng thư mục với tệp CA có `server.pem` và, khi đã cấp hai pin, `server-next.pem`. Mỗi tệp chứa một chứng chỉ đích kèm các chứng chỉ trung gian cần thiết. Cả hai chuỗi phải hợp lệ tại thời điểm đối chiếu, cùng địa chỉ IP và cùng gốc tin cậy. Mỗi pin phải khớp đúng một chứng chỉ đích, không phụ thuộc thứ tự. Không nhận kết quả hoặc cấu hình qua IPC từ giao diện.

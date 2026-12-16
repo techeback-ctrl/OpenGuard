@@ -1,5 +1,7 @@
 # Final product acceptance / reviewer handover — 14 December 2026
 
+> **Hồ sơ Lab lịch sử** · [OpenGuard Kids trên Railway](../final/README.md) · Tài liệu dưới đây mô tả bản cũ hoặc quy trình LAN riêng. Đợt nghiệm thu Cloud dùng duy nhất Windows 11 x64 và bảng C01–C14 trong tài liệu liên kết.
+
 ## Disposition: NO-GO for v1.0.0
 
 The latest fully verified integrated **Lab** delivery at the time of this review is [22c2012](https://github.com/techeback-ctrl/OpenGuard/commit/22c2012ce5cd265eac1045ddbd4ea373de0558cf). This is a scoped source review and evidence consolidation, not an independent reviewer signature, Windows Client result, or production authorization. Keep the approved 90 tasks and 44 FR/AC unchanged. The canonical tasks file has 2/90 checked (T005 and T006); the canonical trace has 6 PARTIAL, 38 NOT RUN and no final PASS. These are formal recorded verdicts, not an implementation percentage.

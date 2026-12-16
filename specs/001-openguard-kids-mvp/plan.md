@@ -1,5 +1,7 @@
 # Implementation Plan: OpenGuard Kids MVP
 
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. Thứ tự thực hiện gồm cấu hình Cloud, xác minh TLS và lưu trữ, đo lệnh qua Internet, thử bộ cài, khôi phục và review độc lập.
+
 > **CURRENT BASELINE — Constitution v0.1.34 · 2026-12-08 (design only).** [Decision Log: current status](../../docs/decisions.md#current-baseline--2026-12-08). Approved design commit [3a8a3f0](https://github.com/techeback-ctrl/OpenGuard/commit/3a8a3f00db535ac1f1323942fb690995e078f279). I–V/I-01, SC01–SC16, Q1–Q5 design (42/42 groups), SP01–SP07 approved; II.4 instructor confirmation satisfied by Owner attestation; SS03 Safe Lock design selected. 44 FR / 44 AC / 90 tasks (41 MUST, 1 SHOULD, 2 BONUS); 0/90 completed. Q1–Q5 acceptance dependencies and R/S/QA/A blockers OPEN; G1 CONDITIONAL/BLOCKED for dependent scope, G2/G3 and product acceptance NOT RUN. P1 official Spec Kit activation BLOCKED/not executed. No new physical/wire freeze, implementation/CI/deploy/release authorization. Historical snapshots apply only where not superseded; do not reopen approved decisions. [Handover](../../AGENTS.md) · [Integrator plan](../../specs/001-openguard-kids-mvp/plan.md#integration-execution-order).
 
 > **Historical amendment snapshot (superseded as to status) v0.1.27 (SC01–SC16):** See [Owner decision](https://github.com/techeback-ctrl/OpenGuard/blob/001-openguard-kids-mvp/docs/decisions.md). Independent daily quota per managed device replaces shared-child quota, including offline semantics; ADD15 targets selected authorized device; no regrant. Earlier conflicting draft rows require reconciliation before approval. No staffing/time design constraint. Retain generation and cutoff pending Q4, all inventory and controls, Q1–Q5 OPEN, SS03 unresolved, blockers and gates unchanged. No schema or protocol freeze. Spec/Plan NOT APPROVED.
@@ -37,7 +39,7 @@ One Integrator coordinates the existing 90 tasks; this is a work-allocation view
 Xây hệ thống hỗ trợ quản lý thiết bị Windows minh bạch, gồm service, Tray UI, server và dashboard. Thực hiện tuần tự các increment độc lập; an toàn/riêng tư là gate không được miễn trừ. Agent chỉ được kích hoạt trong lab đã đồng ý.
 
 ## Technical Context
-- Language: Python 3.11+, Windows 10/11 x64; FastAPI/Uvicorn; SQLAlchemy/SQLite WAL; pywin32/psutil (đề bài).
+- Language: Python 3.11+, Windows 11 x64 cho nghiệm thu; FastAPI/Uvicorn; SQLAlchemy/SQLite WAL; pywin32/psutil (đề bài).
 - UI: Jinja2 + HTMX (đề xuất chọn phương án nhẹ trong đề); Tray UI Subsystem gồm Status UI và Child Dashboard là hai tiến trình Standard User độc lập trong phiên người dùng (I-01 đã duyệt). Chọn toolkit tray sau spike lab.
 - Network: HTTPS TLS 1.2+, WS lệnh khẩn, heartbeat 60s, IPC nội bộ có xác thực và phân quyền. Giữ nguyên Danh mục cấm của đề bài về gửi dữ liệu tới bên thứ ba. II.4/II-2B chỉ ghi nhận cách diễn giải của Owner cho hạ tầng cần thiết, giới hạn mục đích và dữ liệu theo inventory INF-01–11; Railway Cloud Lab/PaaS và DNS Resolver vẫn phải được giảng viên xác nhận phạm vi trước triển khai. Không phát tán dữ liệu ngoài phạm vi được phép; không quảng cáo, analytics, AI API hoặc telemetry khai thác dữ liệu trẻ. GitHub/Actions/package registry chỉ phục vụ source/build/test giả lập, CA chỉ metadata chứng chỉ; không gửi ActivityEvent đến các dịch vụ đó. Không thay đổi yêu cầu gốc hoặc tự coi hạ tầng đã được giảng viên duyệt.
 - Storage: SQLite server và cache trong ProgramData, ACL; secret ngoài source, bảo vệ trường nhạy cảm. Migration có thể dùng Alembic (đề xuất).
@@ -104,7 +106,7 @@ Chưa có ngoại lệ constitution được phê duyệt. Q1–Q5 design approv
 | 4 | F2 app/domain rules | Policy integrity, catalog | Giải thích, DNS fixtures | US3 demo, 48/50 và 0/20 |
 | 5 | Sync, offline, commands | WS, idempotency, requests | Yêu cầu, điều khiển từ xa | US4 demo |
 | 6 | Child report/cache deletion | Reports/audit/retention | Dashboard responsive, privacy | US5 demo |
-| 7 | Windows 10/11 regression | Security/regression | Báo cáo, vấn đáp, demo | MUST evidence + converge |
+| 7 | Windows 11 x64 Cloud regression | Security/regression | Báo cáo, vấn đáp, demo | MUST evidence + converge |
 
 Cả nhóm review chéo. SHOULD/BONUS chỉ khi MUST và an toàn đạt đủ.
 

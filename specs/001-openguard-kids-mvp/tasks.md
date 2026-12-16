@@ -1,10 +1,12 @@
 # Tasks: OpenGuard Kids MVP
 
-## T086–T087 — Windows Client & Product Acceptance, 16-12-2026
+> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng đo C01–C14](../../docs/final/windows11-cloud.csv). T086–087 OPEN. Các dòng theo commit bên dưới là lịch sử.
+
+## Lịch sử T086–T087 — Windows Client & Product Acceptance, 16-12-2026
 
 Ứng viên `507afd3` đạt CI Lab 4/4. [Foundation](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352257) 2.024 PASS, 41 SKIP. [Windows Native](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352166) 7/7, Runtime 25/25, DNS 100 vòng. [SCM](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352190) 16/16 và quota 10/10. [Packaging và LAN cô lập](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49693352209) 3/3 job.
 
-[Biên bản kiểm tra gói](../../docs/release/client-507afd3.md) và [bảng Client](../../docs/release/client-results-507afd3.csv). Đã kiểm tra 13/13 tệp. C01–C14 Windows 10/11 còn 28 mục NOT RUN. T086–T087 OPEN, chưa phát hành.
+[Biên bản kiểm tra gói](../../docs/release/client-507afd3.md) và [bảng Client](../../docs/release/client-results-507afd3.csv). Đã kiểm tra 13/13 tệp. Bảng 28 mục của bản LAN đã được thay thế cho đợt Cloud. T086–T087 OPEN, chưa phát hành.
 
 ## T055/T063, T071–T085, T086 — Windows Recovery & Runtime Acceptance, 16-12-2026
 
@@ -26,7 +28,7 @@ Mốc đã đối chiếu: [5ac3fd3](https://github.com/techeback-ctrl/OpenGuard
 | T043–T053 | PARTIAL; quyết định chặn app hợp tác, DNS proxy UDP/TCP và catalog Lab | Kiểm soát app/mạng trên Windows Client trong phạm vi đồng ý; NT6, rollback, đo Direct IP/IPv6/DoH/DoT và SafeSearch |
 | T054–T070 | PARTIAL; heartbeat, policy, WSS command, durable ACK, request và offline có mã/test | Tác động thực, thời gian truyền, reconnect, ownership và LAN |
 | T071–T085 | PARTIAL; ActivityEvent, báo cáo, retention, deletion và audit có mã/test | End-to-end thực, privacy, các gate độc lập và demo |
-| T086–T087 | OPEN; Release Candidate ứng viên có CI Lab | Full Regression All Green, Windows 10/11, Spec Kit, báo cáo/video và nghiệm thu cuối |
+| T086–T087 | OPEN; Release Candidate ứng viên có CI Lab | Full Regression All Green, Windows 11 x64 Cloud, Spec Kit, báo cáo/video và nghiệm thu cuối |
 | T088–T090 | DEFERRED | SHOULD/BONUS chỉ sau mọi MUST |
 
 ### Giai đoạn 1 — Final SCM Quota Readiness & Secure Cleanup Closure (HISTORICAL CANDIDATE)
@@ -457,7 +459,7 @@ Setup → Foundation → US1 → US2/US3/US4/US5 (theo phụ thuộc contract v�
 
 ## POLISH
 
-- [ ] T086 [POLISH] Chạy full regression, kiểm tra Windows 10/11 x64 lab, responsive và review bảo mật/PRIVACY.md; lưu commit/môi trường/test result trong docs/evidence/.
+- [ ] T086 [POLISH] Chạy full regression, kiểm tra Windows 11 x64 và Railway qua hai mạng, responsive và review bảo mật/PRIVACY.md; lưu commit/môi trường/test result trong docs/evidence/.
 
 - [ ] T087 [POLISH] Thực hiện speckit-analyze/converge chính thức, xử lý findings; hoàn thiện báo cáo và demo theo đề bài trong docs/report.md; không tự approve.
 
