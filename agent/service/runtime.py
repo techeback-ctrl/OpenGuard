@@ -56,13 +56,19 @@ class ServiceRuntime:
     def lab_application_admission(self,identity):
         if not self.running.is_set() or self.app_controller is None:
             return AppOutcome("not_restricted","scope_unavailable")
-        with self.quota.lock:
+        quota=self.quota
+        with quota.lock:
+            producer=getattr(quota,"activity",None)
+            context=quota.activity_context() if producer is not None else None
+            stamp=producer.outbox.collection_stamp() if context is not None else None
             outcome=self.app_controller.admission(identity)
-            producer=getattr(self.quota,"activity",None)
-            if producer is not None and outcome.state=="launch_denied":
-                policy=self.quota.activity_policy()
-                if policy is not None:
-                    producer.blocked_app(policy["policy_id"],identity)
+
+            def live():
+                return (self.running.is_set() and self._stop is not None and not self._stop.is_set()
+                        and self.quota is quota and quota.activity is producer)
+
+            if stamp is not None and outcome.state=="launch_denied":
+                quota.collect_app_denial(context,stamp[0],identity,outcome.reason,live=live)
             return outcome
 
     def lab_foreground(self,identity):

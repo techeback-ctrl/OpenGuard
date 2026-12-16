@@ -6,6 +6,7 @@ from agent.sync.credentials import Credentials
 from agent.time.native_runtime import NativeQuota
 from agent.time.clock import MAX_AGE
 from agent.policy.domain_rules import DomainState
+from agent.policy.app_rules import AppDecision, evaluate
 from shared.commands import local_day
 
 
@@ -26,7 +27,10 @@ class ManagedQuota(NativeQuota):
             return policy
 
     def dns_activity_context(self):
-        """Transient authority for an owned DNS query; never a quota grant."""
+        return self.activity_context()
+
+    def activity_context(self):
+        """Transient authority for owned activity, never a quota grant."""
         with self._observations:
             clock=self.runtime.engine.clock
             anchor=clock.anchor
@@ -35,6 +39,26 @@ class ManagedQuota(NativeQuota):
                     or self.status()["collection"] is not True):
                 return None
             return self.generation,self.runtime.epoch,anchor
+
+    def collect_app_denial(self,context,generation,identity,reason,*,live):
+        """Verify the same denial without extending the sampler reservation."""
+        with self.lock:
+            producer=self.activity
+
+            def current():
+                return (producer is not None and producer is self.activity and live()
+                        and context is not None and self.activity_context()==context)
+
+            if type(generation) is not int or not current():
+                return False
+            policy,view=self.runtime.domain_snapshot(self._sample(self.clock()))
+            if policy is None or policy["version"]!=self.runtime.latest_version:
+                return False
+            decision=evaluate(identity,policy["app_rules"],view,authorized=True)
+            if decision!=AppDecision("block",reason) or not current():
+                return False
+            return producer.blocked_app(policy["policy_id"],identity,
+                                        expected_generation=generation,current=current)
 
     def collect_dns_activity(self,context,generation,name,blocked,snapshot,*,live):
         """Reauthorize the exact DNS decision, not the previous reserved second."""

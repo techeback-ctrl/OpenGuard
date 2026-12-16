@@ -92,11 +92,13 @@ class ActivityProducer:
                     self._emit(policy,"locked",None,stamp)
             self.warning,self.restricted=warning,restricted
 
-    def blocked_app(self,policy,identity):
+    def blocked_app(self,policy,identity,*,expected_generation=None,current=None):
         name=ordinary_name(identity)
         if name is not None:
             with self.outbox.collection() as stamp:
-                return self._emit(policy,"blocked_app",name,stamp)
+                if stamp is None or expected_generation is not None and stamp[0]!=expected_generation:
+                    return False
+                return self._emit(policy,"blocked_app",name,stamp,current=current)
         return False
 
     def dns(self,policy,name,blocked,*,expected_generation=None,current=None):

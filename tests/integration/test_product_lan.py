@@ -131,8 +131,10 @@ def round_trip(lan, core, service, token, kind):
     with service.command_client.session(token) as channel:
         lan.parent.send("/commands", headers=lan.headers, data=data, expected=202)
         result = channel.receive(eligible=True, timeout=5)
+        assert result is not None, f"{kind} missing from authenticated WSS within five seconds"
         assert result["status"] == "applied" and result["command_id"] == data["command_id"]
         channel.ack(result)
+        assert not service.command_client.journal.pending(), f"{kind} receipt still pending after ACK"
         status = lan.parent.send("/commands/"+data["command_id"])
         assert status["receipt"] == result
     assert service.command_client.journal.state()["manual_locked"] == (kind == "lock")
@@ -155,6 +157,7 @@ def test_product_pairs_once_and_reopens_pinned_vault_for_the_same_machine(lan):
     service, rotated = compose(lan, resumed, 2)
     assert resumed.credentials.scope() == core.credentials.scope()
     assert rotated != token and lan.calls == [identity, identity]
+    assert not service.command_client.journal.pending(), "confirmed LOCK resurfaced after vault restart"
     assert service.command_client.journal.state()["manual_locked"]
     round_trip(lan, resumed, service, rotated, "unlock")
     assert lan.visits.count(("http", "/enroll")) == 1

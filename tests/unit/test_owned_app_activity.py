@@ -45,3 +45,22 @@ def test_app_denial_scope_at_collection(owned_dns, monkeypatch, change):
         assert (event["type"], event["subject"], len(event)) == ("blocked_app", app.name, 7)
     else:
         assert lab.outbox.count() == 0
+
+
+def test_app_denial_rechecks_visibility_after_writer_wait(owned_dns, monkeypatch):
+    lab = owned_dns
+    service = lab.service
+    service.app_controller = AppController(service._app_decision, synthetic=True)
+    command(lab.engine, "lock", BASE + lab.clock.tick)
+    connect = lab.outbox._connect
+
+    def interrupted(*args, **kwargs):
+        lab.clock.tick += 1
+        lab.quota.observe(signal(lab.clock.tick * 1000, visible=False))
+        return connect(*args, **kwargs)
+
+    monkeypatch.setattr(lab.outbox, "_connect", interrupted)
+    app = AppIdentity("ordinary.exe", "b" * 64, "ordinary")
+    assert service.lab_application_admission(app) == AppOutcome("launch_denied", "manual")
+    monkeypatch.setattr(lab.outbox, "_connect", connect)
+    assert lab.outbox.count() == 0
