@@ -1,5 +1,12 @@
 # Tasks: OpenGuard Kids MVP
 
+## T055/T063, T071–T085, T086 — Windows Recovery & Runtime Acceptance, 16-12-2026
+
+- [Windows Native #122](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49551477501/job/152566646746) tại `e43bb59` đạt 6/7 nhóm. Bước gộp 5 lượt WSS và 10 lượt Activity Report lỗi. Chưa xác định lượt lỗi từ log cũ.
+- RED cục bộ tái hiện mất `blocked_app` khi quyết định chặn và ghi sự kiện nằm ở hai giây khác nhau. Các tình huống dừng, xóa, mở khóa và tắt thu thập cũng làm lộ lỗi ghi sau khi điều kiện thay đổi.
+- GREEN cục bộ 8/8 trong [test_owned_app_activity.py](../../tests/unit/test_owned_app_activity.py). Kiểm tra lại quyết định với policy đã ký, phiên, thế hệ xóa và quyền thu thập trước khi ghi. Giữ nguyên thời hạn cấp quota. Kiểm thử [WSS restart](../../tests/integration/test_product_lan.py) qua 5/5 tiến trình Linux độc lập, kiểm tra ACK sau LOCK, mở lại kho và UNLOCK trong giới hạn cũ.
+- Đối chiếu CI theo SHA của lần push này trước khi đóng nghiệm thu Lab. Yêu cầu 5 WSS + 10 Activity Report + 10 Stopwatch, DNS 100 vòng, SCM quota 10 lượt, Windows Native 7/7 và đủ 4 workflow gồm Full Regression. Windows Client, LAN hai máy và đánh giá độc lập vẫn mở.
+
 ## Trạng thái nghiệm thu và thứ tự hoàn thành — 15-12-2026
 
 Mốc đã đối chiếu: [5ac3fd3](https://github.com/techeback-ctrl/OpenGuard/commit/5ac3fd3fa6ab89ebec5d44871ca8d6b706f5b5c4). Foundation Regression, Windows Native Foundation (7/7 nhóm) và Lab Release Candidate PASS; [SCM Lifecycle](https://github.com/techeback-ctrl/OpenGuard/actions/runs/49482493119) FAIL tại quota probe Stage 34, sau đó cleanup gặp WinError 5. Không chuyển các kết quả này thành PASS của Windows Client.
