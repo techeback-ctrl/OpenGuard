@@ -76,7 +76,7 @@ class ChildRequestSource:
             raise InvalidResponse("invalid request list")
         rows, now = value.get("requests"), value.get("server_time_utc")
         if (value.get("device_id") != self.scope.device or value.get("child_id") != self.scope.child
-                or value.get("page", 1) != page or type(value.get("truncated")) is not bool
+                or not valid_page(value.get("page", 1)) or value.get("page", 1) != page or type(value.get("truncated")) is not bool
                 or not timestamp(now) or self.last_success is not None and now < self.last_success
                 or not isinstance(rows, list) or len(rows) > MAX_LIST
                 or not all(valid_row(row, self.scope, now) for row in rows)

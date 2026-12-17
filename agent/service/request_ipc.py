@@ -55,7 +55,8 @@ class RequestPipeClient(ReportPipeClient):
             if (set(value) in (set(UNAVAILABLE) | {"retry"}, set(UNAVAILABLE) | {"retry","page","truncated"},
                                set(UNAVAILABLE) | {"page","truncated"}) and value["status"] == "online"
                     and timestamp(value["last_success"]) and isinstance(value["requests"], list)
-                    and value.get("page",1)==page and type(value.get("truncated",False)) is bool
+                    and valid_page(value.get("page",1)) and value.get("page",1)==page
+                    and type(value.get("truncated",False)) is bool
                     and (value.get("retry") is None or valid_retry(value["retry"]))):
                 return value
         return UNAVAILABLE.copy()

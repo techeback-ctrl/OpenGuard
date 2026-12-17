@@ -94,6 +94,8 @@ class RequestPanel:
         self.refresh_button.pack(side="left")
         self.older=ttk.Button(bar,text="Trang sau",command=self._older,state="disabled")
         self.older.pack(side="right")
+        self.previous=ttk.Button(bar,text="Trang trước",command=lambda:self.refresh(self.page-1),state="disabled")
+        self.previous.pack(side="right",padx=3)
         self.position=ttk.Label(bar,text="Trang 1")
         self.position.pack(side="right",padx=8)
         body=ttk.Frame(self.frame)
@@ -118,6 +120,7 @@ class RequestPanel:
         self.retry.configure(state="normal" if self.can_send and self.pending and not busy else "disabled")
         self.refresh_button.configure(state="disabled" if busy else "normal")
         self.older.configure(state="normal" if self.next_page and not busy else "disabled")
+        self.previous.configure(state="normal" if self.can_send and self.page>1 and not busy else "disabled")
 
     def _start(self,operation,*args):
         if self.closed or self.future is not None:
@@ -137,6 +140,8 @@ class RequestPanel:
         if self.closed or self.future is not None:
             return
         self.page=self.page if page is None else page
+        if self.page<1:
+            self.page=1
         self.next_page=None
         self._show("Đang cập nhật...")
         self._start(self.client.list,*(() if self.page==1 else (self.page,)))

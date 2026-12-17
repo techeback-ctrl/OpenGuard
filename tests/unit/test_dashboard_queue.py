@@ -157,7 +157,7 @@ def test_no_queued_write_after_identity_loss_or_close(monkeypatch, loss):
         pipe.overlap.clear()
         report.refresh()
         assert pipe.entered.wait(3)
-        requests.submit()
+        requests.submit("extra_time")
         write, first = requests.future, report.future
         assert not pipe.overlap.wait(.15)
         if loss == "close":
