@@ -1,0 +1,33 @@
+test_pending_and_denied_feedback_remains_distinct (nt3_test.NT3Functional.test_pending_and_denied_feedback_remains_distinct) ... FAIL
+test_public_registered_domain_is_allowed (nt3_test.NT3Functional.test_public_registered_domain_is_allowed) ... FAIL
+test_two_ctas_and_local_validation (nt3_test.NT3Functional.test_two_ctas_and_local_validation) ... ERROR
+test_urls_subdomains_suffixes_and_ip_are_rejected (nt3_test.NT3Functional.test_urls_subdomains_suffixes_and_ip_are_rejected) ... ok
+
+======================================================================
+ERROR: test_two_ctas_and_local_validation (nt3_test.NT3Functional.test_two_ctas_and_local_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "baseline/nt3_test.py", line 20, in test_two_ctas_and_local_validation
+    from agent.tray.requests import new_request
+ImportError: cannot import name 'new_request' from 'agent.tray.requests' (baseline/agent/tray/requests.py)
+
+======================================================================
+FAIL: test_pending_and_denied_feedback_remains_distinct (nt3_test.NT3Functional.test_pending_and_denied_feedback_remains_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "baseline/nt3_test.py", line 37, in test_pending_and_denied_feedback_remains_distinct
+    self.assertIn("Đang chờ phụ huynh",text)
+AssertionError: 'Đang chờ phụ huynh' not found in 'Xin thêm 15 phút · Đang chờ\nBáo chặn nhầm: example.com.vn · Đã từ chối'
+
+======================================================================
+FAIL: test_public_registered_domain_is_allowed (nt3_test.NT3Functional.test_public_registered_domain_is_allowed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "baseline/nt3_test.py", line 10, in test_public_registered_domain_is_allowed
+    self.assertTrue(valid_subject("mistaken_block", "domain", domain, ()), domain)
+AssertionError: False is not true : example.com
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+FAILED (failures=2, errors=1)

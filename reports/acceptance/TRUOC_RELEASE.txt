@@ -1,0 +1,22 @@
+OpenGuard Kids — kiểm tra bắt buộc trước phát hành
+
+NT1: D01, D02 và W01–W08 chưa hoàn tất. Xem evidence/NT1/TRUOC_RELEASE.txt và NT1.html.
+NT2: W01 phụ thuộc nghiệm thu các yêu cầu liên quan tại NT2.html.
+NT3: D01, W01, W02, W03 chưa chạy trên Windows 10/11 Client x64, Standard User, desktop tương tác.
+D01 — Hai CTA trên Tray / Góc của em
+Windows 10/11 x64 Standard User. Mở icon Tray → Góc của em → Yêu cầu. Gửi cả hai CTA, xác nhận bố cục ở DPI 100% và 150%.
+Tiêu chí: Hai nút đọc được, hoạt động bàn phím, trạng thái đợi / bị từ chối / chính sách công bố rõ, cuộn và trang sau.
+
+W01 — Xin thêm giờ qua Internet
+Máy trẻ kết nối OGK Server, mở trên điện thoại khác mạng. Gửi, duyệt, cập nhật và đo quota. Kiểm tra lại cùng request ID.
+Tiêu chí: Phụ huynh chấp thuận 15 phút đúng thiết bị, ACK thật và quota tăng đúng 900 giây một lần. Từ chối không tăng quota.
+
+W02 — Báo chặn nhầm miền thực tế và NT2
+Chọn miền công khai trung tính trong Lab được cho phép, đặt rule block chính xác. Kiểm chứng cả nhánh từ chối và chấp thuận. So sánh DNS trước/sau và kiểm tra DB/log đã che dữ liệu.
+Tiêu chí: Gửi tên miền đăng ký của rule chặn được phép thử, không gửi URL, truy vấn riêng tư, subdomain. Parent duyệt đúng revision, Agent áp dụng rồi thử lại. NT6 vẫn hiện diện.
+
+W03 — Mất mạng, phục hồi, lịch sử và yêu cầu liên quan
+Mô phỏng mất kết nối Lab, khởi động lại Client, nối lại và retry ID cũ. Kiểm tra trên 100 yêu cầu, mốc lưu 90 ngày và liên kết yêu cầu liên quan.
+Tiêu chí: Yêu cầu chưa xác nhận được nhận diện và retry chỉ khi trẻ bấm. Không mất phản hồi trong hạn 90 ngày. Không hiện dữ liệu cũ khi mất kết nối. NT1/NT2/NT4/NT5/NT6 có hồ sơ đạt riêng.
+
+Không đánh dấu PASS khi chỉ có mô phỏng hoặc Runner. Dùng dữ liệu trung tính, ghi SHA, OS build, thời điểm, kết quả thực, ảnh và log đã che dữ liệu. Chưa deploy Railway và chưa phát hành.

@@ -46,7 +46,7 @@ Các mục sau NT1 là kết quả rà soát sơ bộ. Tỷ lệ kiểm chứng 
 |---|---|---|---|---:|---|
 | FR-001 | [Trẻ biết mình đang được hỗ trợ](NT1.html) | T007, T018 | Một phần | 2/12 | [Bằng chứng](evidence/NT1/) |
 | FR-002 | [Giới hạn dữ liệu thu thập](NT2.html) | T071, T078 | Một phần | 2/3 | [Bằng chứng](evidence/NT2/) |
-| FR-003 | [Trẻ gửi hai loại yêu cầu](NT3.html) | T054, T062 | Một phần | 2/3 | [Bằng chứng](evidence/NT3/) |
+| FR-003 | [Trẻ gửi hai loại yêu cầu](NT3.html) | T054, T062 | Một phần | 1/9 | [Bằng chứng](evidence/NT3/) |
 | FR-004 | [Giải thích khi bị chặn](NT4.html) | T043, T048 | Một phần | 2/3 | [Bằng chứng](evidence/NT4/) |
 | FR-005 | [Hai vai trò xem cùng dữ liệu](NT5.html) | T072, T079 | Đạt trong Lab | 2/3 | [Bằng chứng](evidence/NT5/) |
 | FR-006 | [Ưu tiên trường học và cứu trợ](NT6.html) | T030, T036 | Một phần | 3/4 | [Bằng chứng](evidence/NT6/) |
