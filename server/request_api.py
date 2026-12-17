@@ -24,10 +24,10 @@ def register_requests(app,service):
 
 def register_child_routes(app,service):
     @app.get("/child/requests")
-    async def listing(request: Request):
+    async def listing(request: Request, page: int=1):
         if not safe(request):
             return reply(status=403)
-        code,value=service.list("child",session(request))
+        code,value=service.list("child",session(request),page)
         return reply(value,code)
 
     @app.post("/child/requests")
@@ -40,10 +40,10 @@ def register_child_routes(app,service):
 
 def register_parent_routes(app,service):
     @app.get("/parent/requests")
-    async def listing(request: Request):
+    async def listing(request: Request, page: int=1):
         if not safe(request):
             return reply(status=403)
-        code,value=service.list("parent",session(request))
+        code,value=service.list("parent",session(request),page)
         return reply(value,code)
 
     @app.post("/parent/requests/{request_id}/decision")
@@ -61,10 +61,10 @@ def register_parent_routes(app,service):
 
 def register_device_routes(app,service):
     @app.get("/device/requests")
-    async def listing(request: Request):
+    async def listing(request: Request, page: int=1):
         if not safe(request):
             return reply(status=403)
-        code,value=service.list("device",bearer(request))
+        code,value=service.list("device",bearer(request),page)
         return reply(value,code)
 
     @app.post("/device/requests")

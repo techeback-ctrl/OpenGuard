@@ -7,7 +7,7 @@ from agent.sync.request_retry import INPUT_FIELDS
 from shared.commands import timestamp, valid_command_id
 from shared.events import RETENTION_US
 from shared.pinned_https import InvalidResponse,RemoteRejected
-from shared.requests import MAX_LIST,valid_create
+from shared.requests import MAX_LIST,valid_create,valid_page
 
 UNAVAILABLE={"status":"unavailable","requests":[],"last_success":None}
 SUBMIT_UNAVAILABLE={"status":"uncertain","request":None}
@@ -67,20 +67,23 @@ class ChildRequestSource:
         if self.cache is not None and (token is None or not self.credentials.current(token)):
             raise InvalidResponse("request identity unavailable")
 
-    def _list(self, token, expected_id=None):
+    def _list(self, token, expected_id=None, page=1):
         self._require_current(token)
-        value = self.transport.request("/device/requests", token)
+        route = "/device/requests" if page == 1 else f"/device/requests?page={page}"
+        value = self.transport.request(route, token)
         self._require_current(token)
         if not isinstance(value, dict):
             raise InvalidResponse("invalid request list")
         rows, now = value.get("requests"), value.get("server_time_utc")
         if (value.get("device_id") != self.scope.device or value.get("child_id") != self.scope.child
+                or value.get("page", 1) != page or type(value.get("truncated")) is not bool
                 or not timestamp(now) or self.last_success is not None and now < self.last_success
                 or not isinstance(rows, list) or len(rows) > MAX_LIST
                 or not all(valid_row(row, self.scope, now) for row in rows)
                 or len({row["request_id"] for row in rows}) != len(rows)):
             raise InvalidResponse("request scope invalid")
-        view = {"status": "online", "requests": rows, "last_success": now}
+        view = {"status": "online", "requests": rows, "last_success": now,
+                "page": page, "truncated": value["truncated"]}
         receipt = None
         if self.cache is not None:
             view["retry"], receipt = self.cache.resolve(rows, now, expected_id)
@@ -88,11 +91,13 @@ class ChildRequestSource:
         self.last_success = now
         return view, receipt
 
-    def read(self):
+    def read(self, page=1):
+        if not valid_page(page):
+            return UNAVAILABLE.copy()
         token = None
         try:
             token = self.credentials()
-            return self._list(token)[0]
+            return self._list(token, page=page)[0]
         except RemoteRejected as error:
             self._reject(token, error)
         except REQUEST_ERRORS:

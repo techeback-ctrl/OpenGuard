@@ -35,6 +35,8 @@ def test_mobile_request_and_parent_decision(lab,endpoint,device,tmp_path):
     with Browser(binary,tmp_path/"request-profile",tmp_path/"certs"/"server.pem") as browser:
         browser.mobile()
         visit(browser,origin,"child",CHILD_SESSION)
+        assert browser.value("document.querySelector('form[data-kind=extra_time] button').textContent")=="Xin thêm giờ"
+        assert browser.value("document.querySelector('form[data-kind=mistaken_block] button').textContent")=="Con nghĩ trang này bị chặn nhầm"
         browser.value("document.querySelector('form[data-kind=extra_time] button').click()")
         wait_row(browser,"pending")
         visit(browser,origin,"parent",SESSION)
@@ -43,7 +45,7 @@ def test_mobile_request_and_parent_decision(lab,endpoint,device,tmp_path):
         visit(browser,origin,"child",CHILD_SESSION)
         assert browser.value("document.querySelector('.request-card').dataset.effect")== "queued"
         assert not browser.value("!!document.querySelector('[data-decision]')")
-        browser.value("document.querySelector('form[data-kind=mistaken_block] [name=subject]').value='game.exe';document.querySelector('form[data-kind=mistaken_block] button').click()")
+        browser.value("document.querySelector('form[data-kind=mistaken_block] [name=subject]').value='example.com.vn';document.querySelector('form[data-kind=mistaken_block] button').click()")
         wait_row(browser,"pending")
         visit(browser,origin,"parent",SESSION)
         browser.value("document.querySelector('[data-decision=deny] [name=confirmation]').click();document.querySelector('[data-decision=deny] button').click()")

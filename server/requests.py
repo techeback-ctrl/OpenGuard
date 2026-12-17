@@ -14,7 +14,7 @@ from server.request_views import (decision_value,matches_creation,public_view,re
 from shared.commands import valid_command_id
 from shared.events import RETENTION_US
 from shared.policy_crypto import seal_json
-from shared.requests import MAX_LIST,MAX_PENDING,valid_create,valid_decision
+from shared.requests import MAX_LIST,MAX_PENDING,valid_create,valid_decision,valid_page
 
 
 def active_child_device(db,child,device,now):
@@ -86,7 +86,9 @@ class Requests:
         db.commit()
         return 200,result
 
-    def list(self,role,credential):
+    def list(self,role,credential,page=1):
+        if not valid_page(page):
+            return 400,None
         try:
             with closing(self.events._connect()) as db:
                 db.execute("BEGIN")
@@ -102,9 +104,9 @@ class Requests:
                     return 403, None
                 if identity is None:
                     return (401 if role=="device" else 403),None
-                values,truncated=recent(db,self.key,role,identity,now,MAX_LIST)
+                values,truncated=recent(db,self.key,role,identity,now,MAX_LIST,page)
                 devices=devices_for_child(db,identity,now) if role=="child" else []
-                model={"requests":values,"devices":devices,"truncated":truncated,"server_time_utc":now}
+                model={"requests":values,"devices":devices,"truncated":truncated,"page":page,"server_time_utc":now}
                 if role=="device":
                     model.update(device_id=row[0],child_id=row[1])
                 return 200,model
@@ -142,7 +144,8 @@ class Requests:
             subject=subject_value(row,self.key)
             effect=grant(db,self,row,subject,parent,source,now,data["expected_version"])
             record_transition(self.events,db,row[0],row[1],row[2],"override_granted",now,
-                              subject["value"] if subject is not None else None)
+                              subject["value"] if subject is not None and (subject["type"]=="app"
+                              or subject["value"] in self.events.domains) else None)
         response={**data,"effect":effect}
         encrypted=seal_json(response,self.key,request_aad(*row[:3],"response"))
         status="granted" if data["decision"]=="grant" else "denied"

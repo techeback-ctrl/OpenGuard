@@ -87,10 +87,10 @@ class ScmRequestClient(ScmReportClient):
         except (OSError,ValueError):
             return fallback.copy()
 
-    def list(self):
+    def list(self,page=1):
         from agent.sync.request_source import UNAVAILABLE
 
-        return self._call("list",UNAVAILABLE)
+        return self._call("list",UNAVAILABLE,*(() if page==1 else (page,)))
 
     def submit(self,data):
         from agent.sync.request_source import SUBMIT_UNAVAILABLE

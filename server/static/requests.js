@@ -4,6 +4,9 @@
   const notice=document.getElementById("request-notice");
   if(!root||!notice)return;
   let submitting=false;
+  const refresh=()=>{if(!submitting && !document.hidden && !root.contains(document.activeElement))location.reload();};
+  // Never interrupt a child typing or a parent confirming a decision.
+  window.setInterval(refresh,15000);
   function suspend(message){
     root.hidden=true;root.replaceChildren();notice.textContent=message;
   }

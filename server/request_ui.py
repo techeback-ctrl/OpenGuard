@@ -7,12 +7,13 @@ from server.auth_forms import read_form,same_origin
 from server.enrollment_api import reply
 from server.report_ui import HEADERS,safe
 from server.request_pages import render
+from shared.request_domains import normalize_input
 
 FORM_HEADERS={**HEADERS,"Referrer-Policy":"same-origin"}
 
 
-def page(service,role,session,status=200,message=""):
-    code,value=service.list(role,session)
+def page(service,role,session,status=200,message="",position=1):
+    code,value=service.list(role,session,position)
     if code!=200:
         return reply(status=code)
     return HTMLResponse(render(value,role,service.enrollment.csrf(session),message),
@@ -32,16 +33,16 @@ def result(service,role,session,code):
 
 def register_request_ui(app,service):
     @app.get("/ui/child/requests")
-    async def child_page(request: Request):
+    async def child_page(request: Request, page_number: int=1):
         if not safe(request):
             return reply(status=403)
-        return page(service,"child",request.cookies.get("session"))
+        return page(service,"child",request.cookies.get("session"),position=page_number)
 
     @app.get("/ui/parent/requests")
-    async def parent_page(request: Request):
+    async def parent_page(request: Request, page_number: int=1):
         if not safe(request):
             return reply(status=403)
-        return page(service,"parent",request.cookies.get("session"))
+        return page(service,"parent",request.cookies.get("session"),position=page_number)
 
     register_request_forms(app,service)
 
@@ -58,6 +59,8 @@ def register_request_forms(app,service):
         csrf=form.pop("csrf")
         for field in ("subject_type","subject"):
             form[field]=form[field] or None
+        if form["subject"] is not None:
+            form["subject"]=normalize_input(form["subject"])
         code,_=service.create(form,session=session,csrf=csrf)
         return result(service,"child",session,code)
 

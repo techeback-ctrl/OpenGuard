@@ -40,7 +40,7 @@ class PinnedHTTPS:
     def request(self, route, token, data=None):
         if route not in ("/heartbeat", "/policy", "/device/policy-key", "/events", "/events/state", "/deletion/ack", "/events/report",
                          "/events/report/day", "/events/report/week", "/device/requests","/auth/child/ticket") and not (
-                data is None and isinstance(route,str) and re.fullmatch(r"/device/audit/(?:[1-9][0-9]{0,3}|10000)",route)):
+                data is None and isinstance(route,str) and re.fullmatch(r"/device/(?:audit/|requests\?page=)(?:[1-9][0-9]{0,3}|10000)",route)):
             raise ValueError("unsupported device endpoint")
         if route == "/device/policy-key" and data is not None:
             raise ValueError("key provisioning does not accept a target or body")

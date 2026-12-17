@@ -4,7 +4,7 @@ from uuid import uuid4
 from datetime import timezone
 
 from server.report_views import ROOT,esc,date_time
-from shared.requests import UNVERIFIED_GRANT
+from shared.requests import UNVERIFIED_GRANT, EXTRA_CTA, DOMAIN_CTA, MAX_PAGE
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận cộng 15 phút (Lab)",
@@ -24,15 +24,15 @@ def child_form(devices,csrf,kind):
     fields+=f'<label>Thiết bị<select name="device_id" required>{options}</select></label>'
     if kind=="extra_time":
         fields+=hidden("subject_type","")+hidden("subject","")
-        label="Xin thêm 15 phút"
+        label=EXTRA_CTA
     else:
-        fields+=('<label>Loại<select name="subject_type" required><option value="app">Ứng dụng</option>'
-                 '<option value="domain">Tên miền</option></select></label>'
-                 '<label>Tên ứng dụng .exe hoặc tên miền Lab<input name="subject" maxlength="128" required '
-                 'autocomplete="off" placeholder="game.exe hoặc game.test"></label>')
-        label="Báo chặn nhầm"
+        fields+=('<label>Loại<select name="subject_type" required><option value="domain">Tên miền</option>'
+                 '<option value="app">Ứng dụng</option></select></label>'
+                 '<label>Tên miền đăng ký hoặc tên ứng dụng .exe<input name="subject" maxlength="253" pattern="[A-Za-z0-9.\\-]+" required '
+                 'autocomplete="off" placeholder="example.com.vn"></label>')
+        label=DOMAIN_CTA
     return (f'<section class="panel"><h2>{label}</h2><form method="post" action="/ui/child/requests/create" '
-            f'data-kind="{kind}">{fields}<button type="submit">Gửi yêu cầu</button></form></section>')
+            f'data-kind="{kind}">{fields}<button type="submit">{label}</button></form></section>')
 
 
 def parent_actions(row,csrf):
@@ -69,6 +69,17 @@ def request_card(row,parent,csrf):
             f'<p>{esc(status)}</p><p class="muted">Gửi: {esc(created)} · Phản hồi: {esc(decided)}</p>{buttons}</article>')
 
 
+def history_links(model,role):
+    page=model["page"]
+    route="/ui/"+role+"/requests"
+    links=[f'<a href="{route}">Mới nhất</a>']
+    if page>1:
+        links.append(f'<a href="{route}?page_number={page-1}">Trang trước</a>')
+    if model["truncated"] and page<MAX_PAGE:
+        links.append(f'<a href="{route}?page_number={page+1}">Trang sau</a>')
+    return f'<p>Trang {page} · tối đa 100 yêu cầu mỗi trang · 90 ngày</p><nav>'+" · ".join(links)+"</nav>"
+
+
 def render(model,role,csrf,message=""):
     parent=role=="parent"
     home="/ui/parent" if parent else "/ui/child/reports/day"
@@ -76,7 +87,7 @@ def render(model,role,csrf,message=""):
     forms="" if parent else "".join(child_form(model["devices"],csrf,kind)
                                     for kind in ("extra_time","mistaken_block"))
     rows="".join(request_card(row,parent,csrf) for row in model["requests"]) or "<p>Chưa có yêu cầu.</p>"
-    warning="<p>Chỉ hiển thị 100 yêu cầu, ưu tiên đang chờ.</p>" if model["truncated"] else ""
+    warning=history_links(model,role)
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
         title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,
         rows=rows,warning=warning,updated=esc(date_time(model["server_time_utc"],timezone.utc)),message=esc(message),
