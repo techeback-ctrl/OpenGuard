@@ -8,6 +8,7 @@ from server.enrollment_api import reply
 from server.report_ui import HEADERS,safe
 from server.request_pages import render
 from shared.request_domains import normalize_input
+from shared.requests import valid_page
 
 FORM_HEADERS={**HEADERS,"Referrer-Policy":"same-origin"}
 
@@ -31,18 +32,29 @@ def result(service,role,session,code):
     return page(service,role,session,code,message)
 
 
+def history_page(request,service,role,position=1):
+    if not safe(request):
+        return reply(status=403)
+    if not valid_page(position):
+        return reply(status=400)
+    return page(service,role,request.cookies.get("session"),position=position)
+
 def register_request_ui(app,service):
     @app.get("/ui/child/requests")
-    async def child_page(request: Request, page_number: int=1):
-        if not safe(request):
-            return reply(status=403)
-        return page(service,"child",request.cookies.get("session"),position=page_number)
+    async def child_page(request: Request):
+        return history_page(request,service,"child")
+
+    @app.get("/ui/child/requests/page/{position}")
+    async def child_history(request: Request,position: int):
+        return history_page(request,service,"child",position)
 
     @app.get("/ui/parent/requests")
-    async def parent_page(request: Request, page_number: int=1):
-        if not safe(request):
-            return reply(status=403)
-        return page(service,"parent",request.cookies.get("session"),position=page_number)
+    async def parent_page(request: Request):
+        return history_page(request,service,"parent")
+
+    @app.get("/ui/parent/requests/page/{position}")
+    async def parent_history(request: Request,position: int):
+        return history_page(request,service,"parent",position)
 
     register_request_forms(app,service)
 

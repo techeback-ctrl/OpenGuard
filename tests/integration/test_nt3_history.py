@@ -58,12 +58,12 @@ def test_more_than_100_history_rows_can_be_seen_on_all_surfaces(lab,endpoint,dev
     for role,session in (("child",CHILD_SESSION),("parent",SESSION)):
         all_ids=[]
         for page in (1,2):
-            code,_,raw=read_page(endpoint,f"/{role}/requests?page={page}",session)
+            code,_,raw=read_page(endpoint,f"/{role}/requests/page/{page}",session)
             model=json.loads(raw)
             assert code==200 and model["page"]==page and model["truncated"]==(page==1)
             all_ids.extend(r["request_id"] for r in model["requests"])
         assert all_ids==ids
-        code,_,html=read_page(endpoint,f"/ui/{role}/requests?page_number=2",session)
+        code,_,html=read_page(endpoint,f"/ui/{role}/requests/page/2",session)
         assert code==200 and "Trang 2" in html and ids[-1] in html and ids[0] not in html
     scope=SimpleNamespace(device=device["device_id"],child=device["child_id"],domains=DOMAINS)
     source=ChildRequestSource(wire(endpoint,tmp_path),lambda:device["access_token"],scope)
@@ -71,4 +71,6 @@ def test_more_than_100_history_rows_can_be_seen_on_all_surfaces(lab,endpoint,dev
     assert first["truncated"] and not second["truncated"]
     assert [r["request_id"] for r in first["requests"]+second["requests"]]==ids
     assert source.read(0)["status"]=="unavailable"
-    assert read_page(endpoint,"/parent/requests?page=2","unknown")[0]==403
+    assert read_page(endpoint,"/parent/requests/page/2","unknown")[0]==403
+    assert read_page(endpoint,"/parent/requests?page=2",SESSION)[0]==403
+    assert read_page(endpoint,"/parent/requests/page/0",SESSION)[0]==400

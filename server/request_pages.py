@@ -75,9 +75,9 @@ def history_links(model,role):
     route="/ui/"+role+"/requests"
     links=[f'<a href="{route}">Mới nhất</a>']
     if page>1:
-        links.append(f'<a href="{route}?page_number={page-1}">Trang trước</a>')
+        links.append(f'<a href="{route}/page/{page-1}">Trang trước</a>')
     if model["truncated"] and page<MAX_PAGE:
-        links.append(f'<a href="{route}?page_number={page+1}">Trang sau</a>')
+        links.append(f'<a href="{route}/page/{page+1}">Trang sau</a>')
     return f'<p>Trang {page} · tối đa 100 yêu cầu mỗi trang · 90 ngày</p><nav>'+" · ".join(links)+"</nav>"
 
 

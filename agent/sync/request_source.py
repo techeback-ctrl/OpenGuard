@@ -69,7 +69,7 @@ class ChildRequestSource:
 
     def _list(self, token, expected_id=None, page=1):
         self._require_current(token)
-        route = "/device/requests" if page == 1 else f"/device/requests?page={page}"
+        route = "/device/requests" if page == 1 else f"/device/requests/page/{page}"
         value = self.transport.request(route, token)
         self._require_current(token)
         if not isinstance(value, dict):
