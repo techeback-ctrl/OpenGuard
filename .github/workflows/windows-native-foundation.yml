@@ -18,6 +18,9 @@ on:
       - 'docs/evidence/dns-filtering/requirements.lock'
       - 'docs/evidence/parent-authentication/requirements.lock'
       - '.github/workflows/windows-native-foundation.yml'
+      - '.github/workflows/windows-scm-lab.yml'
+      - '.github/workflows/release-candidate.yml'
+      - '.github/workflows/foundation-regression.yml'
 permissions:
   contents: read
 concurrency:
