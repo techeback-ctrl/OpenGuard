@@ -188,6 +188,8 @@ class RequestPanel:
                 self.notice.configure(text="Máy chủ đã ghi nhận yêu cầu.")
             elif previous and "retry" in view:
                 self.notice.configure(text="Không còn bản chờ trên máy. Hãy kiểm tra danh sách.")
+            elif not self.can_send:
+                self.notice.configure(text=HINT)
         if self.saved or not online:
             self.subject.configure(state="normal")
             self.subject.delete(0,"end")

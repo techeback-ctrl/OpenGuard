@@ -25,6 +25,7 @@ def child_form(devices,csrf,kind):
     if kind=="extra_time":
         fields+=hidden("subject_type","")+hidden("subject","")
         label=EXTRA_CTA
+        fields+='<p>Gửi yêu cầu cộng 15 phút để phụ huynh xem xét.</p>'
     else:
         fields+=('<label>Loại<select name="subject_type" required><option value="domain">Tên miền</option>'
                  '<option value="app">Ứng dụng</option></select></label>'

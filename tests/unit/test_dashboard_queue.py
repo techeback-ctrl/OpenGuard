@@ -291,6 +291,12 @@ def test_reopen_shows_original_request_and_retries_by_id_only_after_click(monkey
         panel.submit()
         assert panel.future is None
         assert len(posted) == 1
+        reply.update(status="online",last_success=2,retry=None)
+        panel.refresh()
+        panel.future.result(timeout=3)
+        panel._poll(False)
+        from agent.tray.requests import HINT
+        panel.notice.configure.assert_called_with(text=HINT)
 
 
 def test_closed_dashboard_does_not_send_while_opening_request_pipe(monkeypatch):

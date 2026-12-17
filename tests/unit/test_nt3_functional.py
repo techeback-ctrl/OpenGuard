@@ -21,6 +21,7 @@ class NT3Functional(unittest.TestCase):
         from server.request_pages import child_form
         for kind, label in (("extra_time", "Xin thêm giờ"), ("mistaken_block", "Con nghĩ trang này bị chặn nhầm")):
             self.assertIn(f'<button type="submit">{label}</button>', child_form(["fixture"], "csrf", kind))
+        self.assertIn("15 phút",child_form(["fixture"],"csrf","extra_time"))
         data=new_request("domain", "Example.COM.VN.")
         self.assertEqual(data["subject"], "example.com.vn")
         self.assertIsNone(new_request("domain", "https://example.com/private"))
