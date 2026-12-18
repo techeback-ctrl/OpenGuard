@@ -22,7 +22,7 @@ Tiêu chí: Yêu cầu chưa xác nhận được nhận diện và retry chỉ 
 Không đánh dấu PASS khi chỉ có mô phỏng hoặc Runner. Dùng dữ liệu trung tính, ghi SHA, OS build, thời điểm, kết quả thực, ảnh và log đã che dữ liệu. Chưa deploy Railway và chưa phát hành.
 
 NT3 — Source review 18/12/2026: f6bc3c4 CI 4/4; 12 job success, 4 skipped.
-Lịch sử review: P2 phân trang OFFSET theo status mutable (mất/trùng hàng), P2 điều hướng lặp $warning; xem evidence/NT3/ci-f6bc3c4/SOURCE_REVIEW.md. Đã có regression riêng bên dưới; xác nhận review độc lập vẫn cần. D01/W01–W03 vẫn OPEN. NT4 chuẩn bị traceability T043/T048, chưa triển khai.
+Lịch sử review: P2 phân trang OFFSET theo status mutable (mất/trùng hàng), P2 điều hướng lặp $warning; xem evidence/NT3/ci-f6bc3c4/SOURCE_REVIEW.md. Đã có regression riêng bên dưới; xác nhận review độc lập vẫn cần. D01/W01–W03 vẫn OPEN. NT4 tại thời điểm review NT3 mới chuẩn bị traceability T043/T048.
 
 NT3 Acceptance 18/12/2026 — bc0c5fec6dec0e91a3332fb7d7bb89de141ed182
 RED https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872: A03 2/3, A04 3/3, A05 5/5.
@@ -30,7 +30,7 @@ GREEN https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936: A03 
 A03 quyết định giữa hai trang không mất/trùng. OFFSET không tạo snapshot khi có bản ghi thêm hoặc xóa; kiểm tra làm mới danh sách trên Client W03. A04 điều hướng Chromium không lặp. A05 Windows synthetic loopback không thay thế desktop Client.
 D01/W01/W02/W03 giữ OPEN, 0/4. Review độc lập và full regression chưa được suy diễn từ workflow riêng; không merge/deploy/release.
 
-NT4 — Candidate 18/12/2026, baseline b852f3c; T043/T048, FR-004/AC-004.
-A03–A07: logic local 5/5; kiểm thử tích hợp 0/5 chạy (thiếu pytest/dnslib), full regression chưa chạy. Workflow NT4 Acceptance chỉ workflow_dispatch, chọn từng case hoặc all. Không tự kích hoạt CI.
+NT4 — Candidate 18/12/2026, commit 48cce5e18993dff893722f42b01a6b08dc8b622a; T043/T048, FR-004/AC-004.
+A03–A07: CI 10/10 PASS, 5/5 job, 0 skip theo receipt. https://github.com/techeback-ctrl/OpenGuard/actions/runs/50267108662. 5 artifact NT4-A03–A07, hết hạn 01/01/2027; chưa lưu bản sao log/XML lâu dài. A01/A02 chỉ là lịch sử; full regression chưa chạy. Workflow NT4 Acceptance chỉ workflow_dispatch. W01 vẫn OPEN.
 W01 — BẮT BUỘC Windows 10/11 Client x64 Standard User, desktop tương tác.
 Kiểm thử App Controller khi deny/closed/close thất bại, DNS browser UDP/TCP chặn thực/timeout/upstream refuse, NT6, nhiều query lặp, phiên đổi và mất Tray. Xác minh lý do/nguồn luật, không ghi URL hoặc subdomain, hai CTA NT3 (gửi rõ ý chí, phản hồi). Chỉ ingress sở hữu được thông báo; loopback listener không chứng minh nguồn phiên. Không xem thử nghiệm lab_dns_query là chặn browser thật. Giữ NT4 OPEN đến khi mọi đường sản phẩm được xác minh và có ảnh/log thật; không thay thế bằng Runner.
