@@ -91,6 +91,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force nt4-native-results | Out-Null
+          $env:PYTHONPATH = "$PWD/tests/integration;$PWD/tests/unit;$PWD"
           python -m tools.windows_lab_pytest -vv -ra --tb=short --junitxml=nt4-native-results/A07.xml tests/unit/test_nt4_windows_ipc.py 2>&1 | Tee-Object -FilePath nt4-native-results/A07.log
           exit $LASTEXITCODE
       - name: Validate JUnit receipt
