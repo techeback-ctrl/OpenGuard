@@ -74,3 +74,31 @@ def test_more_than_100_history_rows_can_be_seen_on_all_surfaces(lab,endpoint,dev
     assert read_page(endpoint,"/parent/requests/page/2","unknown")[0]==403
     assert read_page(endpoint,"/parent/requests?page=2",SESSION)[0]==403
     assert read_page(endpoint,"/parent/requests/page/0",SESSION)[0]==400
+
+
+def test_decision_between_pages_preserves_scoped_history(lab,endpoint,device,tmp_path):
+    from agent.sync.request_source import ChildRequestSource
+    from test_offline_sync import wire
+    ids=seed_history(lab,device)
+    with closing(connect(lab[0])) as db:
+        db.executemany("UPDATE child_request SET status='pending',response=NULL,decided_at=NULL WHERE id=?",
+                       [(ident,) for ident in ids[-3:]])
+        db.commit()
+    scope=SimpleNamespace(device=device["device_id"],child=device["child_id"],domains=DOMAINS)
+    source=ChildRequestSource(wire(endpoint,tmp_path),lambda:device["access_token"],scope)
+
+    def web(role,session,page):
+        code,_,raw=read_page(endpoint,f"/{role}/requests/page/{page}",session)
+        assert code==200
+        return json.loads(raw)
+
+    readers=[lambda p: web("parent",SESSION,p),lambda p: web("child",CHILD_SESSION,p),source.read]
+    first=[read(1) for read in readers]
+    assert decide(lab,endpoint,ids[-1],"deny")[0]==200
+    for initial,read in zip(first,readers):
+        second=read(2)
+        assert initial["truncated"] and not second["truncated"]
+        combined=[row["request_id"] for row in initial["requests"]+second["requests"]]
+        assert len(combined)==len(set(combined))==103, "decision caused duplicated or missing history"
+        assert combined==ids
+        assert next(row for row in second["requests"] if row["request_id"]==ids[-1])["status"]=="denied"

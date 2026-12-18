@@ -1,0 +1,114 @@
+name: NT3 Acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ogk-final-acceptance-4fd422e]
+    paths:
+      - '.github/workflows/nt3-acceptance.yml'
+      - 'server/request*.py'
+      - 'server/templates/requests.html'
+      - 'tests/integration/test_nt3_history.py'
+      - 'tests/integration/test_requests*.py'
+      - 'tests/integration/test_windows_requests.py'
+      - 'tests/unit/test_request_ipc.py'
+      - 'tools/nt3_acceptance_receipt.py'
+permissions:
+  contents: read
+jobs:
+  web:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: A03
+            tests: tests/integration/test_nt3_history.py
+          - case: A04
+            tests: tests/integration/test_requests_browser.py tests/integration/test_requests_auth_browser.py
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install locked dependencies
+        run: |
+          for lock in docs/evidence/t002-network-transport/server/{tooling,runtime}/requirements.lock docs/evidence/device-enrollment/requirements-linux-cp313.lock docs/evidence/dns-filtering/requirements.lock; do
+            python -m pip install --require-hashes --only-binary=:all: -r "$lock"
+          done
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
+          python -m pip check
+      - name: Run verbose tests in isolated Lab
+        env:
+          TESTS: ${{ matrix.tests }}
+          CASE: ${{ matrix.case }}
+        run: |
+          set -o pipefail
+          mkdir -p nt3-results
+          sudo unshare --net -- bash -c '
+            set -euo pipefail
+            ip link set lo up
+            ip link add ogkci0 type dummy
+            sysctl -qw net.ipv6.conf.ogkci0.disable_ipv6=1
+            ip address add 192.0.2.1/32 dev ogkci0 noprefixroute
+            ip link set ogkci0 up
+            ip -brief link
+            test -z "$(ip -4 route show default)"
+            test -z "$(ip -6 route show default)"
+            if ip -4 route get 198.51.100.1 >/dev/null 2>&1; then exit 1; fi
+            if ip -6 route get 2001:db8::1 >/dev/null 2>&1; then exit 1; fi
+            exec runuser -u "$1" -- "$2" -m pytest -vv -ra --tb=short --junitxml="nt3-results/$3.xml" ${@:4}
+          ' _ "$(id -un)" "$(command -v python)" "$CASE" $TESTS 2>&1 | tee "nt3-results/$CASE.log"
+      - name: Validate JUnit receipt
+        if: always()
+        run: python tools/nt3_acceptance_receipt.py nt3-results/${{ matrix.case }}.xml 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: NT3-${{ matrix.case }}
+          path: nt3-results/
+          if-no-files-found: error
+          retention-days: 14
+  native:
+    name: A05
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      OGK_WINDOWS_LAB: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install locked Windows dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/t002-network-transport/agent/tooling/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/windows_lab_lock.py "$env:RUNNER_TEMP/windows-lab.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --require-hashes --only-binary=:all: -r "$env:RUNNER_TEMP/windows-lab.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --require-hashes --only-binary=:all: -r docs/evidence/dns-filtering/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+      - name: Run verbose Windows loopback tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force nt3-results | Out-Null
+          python -m tools.windows_lab_pytest -vv -ra --tb=short --junitxml=nt3-results/A05.xml tests/integration/test_windows_requests.py tests/unit/test_request_ipc.py 2>&1 | Tee-Object -FilePath nt3-results/A05.log
+          exit $LASTEXITCODE
+      - name: Validate JUnit receipt
+        if: always()
+        run: python tools/nt3_acceptance_receipt.py nt3-results/A05.xml 5
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: NT3-A05
+          path: nt3-results/
+          if-no-files-found: error
+          retention-days: 14
