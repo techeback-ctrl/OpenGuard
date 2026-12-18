@@ -15,4 +15,8 @@
 - [Windows SCM lifecycle Lab](https://github.com/techeback-ctrl/OpenGuard/actions/runs/50018620129)
 - [Lab packaging and isolated LAN](https://github.com/techeback-ctrl/OpenGuard/actions/runs/50018620124)
 
-At the time of this receipt, packaging and isolated LAN passed. Foundation, Windows native and SCM are in progress; final verification remains pending. The interactive HTML demo is simulation only. Windows Client D01 and W01–W03 remain NOT RUN. No deployment or release is claimed.
+Historical snapshot only. Superseded by the verified f6bc3c4 receipt below. The interactive HTML demo is simulation only. Windows Client D01 and W01–W03 remain NOT RUN. No deployment or release is claimed.
+
+## Final evidence 2026-12-18
+
+Verified **f6bc3c4b0c3c49a70ba4feb85db6f1958b18f016** via GitHub connector: 4/4 workflows success, 12 jobs success and 4 conditional skips. Foundation 2043 passed/41 skipped; native 7/7; SCM quota 10/10 and deterministic GREEN 16/16; packaging three jobs success. [Job manifest](ci-f6bc3c4/jobs.json) and [selected actual logs](ci-f6bc3c4/log-excerpts.txt). Recovery job raw log unavailable through connector (transport closed), its status/steps verified. Four real browser screenshots alongside manifest. [Scoped source review + OPEN findings](ci-f6bc3c4/SOURCE_REVIEW.md); [local SQLite reproduction](ci-f6bc3c4/source-reproduction.txt). No independent approval or Windows Client PASS. No merge, deploy or release.

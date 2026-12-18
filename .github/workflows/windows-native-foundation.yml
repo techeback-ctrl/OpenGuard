@@ -17,6 +17,7 @@ on:
       - 'fixtures/domain_categories.csv'
       - 'docs/evidence/dns-filtering/requirements.lock'
       - 'docs/evidence/parent-authentication/requirements.lock'
+      - 'reports/acceptance/NT3.html'
       - '.github/workflows/windows-native-foundation.yml'
       - '.github/workflows/windows-scm-lab.yml'
       - '.github/workflows/release-candidate.yml'

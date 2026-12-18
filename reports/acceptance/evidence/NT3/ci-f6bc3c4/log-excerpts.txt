@@ -1,0 +1,101 @@
+GitHub connector — commit f6bc3c4b0c3c49a70ba4feb85db6f1958b18f016
+Retrieved 2026-12-18 (Asia/Saigon). Selected verbatim result lines; not full logs. Original job links in manifest. Sensitive-looking lines excluded.
+
+=== regression (154332425367) ===
+2026-12-17T13:25:06.3594164Z 2043 passed, 41 skipped in 632.50s (0:10:32)
+
+=== Windows native (handover-a) (154332417706) ===
+2026-12-17T13:56:16.9950754Z =============== 291 passed, 1 deselected in 2488.47s (0:41:28) ================
+
+=== Windows native (loopback) (154332417774) ===
+2026-12-17T13:58:50.1251759Z Owned native supervision: LOCK exit, ADD15, UNLOCK launch and NT6 PASS
+2026-12-17T13:59:58.4470004Z 418 passed, 1 skipped in 2709.73s (0:45:09)
+
+=== Windows native (handover-c) (154332417850) ===
+2026-12-17T13:21:06.4001193Z ================= 168 passed, 1 skipped in 381.29s (0:06:21) ==================
+
+=== Windows native (handover-b) (154332417905) ===
+2026-12-17T13:15:17.4800979Z 3 passed in 12.48s
+2026-12-17T13:15:26.1314775Z 3 passed in 8.10s
+2026-12-17T13:15:35.1022357Z 3 passed in 8.47s
+2026-12-17T13:15:44.8042040Z 3 passed in 9.23s
+2026-12-17T13:15:54.4167191Z 3 passed in 9.13s
+2026-12-17T13:18:18.1541529Z tests/integration/test_product_journey.py::test_core_rejects_grant_when_session_is_lost_in_journal[hidden] PASSED [ 22%]
+2026-12-17T13:18:20.9159517Z tests/integration/test_product_journey.py::test_core_rejects_grant_when_session_is_lost_in_journal[expired] PASSED [ 23%]
+2026-12-17T13:18:23.5455325Z tests/integration/test_product_journey.py::test_core_rejects_grant_when_session_is_lost_in_journal[power] PASSED [ 23%]
+2026-12-17T13:21:05.1582813Z ======================= 204 passed in 309.82s (0:05:09) =======================
+
+=== Windows native (handover-contract-unit) (154332418148) ===
+2026-12-17T13:15:15.8130884Z tests/unit/test_client_network_lease.py::test_plan_is_exact_and_excludes_nt6 PASSED [ 16%]
+2026-12-17T13:16:56.6534260Z tests/unit/test_nt3_functional.py::NT3Functional::test_pending_and_denied_feedback_remains_distinct PASSED [ 53%]
+2026-12-17T13:16:56.6615686Z tests/unit/test_nt3_functional.py::NT3Functional::test_public_registered_domain_is_allowed PASSED [ 53%]
+2026-12-17T13:16:56.6626608Z tests/unit/test_nt3_functional.py::NT3Functional::test_two_ctas_and_local_validation PASSED [ 53%]
+2026-12-17T13:16:56.6640063Z tests/unit/test_nt3_functional.py::NT3Functional::test_urls_subdomains_suffixes_and_ip_are_rejected PASSED [ 53%]
+2026-12-17T13:18:07.6110744Z ================= 1068 passed, 4 skipped in 198.12s (0:03:18) =================
+
+=== Windows native (focused) (154332418162) ===
+2026-12-17T13:15:31.4633773Z 24 passed in 39.98s
+2026-12-17T13:16:05.7491494Z 44 passed, 1 skipped in 33.51s
+2026-12-17T13:17:01.8548233Z Owned native supervision: LOCK exit, ADD15, UNLOCK launch and NT6 PASS
+2026-12-17T13:17:02.4606610Z 37 passed in 55.92s
+2026-12-17T13:17:37.2222634Z 2 passed in 33.92s
+2026-12-17T13:18:13.3849827Z 2 passed in 35.70s
+2026-12-17T13:18:47.6424405Z 2 passed in 33.79s
+2026-12-17T13:19:34.0737349Z 1 passed in 45.62s
+2026-12-17T13:20:20.9482161Z 1 passed in 46.36s
+2026-12-17T13:21:09.1123171Z 1 passed in 47.69s
+2026-12-17T13:21:57.1782094Z 1 passed in 47.58s
+2026-12-17T13:22:42.2189721Z 1 passed in 44.58s
+2026-12-17T13:23:26.7831835Z 1 passed in 44.10s
+2026-12-17T13:24:11.9966148Z 1 passed in 44.74s
+2026-12-17T13:24:56.8708264Z 1 passed in 44.42s
+2026-12-17T13:25:41.8272148Z 1 passed in 44.50s
+2026-12-17T13:26:26.0279686Z 1 passed in 43.74s
+2026-12-17T13:26:48.6671849Z 2 passed in 21.85s
+2026-12-17T13:27:10.9600017Z 2 passed in 21.85s
+2026-12-17T13:27:33.1618445Z 2 passed in 21.76s
+2026-12-17T13:27:47.7830392Z 7 passed in 13.91s
+2026-12-17T13:28:46.6870069Z 29 passed in 58.13s
+2026-12-17T13:30:18.0324787Z 34 passed in 90.55s (0:01:30)
+
+=== scm-lifecycle (154332416861) ===
+2026-12-17T13:14:52.0790982Z 2 passed in 2.66s
+2026-12-17T13:15:47.6615645Z 1 passed in 54.79s
+2026-12-17T13:15:50.0683987Z 16 passed in 0.44s
+2026-12-17T13:16:02.6930330Z 1 passed in 11.92s
+2026-12-17T13:16:29.3655005Z 1 passed in 25.83s
+2026-12-17T13:16:29.4923368Z SCM quota acceptance 1/10 PASS
+2026-12-17T13:16:53.6798850Z 1 passed in 23.79s
+2026-12-17T13:16:53.7780675Z SCM quota acceptance 2/10 PASS
+2026-12-17T13:17:17.5502834Z 1 passed in 23.35s
+2026-12-17T13:17:17.6549119Z SCM quota acceptance 3/10 PASS
+2026-12-17T13:17:41.0752445Z 1 passed in 23.01s
+2026-12-17T13:17:41.1782956Z SCM quota acceptance 4/10 PASS
+2026-12-17T13:18:05.0316119Z 1 passed in 23.43s
+2026-12-17T13:18:05.1265444Z SCM quota acceptance 5/10 PASS
+2026-12-17T13:18:31.4465746Z 1 passed in 25.93s
+2026-12-17T13:18:31.5451399Z SCM quota acceptance 6/10 PASS
+2026-12-17T13:18:58.4840721Z 1 passed in 26.53s
+2026-12-17T13:18:58.6075555Z SCM quota acceptance 7/10 PASS
+2026-12-17T13:19:23.2802108Z 1 passed in 24.26s
+2026-12-17T13:19:23.3778572Z SCM quota acceptance 8/10 PASS
+2026-12-17T13:19:48.5050864Z 1 passed in 24.76s
+2026-12-17T13:19:48.6041143Z SCM quota acceptance 9/10 PASS
+2026-12-17T13:20:12.7038913Z 1 passed in 23.72s
+2026-12-17T13:20:12.8008455Z SCM quota acceptance 10/10 PASS
+2026-12-17T13:21:38.2751114Z 2 passed in 84.83s (0:01:24)
+2026-12-17T13:21:43.2207323Z Native explicit DNS resolver: UDP/TCP, NT6, policy recovery and unchanged adapter PASS
+2026-12-17T13:21:43.3046027Z 1 passed in 4.22s
+2026-12-17T13:21:57.0337594Z 1 passed in 13.04s
+
+=== isolated-lan (154332417251) ===
+2026-12-17T13:14:31.7200929Z Isolated Linux two-namespace wire probe PASS; Windows Client acceptance NOT RUN
+
+=== runtime-provision (154332417654) ===
+
+
+=== windows-delivery (154332967317) ===
+2026-12-17T13:15:27.5475514Z 63 passed in 0.94s
+2026-12-17T13:15:28.2126920Z 31 passed in 0.16s
+2026-12-17T13:16:55.8020661Z Core installer syntax and hosted Windows Server rejection PASS; actual Client SCM install NOT RUN
+
