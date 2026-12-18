@@ -51,13 +51,19 @@ class ProductWindow:
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if running and self.quota is None:
             sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon,self.startup)
-            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler)
+            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,
+                                  read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:
             if self.quota is not None:
                 self.quota.dispose()
                 self.quota.frame.destroy()
                 self.quota=None
+
+    def show_block_notice(self):
+        if not self.closed and self.icon.ready and not self.icon.stopped:
+            self.window.deiconify()
+            self.window.lift()
 
     def open_child(self):
         if self.closed or not child_enabled(self.child_button):

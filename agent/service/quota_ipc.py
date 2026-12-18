@@ -1,4 +1,5 @@
 """Only minimal Lab observations and quota status over a separate authenticated pipe."""
+from agent.service.block_notices import valid_notice
 from agent.service.ipc import ReportPipe,ReportPipeClient
 from agent.time.quota import safe_stop
 
@@ -21,6 +22,12 @@ class QuotaPipe(ReportPipe):
 
 
 class QuotaPipeClient(ReportPipeClient):
+    def read_notice(self):
+        value=self.exchange({"operation":"block_notice"})
+        if isinstance(value,dict) and set(value)=={"notice"} and valid_notice(value["notice"]):
+            return value
+        return {"notice":None}
+
     def observe(self,sample):
         value = self.exchange({"operation":"quota_observe","sample":sample})
         return value if valid_view(value) else safe_stop("ipc_unavailable")

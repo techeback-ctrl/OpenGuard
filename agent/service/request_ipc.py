@@ -1,4 +1,5 @@
 """Opt-in Lab request operations on the same SID/session and trusted PID pipe."""
+from agent.service.block_notices import notice_dispatch, valid_notice
 from agent.service.ipc import ReportPipe,ReportPipeClient,report_request
 from agent.sync.request_source import INPUT_FIELDS, UNAVAILABLE, SUBMIT_UNAVAILABLE, retry_id
 from shared.commands import timestamp, valid_command_id
@@ -24,8 +25,11 @@ class RequestReportPipe(ReportPipe):
     def __init__(self,name,user_sid,session,read_report,requests):
         super().__init__(name,user_sid,session,read_report)
         self.requests=requests
+        self.read_block_notice=lambda:None
 
     def dispatch(self,message,actual):
+        if isinstance(message,dict) and message.get("operation")=="block_notice":
+            return notice_dispatch(message,actual,self.expected,self.read_block_notice)
         if isinstance(message,dict) and message.get("operation")=="report":
             return report_request(message,actual,self.expected,self.read_report)
         return request_dispatch(message,actual,self.expected,self.requests)
@@ -42,6 +46,12 @@ def valid_retry(value):
 
 
 class RequestPipeClient(ReportPipeClient):
+    def read_notice(self):
+        value=self.exchange({"operation":"block_notice"})
+        if isinstance(value,dict) and set(value)=={"notice"} and valid_notice(value["notice"]):
+            return value
+        return {"notice":None}
+
     def list(self,page=1):
         if not valid_page(page):
             return UNAVAILABLE.copy()

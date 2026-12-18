@@ -29,3 +29,8 @@ RED https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872: A03 2/
 GREEN https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936: A03 3/3, A04 3/3, A05 5/5; 3/3 job, 11/11 testcase, 0 skip. Log/JUnit artifact riêng và evidence/NT3/nt3-acceptance-log.txt.
 A03 quyết định giữa hai trang không mất/trùng. OFFSET không tạo snapshot khi có bản ghi thêm hoặc xóa; kiểm tra làm mới danh sách trên Client W03. A04 điều hướng Chromium không lặp. A05 Windows synthetic loopback không thay thế desktop Client.
 D01/W01/W02/W03 giữ OPEN, 0/4. Review độc lập và full regression chưa được suy diễn từ workflow riêng; không merge/deploy/release.
+
+NT4 — Candidate 18/12/2026, baseline b852f3c; T043/T048, FR-004/AC-004.
+A03–A07: logic local 5/5; kiểm thử tích hợp 0/5 chạy (thiếu pytest/dnslib), full regression chưa chạy. Workflow NT4 Acceptance chỉ workflow_dispatch, chọn từng case hoặc all. Không tự kích hoạt CI.
+W01 — BẮT BUỘC Windows 10/11 Client x64 Standard User, desktop tương tác.
+Kiểm thử App Controller khi deny/closed/close thất bại, DNS browser UDP/TCP chặn thực/timeout/upstream refuse, NT6, nhiều query lặp, phiên đổi và mất Tray. Xác minh lý do/nguồn luật, không ghi URL hoặc subdomain, hai CTA NT3 (gửi rõ ý chí, phản hồi). Chỉ ingress sở hữu được thông báo; loopback listener không chứng minh nguồn phiên. Không xem thử nghiệm lab_dns_query là chặn browser thật. Giữ NT4 OPEN đến khi mọi đường sản phẩm được xác minh và có ảnh/log thật; không thay thế bằng Runner.

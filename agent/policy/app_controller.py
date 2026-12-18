@@ -77,10 +77,11 @@ class OwnedApplications:
     No enumeration, arbitrary PID/path lookup, elevation or persistence.
     A close is attempted only while registration and service scope are live.
     """
-    def __init__(self, controller):
+    def __init__(self, controller, *, on_outcome=None):
         if not isinstance(controller, AppController):
             raise ValueError("owned application controller required")
         self.controller = controller
+        self.on_outcome = on_outcome
         self._entries = []
         self._lock = Lock()
 
@@ -114,6 +115,8 @@ class OwnedApplications:
             # success without the controller's verified exit.
             if current() and outcome.state in ("closed", "unavailable", "unverified"):
                 entry.outcome = outcome
+                if self.on_outcome is not None:
+                    self.on_outcome(entry.identity,outcome)
 
     def run(self, stop):
         try:

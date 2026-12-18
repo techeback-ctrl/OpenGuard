@@ -17,27 +17,27 @@ def countdown(value):
 def quota_text(view):
     if view["mode"]=="safe_stop":
         return ("--:--","Đang tạm dừng đo thời gian","Không có dữ liệu quota đáng tin cậy.")
-    status = {"allowed":"Được sử dụng","restricted":"Đã hết hạn / ngoài lịch (Lab)",
+    status = {"allowed":"Được sử dụng","restricted":"Đã hết hạn / ngoài lịch",
               "grace":"Hãy lưu bài","exempt":"Ngoại lệ an toàn"}[view["mode"]]
     if view["mode"]=="grace":
         status += " · "+str(view["grace_sec"])+" giây ân hạn"
     if view["reason"]=="manual":
-        status = "Khóa thủ công (Lab)"
+        status = "Khóa thủ công"
     elif view["reason"]=="schedule":
-        status = "Ngoài lịch sử dụng (Lab)"
+        status = "Ngoài lịch sử dụng"
     warning = view["warning_sec"]
     note = "" if warning is None else f"Còn {warning//60} phút theo mốc cảnh báo."
     return countdown(view["remaining_sec"]),status,note
 
 
 class QuotaPanel:
-    def __init__(self,parent,observe,sampler):
+    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None):
         from tkinter import ttk
 
         self.parent,self.observe,self.sampler = parent,observe,sampler
         self.frame = ttk.Frame(parent,padding=(16,12))
         self.frame.bind("<Destroy>",self.close,add="+")
-        ttk.Label(self.frame,text="OpenGuard Kids · Đo thời gian (Lab)").pack(anchor="w")
+        ttk.Label(self.frame,text="OpenGuard Kids · Đo thời gian").pack(anchor="w")
         self.timer = ttk.Label(self.frame,font=("Segoe UI",26,"bold"))
         self.timer.pack(anchor="w")
         self.status = ttk.Label(self.frame)
@@ -51,6 +51,13 @@ class QuotaPanel:
         self.inactive = True
         self.future_generation = -1
         self.show(safe_stop("startup"))
+        self.block_notice=None
+        if read_notice is not None:
+            from agent.tray.block_notice import BlockNoticePanel
+
+            self.block_notice=BlockNoticePanel(self.frame,read_notice,on_notice=on_notice,
+                                               enabled=lambda:not self.inactive)
+            self.block_notice.frame.pack(fill="x")
         self.job = parent.after(100,self.poll)
 
     def show(self,view):
@@ -105,6 +112,8 @@ class QuotaPanel:
         if dispose_polling(self,self.executor):
             self.generation+=1
             self.inactive=True
+            if self.block_notice is not None:
+                self.block_notice.dispose()
 
     def close(self,event):
         if event.widget is self.frame:

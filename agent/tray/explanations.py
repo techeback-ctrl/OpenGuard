@@ -18,14 +18,14 @@ REASONS = {
 def explanation(outcome):
     if not isinstance(outcome,AppOutcome):
         raise ValueError("verified application outcome required")
-    title = {"closed":"Ứng dụng Lab đã đóng",
-             "launch_denied":"Không mở ứng dụng Lab",
+    title = {"closed":"Ứng dụng đã đóng",
+             "launch_denied":"Không mở ứng dụng",
              "unverified":"Chưa xác minh ứng dụng đã đóng",
              "not_restricted":"Không áp dụng hạn chế OGK",
              "unavailable":"Chưa xác minh được kết quả"}[outcome.state]
     reason = REASONS.get(outcome.reason,"Không có hạn chế được xác minh.")
-    author = "Nguồn luật: phụ huynh quản lý (fixture Lab)" if outcome.reason in (
-        "manual","schedule","quota_exhausted","app_rule") else "Nguồn: kiểm tra an toàn OGK (Lab)"
+    author = "Nguồn luật: phụ huynh quản lý" if outcome.reason in (
+        "manual","schedule","quota_exhausted","app_rule") else "Nguồn: kiểm tra an toàn OGK"
     return title,reason,author
 
 

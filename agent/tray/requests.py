@@ -8,7 +8,7 @@ from shared.request_domains import normalize_input
 from shared.requests import DOMAIN_CTA, EXTRA_CTA, MAX_PAGE, UNVERIFIED_GRANT, valid_subject
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
-EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận (Lab)",
+EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận",
         "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
         "published":"Policy đã xuất bản; chưa xác nhận áp dụng","superseded":"Policy đã được thay thế"}
 HINT = "Chỉ nhập tên miền đăng ký (vd. example.com.vn), không nhập URL hoặc nội dung riêng tư."
@@ -60,6 +60,13 @@ class RequestPanel:
         self.frame=ttk.Frame(parent,padding=12)
         ttk.Label(self.frame,text="Yêu cầu và phản hồi",font=("Segoe UI",14,"bold")).pack(anchor="w")
         self._actions()
+        self.block_notice=None
+        if callable(getattr(client,"read_notice",None)):
+            from agent.tray.block_notice import BlockNoticePanel
+
+            self.block_notice=BlockNoticePanel(self.frame,client.read_notice,on_domain=self.use_block_domain,
+                                               executor=self.worker,enabled=lambda:self.can_send)
+            self.block_notice.frame.pack(fill="x")
         self._history()
         self.frame.bind("<Destroy>",self._destroy,add="+")
         self.refresh()
@@ -83,6 +90,13 @@ class RequestPanel:
         self.retry.pack(anchor="w",pady=4)
         self.notice=ttk.Label(self.frame,text=HINT,wraplength=380)
         self.notice.pack(anchor="w")
+
+    def use_block_domain(self,subject):
+        if self.closed or not self.can_send or self.pending or self.future is not None:
+            return
+        self.subject.delete(0,"end")
+        self.subject.insert(0,subject)
+        self.notice.configure(text="Kiểm tra tên miền rồi bấm "+DOMAIN_CTA+".")
 
     def _history(self):
         import tkinter as tk
@@ -227,6 +241,8 @@ class RequestPanel:
         if dispose_polling(self,self.worker):
             self.pending=None
             self.kind=None
+            if self.block_notice is not None:
+                self.block_notice.dispose()
 
     def _destroy(self,event):
         if event.widget is self.frame:

@@ -1,5 +1,6 @@
 """Compose bounded network, retention, report and optional native quota Lab workers."""
 import threading
+import sqlite3
 
 from agent.service.ipc import ReportPipe
 from agent.service.quota_ipc import QuotaPipe
@@ -8,6 +9,8 @@ from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
 from agent.policy.app_controller import AppController,AppOutcome,OwnedApplications
 from agent.policy.app_rules import AppDecision
+from agent.service.block_notices import NoticeStore, app_notice, domain_notice
+from agent.sync.activity import ordinary_name
 
 
 class ServiceRuntime:
@@ -29,6 +32,8 @@ class ServiceRuntime:
                 self.pipe=RequestReportPipe(pipe,user_sid,session,source.read,requests)
         else:
             self.pipe=ReportPipe(pipe,user_sid,session,source.read)
+        self.notices = NoticeStore()
+        self.pipe.read_block_notice = self.read_block_notice
         self.quota,self.command_client = quota,command_client
         if quota is not None and (not isinstance(quota,NativeQuota) or quota.session!=session):
             raise ValueError("explicit bound native quota Lab required")
@@ -43,7 +48,7 @@ class ServiceRuntime:
                 raise ValueError("DNS worker requires matching bound quota scope")
         self.dns = dns
         self.app_controller = None if quota is None else AppController(self._app_decision,synthetic=True)
-        self.owned_applications = None if self.app_controller is None else OwnedApplications(self.app_controller)
+        self.owned_applications = None if self.app_controller is None else OwnedApplications(self.app_controller, on_outcome=self._record_app_notice)
         self.running = threading.Event()
         self._stop = None
 
@@ -69,6 +74,7 @@ class ServiceRuntime:
 
             if stamp is not None and outcome.state=="launch_denied":
                 quota.collect_app_denial(context,stamp[0],identity,outcome.reason,live=live)
+            self._record_app_notice(identity,outcome)
             return outcome
 
     def lab_foreground(self,identity):
@@ -100,12 +106,63 @@ class ServiceRuntime:
                 return False
             return quota.collect_dns_activity(context,stamp[0],name,blocked,snapshot,live=live)
 
-        return self.dns.proxy.handle(wire,tcp,activity=collect)
+        def notify(name,reason,snapshot):
+            self._record_dns_notice(name,reason,snapshot)
+
+        return self.dns.proxy.handle(wire,tcp,activity=collect,notice=notify)
 
     def lab_application_reconcile(self,identity,owned):
         if not self.running.is_set() or self.app_controller is None:
             return AppOutcome("not_restricted","scope_unavailable")
-        return self.app_controller.reconcile(identity,owned)
+        outcome = self.app_controller.reconcile(identity,owned)
+        self._record_app_notice(identity,outcome)
+        return outcome
+
+    def _notice_scope(self):
+        quota = self.quota
+        if (quota is None or not self.running.is_set() or self._stop is None or self._stop.is_set()
+                or getattr(quota,"activity",None) is None):
+            return None
+        context = quota.activity_context()
+        stamp = quota.activity.outbox.collection_stamp()
+        state = quota.domain_state()
+        latest = quota.activity.outbox.collection_stamp()
+        if (context is None or stamp is None or latest is None or stamp[0]!=latest[0]
+                or state.mode=="safe_stop" or quota.activity_context()!=context):
+            return None
+        return context, stamp[0], state
+
+    def read_block_notice(self):
+        try:
+            return self.notices.read(self._notice_scope())
+        except (OSError,ValueError,RuntimeError,sqlite3.Error):
+            self.notices.clear()
+            return None
+
+    def _record_app_notice(self,identity,outcome):
+        if not hasattr(self,"notices"):
+            return
+        try:
+            value = app_notice(ordinary_name(identity),outcome)
+            if value is not None:
+                scope = self._notice_scope()
+                if (scope is not None and self.quota.application_decision(identity)==AppDecision("block",outcome.reason)
+                        and self._notice_scope()==scope):
+                    self.notices.publish(value,scope)
+        except (OSError,ValueError,RuntimeError,sqlite3.Error):
+            self.notices.clear()
+
+    def _record_dns_notice(self,name,reason,snapshot):
+        if not hasattr(self,"notices"):
+            return
+        try:
+            scope = self._notice_scope()
+            if scope is not None and scope[2]==snapshot:
+                value = domain_notice(name,reason,self.quota.activity.outbox.domains)
+                if self._notice_scope()==scope:
+                    self.notices.publish(value,scope)
+        except (OSError,ValueError,RuntimeError,sqlite3.Error):
+            self.notices.clear()
 
     def lab_watch_application(self, identity, owned):
         """Local, explicit Lab registration; never exposed through remote IPC."""
@@ -179,6 +236,7 @@ class ServiceRuntime:
             return result
         finally:
             self.running.clear()
+            self.notices.clear()
             stop.set()
             for worker in workers:
                 worker.join(15)

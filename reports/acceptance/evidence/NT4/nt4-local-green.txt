@@ -1,0 +1,10 @@
+test_A03 (test_nt4_acceptance.NT4Acceptance.test_A03) ... ok
+test_A04 (test_nt4_acceptance.NT4Acceptance.test_A04) ... ok
+test_A05 (test_nt4_acceptance.NT4Acceptance.test_A05) ... ok
+test_A06 (test_nt4_acceptance.NT4Acceptance.test_A06) ... ok
+test_A07 (test_nt4_acceptance.NT4Acceptance.test_A07) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.019s
+
+OK
