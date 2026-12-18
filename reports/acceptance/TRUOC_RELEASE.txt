@@ -22,4 +22,10 @@ Tiêu chí: Yêu cầu chưa xác nhận được nhận diện và retry chỉ 
 Không đánh dấu PASS khi chỉ có mô phỏng hoặc Runner. Dùng dữ liệu trung tính, ghi SHA, OS build, thời điểm, kết quả thực, ảnh và log đã che dữ liệu. Chưa deploy Railway và chưa phát hành.
 
 NT3 — Source review 18/12/2026: f6bc3c4 CI 4/4; 12 job success, 4 skipped.
-OPEN trước merge: P2 phân trang OFFSET theo status mutable (mất/trùng hàng), P2 điều hướng lặp $warning; xem evidence/NT3/ci-f6bc3c4/SOURCE_REVIEW.md. Cần regression mới, xác nhận review độc lập. D01/W01–W03 vẫn OPEN. NT4 chuẩn bị traceability T043/T048, chưa triển khai.
+Lịch sử review: P2 phân trang OFFSET theo status mutable (mất/trùng hàng), P2 điều hướng lặp $warning; xem evidence/NT3/ci-f6bc3c4/SOURCE_REVIEW.md. Đã có regression riêng bên dưới; xác nhận review độc lập vẫn cần. D01/W01–W03 vẫn OPEN. NT4 chuẩn bị traceability T043/T048, chưa triển khai.
+
+NT3 Acceptance 18/12/2026 — bc0c5fec6dec0e91a3332fb7d7bb89de141ed182
+RED https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872: A03 2/3, A04 3/3, A05 5/5.
+GREEN https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936: A03 3/3, A04 3/3, A05 5/5; 3/3 job, 11/11 testcase, 0 skip. Log/JUnit artifact riêng và evidence/NT3/nt3-acceptance-log.txt.
+A03 quyết định giữa hai trang không mất/trùng. OFFSET không tạo snapshot khi có bản ghi thêm hoặc xóa; kiểm tra làm mới danh sách trên Client W03. A04 điều hướng Chromium không lặp. A05 Windows synthetic loopback không thay thế desktop Client.
+D01/W01/W02/W03 giữ OPEN, 0/4. Review độc lập và full regression chưa được suy diễn từ workflow riêng; không merge/deploy/release.

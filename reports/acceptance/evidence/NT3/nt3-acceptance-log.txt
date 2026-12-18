@@ -1,0 +1,103 @@
+OpenGuard Kids — NT3 Acceptance — actual GitHub Actions log excerpts
+UTC timestamps as returned by GitHub; only relevant pytest/JUnit/receipt/artifact lines copied.
+Artifacts contain complete verbose pytest logs and JUnit XML; retention 14 days.
+
+
+RED commit bbb307dbe19c396d55468b181ce90a0ccb1d1fb9
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872
+
+--- A03 job 154967332676 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872/job/154967332676
+2026-12-18T07:06:17.0671604Z tests/integration/test_nt3_history.py::test_registered_domain_grant_keeps_activity_inventory PASSED [ 33%]
+2026-12-18T07:06:18.2564253Z tests/integration/test_nt3_history.py::test_more_than_100_history_rows_can_be_seen_on_all_surfaces PASSED [ 66%]
+2026-12-18T07:06:19.2061528Z tests/integration/test_nt3_history.py::test_decision_between_pages_preserves_scoped_history FAILED [100%]
+2026-12-18T07:06:19.2064642Z E   AssertionError: decision caused duplicated or missing history
+2026-12-18T07:06:19.2159268Z - generated xml file: /home/runner/work/OpenGuard/OpenGuard/nt3-results/A03.xml -
+2026-12-18T07:06:19.2160279Z FAILED tests/integration/test_nt3_history.py::test_decision_between_pages_preserves_scoped_history - AssertionError: decision caused duplicated or missing history
+2026-12-18T07:06:19.2466696Z ========================= 1 failed, 2 passed in 3.62s ==========================
+2026-12-18T07:06:19.3470709Z tests.integration.test_nt3_history::test_registered_domain_grant_keeps_activity_inventory PASS 0.853s
+2026-12-18T07:06:19.3471413Z tests.integration.test_nt3_history::test_more_than_100_history_rows_can_be_seen_on_all_surfaces PASS 1.188s
+2026-12-18T07:06:19.3472041Z tests.integration.test_nt3_history::test_decision_between_pages_preserves_scoped_history failure 0.918s
+2026-12-18T07:06:19.3472722Z NT3 receipt: 2/3 passed; collected=3
+2026-12-18T07:06:20.6491282Z Artifact NT3-A03 has been successfully uploaded! Final size is 7347 bytes. Artifact ID is 17204350327
+
+--- A04 job 154967332448 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872/job/154967332448
+2026-12-18T07:06:20.1542642Z tests/integration/test_requests_browser.py::test_mobile_request_and_parent_decision PASSED [ 33%]
+2026-12-18T07:06:22.1155879Z tests/integration/test_requests_browser.py::test_history_navigation_has_one_next_and_previous_link PASSED [ 66%]
+2026-12-18T07:06:24.5084039Z tests/integration/test_requests_auth_browser.py::test_real_parent_approves_device_request_browser PASSED [100%]
+2026-12-18T07:06:24.5085901Z - generated xml file: /home/runner/work/OpenGuard/OpenGuard/nt3-results/A04.xml -
+2026-12-18T07:06:24.5087464Z ============================== 3 passed in 7.85s ===============================
+2026-12-18T07:06:24.6490562Z tests.integration.test_requests_browser::test_mobile_request_and_parent_decision PASS 2.813s
+2026-12-18T07:06:24.6492023Z tests.integration.test_requests_browser::test_history_navigation_has_one_next_and_previous_link PASS 1.960s
+2026-12-18T07:06:24.6493111Z tests.integration.test_requests_auth_browser::test_real_parent_approves_device_request_browser PASS 2.338s
+2026-12-18T07:06:24.6493987Z NT3 receipt: 3/3 passed; collected=3
+2026-12-18T07:06:25.9930118Z Artifact NT3-A04 has been successfully uploaded! Final size is 1019 bytes. Artifact ID is 17204087057
+
+--- A05 job 154967332804 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245291872/job/154967332804
+2026-12-18T07:06:38.9567344Z Python socket guard negative control PASS
+2026-12-18T07:07:00.0945952Z tests/integration/test_windows_requests.py::test_native_request_pipe_scope_and_response PASSED [ 20%]
+2026-12-18T07:07:19.7883198Z tests/integration/test_windows_requests.py::test_pending_request_survives_private_store_and_pipe_reopen PASSED [ 40%]
+2026-12-18T07:07:19.7891269Z tests/unit/test_request_ipc.py::test_request_dispatch_scope_and_allowlist PASSED [ 60%]
+2026-12-18T07:07:19.7907712Z tests/unit/test_request_ipc.py::test_retry_requires_only_a_canonical_uuid_and_verified_peer PASSED [ 80%]
+2026-12-18T07:07:19.8341360Z tests/unit/test_request_ipc.py::test_only_online_scoped_retry_shapes_can_reach_the_request_form PASSED [100%]
+2026-12-18T07:07:19.8344345Z ------ generated xml file: D:\a\OpenGuard\OpenGuard\nt3-results\A05.xml -------
+2026-12-18T07:07:19.8345708Z ============================= 5 passed in 40.86s ==============================
+2026-12-18T07:07:20.1729326Z tests.integration.test_windows_requests::test_native_request_pipe_scope_and_response PASS 20.291s
+2026-12-18T07:07:20.1730251Z tests.integration.test_windows_requests::test_pending_request_survives_private_store_and_pipe_reopen PASS 19.694s
+2026-12-18T07:07:20.1730932Z tests.unit.test_request_ipc::test_request_dispatch_scope_and_allowlist PASS 0.001s
+2026-12-18T07:07:20.1731582Z tests.unit.test_request_ipc::test_retry_requires_only_a_canonical_uuid_and_verified_peer PASS 0.001s
+2026-12-18T07:07:20.1732242Z tests.unit.test_request_ipc::test_only_online_scoped_retry_shapes_can_reach_the_request_form PASS 0.001s
+2026-12-18T07:07:20.1732718Z NT3 receipt: 5/5 passed; collected=5
+2026-12-18T07:07:21.2679192Z Artifact NT3-A05 has been successfully uploaded! Final size is 1101 bytes. Artifact ID is 17204276753
+
+GREEN commit bc0c5fec6dec0e91a3332fb7d7bb89de141ed182
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936
+
+--- A03 job 154967988441 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936/job/154967988441
+2026-12-18T07:07:45.2791581Z tests/integration/test_nt3_history.py::test_registered_domain_grant_keeps_activity_inventory PASSED [ 33%]
+2026-12-18T07:07:46.7315854Z tests/integration/test_nt3_history.py::test_more_than_100_history_rows_can_be_seen_on_all_surfaces PASSED [ 66%]
+2026-12-18T07:07:47.9287154Z tests/integration/test_nt3_history.py::test_decision_between_pages_preserves_scoped_history PASSED [100%]
+2026-12-18T07:07:47.9288723Z - generated xml file: /home/runner/work/OpenGuard/OpenGuard/nt3-results/A03.xml -
+2026-12-18T07:07:47.9289583Z ============================== 3 passed in 4.50s ===============================
+2026-12-18T07:07:48.0495704Z tests.integration.test_nt3_history::test_registered_domain_grant_keeps_activity_inventory PASS 1.080s
+2026-12-18T07:07:48.0497295Z tests.integration.test_nt3_history::test_more_than_100_history_rows_can_be_seen_on_all_surfaces PASS 1.452s
+2026-12-18T07:07:48.0498791Z tests.integration.test_nt3_history::test_decision_between_pages_preserves_scoped_history PASS 1.157s
+2026-12-18T07:07:48.0499759Z NT3 receipt: 3/3 passed; collected=3
+2026-12-18T07:07:49.3847538Z Artifact NT3-A03 has been successfully uploaded! Final size is 1044 bytes. Artifact ID is 17203941082
+
+--- A04 job 154967988311 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936/job/154967988311
+2026-12-18T07:08:08.9841694Z tests/integration/test_requests_browser.py::test_mobile_request_and_parent_decision PASSED [ 33%]
+2026-12-18T07:08:10.5251861Z tests/integration/test_requests_browser.py::test_history_navigation_has_one_next_and_previous_link PASSED [ 66%]
+2026-12-18T07:08:12.5953195Z tests/integration/test_requests_auth_browser.py::test_real_parent_approves_device_request_browser PASSED [100%]
+2026-12-18T07:08:12.5954011Z - generated xml file: /home/runner/work/OpenGuard/OpenGuard/nt3-results/A04.xml -
+2026-12-18T07:08:12.5954523Z ============================== 3 passed in 21.83s ==============================
+2026-12-18T07:08:12.7096544Z tests.integration.test_requests_browser::test_mobile_request_and_parent_decision PASS 17.355s
+2026-12-18T07:08:12.7097236Z tests.integration.test_requests_browser::test_history_navigation_has_one_next_and_previous_link PASS 1.540s
+2026-12-18T07:08:12.7098087Z tests.integration.test_requests_auth_browser::test_real_parent_approves_device_request_browser PASS 2.024s
+2026-12-18T07:08:12.7098703Z NT3 receipt: 3/3 passed; collected=3
+2026-12-18T07:08:13.6064640Z Artifact NT3-A04 has been successfully uploaded! Final size is 1018 bytes. Artifact ID is 17204190489
+
+--- A05 job 154967987926 ---
+https://github.com/techeback-ctrl/OpenGuard/actions/runs/50245489936/job/154967987926
+2026-12-18T07:08:04.6053739Z Python socket guard negative control PASS
+2026-12-18T07:08:25.8582348Z tests/integration/test_windows_requests.py::test_native_request_pipe_scope_and_response PASSED [ 20%]
+2026-12-18T07:08:46.1786543Z tests/integration/test_windows_requests.py::test_pending_request_survives_private_store_and_pipe_reopen PASSED [ 40%]
+2026-12-18T07:08:46.1793726Z tests/unit/test_request_ipc.py::test_request_dispatch_scope_and_allowlist PASSED [ 60%]
+2026-12-18T07:08:46.1809903Z tests/unit/test_request_ipc.py::test_retry_requires_only_a_canonical_uuid_and_verified_peer PASSED [ 80%]
+2026-12-18T07:08:46.2451809Z tests/unit/test_request_ipc.py::test_only_online_scoped_retry_shapes_can_reach_the_request_form PASSED [100%]
+2026-12-18T07:08:46.2453958Z ------ generated xml file: D:\a\OpenGuard\OpenGuard\nt3-results\A05.xml -------
+2026-12-18T07:08:46.2454811Z ============================= 5 passed in 41.60s ==============================
+2026-12-18T07:08:46.6079694Z tests.integration.test_windows_requests::test_native_request_pipe_scope_and_response PASS 20.227s
+2026-12-18T07:08:46.6080541Z tests.integration.test_windows_requests::test_pending_request_survives_private_store_and_pipe_reopen PASS 20.320s
+2026-12-18T07:08:46.6081276Z tests.unit.test_request_ipc::test_request_dispatch_scope_and_allowlist PASS 0.001s
+2026-12-18T07:08:46.6081944Z tests.unit.test_request_ipc::test_retry_requires_only_a_canonical_uuid_and_verified_peer PASS 0.001s
+2026-12-18T07:08:46.6082678Z tests.unit.test_request_ipc::test_only_online_scoped_retry_shapes_can_reach_the_request_form PASS 0.001s
+2026-12-18T07:08:46.6083208Z NT3 receipt: 5/5 passed; collected=5
+2026-12-18T07:08:47.4962907Z Artifact NT3-A05 has been successfully uploaded! Final size is 1095 bytes. Artifact ID is 17203207753
+
+GREEN conclusion: 3/3 jobs success; 11/11 testcases passed, zero skipped. Artifacts verified in workflow API: A03 17203941082, A04 17204190489, A05 17203207753.
+Windows Client D01/W01/W02/W03 OPEN. OFFSET ordering is stable for status transitions, not a snapshot across insertions/deletions.
