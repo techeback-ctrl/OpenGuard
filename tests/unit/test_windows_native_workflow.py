@@ -1,5 +1,6 @@
 """Guard the native CI gates against duplicated or malformed workflow steps."""
 from pathlib import Path
+import json
 import re
 
 
@@ -29,8 +30,10 @@ def step(workflow, name):
 
 def test_native_matrix_and_no_duplicated_steps():
     workflow = source()
-    match = re.search(r"^        suite: \[([^\]]+)\]$", workflow, re.MULTILINE)
-    assert match and tuple(match[1].split(", ")) == MATRIX
+    assert "workflow_dispatch:" in workflow and "\n  push:" not in workflow
+    assert 'fromJSON(inputs.suite' in workflow
+    assert 'inputs.suite == \'all\'' in workflow
+    assert json.dumps(list(MATRIX), separators=(",", ":")) in workflow
     names = named_steps(workflow)
     assert len(names) == len(set(names)), "Duplicate native workflow steps"
     assert not any(line.startswith(")") for line in workflow.splitlines())

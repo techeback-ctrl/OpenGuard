@@ -1,39 +1,43 @@
 name: Windows native foundation
 on:
-  push:
-    branches: [001-openguard-kids-mvp, feature/ogk-final-acceptance-4fd422e]
-    paths:
-      - 'agent/**'
-      - 'shared/**'
-      - 'server/**'
-      - 'tests/**'
-      - 'tools/**'
-      - 'docs/evidence/**/requirements*.lock'
-      - 'specs/**'
-      - '.specify/**'
-      - '.agents/**'
-      - 'tools/app_lab/**'
-      - 'tools/dns_lab/**'
-      - 'fixtures/domain_categories.csv'
-      - 'docs/evidence/dns-filtering/requirements.lock'
-      - 'docs/evidence/parent-authentication/requirements.lock'
-      - 'reports/acceptance/NT3.html'
-      - '.github/workflows/windows-native-foundation.yml'
-      - '.github/workflows/windows-scm-lab.yml'
-      - '.github/workflows/release-candidate.yml'
-      - '.github/workflows/foundation-regression.yml'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Select one native suite or exact test; all is explicit'
+        required: true
+        type: choice
+        default: targeted
+        options:
+          - targeted
+          - recovery
+          - focused
+          - loopback
+          - handover-contract-unit
+          - handover-a
+          - handover-b
+          - handover-c
+          - all
+      test_path:
+        description: 'Exact tests/...py or pytest node ID; required for targeted'
+        required: false
+        type: string
+      historical_red:
+        description: 'Explicitly replay historical baseline RED controls'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: windows-foundation-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-foundation-${{ github.ref }}-${{ inputs.suite }}-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   windows-native:
     name: Windows native (${{ matrix.suite }})
     strategy:
       fail-fast: false
       matrix:
-        suite: [recovery, focused, loopback, handover-contract-unit, handover-a, handover-b, handover-c]
+        suite: ${{ fromJSON(inputs.suite == 'all' && '["recovery","focused","loopback","handover-contract-unit","handover-a","handover-b","handover-c"]' || format('["{0}"]', inputs.suite)) }}
     runs-on: windows-2022
     timeout-minutes: 50
     env:
@@ -83,11 +87,27 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Explicit targeted Windows pytest
+        if: matrix.suite == 'targeted'
+        env:
+          OGK_TEST_PATH: ${{ inputs.test_path }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force manual-ci-results | Out-Null
+          python tools/manual_test_target.py windows "$env:OGK_TEST_PATH" manual-ci-results/windows.xml 2>&1 | Tee-Object -FilePath manual-ci-results/windows.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && matrix.suite == 'targeted' }}
+        with:
+          name: manual-windows-targeted
+          path: manual-ci-results/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Workflow structure regression
         if: matrix.suite == 'recovery'
         run: python -m pytest -q tests/unit/test_windows_native_workflow.py
       - name: TDD RED control - original synchronous decision adapters
-        if: matrix.suite == 'recovery' && github.event.before == '65f4ce9bdbd7aa3cb91f0b0c160c218884b284bc'
+        if: matrix.suite == 'recovery' && inputs.historical_red
         shell: pwsh
         run: |
           $base = '65f4ce9bdbd7aa3cb91f0b0c160c218884b284bc'
@@ -123,7 +143,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: TDD RED control - original observation lock during command eligibility
-        if: matrix.suite == 'recovery' && github.event.before == 'c4b234b07d3018cd3718c194d25834d9db0c93b2'
+        if: matrix.suite == 'recovery' && inputs.historical_red
         shell: pwsh
         run: |
           $base = 'c4b234b07d3018cd3718c194d25834d9db0c93b2'
@@ -384,7 +404,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: TDD RED control - synchronous service observation on Tk owner
-        if: matrix.suite == 'recovery' && github.event.before == '28d3d8f79787325a969f7baf69b2237a69927b73'
+        if: matrix.suite == 'recovery' && inputs.historical_red
         shell: pwsh
         run: |
           $base = '28d3d8f79787325a969f7baf69b2237a69927b73'
