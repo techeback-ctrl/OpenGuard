@@ -46,7 +46,8 @@ def publish_grant(db,editor,row,subject,parent,source,now,version):
     else:
         data["domain_rules"]=change_domain(data["domain_rules"],subject["value"])
     new=draft_value(device,child,version+1,data)
-    editor.policies.store_revision(db,new)
+    saved=editor.policies.store_revision(db,new)
+    new["safety_constraints"]=saved["safety_constraints"]
     editor._audit(db,parent,child,device,now,source,old,new)
     return {"type":"policy","version":version+1}
 

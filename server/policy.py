@@ -4,6 +4,7 @@ from contextlib import closing
 
 from server.db import connect
 from server.device_auth import consented_device, now_us
+from server.nt6_catalog import latest_catalog
 from shared.policy import binding, canonical, sign_policy, valid_key, verify_policy
 from shared.policy_crypto import open_json, seal_json
 
@@ -43,6 +44,9 @@ class Policies:
         """Shared signed write; caller owns the transaction and authorization."""
         if not db.in_transaction:
             raise ValueError("policy publication requires a transaction")
+        current_catalog = latest_catalog(db)
+        if current_catalog is not None:
+            value = {**value, "safety_constraints": {"nt6_required": True, "nt6_catalog": current_catalog}}
         device,child = value["scope"]["device_id"],value["scope"]["child_id"]
         signed = sign_policy(value,self._key(device))
         version,aad = value["version"],binding(value)

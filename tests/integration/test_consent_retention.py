@@ -107,7 +107,7 @@ def alter_scope(db, device_id, case):
         "pending": "UPDATE enrollment_binding SET pending_consent=zeroblob(29)",
         "wrong_child": "UPDATE enrollment_binding SET child_id='p2-child'",
         "wrong_owner": "UPDATE child SET parent_id='p2' WHERE id='p1-child'",
-        "wrong_role": "UPDATE parent SET role='admin' WHERE id='p1'",
+        "wrong_role": "UPDATE child SET parent_id='admin' WHERE id='p1-child'",
         "missing_binding": "DELETE FROM enrollment_binding",
     }
     if case == "duplicate":

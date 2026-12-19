@@ -197,7 +197,7 @@ Với mỗi MUST, cả hai task cùng dẫn tới các tệp kiểm thử chính
 | FR-038 | F5 TLS | MUST | US1 | AC-038 | `tests/lab/test_tls_loopback.py`, `tests/integration/test_pin_rotation.py`, `tests/integration/test_server_lan.py` | T014, T025 | NOT RUN |
 | FR-039 | F5 device identity | MUST | US1 | AC-039 | `tests/integration/test_enrollment.py`, `tests/integration/test_agent_credentials.py`, `tests/integration/test_device_revocation.py` | T015, T026 | NOT RUN |
 | FR-040 | F5 storage | MUST | US1 | AC-040 | `tests/unit/test_crypto.py`, `tests/contract/test_field_migration.py` | T016, T027 | [PARTIAL, Server Lab encryption and rollback](../../docs/evidence/private-fields/README.md). Key lifecycle and independent acceptance OPEN |
-| FR-041 | F5 RBAC/IDOR | MUST | US1 | AC-041 | `tests/integration/test_ownership.py` | T011, T022 | NOT RUN |
+| FR-041 | F5 RBAC/IDOR · hai vai trò theo phạm vi điều chỉnh | MUST (điều chỉnh) | US1 | AC-041 điều chỉnh | `tests/integration/test_two_roles.py`, `tests/integration/test_dashboard_policy.py`, `tests/integration/test_enrollment.py` | T011, T022 | Test cục bộ có phạm vi; đề bài gốc ba vai trò chưa đạt |
 | FR-042 | F5 local privilege | MUST | US1 | AC-042 | `tests/lab/test_runtime.py` | T009, T020 | NOT RUN |
 | FR-043 | 2.2 dashboard | MUST | US4 | AC-043 | `tests/integration/test_dashboard_browser.py`, `tests/integration/test_requests_browser.py`, `tests/integration/test_reports.py` | T061, T069 | NOT RUN |
 | FR-044 | 2.2 server/cache | MUST | US1 | AC-044 | `tests/integration/test_core_storage_restart.py`, `tests/integration/test_audit.py`, `tests/integration/test_parent_auth.py` | T017, T028 | NOT RUN |
