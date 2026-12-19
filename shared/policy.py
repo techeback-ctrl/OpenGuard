@@ -7,6 +7,8 @@ import hmac
 import json
 import re
 
+from shared.nt6 import valid_constraints
+
 FIELDS = {"policy_id", "version", "scope", "quota", "schedule",
           "app_rules", "domain_rules", "safety_constraints"}
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -72,9 +74,7 @@ def validate_policy(value):
             or not isinstance(schedule, str) or len(schedule) != 336 or set(schedule) - {"0", "1"}
             or not valid_rules(value["app_rules"], valid_app)
             or not valid_rules(value["domain_rules"], valid_domain_rule)
-            or not isinstance(value["safety_constraints"], dict)
-            or set(value["safety_constraints"]) != {"nt6_required"}
-            or value["safety_constraints"]["nt6_required"] is not True):
+            or not valid_constraints(value["safety_constraints"])):
         raise ValueError("invalid policy values")
     if len(canonical(value)) > 120000:
         raise ValueError("policy too large")

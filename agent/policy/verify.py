@@ -64,9 +64,20 @@ class PolicyCache:
                 if not hmac.compare_digest(envelope["integrity_marker"], old["integrity_marker"]):
                     raise ValueError("conflicting same revision rejected")
                 return False
+            preserve_nt6(old, value)
             sealed = seal_json(envelope, self.storage_key, self._aad(version))
             db.execute("""INSERT INTO current_policy VALUES (1,?,?)
                        ON CONFLICT(slot) DO UPDATE SET version=excluded.version,sealed=excluded.sealed""",
                        (version, sealed))
             db.commit()
             return True
+
+
+def preserve_nt6(old, new):
+    previous = old["safety_constraints"].get("nt6_catalog") if old else None
+    if previous is None:
+        return
+    current = new["safety_constraints"].get("nt6_catalog")
+    if (current is None or current["version"] < previous["version"]
+            or (current["version"] == previous["version"] and current != previous)):
+        raise ValueError("NT6 catalog rollback rejected")

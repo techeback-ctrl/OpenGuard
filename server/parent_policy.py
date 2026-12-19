@@ -8,6 +8,7 @@ from ipaddress import ip_address
 from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.db import connect
+from server.nt6_catalog import latest_catalog
 from server.device_auth import managed_target
 from shared.policy import valid_id,validate_policy
 from shared.policy_crypto import seal_json
@@ -51,7 +52,10 @@ class ParentPolicies:
             _,child,version = identity
             try:
                 value = self.policies.read_revision(db,device,child,version)
-                return 200,public_policy(value,device,version)
+                model = public_policy(value,device,version)
+                if value is None and (catalog := latest_catalog(db)) is not None:
+                    model["nt6_catalog"] = catalog
+                return 200,model
             except (ValueError,TypeError,KeyError,sqlite3.Error):
                 return 503,None
 
@@ -88,7 +92,8 @@ class ParentPolicies:
     def _write(self,db,parent,child,device,version,data,source,now):
         old = self.policies.read_revision(db,device,child,version)
         new = draft_value(device,child,version+1,data)
-        self.policies.store_revision(db,new)
+        saved = self.policies.store_revision(db,new)
+        new["safety_constraints"] = saved["safety_constraints"]
         self._audit(db,parent,child,device,now,source,old,new)
         db.commit()
         return 201,public_policy(new,device,version+1)

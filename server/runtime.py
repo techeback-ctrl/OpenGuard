@@ -84,14 +84,16 @@ def check_database(path, initialize):
             raise ValueError("full protected database required")
 
 
-def database_app(db, keys, provision_policy_keys):
+def database_app(db, keys, provision_policy_keys, *, nt6_operator_token=None):
     signing = keys["POLICY_SIGNING"]
+    if nt6_operator_token is not None and nt6_operator_token.lower() in {key.hex() for key in keys.values()}:
+        raise ValueError("independent NT6 operator credential required")
     return create_app(db_path=db, enrollment_key=keys["ENROLLMENT"],
                      consent_cipher=ConsentCipher(keys["CONSENT"]), parent_auth_key=keys["PARENT_AUTH"],
                      policy_keys=lambda device: policy_key(signing, device),
                      policy_storage_key=keys["POLICY_STORAGE"], command_storage_key=keys["COMMAND_STORAGE"],
                      event_storage_key=keys["EVENT_STORAGE"], event_domains=("school.test", "game.test"),
-                     provision_policy_keys=provision_policy_keys)
+                     provision_policy_keys=provision_policy_keys, nt6_operator_token=nt6_operator_token)
 
 
 def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peers=(), provision_policy_keys=False):
@@ -104,7 +106,7 @@ def configuration(db, tls_dir, port, env, *, initialize=False, lab_ip=None, peer
     from uvicorn.protocols.websockets.websockets_sansio_impl import WebSocketsSansIOProtocol
     ZoneInfo("Asia/Ho_Chi_Minh")
     check_database(db, initialize)
-    app = database_app(db, keys, provision_policy_keys)
+    app = database_app(db, keys, provision_policy_keys, nt6_operator_token=env.get("OGK_NT6_OPERATOR_TOKEN"))
     config = uvicorn.Config(endpoint.protect(app), host=endpoint.host, port=port, workers=1, lifespan="on",
                             ssl_context_factory=lambda *_: context, proxy_headers=False,
                             server_header=False, access_log=False, log_config=None, ws_max_size=16384,

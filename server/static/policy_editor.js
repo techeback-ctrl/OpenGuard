@@ -48,10 +48,23 @@
     row.querySelector("[data-remove]").addEventListener("click",()=>row.remove());
     target.append(row);
   }
+  function renderNt6(catalog) {
+    const list=byId("nt6-entries"), label=byId("nt6-version");
+    list.replaceChildren();
+    label.textContent=catalog?"Danh mục phiên bản "+catalog.version+" · chỉ xem":"Chưa xuất bản danh mục chính thức.";
+    if(!catalog)return;
+    const names={school:"Cổng trường",child_help:"Thông tin 111",rescue_info:"Thông tin cứu hộ"};
+    for(const entry of catalog.entries){
+      const item=document.createElement("li");
+      item.textContent=(names[entry.category]||"Tài nguyên thiết yếu")+": "+entry.host+" · Nguồn: "+entry.source;
+      list.append(item);
+    }
+  }
   function render(model) {
     if(model.device_id!==root.dataset.device||!Number.isSafeInteger(model.version))throw new Error("revision");
     version=model.version;
     const policy=model.policy;
+    renderNt6(policy?.safety_constraints?.nt6_catalog ?? model.nt6_catalog);
     byId("weekday").value=policy?policy.quota.weekday_sec:"";
     byId("weekend").value=policy?policy.quota.weekend_sec:"";
     schedule(policy?policy.schedule:"1".repeat(336));
@@ -102,7 +115,7 @@
   byId("add-app").addEventListener("click",()=>addRule("app"));
   byId("add-domain").addEventListener("click",()=>addRule("domain"));
   window.addEventListener("offline",()=>{generation++;fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
-  window.addEventListener("pagehide",()=>{generation++;fields.disabled=true;form.reset();byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
+  window.addEventListener("pagehide",()=>{generation++;fields.disabled=true;form.reset();renderNt6(null);byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
   window.addEventListener("pageshow",event=>{if(event.persisted)load();});
   load();
 })();

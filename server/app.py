@@ -31,6 +31,7 @@ from server.profile_ui import register_profiles
 from server.profiles import Profiles
 from server.parent_policy import ParentPolicies
 from server.parent_policy_api import register_parent_policy
+from server.nt6_admin import register_nt6_admin, valid_operator_token
 from server.parent_auth_schema import PARENT_AUTH_MIGRATION
 from server.lifecycle_schema import LIFECYCLE_MIGRATION
 from server.requests import Requests
@@ -44,7 +45,7 @@ from shared.policy import valid_key
 def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent_cipher=None,
                policy_keys=None, policy_storage_key=None, command_storage_key=None,
                event_storage_key=None, event_domains=None, retention_interval=60, parent_auth_key=None,
-               provision_policy_keys=False):
+               provision_policy_keys=False, nt6_operator_token=None):
     _validate_config(db_path, enrollment_key, policy_keys, policy_storage_key,
                      command_storage_key, event_storage_key, event_domains)
     if parent_auth_key is not None and (db_path is None or not isinstance(parent_auth_key,bytes)
@@ -52,9 +53,13 @@ def create_app(device_lookup=None, *, db_path=None, enrollment_key=None, consent
         raise ValueError("distinct explicit parent authentication key and database required")
     if type(provision_policy_keys) is not bool or (provision_policy_keys and policy_keys is None):
         raise ValueError("explicit policy provisioning configuration required")
+    if nt6_operator_token is not None and (policy_keys is None or not valid_operator_token(nt6_operator_token)):
+        raise ValueError("invalid NT6 operator configuration")
     commands = None
     app = create_private_app(docs_url=None, redoc_url=None, openapi_url=None,
                              lifespan=retention_lifespan)
+
+    app.state.nt6_operator_token = nt6_operator_token
 
     @app.get("/health")
     async def health():
@@ -127,6 +132,8 @@ def register_management(app,db_path,enrollment,policy_keys,policy_storage_key,
         register_policy(app,policies,provision_keys=provision_policy_keys)
         editor = ParentPolicies(policies,enrollment)
         register_parent_policy(app,editor)
+        if app.state.nt6_operator_token is not None:
+            register_nt6_admin(app,policies,app.state.nt6_operator_token)
     commands = None
     if command_storage_key is not None:
         commands = Commands(db_path, enrollment, command_storage_key)
