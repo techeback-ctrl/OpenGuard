@@ -97,8 +97,7 @@ def configuration(env, *, initialize=False):
         raise ValueError("invalid internal port")
     keys = read_keys(env)
     ZoneInfo("Asia/Ho_Chi_Minh")
-    app = database_app(volume_db(env, initialize), keys, True,
-                       nt6_operator_token=env.get("OGK_NT6_OPERATOR_TOKEN"))
+    app = database_app(volume_db(env, initialize), keys, True)
     config = uvicorn.Config(edge.protect(app), host="0.0.0.0", port=int(port), workers=1,
                             lifespan="on", proxy_headers=False, server_header=False,
                             access_log=False, log_config=None, ws_max_size=16384,

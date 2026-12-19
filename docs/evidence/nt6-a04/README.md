@@ -1,13 +1,13 @@
 # NT6 · A04 — Protected catalog
 
-The parent policy screen is read-only for the catalog. The operator screen
-`/ui/operator/nt6` and API `/operator/nt6` are disabled unless a separate,
-random 32-byte credential (64 lowercase hex characters) is configured in
-`OGK_NT6_OPERATOR_TOKEN` on the server. Treat it as a secret. It is not a parent
-session or a device credential. Only use these routes over the trusted HTTPS entry.
-There is also a private-server CLI: `python -m server.nt6_catalog --help`.
+The application has only parent and child-view. The parent policy screen is
+read-only for the catalog. There is no operator login, UI, API or operator token.
+Release maintenance uses the private-server command
+`python -m server.nt6_catalog --help` with the already-authorized server
+deployment identity, outside the application. No catalog is published by a code
+push or server startup. Do not carry forward the obsolete operator-token setting.
 
-The operator selects reviewed exact hosts. A revision must retain a school,
+Release maintenance selects reviewed exact hosts. A revision must retain a school,
 111/child-protection information, and rescue-information coverage. No
 subdomain wildcard, pseudo-domain, caller-provided source URL or remote URL
 fetch is accepted. To add a different school, review and add its exact host
@@ -28,8 +28,7 @@ installed catalog. No publication implies endpoint application or a successful
 Windows page load. Use a coordinated server/agent upgrade before first
 publication; older agents do not understand the optional NT6 catalog field.
 
-**Evidence scope:** `tests/integration/test_nt6_catalog.py` verifies operator
-and parent routes, SQLite atomicity, re-publication, signed policy download,
+**Evidence scope:** `tests/integration/test_nt6_catalog.py` verifies the absence of operator routes, parent read-only access, SQLite atomicity, re-publication, signed policy download,
 cache restart and deny precedence at the product decision layer. It does not
 use live emergency services or a real network adapter. The existing Windows
 service's DNS listener is still restricted to synthetic Lab traffic. The

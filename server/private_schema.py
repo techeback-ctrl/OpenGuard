@@ -124,6 +124,19 @@ def _upgrade(db, chain, fields):
     db.execute(f"PRAGMA user_version={PROTECTED[target]}")
 
 
+
+# Keep historical rows readable for audit/FK compatibility. They never become
+# user accounts. Parent is the only account-table role; child-view uses its
+# existing restricted child session, not a login in this table.
+PARENT_ONLY = (
+    """CREATE TRIGGER IF NOT EXISTS ogk_parent_only_insert BEFORE INSERT ON parent
+       WHEN NEW.role IS NOT 'parent'
+       BEGIN SELECT RAISE(ABORT,'unsupported application account role'); END""",
+    """CREATE TRIGGER IF NOT EXISTS ogk_role_immutable BEFORE UPDATE OF role ON parent
+       WHEN NEW.role IS NOT OLD.role
+       BEGIN SELECT RAISE(ABORT,'application account role is immutable'); END""",
+)
+
 def migrate_private(db, chain, fields, backfill=None):
     """Rebuild referenced tables with SQLite FK checks bracketing the whole transaction."""
     if db.in_transaction or db.execute("PRAGMA foreign_keys").fetchone() != (1,):
@@ -135,6 +148,8 @@ def migrate_private(db, chain, fields, backfill=None):
     try:
         db.execute("BEGIN IMMEDIATE")
         _upgrade(db, chain, fields)
+        for statement in PARENT_ONLY:
+            db.execute(statement)
         if backfill is not None:
             backfill(db)
             _check_links(db)

@@ -123,7 +123,7 @@ def test_bad_receipt_denies_state_retry_and_rotation(lab, device, endpoint, tmp_
     "DELETE FROM enrollment_binding",
     "UPDATE enrollment_binding SET pending_consent=zeroblob(29)",
     "UPDATE enrollment_binding SET child_id='p2-child'",
-    "UPDATE parent SET role='admin' WHERE id='p1'",
+    "UPDATE child SET parent_id='admin' WHERE id='p1-child'",
 ])
 def test_ineligible_binding(lab, device, endpoint, tmp_path, sql):
     with closing(connect(lab[0])) as db:

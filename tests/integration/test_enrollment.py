@@ -14,6 +14,12 @@ from server.app import create_app
 from server.consent_crypto import ConsentCipher
 from server.db import connect
 from server.device_auth import DeviceAuth, digest
+from server.auth_schema import ACCESS_MIGRATION
+from server.command_schema import COMMAND_MIGRATION
+from server.db import migrate
+from server.enrollment import BINDING_MIGRATION
+from server.event_schema import EVENT_MIGRATION
+from server.schema import MIGRATIONS
 from server.enrollment import Enrollment, CODE_US, REFRESH_US, ACCESS_US
 from tools.lab_tls import generate
 from tls_fixture import tls_endpoint
@@ -27,12 +33,19 @@ def lab(tmp_path):
     path = tmp_path / "enrollment.db"
     key = b"k" * 32
     cipher = ConsentCipher(b"c" * 32)
+    with closing(connect(path)) as db:
+        chain = MIGRATIONS + (ACCESS_MIGRATION,BINDING_MIGRATION,COMMAND_MIGRATION,EVENT_MIGRATION)
+        migrate(db,chain)
+        # Historical account/session fixture: never provisioned by the current app.
+        db.execute("INSERT INTO parent VALUES (?,?,?,?,NULL)",
+                   ("admin",digest("admin"),"$argon2id$fixture","admin"))
     app = create_app(db_path=path, enrollment_key=key, consent_cipher=cipher)
     service = Enrollment(path, key, cipher)
     with closing(connect(path)) as db:
-        for parent, role in [("p1", "parent"), ("p2", "parent"), ("admin", "admin")]:
-            db.execute("INSERT INTO parent VALUES (?,?,?,?,?)",
-                       (parent, digest(parent), "$argon2id$fixture", role, None))
+        for parent in ("p1","p2","admin"):
+            if parent != "admin":
+                db.execute("INSERT INTO parent VALUES (?,?,?,?,NULL)",
+                           (parent, digest(parent), "$argon2id$fixture", "parent"))
             db.execute("INSERT INTO child VALUES (?,?,?,?,?)",
                        (parent + "-child", parent, bytes(29),
                         service.fields.seal_band(parent + "-child", "lab"), "UTC"))
