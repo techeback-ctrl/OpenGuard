@@ -1,0 +1,17 @@
+tests/unit/test_retention_scheduler.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_independent_worker_retries_and_stops
+PASS    test_invalid_interval[0]
+PASS    test_invalid_interval[-1]
+PASS    test_invalid_interval[True]
+PASS    test_invalid_interval[nan]
+PASS    test_invalid_interval[inf]
+PASS    test_invalid_interval[3601]
+PASS    test_server_clock_jump_defers_deletion
+PASS    test_agent_offline_worker_prunes_at_exact_boundary
+PASS    test_agent_restart_uses_durable_floor_not_wall_time
+PASS    test_agent_lost_anchor_defers_and_reconciles
+PASS    test_expired_anchor_does_not_infer_unknown_time
+PASS    test_ack_racing_retention_is_safe_to_retry
+PASS    test_runtime_retention_survives_network_authorization_failure

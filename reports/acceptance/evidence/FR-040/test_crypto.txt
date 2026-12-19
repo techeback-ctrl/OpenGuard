@@ -1,0 +1,10 @@
+tests/unit/test_crypto.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_age_is_bound_to_child_and_key
+PASS    test_missing_or_invalid_root_rejected[None]
+PASS    test_missing_or_invalid_root_rejected[]
+PASS    test_missing_or_invalid_root_rejected[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+PASS    test_missing_or_invalid_root_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+PASS    test_issuer_is_bound_to_row_and_never_read_as_age
+PASS    test_receipt_proof_binds_scope_generation_and_actor

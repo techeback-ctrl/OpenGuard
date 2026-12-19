@@ -1,0 +1,6 @@
+tests/integration/test_audit.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_audit_policy_request_and_device_parity
+PASS    test_audit_retention_and_tamper
+PASS    test_deletion_audit_scope_and_read_only

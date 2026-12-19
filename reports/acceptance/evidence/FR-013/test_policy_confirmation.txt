@@ -1,0 +1,17 @@
+tests/unit/test_policy_confirmation.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_confirmation_uses_final_authenticated_time_and_preserves_next_due
+PASS    test_failed_reconfirmation_never_grants_authority[revoked]
+PASS    test_failed_reconfirmation_never_grants_authority[timeout]
+PASS    test_failed_reconfirmation_never_grants_authority[another_edit]
+PASS    test_failed_reconfirmation_never_grants_authority[stale]
+PASS    test_failed_reconfirmation_never_grants_authority[time]
+PASS    test_failed_reconfirmation_never_grants_authority[signature]
+PASS    test_failed_reconfirmation_never_grants_authority[scope]
+PASS    test_failed_reconfirmation_never_grants_authority[backwards]
+PASS    test_session_ended_during_second_heartbeat_stays_stopped
+PASS    test_monotonic_regression_while_waiting_for_second_response
+PASS    test_old_inflight_heartbeat_cannot_satisfy_new_reconnect[False]
+PASS    test_old_inflight_heartbeat_cannot_satisfy_new_reconnect[True]
+PASS    test_reconnect_crossing_periodic_boundary_and_monotonic_rollback

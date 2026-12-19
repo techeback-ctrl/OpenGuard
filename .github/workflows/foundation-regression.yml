@@ -1,11 +1,28 @@
 name: Foundation regression
 on:
-  push:
-    branches: [001-openguard-kids-mvp, feature/ogk-final-acceptance-4fd422e]
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Select exact test or explicitly request full regression'
+        required: true
+        type: choice
+        default: targeted
+        options:
+          - targeted
+          - full-regression
+          - baseline-checkout
+          - offline-local-toolchain
+          - lab-ui-package
+          - core-ui-delivery
+      test_path:
+        description: 'Exact tests/...py or pytest node ID; required for targeted'
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   regression:
+    if: inputs.scope == 'targeted' || inputs.scope == 'full-regression'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -39,7 +56,12 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/evidence/parent-authentication/requirements.lock
           python -m pip check
       - name: Isolated regression
+        env:
+          OGK_TEST_SCOPE: ${{ inputs.scope }}
+          OGK_TEST_PATH: ${{ inputs.test_path }}
         run: |
+          mkdir -p manual-ci-results
+          set -o pipefail
           python -VV
           # Chromium may treat a loopback-only namespace as offline. Give the
           # disposable namespace a synthetic carrier, not a connection to a peer.
@@ -58,11 +80,22 @@ jobs:
             if ip -4 route get 198.51.100.1 >/dev/null 2>&1; then exit 1; fi
             if ip -6 route get 2001:db8::1 >/dev/null 2>&1; then exit 1; fi
             echo "Isolated namespace: synthetic carrier; no external route"
-            exec runuser -u "$1" -- "$2" -m pytest -q -ra --tb=short --show-capture=no --durations=15
-          ' _ "$(id -un)" "$(command -v python)"
+            if [ "$3" = "full-regression" ]; then
+              exec runuser -u "$1" -- "$2" -m pytest -vv -ra --tb=short --show-capture=no --durations=15 --junitxml=manual-ci-results/foundation.xml
+            fi
+            test "$3" = "targeted"
+            exec runuser -u "$1" -- "$2" tools/manual_test_target.py linux "$4" manual-ci-results/foundation.xml
+          ' _ "$(id -un)" "$(command -v python)" "$OGK_TEST_SCOPE" "$OGK_TEST_PATH" 2>&1 | tee manual-ci-results/foundation.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: manual-foundation-results
+          path: manual-ci-results/
+          if-no-files-found: warn
+          retention-days: 14
   baseline-checkout:
     # One source handoff for the exact requested ancestor. Not a test verdict.
-    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '4fd422edb7f24504d5da8adfb9a9c6530a8753cb'
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && inputs.scope == 'baseline-checkout'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -98,7 +131,7 @@ jobs:
           retention-days: 7
   offline-local-toolchain:
     # Export only the already locked Linux CPython 3.13 test dependencies.
-    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == 'e312877a4975995bd4a6b349c428473f6d5d6389'
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && inputs.scope == 'offline-local-toolchain'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -131,7 +164,7 @@ jobs:
           retention-days: 7
   lab-ui-package:
     # Reproduce the existing Lab UI package; never install a service on hosted Linux.
-    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '1ee76786a76c7e711cf2250a01139f314c39046e'
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && inputs.scope == 'lab-ui-package'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -192,7 +225,7 @@ jobs:
 
   core-ui-delivery:
     # One candidate build from the exact recovery successor, not a release.
-    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && github.event.before == '8948a94146a60bc2a501c94f80d90859e5763bed'
+    if: github.ref == 'refs/heads/feature/ogk-final-acceptance-4fd422e' && inputs.scope == 'core-ui-delivery'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

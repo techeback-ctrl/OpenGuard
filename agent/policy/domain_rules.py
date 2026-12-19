@@ -19,11 +19,13 @@ class DomainState:
     version: int
     mode: str
     rules: tuple
+    lock_reason: str | None = None
 
     def __post_init__(self):
         if (type(self.version) is not int or self.version<0
                 or self.mode not in ("allowed","grace","restricted","safe_stop")
                 or (self.mode=="safe_stop")!=(self.version==0)
+                or (self.lock_reason is not None and (self.mode!="restricted" or self.lock_reason not in ("manual","schedule","quota_exhausted")))
                 or not isinstance(self.rules,tuple)
                 or any(not isinstance(row,tuple) or len(row)!=3 for row in self.rules)):
             raise ValueError("invalid DNS policy snapshot")
@@ -39,7 +41,9 @@ class DomainState:
             return cls(0,"safe_stop",())
         return cls(policy["version"],view["mode"],
                    tuple((r["domain"],r["include_subdomains"],r["action"])
-                         for r in policy["domain_rules"]))
+                         for r in policy["domain_rules"]),
+                   view.get("reason") if view["mode"]=="restricted" and view.get("reason") in
+                   ("manual","schedule","quota_exhausted") else None)
 
 
 def evaluate(name,state,catalog):

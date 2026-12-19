@@ -1,11 +1,6 @@
 name: Patched Windows runtime qualification
 on:
-  push:
-    branches: [feature/ogk-final-acceptance-4fd422e]
-    paths:
-      - 'tools/patched_runtime.py'
-      - 'tests/unit/test_patched_runtime.py'
-      - '.github/workflows/patched-runtime-qualification.yml'
+  workflow_dispatch:
 permissions:
   contents: read
   attestations: read

@@ -364,11 +364,14 @@ def test_service_rechecks_before_owned_close(journey, monkeypatch, transition):
 @pytest.mark.parametrize("loss", ["hidden", "expired", "power"])
 def test_core_rejects_grant_when_session_is_lost_in_journal(journey, monkeypatch, loss):
     configure_workers(monkeypatch, journey.clock)
+    delivery_ready = command_consumer_ready(monkeypatch)
     core = enroll(journey, None)
     with running(core):
         assert core.agent_ready.wait(5)
         service = core.runtime
         assert sample(journey, 0)["mode"] == "allowed"
+        assert delivery_ready.wait(5), "authenticated WSS resume not ready before ADD15"
+        assert service.quota.eligible() and service.running.is_set()
         journal = service.command_client.journal
         original = journal._existing
         def previous(db, command):

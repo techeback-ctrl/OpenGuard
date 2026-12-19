@@ -1,0 +1,18 @@
+NT1 • T007 / T018 • FR-001 / AC-001
+Chưa nghiệm thu. Cả D01 và D02 bị bỏ qua trên Linux.
+Windows 11 x64, desktop tương tác, Standard User, môi trường Lab đã cài phụ thuộc.
+Mở PowerShell tại thư mục gốc mã nguồn. Chạy riêng từng bài.
+
+D01 • Windows • Thông báo co giãn và mở lại
+$env:OGK_WINDOWS_LAB="1"
+python -m pytest -v -rs tests/lab/test_visibility.py::test_notice_reflows_before_sampling_and_when_status_reopens --junitxml=D01.xml
+Không lấy mẫu trước khi hiển thị hoặc khi mất thông báo. Nội dung đủ đọc ở cả ba kích thước. Mở lại sẽ cho phép lấy mẫu giả khi hợp lệ.
+Lưu XML có đúng tên test và 1 passed, không skipped. Ghi build Windows và tài khoản thường. Nếu lỗi, kiểm tra kích thước, wrap và trạng thái hiển thị.
+
+D02 • Windows • Gỡ và phục hồi biểu tượng OGK
+$env:OGK_WINDOWS_LAB="1"
+python -m pytest -v -rs tests/lab/test_visibility.py::test_remove_only_own_icon_while_taskbar_stays_running --junitxml=D02.xml
+Biểu tượng sẵn sàng trong 5 giây. Phát hiện mất trong 1,5 giây, không lấy mẫu khi mất, khôi phục trong 5 giây. Đây là ngưỡng bài thử, không phải số liệu đã đo.
+Lưu XML có đúng tên test và 1 passed, không skipped. Nếu lỗi, kiểm tra thông báo Windows, vị trí khay và lần đăng ký lại. Tiếp tục W05 và W06.
+
+Đặt D01.xml và D02.xml cạnh tệp này. Ghi rõ SHA, Windows build, thời gian, tài khoản giả, kết quả và người kiểm tra ở cột M. Không đổi trạng thái sang Đạt nếu thiếu kết quả. Tám ca W vẫn phải kiểm tra riêng.

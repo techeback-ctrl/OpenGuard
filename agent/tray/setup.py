@@ -12,8 +12,8 @@ LABELS={"unavailable":"Không kết nối được Service","unpaired":"Chưa gh
         "paired":"Đã ghép nối, chờ xác thực","connected":"Credential đã xác thực",
         "offline":"Chưa kết nối Server","untrusted":"Không xác minh được kết nối",
         "reauthorize":"Credential hết hạn hoặc bị thu hồi; cần quản trị viên"}
-REASONS={"manual":"Phụ huynh đã đặt khóa thủ công (Lab).",
-         "schedule":"Ngoài lịch sử dụng (Lab).","quota_exhausted":"Đã hết thời gian sử dụng (Lab).",
+REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
+         "schedule":"Ngoài lịch sử dụng.","quota_exhausted":"Đã hết thời gian sử dụng.",
          "quota_available":"Còn thời gian sử dụng.","reserved_second":"Đang sử dụng thời gian.",
          "scope_or_nt6":"Ngoại lệ an toàn / ngoài phạm vi.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
@@ -28,13 +28,13 @@ def status_text(model):
     version=model["policy_version"]
     return (LABELS[model["state"]]+" · "+heartbeat[model["heartbeat"]],
             "Policy xác nhận: "+("--" if version is None else str(version))+
-            " · DNS Lab: "+("listener sẵn sàng" if model["dns_ready"] else "chưa sẵn sàng"),
+            " · DNS thử nghiệm: "+("listener sẵn sàng" if model["dns_ready"] else "chưa sẵn sàng"),
             REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh."))
 
 
 class StartupNotice:
-    OPEN = "Trạng thái OpenGuard Kids đã mở · Lab"
-    STARTED = "Dịch vụ OpenGuard Kids đã khởi động · Lab"
+    OPEN = "Trạng thái OpenGuard Kids đã mở · Chế độ thử nghiệm"
+    STARTED = "Dịch vụ OpenGuard Kids đã khởi động · Chế độ thử nghiệm"
     DETAILS = ("Sau khi ghép nối và được phép quản lý, OpenGuard Kids có thể ghi tên ứng dụng, "
                "thời gian sử dụng và tên miền thử nghiệm để phụ huynh xem báo cáo. "
                "Em có thể mở Góc của em để xem báo cáo, xin thêm giờ hoặc báo chặn nhầm.")

@@ -1,0 +1,21 @@
+tests/integration/test_heartbeat.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_authenticated_heartbeat_current_state
+PASS    test_invalid_heartbeat_does_not_write[change0-403]
+PASS    test_invalid_heartbeat_does_not_write[change1-400]
+PASS    test_invalid_heartbeat_does_not_write[change2-400]
+PASS    test_invalid_heartbeat_does_not_write[change3-409]
+PASS    test_invalid_heartbeat_does_not_write[change4-400]
+PASS    test_invalid_heartbeat_does_not_write[change5-400]
+PASS    test_invalid_heartbeat_does_not_write[change6-400]
+PASS    test_invalid_heartbeat_does_not_write[change7-400]
+PASS    test_invalid_heartbeat_does_not_write[change8-400]
+PASS    test_heartbeat_credentials_fail_closed[wrong]
+PASS    test_heartbeat_credentials_fail_closed[expired]
+PASS    test_heartbeat_credentials_fail_closed[revoked]
+PASS    test_heartbeat_credentials_fail_closed[device]
+PASS    test_heartbeat_credentials_fail_closed[refresh]
+PASS    test_no_credential_no_heartbeat
+PASS    test_real_pinned_heartbeat
+PASS    test_wrong_pin_never_updates_presence

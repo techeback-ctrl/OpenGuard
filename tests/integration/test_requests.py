@@ -125,7 +125,7 @@ def test_request_scope_validation_and_denial(lab,endpoint,device):
         assert create(lab,endpoint,data,session)[0]==403
     assert create(lab,endpoint,data,csrf="bad")[0]==403
     assert create(lab,endpoint,{**data,"device_id":"foreign"})[0]==403
-    for subject in ("https://game.test/private","sub.game.test","private.com"):
+    for subject in ("https://game.test/private","sub.game.test","private.invalid"):
         assert create(lab,endpoint,payload(device,"mistaken_block","domain",subject))[0]==400
     assert create(lab,endpoint,{**data,"notes":"not allowed"})[0]==400
     assert create(lab,endpoint,data)[0]==200

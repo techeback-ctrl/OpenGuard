@@ -1,0 +1,58 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 44 items
+
+tests/unit/test_startup_notice.py::test_notice_precedes_pairing_and_does_not_grant_consent PASSED [  2%]
+tests/unit/test_startup_notice.py::test_status_polling_dashboard_and_icon_loss_do_not_replace_explanation PASSED [  4%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model0] PASSED [  6%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model1] PASSED [  9%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model2] PASSED [ 11%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model3] PASSED [ 13%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model4] PASSED [ 15%]
+tests/unit/test_startup_notice.py::test_window_does_not_claim_running_service_after_loss_of_confirmation[model5] PASSED [ 18%]
+tests/unit/test_startup_notice.py::test_sampling_will_not_begin_without_visible_notice_and_icon[hidden] PASSED [ 20%]
+tests/unit/test_startup_notice.py::test_sampling_will_not_begin_without_visible_notice_and_icon[too_short] PASSED [ 22%]
+tests/unit/test_startup_notice.py::test_sampling_will_not_begin_without_visible_notice_and_icon[too_narrow] PASSED [ 25%]
+tests/unit/test_startup_notice.py::test_sampling_will_not_begin_without_visible_notice_and_icon[destroyed] PASSED [ 27%]
+tests/unit/test_startup_notice.py::test_sampling_will_not_begin_without_visible_notice_and_icon[icon] PASSED [ 29%]
+tests/unit/test_startup_notice.py::test_notice_lost_during_sample_discards_result_and_can_recover PASSED [ 31%]
+tests/unit/test_startup_notice.py::test_notice_wrap_tracks_current_widget_width PASSED [ 34%]
+tests/unit/test_notification_visibility.py::test_visible_requires_own_registered_icon_and_taskbar PASSED [ 36%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[missing] PASSED [ 38%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[overflow] PASSED [ 40%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[hidden] PASSED [ 43%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[empty] PASSED [ 45%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[outside] PASSED [ 47%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[unowned] PASSED [ 50%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[covered] PASSED [ 52%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[api] PASSED [ 54%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[replaced] PASSED [ 56%]
+tests/unit/test_notification_visibility.py::test_icon_lost_between_polls_never_reads_foreground_or_idle[no_shell] PASSED [ 59%]
+tests/unit/test_notification_visibility.py::test_loss_while_reading_discards_sample_and_suppresses_late_click PASSED [ 61%]
+tests/unit/test_notification_visibility.py::test_no_recovery_loop_or_silent_resume_after_failed_registration PASSED [ 63%]
+tests/unit/test_notification_visibility.py::test_restart_messages_cannot_bypass_delay_or_budget PASSED [ 65%]
+tests/unit/test_notification_visibility.py::test_added_icon_alone_does_not_authorize_even_at_startup PASSED [ 68%]
+tests/unit/test_notification_visibility.py::test_no_shell_at_initialization_recovery_is_bounded_even_without_a_taskbar PASSED [ 70%]
+tests/unit/test_notification_visibility.py::test_pump_quit_stops_observation_and_never_restarts PASSED [ 72%]
+tests/unit/test_notification_visibility.py::test_missing_poll_until_after_last_recovery_window_never_reauthorizes PASSED [ 75%]
+tests/unit/test_notification_visibility.py::test_pump_failure_cannot_be_masked_by_successful_registration PASSED [ 77%]
+tests/unit/test_notification_visibility.py::test_one_public_retry_can_restore_only_the_new_taskbar PASSED [ 79%]
+tests/unit/test_notification_visibility.py::test_partial_cover_and_negative_monitor_coordinates PASSED [ 81%]
+tests/unit/test_notification_visibility.py::test_startup_requires_both_registration_and_proof[exception] PASSED [ 84%]
+tests/unit/test_notification_visibility.py::test_startup_requires_both_registration_and_proof[false] PASSED [ 86%]
+tests/unit/test_notification_visibility.py::test_startup_requires_both_registration_and_proof[absent] PASSED [ 88%]
+tests/unit/test_notification_visibility.py::test_icon_loss_withdraws_app_network_and_command_scope[delivered] PASSED [ 90%]
+tests/unit/test_notification_visibility.py::test_icon_loss_withdraws_app_network_and_command_scope[lost] PASSED [ 93%]
+tests/unit/test_notification_visibility.py::test_status_explains_suspension_and_terminal_stop PASSED [ 95%]
+tests/lab/test_visibility.py::test_notice_reflows_before_sampling_and_when_status_reopens SKIPPED [ 97%]
+tests/lab/test_visibility.py::test_remove_only_own_icon_while_taskbar_stays_running SKIPPED [100%]
+
+- generated xml file: reports/acceptance/evidence/NT1/pytest.xml -
+=========================== short test summary info ============================
+SKIPPED [1] tests/lab/test_visibility.py:34: authorized Windows 10/11 x64 interactive Client Lab only
+SKIPPED [1] tests/lab/test_visibility.py:65: authorized Windows 10/11 x64 interactive Client Lab only
+======================== 42 passed, 2 skipped in 0.29s =========================

@@ -59,6 +59,17 @@ class ScmQuotaClient(ScmReportClient):
     def _current(self, pid):
         return (self.confirmed is None or self.confirmed() == pid) and self.lookup(self.name) == pid
 
+    def read_notice(self):
+        try:
+            pid=self.lookup(self.name)
+            if type(pid) is not int or pid<=0 or not self._current(pid):
+                return {"notice":None}
+            channel=self.client(self.pipe,pid,before_send=lambda:self._current(pid))
+            value=channel.read_notice()
+            return value if self._current(pid) else {"notice":None}
+        except (OSError,ValueError):
+            return {"notice":None}
+
     def observe(self,sample):
         try:
             pid = self.lookup(self.name)
@@ -87,10 +98,13 @@ class ScmRequestClient(ScmReportClient):
         except (OSError,ValueError):
             return fallback.copy()
 
-    def list(self):
+    def read_notice(self):
+        return self._call("read_notice",{"notice":None})
+
+    def list(self,page=1):
         from agent.sync.request_source import UNAVAILABLE
 
-        return self._call("list",UNAVAILABLE)
+        return self._call("list",UNAVAILABLE,*(() if page==1 else (page,)))
 
     def submit(self,data):
         from agent.sync.request_source import SUBMIT_UNAVAILABLE

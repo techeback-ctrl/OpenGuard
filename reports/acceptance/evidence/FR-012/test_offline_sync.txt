@@ -1,0 +1,23 @@
+tests/integration/test_offline_sync.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_authenticated_event_state
+PASS    test_offline_restart_and_lost_ack
+PASS    test_batch_limit_and_stable_event_identity
+PASS    test_dedup_conflicts_and_atomic_rollback
+PASS    test_concurrent_batch_retry
+PASS    test_invalid_activity_is_rejected[change0]
+PASS    test_invalid_activity_is_rejected[change1]
+PASS    test_invalid_activity_is_rejected[change2]
+PASS    test_invalid_activity_is_rejected[change3]
+PASS    test_invalid_activity_is_rejected[change4]
+PASS    test_invalid_activity_is_rejected[change5]
+PASS    test_invalid_activity_is_rejected[change6]
+PASS    test_invalid_activity_is_rejected[change7]
+PASS    test_invalid_activity_is_rejected[change8]
+PASS    test_unknown_policy_revocation_and_wrong_pin
+PASS    test_delete_between_state_and_upload
+PASS    test_cutoff_preserves_only_proven_post_cutoff
+PASS    test_retention_and_receipt_cleanup
+PASS    test_rebatch_after_partial_expiry_does_not_duplicate_survivor
+PASS    test_authenticated_state_triggers_retention_cleanup

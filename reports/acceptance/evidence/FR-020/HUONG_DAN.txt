@@ -1,0 +1,3 @@
+Chỉ lưu bằng chứng Lab đã che thông tin riêng tư. Ảnh tự hiển thị khi mở lại HTML, không tự đổi trạng thái.
+W01.png  •  Đối chiếu yêu cầu trên bản đích
+Đặt XML, nhật ký và video theo cùng mã. Dùng mã máy giả, phiên bản, SHA và thời điểm. Không ghi mật khẩu hoặc token.

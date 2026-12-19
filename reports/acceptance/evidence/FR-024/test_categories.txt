@@ -1,0 +1,17 @@
+tests/unit/test_categories.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_catalog_counts_and_defaults
+PASS    test_domain_normalization[WWW.Example.TEST.-www.example.test]
+PASS    test_domain_normalization[B\xfccher.test-xn--bcher-kva.test]
+PASS    test_domain_normalization[xn--bcher-kva.test-xn--bcher-kva.test]
+PASS    test_malformed_names_rejected[bad..test]
+PASS    test_malformed_names_rejected[ a.test]
+PASS    test_malformed_names_rejected[a.test..]
+PASS    test_malformed_names_rejected[a/b.test]
+PASS    test_malformed_names_rejected[a.test:53]
+PASS    test_malformed_names_rejected[localhost]
+PASS    test_precedence_and_label_boundary
+PASS    test_lock_and_safe_stop
+PASS    test_catalog_duplicate_and_missing_group
+PASS    test_dns_policy_read_independent_of_ui_lease_and_no_debit

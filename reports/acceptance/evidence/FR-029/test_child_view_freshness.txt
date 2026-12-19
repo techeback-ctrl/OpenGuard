@@ -1,0 +1,39 @@
+tests/integration/test_child_view_freshness.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_report_cannot_cross_a_completed_local_deletion
+PASS    test_consistent_pre_deletion_responses_cannot_reopen_history_after_restart
+PASS    test_read_never_acks_or_counts_the_previous_generation
+PASS    test_lost_second_get_preserves_observed_deletion_without_claiming_success
+PASS    test_same_generation_sync_between_gets_does_not_hide_fresh_report
+PASS    test_new_response_pair_cannot_regress_from_previous_view[older]
+PASS    test_new_response_pair_cannot_regress_from_previous_view[cutoff]
+PASS    test_new_response_pair_cannot_regress_from_previous_view[generation]
+PASS    test_new_response_pair_cannot_regress_from_previous_view[type]
+PASS    test_new_response_pair_cannot_regress_from_previous_view[missing]
+PASS    test_unreadable_sync_marker_hides_the_result_without_repair
+PASS    test_response_cannot_outlive_its_credential[reject-/events/state]
+PASS    test_response_cannot_outlive_its_credential[reject-/events/report/day]
+PASS    test_response_cannot_outlive_its_credential[reject-/device/audit/1]
+PASS    test_response_cannot_outlive_its_credential[reject-/auth/child/ticket]
+PASS    test_response_cannot_outlive_its_credential[rotate-/events/state]
+PASS    test_response_cannot_outlive_its_credential[rotate-/events/report/day]
+PASS    test_response_cannot_outlive_its_credential[rotate-/device/audit/1]
+PASS    test_response_cannot_outlive_its_credential[rotate-/auth/child/ticket]
+PASS    test_oversized_result_cannot_outlive_its_credential[reject]
+PASS    test_oversized_result_cannot_outlive_its_credential[rotate]
+PASS    test_oversized_result_cannot_outlive_its_credential[expire]
+PASS    test_only_the_rejected_credential_loses_authority[401-/events/state]
+PASS    test_only_the_rejected_credential_loses_authority[401-/events/report/day]
+PASS    test_only_the_rejected_credential_loses_authority[401-/device/audit/1]
+PASS    test_only_the_rejected_credential_loses_authority[401-/auth/child/ticket]
+PASS    test_only_the_rejected_credential_loses_authority[403-/events/state]
+PASS    test_only_the_rejected_credential_loses_authority[403-/events/report/day]
+PASS    test_only_the_rejected_credential_loses_authority[403-/device/audit/1]
+PASS    test_only_the_rejected_credential_loses_authority[403-/auth/child/ticket]
+PASS    test_only_the_rejected_credential_loses_authority[503-/events/state]
+PASS    test_only_the_rejected_credential_loses_authority[503-/events/report/day]
+PASS    test_only_the_rejected_credential_loses_authority[503-/device/audit/1]
+PASS    test_only_the_rejected_credential_loses_authority[503-/auth/child/ticket]
+PASS    test_real_server_revocation_clears_online_status_without_disclosing_counts
+PASS    test_offline_view_preserves_metadata_only_for_a_current_session

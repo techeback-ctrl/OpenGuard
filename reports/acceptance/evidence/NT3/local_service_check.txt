@@ -1,0 +1,4 @@
+PASS: explicit real registered domain, exact policy grant, encrypted subject, no ActivityEvent allowlist expansion
+PASS: URLs, subdomains, suffix-only values and IP rejected
+PASS: 103 real committed request/decision rows, 100+3 for device, child and parent; other owner sees none
+Scope: local Python+SQLite functional service only. No HTTP/TLS, WSS, Windows native or Client result claimed.

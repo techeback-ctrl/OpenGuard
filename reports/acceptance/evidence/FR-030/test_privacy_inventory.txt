@@ -1,0 +1,21 @@
+tests/contract/test_privacy_inventory.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_server_inventory_fresh_upgrade_and_reopen[versions0]
+PASS    test_server_inventory_fresh_upgrade_and_reopen[versions1]
+PASS    test_server_inventory_fresh_upgrade_and_reopen[versions2]
+PASS    test_server_inventory_fresh_upgrade_and_reopen[versions3]
+PASS    test_unlisted_storage_or_missing_table_fails[ALTER TABLE child ADD COLUMN window_title TEXT-columns differ for child]
+PASS    test_unlisted_storage_or_missing_table_fails[ALTER TABLE activity_event ADD COLUMN full_url TEXT-columns differ for activity_event]
+PASS    test_unlisted_storage_or_missing_table_fails[ALTER TABLE device ADD COLUMN shadow TEXT AS (device_id)-generated column]
+PASS    test_unlisted_storage_or_missing_table_fails[CREATE TABLE unlisted (value TEXT) STRICT-tables differ]
+PASS    test_unlisted_storage_or_missing_table_fails[DROP TABLE child_web_ticket-tables differ]
+PASS    test_logical_purpose_protection_access_and_lifecycle_required[2]
+PASS    test_logical_purpose_protection_access_and_lifecycle_required[3]
+PASS    test_logical_purpose_protection_access_and_lifecycle_required[4]
+PASS    test_logical_purpose_protection_access_and_lifecycle_required[5]
+PASS    test_invalid_logical_mapping_cannot_authorize_activity_fields[subject BLOB-subject BLOB \u2192 metadata-unmapped logical fields]
+PASS    test_invalid_logical_mapping_cannot_authorize_activity_fields[subject BLOB-subject BLOB \u2192 unknown-unknown logical field]
+PASS    test_invalid_logical_mapping_cannot_authorize_activity_fields[subject BLOB-full_url TEXT \u2192 subject-full_url]
+PASS    test_invalid_logical_mapping_cannot_authorize_activity_fields[subject BLOB-subject BLOB`, `extra TEXT \u2192 metadata-ActivityEvent]
+PASS    test_missing_physical_inventory_cannot_pass

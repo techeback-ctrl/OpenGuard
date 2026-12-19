@@ -1,8 +1,6 @@
 name: Runner smoke
 on:
-  push:
-    branches: [001-openguard-kids-mvp]
-    paths: ['.github/workflows/runner-smoke.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,11 +1,19 @@
 """Structured child requests, no free text, URL, file path or attachments."""
 from shared.commands import valid_command_id
 from shared.policy import valid_id
+from shared.request_domains import valid_request_domain
 
 CREATE_FIELDS = {"request_id","device_id","kind","subject_type","subject"}
 DECISION_FIELDS = {"decision","expected_version"}
 MAX_PENDING = 20
 MAX_LIST = 100
+MAX_PAGE = 10000
+EXTRA_CTA = "Xin thêm giờ"
+DOMAIN_CTA = "Con nghĩ trang này bị chặn nhầm"
+
+
+def valid_page(page):
+    return type(page) is int and 1 <= page <= MAX_PAGE
 UNVERIFIED_GRANT = "Chưa xác minh được việc cộng giờ. Không gửi lại yêu cầu này."
 
 
@@ -25,7 +33,7 @@ def valid_subject(kind, typ, subject, domains):
         from shared.events import APP
 
         return APP.fullmatch(subject) is not None
-    return typ=="domain" and subject in domains and subject.endswith(".test")
+    return typ=="domain" and valid_request_domain(subject, domains)
 
 
 def valid_decision(data):

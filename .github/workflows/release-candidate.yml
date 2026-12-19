@@ -1,24 +1,28 @@
 name: Lab release candidate packaging and isolated LAN
 on:
-  push:
-    branches: [feature/ogk-final-acceptance-4fd422e]
-    paths:
-      - 'agent/**'
-      - 'server/**'
-      - 'shared/**'
-      - 'tools/**'
-      - 'requirements/**'
-      - 'tests/**'
-      - 'fixtures/**'
-      - 'docs/release/**'
-      - 'docs/windows-agent-handover.md'
-      - '.github/workflows/release-candidate.yml'
-      - '.github/workflows/windows-native-foundation.yml'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Select one qualification path; packaging includes runtime prerequisite'
+        required: true
+        type: choice
+        default: isolated-lan
+        options:
+          - isolated-lan
+          - runtime-provision
+          - packaging
+          - all
+      historical_red:
+        description: 'Explicitly replay historical baseline RED controls'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
   attestations: read
 jobs:
   runtime-provision:
+    if: inputs.scope == 'runtime-provision' || inputs.scope == 'packaging' || inputs.scope == 'all'
     # Dedicated hosted runner. No Server build or vendor installation in this job.
     runs-on: windows-2022
     timeout-minutes: 20
@@ -109,6 +113,7 @@ jobs:
           compression-level: 0
           retention-days: 2
   windows-delivery:
+    if: inputs.scope == 'packaging' || inputs.scope == 'all'
     needs: runtime-provision
     # Fresh independent runner. Never download or provision upstream runtime here.
     runs-on: windows-2022
@@ -146,7 +151,7 @@ jobs:
           & $builder -B -m pytest -q --tb=short --no-showlocals --show-capture=no tests/unit/test_runtime_handoff.py tests/unit/test_runtime_bundle.py tests/unit/test_server_delivery.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: TDD RED control - Server artifact target coupled to build host
-        if: github.event.before == '28d3d8f79787325a969f7baf69b2237a69927b73'
+        if: inputs.historical_red
         shell: pwsh
         run: |
           $base = '28d3d8f79787325a969f7baf69b2237a69927b73'
@@ -396,6 +401,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   isolated-lan:
+    if: inputs.scope == 'isolated-lan' || inputs.scope == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

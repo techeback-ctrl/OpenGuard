@@ -1,0 +1,36 @@
+tests/unit/test_app_rules.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_quota_restriction_precedes_allow[manual]
+PASS    test_quota_restriction_precedes_allow[schedule]
+PASS    test_quota_restriction_precedes_allow[quota_exhausted]
+PASS    test_safety_exempt_even_when_blocked[administration]
+PASS    test_safety_exempt_even_when_blocked[emergency]
+PASS    test_safety_exempt_even_when_blocked[ogk_status]
+PASS    test_safety_exempt_even_when_blocked[os_safety]
+PASS    test_safety_exempt_even_when_blocked[school]
+PASS    test_safety_exempt_even_when_blocked[server_channel]
+PASS    test_hash_match_survives_rename_and_case
+PASS    test_conflicting_hash_and_unknown_scope_are_safe_stop
+PASS    test_grace_keeps_normal_policy
+PASS    test_controller_only_confirms_observed_exit
+PASS    test_explanation_distinguishes_attempt_and_success
+PASS    test_current_quota_manual_lock_unlock_and_visibility
+PASS    test_expired_view_and_unconfirmed_revision_release
+PASS    test_app_matches_dns_between_command_commit_and_next_sample
+PASS    test_app_cannot_close_using_a_previously_locked_view
+PASS    test_fresh_view_with_unreadable_command_state_fails_open[UPDATE lab_command_state SET sealed=zeroblob(64)]
+PASS    test_fresh_view_with_unreadable_command_state_fails_open[DELETE FROM lab_command_state]
+PASS    test_missing_command_state_is_not_silently_reset_on_reopen
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[app-visibility]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[app-session]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[app-clock]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[app-wal]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[dns-visibility]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[dns-session]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[dns-clock]
+PASS    test_app_and_dns_do_not_reuse_authority_after_slow_read[dns-wal]
+PASS    test_manual_lock_requires_fresh_sampler_view_after_second_boundary
+PASS    test_owned_application_supervisor_only_reconciles_registered_targets
+PASS    test_owned_application_rechecks_registration_after_slow_probe
+PASS    test_owned_launch_rechecks_policy_after_process_start

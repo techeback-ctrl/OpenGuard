@@ -157,7 +157,7 @@ def test_no_queued_write_after_identity_loss_or_close(monkeypatch, loss):
         pipe.overlap.clear()
         report.refresh()
         assert pipe.entered.wait(3)
-        requests.submit()
+        requests.submit("extra_time")
         write, first = requests.future, report.future
         assert not pipe.overlap.wait(.15)
         if loss == "close":
@@ -247,7 +247,7 @@ def test_manual_retry_keeps_request_id_and_never_replays_by_itself(monkeypatch):
             raise OSError("response lost")
 
         pipe.submit = uncertain
-        requests.submit()
+        requests.submit("extra_time")
         requests.future.result(timeout=3)
         requests._poll(True)
         requests.future.result(timeout=3)
@@ -285,12 +285,19 @@ def test_reopen_shows_original_request_and_retries_by_id_only_after_click(monkey
         panel.future.result(timeout=3)
         panel._poll(False)
         assert panel.pending is None and "fixture.exe" not in str(panel.text.insert.call_args)
-        panel.kind.set.assert_called_with("extra_time")
+        panel.kind.set.assert_called_with("domain")
         panel.subject.delete.assert_called_with(0, "end")
-        assert any(call.kwargs.get("state") == "disabled" for call in panel.send.configure.call_args_list[-2:])
+        assert any(call.kwargs.get("state") == "disabled" for call in panel.retry.configure.call_args_list[-2:])
         panel.submit()
         assert panel.future is None
         assert len(posted) == 1
+        reply.update(status="online",last_success=2,retry=None)
+        panel.notice.configure.reset_mock()
+        panel.refresh()
+        panel.future.result(timeout=3)
+        panel._poll(False)
+        from agent.tray.requests import HINT
+        panel.notice.configure.assert_any_call(text=HINT)
 
 
 def test_closed_dashboard_does_not_send_while_opening_request_pipe(monkeypatch):

@@ -1,0 +1,1690 @@
+[
+  {
+    "run_id": 50061277980,
+    "jobs": [
+      {
+        "id": 154332425367,
+        "name": "regression",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify checked-out source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked server runtime",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Enrollment lab runtime",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Isolated regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332425989,
+        "name": "offline-local-toolchain",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 154332426196,
+        "name": "core-ui-delivery",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 154332523878,
+        "name": "lab-ui-package",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 154332532617,
+        "name": "baseline-checkout",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  {
+    "run_id": 50061278004,
+    "jobs": [
+      {
+        "id": 154332417706,
+        "name": "Windows native (handover-a)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332417774,
+        "name": "Windows native (loopback)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332417850,
+        "name": "Windows native (handover-c)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332417905,
+        "name": "Windows native (handover-b)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332418027,
+        "name": "Windows native (recovery)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "success"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "success"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "success"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "success"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "success"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "success"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "success"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "success"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "success"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332418148,
+        "name": "Windows native (handover-contract-unit)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332418162,
+        "name": "Windows native (focused)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record native target",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked Windows test tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve exact Windows wheel hashes and install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Workflow structure regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original synchronous decision adapters",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Decision responsiveness GREEN and unchanged five-second replay",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - original observation lock during command eligibility",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "WSS timeout authorization RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS paired socket RED and GREEN with bounded Winsock recovery",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Read only hosted TCP and UDP ephemeral pool diagnostics",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Exhausted ephemeral candidates RED GREEN and 100 socket lifecycles",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Activity pipeline and quota transaction RED and GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "DNS activity second-boundary RED and privacy scope GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Five WSS restart and ten Activity Report acceptance repetitions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remote unlock GREEN and repeated real Windows integration",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "TDD RED control - synchronous service observation on Tk owner",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "LOCK convergence GREEN - service and Tray must both agree",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "T086 targeted RED recovery and new safety regressions",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Trusted Core host and installer integration regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Scoped key provisioning, protected staging and SCM lifecycle regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Focused DNS service lifecycle, IPv6 and owned TLS sessions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused DNS UDP TCP, SafeSearch and network acceptance",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused Safe Lock and owned application acceptance",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused product UI lifecycle (three repetitions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native quota command and stopwatch (ten independent repetitions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused WSS lifecycle regression (three repetitions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Seven Windows native checks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused synthetic quota regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Focused native session and quota UI acceptance",
+            "conclusion": "success"
+          },
+          {
+            "name": "Windows loopback regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover contract-unit regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover a regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native owned application and network transition RED GREEN",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Client adapter contract RED GREEN and native PowerShell syntax",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Authenticated command receipt and stale-close safety (five repetitions)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover b regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Handover c regression",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run_id": 50061278008,
+    "jobs": [
+      {
+        "id": 154332416861,
+        "name": "scm-lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare loopback TLS tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install exact Lab candidates",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned DNS Lab candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned parent authentication candidate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable manual LocalSystem SCM lifecycle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Live LocalSystem and Standard User recovery acceptance",
+            "conclusion": "success"
+          },
+          {
+            "name": "SCM readiness and secure cleanup deterministic RED and GREEN",
+            "conclusion": "success"
+          },
+          {
+            "name": "Failed LocalSystem bootstrap secure cleanup negative control",
+            "conclusion": "success"
+          },
+          {
+            "name": "LocalSystem quota and separate Standard User idle signal (ten independent repetitions)",
+            "conclusion": "success"
+          },
+          {
+            "name": "LocalSystem DNS restart, active-process crash recovery and unchanged network configuration",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native explicit DNS resolver and read-only adapter recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Product bootstrap pairing, credential restart and normal removal",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run_id": 50061277990,
+    "jobs": [
+      {
+        "id": 154332417251,
+        "name": "isolated-lan",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install exact existing Server and synthetic Agent candidates",
+            "conclusion": "success"
+          },
+          {
+            "name": "Two real virtual interfaces with no external route",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332417654,
+        "name": "runtime-provision",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Obtain pinned upstream asset and verify publisher provenance before execution",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preserve exact upstream source license notices",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build patched portable Lab runtime from attested archive",
+            "conclusion": "success"
+          },
+          {
+            "name": "Bind runtime transfer to exact source revision",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload verified runtime transfer only",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 154332967317,
+        "name": "windows-delivery",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify revision and install pinned build tooling",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record clean builder fingerprint",
+            "conclusion": "success"
+          },
+          {
+            "name": "Runtime handoff and Server archive regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "TDD RED control - Server artifact target coupled to build host",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Server delivery GREEN - target, version, hash and refusal tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Obtain existing pinned Lab wheel candidates",
+            "conclusion": "success"
+          },
+          {
+            "name": "Download verified runtime from this run's producer",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check producer receipt, runtime bytes and builder isolation before use",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build paired package, Core administrator kit and native UI EXE",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native portable runtime staging, relocation, integrity and refusal controls",
+            "conclusion": "success"
+          },
+          {
+            "name": "Offline Core bootstrap dependencies from exact integrated admin kit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build reproducible Server package and install offline from it",
+            "conclusion": "success"
+          },
+          {
+            "name": "Administrator setup syntax and hosted Client guard",
+            "conclusion": "success"
+          },
+          {
+            "name": "Confirm original builder is unchanged after Server offline installation",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record checksums and candidate handover",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload unsigned release candidate (not a GitHub Release)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+]

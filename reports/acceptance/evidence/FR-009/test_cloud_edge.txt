@@ -1,0 +1,6 @@
+tests/integration/test_cloud_edge.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_cloud_pinning_before_credentials
+PASS    test_cloud_consent_policy_and_commands
+PASS    test_cloud_name_mismatch_and_pin_overlap

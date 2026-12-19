@@ -3,7 +3,12 @@
   const root=document.getElementById("request-content");
   const notice=document.getElementById("request-notice");
   if(!root||!notice)return;
-  let submitting=false;
+  let submitting=false, dirty=false;
+  root.addEventListener("input",()=>{dirty=true;});
+  root.addEventListener("change",()=>{dirty=true;});
+  const refresh=()=>{if(!submitting && !dirty && !document.hidden && !root.contains(document.activeElement))location.reload();};
+  // Never interrupt a child typing or a parent confirming a decision.
+  window.setInterval(refresh,15000);
   function suspend(message){
     root.hidden=true;root.replaceChildren();notice.textContent=message;
   }

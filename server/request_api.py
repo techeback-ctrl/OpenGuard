@@ -5,6 +5,7 @@ from starlette.concurrency import run_in_threadpool
 from server.device_api import bearer,read_object
 from server.enrollment_api import reply
 from server.report_ui import safe
+from shared.requests import valid_page
 
 
 def session(request):
@@ -16,6 +17,15 @@ def csrf(request):
     return values[0] if len(values)==1 else None
 
 
+def read_listing(request,service,role,page=1):
+    if not safe(request):
+        return reply(status=403)
+    if not valid_page(page):
+        return reply(status=400)
+    credential=bearer(request) if role=="device" else session(request)
+    code,value=service.list(role,credential,page)
+    return reply(value,code)
+
 def register_requests(app,service):
     register_child_routes(app,service)
     register_parent_routes(app,service)
@@ -25,10 +35,11 @@ def register_requests(app,service):
 def register_child_routes(app,service):
     @app.get("/child/requests")
     async def listing(request: Request):
-        if not safe(request):
-            return reply(status=403)
-        code,value=service.list("child",session(request))
-        return reply(value,code)
+        return read_listing(request,service,"child")
+
+    @app.get("/child/requests/page/{page}")
+    async def history(request: Request,page: int):
+        return read_listing(request,service,"child",page)
 
     @app.post("/child/requests")
     async def create(request: Request):
@@ -41,10 +52,11 @@ def register_child_routes(app,service):
 def register_parent_routes(app,service):
     @app.get("/parent/requests")
     async def listing(request: Request):
-        if not safe(request):
-            return reply(status=403)
-        code,value=service.list("parent",session(request))
-        return reply(value,code)
+        return read_listing(request,service,"parent")
+
+    @app.get("/parent/requests/page/{page}")
+    async def history(request: Request,page: int):
+        return read_listing(request,service,"parent",page)
 
     @app.post("/parent/requests/{request_id}/decision")
     async def decide(request: Request,request_id: str):
@@ -62,10 +74,11 @@ def register_parent_routes(app,service):
 def register_device_routes(app,service):
     @app.get("/device/requests")
     async def listing(request: Request):
-        if not safe(request):
-            return reply(status=403)
-        code,value=service.list("device",bearer(request))
-        return reply(value,code)
+        return read_listing(request,service,"device")
+
+    @app.get("/device/requests/page/{page}")
+    async def history(request: Request,page: int):
+        return read_listing(request,service,"device",page)
 
     @app.post("/device/requests")
     async def create(request: Request):

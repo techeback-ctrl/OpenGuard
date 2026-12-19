@@ -80,13 +80,14 @@ def matches_creation(row,data,child,key):
                          {"type":data["subject_type"],"value":data["subject"]}))
 
 
-def recent(db,key,role,identity,now,limit):
+def recent(db,key,role,identity,now,limit,page=1):
     scope = "r.child_id=?" if role=="child" else "r.child_id IN (SELECT id FROM child WHERE parent_id=?)"
     if role=="device":
         scope = "r.device_id=?"
+    # Decisions change status, not history order; keep page boundaries stable.
     rows = db.execute(SELECT+" WHERE "+scope+""" AND r.requested_at>? AND r.requested_at<=?
-        ORDER BY (r.status='pending') DESC,r.requested_at DESC,r.id LIMIT ?""",
-                      (identity,now-RETENTION_US,now,limit+1)).fetchall()
+        ORDER BY r.requested_at DESC,r.id LIMIT ? OFFSET ?""",
+                      (identity,now-RETENTION_US,now,limit+1,(page-1)*limit)).fetchall()
     return [public_view(db,row,key,now) for row in rows[:limit]],len(rows)>limit
 
 

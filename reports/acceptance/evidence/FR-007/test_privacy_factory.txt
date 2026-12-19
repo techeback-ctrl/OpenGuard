@@ -1,0 +1,9 @@
+tests/unit/test_privacy_factory.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_all_signals_explicitly_disabled
+PASS    test_caller_cannot_override_privacy[None]
+PASS    test_caller_cannot_override_privacy[override1]
+PASS    test_caller_cannot_override_privacy[override2]
+PASS    test_unsupported_fastapi_fails_closed
+PASS    test_config_is_fresh_per_app

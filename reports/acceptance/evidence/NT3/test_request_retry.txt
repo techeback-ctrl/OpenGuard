@@ -1,0 +1,37 @@
+tests/unit/test_request_retry.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_stage_before_first_network_write_and_preserve_activity_when_upgrading
+PASS    test_retry_does_not_extend_retention_or_delete_an_unrelated_business_request
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[restart]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[expired]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[backward]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[unauthorized]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[forbidden]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[lost]
+PASS    test_unverified_views_never_reveal_or_submit_the_saved_subject[rollback]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change0]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change1]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change2]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change3]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change4]
+PASS    test_conflicting_post_and_list_receipts_do_not_clear_or_replace_the_original[change5]
+PASS    test_receipt_rechecked_at_retry_and_authority_rechecked_after_io
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[drop]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[delete]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[downgrade]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[future]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[wrong_aad]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[type]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[extra]
+PASS    test_restart_rejects_corrupted_retry_storage_without_silent_repair[invalid]
+PASS    test_local_write_failure_stops_before_network
+PASS    test_an_old_button_does_not_clear_someone_elses_matching_request
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[400]
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[401]
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[403]
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[409]
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[429]
+PASS    test_rejection_is_not_an_ack_and_transient_failures_retain_the_original[503]
+PASS    test_stale_post_receipt_is_not_used_as_confirmation
+PASS    test_expiring_while_waiting_for_the_list_cannot_restart_an_old_request

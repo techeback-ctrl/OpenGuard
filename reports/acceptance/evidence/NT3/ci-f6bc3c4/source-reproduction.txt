@@ -1,0 +1,7 @@
+Reproduction using ORDER BY/OFFSET copied from server/request_views.py; synthetic SQLite, not deployed runtime.
+Page 1: 100 Page 2: 3
+Duplicate IDs: [1]
+Missing IDs: [4]
+CONFIRMED P2: pagination unstable across status transition.
+Pagination warning placeholders: 2
+CONFIRMED P2: duplicate pagination controls.

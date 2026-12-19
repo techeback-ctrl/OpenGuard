@@ -1,0 +1,32 @@
+tests/unit/test_native_quota.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_strict_observation_allowlist[change0]
+PASS    test_strict_observation_allowlist[change1]
+PASS    test_strict_observation_allowlist[change2]
+PASS    test_strict_observation_allowlist[change3]
+PASS    test_strict_observation_allowlist[change4]
+PASS    test_strict_observation_allowlist[change5]
+PASS    test_idle_dword_wrap_and_threshold
+PASS    test_lease_replay_and_missing_visibility
+PASS    test_session_lock_resume_and_foreign_session
+PASS    test_suspend_resume_needs_fresh_sample_and_time
+PASS    test_no_ipc_command_or_foreign_session
+PASS    test_countdown_and_warning_text
+PASS    test_accelerated_sixty_minute_usage_accuracy
+PASS    test_pre_suspend_network_reply_cannot_reanchor
+PASS    test_command_eligibility_checked_at_delivery[False-True]
+PASS    test_command_eligibility_checked_at_delivery[True-False]
+PASS    test_idle_wss_receive_does_not_sample_eligibility
+PASS    test_hidden_panel_drops_inflight_status_after_resume
+PASS    test_sampling_session_keeps_transactions_durable
+PASS    test_delayed_policy_fetch_preserves_authenticated_receipt_clock
+PASS    test_command_read_does_not_starve_fresh_observation[eligible]
+PASS    test_command_read_does_not_starve_fresh_observation[command_lease]
+PASS    test_command_read_rechecks_scope_before_lease[hidden]
+PASS    test_command_read_rechecks_scope_before_lease[transition]
+PASS    test_command_read_rechecks_scope_before_lease[power]
+PASS    test_command_read_rechecks_scope_before_lease[epoch]
+PASS    test_command_read_rechecks_scope_before_lease[anchor]
+PASS    test_command_read_rechecks_scope_before_lease[stale]
+PASS    test_expired_native_lease_rejects_unlock_without_quota_reset

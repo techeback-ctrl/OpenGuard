@@ -1,43 +1,20 @@
 name: Windows SCM lifecycle Lab
 on:
-  push:
-    branches: [001-openguard-kids-mvp, feature/ogk-final-acceptance-4fd422e]
-    paths:
-      - 'tools/scm_lab/**'
-      - 'agent/service/**'
-      - 'server/**'
-      - 'tools/integrated_core.py'
-      - 'tools/release/Core-Setup.ps1'
-      - 'tools/runtime_bundle.py'
-      - 'agent/storage/**'
-      - 'agent/tray/**'
-      - 'agent/time/**'
-      - 'agent/policy/**'
-      - 'agent/dns/**'
-      - 'shared/domain_categories.py'
-      - 'fixtures/domain_categories.csv'
-      - 'docs/evidence/dns-filtering/requirements.lock'
-      - 'shared/safety.py'
-      - 'agent/sync/command_journal.py'
-      - 'tests/integration/test_quota_live.py'
-      - 'tests/integration/test_scm_quota.py'
-      - 'tests/integration/test_scm_product.py'
-      - 'agent/sync/credentials.py'
-      - 'agent/sync/managed.py'
-      - 'shared/pinned_https.py'
-      - 'tests/integration/test_scm_dns.py'
-      - 'tests/integration/test_dns_service.py'
-      - 'tests/integration/test_dns_nslookup.py'
-      - 'tools/windows_lab_dns.py'
-      - 'tests/integration/test_dns_ephemeral.py'
-      - 'tests/integration/dns_fixture.py'
-      - 'tests/integration/test_scm_security.py'
-      - 'tests/integration/test_enrollment.py'
-      - 'tests/integration/tls_fixture.py'
-      - 'tests/unit/test_scm_client.py'
-      - 'tests/unit/test_scm_quota_readiness.py'
-      - '.github/workflows/windows-scm-lab.yml'
-      - '.github/workflows/windows-native-foundation.yml'
+  workflow_dispatch:
+    inputs:
+      test_case:
+        description: 'Select SCM test group; all is explicit'
+        required: true
+        type: choice
+        default: lifecycle
+        options:
+          - lifecycle
+          - security
+          - readiness
+          - quota
+          - dns
+          - product
+          - all
 permissions:
   contents: read
 jobs:
@@ -90,10 +67,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
       - name: Disposable manual LocalSystem SCM lifecycle
-        run: python -m tools.windows_lab_pytest -q tools/scm_lab/test_scm_lifecycle.py
+        if: inputs.test_case == 'lifecycle' || inputs.test_case == 'all'
+        run: python -m tools.windows_lab_pytest -vv tools/scm_lab/test_scm_lifecycle.py
       - name: Live LocalSystem and Standard User recovery acceptance
-        run: python -m tools.windows_lab_pytest -q --tb=short tests/integration/test_scm_security.py
+        if: inputs.test_case == 'security' || inputs.test_case == 'all'
+        run: python -m tools.windows_lab_pytest -vv --tb=short tests/integration/test_scm_security.py
       - name: SCM readiness and secure cleanup deterministic RED and GREEN
+        if: inputs.test_case == 'readiness' || inputs.test_case == 'all'
         shell: pwsh
         run: |
           $base = '5ac3fd3fa6ab89ebec5d44871ca8d6b706f5b5c4'
@@ -104,7 +84,7 @@ jobs:
           try {
             $PSNativeCommandUseErrorActionPreference = $false
             $log = Join-Path $env:RUNNER_TEMP 'ogk-scm-readiness-red.log'
-            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py::test_constructor_failure_removes_owned_state tests/unit/test_scm_quota_readiness.py::test_policy_confirmation_precedes_listeners 2>&1 | Tee-Object -FilePath $log
+            python -m tools.windows_lab_pytest -vv --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py::test_constructor_failure_removes_owned_state tests/unit/test_scm_quota_readiness.py::test_policy_confirmation_precedes_listeners 2>&1 | Tee-Object -FilePath $log
             $code = $LASTEXITCODE
             $body = Get-Content -Raw $log
             if ($code -ne 1 -or $body -notmatch '2 failed' -or $body -notmatch 'RED: failed startup leaked protected state' -or $body -notmatch 'RED: listeners started before authenticated policy' -or $body -match 'ERROR at setup|ERROR at teardown') { throw 'Expected two specific SCM RED assertions' }
@@ -114,17 +94,19 @@ jobs:
           }
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Candidate checkout changed' }
-          python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py
+          python -m tools.windows_lab_pytest -vv --tb=short --show-capture=no --no-showlocals tests/unit/test_scm_quota_readiness.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Failed LocalSystem bootstrap secure cleanup negative control
-        run: python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals tests/integration/test_scm_quota.py::test_failed_quota_bootstrap_cleans_private_state
+        if: inputs.test_case == 'readiness' || inputs.test_case == 'all'
+        run: python -m tools.windows_lab_pytest -vv --tb=short --show-capture=no --no-showlocals tests/integration/test_scm_quota.py::test_failed_quota_bootstrap_cleans_private_state
       - name: LocalSystem quota and separate Standard User idle signal (ten independent repetitions)
+        if: inputs.test_case == 'quota' || inputs.test_case == 'all'
         shell: pwsh
         run: |
           $failed = $false
           for ($iteration = 1; $iteration -le 10; $iteration++) {
             $xml = Join-Path $env:RUNNER_TEMP "ogk-scm-quota-$iteration.xml"
-            python -m tools.windows_lab_pytest -q --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_scm_quota.py::test_local_system_quota_and_standard_user_idle
+            python -m tools.windows_lab_pytest -vv --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_scm_quota.py::test_local_system_quota_and_standard_user_idle
             $code = $LASTEXITCODE
             if ($code -ne 0 -or -not (Test-Path $xml)) { $failed = $true; continue }
             [xml]$result = Get-Content -Raw $xml
@@ -134,15 +116,18 @@ jobs:
           }
           if ($failed) { exit 1 }
       - name: LocalSystem DNS restart, active-process crash recovery and unchanged network configuration
-        run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_dns.py
+        if: inputs.test_case == 'dns' || inputs.test_case == 'all'
+        run: python -m tools.windows_lab_pytest -vv -s --tb=short tests/integration/test_scm_dns.py
 
       - name: Native explicit DNS resolver and read-only adapter recovery
+        if: inputs.test_case == 'dns' || inputs.test_case == 'all'
         shell: pwsh
         run: |
           $xml = Join-Path $env:RUNNER_TEMP 'ogk-native-resolver.xml'
-          python -m tools.windows_lab_pytest -q -s --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_dns_nslookup.py::test_native_resolver_policy_and_unchanged_adapter
+          python -m tools.windows_lab_pytest -vv -s --tb=short --show-capture=no --no-showlocals "--junitxml=$xml" tests/integration/test_dns_nslookup.py::test_native_resolver_policy_and_unchanged_adapter
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suite = ([xml](Get-Content -Raw $xml)).testsuites.testsuite
           if ($suite.tests -ne '1' -or $suite.skipped -ne '0' -or $suite.failures -ne '0' -or $suite.errors -ne '0') { throw 'Native explicit resolver acceptance must execute and pass' }
       - name: Product bootstrap pairing, credential restart and normal removal
-        run: python -m tools.windows_lab_pytest -q -s --tb=short tests/integration/test_scm_product.py
+        if: inputs.test_case == 'product' || inputs.test_case == 'all'
+        run: python -m tools.windows_lab_pytest -vv -s --tb=short tests/integration/test_scm_product.py

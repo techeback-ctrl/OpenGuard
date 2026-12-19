@@ -1,0 +1,8 @@
+tests/unit/test_reporting.py   |   bc7dd2386aeef3fc0fb9bda2885754a379deecd7   |   16/12/2026
+Trích kết quả theo tệp từ pytest JUnit. Chỉ phản ánh phạm vi kiểm thử của tệp.
+
+PASS    test_calendar_day_and_week_in_child_timezone
+PASS    test_top_ten_tie_break_and_no_dns_duration
+PASS    test_invalid_report_period[all]
+PASS    test_invalid_report_period[yesterday]
+PASS    test_invalid_report_period[]

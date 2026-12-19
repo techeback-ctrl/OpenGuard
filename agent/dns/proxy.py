@@ -69,14 +69,14 @@ class DnsProxy:
         with self.lock:
             self.cache.clear()
 
-    def handle(self,wire,tcp=False,*,activity=None):
+    def handle(self,wire,tcp=False,*,activity=None,notice=None):
         try:
             query = parse_query(wire)
             name = normalize(str(query.q.qname))
         except (DNSError,ValueError,UnicodeError,IndexError):
             return malformed_reply(wire)
         with self.lock:
-            reply = self._resolve(query,name,activity=activity)
+            reply = self._resolve(query,name,activity=activity,notice=notice)
             result = reply.pack()
             if len(result)>(MAX_WIRE if tcp else UDP_MAX):
                 reply = query.reply(ra=1,aa=0)
@@ -84,7 +84,7 @@ class DnsProxy:
                 result = reply.pack()
             return result
 
-    def _resolve(self,query,name,*,activity=None):
+    def _resolve(self,query,name,*,activity=None,notice=None):
         # Fixed loopback reverse label for native DNS diagnostic clients only.
         if name=="1.0.0.127.in-addr.arpa" and query.q.qtype==QTYPE.PTR:
             reply = query.reply(ra=1,aa=0)
@@ -106,6 +106,9 @@ class DnsProxy:
                 self.cache.clear()
                 return error_reply(query,RCODE.SERVFAIL)
         if blocked(reason):
+            if (notice is not None and reason in ("block_parent","block_category","block_lock")
+                    and query.q.qtype in TYPES and self.state()==state):
+                notice(name,(state.lock_reason or reason) if reason=="block_lock" else reason,state)
             return error_reply(query,RCODE.REFUSED)
         if query.q.qtype not in TYPES:
             return error_reply(query,RCODE.NOTIMP)
