@@ -20,3 +20,12 @@ Commands with temporary pinned test tooling
     python -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_app_rules.py tests/unit/test_notification_visibility.py tests/unit/test_startup_notice.py tests/unit/test_product_ui.py tests/unit/test_native_quota.py tests/unit/test_quota_engine.py tests/integration/test_dns_proxy.py tests/integration/test_dns_service.py tests/integration/test_dns_safesearch.py tests/unit/test_cloud_setup.py::test_cloud_config_uses_verified_user_and_never_the_admin_or_a_secret tests/integration/test_safe_lock_domains.py tests/unit/test_categories.py
     python -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_core_delivery.py tests/unit/test_app_picker_agent.py tests/unit/test_cloud_setup.py tests/integration/test_safe_lock_domains.py
     python -B tests/integration/windows_lock_elapsed.py
+
+## Package and isolated installation · Windows 11 · 18:07 UTC+7
+
+- Source 43940ac87af76b295095e9a3e2d19fbd5542e5d8. tools.build_cloud_setup with 13 lock-verified wheels, public trust bundle and runtime SHA-256 613e905b2ac5623d2a1c686cad5274aa2bf8d088eae8493ae87cdbe143d40797.
+- OpenGuard-Kids-Safe-Lock-Lab-43940ac.exe, 61883392 bytes, SHA-256 2af58cff5b27919468ae6d50a3885d57568b884a4d2bde66b6b2d41e804dd0ba. Local only. EXE --check exit 0.
+- Verified embedded pair.zip with core_delivery.verify_bytes. Installed the UI payload with tools.lab_setup.install and check_runtime under a new per-user OpenGuardKids-SafeLock-Lab-43940ac directory. No SCM/UAC install, no migration or replacement of registered service.
+- Installed interpreter -I -B with test tooling and test helpers appended. Verified agent.policy.web_sessions imported under installed prefix and file SHA-256 equals source. Repeated windows_lock_elapsed.py. PASS, 60.089 s since first grace sample. Deadline check based on elapsed time from start. Simulated user observations and upstream DNS. No arbitrary app enforcement or Edge traffic interception.
+- EXE --check-server exit 2 on retries. Intermittent hostname lookup errors including 11003. Separate HTTPS health lookup returned 200 once, and TLS hostname validation with independently resolved A record yielded matching pinned certificate. Installer online verification still FAILED. Do not replace active installation.
+- Remaining gates include Windows Client rollback, NT6 dependency validation, actual browser and app integration, session attribution and independent acceptance. No CI or release.
