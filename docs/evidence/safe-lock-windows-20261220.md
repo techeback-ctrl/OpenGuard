@@ -109,3 +109,4 @@ Core command, reject other accounts, unrelated services and duplicates, and retr
 Read-only probe matched the one real service to synthetic protected configuration with a stale UI
 marker. Six progress plans passed. No actual service or installation data modified by these tests.
 No new server dependency or version check. Elevated uninstall still requires local verification.
+Final EXE 227a32b SHA256 970b516e16f0ab18e4bdf70214cc58a13529d503533585f12fccffa5a339692c. Both setup checks and compiled CloudSetupChecks exited 0. Read-only live registry fixture repeated against the final EXE successfully.
