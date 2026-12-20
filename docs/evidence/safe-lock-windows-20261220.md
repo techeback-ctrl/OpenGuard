@@ -29,3 +29,26 @@ Commands with temporary pinned test tooling
 - Installed interpreter -I -B with test tooling and test helpers appended. Verified agent.policy.web_sessions imported under installed prefix and file SHA-256 equals source. Repeated windows_lock_elapsed.py. PASS, 60.089 s since first grace sample. Deadline check based on elapsed time from start. Simulated user observations and upstream DNS. No arbitrary app enforcement or Edge traffic interception.
 - EXE --check-server exit 2 on retries. Intermittent hostname lookup errors including 11003. Separate HTTPS health lookup returned 200 once, and TLS hostname validation with independently resolved A record yielded matching pinned certificate. Installer online verification still FAILED. Do not replace active installation.
 - Remaining gates include Windows Client rollback, NT6 dependency validation, actual browser and app integration, session attribution and independent acceptance. No CI or release.
+
+## Direct Windows recheck, T035/T041, T049/T050, T086 · FR/AC-018, 021–023
+
+Owner requested a physical-machine test. Windows 11 build 22631, Standard User, isolated Edge profile,
+public video, synthetic quota and policy. No registry, adapter, firewall or installed service mutations.
+Baseline fc6ccf5. The real Core independently reported online, paired, version 4, quota_exhausted,
+dns_ready false. Read-only SCM access probes for STOP and CHANGE_CONFIG both returned WinError 5.
+CoreActions rejects an existing Core directory and removal would require a new binding.
+
+- RED tests/integration/test_media_session.py failed twice for absent media gate functions.
+  GREEN 10 media and domain tests passed. Tray assertion for unconfirmed enforcement failed before UI change.
+- Opt-in windows_lock_elapsed.run(Path(temp), edge=True), with tests/unit and tests/integration on sys.path.
+  Edge UI indicated Audio playing for the dedicated player. At 63.097s (3s quota plus 60s grace)
+  the window was visible. Cooperative close verified process exit, followed by rejected Lab re-launch.
+  End of synchronous checks 62.361s after first grace observation. No exact audio cessation timestamp measured.
+  The Tk fixture closed as well. This does not affect existing tabs, unmanaged applications or general browser launches.
+- python -B -m windows_dns_exceptions with tests/integration on sys.path, explicit ephemeral loopback DNS.
+  UDP and TCP each resolved mit.edu, hcmus.edu.vn and synthetic parent allowance example.org via Windows.
+  Four negative tests per transport (YouTube, GoogleVideo and two misleading suffixes) REFUSED without forwarding.
+  No machine redirection, no HTTP availability claim and no actual emergency requests.
+- EdgeLabPlayer is an opt-in test adapter. It cannot be used as a browser-wide policy, including after navigation.
+  Machine enforcement, verified NT6 and recovery, independent acceptance and Core upgrade remain open.
+- Regression suite above plus tests/integration/test_media_session.py, 223 passed in 88.65s.

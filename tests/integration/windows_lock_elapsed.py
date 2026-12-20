@@ -17,7 +17,7 @@ from windows_visibility_smoke import (Clock, Heartbeat, NativeQuota, PolicySync,
                                       running_dns, sample)
 
 
-def exercise(window, label, quota, clock, endpoint, stream):
+def exercise(window, label, quota, clock, endpoint, stream, player=None):
     import win32gui
 
     controller = AppController(quota.application_decision, synthetic=True)
@@ -33,6 +33,8 @@ def exercise(window, label, quota, clock, endpoint, stream):
             clock.tick = int((time.monotonic() - start) * 1_000_000)
             sample(quota, clock)
             view = quota.tick()
+            if player is not None:
+                check_player(player, view, clock)
             if view["mode"] == "grace" and first_grace is None:
                 first_grace = time.monotonic()
                 print("Grace", view["grace_sec"], flush=True)
@@ -68,7 +70,22 @@ def verify_end(quota, endpoint, stream):
     assert quota.status()["restricted"]
 
 
-def run(folder):
+def check_player(player, view, clock):
+    if not player.running() and clock.tick < 1_000_000:
+        assert player.start()
+    if view["mode"] != "restricted":
+        assert player.poll() == "unchanged" and player.running()
+        if clock.tick > 20_000_000:
+            assert len(player.windows()) == 1
+        return
+    assert player.windows()
+    print("Edge visible at lock", clock.tick / 1_000_000, flush=True)
+    assert player.poll() == "closed" and not player.running()
+    assert not type(player)(player.state).start()
+    print("Edge process exited and Lab relaunch denied", flush=True)
+
+
+def run(folder, *, edge=False):
     clock = Clock()
     engine = make(folder, clock, weekday=3)
     wire = object()
@@ -90,7 +107,13 @@ def run(folder):
             with stream, peer, sessions.watch("www.youtube.com", stream), running_dns(dns) as (endpoint, errors):
                 peer.sendall(b"lab")
                 assert stream.recv(3) == b"lab"
-                exercise(window, label, quota, clock, endpoint, stream)
+                from agent.policy.edge_lab import EdgeLabPlayer
+                player = EdgeLabPlayer(quota.domain_state) if edge else None
+                try:
+                    exercise(window, label, quota, clock, endpoint, stream, player)
+                finally:
+                    if player and player.running():
+                        player.request_close()
                 assert not errors and worker.is_alive()
     finally:
         stop.set()

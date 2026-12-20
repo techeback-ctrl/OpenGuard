@@ -138,3 +138,8 @@ def test_safe_stop_reasons():
         _,policy,message = status_text(model)
         assert detail in message, reason
         assert "--" in policy and "chưa sẵn sàng" in policy
+
+
+def test_quota_exhaustion_does_not_imply_windows_enforcement():
+    _, _, reason = status_text(dict(UNAVAILABLE, reason="quota_exhausted"))
+    assert "chưa xác nhận chặn ứng dụng và web" in reason

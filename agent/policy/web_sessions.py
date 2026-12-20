@@ -62,3 +62,28 @@ class OwnedWebSessions:
         finally:
             with self._lock:
                 self._entries.clear()
+
+
+def media_permission(host, state):
+    """Admission for a dedicated single-site player. Never infer other tab origins."""
+    if state.mode == "safe_stop":
+        return "safe_stop"
+    decision = lock_exception(normalize(host), state)
+    if decision is None:
+        return "block" if state.mode == "restricted" else "allow"
+    return "block" if blocked(decision) else "allow"
+
+
+def reconcile_media(host, target, state):
+    """Close only an owned player, including content buffered before restriction."""
+    snapshot = state()
+    if media_permission(host, snapshot) != "block":
+        return "unchanged"
+    try:
+        if not target.running() or state() != snapshot:
+            return "unchanged"
+        if target.request_close() is True and not target.running():
+            return "closed"
+    except (OSError, ValueError, RuntimeError):
+        pass
+    return "unverified"
