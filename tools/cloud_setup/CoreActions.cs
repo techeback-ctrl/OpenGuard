@@ -127,7 +127,7 @@ internal static class CoreActions {
                       action == "stop" ? "Dừng dịch vụ Core" : "Gỡ đăng ký dịch vụ Core";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
-            "Chỉ người lớn được sử dụng trên máy đã được cho phép. Chỉ dùng dữ liệu giả lập.\n\n" +
+            "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
             "Core chạy dưới LocalSystem. Không thay DNS hoặc tường lửa. " +
             "Ghép nối cần mã một lần và xác nhận riêng. Gỡ dịch vụ vẫn giữ kho dữ liệu được bảo vệ.";
     }
