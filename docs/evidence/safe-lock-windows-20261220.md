@@ -140,3 +140,19 @@ restricted policy. Both loopbacks port 53, UDP/TCP each returned 3 REFUSED and 3
 Workers released ports. Focused regression 105 passed with three warnings, including test_cloud_setup,
 test_core_installer, test_product_ui, test_windows_cloud_dns, test_dns_proxy, test_dns_service,
 test_dns_safesearch and test_safe_lock_domains. Live Core update and routing pending.
+
+### Windows 11 physical install 7804856 · T049/T050/T086
+
+Build SHA256 4ae404b6aada8b235bf30dbbf2ee8026e9f92d9b6984ca9a6eb42422fe75c7eb.
+--check, --check-server and C# CloudSetupChecks exited 0. User approved local data removal,
+UAC and reinstallation, retained previous archives and server history. Removal reported 100 percent.
+Fresh setup began about 19:11:27 local. UAC accepted at about 19:13:05, Windows Core Running at
+19:15:55, user UI launched around 19:16:02. User handled pairing. Verified four port 53 endpoints
+owned by the new SCM process (IPv4/IPv6 UDP/TCP). Direct listener A requests for two schools and
+YouTube returned answers during safe stop. Three timeouts on a repeated twelve-query pass.
+NIC still uses existing resolver, no adapter or Edge policy writes. No full-machine acceptance.
+19:18:42 local and subsequent samples confirmed policy version 1, quota_available and dns_ready true.
+At four seconds client timeout, all twelve direct A probes returned NOERROR with positive answers
+(mit.edu, hcmus.edu.vn, www.youtube.com with quota available). Four additional queries for the
+blocked game fixture game-01.games.test returned REFUSED and zero answers. No live quota exhaustion
+test on the new pairing. NIC routing is unchanged. Do not infer Edge blocking from these probes.
