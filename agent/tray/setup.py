@@ -38,7 +38,7 @@ def status_text(model):
     version=model["policy_version"]
     return (LABELS[model["state"]]+" · "+heartbeat[model["heartbeat"]],
             "Phiên bản chính sách đã xác nhận: "+("--" if version is None else str(version))+
-            " · DNS: "+("sẵn sàng nhận truy vấn" if model["dns_ready"] else "chưa sẵn sàng"),
+            " · DNS: "+("đang nghe, chưa xác minh DNS Windows" if model["dns_ready"] else "chưa sẵn sàng"),
             REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh."))
 
 

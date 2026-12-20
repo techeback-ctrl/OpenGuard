@@ -54,9 +54,18 @@ class DnsProxy:
             raise ValueError("explicit synthetic DNS Lab required")
         validate_endpoint(upstream)
         self.upstream,self.state = upstream,state
+        self._initialize(clock)
+
+    def _initialize(self, clock):
         self.catalog = load_catalog()
         self.cache = DnsCache() if clock is None else DnsCache(clock)
         self.lock = RLock()
+
+    def decision(self, name, state):
+        return evaluate(name, state, self.catalog)
+
+    def resolve(self, name, qtype):
+        return resolve_upstream(name, qtype, self.upstream)
 
     def refresh(self):
         with self.lock:
@@ -92,7 +101,7 @@ class DnsProxy:
             return reply
         state = self.state()
         self.cache.scope(state)
-        reason = evaluate(name,state,self.catalog)
+        reason = self.decision(name, state)
         # Only the explicit owned Lab ingress supplies an observer. The public
         # loopback listener does not prove the querying user's identity.
         if (activity is not None and state.mode!="safe_stop" and lab_domain(name)
@@ -139,18 +148,18 @@ class DnsProxy:
         target = safe_target(name,state)
         upstream_name = target or name
         qtype = query.q.qtype
-        if target and blocked(evaluate(target,state,self.catalog)):
+        if target and blocked(self.decision(target, state)):
             return error_reply(query,RCODE.REFUSED)
         if target and qtype==QTYPE.CNAME:
             response = query.reply(ra=1,aa=0)
             response.add_answer(RR(name,QTYPE.CNAME,ttl=60,rdata=CNAME(target)))
             return response
-        received = resolve_upstream(upstream_name,qtype,self.upstream)
+        received = self.resolve(upstream_name, qtype)
         response = query.reply(ra=1,aa=0)
         response.header.rcode = received.header.rcode
         if received.header.rcode!=RCODE.NOERROR:
             return response
-        permits = lambda alias:not blocked(evaluate(alias,state,self.catalog))
+        permits = lambda alias:not blocked(self.decision(alias, state))
         answers = checked_answers(received,upstream_name,qtype,permits)
         if target and answers:
             response.add_answer(RR(name,QTYPE.CNAME,ttl=min(60,min(rr.ttl for rr in answers)),

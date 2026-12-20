@@ -39,7 +39,7 @@ internal sealed class UserActions {
         if (!file.Exists || file.Length > 100 || (file.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new SetupIssue("Chưa xác minh được bản cài cho người dùng này.");
         string name = File.ReadAllText(marker, Encoding.ASCII);
-        if (!CloudPackage.ValidName(name)) throw new InvalidDataException();
+        if (!CloudPackage.ValidName(name)) throw new SetupIssue("Không xác định được tên dịch vụ OpenGuard Kids.");
         return name;
     }
 
@@ -68,24 +68,25 @@ internal sealed class UserActions {
     }
 
     void Remove(string name) {
-        if (Directory.Exists(view)) View("check", name, "Đóng Trạng thái và Góc của em trước khi gỡ.");
         progress("uac");
         CoreActions.Request("remove", user, name, progress);
         progress("cleanup");
-        MenuLink.Remove(root);
-        if (Directory.Exists(view)) View("remove", name, "Gỡ giao diện chưa hoàn tất. Giữ nguyên tệp còn lại.");
-        if (Directory.Exists(runtime)) RuntimePack.RemoveCloudUser(runtime);
-        if (File.Exists(bridge)) {
-            CloudPackage.CheckFile(bridge, "ui.pyz");
-            File.Delete(bridge);
-        }
         if (Name() != name) throw new IOException();
-        File.Delete(marker);
-        if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root, false);
+        try {
+            MenuLink.Remove(root);
+            RemovalFiles.User(root);
+        } catch (IOException) {
+            throw new SetupIssue("Đã gỡ Core. Đóng Trạng thái và Góc của em rồi chọn Gỡ cài đặt lần nữa để dọn tệp.");
+        }
     }
 
     internal string Run(string action) {
         user.RequireStandard();
+        if (action == "remove") {
+            progress("target");
+            Remove(Name());
+            return "Đã gỡ dịch vụ, giao diện và dữ liệu cục bộ của bản cài này. Dữ liệu trên máy chủ vẫn được giữ.";
+        }
         progress("package");
         CloudPackage.Check();
         if (action == "install" || action == "start" || action == "server") {
@@ -95,10 +96,6 @@ internal sealed class UserActions {
         }
         progress(action == "install" ? "files" : "check");
         string name = action == "install" ? Prepare() : Name();
-        if (action == "remove") {
-            Remove(name);
-            return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu trên máy vẫn được giữ.";
-        }
         if (action != "open") {
             progress("uac");
             CoreActions.Request(action, user, name, progress);

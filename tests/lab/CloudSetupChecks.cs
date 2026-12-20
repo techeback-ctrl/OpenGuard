@@ -54,11 +54,57 @@ internal static class CloudSetupChecks {
         var type = package.GetType("SetupProgress");
         object progress = Activator.CreateInstance(type, Instance, null, new object[]{"remove"}, null);
         var steps = (string[])type.GetField("plan", Instance).GetValue(progress);
-        Require(String.Join(" ", steps) == "package check uac verify remove cleanup");
+        Require(String.Join(" ", steps) == "target uac remove cleanup");
         progress = Activator.CreateInstance(type, Instance, null, new object[]{"install"}, null);
         steps = (string[])type.GetField("plan", Instance).GetValue(progress);
         Require(String.Join(" ", steps) == "package server files view uac verify extract environment register start open");
-        Console.WriteLine("Install and removal keep UAC and verification without duplicate prompts.");
+        Console.WriteLine("Removal uses identity and UAC without version checks.");
+    }
+
+    static void RemovalChecks() {
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            "OpenGuardKidsCloudLab", "Core", "state");
+        Require((bool)Call("RemovalFiles", "StateDirectory", root));
+        Require((bool)Call("RemovalFiles", "StateDirectory", Path.Combine(root, "runtime")));
+        foreach (string bad in new[]{root + "-other", Path.Combine(root, "..", "python"),
+                Path.Combine(root, "runtime", "..", ".."), Path.GetTempPath()})
+            Require(!(bool)Call("RemovalFiles", "StateDirectory", bad));
+        string temp = Path.Combine(Path.GetTempPath(), "OGK-remove-" + Guid.NewGuid().ToString("N"));
+        string name = "OpenGuardKidsLab-" + new string('a', 32);
+        Directory.CreateDirectory(Path.Combine(temp, "View"));
+        Directory.CreateDirectory(Path.Combine(temp, "python"));
+        File.WriteAllText(Path.Combine(temp, "View", "old.exe"), "legacy");
+        File.WriteAllText(Path.Combine(temp, "ui.pyz"), "broken");
+        File.WriteAllText(Path.Combine(temp, "service.txt"), name);
+        string other = Path.Combine(temp, "unrelated.txt");
+        File.WriteAllText(other, "keep");
+        Call("RemovalFiles", "User", temp);
+        Require(Directory.GetFileSystemEntries(temp).Single() == other);
+        File.Delete(other);
+        foreach (string dir in new[]{"Core", "Installer", "Delivery", "Config"})
+            Directory.CreateDirectory(Path.Combine(temp, dir));
+        string sid = "S-1-5-21-1-2-3-1001";
+        string stale = "OpenGuardKidsLab-" + new string('b', 32);
+        File.WriteAllText(Path.Combine(temp, "Core", "core.json"),
+            "{\"service_name\":\"" + name + "\",\"sid\":\"" + sid + "\"}");
+        File.WriteAllText(Path.Combine(temp, "Installer", "core.pyz"), "old version");
+        Require((string)Call("RemovalFiles", "RegisteredName", temp, sid) == name);
+        Require((string)Call("ServiceRemoval", "SelectTarget", temp, stale, sid, new[]{name}) == name);
+        Require((string)Call("ServiceRemoval", "SelectTarget", temp, stale, sid, new string[0]) == name);
+        foreach (var bad in new[]{new[]{name, stale}, new[]{stale}, new[]{"Spooler"}}) {
+            bool denied = false;
+            try { Call("ServiceRemoval", "SelectTarget", temp, stale, sid, bad); }
+            catch (TargetInvocationException e) { denied = e.InnerException.GetType().Name == "SetupIssue"; }
+            Require(denied);
+        }
+        bool foreign = false;
+        try { Call("ServiceRemoval", "SelectTarget", temp, stale, sid + "0", new[]{name}); }
+        catch (TargetInvocationException e) { foreign = e.InnerException.GetType().Name == "SetupIssue"; }
+        Require(foreign);
+        Require(!(bool)Call("ServiceRemoval", "Owned", "Spooler", temp));
+        Call("RemovalFiles", "Core", temp);
+        Require(!Directory.Exists(temp));
+        Console.WriteLine("Stale UI, Core and runtime cleanup in temporary folders OK");
     }
 
     static void PythonGuard() {
@@ -132,6 +178,7 @@ internal static class CloudSetupChecks {
             Call("CloudPackage", "Check");
             GuardChecks();
             ConfirmationChecks();
+            RemovalChecks();
             PythonGuard();
             if (args.Length == 3) Extract(args[2]);
             Snapshot(args[1]);

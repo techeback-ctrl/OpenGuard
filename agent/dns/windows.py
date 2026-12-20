@@ -1,0 +1,148 @@
+"""Windows Cloud Core DNS listener. Never edit NIC settings or attribute loopback traffic."""
+import ctypes
+import ipaddress
+import sys
+import threading
+import time
+from contextlib import ExitStack
+
+from dnslib import DNSRecord, QTYPE, RCODE
+
+from agent.dns.listener import _listeners
+from agent.dns.proxy import DnsProxy
+from agent.dns.service import DnsService
+from agent.dns.wire import _exchange, clean_query, exchange
+from agent.policy.domain_rules import lock_exception
+from shared.domain_categories import classify, DEFAULT_BLOCK
+from shared.lab_address import cloud_host
+
+
+class _FirstServer(ctypes.Structure):
+    # FIXED_INFO prefix through DnsServerList.IpAddress (Windows IP Helper).
+    _fields_ = [("host", ctypes.c_char * 132), ("domain", ctypes.c_char * 132),
+                ("current", ctypes.c_void_p), ("next", ctypes.c_void_p),
+                ("address", ctypes.c_char * 16)]
+
+
+def resolver_address(raw):
+    ip = ipaddress.IPv4Address(raw)
+    if ip.is_loopback or ip.is_unspecified or ip.is_multicast or ip.is_reserved:
+        raise ValueError("non-recursive unicast resolver required")
+    return str(ip), 53
+
+
+def windows_resolver():
+    if sys.platform != "win32":
+        raise OSError("Windows required")
+    api = ctypes.WinDLL("iphlpapi.dll", use_last_error=True).GetNetworkParams
+    size = ctypes.c_ulong(0)
+    if api(None, ctypes.byref(size)) != 111 or not ctypes.sizeof(_FirstServer) <= size.value <= 65536:
+        raise OSError("DNS configuration unavailable")
+    buf = ctypes.create_string_buffer(size.value)
+    if api(buf, ctypes.byref(size)):
+        raise OSError("DNS configuration changed")
+    return resolver_address(_FirstServer.from_buffer(buf).address.decode("ascii"))
+
+
+def resolve_windows(name, qtype, endpoint=None):
+    endpoint = endpoint or windows_resolver()
+    query = clean_query(name, qtype)
+    reply = _exchange(query, endpoint, False)
+    if reply.header.tc:
+        reply = _exchange(query, endpoint, True)
+    if reply.header.tc:
+        raise ValueError("truncated upstream DNS")
+    return reply
+
+
+class WindowsProxy(DnsProxy):
+    def __init__(self, state, *, control_host=None):
+        self.state = state
+        self.control_host = cloud_host(control_host) if control_host else None
+        self._saved = None
+        self._initialize(None)
+
+    def pin_resolver(self):
+        with self.lock:
+            if self._saved is None:
+                self._saved = windows_resolver()
+                self.cache.clear()
+
+    def release_resolver(self):
+        with self.lock:
+            self._saved = None
+            self.cache.clear()
+
+    def active_resolver(self):
+        return self._saved or windows_resolver()
+
+    def decision(self, name, state):
+        if name == self.control_host:
+            return "safety"
+        if state.mode == "safe_stop":
+            return "safe_stop"
+        decision = lock_exception(name, state)
+        if state.mode == "restricted":
+            return decision or "block_lock"
+        if decision:
+            return decision
+        return "block_category" if classify(name, self.catalog) in DEFAULT_BLOCK else "allow_default"
+
+    def resolve(self, name, qtype):
+        return resolve_windows(name, qtype, self._saved)
+
+
+class WindowsDns(DnsService):
+    """A port collision must not take down policy sync, tray IPC or the quota worker."""
+    def __init__(self, state, *, control_host=None):
+        self.proxy = WindowsProxy(state, control_host=control_host)
+        self.endpoint, self.endpoints = None, ()
+        self.healthy = False
+        self.lock = threading.Lock()
+
+    def probe(self):
+        try:
+            self.proxy.active_resolver()
+            for endpoint in self.endpoints:
+                for tcp in (False, True):
+                    query = DNSRecord.question("1.0.0.127.in-addr.arpa", "PTR")
+                    answer = exchange(query, endpoint, tcp)
+                    if answer.header.rcode != RCODE.NOERROR or not answer.rr or answer.rr[0].rtype != QTYPE.PTR:
+                        return False
+            return len(self.endpoints) == 2
+        except (OSError, ValueError, EOFError):
+            return False
+
+    def serve(self, stop, ready):
+        def resolve(wire, tcp):
+            return self._resolve(wire, tcp, stop)
+
+        with ExitStack() as stack:
+            pairs = [stack.enter_context(_listeners(resolve, host, 53)) for host in ("127.0.0.1", "::1")]
+            self.endpoints = tuple(pair.endpoint for pair in pairs)
+            self.endpoint = self.endpoints[0]
+            check_at = 0
+            while not stop.is_set():
+                for pair in pairs:
+                    pair.check()
+                if time.monotonic() >= check_at:
+                    self.healthy = self.probe()
+                    check_at = time.monotonic() + 10
+                    ready.set()
+                self.proxy.refresh()
+                stop.wait(0.25)
+
+    def run(self, stop, ready):
+        if sys.platform != "win32":
+            raise OSError("Windows required")
+        with self.lock:
+            while not stop.is_set():
+                try:
+                    self.serve(stop, ready)
+                except (OSError, RuntimeError):
+                    ready.set()
+                finally:
+                    self.healthy = False
+                    self.endpoint, self.endpoints = None, ()
+                    self.proxy.close()
+                stop.wait(10)

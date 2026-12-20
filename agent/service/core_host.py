@@ -73,14 +73,16 @@ def options(root, value):
     cloud = value["version"] == 2
     host = endpoint(value["host"], value["port"], cloud)
     port, dns_port = value["port"], value["dns_port"]
-    if dns_port is not None and (type(dns_port) is not int or not 1024 <= dns_port <= 65535):
+    windows_dns = cloud and type(dns_port) is int and dns_port == 53
+    if dns_port is not None and not windows_dns and (type(dns_port) is not int or not 1024 <= dns_port <= 65535):
         raise ValueError("invalid Lab port")
     pin = tuple(value["pin"]) if type(value["pin"]) is list else value["pin"]
     if not isinstance(value["domains"], list):
         raise ValueError("explicit Lab domains required")
     return dict(state=root/"state", cafile=root/"public"/"ca.pem", host=host, port=port,
                 pin=trusted_pins(pin), service_name=value["service_name"], identity=identity,
-                domains=checked_domains(value["domains"]), dns_upstream=None if dns_port is None else
+                domains=checked_domains(value["domains"]), dns_upstream=("windows", 53) if windows_dns else
+                None if dns_port is None else
                 ("127.0.0.1", dns_port), synthetic=True, provision_policy_key=True, **({"cloud": True} if cloud else {}))
 
 

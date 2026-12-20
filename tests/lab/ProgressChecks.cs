@@ -53,7 +53,7 @@ class ProgressChecks {
         CheckPlan("open","package check open");
         CheckPlan("start","package server check uac confirm verify start open");
         CheckPlan("stop","package check uac confirm verify stop");
-        CheckPlan("remove","package check uac verify remove cleanup");
+        CheckPlan("remove","target uac remove cleanup");
         Require(SetupProgress.Duration(TimeSpan.FromSeconds(3665)) == "61:05");
         VerifySignals();
         Console.WriteLine("Six plans, elapsed clock, cross-process events and isolation OK");

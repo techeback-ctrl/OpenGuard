@@ -8,6 +8,7 @@ using System.Threading;
 internal sealed class SetupProgress {
     static readonly Dictionary<string,string> Labels = new Dictionary<string,string> {
         {"package", "Kiểm tra bộ cài"},
+        {"target", "Xác định dịch vụ OpenGuard Kids"},
         {"server", "Kiểm tra kết nối và chứng chỉ máy chủ"},
         {"files", "Chuẩn bị tệp cho tài khoản Windows"},
         {"view", "Cài đặt và kiểm tra giao diện"},
@@ -39,7 +40,7 @@ internal sealed class SetupProgress {
             case "install": sequence = "package server files view uac verify extract environment register start open"; break;
             case "start": sequence = "package server check uac confirm verify start open"; break;
             case "stop": sequence = "package check uac confirm verify stop"; break;
-            case "remove": sequence = "package check uac verify remove cleanup"; break;
+            case "remove": sequence = "target uac remove cleanup"; break;
             case "open": sequence = "package check open"; break;
             case "server": sequence = "package server"; break;
             default: throw new ArgumentException("Unknown operation");

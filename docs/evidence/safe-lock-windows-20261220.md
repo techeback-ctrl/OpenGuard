@@ -78,3 +78,96 @@ from this package. The two real player runs were on e1a004d source and isolated 
 Registered service untouched, sampled online v4 quota exhausted and dns_ready false.
 No general enforcement or native acceptance. Windows admin service replacement and verified
 rollback, DNS routing, other account isolation and active browser coverage remain outstanding.
+
+### Cross-version removal, T086 / installer lifecycle, 20 December 2026
+
+Owner requested complete local removal independent of package revision. Previous path compared ui.pyz
+and core.pyz with the launching build, then archived the protected directory. New remove action uses
+the service marker, UAC, Windows service registration and exact product path. It does not execute
+installed Python, require server availability, or compare the installed distribution with the new build.
+Explicit confirmation now includes permanent deletion of current installation data and unsynced local
+state. No server deletion, no scan of historical archives, no deletion of unrelated user files.
+The matched Start menu shortcut is removed only when it is the saved product shortcut.
+
+- RED updated CloudSetupChecks.ConfirmationChecks against 2831068 exited 2 at the previous progress plan.
+- GREEN compiled C# guard, progress and temporary file checks. Mismatched bridge files, partial runtime,
+  protected component layout in a fixture, unrelated user file and invalid service target tested.
+  Read-only ServiceRemoval.Owned matched the installed Windows 11 service. No stop or removal performed.
+- python -B -m pytest -p no:cacheprovider -q tests/unit/test_cloud_setup.py tests/unit/test_windows_resolution.py
+  21 passed, six warnings during pytest cleanup of older temporary test directories.
+- Real UAC, service deletion and full uninstall/reinstall not yet verified. Removal is irreversible locally.
+- Final 7bbd3c8 EXE SHA256 e9e00c1e71f00ac2d3e538150831ec33cbd13119291617cdb8c916e8c7934826. Both --check and --check-server returned 0. CloudSetupChecks against the final assembly returned 0 including temporary cleanup and UI consent checks.
+
+### T086 removal target recovery · 2026-12-20
+
+Owner supplied a failed ownership message from 7bbd3c8. The visible user-side marker matched the
+single running Core when sampled here. The failed elevated process and its protected JSON were not
+available to this Standard User, so the precise discrepancy is unconfirmed.
+RED old assembly missing SelectTarget in CloudSetupChecks. GREEN compiled Windows C# checks
+recover a stale marker from protected account and service configuration plus the exact registered
+Core command, reject other accounts, unrelated services and duplicates, and retry after unregister.
+Read-only probe matched the one real service to synthetic protected configuration with a stale UI
+marker. Six progress plans passed. No actual service or installation data modified by these tests.
+No new server dependency or version check. Elevated uninstall still requires local verification.
+Final EXE 227a32b SHA256 970b516e16f0ab18e4bdf70214cc58a13529d503533585f12fccffa5a339692c. Both setup checks and compiled CloudSetupChecks exited 0. Read-only live registry fixture repeated against the final EXE successfully.
+
+### T086 partial removal after service deregistration
+
+The Windows service was already absent (SCM 1060) while Program Files and user artifacts remained.
+After UAC, 227a32b reported UnauthorizedAccessException at remove. SYSTEM-created private directories
+only permit SYSTEM. Owner authorized scoped cleanup of inaccessible Core/state directories only.
+RED previous EXE lacks StateDirectory. GREEN compiled path boundary, temporary removal and guard tests.
+Only after verified removal, retry denied directory enumeration inside the fixed protected state path
+with non-recursive Administrators ownership and non-inherited listing/deletion rights. No file content
+access grant or change to other installs. Elevated native result pending.
+
+### T049/T050/T086 · Windows Cloud DNS and 227a32b native reinstallation
+
+8da63c6 cleanup removed the protected current-install Core directory after UAC. No archived
+directories targeted. A previous UI receipt failed verification. Removed only the matching UI
+components and reinstalled 227a32b. Service Running, newly paired. Initially no confirmed policy,
+then observed online policy v1 and quota_available. Existing 227a32b had no DNS listener.
+Installed isolated player run failed window-count assertion once, second run closed the owned Edge
+window at 63.121s and denied Lab relaunch. General Edge and ordinary apps remain outside that test.
+
+RED seven config and missing Windows resolver failures. GREEN new Cloud installs select port 53.
+The Windows worker reads the first OS IPv4 DNS resolver, no public fallback, no network settings edits.
+It probes loopback UDP/TCP on IPv4/IPv6. Setup status also requires a managed quota state.
+Readiness means listener health, not NIC routing. No loopback user attribution. External wire support
+limited to A, AAAA, CNAME. Not suitable for system-wide routing or automated adapter changes yet.
+Windows physical Standard User, python -B -m tests.integration.windows_cloud_listener, synthetic
+restricted policy. Both loopbacks port 53, UDP/TCP each returned 3 REFUSED and 3 public A answers.
+Workers released ports. Focused regression 105 passed with three warnings, including test_cloud_setup,
+test_core_installer, test_product_ui, test_windows_cloud_dns, test_dns_proxy, test_dns_service,
+test_dns_safesearch and test_safe_lock_domains. Live Core update and routing pending.
+
+### Windows 11 physical install 7804856 · T049/T050/T086
+
+Build SHA256 4ae404b6aada8b235bf30dbbf2ee8026e9f92d9b6984ca9a6eb42422fe75c7eb.
+--check, --check-server and C# CloudSetupChecks exited 0. User approved local data removal,
+UAC and reinstallation, retained previous archives and server history. Removal reported 100 percent.
+Fresh setup began about 19:11:27 local. UAC accepted at about 19:13:05, Windows Core Running at
+19:15:55, user UI launched around 19:16:02. User handled pairing. Verified four port 53 endpoints
+owned by the new SCM process (IPv4/IPv6 UDP/TCP). Direct listener A requests for two schools and
+YouTube returned answers during safe stop. Three timeouts on a repeated twelve-query pass.
+NIC still uses existing resolver, no adapter or Edge policy writes. No full-machine acceptance.
+19:18:42 local and subsequent samples confirmed policy version 1, quota_available and dns_ready true.
+At four seconds client timeout, all twelve direct A probes returned NOERROR with positive answers
+(mit.edu, hcmus.edu.vn, www.youtube.com with quota available). Four additional queries for the
+blocked game fixture game-01.games.test returned REFUSED and zero answers. No live quota exhaustion
+test on the new pairing. NIC routing is unchanged. Do not infer Edge blocking from these probes.
+
+### T049 / T086, FR/AC-022 partial, Windows 11 Home 22631, 2026-12-20 19:33 +07
+Baseline ece5bd5. Installed 7804856 connected policy 1 quota_exhausted. Direct port 53
+v4/v6 UDP/TCP refused YouTube, video.googlevideo.com, Poki, Roblox and incorrectly
+the Cloud control host. Original Wi-Fi v4/v6 unchanged. RED control/pin, transition
+and listener wording tests. GREEN pytest -q tests/unit/test_{cloud_setup,core_installer,product_ui,game_guard}.py
+tests/integration/test_{windows_cloud_dns,dns_proxy,dns_service,dns_safesearch,safe_lock_domains}.py
+111 passed, 3 warnings. Source WindowsProxy with synthetic locked policy, real upstream A/AAAA
+returned NOERROR for control (A positive), mit.edu, hcmus.edu.vn and allowed example.org,
+REFUSED for the four entertainment names. No emergency service calls.
+Native isolated windows_lock_elapsed.run(edge=True) with temporary poll harness driving GraceTransition
+from domain mode and close_browsers restricted to owned Edge PID. At 63.066s WM_CLOSE requested,
+Edge exited, 62.655s elapsed since grace including exit wait. Lab relaunch denied only.
+No playback assertion, no other profiles targeted. Optional UI action off at startup, six game
+names minimize only. NT6/session routing, recovery, full app enforcement, review and acceptance OPEN.

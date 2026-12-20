@@ -143,7 +143,8 @@ def validate_dns(upstream):
         from agent.dns.proxy import validate_endpoint
         from shared.domain_categories import load_catalog
 
-        validate_endpoint(upstream)
+        if upstream != ("windows", 53):
+            validate_endpoint(upstream)
         try:
             load_catalog()
         except (csv.Error, OSError, ValueError):

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from agent.tray.application_picker import TrayApplicationPicker
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
+from agent.tray.game_guard import GameGuard
 from agent.tray.child_dashboard import require_standard_user
 from agent.tray.dashboard_process import DashboardProcess
 from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, service_pipe
@@ -72,7 +73,7 @@ class ProductWindow:
         if running and self.quota is None:
             session = WindowsSampler(self.window.winfo_id(), tray=self.icon)
             sampler = VisibleSampler(session, self.icon, self)
-            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,
+            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=GameGuard(),
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:

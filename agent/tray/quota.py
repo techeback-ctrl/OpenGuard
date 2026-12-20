@@ -1,4 +1,4 @@
-"""Visible, normally closable read-only quota panel. No keys or activity history."""
+"""Visible quota panel with optional local window handling for the current session."""
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -31,10 +31,11 @@ def quota_text(view):
 
 
 class QuotaPanel:
-    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None):
+    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None):
         from tkinter import ttk
 
         self.parent,self.observe,self.sampler = parent,observe,sampler
+        self.guard = guard
         self.frame = ttk.Frame(parent,padding=(16,12))
         self.frame.bind("<Destroy>",self.close,add="+")
         ttk.Label(self.frame,text="OpenGuard Kids · Đo thời gian").pack(anchor="w")
@@ -44,6 +45,8 @@ class QuotaPanel:
         self.status.pack(anchor="w")
         self.warning = ttk.Label(self.frame)
         self.warning.pack(anchor="w")
+        if guard is not None:
+            self.add_controls(ttk)
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.started = None,None,0
         self.closed = False
@@ -61,10 +64,26 @@ class QuotaPanel:
             self.block_notice.frame.pack(fill="x")
         self.job = parent.after(100,self.poll)
 
+    def add_controls(self, ttk):
+        from tkinter import BooleanVar
+        self.enabled = BooleanVar(self.frame, value=False)
+        ttk.Checkbutton(self.frame, variable=self.enabled, command=self.reset_guard,
+                        text="Thử trong phiên này · Thu nhỏ một số game khi bị giới hạn và yêu cầu đóng "
+                             "trình duyệt khi hết ân hạn").pack(anchor="w")
+        ttk.Label(self.frame, text="Tất cả các tab có thể đóng, kể cả trang học tập. Hãy lưu bài trước.").pack(anchor="w")
+
+    def reset_guard(self):
+        self.guard.update({})
+
     def show(self,view):
         previous = getattr(self, "view", {})
         self.view = view.copy()
+        enabled = getattr(self, "guard", None) is not None and self.enabled.get()
+        if enabled:
+            self.guard.update(self.view)
         timer,status,note = quota_text(view)
+        if enabled and view["mode"] == "grace":
+            note = "Hết ân hạn, OpenGuard sẽ yêu cầu đóng tất cả cửa sổ trình duyệt được hỗ trợ."
         self.timer.configure(text=timer)
         self.status.configure(text=status)
         self.warning.configure(text=note)
@@ -117,6 +136,8 @@ class QuotaPanel:
 
     def dispose(self):
         if dispose_polling(self,self.executor):
+            if getattr(self, "guard", None) is not None:
+                self.guard.close()
             self.generation+=1
             self.inactive=True
             if self.block_notice is not None:
