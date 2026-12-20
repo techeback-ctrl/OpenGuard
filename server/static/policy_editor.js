@@ -76,7 +76,7 @@
     byId("confirm-policy").checked=false;
     fields.disabled=false;
     status.dataset.version=String(version);
-    status.textContent=policy?"Revision "+version+" đã xuất bản; chưa xác nhận Agent áp dụng.":"Chưa có policy. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
+    status.textContent=policy?"Phiên bản "+version+" đã xuất bản. Chưa có xác nhận áp dụng từ thiết bị.":"Chưa có chính sách. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
   }
   function draft() {
     const read=(row,name)=>row.querySelector("[name="+name+"]").value;
@@ -93,7 +93,7 @@
       if(!response.ok)throw new Error("rejected");
       const model=await response.json();
       if(epoch===generation)render(model);
-    }catch(_){if(epoch===generation)status.textContent="Không tải được policy. Hãy tải lại trang.";}
+    }catch(_){if(epoch===generation)status.textContent="Không tải được chính sách. Hãy tải lại trang.";}
   }
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -104,12 +104,12 @@
       const response=await fetch(route,{method:"POST",credentials:"same-origin",cache:"no-store",
         headers:{"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},body:JSON.stringify(value)});
       if(epoch!==generation)return;
-      if(response.status===409){status.textContent="Revision đã thay đổi. Tải lại trước khi chỉnh sửa.";return;}
+      if(response.status===409){status.textContent="Phiên bản đã thay đổi. Tải lại trước khi chỉnh sửa.";return;}
       if(response.status===400){fields.disabled=false;status.textContent="Cấu hình không hợp lệ. Kiểm tra từng trường.";return;}
       if(!response.ok)throw new Error("rejected");
       const model=await response.json();
       if(epoch===generation)render(model);
-    }catch(_){if(epoch===generation)status.textContent="Chưa xác minh được kết quả. Tải lại policy trước khi gửi lại.";}
+    }catch(_){if(epoch===generation)status.textContent="Chưa xác minh được kết quả. Tải lại chính sách trước khi gửi lại.";}
     finally{busy=false;}
   });
   byId("add-app").addEventListener("click",()=>addRule("app"));

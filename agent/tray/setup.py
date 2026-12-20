@@ -8,35 +8,35 @@ from agent.sync.credentials import RETRY_SECONDS
 from agent.tray.lifecycle import dispose_polling
 from shared.pairing import valid_pairing_code
 
-LABELS={"unavailable":"Không kết nối được Service","unpaired":"Chưa ghép nối",
-        "paired":"Đã ghép nối, chờ xác thực","connected":"Credential đã xác thực",
-        "offline":"Chưa kết nối Server","untrusted":"Không xác minh được kết nối",
-        "reauthorize":"Credential hết hạn hoặc bị thu hồi; cần quản trị viên"}
+LABELS={"unavailable":"Không kết nối được dịch vụ","unpaired":"Chưa ghép nối",
+        "paired":"Đã ghép nối, chờ xác thực","connected":"Đã xác thực thiết bị",
+        "offline":"Chưa kết nối máy chủ","untrusted":"Không xác minh được kết nối",
+        "reauthorize":"Quyền truy cập đã hết hạn hoặc bị thu hồi. Hãy liên hệ quản trị viên."}
 REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
          "schedule":"Ngoài lịch sử dụng.","quota_exhausted":"Đã hết thời gian sử dụng.",
          "quota_available":"Còn thời gian sử dụng.","reserved_second":"Đang sử dụng thời gian.",
          "scope_or_nt6":"Ngoại lệ an toàn / ngoài phạm vi.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
-         "policy_confirmation_failed":"Chưa xác minh policy.",
-         "credential_unavailable":"Không xác minh được credential; tạm dừng hạn chế.",
+         "policy_confirmation_failed":"Chưa xác minh được chính sách.",
+         "credential_unavailable":"Tạm dừng hạn chế vì chưa xác thực được thiết bị.",
          "observation_unavailable":"Chưa có quan sát phiên đáng tin cậy."}
 
 
 def status_text(model):
-    heartbeat={"online":"Heartbeat trực tuyến","offline":"Heartbeat chưa xác nhận",
-               "untrusted":"Heartbeat không tin cậy","unauthorized":"Heartbeat bị từ chối"}
+    heartbeat={"online":"Đã xác nhận kết nối","offline":"Chưa xác nhận kết nối",
+               "untrusted":"Không xác minh được tín hiệu kết nối","unauthorized":"Máy chủ từ chối tín hiệu kết nối"}
     version=model["policy_version"]
     return (LABELS[model["state"]]+" · "+heartbeat[model["heartbeat"]],
-            "Policy xác nhận: "+("--" if version is None else str(version))+
-            " · DNS thử nghiệm: "+("listener sẵn sàng" if model["dns_ready"] else "chưa sẵn sàng"),
+            "Phiên bản chính sách đã xác nhận: "+("--" if version is None else str(version))+
+            " · DNS: "+("sẵn sàng nhận truy vấn" if model["dns_ready"] else "chưa sẵn sàng"),
             REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh."))
 
 
 class StartupNotice:
-    OPEN = "Trạng thái OpenGuard Kids đã mở · Chế độ thử nghiệm"
-    STARTED = "Dịch vụ OpenGuard Kids đã khởi động · Chế độ thử nghiệm"
+    OPEN = "Trạng thái OpenGuard Kids đã mở"
+    STARTED = "Dịch vụ OpenGuard Kids đã khởi động"
     DETAILS = ("Sau khi ghép nối và được phép quản lý, OpenGuard Kids có thể ghi tên ứng dụng, "
-               "thời gian sử dụng và tên miền thử nghiệm để phụ huynh xem báo cáo. "
+               "thời gian sử dụng và tên miền để phụ huynh xem báo cáo. "
                "Em có thể mở Góc của em để xem báo cáo, xin thêm giờ hoặc báo chặn nhầm.")
 
     def __init__(self, window):
@@ -87,7 +87,7 @@ class SetupPanel:
         self.reason=ttk.Label(self.frame,wraplength=540)
         self.reason.pack(anchor="w")
         self.form=ttk.Frame(self.frame)
-        ttk.Label(self.form,text="Nhập mã do phụ huynh tạo trên Dashboard (8 ký tự).").pack(anchor="w")
+        ttk.Label(self.form,text="Nhập mã 8 ký tự do phụ huynh tạo trên web.").pack(anchor="w")
         self.code=ttk.Entry(self.form,show="*")
         self.code.pack(fill="x")
         self.consent=tk.BooleanVar(master=parent,value=False)

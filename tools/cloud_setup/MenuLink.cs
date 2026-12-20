@@ -3,16 +3,20 @@ using System.IO;
 using System.Reflection;
 
 internal static class MenuLink {
-    const string LinkName = "OpenGuard Kids (Railway Lab).lnk";
+    const string LegacyName = "OpenGuard Kids (Railway Lab).lnk";
 
-    internal static bool Saved(string folder) {
-        return File.Exists(Path.Combine(folder, LinkName));
+    static string LinkName(string folder) {
+        return File.Exists(Path.Combine(folder, LegacyName)) ? LegacyName : "OpenGuard Kids.lnk";
     }
 
-    static string Target() {
+    internal static bool Saved(string folder) {
+        return File.Exists(Path.Combine(folder, LinkName(folder)));
+    }
+
+    static string Target(string saved) {
         string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         CloudPackage.LocalFolder(programs);
-        return Path.Combine(programs, LinkName);
+        return Path.Combine(programs, Path.GetFileName(saved));
     }
 
     static void Set(object shortcut, string key, string value) {
@@ -28,8 +32,8 @@ internal static class MenuLink {
 
     internal static bool Create(string folder, string name) {
         try {
-            string saved = Path.Combine(folder, LinkName);
-            string menu = Target();
+            string saved = Path.Combine(folder, LinkName(folder));
+            string menu = Target(saved);
             if (File.Exists(saved) || File.Exists(menu)) return Digest(saved) == Digest(menu);
             object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
             object link = shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
@@ -45,9 +49,9 @@ internal static class MenuLink {
     }
 
     internal static void Remove(string folder) {
-        string saved = Path.Combine(folder, LinkName);
+        string saved = Path.Combine(folder, LinkName(folder));
         if (!File.Exists(saved)) return;
-        string menu = Target();
+        string menu = Target(saved);
         string expected = Digest(saved);
         if (File.Exists(menu) && expected == Digest(menu)) File.Delete(menu);
         File.Delete(saved);

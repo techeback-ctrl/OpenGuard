@@ -9,7 +9,7 @@ from server.enrollment_api import reply
 from server.report_ui import HEADERS
 
 ERRORS = {
-    400: "Hãy nhập biệt danh giả lập gồm 1–40 ký tự, có ít nhất một chữ cái.",
+    400: "Hãy nhập biệt danh gồm 1–40 ký tự, có ít nhất một chữ cái.",
     409: "Biểu mẫu đã được sử dụng hoặc tài khoản đã đạt giới hạn hồ sơ.",
     503: "Chưa thể lưu hồ sơ. Vui lòng kiểm tra lại trang quản lý trước khi thử lại.",
 }

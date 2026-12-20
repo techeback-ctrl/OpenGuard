@@ -63,6 +63,7 @@ def test_mobile_remote_control_receipt(lab,endpoint,tmp_path):
         browser.mobile()
         visit(browser,origin+"/ui"+route(device),"document.querySelector('#command-fields') && !document.querySelector('#command-fields').disabled")
         assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+        assert browser.value("document.querySelector('[value=add15]').offsetWidth < 40")
         with client.session(device["access_token"]) as channel:
             browser.value("document.querySelector('[value=add15]').click();document.querySelector('#confirm-command').click();document.querySelector('#send-command').click()")
             receipt = channel.receive(eligible=True,timeout=5)

@@ -27,7 +27,7 @@ def audit_text(view, page=1):
         return UNVERIFIED
     model=view["audit"]
     lines=["Lịch sử thiết bị này và thay đổi cấp hồ sơ · tối đa 90 ngày.",
-           "Lệnh đã tạo / policy đã xuất bản chưa phải xác nhận áp dụng.",
+           "Lệnh đã tạo hoặc chính sách đã xuất bản có thể chưa được áp dụng.",
            "Máy chủ: "+from_us(model["server_time_utc"],timezone.utc).isoformat()]
     for row in model["entries"]:
         scope=row["target_scope"]

@@ -22,7 +22,7 @@ def test_icon_failure_disables_visible_scope():
 
 def test_status_does_not_invent_policy_or_network():
     status,policy,reason=status_text(UNAVAILABLE)
-    assert "Không kết nối" in status and "Policy xác nhận: --" in policy
+    assert "Không kết nối" in status and "Phiên bản chính sách đã xác nhận: --" in policy
     assert "chưa sẵn sàng" in policy and "Chưa có" in reason
 
 

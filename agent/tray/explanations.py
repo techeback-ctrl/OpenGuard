@@ -10,8 +10,8 @@ REASONS = {
     "policy_conflict":"Luật mâu thuẫn, tạm dừng hạn chế.",
     "identity_unverified":"Chưa xác minh được tệp ứng dụng.",
     "scope_unavailable":"Phiên hoặc phạm vi chưa được xác minh.",
-    "quota_unavailable":"Chưa có trạng thái quota đáng tin cậy.",
-    "invalid_quota_reason":"Trạng thái quota không hợp lệ.",
+    "quota_unavailable":"Chưa xác minh được thời gian còn lại.",
+    "invalid_quota_reason":"Thông tin hạn mức không hợp lệ.",
 }
 
 

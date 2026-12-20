@@ -1,14 +1,14 @@
 <details class="panel" $expanded>
   <summary>Thêm hồ sơ trẻ</summary>
   <p class="muted" id="alias-help">Biệt danh là tên hiển thị của hồ sơ. Nếu hai hồ sơ trùng tên, hãy đối chiếu mã hồ sơ khi ghép máy.
-    Chỉ dùng biệt danh giả lập. Không nhập tên thật hoặc thông tin liên hệ.</p>
+    Không nhập tên thật hoặc thông tin liên hệ.</p>
   <form method="post" action="/parent/children" autocomplete="off">
     <input type="hidden" name="csrf" value="$csrf">
     <input type="hidden" name="creation_id" value="$creation_id">
     <input type="hidden" name="age_band" value="6-11">
     <div class="two">
       <label>Biệt danh <input name="alias" required maxlength="40" aria-describedby="alias-help" placeholder="Ví dụ Mây Xanh"></label>
-      <p>Nhóm tuổi thử nghiệm 6–11<br><span class="muted">Giờ Việt Nam (UTC+7)</span></p>
+      <p>Độ tuổi từ 6 đến 11<br><span class="muted">Giờ Việt Nam (UTC+7)</span></p>
     </div>
     <button type="submit">Tạo hồ sơ</button>
     <p class="muted">Sau khi tạo hồ sơ, bạn cần xác nhận đồng ý trước khi ghép nối thiết bị.</p>
