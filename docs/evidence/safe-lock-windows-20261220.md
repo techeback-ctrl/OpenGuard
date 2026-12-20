@@ -244,3 +244,18 @@ At fcf1632, test_exception_cname_chain_scoped_to_original_question reproduced SE
 WindowsProxy now checks the admitted question and validated answer chain together.
 Explicit parent blocks still win. No standalone CDN exemption or new DNS attribution.
 All 11 tests in test_windows_cloud_dns.py passed. Native retest pending.
+
+## T035/T041 T049 T086 Windows trial, 20 December
+
+Base 97c5249. Scope limited by owner to the sample app and temporary Edge profile.
+Quota status explains the reason and extra time action. TrialWindows observes the
+first 60-second sample through restriction, requests close only for its own processes,
+checks actual exit and refuses new test launches while restricted. Optional reviewed
+foreground minimization and personal browser handling remain off during testing.
+Initial test_game_guard.py run had 3 failures including missing trial APIs and reason text.
+Targeted Windows, DNS, installer, quota and UI regression via python -m pytest yielded
+255 passed with 3 warnings. After refining duplicate notices and the app list,
+test_game_guard.py and test_product_ui.py yielded 17 passed.
+Windows native process smoke with synthetic grace then restriction observed both
+owned processes running and both exited. Video playback and actual quota not tested
+in that smoke. No acceptance of arbitrary app blocking or ordinary browser profiles.

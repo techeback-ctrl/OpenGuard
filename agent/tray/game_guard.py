@@ -1,4 +1,4 @@
-"""Standard User foreground game guard. Never terminate processes or inspect window content."""
+"""Opt-in foreground restriction for reviewed desktop apps in the managed session."""
 from pathlib import Path
 import time
 
@@ -10,11 +10,23 @@ from shared.policy import valid_hash
 
 GAMES = frozenset({"robloxplayerbeta.exe", "valorant-win64-shipping.exe",
                    "fortniteclient-win64-shipping.exe", "cs2.exe", "dota2.exe", "minecraft.windows.exe"})
+ORDINARY = GAMES | frozenset({
+    "notepad.exe", "mspaint.exe", "calculatorapp.exe", "calculator.exe", "snippingtool.exe",
+    "spotify.exe", "vlc.exe", "wmplayer.exe", "music.ui.exe", "video.ui.exe", "microsoft.media.player.exe",
+    "steam.exe", "steamwebhelper.exe", "epicgameslauncher.exe", "riotclientux.exe", "battle.net.exe",
+    "minecraftlauncher.exe", "leagueclientux.exe", "genshinimpact.exe",
+    "robloxstudiobeta.exe", "terraria.exe", "discord.exe",
+    "tiktok.exe", "netflix.exe", "mpc-hc64.exe", "mpv.exe", "potplayermini64.exe",
+})
+
+
+def ordinary(name):
+    return name.casefold() in ORDINARY
 
 
 def enforce(view, app, live, minimize):
     if (view.get("mode") != "restricted" or view.get("restricted") is not True
-            or app.name.casefold() not in GAMES or not valid_hash(app.sha256) or not live()):
+            or not ordinary(app.name) or not valid_hash(app.sha256) or not live()):
         return False
     minimize()
     return True
@@ -26,6 +38,7 @@ def foreground_game(view, live):
     import win32con
     import win32gui
     import win32process
+    from agent.tray.browser_windows import same_user
 
     try:
         expected = caller()
@@ -34,7 +47,7 @@ def foreground_game(view, live):
             return False
         pid = win32process.GetWindowThreadProcessId(hwnd)[1]
         proc = psutil.Process(pid)
-        if proc.name().casefold() not in GAMES:
+        if not ordinary(proc.name()) or not same_user(pid, expected):
             return False
         path = Path(proc.exe())
 
@@ -44,14 +57,16 @@ def foreground_game(view, live):
 
         def eligible():
             return (session_active(expected[1]) and default_input_desktop() and foreground_in_scope(expected)
-                    and current() and Path(proc.exe()) == path)
+                    and current() and same_user(pid, expected) and Path(proc.exe()) == path)
 
         found = executable_identity(path, current)
         if not found:
             return False
         app = AppIdentity(**found, role="ordinary")
-        return enforce(view, app, eligible, lambda: win32gui.PostMessage(
-            hwnd, win32con.WM_SYSCOMMAND, win32con.SC_MINIMIZE, 0))
+        if enforce(view, app, eligible, lambda: win32gui.PostMessage(
+                hwnd, win32con.WM_SYSCOMMAND, win32con.SC_MINIMIZE, 0)):
+            return app.name
+        return False
     except (pywintypes.error, OSError, ValueError, psutil.Error):
         return False
 
@@ -74,12 +89,14 @@ class GameGuard:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.future, self.expiry, self.epoch = None, 0, 0
         self.grace = GraceTransition()
+        self.last_notice = -10
 
     def update(self, view):
         due = self.grace.enter(view)
         if view.get("mode") != "restricted" or view.get("restricted") is not True:
             self.epoch += 1
             self.expiry = 0
+            self.future = None
             return
         self.expiry = time.monotonic() + 0.55
         epoch = self.epoch
@@ -88,7 +105,11 @@ class GameGuard:
             from agent.tray.browser_windows import close_browsers
             self.pool.submit(close_browsers, live)
         if self.future is None or self.future.done():
+            name = self.future.result() if self.future and not self.future.exception() else None
             self.future = self.pool.submit(foreground_game, view.copy(), live)
+            if name and time.monotonic() - self.last_notice >= 3:
+                self.last_notice = time.monotonic()
+                return "Đã yêu cầu thu nhỏ " + name + " theo giới hạn của phụ huynh."
 
     def close(self):
         self.update({})
