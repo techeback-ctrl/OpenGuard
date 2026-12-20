@@ -171,3 +171,21 @@ from domain mode and close_browsers restricted to owned Edge PID. At 63.066s WM_
 Edge exited, 62.655s elapsed since grace including exit wait. Lab relaunch denied only.
 No playback assertion, no other profiles targeted. Optional UI action off at startup, six game
 names minimize only. NT6/session routing, recovery, full app enforcement, review and acceptance OPEN.
+
+### Installed 0faac7d, Windows 11 Home 22631, 2026-12-20 +07, T049/T086 partial
+OpenGuard-Kids-Safe-Lock-Lab-0faac7d.exe SHA256
+30b0b991626afd810c52457efa3554983dd16eaadae5a1586c167ed60974ef1f.
+--check and --check-server exit 0, CloudSetupChecks OK. Owner approved clean removal,
+reinstall and confirmed UAC. 19:35 old SCM, View and Core gone. Installed module import -I OK.
+Isolated windows_lock_elapsed harness using real quota views and installed GraceTransition,
+only_pid restricted to dedicated test Edge. At 63.168s due true, exited 62.538s since grace.
+19:39 service waiting. Owner paired. At 19:41:49 online policy 1 quota_available and
+four listener sockets owned by Core, UI session option observed checked. Dedicated Edge test
+profile launched 19:41:50, YouTube playhead advanced 1 to 4 to 10s, last samples unchanged at
+10s. Test process exited independently 19:43:35 before harness cleanup. Precise cause and
+uninterrupted playback at transition not independently confirmed. 19:43:43 quota_exhausted,
+direct A probes via installed Core IPv4/IPv6 UDP and TCP all REFUSED for www.youtube.com,
+video.googlevideo.com, poki.com, roblox.com. All four NOERROR with answers for mit.edu,
+hcmus.edu.vn and exact Cloud control host. 19:43:58 system GetHostAddresses for www.youtube.com
+still returned 16 addresses. No Wi-Fi routing changes. Reopening prevention and full Windows
+enforcement NOT achieved. No live emergency calls, no independent acceptance.
