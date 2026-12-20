@@ -1,5 +1,13 @@
 # Parent and child report UI — scoped Lab evidence
 
+## Chuyển tab báo cáo thiết bị trong cùng trang
+
+**20/12/2026 · Lab cục bộ.** T054/T062, T074/T081, T077/T084 và FR/AC-003, 028, 034. Baseline `835bc2c`. Chạy HTTPS loopback với dữ liệu tổng hợp trên macOS 26.6 arm64, CPython 3.15.2 và Chromium 159.
+
+- Bốn tab giữ nguyên tài liệu trình duyệt. Hai tab bổ sung dùng biểu mẫu yêu cầu theo tài khoản và lịch sử theo hồ sơ từ các trang hiện có. Nút Quay lại khôi phục đúng tab, còn liên kết tổng giữ đúng kỳ đã chọn.
+- RED có ba lỗi vì tài liệu bị thay khi bấm tab hoặc gửi phản hồi. GREEN và hồi quy giao diện cho kết quả 22/22 đạt, gồm các chiều rộng 320, 390 và 1280 pixel, duyệt yêu cầu, phân trang audit, mất mạng và các trang độc lập. [Kiểm thử Chromium](../../../tests/integration/test_device_report_tabs.py)
+- Kết quả xác nhận luồng web trên dữ liệu Lab. Nghiệm thu Windows Client, reviewer độc lập và triển khai Cloud của thay đổi này còn mở.
+
 ## Phản hồi đến muộn sau khi xóa hoặc mất quyền
 
 **P4 bàn giao · PARTIAL.** T072/T079, T074/T081, T075/T082, T077/T084, T011/T022 và T015/T026. FR/AC-005, 028, 029, 034, 039 và 041. Q4, M02, M11, M12, 2C-26/29, 2D.2-25/27 và 2D.3-16/26. Từ [4fb1a9a](https://github.com/techeback-ctrl/OpenGuard/commit/4fb1a9a85046971680998565d73455721e059d49) trên `codex/ogk-handover-19899db`, ngày 13-12-2026 giờ Việt Nam. macOS 26.6 arm64 25G72, CPython 3.14.5, SQLite 3.54.1, pytest 9.2.0. [Hợp đồng](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#phản-hồi-đến-muộn-sau-khi-xóa-hoặc-mất-quyền) và [kiểm thử](../../../tests/integration/test_child_view_freshness.py).

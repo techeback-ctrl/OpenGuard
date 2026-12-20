@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$page_title | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/assets/reports.css">
-<script src="/ui/assets/reports.js" defer></script>
+<script src="/ui/assets/$script" defer></script>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="$home">OpenGuard Kids</a><span class="role">$role</span></header>
 <main>
 <section class="intro">
 <div class="report-heading"><p class="eyebrow">BÁO CÁO HOẠT ĐỘNG</p><h1>$page_title</h1><p>$description</p>$all_devices</div>
-<nav aria-label="Kỳ báo cáo" class="tabs">$tabs$request_link</nav>
+<nav aria-label="$nav_label" class="tabs"$nav_data>$tabs$request_link</nav>
 </section>
+<p id="report-tab-status" class="notice" role="status" hidden></p>
+<section data-report-view aria-label="Nội dung báo cáo">
 <p id="notice" role="status" aria-live="polite" class="notice">Dữ liệu đã đồng bộ · $freshness</p>
 <div id="report-content">
 <section class="metrics" aria-label="Chỉ số chính">
@@ -32,7 +34,8 @@
 <section class="panel retention"><div><p class="eyebrow">QUYỀN RIÊNG TƯ</p><h2>Lưu trữ tối đa 90 ngày</h2><p>Thời hạn tính từ lúc sự kiện phát sinh, không tính lại khi đồng bộ.</p></div><div><p>Dữ liệu tiếp theo hết hạn</p>$expiry<p>Còn lại: <output id="countdown" data-seconds="$remaining">$countdown</output></p></div></section>
 </div>
 $parent_controls
+</section>
 </main>
-<footer>OpenGuard Kids · $scope · Múi giờ $timezone · Không lưu bản sao báo cáo trong trình duyệt.</footer>
+<footer id="report-footer">OpenGuard Kids · $scope · Múi giờ $timezone · Không lưu bản sao báo cáo trong trình duyệt.</footer>
 </body>
 </html>
