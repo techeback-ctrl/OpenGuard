@@ -22,7 +22,7 @@ def test_icon_failure_disables_visible_scope():
 
 def test_status_does_not_invent_policy_or_network():
     status,policy,reason=status_text(UNAVAILABLE)
-    assert "Không kết nối" in status and "Policy xác nhận: --" in policy
+    assert "Không kết nối" in status and "Phiên bản chính sách đã xác nhận: --" in policy
     assert "chưa sẵn sàng" in policy and "Chưa có" in reason
 
 
@@ -76,3 +76,35 @@ def test_notification_callback_only_restores_current_ready_icon(monkeypatch):
     assert not icon.restore
     icon._message(7,1044,0,514)
     assert icon.restore
+
+
+def test_tray_commands_and_access(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from agent.tray import product
+
+    menu = Mock()
+    monkeypatch.setitem(sys.modules, "tkinter", SimpleNamespace(Menu=Mock(return_value=menu)))
+    status = product.ProductWindow.__new__(product.ProductWindow)
+    status.menu = None
+    status.window, status.child_button, status.dashboard = Mock(), Mock(), Mock()
+    status.icon, status.dashboard_notice, status.closed = Mock(), Mock(), False
+    status.child_button.instate.return_value = False
+    status.show_info = Mock()
+    status.show_menu((17, 25))
+    items = [c.kwargs for c in menu.add_command.call_args_list]
+    assert [i["label"] for i in items] == [
+        "Mở OpenGuard Kids", "Góc của em", "Trạng thái kết nối", "Thông tin phiên bản"]
+    assert items[1]["state"] == "disabled"
+    menu.tk_popup.assert_called_once_with(17, 25)
+    items[0]["command"]()
+    status.window.deiconify.assert_called_once()
+    items[1]["command"]()
+    status.dashboard.open.assert_not_called()
+    status.child_button.instate.return_value = True
+    items[1]["command"]()
+    status.dashboard.open.assert_called_once()
+    items[2]["command"]()
+    items[3]["command"]()
+    assert [c.args for c in status.show_info.call_args_list] == [("connection",), ("version",)]

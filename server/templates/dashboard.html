@@ -2,16 +2,16 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quản lý thiết bị | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
 <script defer src="/ui/dashboard-assets/dashboard.js"></script></head>
-<body><header><a class="brand" href="/ui/parent">OGK · OpenGuard Kids</a><span>Phụ huynh</span></header>
+<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
 <div id="dashboard-paused" class="panel" role="status" hidden>
   <p>Đã ẩn hồ sơ để bảo vệ thông tin gia đình. Khi có mạng, hãy kiểm tra lại phiên trước khi tiếp tục.</p>
   <a href="/ui/parent">Tải lại trang quản lý</a>
 </div>
 <p id="pair-readiness" class="panel" role="status">Đang kiểm tra phiên phụ huynh. Nếu trang chưa hiện, hãy kiểm tra kết nối, bật JavaScript và <a href="/ui/parent">tải lại trang</a>.</p>
 <main id="dashboard" data-csrf="$csrf" data-pair-ready="false" hidden><p class="eyebrow">TRUNG TÂM QUẢN LÝ</p><h1>Thiết bị của gia đình</h1>
-<p>Phiên bản Lab · Dữ liệu từ máy chủ đã xác thực. Không phải xác nhận hiệu lực của hệ điều hành.</p>
+<p>Dữ liệu từ máy chủ đã xác thực. Hãy kiểm tra trên thiết bị để biết giới hạn nào đang có hiệu lực.</p>
 <section class="metrics" aria-label="Tổng quan"><article><span>Hồ sơ trẻ</span><strong>$child_count</strong></article>
-<article><span>Thiết bị</span><strong>$device_count</strong></article><article><span>Trực tuyến theo heartbeat</span><strong>$online_count</strong></article></section>
+<article><span>Thiết bị</span><strong>$device_count</strong></article><article><span>Đã báo trực tuyến</span><strong>$online_count</strong></article></section>
 <div class="toolbar"><a href="/ui/parent">Cập nhật trạng thái</a>$requests_link$account_actions</div>
 $profile_form
 <section id="pair-panel" class="panel" hidden><h2>Ghép nối thiết bị</h2>

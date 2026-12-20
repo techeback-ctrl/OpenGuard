@@ -6,7 +6,7 @@
   const notice=byId("command-notice"), retry=byId("retry-command"), list=byId("command-list");
   const route="/parent/devices/"+encodeURIComponent(root.dataset.device)+"/commands";
   const labels={lock:"Khóa",unlock:"Mở khóa",add15:"+15 phút"};
-  const states={queued:"Chờ ACK",applied:"Agent xác nhận (Lab)",rejected:"Agent từ chối",expired:"Hết hạn"};
+  const states={queued:"Chờ thiết bị phản hồi",applied:"Ứng dụng đã xác nhận",rejected:"Ứng dụng đã từ chối",expired:"Hết hạn"};
   let pending=null,busy=false,reading=false,generation=0,authorized=false;
   function display(model){
     if(model.device_id!==root.dataset.device||!Array.isArray(model.commands))throw new Error("scope");
@@ -23,7 +23,7 @@
         const uncertain=document.createElement("p");uncertain.textContent="Đã gửi, chưa xác minh kết quả. Không tạo lệnh trùng.";row.append(uncertain);
       }
       if(value.receipt){
-        const receipt=document.createElement("p");receipt.textContent="ACK Lab · Khóa thủ công: "+(value.receipt.manual_locked?"Có":"Không")+" · Cộng "+value.receipt.added_sec+" giây.";row.append(receipt);
+        const receipt=document.createElement("p");receipt.textContent="Phản hồi từ ứng dụng · Khóa thủ công: "+(value.receipt.manual_locked?"Có":"Không")+" · Cộng "+value.receipt.added_sec+" giây.";row.append(receipt);
       }
       list.append(row);
     });
@@ -54,7 +54,7 @@
       const receipt=await response.json();
       if(receipt.command_id!==value.command_id||receipt.device_id!==value.device_id)throw new Error("scope");
       if(epoch!==generation)return;
-      pending=null;form.reset();notice.textContent="Lệnh đã được máy chủ ghi nhận; đang kiểm tra ACK.";
+      pending=null;form.reset();notice.textContent="Máy chủ đã nhận lệnh. Đang kiểm tra phản hồi từ thiết bị.";
     }catch(_){
       if(epoch===generation){notice.textContent="Chưa xác minh được kết quả. Chỉ thử lại cùng mã lệnh; không tạo lệnh trùng.";retry.hidden=false;}
     }finally{busy=false;if(epoch===generation)refresh();}

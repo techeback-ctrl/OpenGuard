@@ -84,7 +84,7 @@ def test_parent_report_page(lab, endpoint, device, tmp_path):
     assert code==200 and headers["cache-control"]=="no-store"
     assert "frame-ancestors 'none'" in headers["content-security-policy"]
     assert headers["referrer-policy"]=="no-referrer"
-    assert "OGK" in body and metric(body,"app-duration",180)
+    assert "OpenGuard Kids" in body and metric(body,"app-duration",180)
     assert metric(body,"dns-count",2) and metric(body,"blocked-app-count",1)
     assert metric(body,"blocked-domain-count",1)
     assert "notepad.exe" in body and "school.test" in body and "game.exe" in body
@@ -145,7 +145,7 @@ def test_deletion_ui_pending_then_confirmed(lab, endpoint, device, tmp_path):
     assert read_page(endpoint,parent+"/delete",SESSION,payload)[0]==303
     assert read_page(endpoint,parent+"/delete",SESSION,payload)[0]==303
     body = read_page(endpoint,parent)[2]
-    assert 'data-status="agent_pending"' in body and "Chờ ACK" in body
+    assert 'data-status="agent_pending"' in body and "Chờ thiết bị xác nhận" in body
     assert metric(body,"app-duration",0) and "notepad.exe" not in body
     assert device["device_id"] in body and counts(lab)==(0,0,0)
     child = read_page(endpoint,"/ui/child/reports/day",CHILD_SESSION)[2]
@@ -153,7 +153,7 @@ def test_deletion_ui_pending_then_confirmed(lab, endpoint, device, tmp_path):
     outbox = queue(tmp_path,device)
     assert EventSync(transport,outbox).tick(device["access_token"])=="empty"
     body = read_page(endpoint,parent)[2]
-    assert 'data-status="confirmed"' in body and "Chờ ACK" not in body
+    assert 'data-status="confirmed"' in body and "Chờ thiết bị xác nhận" not in body
     assert json.loads(read_page(endpoint,parent_api(device))[2])["generation"]==1
 
 

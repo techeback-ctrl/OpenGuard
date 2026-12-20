@@ -88,9 +88,17 @@ internal static class RuntimePack {
         return path;
     }
 
+    private static Stream ArchiveSource() {
+#if CLOUD_SETUP
+        return CloudPackage.Open("runtime.zip");
+#else
+        return new FileStream(Companion(), FileMode.Open, FileAccess.Read, FileShare.Read);
+#endif
+    }
+
     private static void WithArchive(Action<ZipArchive,Dictionary<string,string>> action) {
         if (BuildInfo.RuntimeSha256.Length != 64) throw new IOException("Runtime was not bound to setup.");
-        using (var stream = new FileStream(Companion(), FileMode.Open, FileAccess.Read, FileShare.Read)) {
+        using (var stream = ArchiveSource()) {
             if (stream.Length <= 0 || stream.Length > Limit || Hash(stream) != BuildInfo.RuntimeSha256)
                 throw new IOException("Runtime digest mismatch.");
             stream.Position = 0;
@@ -177,6 +185,16 @@ internal static class RuntimePack {
     internal static void Check(string root) {
         WithArchive((zip,files) => VerifyTree(root,files));
     }
+
+#if CLOUD_SETUP
+    internal static void RemoveCloudUser(string root) {
+        string scoped = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                     "OpenGuardKidsCloudLab", "python");
+        if (root != scoped || Directory.Exists(Path.Combine(Path.GetDirectoryName(root), "View")))
+            throw new IOException("Remove the verified Cloud UI first.");
+        WithArchive((zip,files) => DeleteVerified(root,files));
+    }
+#endif
 
     internal static string UserPython() {
         if (Directory.Exists(UserRoot)) Check(UserRoot);

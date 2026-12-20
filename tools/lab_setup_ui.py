@@ -17,16 +17,16 @@ class SetupWindow:
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future = self.ui = None
         self.active_view = self.pending_view = None
-        window.title("OpenGuard Kids · Cài đặt giao diện Lab")
+        window.title("OpenGuard Kids · Cài đặt giao diện")
         pane = ttk.Frame(window, padding=24)
         pane.pack(fill="both", expand=True)
         ttk.Label(pane, text="OpenGuard Kids", font=("Segoe UI", 18, "bold")).pack(anchor="w")
-        intro = ("Gói ngoại tuyến cho Windows 10/11 x64 trong phòng thực hành được phép. "
+        intro = ("Gói ngoại tuyến cho Windows 10/11 x64. "
                  "Chỉ cài giao diện cho tài khoản hiện tại. Dịch vụ quản lý cần được chuẩn bị riêng. "
                  "Trình cài không chỉnh DNS, tường lửa hoặc cài dịch vụ.")
         ttk.Label(pane, text=intro, wraplength=460).pack(anchor="w", pady=10)
         ttk.Label(pane, text="Thư mục riêng trong LocalAppData · OpenGuardKidsLabUI").pack(anchor="w")
-        ttk.Label(pane, text="Tên dịch vụ Lab đã được cấp (chỉ cần khi mở giao diện)").pack(anchor="w", pady=(18,4))
+        ttk.Label(pane, text="Tên dịch vụ đã được cấp (chỉ cần khi mở giao diện)").pack(anchor="w", pady=(18,4))
         self.service = ttk.Entry(pane, width=50)
         self.service.pack(fill="x")
         actions = ttk.Frame(pane)
@@ -37,10 +37,10 @@ class SetupWindow:
             button = ttk.Button(actions, text=label, command=lambda op=action:self.start(op))
             button.pack(side="left", padx=(0,6))
             self.buttons.append(button)
-        compare = ttk.Button(pane, text="Đối chiếu Server ngoại tuyến", command=lambda: self.start("server"))
+        compare = ttk.Button(pane, text="Đối chiếu máy chủ ngoại tuyến", command=lambda: self.start("server"))
         compare.pack(anchor="w", pady=(0, 10))
         self.buttons.append(compare)
-        self.notice = ttk.Label(pane, text="Sau khi cài, có thể đối chiếu Server trước khi ghép máy.", wraplength=460)
+        self.notice = ttk.Label(pane, text="Sau khi cài, có thể đối chiếu máy chủ trước khi ghép máy.", wraplength=460)
         self.notice.pack(anchor="w", fill="x")
         window.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -53,12 +53,12 @@ class SetupWindow:
             message = ("Giao diện đang mở. Hãy kiểm tra cửa sổ Trạng thái." if operation == "open"
                        else "Hãy đóng cửa sổ Trạng thái và Góc của em trước khi tiếp tục.")
             if getattr(self, "active_view", None) == "server":
-                message = "Hãy đóng cửa sổ Đối chiếu Server trước khi tiếp tục."
+                message = "Hãy đóng cửa sổ Đối chiếu máy chủ trước khi tiếp tục."
             self.notice.configure(text=message)
             return
         name = self.service.get().strip() if operation == "open" else ""
         if operation == "open" and not core.SERVICE.fullmatch(name):
-            self.notice.configure(text="Hãy nhập đúng tên dịch vụ Lab được cấp, bắt đầu bằng OpenGuardKidsLab.")
+            self.notice.configure(text="Hãy nhập đúng tên dịch vụ được cấp, bắt đầu bằng OpenGuardKidsLab.")
             return
         if operation == "remove":
             if not messagebox.askyesno("Gỡ giao diện", "Đã đóng mọi cửa sổ OpenGuard Kids? "
@@ -92,7 +92,7 @@ class SetupWindow:
                     "kiểm tra thuộc tính tệp trước khi thử lại.")
         except core.PartialRemovalError:
             text = ("Việc gỡ giao diện chưa hoàn tất. Một số tệp đã bị xóa. Giữ nguyên phần còn lại "
-                    "và nhờ quản trị viên Lab kiểm tra trước khi cài hoặc gỡ tiếp.")
+                    "và nhờ quản trị viên kiểm tra trước khi cài hoặc gỡ tiếp.")
         except (BlockingIOError, PermissionError):
             text = ("Tệp đang được sử dụng hoặc thiếu quyền truy cập. Đóng Trạng thái và Góc của em "
                     "ở mọi phiên, rồi thử lại bằng tài khoản đã cài.")
@@ -120,7 +120,7 @@ class SetupWindow:
 
     def view_error(self):
         if self.active_view == "server":
-            return "Không mở được Đối chiếu Server. Kiểm tra bản cài và tài khoản Standard User."
+            return "Không mở được Đối chiếu máy chủ. Kiểm tra bản cài và tài khoản Standard User."
         return "Không mở được Trạng thái. Kiểm tra bản cài, tài khoản và tên dịch vụ."
 
     def check_start(self, process):
@@ -142,7 +142,7 @@ def operate(root, data, action, name):
         core.check_runtime(root, trusted=data)
         return "Tệp và thư viện hợp lệ. Chưa kiểm tra kết nối dịch vụ.", None
     if action == "server":
-        return "Đã yêu cầu mở Đối chiếu Server. Chưa kiểm tra kết nối.", core.launch_server_check(root, trusted=data)
+        return "Đã yêu cầu mở Đối chiếu máy chủ. Chưa kiểm tra kết nối.", core.launch_server_check(root, trusted=data)
     if action == "open":
         return "Đã gửi yêu cầu mở. Kiểm tra kết nối trong cửa sổ Trạng thái.", core.launch(root, name, trusted=data)
     if action == "remove":

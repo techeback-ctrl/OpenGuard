@@ -1,5 +1,13 @@
 # Evidence ledger — OpenGuard Kids
 
+## T086 · Web và Windows
+
+[Rà soát câu chữ và kiểm tra giao diện ngày 20/12/2026](ui-wording/README.md). Còn một lỗi kiểm thử phân quyền tái hiện trên bản nền.
+
+## Windows 11 · Bộ cài Railway Lab
+
+[Biên bản đóng gói và giới hạn kiểm thử](railway-installer/README.md) · T009/T020, T010/T021, T014/T025 và T086 · FR/AC-008, 009, 038, 042. [Hướng dẫn cài đặt và gỡ](../release/railway-installer.md). Chưa đóng nghiệm thu C01–C14.
+
 ## Final acceptance execution from 4fd422e
 
 [Exact local Git checkout, recovered r33 UI kit, locked local tests and new CI](final-acceptance-ci/README.md). Verified 341 selected local tests, SCM hosted 6/6, source/toolchain/package artifacts; corrected synthetic resolver under the unchanged socket guard. Current final Linux/native CI pending; native Client, Core host/installer and independent release gates OPEN.

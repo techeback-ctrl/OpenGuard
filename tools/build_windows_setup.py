@@ -31,7 +31,7 @@ def compile_setup(delivery, expected, revision, output, compiler, work, runtime=
                     '}\n', encoding="ascii")
     if Path(output).exists():
         raise FileExistsError("setup already exists")
-    command = [str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
+    command = [str(compiler), "/nologo", "/codepage:65001", "/target:winexe", "/platform:x64", "/optimize+",
                "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
                "/reference:System.IO.Compression.dll", "/reference:System.IO.Compression.FileSystem.dll",
                "/win32manifest:"+str(ROOT/"tools/release/Setup.manifest"),

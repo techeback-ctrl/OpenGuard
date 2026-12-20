@@ -7,9 +7,9 @@ from server.report_views import ROOT,esc,date_time
 from shared.requests import UNVERIFIED_GRANT, EXTRA_CTA, DOMAIN_CTA, MAX_PAGE
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
-EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận cộng 15 phút (Lab)",
-        "rejected":"Agent từ chối lệnh","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
-        "published":"Policy đã xuất bản; chưa xác nhận Agent áp dụng","superseded":"Policy đã được thay thế bởi revision mới"}
+EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã xác nhận cộng 15 phút",
+        "rejected":"Ứng dụng đã từ chối lệnh","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
+        "published":"Đã xuất bản chính sách. Chưa xác nhận áp dụng","superseded":"Chính sách đã được thay thế bởi phiên bản mới"}
 
 
 def hidden(name,value):
@@ -46,11 +46,11 @@ def parent_actions(row,csrf):
         if action=="grant" and row["kind"]=="extra_time":
             text="Xác nhận cộng đúng 15 phút cho thiết bị này"
         if action=="grant" and row["kind"]=="mistaken_block":
-            text=f"Xác nhận chỉ sửa rule chặn tương ứng ở revision {version}"
+            text=f"Xác nhận chỉ sửa quy tắc chặn tương ứng ở phiên bản {version}"
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
-    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem policy và SHA-256 của rule ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
+    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem chính sách và mã SHA-256 của quy tắc ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
     return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 

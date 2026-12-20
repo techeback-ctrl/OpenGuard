@@ -21,9 +21,10 @@ class ProductWindow:
 
         self.window,self.clients=window,clients
         window.title("OpenGuard Kids - Trạng thái")
-        window.geometry("660x560")
+        window.geometry("680x650")
         window.minsize(420,480)
         self.startup = StartupNotice(window)
+        self.menu = self.info = None
         self.icon=NotificationIcon()
         self.quota,self.job=None,None
         self.dashboard=dashboard
@@ -33,7 +34,7 @@ class ProductWindow:
         self.icon_notice=ttk.Label(window,wraplength=560)
         self.icon_notice.pack(fill="x",padx=12)
         self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
-        self.child_button.pack(pady=8)
+        # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
         self.dashboard_notice.pack(anchor="w",padx=12)
         window.protocol("WM_DELETE_WINDOW",self.close)
@@ -43,12 +44,18 @@ class ProductWindow:
     def on_state(self,model):
         if not hasattr(self,"child_button") or self.closed:
             return
+        if self.info is not None:
+            self.info.refresh(model)
         running=model["runtime"]=="running" and model["paired"]
         self.startup.show(running)
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
         self.dashboard.bind_device(model["device_id"] if allowed else None)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
+        if allowed and not self.child_button.winfo_manager():
+            self.child_button.pack(pady=8, before=self.dashboard_notice)
+        elif not allowed:
+            self.child_button.pack_forget()
         if running and self.quota is None:
             sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon,self.startup)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,
@@ -71,14 +78,54 @@ class ProductWindow:
         message="" if self.dashboard.open() else "Chưa mở được Góc của em. Vui lòng thử lại."
         self.dashboard_notice.configure(text=message)
 
+    def restore(self):
+        if not self.closed:
+            self.window.deiconify()
+            self.window.lift()
+
+    def show_info(self, kind):
+        from agent.tray.tray_info import TrayInfo
+
+        if self.closed:
+            return
+        if self.info is not None and self.info.window.winfo_exists():
+            if self.info.kind == kind:
+                self.info.window.deiconify()
+                self.info.window.lift()
+                return
+            self.info.window.destroy()
+        self.info = TrayInfo(self.window, kind, self.setup.model)
+
+    def show_menu(self, point):
+        import tkinter as tk
+
+        if self.closed:
+            return
+        if self.menu is not None:
+            self.menu.destroy()
+        self.menu = tk.Menu(self.window, tearoff=False)
+        self.menu.add_command(label="Mở OpenGuard Kids", command=self.restore)
+        self.menu.add_command(label="Góc của em", command=self.open_child,
+                              state="normal" if child_enabled(self.child_button) else "disabled")
+        self.menu.add_command(label="Trạng thái kết nối", command=lambda: self.show_info("connection"))
+        self.menu.add_command(label="Thông tin phiên bản", command=lambda: self.show_info("version"))
+        try:
+            self.menu.tk_popup(*point)
+        finally:
+            self.menu.grab_release()
+
     def tick(self):
         if self.closed:
             return
         if self.dashboard.reap() not in (None,0):
             self.dashboard_notice.configure(text="Góc của em đã dừng. Bạn có thể mở lại.")
         if self.icon.poll():
-            self.window.deiconify()
-            self.window.lift()
+            self.restore()
+        point = self.icon.take_menu()
+        if isinstance(point, tuple):
+            self.show_menu(point)
+            if self.closed:
+                return
         if self.icon.stopped:
             message = "Đã dừng quản lý. Hãy hiện biểu tượng OGK trên thanh tác vụ rồi mở lại Trạng thái."
         elif not self.icon.ready:
@@ -102,6 +149,10 @@ class ProductWindow:
             quota.dispose()
         self.icon.close()
         if destroy_widgets:
+            if self.menu is not None:
+                self.menu.destroy()
+            if self.info is not None and self.info.window.winfo_exists():
+                self.info.window.destroy()
             for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice):
                 widget.destroy()
             if quota is not None:

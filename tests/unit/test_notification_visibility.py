@@ -37,6 +37,7 @@ class Desktop:
 @pytest.fixture
 def desktop(monkeypatch):
     state = Desktop()
+    monkeypatch.setattr(ui, "create_icon", lambda: 372)
     guidll = Mock()
     guidll.Shell_NotifyIconGetRect.side_effect = state.rect
     monkeypatch.setattr(ctypes, "windll", SimpleNamespace(shell32=guidll), raising=False)
@@ -306,3 +307,29 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     status.tick()
     assert "Đã dừng" in status.icon_notice.configure.call_args.kwargs["text"]
     status.window.lift.assert_not_called()
+
+
+def test_tray_uses_owned_shield_and_releases_it_once(desktop):
+    icon = ui.NotificationIcon()
+    desktop.gui.LoadIcon.assert_not_called()
+    assert icon.icon == 372
+    assert desktop.gui.Shell_NotifyIcon.call_args.args[1][-1] == "OpenGuard Kids"
+    icon.close()
+    icon.close()
+    desktop.gui.DestroyIcon.assert_called_once_with(372)
+
+
+def test_right_click_is_separate_from_restore_and_scoped(desktop):
+    icon = ui.NotificationIcon()
+    desktop.gui.GetCursorPos.return_value = (96, 57)
+    icon._message(42, 1044, 0, 517)
+    assert icon.take_menu() is None
+    icon._message(icon.hwnd, 1044, 0, 517)
+    assert not icon.poll()
+    assert icon.take_menu() == (96, 57)
+    assert icon.take_menu() is None
+    icon._message(icon.hwnd, 1044, 0, 514)
+    assert icon.poll() and icon.take_menu() is None
+    icon._message(icon.hwnd, 1044, 0, 517)
+    icon._lost()
+    assert icon.take_menu() is None

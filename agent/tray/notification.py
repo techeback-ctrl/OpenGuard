@@ -4,6 +4,8 @@ from ctypes import wintypes
 import time
 import uuid
 
+from agent.tray.brand import create_icon
+
 RETRY_SECONDS = 2
 
 
@@ -43,6 +45,7 @@ def on_taskbar(gui, shell, bounds):
 class NotificationIcon:
     def __init__(self):
         self.ready,self.restore,self.hwnd,self.atom=False,False,None,None
+        self.icon = self.menu_position = None
         self.name="OGKStatus-"+uuid.uuid4().hex
         self.shell, self.registered = None, False
         self.stopped, self.retried, self.deadline = False, False, None
@@ -50,7 +53,6 @@ class NotificationIcon:
 
     def _create(self):
         import win32api
-        import win32con
         import win32gui
 
         self.instance=win32api.GetModuleHandle(None)
@@ -62,7 +64,7 @@ class NotificationIcon:
         try:
             self.atom=win32gui.RegisterClass(cls)
             self.hwnd=win32gui.CreateWindow(self.atom,"OGK Status",0,0,0,0,0,0,0,self.instance,None)
-            self.icon=win32gui.LoadIcon(0,win32con.IDI_APPLICATION)
+            self.icon = create_icon()
             self._add()
             self._validate()
         except Exception:
@@ -81,18 +83,20 @@ class NotificationIcon:
                 return
             value=win32gui.Shell_NotifyIcon(win32gui.NIM_ADD,
                 (self.hwnd,0,win32gui.NIF_ICON|win32gui.NIF_MESSAGE|win32gui.NIF_TIP,
-                 win32con.WM_USER+20,self.icon,"OpenGuard Kids - mo cua so trang thai"))
+                 win32con.WM_USER+20,self.icon,"OpenGuard Kids"))
             self.registered = value is None or bool(value)
         except Exception:
             self.registered = False
 
     def _lost(self):
+        self.menu_position = None
         self.ready, self.restore = False, False
         if self.deadline is None:
             self.deadline = time.monotonic() + RETRY_SECONDS
         return False
 
     def _stop(self):
+        self.menu_position = None
         self.ready, self.restore, self.stopped = False, False, True
         return False
 
@@ -124,11 +128,17 @@ class NotificationIcon:
                 self._lost()
             return 0
         if message==win32con.WM_USER+20:
-            if (hwnd==self.hwnd and self.ready
-                    and lparam in (win32con.WM_LBUTTONUP,win32con.WM_LBUTTONDBLCLK,win32con.WM_RBUTTONUP)):
-                self.restore=True
+            if hwnd == self.hwnd and self.ready and wparam == 0:
+                if lparam == win32con.WM_RBUTTONUP:
+                    self.menu_position = win32gui.GetCursorPos()
+                elif lparam in (win32con.WM_LBUTTONUP, win32con.WM_LBUTTONDBLCLK):
+                    self.restore = True
             return 0
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)
+
+    def take_menu(self):
+        point, self.menu_position = self.menu_position, None
+        return point if self.ready and not self.stopped else None
 
     def poll(self):
         if self.hwnd is None or self.stopped:
@@ -172,6 +182,12 @@ class NotificationIcon:
             except Exception:
                 pass
             self.hwnd=None
+        if self.icon is not None:
+            try:
+                win32gui.DestroyIcon(self.icon)
+            except Exception:
+                pass
+            self.icon = None
         if self.atom is not None:
             try:
                 win32gui.UnregisterClass(self.name,self.instance)

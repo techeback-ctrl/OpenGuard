@@ -27,7 +27,7 @@ def result(service,role,session,code):
     if code==403:
         return reply(status=403)
     message={400:"Yêu cầu không hợp lệ. Kiểm tra tên ứng dụng hoặc tên miền.",
-             409:"Yêu cầu hoặc policy đã thay đổi, rule không khớp chính xác hoặc thiết bị không còn hợp lệ. Hãy xem lại.",
+             409:"Yêu cầu hoặc chính sách đã thay đổi, quy tắc không khớp chính xác hoặc thiết bị không còn hợp lệ. Hãy xem lại.",
              429:"Đã có quá nhiều yêu cầu chờ duyệt."}.get(code,"Chưa xác minh được kết quả. Kiểm tra danh sách trước khi gửi lại.")
     return page(service,role,session,code,message)
 

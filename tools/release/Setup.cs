@@ -47,25 +47,25 @@ internal static class Setup {
 
     private static int OpenUi(byte[] data) {
         if (!StandardUser()) {
-            MessageBox.Show("Open this installer as the authorized Standard User, not as Administrator.",
+            MessageBox.Show("Mở bộ cài bằng tài khoản Windows tiêu chuẩn đã được cấp quyền. Không chạy với quyền quản trị viên.",
                             "OpenGuard Kids", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 2;
         }
         if (BuildInfo.RuntimeSha256.Length == 64) {
-            MessageBox.Show("OpenGuard Kids Lab - source " + BuildInfo.Revision.Substring(0, 12) +
-                "\n\nThe supplied offline Python runtime will be verified and prepared for your user." +
-                "\nCore must have been prepared by the Lab administrator. No elevation or automatic management.",
-                "OpenGuard Kids Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("OpenGuard Kids · Phiên bản " + BuildInfo.Revision.Substring(0, 12) +
+                "\n\nBộ cài sẽ kiểm tra và chuẩn bị Python ngoại tuyến cho tài khoản của bạn." +
+                "\nQuản trị viên cần chuẩn bị dịch vụ Core trước. Bộ cài không nâng quyền hoặc tự bật quản lý.",
+                "Cài đặt OpenGuard Kids", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return Launch(RuntimePack.UserPython(), data);
         }
-        MessageBox.Show("OpenGuard Kids Lab - source " + BuildInfo.Revision.Substring(0, 12) +
-            "\n\nSelect an existing local CPython 3.13 x64 python.exe with Tcl/Tk, venv and pip." +
-            "\nThis installer installs or removes only the current user's UI. " +
-            "Core Service must be installed separately by the Lab administrator.",
-            "OpenGuard Kids Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show("OpenGuard Kids · Phiên bản " + BuildInfo.Revision.Substring(0, 12) +
+            "\n\nChọn tệp python.exe của CPython 3.13 x64 trên máy có Tcl/Tk, venv và pip." +
+            "\nBộ cài chỉ cài hoặc gỡ giao diện cho tài khoản hiện tại. " +
+            "Quản trị viên cần cài riêng dịch vụ Core.",
+            "Cài đặt OpenGuard Kids", MessageBoxButtons.OK, MessageBoxIcon.Information);
         using (var picker = new OpenFileDialog()) {
-            picker.Title = "Choose Python 3.13 x64";
-            picker.Filter = "Python interpreter (python.exe)|python.exe";
+            picker.Title = "Chọn Python 3.13 x64";
+            picker.Filter = "Trình thông dịch Python (python.exe)|python.exe";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
             if (picker.ShowDialog() != DialogResult.OK) return 0;
@@ -129,7 +129,7 @@ internal static class Setup {
             return OpenUi(data);
         } catch (Exception) {
             if (args.Length == 0)
-                MessageBox.Show("Setup could not be verified or started. Check the supplied package and Python.",
+                MessageBox.Show("Không thể xác minh hoặc khởi động bộ cài. Hãy kiểm tra gói cài đặt và Python.",
                                 "OpenGuard Kids", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 2;
         }
