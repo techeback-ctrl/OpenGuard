@@ -1,5 +1,5 @@
 "use strict";
-(() => {
+{
   const nav = document.querySelector("[data-device-report-tabs]");
   const panel = document.querySelector("[data-report-view]");
   const notice = document.getElementById("report-tab-status");
@@ -203,4 +203,4 @@
   loadedAt = performance.now();
   if (selection().tab !== period()) load();
   else refreshTimer = setTimeout(refresh, lifetime(panel));
-})();
+}

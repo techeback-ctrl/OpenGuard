@@ -34,6 +34,9 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
         if not safe(request):
             return reply(status=403)
         session = request.cookies.get("session")
+        tokens = request.headers.getlist("x-csrf-token")
+        if tokens and (len(tokens) != 1 or not valid_session_csrf(enrollment, session, tokens[0])):
+            return reply(status=403)
         profiles = getattr(app.state, "profiles_enabled", False)
         code,value = dashboard.snapshot(session, labels=profiles)
         if code!=200:
@@ -54,7 +57,8 @@ def register_dashboard_assets(app):
     async def asset(request: Request,name: str):
         media = {"dashboard.css":"text/css","dashboard.js":"application/javascript",
                  "policy_editor.js":"application/javascript","command_dashboard.js":"application/javascript",
-                 "requests.js":"application/javascript"}.get(name)
+                 "requests.js":"application/javascript","dashboard_live.js":"application/javascript",
+                 "dashboard_notices.js":"application/javascript"}.get(name)
         if not safe(request) or media is None:
             return reply(status=404)
         return Response((ROOT/"static"/name).read_text(encoding="utf-8"),media_type=media,headers=HEADERS)

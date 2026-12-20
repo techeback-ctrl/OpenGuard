@@ -48,3 +48,16 @@ summary{cursor:pointer;font-weight:650}.slots{display:grid;grid-template-columns
 .login-shell{max-width:520px;padding-top:42px}.login-shell button{width:100%;margin-top:8px}#login-message:not(:empty){padding:10px;background:#fff0d2;border-left:4px solid #a56716;border-radius:4px}.account-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.account-actions form{margin:0}.account-actions button{background:white;color:#146b70}
 
 .request-card[data-status=granted] .status{background:#e1f3e9;color:#175d3e}.request-card[data-status=denied] .status{background:#f9e6e6;color:#9c3333}.request-actions form{border:1px solid #d4e4e7;padding:10px;border-radius:8px}.request-actions form[data-decision=deny] button{background:white;color:#146b70}#request-notice:not(:empty){padding:10px;background:#e3eef0;border-left:4px solid #146b70;border-radius:4px}
+
+.dashboard-header-actions{display:flex;align-items:center;gap:12px}
+#heartbeat-refresh{font-variant-numeric:tabular-nums}
+.notification-bell{position:relative;border:0;padding:0;margin:0}
+.notification-bell summary{position:relative;display:grid;place-items:center;width:44px;height:44px;list-style:none;border:1px solid #78a0ac;border-radius:8px}
+.notification-bell summary::-webkit-details-marker{display:none}
+.bell-symbol{position:relative;width:15px;height:15px;border:2px solid currentColor;border-radius:9px 9px 3px 3px}
+.bell-symbol::after{content:"";position:absolute;left:4px;bottom:-6px;width:4px;height:3px;border-radius:0 0 4px 4px;background:currentColor}
+.unread-badge{position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 4px;border:2px solid #103743;border-radius:12px;background:#a32935;color:#fff;text-align:center;font-size:.7rem;font-weight:750}
+.notification-menu{position:absolute;z-index:2;inset-inline-end:0;top:calc(100% + 8px);width:min(22rem,calc(100vw - 2rem));padding:16px;border:1px solid #d4e4e7;border-radius:12px;background:#fff;color:#18333e;box-shadow:0 10px 28px #10374326}
+.notification-menu ul{padding:0;margin:0 0 12px;list-style:none;max-height:min(50vh,20rem);overflow:auto}
+.notification-menu li{padding:8px 0;border-bottom:1px solid #d4e4e7;overflow-wrap:anywhere}
+.notification-menu small{display:block;color:#526c76}

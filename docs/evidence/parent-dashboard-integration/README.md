@@ -2,6 +2,15 @@
 
 Baseline 03d6cd0 (465 Linux / 269 Windows / 5 SCM PASS). Hosted network closure committed [1d7156c](https://github.com/techeback-ctrl/OpenGuard/commit/1d7156c16b237356686b8c97105309dc11915768); Windows client acceptance moved to [T086/T087](../final-product-acceptance.md), not waived.
 
+## Làm mới nền và thông báo yêu cầu
+
+**20/12/2026 · Lab cục bộ.** T054/T062 và T061/T069, FR/AC-003 và 043. Baseline `2a0ebea`. Chạy HTTPS loopback, SQLite và Chromium 159 trên macOS 26.6 arm64 với dữ liệu tổng hợp.
+
+- Dashboard tự làm mới sau mỗi 15 giây, đối chiếu mã phiên hiện có. Ca trình duyệt cập nhật trạng thái của thiết bị và bộ đếm khi bảng ghép nối đang mở. Focus và dấu xác nhận đồng ý được giữ.
+- Chuông mở danh sách có phạm vi phụ huynh. Lượt mở chỉ đánh dấu các yêu cầu được hiển thị. Ca kiểm tra đi qua tải lại, mất mạng, phiên trẻ, khác chủ và số chưa đọc vượt số mục được hiển thị. Dấu đọc được giữ trong RAM của Server đến khi yêu cầu hết hạn hoặc Server khởi động lại. [Kiểm kê](../../../PRIVACY.md#runtime-supplement--childrequest-2026-12-12-lab-candidate)
+- RED có hai lỗi ở phần liên kết cập nhật và nút thông báo. Lượt Chromium cuối đạt 30/30, gồm cả hồi quy phiên, ghép nối, báo cáo và phân quyền yêu cầu. [Kiểm thử](../../../tests/integration/test_dashboard_live.py)
+- Hồi quy API và dữ liệu đạt 40, một ca được bỏ qua khi chạy nhóm thiếu Chromium và đã đạt trong nhóm trình duyệt. Ca `test_profile_and_audit_commit_together` lỗi trên baseline `835bc2c` do fixture đổi vai trò sang admin và gặp ràng buộc bất biến. Ca này được loại khỏi lượt hồi quy API sau khi đối chiếu baseline. Nghiệm thu Windows Client và triển khai Railway của thay đổi này còn mở.
+
 ## Implemented increments (new regression results require exact-source CI)
 
 - [077b163](https://github.com/techeback-ctrl/OpenGuard/commit/077b163c0a523f39feb7d880c5acb7074391c7e9): HTTPS parent dashboard, ownership at query, current heartbeat presence, per-device published version, consented one-time pairing from the browser. No device token, fingerprint or password exposure; preexisting valid parent session required. No inferred quota balance or device-applied policy revision.

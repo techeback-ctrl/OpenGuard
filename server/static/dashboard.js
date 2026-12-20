@@ -1,7 +1,6 @@
 "use strict";
-(() => {
+{
   const root = document.getElementById("dashboard");
-  if (!root) return;
   const panel = document.getElementById("pair-panel");
   const target = document.getElementById("pair-target");
   const consent = document.getElementById("pair-consent");
@@ -9,14 +8,12 @@
   const submit = document.getElementById("pair-submit");
   const close = document.getElementById("pair-close");
   const readiness = document.getElementById("pair-readiness");
-  const buttons = [...root.querySelectorAll("[data-pair-child]")];
-  const revocations = [...root.querySelectorAll("details.revoke")];
-  if (!panel || !target || !consent || !result || !submit || !close || !readiness) return;
+  const buttons = () => root.querySelectorAll("[data-pair-child]");
 
   let child = null, busy = false, ready = false, retired = false, epoch = 0, timer;
   function controls() {
     const usable = ready && !root.hidden && !busy;
-    buttons.forEach(button => { button.disabled = !usable; });
+    buttons().forEach(button => { button.disabled = !usable; });
     submit.disabled = !usable || panel.hidden || !child || !consent.checked;
   }
   function showResult(state, message = "") {
@@ -34,21 +31,21 @@
     controls();
   }
   function clearRevocations(except = null) {
-    revocations.forEach(section => {
+    root.querySelectorAll("details.revoke").forEach(section => {
       if (section === except) return;
       section.open = false;
       section.querySelector("form").reset();
     });
   }
-  revocations.forEach(section => {
-    section.addEventListener("toggle", () => {
-      if (!section.open) section.querySelector("form").reset();
-      else {
-        clearRevocations(section);
-        clear();
-      }
-    });
-  });
+  root.addEventListener("toggle", event => {
+    const section = event.target;
+    if (!section.matches("details.revoke")) return;
+    if (!section.open) section.querySelector("form").reset();
+    else {
+      clearRevocations(section);
+      clear();
+    }
+  }, true);
   function selectChild(button) {
     if (!ready || root.hidden || busy || button.disabled) return;
     clearRevocations();
@@ -114,10 +111,9 @@
       input.value = input.defaultValue = "";
     });
     root.querySelectorAll("[data-profile-label],.identifier").forEach(node => { node.textContent = ""; });
-    buttons.length = 0;
-    revocations.length = 0;
     root.replaceChildren();
     document.getElementById("dashboard-paused").hidden = false;
+    root.dispatchEvent(new Event("dashboard-suspended"));
   }
   let refreshing = false;
   function resume() {
@@ -127,7 +123,15 @@
     location.replace("/ui/parent");
   }
 
-  buttons.forEach(button => button.addEventListener("click", () => selectChild(button)));
+  root.addEventListener("click", event => {
+    const button = event.target.closest("[data-pair-child]");
+    if (button) selectChild(button);
+  });
+  root.addEventListener("dashboard-updated", () => {
+    if (child && !Array.from(buttons()).some(button => button.dataset.pairChild === child)) clear();
+    else controls();
+  });
+  root.addEventListener("dashboard-denied", suspend);
   close.addEventListener("click", clear);
   consent.addEventListener("change", controls);
   submit.addEventListener("click", issue);
@@ -159,6 +163,7 @@
     controls();
     readiness.hidden = true;
     root.dataset.pairReady = "true";
+    root.dispatchEvent(new Event("dashboard-ready"));
   }
   initialize();
-})();
+}

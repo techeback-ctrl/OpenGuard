@@ -2,9 +2,12 @@
 from fastapi import Request
 from starlette.concurrency import run_in_threadpool
 
+from server.auth_forms import same_origin
+from server.auth_ui import valid_session_csrf
 from server.device_api import bearer,read_object
 from server.enrollment_api import reply
 from server.report_ui import safe
+from server.request_notices import RequestNotices, valid_seen
 from shared.requests import valid_page
 
 
@@ -30,6 +33,31 @@ def register_requests(app,service):
     register_child_routes(app,service)
     register_parent_routes(app,service)
     register_device_routes(app,service)
+    register_notices(app,service)
+
+
+def register_notices(app, service):
+    notices = RequestNotices(service)
+
+    def authorized(request):
+        return safe(request) and valid_session_csrf(service.enrollment, session(request), csrf(request))
+
+    @app.get("/parent/requests/notifications")
+    async def dashboard_notices(request: Request):
+        if not authorized(request):
+            return reply(status=403)
+        code, value = await run_in_threadpool(notices.snapshot, session(request))
+        return reply(value, code)
+
+    @app.post("/parent/requests/notifications/seen")
+    async def seen(request: Request):
+        if not authorized(request) or not same_origin(request):
+            return reply(status=403)
+        data = await read_object(request)
+        if not valid_seen(data):
+            return reply(status=400)
+        code, value = await run_in_threadpool(notices.snapshot, session(request), data["request_ids"])
+        return reply(value, code)
 
 
 def register_child_routes(app,service):

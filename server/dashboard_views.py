@@ -39,11 +39,11 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
         revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
     return (f'<article class="device" data-device="{ident}"><div><strong>Thiết bị Windows</strong>'
             f'<p class="identifier">{ident}</p></div>'
-            f'<span class="status {esc(status)}">{PRESENCE[status]}</span>'
-            f'<p>Chính sách đã xuất bản: <b>{device["published_version"]}</b></p>'
-            f'<p class="muted">{esc(last_seen(device["last_seen"]))}</p>'
+            f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span>'
+            f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
+            f'<p class="muted" data-device-seen>{esc(last_seen(device["last_seen"]))}</p>'
             '<p class="muted">Tín hiệu kết nối không cho biết chính sách đã được áp dụng hay còn bao nhiêu thời gian.</p>'
-            +report+policy+remote+revoke+'</article>')
+            '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
 
 
 def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
@@ -59,7 +59,7 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
     title = f'<h2>Hồ sơ {ident}</h2>'
     if "alias" in child:
         title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><p class="identifier">Mã hồ sơ {ident}</p>'
-    return (f'<section class="panel">{title}<div class="toolbar">{report}'
+    return (f'<section class="panel" data-dashboard-child="{ident}">{title}<div class="toolbar">{report}'
             f'<button type="button" data-pair-child="{ident}" disabled>Tạo mã ghép nối</button></div>'
             f'<div class="devices">{devices}</div></section>')
 
@@ -74,9 +74,10 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     children = model["children"]
     devices = [d for child in children for d in child["devices"]]
     revoke_csrf = csrf if profiles_enabled else None
+    notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         profile_form=profile_form(csrf, not children) if profiles_enabled else "",
-        requests_link='<a href="/ui/parent/requests">Yêu cầu của trẻ</a>' if requests_enabled else "",
+        notifications=notifications,
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
         children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled,revoke_csrf)
