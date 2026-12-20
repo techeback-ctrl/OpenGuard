@@ -39,7 +39,7 @@ internal sealed class SetupProgress {
             case "install": sequence = "package server files view uac confirm verify extract environment register start open"; break;
             case "start": sequence = "package server check uac confirm verify start open"; break;
             case "stop": sequence = "package check uac confirm verify stop"; break;
-            case "remove": sequence = "package check uac confirm verify remove cleanup"; break;
+            case "remove": sequence = "package check uac verify remove cleanup"; break;
             case "open": sequence = "package check open"; break;
             case "server": sequence = "package server"; break;
             default: throw new ArgumentException("Unknown operation");
