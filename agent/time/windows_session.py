@@ -81,21 +81,23 @@ def session_active(session):
         return False
 
 
-def visible_window(hwnd):
+def visible_window(hwnd, *, include_minimized=False):
     import win32gui
 
     user = ctypes.WinDLL("user32",use_last_error=True)
     user.GetAncestor.argtypes = [wintypes.HWND,wintypes.UINT]
     user.GetAncestor.restype = wintypes.HWND
     root = user.GetAncestor(hwnd,2)
-    return bool(root and win32gui.IsWindowVisible(root) and not win32gui.IsIconic(root))
+    return bool(root and win32gui.IsWindowVisible(root) and
+                (include_minimized or not win32gui.IsIconic(root)))
 
 
 class WindowsSampler:
     """Require a visible status window or the verified interactive tray indicator."""
-    def __init__(self,hwnd,*,tray=None):
+    def __init__(self,hwnd,*,tray=None, taskbar=False):
         self.hwnd,self.expected = hwnd,caller()
         self.tray = tray
+        self.taskbar = taskbar
         if self.expected[0]==SYSTEM or self.expected[1]==0:
             raise ValueError("interactive non-SYSTEM user session required")
 
@@ -103,7 +105,8 @@ class WindowsSampler:
         import pywintypes
 
         try:
-            visible = visible_window(self.hwnd) or bool(self.tray and self.tray.visible())
+            visible = visible_window(self.hwnd, include_minimized=self.taskbar)
+            visible = visible or bool(self.tray and self.tray.visible())
             locked = not (session_active(self.expected[1]) and default_input_desktop())
             foreground = not locked and visible and foreground_in_scope(self.expected)
             idle = read_idle() if foreground else 300

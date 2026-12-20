@@ -273,3 +273,18 @@ RED 2 failures in test_startup_notice. ProductWindow now validates the displayed
 or the verified tray when hidden. If the tray fails, restore the window. A completely
 hidden session remains unauthorized. GREEN 81 passed with 3 warnings in test_startup_notice,
 test_notification_visibility, test_product_ui, test_game_guard and test_windows_cloud_dns.
+
+## T007/T018 T009/T020 T086 · X returns to tray without automatic restore
+
+Base 6752add. Windows 11 22631, Standard account. Owner retained X to tray.
+No automatic raise for icon loss, status transitions or quota alerts. The product
+verifies its Explorer tray entry even when the overflow panel is closed.
+RED included an unwanted deiconify call and missing resident behavior. Separate
+offline Windows dependencies were used after the installed View became unavailable.
+With OGK_TASKBAR_TEST=1, python -m pytest on the previous five files plus
+tests/integration/test_taskbar_status.py returned 85 passed and 3 warnings.
+The interactive Tk test used a real minimized and withdrawn window and a simulated
+tray. It did not restart Explorer, test a live paired quota or establish acceptance.
+Rerun with test_resident_entry_in_real_explorer included returned 86 passed and
+3 warnings. The real Explorer entry was reachable before and after the X handler
+with the Tk window withdrawn. The test removed only its own temporary tray entry.

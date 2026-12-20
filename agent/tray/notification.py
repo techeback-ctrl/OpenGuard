@@ -68,7 +68,8 @@ def in_notification_area(gui, shell, bounds):
 
 
 class NotificationIcon:
-    def __init__(self):
+    def __init__(self, *, resident=False):
+        self.resident = resident
         self.ready,self.restore,self.hwnd,self.atom=False,False,None,None
         self.icon = self.menu_position = None
         self.name="OGKStatus-"+uuid.uuid4().hex
@@ -141,12 +142,21 @@ class NotificationIcon:
             return False
         try:
             if (self.registered and self.shell and win32gui.FindWindow("Shell_TrayWnd", None) == self.shell
-                    and in_notification_area(win32gui, self.shell, icon_bounds(self.hwnd))):
+                    and self._reachable(win32gui)):
                 self.ready, self.retried, self.deadline = True, False, None
                 return True
         except Exception:
             pass
         return self._lost()
+
+    def _reachable(self, gui):
+        if not self.resident:
+            return in_notification_area(gui, self.shell, icon_bounds(self.hwnd))
+        # The overflow flyout may be closed. Validate the actual Explorer entry
+        # instead of treating occlusion or a missing rectangle as removal.
+        fields = (self.hwnd, 0, gui.NIF_TIP, 0, 0, "OpenGuard Kids")
+        result = gui.Shell_NotifyIcon(gui.NIM_MODIFY, fields)
+        return result is None or bool(result)
 
     def visible(self):
         # The sampler can withdraw visibility but cannot resume it.
@@ -166,6 +176,8 @@ class NotificationIcon:
         import win32gui
 
         if message==self.restart:
+            if self.resident and self.hwnd and hwnd == self.hwnd and self.stopped and self.deadline is not None:
+                self.stopped, self.retried, self.deadline = False, False, None
             if hwnd==self.hwnd and not self.stopped:
                 self.registered = False
                 self._lost()
@@ -178,6 +190,18 @@ class NotificationIcon:
                     self.restore = True
             return 0
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)
+
+    def notify(self, text):
+        """Best-effort Windows balloon. Never activate the status window."""
+        if not self.registered or not self.hwnd:
+            return False
+        try:
+            import win32gui
+            fields = (self.hwnd, 0, win32gui.NIF_INFO, 0, 0, "", text[:255], 10000,
+                      "OpenGuard Kids", win32gui.NIIF_INFO)
+            return win32gui.Shell_NotifyIcon(win32gui.NIM_MODIFY, fields) is not False
+        except Exception:
+            return False
 
     def take_menu(self):
         point, self.menu_position = self.menu_position, None

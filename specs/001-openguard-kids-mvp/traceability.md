@@ -203,7 +203,7 @@ Với mỗi MUST, cả hai task cùng dẫn tới các tệp kiểm thử chính
 | FR-044 | 2.2 server/cache | MUST | US1 | AC-044 | `tests/integration/test_core_storage_restart.py`, `tests/integration/test_audit.py`, `tests/integration/test_parent_auth.py` | T017, T028 | NOT RUN |
 
 ## I-01
-- FR-001 / AC-001 / T007, T018: Status UI minh bạch, Dashboard độc lập; mất biểu tượng thì dừng quản lý và tự dừng nếu không thể hiển thị theo F5.
+- FR-001 / AC-001 / T007, T018. [Kiểm thử cửa sổ Windows](../../tests/integration/test_taskbar_status.py) và [kiểm thử khay](../../tests/unit/test_notification_visibility.py) kiểm tra X thu về khay, nút – thu nhỏ và không tự bật lại. Chỉ mất khả năng nhìn thấy biểu tượng do che khuất không làm mất phiên. F5 áp dụng khi không còn dấu hiệu hợp lệ.
 - FR-008 / AC-008 / T009, T020: Core Service + Status UI + Child Dashboard; đúng quyền, phiên và recovery. FR-007/042 giữ nguyên an toàn, ACL, gỡ bình thường.
 - 44 FR/AC và 90 task giữ nguyên ID; mọi runtime acceptance NOT RUN.
 

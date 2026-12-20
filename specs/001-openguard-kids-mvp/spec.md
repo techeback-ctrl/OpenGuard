@@ -169,7 +169,7 @@ Trẻ và phụ huynh xem dữ liệu tương đương, phụ huynh quản lý v
 
 ### Functional Requirements
 
-- **FR-001 [MUST]** (NT1, F5; US1): Agent chỉ thu thập hoạt động và thực thi quản lý khi Status UI hiển thị biểu tượng trong phiên người dùng, thông báo lúc khởi động. Đóng/lỗi Child Dashboard không làm gián đoạn nếu Status UI còn hiển thị và gate an toàn đạt. Mất hiển thị thì dừng thu thập và hạn chế; phục hồi công khai có giới hạn; nếu không thể hiển thị, Agent tự dừng an toàn theo F5. Chỉ tiếp tục sau khi trạng thái minh bạch được xác nhận trở lại.
+- **FR-001 [MUST]** (NT1, F5; US1). Agent hiển thị thông báo khởi động và duy trì dấu hiệu Trạng thái trong phiên người dùng. Nút X thu về khay, nút – thu nhỏ xuống thanh tác vụ. Theo [quy ước hiển thị](contracts/interfaces.md#kiểm-tra-hiển-thị-trước-khi-lấy-mẫu), khi biểu tượng bị che hoặc nằm trong menu ^ đã đóng, quản lý tiếp tục. Mất khay không tự bật lại cửa sổ. Đóng hoặc lỗi Child Dashboard không làm gián đoạn nếu Trạng thái còn hiển thị và các điều kiện an toàn đạt. Khi mất mọi dấu hiệu hợp lệ, dừng thu thập và hạn chế theo F5. Chỉ tiếp tục sau khi xác nhận lại trạng thái minh bạch.
 
 - **FR-002 [MUST]** (NT2, F3; US5): Chỉ ghi siêu dữ liệu được đề bài cho phép. II.1: phân loại A (ActivityEvent, tối đa 90 ngày), B (xử lý tức thời: PID, đường dẫn executable chỉ để hash, SHA-256 ứng dụng kiểm tra, trạng thái lock/idle, DNS name đầy đủ chỉ để phân giải/đối chiếu F2; không lưu lịch sử các trường này), C (quản trị: tài khoản, thiết bị, fingerprint digest, policy gồm hash danh sách, audit IP thay đổi luật, metadata đồng bộ/xóa tối thiểu; inventory riêng, TTL chờ Q4). Thu thập tối thiểu ngay tại nguồn, kiểm tra trước lưu cục bộ, upload và ghi server; không dùng bảng phụ để mở rộng theo dõi.
 
