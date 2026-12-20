@@ -127,7 +127,14 @@ def registered(svc, name):
         return True
 
 
-def protected_location():
+def allowed_bridge(base, path, action):
+    if path.parent != base / "Installer":
+        return False
+    return path.name == "core.pyz" or (
+        action == "remove" and re.fullmatch(r"remove-[a-f0-9]{32}\.pyz", path.name) is not None)
+
+
+def protected_location(action):
     import ctypes
     import winreg
 
@@ -136,7 +143,7 @@ def protected_location():
     with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion") as key:
         folder = winreg.QueryValueEx(key, "ProgramFilesDir")[0]
     base = Path(folder)/"OpenGuardKidsCloudLab"
-    if Path(sys.argv[0]) != base/"Installer"/"core.pyz" or Path.cwd() != base:
+    if not allowed_bridge(base, Path(sys.argv[0]), action) or Path.cwd() != base:
         raise PermissionError("Trusted installer location required")
     return base
 
@@ -144,8 +151,8 @@ def protected_location():
 def main():
     import cloud_build as build
 
-    base = protected_location()
     action, sid, session, name = sys.argv[1:]
+    base = protected_location(action)
     value = configuration(sid, int(session), name, HOST, build.PIN)
     if action == "prepare":
         bootstrap(base, build)

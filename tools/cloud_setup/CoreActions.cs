@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.ServiceProcess;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Windows.Forms;
@@ -113,15 +115,42 @@ internal static class CoreActions {
         RuntimePack.Prepare(Path.Combine(Stage, "python"));
     }
 
-    static void Invoke(string action, WindowsUser user, string name, string message) {
+    internal static string RemovalName(string marker, string[] services) {
+        var names = services.Where(CloudPackage.ValidName).ToArray();
+        if (!CloudPackage.ValidName(marker) || names.Length > 1)
+            throw new SetupIssue("Không xác định được duy nhất một dịch vụ OpenGuard Kids. Đã dừng gỡ.");
+        return names.Length == 0 ? marker : names[0];
+    }
+
+    static void RemoveService(WindowsUser user, string marker) {
+        var services = ServiceController.GetServices();
+        string name;
+        try { name = RemovalName(marker, services.Select(s => s.ServiceName).ToArray()); }
+        finally { foreach (var service in services) service.Dispose(); }
+        if (MissingCore(name)) return;
         PrivateDirectory(Root);
         PrivateDirectory(Stage);
-        CloudPackage.CheckFile(Runner, "core.pyz");
+        // Run the verified remover from this EXE. The protected configuration and
+        // SCM command must still identify the installed service and signed-in user.
+        string file = "remove-" + Guid.NewGuid().ToString("N") + ".pyz";
+        WriteProtected(Stage, "core.pyz", file);
+        string path = Path.Combine(Stage, file);
+        try {
+            Invoke("remove", user, name, "Chưa xác nhận gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra tài khoản.", path);
+        } finally { File.Delete(path); }
+        ArchiveRemovedCore(name);
+    }
+
+    static void Invoke(string action, WindowsUser user, string name, string message, string remover = null) {
+        PrivateDirectory(Root);
+        PrivateDirectory(Stage);
+        string script = remover ?? Runner;
+        CloudPackage.CheckFile(script, "core.pyz");
         var current = new WindowsUser();
         current.RequireAdmin(user.Binding());
         string python = action == "prepare" ? Path.Combine(Stage, "python", "python.exe") :
             Path.Combine(Stage, "venv", "Scripts", "python.exe");
-        CloudPackage.Python(python, Root, Runner,
+        CloudPackage.Python(python, Root, script,
             action + " " + current.Sid + " " + current.Session + " " + name, message);
     }
 
@@ -150,6 +179,18 @@ internal static class CoreActions {
         throw new SetupIssue("Dịch vụ vẫn tồn tại nhưng thiếu thư mục Core. Cần kiểm tra thủ công.");
     }
 
+    static void Install(WindowsUser user, string name, string channel) {
+        if (Directory.Exists(Root) || File.Exists(Root))
+            throw new SetupIssue("Đã có thư mục dịch vụ. Nếu đã cài, mở Cài đặt nâng cao và chọn Khởi động dịch vụ. " +
+                "Nếu lần cài trước bị gián đoạn, cần kiểm tra thư mục được bảo vệ.");
+        AdminProgress.Send(channel, "extract");
+        Prepare();
+        AdminProgress.Send(channel, "environment");
+        Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
+        AdminProgress.Send(channel, "register");
+        Invoke("register", user, name, "Chưa xác nhận đăng ký Core. Giữ nguyên thư mục để kiểm tra.");
+    }
+
     internal static int Run(string[] args) {
         if (args.Length != 5 || !AdminProgress.Valid(args[4]) || args[0] != "--core" || !Allowed(args[1]) ||
             !CloudPackage.ValidName(args[3]) || !WindowsUser.Elevated()) return 2;
@@ -165,25 +206,20 @@ internal static class CoreActions {
         }
         AdminProgress.Send(args[4], "verify");
         CloudPackage.Check();
-        if (action == "remove" && MissingCore(name)) return 0;
+        if (action == "remove") {
+            AdminProgress.Send(args[4], action);
+            RemoveService(user, name);
+            return 0;
+        }
         if (action == "install" || action == "start") CloudPackage.CheckServer();
         if (action == "install") {
-            if (Directory.Exists(Root) || File.Exists(Root))
-                throw new SetupIssue("Đã có thư mục dịch vụ. Nếu đã cài, mở Cài đặt nâng cao và chọn Khởi động dịch vụ. " +
-                    "Nếu lần cài trước bị gián đoạn, cần kiểm tra thư mục được bảo vệ.");
-            AdminProgress.Send(args[4], "extract");
-            Prepare();
-            AdminProgress.Send(args[4], "environment");
-            Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
-            AdminProgress.Send(args[4], "register");
-            Invoke("register", user, name, "Chưa xác nhận đăng ký Core. Giữ nguyên thư mục để kiểm tra.");
+            Install(user, name, args[4]);
             action = "start";
         }
         AdminProgress.Send(args[4], action);
         Invoke(action, user, name, action == "start" ?
             "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động dịch vụ." :
             "Chưa xác nhận dừng hoặc gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra bản cài.");
-        if (action == "remove") ArchiveRemovedCore(name);
         return 0;
     }
 }

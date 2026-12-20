@@ -71,6 +71,17 @@ def test_existing_installation_cannot_be_redirected():
     require_binding(context, SERVICE, SID, 7, HOST, PIN, "remove")
 
 
+def test_temporary_bridge_only_runs_removal(tmp_path):
+    from tools.cloud_setup import admin
+    bridge = tmp_path / "Installer" / ("remove-" + "a"*32 + ".pyz")
+    assert admin.allowed_bridge(tmp_path, bridge, "remove")
+    for action in ("install", "prepare", "register", "start", "stop"):
+        assert not admin.allowed_bridge(tmp_path, bridge, action)
+    assert not admin.allowed_bridge(tmp_path, tmp_path / bridge.name, "remove")
+    assert not admin.allowed_bridge(tmp_path, bridge.with_name("remove-test.pyz"), "remove")
+    assert admin.allowed_bridge(tmp_path, bridge.with_name("core.pyz"), "start")
+
+
 def test_admin_rejects_wrong_bootstrap_before_pip(tmp_path):
     from tools.cloud_setup.admin import unpack_wheels
     raw = core_delivery.assemble(synthetic_ui(), REVISION)

@@ -67,12 +67,25 @@ internal sealed class UserActions {
         CloudPackage.Python(Path.Combine(runtime, "python.exe"), root, bridge, action + " " + name, message);
     }
 
-    void Remove(string name) {
-        if (Directory.Exists(view)) View("check", name, "Đóng Trạng thái và Góc của em trước khi gỡ.");
+    internal static bool MatchingBridge(string path) {
+        if (!File.Exists(path)) return false;
+        try { CloudPackage.CheckFile(path, "ui.pyz"); return true; }
+        catch (InvalidDataException) { return false; }
+    }
+
+    string Remove(string name) {
+        bool matching = MatchingBridge(bridge);
+        if (matching && Directory.Exists(view)) View("check", name, "Đóng Trạng thái và Góc của em trước khi gỡ.");
         progress("uac");
         CoreActions.Request("remove", user, name, progress);
         progress("cleanup");
+        if (Name() != name) throw new IOException();
         MenuLink.Remove(root);
+        if (!matching) {
+            // Never execute or delete another build's user-writable bridge.
+            Directory.Move(root, root + "-Previous-" + Guid.NewGuid().ToString("N"));
+            return "Đã gỡ dịch vụ và lối tắt. Tệp giao diện cũ được lưu riêng trong LocalAppData. Dữ liệu vẫn được giữ.";
+        }
         if (Directory.Exists(view)) View("remove", name, "Gỡ giao diện chưa hoàn tất. Giữ nguyên tệp còn lại.");
         if (Directory.Exists(runtime)) RuntimePack.RemoveCloudUser(runtime);
         if (File.Exists(bridge)) {
@@ -82,6 +95,7 @@ internal sealed class UserActions {
         if (Name() != name) throw new IOException();
         File.Delete(marker);
         if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root, false);
+        return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu trên máy vẫn được giữ.";
     }
 
     internal string Run(string action) {
@@ -95,10 +109,7 @@ internal sealed class UserActions {
         }
         progress(action == "install" ? "files" : "check");
         string name = action == "install" ? Prepare() : Name();
-        if (action == "remove") {
-            Remove(name);
-            return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu trên máy vẫn được giữ.";
-        }
+        if (action == "remove") return Remove(name);
         if (action != "open") {
             progress("uac");
             CoreActions.Request(action, user, name, progress);

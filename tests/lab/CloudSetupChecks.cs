@@ -46,6 +46,15 @@ internal static class CloudSetupChecks {
     }
 
     static void ConfirmationChecks() {
+        string marker = "OpenGuardKidsLab-" + new string('a',32);
+        string actual = "OpenGuardKidsLab-" + new string('b',32);
+        Require((string)Call("CoreActions","RemovalName",marker,new[]{"Spooler",actual}) == actual);
+        Require((string)Call("CoreActions","RemovalName",marker,new[]{"Spooler"}) == marker);
+        bool ambiguous = false;
+        try { Call("CoreActions","RemovalName",marker,new[]{actual,marker}); }
+        catch (TargetInvocationException e) { ambiguous = e.InnerException.GetType().Name == "SetupIssue"; }
+        Require(ambiguous);
+        Require(!(bool)Call("UserActions", "MatchingBridge", package.Location));
         object user = Activator.CreateInstance(package.GetType("WindowsUser"), Instance, null, new object[0], null);
         Require(Call("CoreActions", "Prompt", "remove", user) == null);
         Require(Call("CoreActions", "Prompt", "install", user) == null);
@@ -134,6 +143,7 @@ internal static class CloudSetupChecks {
             ConfirmationChecks();
             PythonGuard();
             if (args.Length == 3) Extract(args[2]);
+            if (args.Length == 3) Require((bool)Call("UserActions","MatchingBridge",Path.Combine(args[2],"ui.pyz")));
             Snapshot(args[1]);
             return 0;
         } catch (Exception error) {
