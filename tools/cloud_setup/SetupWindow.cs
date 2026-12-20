@@ -21,6 +21,12 @@ internal sealed class SetupWindow : Form {
     TableLayoutPanel steps;
     bool advanced;
     string currentAction;
+    readonly System.Diagnostics.Stopwatch elapsed = new System.Diagnostics.Stopwatch();
+    readonly Timer clock = new Timer { Interval = 250 };
+    TableLayoutPanel activity, footer;
+    Label stage, counter, duration, advice, history;
+    SetupProgress plan;
+    bool finishing;
 
     internal SetupWindow(WindowsUser user) {
         Text = "OpenGuard Kids";
@@ -46,7 +52,9 @@ internal sealed class SetupWindow : Form {
         Footer(panel);
         worker.WorkerReportsProgress = true;
         worker.DoWork += (s, e) => e.Result = setup.Run((string)e.Argument);
-        worker.ProgressChanged += (s, e) => status.Text = (string)e.UserState;
+        worker.ProgressChanged += (s, e) => Advance((string)e.UserState);
+        clock.Tick += Tick;
+        Disposed += (s, e) => clock.Dispose();
         worker.RunWorkerCompleted += Finished;
         FormClosing += (s, e) => { if (worker.IsBusy) e.Cancel = true; };
         RefreshButtons();
@@ -166,7 +174,7 @@ internal sealed class SetupWindow : Form {
     }
 
     void Footer(TableLayoutPanel panel) {
-        var footer = new TableLayoutPanel {
+        footer = new TableLayoutPanel {
             ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = Padding.Empty
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -190,11 +198,23 @@ internal sealed class SetupWindow : Form {
     }
 
     void Feedback(TableLayoutPanel panel) {
-        progress.Visible = false;
-        progress.Height = 5;
+        activity = Card(panel);
+        activity.Visible = false;
+        stage = Line("", 14, ink, true);
+        counter = Line("", 11, blue, true);
+        duration = Line("", 10, muted, false);
+        advice = Line("", 10, muted, false);
+        history = Line("", 10, muted, false);
+        activity.Controls.Add(stage);
+        activity.Controls.Add(counter);
+        progress.Style = ProgressBarStyle.Continuous;
+        progress.Height = 12;
         progress.Dock = DockStyle.Top;
         progress.Margin = new Padding(0, 3, 0, 9);
-        panel.Controls.Add(progress);
+        activity.Controls.Add(progress);
+        activity.Controls.Add(duration);
+        activity.Controls.Add(advice);
+        activity.Controls.Add(history);
         status.AutoSize = true;
         status.Dock = DockStyle.Top;
         status.UseMnemonic = false;
@@ -236,18 +256,47 @@ internal sealed class SetupWindow : Form {
         (advanced ? back : more).Focus();
     }
 
-    void Busy(bool busy) {
-        actions.Enabled = more.Enabled = back.Enabled = service.Enabled = consent.Enabled = !busy;
-        progress.Visible = busy;
-        progress.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
-        if (busy) {
-            status.ForeColor = blue;
-            status.Text = "Đang chuẩn bị…";
+    void StartProgress() {
+        plan = new SetupProgress(currentAction);
+        finishing = false;
+        elapsed.Restart();
+        intro.Visible = details.Visible = consent.Visible = footer.Visible = false;
+        status.Text = "";
+        status.Visible = false;
+        activity.Visible = true;
+        heading.Text = currentAction == "install" ? "Đang cài đặt OpenGuard Kids" : "Tiến độ thực hiện";
+        Advance("package");
+        clock.Start();
+    }
+
+    void Advance(string key) {
+        plan.Enter(key);
+        stage.Text = plan.Current;
+        progress.Value = plan.Percent;
+        counter.Text = plan.Percent + "%    ·    Đã hoàn thành " + plan.Completed + " / " + plan.Count + " bước";
+        duration.Text = "Thời gian đã chờ     " + SetupProgress.Duration(elapsed.Elapsed);
+        if (plan.Key == "uac")
+            advice.Text = "Chỉ nhập mật khẩu quản trị trong hộp thoại bảo mật của Windows.";
+        else if (plan.Key == "confirm")
+            advice.Text = "Kiểm tra tài khoản và máy chủ trong cửa sổ xác nhận của OpenGuard Kids.";
+        else if (plan.Key == "environment" || plan.Key == "extract" || plan.Key == "view" || plan.Key == "files")
+            advice.Text = "Bước này có thể mất vài phút. Phần trăm sẽ tăng khi hoàn thành bước này.";
+        else
+            advice.Text = plan.Percent == 100 ? "Đã mở ứng dụng." : "Vui lòng giữ cửa sổ này mở.";
+        history.Text = plan.Recent();
+    }
+
+    void Tick(object sender, EventArgs args) {
+        if (finishing) {
+            clock.Stop();
+            Close();
+            return;
         }
+        duration.Text = "Thời gian đã chờ     " + SetupProgress.Duration(elapsed.Elapsed);
     }
 
     void Begin(string action) {
-        if (worker.IsBusy) return;
+        if (worker.IsBusy || finishing) return;
         if (action == "cancel") { Close(); return; }
         if (action == "more" || action == "back") { Navigate(action == "more"); return; }
         if (action == "primary") action = setup.Exists && setup.Installed ? "open" : "install";
@@ -258,21 +307,30 @@ internal sealed class SetupWindow : Form {
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return;
         currentAction = action;
-        Busy(true);
+        StartProgress();
         worker.RunWorkerAsync(action);
     }
 
     void Finished(object sender, RunWorkerCompletedEventArgs e) {
-        Busy(false);
-        consent.Checked = false;
+        clock.Stop();
+        elapsed.Stop();
+        if (e.Error == null) plan.Succeeded();
         if (e.Error == null && (currentAction == "install" || currentAction == "open" || currentAction == "start")) {
-            Close();
+            finishing = true;
+            Advance("");
+            heading.Text = currentAction == "install" ? "Đã cài đặt OpenGuard Kids" : "Đã mở OpenGuard Kids";
+            clock.Interval = 1500;
+            clock.Start();
             return;
         }
+        activity.Visible = false;
+        footer.Visible = status.Visible = true;
+        consent.Checked = false;
         if (e.Error == null && currentAction == "remove") advanced = false;
         RefreshButtons();
         status.ForeColor = e.Error == null ? blue : Color.FromArgb(160, 53, 26);
-        status.Text = e.Error == null ? (string)e.Result : Explain(e.Error);
+        string result = e.Error == null ? (string)e.Result : "Dừng ở bước “" + plan.Current + "”. " + Explain(e.Error);
+        status.Text = plan.Percent + "%   ·   " + SetupProgress.Duration(elapsed.Elapsed) + "   ·   " + result;
     }
 
     static string Explain(Exception e) {
