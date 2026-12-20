@@ -16,11 +16,15 @@ internal static class CoreActions {
         return action == "install" || action == "start" || action == "stop" || action == "remove";
     }
 
-    internal static void Request(string action, WindowsUser user, string name) {
+    internal static void Request(string action, WindowsUser user, string name, Action<string> report) {
         user.RequireStandard();
         if (!Allowed(action) || !CloudPackage.ValidName(name)) throw new InvalidDataException();
+        using (var updates = new AdminProgress()) Launch(action, user, name, updates, report);
+    }
+
+    static void Launch(string action, WindowsUser user, string name, AdminProgress updates, Action<string> report) {
         var start = new ProcessStartInfo(Application.ExecutablePath,
-                "--core " + action + " " + user.Binding() + " " + name) {
+                "--core " + action + " " + user.Binding() + " " + name + " " + updates.Id) {
             UseShellExecute = true, Verb = "runas", WorkingDirectory = Environment.SystemDirectory
         };
         CloudPackage.LocalFolder(Path.GetDirectoryName(Application.ExecutablePath));
@@ -31,7 +35,7 @@ internal static class CoreActions {
             using (var held = File.Open(Application.ExecutablePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (var process = Process.Start(start)) {
                 if (process == null) throw new IOException();
-                process.WaitForExit();
+                updates.Observe(process, report);
                 RequireSuccess(process.ExitCode);
             }
         } catch (System.ComponentModel.Win32Exception e) {
@@ -146,14 +150,16 @@ internal static class CoreActions {
     }
 
     internal static int Run(string[] args) {
-        if (args.Length != 4 || args[0] != "--core" || !Allowed(args[1]) ||
+        if (args.Length != 5 || !AdminProgress.Valid(args[4]) || args[0] != "--core" || !Allowed(args[1]) ||
             !CloudPackage.ValidName(args[3]) || !WindowsUser.Elevated()) return 2;
         WindowsUser.RequireClient();
         string action = args[1], name = args[3];
         var user = new WindowsUser();
         user.RequireAdmin(args[2]);
+        AdminProgress.Send(args[4], "confirm");
         if (MessageBox.Show(Prompt(action, user), CloudPackage.Caption, MessageBoxButtons.YesNo,
             MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 1223;
+        AdminProgress.Send(args[4], "verify");
         CloudPackage.Check();
         if (action == "remove" && MissingCore(name)) return 0;
         if (action == "install" || action == "start") CloudPackage.CheckServer();
@@ -161,11 +167,15 @@ internal static class CoreActions {
             if (Directory.Exists(Root) || File.Exists(Root))
                 throw new SetupIssue("Đã có thư mục dịch vụ. Nếu đã cài, mở Cài đặt nâng cao và chọn Khởi động dịch vụ. " +
                     "Nếu lần cài trước bị gián đoạn, cần kiểm tra thư mục được bảo vệ.");
+            AdminProgress.Send(args[4], "extract");
             Prepare();
+            AdminProgress.Send(args[4], "environment");
             Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
+            AdminProgress.Send(args[4], "register");
             Invoke("register", user, name, "Chưa xác nhận đăng ký Core. Giữ nguyên thư mục để kiểm tra.");
             action = "start";
         }
+        AdminProgress.Send(args[4], action);
         Invoke(action, user, name, action == "start" ?
             "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động dịch vụ." :
             "Chưa xác nhận dừng hoặc gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra bản cài.");

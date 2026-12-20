@@ -54,6 +54,7 @@ internal sealed class UserActions {
         string name = Name();
         if (!File.Exists(bridge)) CloudPackage.Write(root, "ui.pyz", "ui.pyz");
         if (!Directory.Exists(runtime)) RuntimePack.Prepare(runtime);
+        progress("view");
         View(Directory.Exists(view) ? "check" : "install", name,
             "Chưa cài hoặc kiểm tra được giao diện. Đóng các cửa sổ OpenGuard Kids rồi thử lại. " +
             "Nếu vẫn lỗi, giữ nguyên thư mục của bản cài hiện tại.");
@@ -68,9 +69,9 @@ internal sealed class UserActions {
 
     void Remove(string name) {
         if (Directory.Exists(view)) View("check", name, "Đóng Trạng thái và Góc của em trước khi gỡ.");
-        progress("Đang chờ quản trị viên xác nhận gỡ dịch vụ…");
-        CoreActions.Request("remove", user, name);
-        progress("Đang gỡ các tệp giao diện đã xác minh…");
+        progress("uac");
+        CoreActions.Request("remove", user, name, progress);
+        progress("cleanup");
         MenuLink.Remove(root);
         if (Directory.Exists(view)) View("remove", name, "Gỡ giao diện chưa hoàn tất. Giữ nguyên tệp còn lại.");
         if (Directory.Exists(runtime)) RuntimePack.RemoveCloudUser(runtime);
@@ -85,25 +86,25 @@ internal sealed class UserActions {
 
     internal string Run(string action) {
         user.RequireStandard();
-        progress("Đang kiểm tra tính toàn vẹn của bộ cài…");
+        progress("package");
         CloudPackage.Check();
         if (action == "install" || action == "start" || action == "server") {
-            progress("Đang kiểm tra kết nối HTTPS và chứng chỉ máy chủ…");
+            progress("server");
             CloudPackage.CheckServer();
             if (action == "server") return "Máy chủ phản hồi bình thường. Chứng chỉ khớp bản cài.";
         }
-        progress("Đang chuẩn bị giao diện cho tài khoản hiện tại…");
+        progress(action == "install" ? "files" : "check");
         string name = action == "install" ? Prepare() : Name();
         if (action == "remove") {
             Remove(name);
             return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu trên máy vẫn được giữ.";
         }
         if (action != "open") {
-            progress("Đang chờ Windows xác nhận quyền quản trị và xử lý dịch vụ…");
-            CoreActions.Request(action, user, name);
+            progress("uac");
+            CoreActions.Request(action, user, name, progress);
             if (action == "stop") return "Đã dừng dịch vụ. Chỉ khởi động lại khi được phép.";
         }
-        progress("Đang mở OpenGuard Kids…");
+        progress("open");
         View("open", name, "Chưa mở được ứng dụng. Đóng cửa sổ cũ rồi chọn Mở ứng dụng.");
         if (action != "open") MenuLink.Create(root, name);
         return "Đã mở OpenGuard Kids.";
