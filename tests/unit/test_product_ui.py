@@ -121,3 +121,20 @@ def test_quota_alerts_remain_visible_while_main_window_is_in_tray():
     ui.on_notice.assert_called_once()
     ui.show(dict(view, mode="grace", grace_sec=60, warning_sec=None))
     assert ui.on_notice.call_count == 2
+
+
+def test_safe_stop_reasons():
+    for reason,detail in (
+        ("time_or_visibility_unavailable","thời gian máy chủ"),
+        ("policy_unconfirmed","chính sách"),
+        ("trusted_time_not_caught_up","mốc đã lưu"),
+        ("untrusted_state","bộ đếm"),
+        ("observation_unavailable","phiên sử dụng"),
+        ("session_inactive","phiên Windows"),
+        ("invalid_observation","mẫu đo"),
+    ):
+        model = {**UNAVAILABLE, "runtime":"running", "heartbeat":"online",
+                 "state":"connected", "reason":reason}
+        _,policy,message = status_text(model)
+        assert detail in message, reason
+        assert "--" in policy and "chưa sẵn sàng" in policy

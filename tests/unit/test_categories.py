@@ -49,7 +49,9 @@ def test_precedence_and_label_boundary():
 def test_lock_and_safe_stop():
     catalog = load_catalog()
     lock = state(("ordinary.test",False,"allow"),mode="restricted")
-    assert evaluate("ordinary.test",lock,catalog)=="block_lock"
+    # Owner: explicit Dashboard allows remain available during Safe Lock.
+    assert evaluate("ordinary.test",lock,catalog)=="allow_parent"
+    assert evaluate("sub.ordinary.test",lock,catalog)=="block_lock"
     for name in ("school.test","emergency.test","ogk-server.test","ogk-status.test"):
         assert evaluate(name,lock,catalog)=="safety"
     assert evaluate("game-01.games.test",state(mode="safe_stop"),catalog)=="safe_stop"

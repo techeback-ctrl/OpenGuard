@@ -304,3 +304,19 @@ def test_owned_launch_rechecks_policy_after_process_start(monkeypatch):
     with owned.admitted_window(controller) as (outcome, process):
         assert outcome == AppOutcome("closed", "manual"), "RED: stale launch admission"
         assert process is None and not running[0]
+
+
+@pytest.mark.parametrize("route", ["app", "dns"])
+def test_recovery_requires_new_quota_tick(tmp_path, route):
+    engine, clock, native = build_runtime(tmp_path)
+    command(engine, "lock", BASE)
+    assert native.tick()["mode"] == "restricted"
+    clock.tick += 10000
+    native.observe(signal(clock.tick*1000, visible=False))
+    clock.tick += 10000
+    native.observe(signal(clock.tick*1000))
+    def decision():
+        return native.domain_state() if route == "dns" else native.application_decision(APP)
+    assert decision().mode == "safe_stop"
+    native.tick()
+    assert decision().mode == ("restricted" if route == "dns" else "block")

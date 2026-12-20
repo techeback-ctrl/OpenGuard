@@ -35,7 +35,16 @@ def test_menu_returns_friendly_labels_for_distinct_local_executables(tmp_path):
     aliases = menu_fixture(common, ("Alias", "Missing"))
     outside = tmp_path / "OtherUser"
     unrelated = menu_fixture(outside, ("Another account",))
-    (personal / "Redirect").symlink_to(outside, target_is_directory=True)
+    redirect = personal / "Redirect"
+    try:
+        redirect.symlink_to(outside, target_is_directory=True)
+    except OSError as error:
+        if os.name != "nt" or error.winerror != 1314:
+            raise
+        # Standard Users can create a directory junction without symlink privilege.
+        import _winapi
+        _winapi.CreateJunction(str(outside), str(redirect))
+        assert redirect.is_junction() and redirect.samefile(outside)
     targets = dict(zip(links + aliases + unrelated, (str(good), str(system), remote, str(good),
                                                     str(tmp_path / "absent.exe"), str(good))))
     entries = menu_choices((personal, common), windows, targets.__getitem__, lambda: True)
