@@ -50,6 +50,7 @@ class QuotaPanel:
         self.generation = 0
         self.inactive = True
         self.future_generation = -1
+        self.on_notice = on_notice
         self.show(safe_stop("startup"))
         self.block_notice=None
         if read_notice is not None:
@@ -61,11 +62,17 @@ class QuotaPanel:
         self.job = parent.after(100,self.poll)
 
     def show(self,view):
+        previous = getattr(self, "view", {})
         self.view = view.copy()
         timer,status,note = quota_text(view)
         self.timer.configure(text=timer)
         self.status.configure(text=status)
         self.warning.configure(text=note)
+        warning = view.get("warning_sec")
+        new_warning = warning is not None and warning != previous.get("warning_sec")
+        transition = view["mode"] in ("grace", "restricted") and view["mode"] != previous.get("mode")
+        if (new_warning or transition) and self.on_notice:
+            self.on_notice()
 
     def _sample(self):
         try:

@@ -35,7 +35,7 @@ class ProgressChecks {
                 channel.Observe(child, changes.Add);
                 Require(child.ExitCode == 0);
             }
-            Require(string.Join(" ", changes) == "confirm verify extract environment register start");
+            Require(string.Join(" ", changes) == "verify extract environment register start");
             channel.Drain(key => Require(false));
             second.Drain(key => Require(false));
             Require(!AdminProgress.Valid("bad") && !AdminProgress.Valid(channel.Id + "x"));
@@ -44,16 +44,16 @@ class ProgressChecks {
 
     static int Main(string[] args) {
         if (args.Length == 1) {
-            foreach (var key in "confirm verify verify extract environment register start unknown".Split(' '))
+            foreach (var key in "verify verify extract environment register start unknown".Split(' '))
                 AdminProgress.Send(args[0], key);
             return 0;
         }
-        CheckPlan("install","package server files view uac confirm verify extract environment register start open");
+        CheckPlan("install","package server files view uac verify extract environment register start open");
         CheckPlan("server","package server");
         CheckPlan("open","package check open");
         CheckPlan("start","package server check uac confirm verify start open");
         CheckPlan("stop","package check uac confirm verify stop");
-        CheckPlan("remove","package check uac confirm verify remove cleanup");
+        CheckPlan("remove","package check uac verify remove cleanup");
         Require(SetupProgress.Duration(TimeSpan.FromSeconds(3665)) == "61:05");
         VerifySignals();
         Console.WriteLine("Six plans, elapsed clock, cross-process events and isolation OK");

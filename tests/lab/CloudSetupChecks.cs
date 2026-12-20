@@ -45,6 +45,22 @@ internal static class CloudSetupChecks {
         Console.WriteLine("Token, service and operation guards OK");
     }
 
+    static void ConfirmationChecks() {
+        object user = Activator.CreateInstance(package.GetType("WindowsUser"), Instance, null, new object[0], null);
+        Require(Call("CoreActions", "Prompt", "remove", user) == null);
+        Require(Call("CoreActions", "Prompt", "install", user) == null);
+        foreach (string action in new[]{"start","stop"})
+            Require(!String.IsNullOrEmpty((string)Call("CoreActions", "Prompt", action, user)));
+        var type = package.GetType("SetupProgress");
+        object progress = Activator.CreateInstance(type, Instance, null, new object[]{"remove"}, null);
+        var steps = (string[])type.GetField("plan", Instance).GetValue(progress);
+        Require(String.Join(" ", steps) == "package check uac verify remove cleanup");
+        progress = Activator.CreateInstance(type, Instance, null, new object[]{"install"}, null);
+        steps = (string[])type.GetField("plan", Instance).GetValue(progress);
+        Require(String.Join(" ", steps) == "package server files view uac verify extract environment register start open");
+        Console.WriteLine("Install and removal keep UAC and verification without duplicate prompts.");
+    }
+
     static void PythonGuard() {
         string file = package.Location;
         Environment.SetEnvironmentVariable("PYTHONPATH", "fixture");
@@ -115,6 +131,7 @@ internal static class CloudSetupChecks {
             package = Assembly.LoadFile(Path.GetFullPath(args[0]));
             Call("CloudPackage", "Check");
             GuardChecks();
+            ConfirmationChecks();
             PythonGuard();
             if (args.Length == 3) Extract(args[2]);
             Snapshot(args[1]);

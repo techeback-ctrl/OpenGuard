@@ -126,9 +126,10 @@ internal static class CoreActions {
     }
 
     static string Prompt(string action, WindowsUser user) {
-        string verb = action == "install" ? "Cài và khởi động dịch vụ OpenGuard Kids" :
-                      action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
-                      action == "stop" ? "Dừng dịch vụ OpenGuard Kids" : "Gỡ đăng ký dịch vụ OpenGuard Kids";
+        // SetupWindow requires installation consent or removal confirmation before UAC.
+        if (action == "install" || action == "remove") return null;
+        string verb = action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
+                      "Dừng dịch vụ OpenGuard Kids";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
             "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
@@ -156,9 +157,12 @@ internal static class CoreActions {
         string action = args[1], name = args[3];
         var user = new WindowsUser();
         user.RequireAdmin(args[2]);
-        AdminProgress.Send(args[4], "confirm");
-        if (MessageBox.Show(Prompt(action, user), CloudPackage.Caption, MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 1223;
+        string prompt = Prompt(action, user);
+        if (prompt != null) {
+            AdminProgress.Send(args[4], "confirm");
+            if (MessageBox.Show(prompt, CloudPackage.Caption, MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 1223;
+        }
         AdminProgress.Send(args[4], "verify");
         CloudPackage.Check();
         if (action == "remove" && MissingCore(name)) return 0;

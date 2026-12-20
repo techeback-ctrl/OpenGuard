@@ -1,4 +1,4 @@
-"""Windows Lab Status UI, separate child dashboard and normal close semantics."""
+"""Windows Status UI with an independent child dashboard and tray lifetime."""
 import argparse
 from types import SimpleNamespace
 
@@ -29,6 +29,8 @@ class ProductWindow:
         self.quota,self.job=None,None
         self.dashboard=dashboard
         self.closed=False
+        self.in_tray = False
+        self.notice_shown = False
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
         self.icon_notice=ttk.Label(window,wraplength=560)
@@ -37,7 +39,9 @@ class ProductWindow:
         # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
         self.dashboard_notice.pack(anchor="w",padx=12)
-        window.protocol("WM_DELETE_WINDOW",self.close)
+        self.exit_button = ttk.Button(window, text="Thoát ứng dụng", command=self.close)
+        self.exit_button.pack(side="bottom", anchor="e", padx=12, pady=8)
+        window.protocol("WM_DELETE_WINDOW",self.hide_to_tray)
         window.bind("<Destroy>",self.destroyed,add="+")
         self.tick()
 
@@ -47,6 +51,10 @@ class ProductWindow:
         if self.info is not None:
             self.info.refresh(model)
         running=model["runtime"]=="running" and model["paired"]
+        if self.startup.running != running:
+            self.notice_shown = False
+            if self.in_tray:
+                self.restore()
         self.startup.show(running)
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
@@ -57,7 +65,8 @@ class ProductWindow:
         elif not allowed:
             self.child_button.pack_forget()
         if running and self.quota is None:
-            sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon,self.startup)
+            session = WindowsSampler(self.window.winfo_id(), tray=self.icon)
+            sampler = VisibleSampler(session, self.icon, self)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
@@ -69,8 +78,24 @@ class ProductWindow:
 
     def show_block_notice(self):
         if not self.closed and self.icon.ready and not self.icon.stopped:
-            self.window.deiconify()
-            self.window.lift()
+            self.restore()
+
+    def visible(self):
+        if self.closed:
+            return False
+        if self.in_tray and self.window.state() == "withdrawn":
+            return self.notice_shown and self.icon.visible()
+        if self.window.state() == "iconic":
+            return self.notice_shown and self.icon.visible()
+        return self.startup.visible()
+
+    def hide_to_tray(self):
+        if self.closed or not self.icon.visible():
+            return
+        if not self.startup.visible() and not self.notice_shown:
+            return
+        self.notice_shown = self.in_tray = True
+        self.window.withdraw()
 
     def open_child(self):
         if self.closed or not child_enabled(self.child_button):
@@ -80,6 +105,7 @@ class ProductWindow:
 
     def restore(self):
         if not self.closed:
+            self.in_tray = False
             self.window.deiconify()
             self.window.lift()
 
@@ -119,19 +145,21 @@ class ProductWindow:
             return
         if self.dashboard.reap() not in (None,0):
             self.dashboard_notice.configure(text="Góc của em đã dừng. Bạn có thể mở lại.")
-        if self.icon.poll():
+        if self.icon.poll() or (self.in_tray and not self.icon.ready):
             self.restore()
+        if self.startup.visible():
+            self.notice_shown = True
         point = self.icon.take_menu()
         if isinstance(point, tuple):
             self.show_menu(point)
             if self.closed:
                 return
         if self.icon.stopped:
-            message = "Đã dừng quản lý. Hãy hiện biểu tượng OGK trên thanh tác vụ rồi mở lại Trạng thái."
+            message = "Đã dừng quản lý. Kiểm tra biểu tượng khiên xanh cạnh đồng hồ hoặc trong menu ^ rồi mở lại Trạng thái."
         elif not self.icon.ready:
             message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
         else:
-            message = "Đã kiểm tra vị trí biểu tượng OGK trên thanh tác vụ."
+            message = "Đã xác nhận biểu tượng trên thanh tác vụ hoặc trong menu ^. Nút X thu cửa sổ về khay, ứng dụng vẫn chạy."
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
@@ -153,7 +181,8 @@ class ProductWindow:
                 self.menu.destroy()
             if self.info is not None and self.info.window.winfo_exists():
                 self.info.window.destroy()
-            for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice):
+            for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice,
+                           self.exit_button):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()

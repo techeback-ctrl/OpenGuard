@@ -161,3 +161,40 @@ def test_notice_wrap_tracks_current_widget_width(status):
         for width in (636, 396, 782):
             label.resize(SimpleNamespace(width=width, widget=label))
             assert width - 24 <= label.options["wraplength"] < width
+
+
+def test_x_keeps_tray_and_service_until_explicit_exit(status):
+    status.on_state(RUNNING)
+    status.window.protocol.assert_called_with("WM_DELETE_WINDOW", status.hide_to_tray)
+    status.hide_to_tray()
+    status.window.withdraw.assert_called_once()
+    status.icon.close.assert_not_called()
+    status.quota.dispose.assert_not_called()
+    status.window.state.return_value = "withdrawn"
+    for label in startup_labels(status):
+        label.mapped = False
+    reader = product.WindowsSampler.return_value
+    reader.read.return_value = {"visible": True}
+    assert product.QuotaPanel.call_args.args[2].read()["visible"]
+    status.icon.visible.return_value = False
+    assert not product.QuotaPanel.call_args.args[2].read()["visible"]
+    status.icon.ready = False
+    status.tick()
+    status.window.deiconify.assert_called_once()
+    status.close()
+    status.icon.close.assert_called_once()
+    status.window.destroy.assert_called_once()
+
+
+def test_no_withdraw_without_reachable_tray(status):
+    status.icon.visible.return_value = False
+    status.hide_to_tray()
+    status.window.withdraw.assert_not_called()
+
+
+def test_restored_window_needs_visible_notice_again(status):
+    status.on_state(RUNNING)
+    status.hide_to_tray()
+    status.restore()
+    startup_labels(status)[1].mapped = False
+    assert not product.QuotaPanel.call_args.args[2].read()["visible"]

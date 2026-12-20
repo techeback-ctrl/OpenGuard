@@ -95,3 +95,25 @@ Nền GitHub 5743f5c, local b4c23af cùng tree b994a37. Windows x64, nhánh code
 - RED 3 ca bắt biểu tượng hệ thống cũ và thiếu menu. GREEN và hồi quy 148/148 trong môi trường pytest nêu trên với test_tray_info, test_notification_visibility, test_product_ui và bộ wizard. Kiểm tra kích thước, alpha và mask ở 16, 20, 24, 32, 48, 64, 128 pixel.
 - tests/lab/tray_controls.py tạo và giải phóng HICON thật, kiểm tra bốn lệnh Tk, trạng thái kết nối và bản dựng, chặn mở Góc của em khi chưa đủ điều kiện. Dùng mô phỏng dịch vụ, không đăng ký tray hoặc bấm chuột thật. CloudSetupChecks cũ lỗi mã 2 vì máy có sẵn ứng dụng. Đã phân biệt nút Mở ứng dụng với nút Cài đặt và kiểm tra xác nhận khởi động dịch vụ trên giao diện nâng cao, kiểm tra lại đạt mã 0.
 - Không sửa bản đang chạy, không thay đổi quyền, không nhận dữ liệu thật, chưa nghiệm thu SCM hay tương tác Explorer trực tiếp. Biên nhận gói cục bộ đi kèm EXE. Dùng csc /codepage:65001 khi biên dịch CloudSetupChecks.
+
+## 20/12/2026 · Vùng biểu tượng mở rộng Windows · T007/T018, T086, FR/AC-001,008
+
+Nền bfa51d2 trên GitHub và 3a41c09 tại máy Windows 11 build 22631. Chủ dự án yêu cầu hỗ trợ biểu tượng trong bảng ^ và trên thanh tác vụ. Đo Shell_NotifyIconGetRect cho đúng HWND của ứng dụng trên máy được phép. Khi đóng bảng, Explorer trả S_OK và hình chữ nhật trong TrayNotifyWnd. Khi mở bảng, Explorer trả S_OK nhưng vị trí thuộc TopLevelWindowForOverflowXamlIsland. Điều kiện cũ trả False khi bảng mở. Cả hai cửa sổ thuộc cùng tiến trình Explorer.
+
+- RED 3 ca test_notification_visibility trước sửa. Hai lớp cửa sổ vùng mở rộng và trường hợp đăng ký trùng đều thất bại. Kiểm tra mới yêu cầu đúng vùng hiển thị, cùng tiến trình với thanh tác vụ, có đăng ký, kiểm tra tâm và bốn góc. Khi phục hồi cùng thanh tác vụ, ưu tiên làm mới trước khi đăng ký lại. Giữ thời hạn và dừng an toàn khi không chứng minh được. Không đổi quyền, quy tắc thu thập hoặc điều khiển.
+- GREEN 151/151. Chạy tools/windows_lab_pytest.py với nhóm 109 bài wizard phía trên cùng test_notification_visibility, test_tray_info, test_product_ui. Đã sửa mô phỏng NIM_MODIFY, lời nhắc bị nhận trùng tiêu đề và đường dẫn DLL pywin32 của tiến trình kiểm thử. tests/lab/tray_controls.py đạt cho HICON và lệnh Tk với dịch vụ mô phỏng.
+- Kiểm tra này chưa xác minh nhấp chuột vật lý trên bản mới. Không đóng gate native hoặc phê duyệt phát hành. Kết quả cài máy được ghi riêng.
+
+## 20/12/2026 · Đóng cửa sổ và giữ khay · T007/T018 T086 FR/AC-001,008,017
+
+Chủ dự án yêu cầu X không thoát và giữ bốn lệnh khay. Nền GitHub 94225e3, local 184cae0 cùng tree e33c610. Cài thực tế trên Windows 11 build 22631 cho thấy viền cửa sổ khác chạm 7 pixel đầu nút khay 32×48, không chạm biểu tượng 16×16. Kiểm tra vùng giữa đúng kích thước biểu tượng thay vì lề trong nút chữ nhật. Vẫn kiểm tra Explorer, điểm giữa và các góc, trạng thái khởi động, phiên và quyền. Chỉ thu về khay sau khi hiển thị thông báo. Nếu mất biểu tượng khi thu, mở lại cửa sổ, không cho phép thu thập không có chỉ báo. Thoát từ cửa sổ chính, không có nút thoát trên menu. Khi có cảnh báo mới hoặc chuyển sang ân hạn/hạn chế, mở lại Trạng thái.
+
+RED 6 ca về nút X, khôi phục, viền nút, menu sau dừng và cảnh báo. GREEN Windows 11, tools/windows_lab_pytest.py, cùng 12 mô-đun của lần trước (không lặp test_product_ui) đạt 157/157, không bỏ qua. tests/lab/tray_controls.py đạt kiểm tra Tk/HICON với dịch vụ mô phỏng. Không suy từ đây ra nghiệm thu máy thật hoặc quyền phát hành.
+
+### 2026-12-20 16:07 UTC+7 · T086 · FR/AC-008,042 · Gỡ cài đặt
+
+Nền GitHub 7b41998, local 963fb13 cùng tree a957026. Theo yêu cầu của chủ dự án, bỏ câu hỏi lặp sau UAC chỉ khi gỡ. Giữ xác nhận ban đầu về dữ liệu, UAC và kiểm tra phiên, gói, dịch vụ. RED CloudSetupChecks.RemovalChecks thất bại trên EXE 7b41998. GREEN trên Windows 11 build 22631, biên dịch lại C# với tài nguyên cũ và chạy CloudSetupChecks đạt. ProgressChecks đạt cả 6 luồng, riêng gỡ còn 6 bước. tools/windows_lab_pytest.py cùng phạm vi lần trước đạt 157/157, tests/lab/tray_controls.py đạt. Chưa gỡ thật bằng bản mới, chưa nghiệm thu độc lập.
+
+### 2026-12-20 16:15 +07:00 · T086 · FR/AC-008,042 · Cài đặt
+
+Nền GitHub 679d0f0 và local 29f933e cùng tree e65e7d4. Chủ dự án yêu cầu bỏ câu hỏi cài và khởi động sau UAC. Giữ ô đồng ý, kiểm tra phiên quản trị, xác minh gói và máy chủ. Khởi động và dừng riêng vẫn có xác nhận. RED CloudSetupChecks.ConfirmationChecks thất bại trên EXE 679d0f0. GREEN Windows 11 build 22631, CloudSetupChecks đạt khi biên dịch C# với tài nguyên cũ, ProgressChecks đạt 6 luồng gồm 11 bước cài, tools/windows_lab_pytest.py đạt 157/157 cùng phạm vi lần trước, tests/lab/tray_controls.py đạt. Chưa chạy cài đặt thật hoặc nghiệm thu độc lập.
