@@ -4,6 +4,8 @@ import sqlite3
 
 from agent.service.ipc import ReportPipe
 from agent.service.quota_ipc import QuotaPipe
+from agent.service.app_picker_ipc import ApplicationPickerPipe
+from agent.sync.app_picker import AgentApplicationPicker
 from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
@@ -15,7 +17,7 @@ from agent.sync.activity import ordinary_name
 
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
-                 *,quota=None,command_client=None,dns=None,requests_lab=False):
+                 *,quota=None,command_client=None,dns=None,requests_lab=False,application_picker=False):
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
         if requests_lab is True:
@@ -51,6 +53,14 @@ class ServiceRuntime:
         self.owned_applications = None if self.app_controller is None else OwnedApplications(self.app_controller, on_outcome=self._record_app_notice)
         self.running = threading.Event()
         self._stop = None
+        self.app_picker = (ApplicationPickerPipe(
+            pipe+"-apps", user_sid, session, AgentApplicationPicker(transport, credentials, self._application_scope))
+            if application_picker and quota is not None else None)
+
+    def _application_scope(self):
+        if self.running.is_set() and self._stop is not None and not self._stop.is_set():
+            return self.quota.visible_session_generation()
+        return None
 
     def _app_decision(self, identity):
         decision = self.quota.application_decision(identity)
@@ -204,6 +214,11 @@ class ServiceRuntime:
             dns_ready = threading.Event()
             jobs.append(("dns",lambda:self.dns.run(stop,dns_ready)))
             events.append(dns_ready)
+        if self.app_picker is not None:
+            apps_ready = threading.Event()
+            jobs.extend([("apps-ipc", lambda: self.app_picker.serve(stop, apps_ready)),
+                         ("apps-relay", lambda: self.app_picker.picker.run(stop))])
+            events.append(apps_ready)
         return jobs,events
 
     def run(self,stop,ready):

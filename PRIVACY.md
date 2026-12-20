@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Chọn ứng dụng trên thiết bị Windows
+
+Khi phụ huynh yêu cầu danh sách, Trạng thái đọc siêu dữ liệu lối tắt trong menu Start của tài khoản Standard User đang được quản lý và phần menu dùng chung của Windows. Trạng thái giữ tạm tên hiển thị, mã lựa chọn ngẫu nhiên và đường dẫn cục bộ trong RAM tối đa 120 giây. Server đối chiếu quyền sở hữu và đồng ý khi tiếp nhận và trả kết quả. Danh sách truyền qua Server chỉ có tên hiển thị và mã lựa chọn. Dashboard xóa danh sách khi hết hạn, chuyển thẻ, rời trang hoặc mất mạng.
+
+Trạng thái đọc tệp chương trình cục bộ để tính mã băm của đúng mục phụ huynh chọn. Phản hồi xác minh chỉ chứa tên tệp và mã băm. Kho chính sách nhận hai giá trị này trong quy tắc ứng dụng khi phụ huynh xuất bản. [Kiểm thử](docs/evidence/application-picker/README.md).
+
 ## Kiểm tra DNS của máy thử
 
 [Phép so sánh trong Lab](tools/windows_lab_dns.py) chỉ phục vụ nghiệm thu trên máy Windows đã được phép. Chỉ số giao diện, họ địa chỉ và danh sách máy chủ DNS đi qua đường ống cục bộ từ PowerShell đến tiến trình kiểm thử. Dữ liệu thô chỉ dùng trong RAM khi đọc, không ghi ra tệp hoặc chuyển tới Agent, Server hay bên ngoài. Mỗi lần thử dùng khóa ngẫu nhiên riêng để so sánh HMAC theo hai họ địa chỉ. Bỏ tham chiếu đến khóa và dấu so sánh khi kết thúc. Không cam kết xóa vật lý bộ nhớ hoặc nhật ký do hệ điều hành quản lý.

@@ -163,7 +163,8 @@ def test_lan_service_starts_pairs_stops_and_reopens(journey, monkeypatch, host, 
         assert core.identity == USER and core.pipe == ipc.service_pipe(name)
         assert pipes.clients(NAME if name == BASE else BASE).setup.status() == UNAVAILABLE
         enroll(journey, core, pipes, ui)
-        assert len(pipes.endpoints) == 3 and all(p.require_standard for p in pipes.endpoints.values())
+        expected = {ipc.pipe_name(core.pipe + suffix) for suffix in ("", "-setup", "-quota", "-apps")}
+        assert set(pipes.endpoints) == expected and all(p.require_standard for p in pipes.endpoints.values())
         with core.runtime.quota.runtime.sampling_session():
             observe(journey, core, ui)
             wait_until(lambda: ("websocket", "/commands") in journey.visits)

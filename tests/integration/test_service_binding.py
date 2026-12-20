@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.service import ipc
+from agent.service.app_picker_ipc import ApplicationPickerPipeClient
 from agent.service.setup_ipc import UNAVAILABLE
 from agent.time.quota import safe_stop
 from agent.tray.child_dashboard import dashboard_clients
@@ -148,19 +149,22 @@ def check_dashboard(family, board, pipes):
 
 
 @pytest.mark.parametrize("name,tail", [(BASE, "lab"), (NAME, "1a" * 16)])
-def test_installed_clients_reach_all_three_lan_providers(journey, monkeypatch, name, tail):
+def test_installed_clients_reach_bound_lan_providers(journey, monkeypatch, name, tail):
     core, pipes, ui = configured(journey, name, monkeypatch)
     assert SERVICE.fullmatch(name)
     with running(core):
         assert pipes.clients(NAME if name == BASE else BASE).setup.status() == UNAVAILABLE
         enroll(journey, core, pipes, ui)
         base = "ogk-report-" + tail
-        assert set(pipes.endpoints) == {ipc.pipe_name(base + suffix) for suffix in ("", "-setup", "-quota")}
+        suffixes = ("", "-setup", "-quota", "-apps")
+        assert set(pipes.endpoints) == {ipc.pipe_name(base + suffix) for suffix in suffixes}
+        assert ui.app_picker.pipe == base + "-apps"
+        assert ApplicationPickerPipeClient(ui.app_picker.pipe, PID).pull() == {"job": None}
         with core.runtime.quota.runtime.sampling_session():
             observe(journey, core, ui)
             board = dashboard_clients(name, ui.setup.verified_pid, lookup=ui.setup.lookup)
             check_dashboard(journey, board, pipes)
-        assert {addr for addr, _ in pipes.sent} == {base, base + "-setup", base + "-quota"}
+        assert {addr for addr, _ in pipes.sent} == {base + suffix for suffix in suffixes}
     assert not pipes.endpoints and all(handle.closed for handle in pipes.handles)
 
 

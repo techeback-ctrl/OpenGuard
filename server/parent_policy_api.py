@@ -2,6 +2,7 @@
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 from string import Template
+from server.app_picker import register_app_picker
 from server.report_views import ROOT,esc
 
 from server.device_api import read_object
@@ -10,6 +11,8 @@ from server.report_ui import safe,HEADERS
 
 
 def register_parent_policy(app,editor):
+    register_app_picker(app, editor)
+
     @app.get("/parent/devices/{device_id}/policy")
     async def read(request: Request,device_id: str):
         if not safe(request):

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách thiết bị | OpenGuard Kids</title>
-<link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"><script defer src="/ui/dashboard-assets/policy_editor.js"></script></head>
+<link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"><script type="module" src="/ui/dashboard-assets/policy_editor.js"></script></head>
 <body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
 <main id="policy-editor" data-device="$device" data-csrf="$csrf">
 <nav><a href="/ui/parent">Quay về danh sách thiết bị</a></nav>
@@ -14,8 +14,16 @@
 <label>Cuối tuần <input id="weekend" type="number" min="0" max="86400" step="1" required></label></div></section>
 <section class="panel"><h2>Lịch tuần</h2><p>Múi giờ Việt Nam UTC+7 · Mỗi ô 30 phút; tích để cho phép sử dụng.</p>
 <div id="schedule"></div></section>
-<section class="panel"><h2>Quản lý ứng dụng</h2><p>Tên tệp và SHA-256 (64 ký tự hex). Chỉ thiết lập cho phạm vi đã đồng ý.</p>
-<div id="apps"></div><button type="button" id="add-app">Thêm ứng dụng</button></section>
+<section class="panel"><h2>Quản lý ứng dụng</h2>
+<div id="apps"></div>
+<p>Chọn ứng dụng từ menu Start của tài khoản Windows được quản lý.</p>
+<div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>
+<p id="app-picker-status" class="muted" role="status"></p>
+<div id="app-picker" hidden>
+<label for="device-apps">Tên ứng dụng</label><select id="device-apps"></select>
+<div class="toolbar"><button type="button" id="choose-app" disabled>Thêm quy tắc</button></div></div>
+<details><summary>Nhập mã nhận diện thủ công</summary>
+<button type="button" id="add-app">Thêm quy tắc thủ công</button></details></section>
 <section class="panel"><h2>Lọc tên miền</h2><p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
 <div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
 <section class="panel"><h2>Ngoại lệ an toàn</h2><p>Các địa chỉ khẩn cấp và giáo dục trong danh sách này luôn được ưu tiên. Bạn có thể xem nhưng không thể tắt các ngoại lệ này.</p>
@@ -23,9 +31,10 @@
 <label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>
 <div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></section>
 </fieldset></form>
-<template id="app-template"><div class="rule"><label>Tên tệp <input name="app-name" maxlength="128" required></label>
-<label>SHA-256 <input name="app-hash" pattern="[a-f0-9]{64}" minlength="64" maxlength="64" required></label>
+<template id="app-template"><div class="rule"><strong data-app-label></strong>
 <label>Hành động <select name="app-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
+<details data-app-details><summary>Thông tin kỹ thuật</summary><label>Tên tệp <input name="app-name" maxlength="128" required></label>
+<label>SHA-256 <input name="app-hash" pattern="[a-f0-9]{64}" minlength="64" maxlength="64" required></label></details>
 <button type="button" data-remove>Xóa dòng</button></div></template>
 <template id="domain-template"><div class="rule"><label>Tên miền <input name="domain" maxlength="253" required></label>
 <label>Hành động <select name="domain-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>

@@ -138,7 +138,7 @@ def report_request(request, actual, expected, read_report):
     return result
 
 
-def create_pipe(name, user_sid):
+def create_pipe(name, user_sid, request_limit=REQUEST_MAX):
     import win32pipe
 
     service = current_sid()
@@ -146,11 +146,12 @@ def create_pipe(name, user_sid):
     if user_sid not in (service,SYSTEM):
         sddl += f"(A;;0x{CLIENT_ACCESS:x};;;{user_sid})"
     return win32pipe.CreateNamedPipe(pipe_name(name),3|0x80000,4|2|1|8,
-                                     1,REPLY_MAX,REQUEST_MAX,0,attributes(sddl))
+                                     1,REPLY_MAX,request_limit,0,attributes(sddl))
 
 
 class ReportPipe:
     require_standard = False
+    request_limit = REQUEST_MAX
 
     def __init__(self,name,user_sid,session,read_report):
         self.name,self.user_sid = name,safe_sid(user_sid)
@@ -188,12 +189,12 @@ class ReportPipe:
         import pywintypes
         import win32pipe
 
-        handle = create_pipe(self.name,self.user_sid)
+        handle = create_pipe(self.name,self.user_sid,self.request_limit)
         try:
             ready.set()
             while self._connected(handle,stop):
                 try:
-                    request = read_message(handle,REQUEST_MAX,stop)
+                    request = read_message(handle,self.request_limit,stop)
                     actual = pipe_caller(handle, stop, standard=self.require_standard)
                     result = self.dispatch(request, actual)
                     send(handle,result,REPLY_MAX)
@@ -214,6 +215,8 @@ class ReportPipe:
 
 
 class ReportPipeClient:
+    request_limit = REQUEST_MAX
+
     def __init__(self,name,expected_pid,*,before_send=None):
         if type(expected_pid) is not int or expected_pid<=0:
             raise ValueError("trusted service PID required")
@@ -242,7 +245,7 @@ class ReportPipeClient:
                     return UNAVAILABLE.copy()
                 if current is not None and current() is not True:
                     return UNAVAILABLE.copy()
-                send(handle,request,REQUEST_MAX)
+                send(handle,request,self.request_limit)
                 return read_message(handle,REPLY_MAX,threading.Event())
             finally:
                 handle.Close()

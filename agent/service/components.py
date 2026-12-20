@@ -71,7 +71,8 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
 
         dns=DnsService(dns_upstream,quota.domain_state,synthetic=True,dual_stack=True)
     service = ServiceRuntime(ManagedEventSync(transport,outbox),transport,credentials,pipe,*identity,
-                             quota=quota,command_client=command,dns=dns,requests_lab=True)
+                             quota=quota,command_client=command,dns=dns,requests_lab=True,
+                             application_picker=isinstance(transport, LabServer))
     if isinstance(transport, LabServer):
         service.pipe.require_standard = service.quota_pipe.require_standard = True
     return service

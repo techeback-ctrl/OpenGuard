@@ -43,6 +43,11 @@ class ParentPolicies:
         row = managed_target(db, parent, device, now, self.enrollment.has_consent)
         return (parent, *row) if row else None
 
+    def can_pick_application(self, session, device):
+        with closing(connect(self.policies.path)) as db:
+            db.execute("BEGIN")
+            return self._authorize(db, session, device, self.policies.clock()) is not None
+
     def read(self,session,device):
         with closing(connect(self.policies.path)) as db:
             db.execute("BEGIN")

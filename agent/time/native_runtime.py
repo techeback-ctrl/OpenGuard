@@ -108,6 +108,10 @@ class NativeQuota:
             value = self.sample
             return Sample(True,value["foreground"],False,False,True,value["idle_sec"])
 
+    def visible_session_generation(self):
+        with self._observations:
+            return self.generation if self._sample(self.clock()).managed else None
+
     def _publish_tick(self,generation,now,view):
         with self._observations:
             if generation!=self.generation:

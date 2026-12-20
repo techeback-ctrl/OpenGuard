@@ -56,7 +56,8 @@ def register_dashboard_assets(app):
     @app.get("/ui/dashboard-assets/{name}")
     async def asset(request: Request,name: str):
         media = {"dashboard.css":"text/css","dashboard.js":"application/javascript",
-                 "policy_editor.js":"application/javascript","command_dashboard.js":"application/javascript",
+                 "policy_editor.js":"application/javascript","policy_apps.js":"application/javascript",
+                 "command_dashboard.js":"application/javascript",
                  "requests.js":"application/javascript","dashboard_live.js":"application/javascript",
                  "dashboard_notices.js":"application/javascript"}.get(name)
         if not safe(request) or media is None:

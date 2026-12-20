@@ -2,6 +2,7 @@
 import argparse
 from types import SimpleNamespace
 
+from agent.tray.application_picker import TrayApplicationPicker
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
 from agent.tray.child_dashboard import require_standard_user
@@ -20,6 +21,7 @@ class ProductWindow:
         from tkinter import ttk
 
         self.window,self.clients=window,clients
+        self.app_picker = getattr(clients, "app_picker", None)
         window.title("OpenGuard Kids - Trạng thái")
         window.geometry("680x650")
         window.minsize(420,480)
@@ -44,6 +46,8 @@ class ProductWindow:
         window.protocol("WM_DELETE_WINDOW",self.hide_to_tray)
         window.bind("<Destroy>",self.destroyed,add="+")
         self.tick()
+        if self.app_picker is not None:
+            self.app_picker.start()
 
     def on_state(self,model):
         if not hasattr(self,"child_button") or self.closed:
@@ -149,6 +153,8 @@ class ProductWindow:
             self.restore()
         if self.startup.visible():
             self.notice_shown = True
+        if self.app_picker is not None:
+            self.app_picker.set_visible(self.icon.visible() and self.visible())
         point = self.icon.take_menu()
         if isinstance(point, tuple):
             self.show_menu(point)
@@ -167,6 +173,8 @@ class ProductWindow:
         if self.closed:
             return
         self.closed=True
+        if self.app_picker is not None:
+            self.app_picker.stop.set()
         job,self.job=self.job,None
         if job is not None:
             self.window.after_cancel(job)
@@ -200,7 +208,8 @@ def clients_for(service_name):
     pipe=service_pipe(service_name)
     setup=ScmSetupClient(service_name,pipe)
     quota=ScmQuotaClient(service_name,pipe,confirmed=setup.quota_pid)
-    return SimpleNamespace(setup=setup, quota=quota)
+    app_picker = TrayApplicationPicker(service_name, pipe, setup.quota_pid)
+    return SimpleNamespace(setup=setup, quota=quota, app_picker=app_picker)
 
 
 def main():

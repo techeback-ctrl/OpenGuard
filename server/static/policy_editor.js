@@ -1,4 +1,5 @@
-"use strict";
+import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
+
 (() => {
   const root = document.getElementById("policy-editor");
   if (!root) return;
@@ -8,6 +9,8 @@
   const route = "/parent/devices/"+encodeURIComponent(root.dataset.device)+"/policy";
   const byId = id => document.getElementById(id);
   let version = null, busy = false, generation = 0;
+  const preferredLabels = new Map();
+  const picker = new ApplicationPicker(root, route.replace(/\/policy$/, "/app-picker"), addApplication);
   const days = ["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"];
   function schedule(bits) {
     const target = byId("schedule"); target.replaceChildren();
@@ -37,9 +40,14 @@
     if(target.children.length>=256)return;
     const row=byId(kind+"-template").content.firstElementChild.cloneNode(true);
     if(kind==="app"){
-      row.querySelector("[name=app-name]").value=value.name||"";
+      const name = row.querySelector("[name=app-name]");
+      const label = row.querySelector("[data-app-label]");
+      name.value=value.name||"";
       row.querySelector("[name=app-hash]").value=value.sha256||"";
       row.querySelector("[name=app-action]").value=value.action||"block";
+      label.textContent=preferredLabels.get(value.sha256) || (value.name||"").replace(/\.exe$/i,"") || "Ứng dụng mới";
+      name.addEventListener("input",()=>{label.textContent=name.value.replace(/\.exe$/i,"") || "Ứng dụng mới";});
+      row.querySelector("[data-app-details]").open=!value.name;
     }else{
       row.querySelector("[name=domain]").value=value.domain||"";
       row.querySelector("[name=domain-action]").value=value.action||"block";
@@ -47,6 +55,20 @@
     }
     row.querySelector("[data-remove]").addEventListener("click",()=>row.remove());
     target.append(row);
+    return row;
+  }
+  function addApplication(identity, label) {
+    const existing = Array.from(byId("apps").children)
+      .find(row => row.querySelector("[name=app-hash]").value === identity.sha256);
+    if (existing) {
+      existing.querySelector("[name=app-action]").focus();
+      return "Ứng dụng này đã có trong danh sách quy tắc.";
+    }
+    if (byId("apps").children.length >= 256) return "Đã đạt giới hạn 256 quy tắc ứng dụng.";
+    preferredLabels.set(identity.sha256, label);
+    const row = addRule("app", {...identity, action: "block"});
+    row.querySelector("[name=app-action]").focus();
+    return "Đã thêm vào bản nháp. Xuất bản để lưu quy tắc.";
   }
   function renderNt6(catalog) {
     const list=byId("nt6-entries"), label=byId("nt6-version");
@@ -98,6 +120,7 @@
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(busy||fields.disabled||version===null||!form.checkValidity())return;
+    picker.clear();
     const value=draft(),epoch=generation;busy=true;fields.disabled=true;
     status.textContent="Đang xuất bản...";
     try{
@@ -114,8 +137,13 @@
   });
   byId("add-app").addEventListener("click",()=>addRule("app"));
   byId("add-domain").addEventListener("click",()=>addRule("domain"));
-  window.addEventListener("offline",()=>{generation++;fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
-  window.addEventListener("pagehide",()=>{generation++;fields.disabled=true;form.reset();renderNt6(null);byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
+  form.addEventListener("invalid", event => {
+    const details = event.target.closest("[data-app-details]");
+    if (details) details.open = true;
+  }, true);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)picker.clear();});
+  window.addEventListener("offline",()=>{generation++;picker.clear();fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
+  window.addEventListener("pagehide",()=>{generation++;picker.clear();preferredLabels.clear();fields.disabled=true;form.reset();renderNt6(null);byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
   window.addEventListener("pageshow",event=>{if(event.persisted)load();});
   load();
 })();

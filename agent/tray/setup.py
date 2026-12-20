@@ -40,6 +40,7 @@ class StartupNotice:
     STARTED = "Dịch vụ OpenGuard Kids đã khởi động"
     DETAILS = ("Sau khi ghép nối và được phép quản lý, OpenGuard Kids có thể ghi tên ứng dụng, "
                "thời gian sử dụng và tên miền để phụ huynh xem báo cáo. "
+               "Phụ huynh có thể yêu cầu danh sách ứng dụng trong menu Start để chọn quy tắc. "
                "Em có thể mở Góc của em để xem báo cáo, xin thêm giờ hoặc báo chặn nhầm.")
 
     def __init__(self, window):
