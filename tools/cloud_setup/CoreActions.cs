@@ -126,10 +126,9 @@ internal static class CoreActions {
     }
 
     static string Prompt(string action, WindowsUser user) {
-        // SetupWindow already confirms removal and explains data retention before UAC.
-        if (action == "remove") return null;
-        string verb = action == "install" ? "Cài và khởi động dịch vụ OpenGuard Kids" :
-                      action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
+        // SetupWindow requires installation consent or removal confirmation before UAC.
+        if (action == "install" || action == "remove") return null;
+        string verb = action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
                       "Dừng dịch vụ OpenGuard Kids";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
