@@ -149,8 +149,17 @@ class NotificationIcon:
         return self._lost()
 
     def visible(self):
-        # Only the UI poll can re-enable a lost icon. A sampler may withdraw it.
+        # The sampler can withdraw visibility but cannot resume it.
         return self.ready and self._validate()
+
+    def recheck(self):
+        """One user-requested check of the existing icon after a visibility stop."""
+        if not self.stopped or self.deadline is None or not self.hwnd or not self.registered:
+            return False
+        self.stopped = False
+        if not self._validate():
+            return self._stop()
+        return True
 
     def _message(self,hwnd,message,wparam,lparam):
         import win32con
@@ -186,6 +195,7 @@ class NotificationIcon:
                 return self._stop()
         try:
             if win32gui.PumpWaitingMessages():
+                self.deadline = None
                 return self._stop()
             self._validate()
         except Exception:

@@ -35,6 +35,7 @@ class ProductWindow:
         self.setup.frame.pack(fill="x")
         self.icon_notice=ttk.Label(window,wraplength=560)
         self.icon_notice.pack(fill="x",padx=12)
+        self.retry_icon = ttk.Button(window, text="Kiểm tra lại biểu tượng", command=self.recheck_icon)
         self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
         # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
@@ -140,6 +141,10 @@ class ProductWindow:
         finally:
             self.menu.grab_release()
 
+    def recheck_icon(self):
+        if not self.closed and self.startup.visible() and self.icon.recheck():
+            self.retry_icon.pack_forget()
+
     def tick(self):
         if self.closed:
             return
@@ -155,7 +160,10 @@ class ProductWindow:
             if self.closed:
                 return
         if self.icon.stopped:
-            message = "Đã dừng quản lý. Kiểm tra biểu tượng khiên xanh cạnh đồng hồ hoặc trong menu ^ rồi mở lại Trạng thái."
+            message = ("Đã dừng quản lý. Đưa biểu tượng khiên xanh ra cạnh đồng hồ rồi kiểm tra lại. "
+                       "Nếu mất biểu tượng, hãy thoát và mở lại ứng dụng.")
+            if not self.retry_icon.winfo_manager():
+                self.retry_icon.pack(after=self.icon_notice, pady=4)
         elif not self.icon.ready:
             message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
         else:
@@ -182,7 +190,7 @@ class ProductWindow:
             if self.info is not None and self.info.window.winfo_exists():
                 self.info.window.destroy()
             for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice,
-                           self.exit_button):
+                           self.retry_icon,self.exit_button):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()

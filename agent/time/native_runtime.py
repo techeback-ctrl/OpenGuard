@@ -149,24 +149,31 @@ class NativeQuota:
         if not self.runtime.synchronize(token,sample,local_day(time.time_ns()//1000)):
             self.clear("policy_confirmation_failed")
 
+    def _decision_sample(self):
+        # A new observation alone cannot renew a pre-interruption decision.
+        now = self.clock()
+        if self.view["mode"] == "safe_stop" or not 0 <= now-self.view_at < LEASE_NS:
+            return Sample(False,False,True,self.sleeping,False,300)
+        return self._sample(now)
+
     def application_decision(self,identity):
         with self.lock:
             with self._observations:
-                generation,sample = self.generation,self._sample(self.clock())
+                generation,sample = self.generation,self._decision_sample()
             result = self.runtime.application_decision(identity,sample)
             # The SQLite read can outlive the visible session's observation.
             with self._observations:
-                if result.mode!="exempt" and (generation!=self.generation or not self._sample(self.clock()).managed):
+                if result.mode!="exempt" and (generation!=self.generation or not self._decision_sample().managed):
                     return AppDecision("safe_stop","scope_unavailable")
             return result
 
     def domain_state(self):
         with self.lock:
             with self._observations:
-                generation,sample = self.generation,self._sample(self.clock())
+                generation,sample = self.generation,self._decision_sample()
             policy,view = self.runtime.domain_snapshot(sample)
             with self._observations:
-                if generation!=self.generation or not self._sample(self.clock()).managed:
+                if generation!=self.generation or not self._decision_sample().managed:
                     return DomainState.verified(None,None)
             return DomainState.verified(policy,view)
 

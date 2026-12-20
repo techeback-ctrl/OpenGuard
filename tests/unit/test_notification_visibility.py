@@ -299,6 +299,8 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     status.in_tray, status.startup = False, Mock()
     status.closed, status.window = False, Mock()
     status.icon_notice, status.dashboard = Mock(), Mock()
+    status.retry_icon = Mock()
+    status.retry_icon.winfo_manager.return_value = ""
     status.dashboard.reap.return_value = None
     status.icon = ui.NotificationIcon()
     status.tick()
@@ -309,6 +311,7 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     desktop.now = 5
     status.tick()
     assert "Đã dừng" in status.icon_notice.configure.call_args.kwargs["text"]
+    status.retry_icon.pack.assert_called_once()
     status.window.lift.assert_not_called()
 
 
@@ -393,3 +396,23 @@ def test_user_can_open_menu_after_safety_stop_without_resuming_collection(deskto
     icon.close()
     icon._message(71, 1044, 0, 517)
     assert icon.take_menu() is None
+
+
+def test_explicit_recheck_after_safe_stop_requires_real_icon(desktop):
+    icon = ui.NotificationIcon()
+    desktop.result = -1
+    icon.poll()
+    desktop.now = 5
+    icon.poll()
+    assert icon.stopped
+    desktop.result = 0
+    desktop.target = 999
+    assert not icon.recheck()
+    assert icon.stopped and not icon.visible()
+    desktop.target = 41
+    icon.poll()
+    assert icon.stopped
+    assert icon.recheck()
+    assert icon.visible() and not icon.stopped
+    icon.close()
+    assert not icon.recheck()
