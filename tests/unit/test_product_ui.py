@@ -143,3 +143,7 @@ def test_safe_stop_reasons():
 def test_quota_exhaustion_does_not_imply_windows_enforcement():
     _, _, reason = status_text(dict(UNAVAILABLE, reason="quota_exhausted"))
     assert "chưa xác nhận chặn ứng dụng và web" in reason
+
+def test_listener_ready_is_not_windows_routing():
+    _, policy, _ = status_text(dict(UNAVAILABLE, dns_ready=True))
+    assert "chưa xác minh DNS Windows" in policy

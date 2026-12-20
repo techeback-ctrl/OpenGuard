@@ -70,7 +70,7 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
         from agent.dns.windows import WindowsDns
         if not isinstance(transport, LabServer) or not transport.cloud:
             raise ValueError("Windows DNS requires Cloud Core")
-        dns = WindowsDns(quota.domain_state)
+        dns = WindowsDns(quota.domain_state, control_host=transport.host)
     elif dns_upstream is not None:
         from agent.dns.service import DnsService
 

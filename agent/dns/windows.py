@@ -14,6 +14,7 @@ from agent.dns.service import DnsService
 from agent.dns.wire import _exchange, clean_query, exchange
 from agent.policy.domain_rules import lock_exception
 from shared.domain_categories import classify, DEFAULT_BLOCK
+from shared.lab_address import cloud_host
 
 
 class _FirstServer(ctypes.Structure):
@@ -43,8 +44,8 @@ def windows_resolver():
     return resolver_address(_FirstServer.from_buffer(buf).address.decode("ascii"))
 
 
-def resolve_windows(name, qtype):
-    endpoint = windows_resolver()
+def resolve_windows(name, qtype, endpoint=None):
+    endpoint = endpoint or windows_resolver()
     query = clean_query(name, qtype)
     reply = _exchange(query, endpoint, False)
     if reply.header.tc:
@@ -55,11 +56,29 @@ def resolve_windows(name, qtype):
 
 
 class WindowsProxy(DnsProxy):
-    def __init__(self, state):
+    def __init__(self, state, *, control_host=None):
         self.state = state
+        self.control_host = cloud_host(control_host) if control_host else None
+        self._saved = None
         self._initialize(None)
 
+    def pin_resolver(self):
+        with self.lock:
+            if self._saved is None:
+                self._saved = windows_resolver()
+                self.cache.clear()
+
+    def release_resolver(self):
+        with self.lock:
+            self._saved = None
+            self.cache.clear()
+
+    def active_resolver(self):
+        return self._saved or windows_resolver()
+
     def decision(self, name, state):
+        if name == self.control_host:
+            return "safety"
         if state.mode == "safe_stop":
             return "safe_stop"
         decision = lock_exception(name, state)
@@ -70,20 +89,20 @@ class WindowsProxy(DnsProxy):
         return "block_category" if classify(name, self.catalog) in DEFAULT_BLOCK else "allow_default"
 
     def resolve(self, name, qtype):
-        return resolve_windows(name, qtype)
+        return resolve_windows(name, qtype, self._saved)
 
 
 class WindowsDns(DnsService):
     """A port collision must not take down policy sync, tray IPC or the quota worker."""
-    def __init__(self, state):
-        self.proxy = WindowsProxy(state)
+    def __init__(self, state, *, control_host=None):
+        self.proxy = WindowsProxy(state, control_host=control_host)
         self.endpoint, self.endpoints = None, ()
         self.healthy = False
         self.lock = threading.Lock()
 
     def probe(self):
         try:
-            windows_resolver()
+            self.proxy.active_resolver()
             for endpoint in self.endpoints:
                 for tcp in (False, True):
                     query = DNSRecord.question("1.0.0.127.in-addr.arpa", "PTR")

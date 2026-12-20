@@ -156,3 +156,18 @@ At four seconds client timeout, all twelve direct A probes returned NOERROR with
 (mit.edu, hcmus.edu.vn, www.youtube.com with quota available). Four additional queries for the
 blocked game fixture game-01.games.test returned REFUSED and zero answers. No live quota exhaustion
 test on the new pairing. NIC routing is unchanged. Do not infer Edge blocking from these probes.
+
+### T049 / T086, FR/AC-022 partial, Windows 11 Home 22631, 2026-12-20 19:33 +07
+Baseline ece5bd5. Installed 7804856 connected policy 1 quota_exhausted. Direct port 53
+v4/v6 UDP/TCP refused YouTube, video.googlevideo.com, Poki, Roblox and incorrectly
+the Cloud control host. Original Wi-Fi v4/v6 unchanged. RED control/pin, transition
+and listener wording tests. GREEN pytest -q tests/unit/test_{cloud_setup,core_installer,product_ui,game_guard}.py
+tests/integration/test_{windows_cloud_dns,dns_proxy,dns_service,dns_safesearch,safe_lock_domains}.py
+111 passed, 3 warnings. Source WindowsProxy with synthetic locked policy, real upstream A/AAAA
+returned NOERROR for control (A positive), mit.edu, hcmus.edu.vn and allowed example.org,
+REFUSED for the four entertainment names. No emergency service calls.
+Native isolated windows_lock_elapsed.run(edge=True) with temporary poll harness driving GraceTransition
+from domain mode and close_browsers restricted to owned Edge PID. At 63.066s WM_CLOSE requested,
+Edge exited, 62.655s elapsed since grace including exit wait. Lab relaunch denied only.
+No playback assertion, no other profiles targeted. Optional UI action off at startup, six game
+names minimize only. NT6/session routing, recovery, full app enforcement, review and acceptance OPEN.
