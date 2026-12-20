@@ -115,3 +115,30 @@ def test_chat_requests_during_quota_lock(monkeypatch):
         assert ask(name) == RCODE.REFUSED
     state = DomainState(3, "restricted", (("openai.com", True, "block"),))
     assert ask("api.openai.com") == RCODE.REFUSED
+
+
+def test_exception_cname_chain_scoped_to_original_question(monkeypatch):
+    from agent.dns import windows
+    from dnslib import CNAME
+    rules = (("family.test", False, "allow"),)
+    state = DomainState(1, "restricted", rules, "quota_exhausted")
+    proxy = windows.WindowsProxy(lambda: state)
+
+    def upstream(name, qtype, endpoint=None):
+        reply = DNSRecord.question(name).reply()
+        for alias in ("edge.example.net", "pool.example.net"):
+            reply.add_answer(RR(name, QTYPE.CNAME, ttl=30, rdata=CNAME(alias)))
+            name = alias
+        reply.add_answer(RR(name, QTYPE.A, ttl=30, rdata=A("192.0.2.3")))
+        return reply
+
+    monkeypatch.setattr(windows, "resolve_windows", upstream)
+    def ask(name):
+        return DNSRecord.parse(proxy.handle(DNSRecord.question(name).pack())).header.rcode
+
+    for name in ("web.mit.edu", "school.edu.vn", "family.test"):
+        assert ask(name) == RCODE.NOERROR
+    for name in ("edu.example.net", "sub.family.test", "edge.example.net", "pool.example.net"):
+        assert ask(name) == RCODE.REFUSED
+    state = DomainState(2, "restricted", rules + (("pool.example.net", False, "block"),))
+    assert ask("web.mit.edu") == RCODE.SERVFAIL
