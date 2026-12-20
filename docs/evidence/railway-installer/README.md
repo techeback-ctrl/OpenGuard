@@ -54,3 +54,11 @@ $revision = (git rev-parse HEAD).Trim()
 ## Nghiệm thu còn mở
 
 EXE Lab chưa ký Authenticode. Cần VM đã được phép, snapshot và khôi phục, tài khoản Standard User và Administrator khác nhau. Cần cài mới, hủy UAC thật, thử mất mạng và gián đoạn, khởi động, ghép nối có đồng ý, kiểm tra hai mạng và gỡ đúng phiên bản. [C01–C14](../../final/windows11-cloud.csv), kiểm tra độc lập và quyết định phát hành vẫn mở. Không đánh dấu AC hay task đã hoàn thành từ các kiểm tra đóng gói.
+
+## T086 · FR/AC-008, 009, 038, 042 · Giao diện bộ cài
+
+20/12/2026 12:43 UTC+7, nền 814f378, Windows $([Environment]::OSVersion.Version), .NET Framework x64. [Cài mới](install.png) và [quản lý](management.png) được dựng bằng DrawToBitmap trên tài khoản giả. Không chạy Core, UAC, mạng hoặc thao tác cài gỡ.
+
+- Biên dịch từ gốc repo bằng csc /codepage:65001 /main:SetupPreview /out:%TEMP%\preview.exe tests\lab\SetupPreview.cs tools\cloud_setup\SetupWindow.cs rồi chạy %TEMP%\preview.exe %TEMP% trong cmd.
+- RED với giao diện cũ, FAIL state 2 (thiếu nút chính khi đã cài và thanh tiến trình hiện lúc rảnh). GREEN và regression PASS state 2, 1, 0 (đã cài, dang dở, mới). Kiểm tra số nút, màu nút chính, trạng thái đồng ý, ẩn tiến trình và chiều rộng nút khi thu nhỏ.
+- Biên dịch thư viện tools/cloud_setup/*.cs cùng RuntimePack.cs và BuildInfo giả, /define:CLOUD_SETUP /warnaserror+ PASS. Lần đầu thiếu define gây CS0117, đã sửa lệnh. Không đóng gói EXE. Kiểm thử Windows Client đầy đủ, DPI, nghiệm thu và reviewer độc lập vẫn mở.
