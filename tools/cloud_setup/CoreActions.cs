@@ -141,7 +141,7 @@ internal static class CoreActions {
         if (action == "remove") {
             AdminProgress.Send(args[4], "remove");
             if (Directory.Exists(Root)) PrivateDirectory(Root);
-            ServiceRemoval.Remove(name, Root);
+            ServiceRemoval.Remove(name, Root, user.Sid);
             return 0;
         }
         AdminProgress.Send(args[4], "verify");

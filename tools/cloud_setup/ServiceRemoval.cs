@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using System.Threading;
@@ -69,19 +70,46 @@ internal static class ServiceRemoval {
         throw new SetupIssue("Windows đang chờ gỡ dịch vụ. Đóng cửa sổ Dịch vụ rồi thử lại.");
     }
 
-    internal static void Remove(string name, string root) {
+    internal static string[] Installed(string root) {
+        var found = new List<string>();
+        using (var services = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services")) {
+            if (services == null) throw new IOException();
+            foreach (string service in services.GetSubKeyNames()) {
+                if (CloudPackage.ValidName(service) && Owned(service, root)) found.Add(service);
+            }
+        }
+        return found.ToArray();
+    }
+
+    internal static string SelectTarget(string root, string marker, string sid, string[] installed) {
+        if (installed.Length > 1)
+            throw new SetupIssue("Có nhiều dịch vụ cùng trỏ tới thư mục Core. Chưa xóa tệp.");
+        string configured = RemovalFiles.RegisteredName(root, sid);
+        if (installed.Length == 1) {
+            string live = installed[0];
+            if (!CloudPackage.ValidName(live) || live != (configured ?? marker))
+                throw new SetupIssue("Tên dịch vụ đang chạy khác cấu hình Core. Chưa gỡ dịch vụ.");
+            return live;
+        }
+        if (configured != null) return configured;
+        if (!Directory.Exists(root) && CloudPackage.ValidName(marker)) return marker;
+        throw new SetupIssue("Thư mục Core không có cấu hình và Windows không còn đăng ký dịch vụ tương ứng.");
+    }
+
+    internal static void Remove(string name, string root, string sid) {
         if (!CloudPackage.ValidName(name) || root != Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), CloudPackage.Product))
             throw new UnauthorizedAccessException();
         bool files = Directory.Exists(root);
-        if (files && !RemovalFiles.Bound(root, name) && !Owned(name, root))
-            throw new SetupIssue("Không xác định được bản cài thuộc dịch vụ này. Chưa xóa tệp.");
+        name = SelectTarget(root, name, sid, Installed(root));
         IntPtr manager = OpenSCManager(null, null, 1);
         if (manager == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
         try {
             Unregister(manager, name, root);
             WaitAbsent(manager, name);
         } finally { CloseServiceHandle(manager); }
+        if (Installed(root).Length != 0)
+            throw new SetupIssue("Thư mục Core vẫn được một dịch vụ sử dụng. Chưa xóa tệp.");
         if (files) RemovalFiles.Core(root);
     }
 }

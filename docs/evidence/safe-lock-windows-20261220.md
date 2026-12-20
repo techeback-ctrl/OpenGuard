@@ -97,3 +97,15 @@ The matched Start menu shortcut is removed only when it is the saved product sho
   21 passed, six warnings during pytest cleanup of older temporary test directories.
 - Real UAC, service deletion and full uninstall/reinstall not yet verified. Removal is irreversible locally.
 - Final 7bbd3c8 EXE SHA256 e9e00c1e71f00ac2d3e538150831ec33cbd13119291617cdb8c916e8c7934826. Both --check and --check-server returned 0. CloudSetupChecks against the final assembly returned 0 including temporary cleanup and UI consent checks.
+
+### T086 removal target recovery · 2026-12-20
+
+Owner supplied a failed ownership message from 7bbd3c8. The visible user-side marker matched the
+single running Core when sampled here. The failed elevated process and its protected JSON were not
+available to this Standard User, so the precise discrepancy is unconfirmed.
+RED old assembly missing SelectTarget in CloudSetupChecks. GREEN compiled Windows C# checks
+recover a stale marker from protected account and service configuration plus the exact registered
+Core command, reject other accounts, unrelated services and duplicates, and retry after unregister.
+Read-only probe matched the one real service to synthetic protected configuration with a stale UI
+marker. Six progress plans passed. No actual service or installation data modified by these tests.
+No new server dependency or version check. Elevated uninstall still requires local verification.

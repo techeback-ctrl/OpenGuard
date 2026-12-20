@@ -34,8 +34,7 @@ internal static class RemovalFiles {
         if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root, false);
     }
 
-    internal static bool Bound(string root, string name) {
-        if (!CloudPackage.ValidName(name)) return false;
+    internal static string RegisteredName(string root, string sid) {
         foreach (string part in new[]{"Core", "Config"}) {
             string dir = Path.Combine(root, part);
             if (!Directory.Exists(dir)) continue;
@@ -43,11 +42,17 @@ internal static class RemovalFiles {
             string file = Path.Combine(dir, "core.json");
             if (!File.Exists(file)) continue;
             Plain(file);
-            if (new FileInfo(file).Length > 65536) return false;
-            var match = Regex.Match(File.ReadAllText(file), @"""service_name""\s*:\s*""([^""]+)""");
-            return match.Success && match.Groups[1].Value == name;
+            if (new FileInfo(file).Length > 65536) throw new IOException();
+            string json = File.ReadAllText(file);
+            var names = Regex.Matches(json, @"""service_name""\s*:\s*""([^""]+)""");
+            var owners = Regex.Matches(json, @"""sid""\s*:\s*""([^""]+)""");
+            if (owners.Count != 1 || owners[0].Groups[1].Value != sid)
+                throw new SetupIssue("Core thuộc tài khoản Windows khác hoặc thiếu thông tin tài khoản. Chưa gỡ dịch vụ.");
+            if (names.Count == 1 && CloudPackage.ValidName(names[0].Groups[1].Value))
+                return names[0].Groups[1].Value;
+            throw new SetupIssue("Cấu hình Core thiếu tên dịch vụ hợp lệ.");
         }
-        return false;
+        return null;
     }
 
     internal static void Core(string root) {

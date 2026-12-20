@@ -76,10 +76,24 @@ internal static class CloudSetupChecks {
         File.Delete(other);
         foreach (string dir in new[]{"Core", "Installer", "Delivery", "Config"})
             Directory.CreateDirectory(Path.Combine(temp, dir));
-        File.WriteAllText(Path.Combine(temp, "Core", "core.json"), "{\"service_name\":\"" + name + "\"}");
+        string sid = "S-1-5-21-1-2-3-1001";
+        string stale = "OpenGuardKidsLab-" + new string('b', 32);
+        File.WriteAllText(Path.Combine(temp, "Core", "core.json"),
+            "{\"service_name\":\"" + name + "\",\"sid\":\"" + sid + "\"}");
         File.WriteAllText(Path.Combine(temp, "Installer", "core.pyz"), "old version");
-        Require((bool)Call("RemovalFiles", "Bound", temp, name));
-        Require(!(bool)Call("RemovalFiles", "Bound", temp, name.Replace('a', 'b')));
+        Require((string)Call("RemovalFiles", "RegisteredName", temp, sid) == name);
+        Require((string)Call("ServiceRemoval", "SelectTarget", temp, stale, sid, new[]{name}) == name);
+        Require((string)Call("ServiceRemoval", "SelectTarget", temp, stale, sid, new string[0]) == name);
+        foreach (var bad in new[]{new[]{name, stale}, new[]{stale}, new[]{"Spooler"}}) {
+            bool denied = false;
+            try { Call("ServiceRemoval", "SelectTarget", temp, stale, sid, bad); }
+            catch (TargetInvocationException e) { denied = e.InnerException.GetType().Name == "SetupIssue"; }
+            Require(denied);
+        }
+        bool foreign = false;
+        try { Call("ServiceRemoval", "SelectTarget", temp, stale, sid + "0", new[]{name}); }
+        catch (TargetInvocationException e) { foreign = e.InnerException.GetType().Name == "SetupIssue"; }
+        Require(foreign);
         Require(!(bool)Call("ServiceRemoval", "Owned", "Spooler", temp));
         Call("RemovalFiles", "Core", temp);
         Require(!Directory.Exists(temp));
