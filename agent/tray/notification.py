@@ -33,6 +33,13 @@ def on_taskbar(gui, shell, bounds):
     x1, y1, x2, y2 = gui.GetWindowRect(shell)
     if not (x1 <= left < right <= x2 and y1 <= top < bottom <= y2):
         return False
+    # Explorer may return the entire padded taskbar button (e.g. 32 x 48).
+    # Test the centered glyph, not the transparent border of the button.
+    if right - left != bottom - top:
+        size = max(16, ctypes.windll.user32.GetSystemMetrics(49))
+        if 0 < size <= min(right-left, bottom-top):
+            left, top = (left+right-size)//2, (top+bottom-size)//2
+            right, bottom = left+size, top+size
     points = (((left + right)//2, (top + bottom)//2), (left, top), (right-1, top),
               (left, bottom-1), (right-1, bottom-1))
     for point in points:
@@ -155,17 +162,18 @@ class NotificationIcon:
                 self._lost()
             return 0
         if message==win32con.WM_USER+20:
-            if hwnd == self.hwnd and self.ready and wparam == 0:
-                if lparam == win32con.WM_RBUTTONUP:
+            if hwnd == self.hwnd and self.hwnd and wparam == 0:
+                if lparam == win32con.WM_RBUTTONUP and self.registered:
                     self.menu_position = win32gui.GetCursorPos()
-                elif lparam in (win32con.WM_LBUTTONUP, win32con.WM_LBUTTONDBLCLK):
+                elif self.ready and lparam in (win32con.WM_LBUTTONUP, win32con.WM_LBUTTONDBLCLK):
                     self.restore = True
             return 0
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)
 
     def take_menu(self):
         point, self.menu_position = self.menu_position, None
-        return point if self.ready and not self.stopped else None
+        # Opening the UI never authorizes collection or restarts the service.
+        return point if self.registered and self.hwnd else None
 
     def poll(self):
         if self.hwnd is None or self.stopped:

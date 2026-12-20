@@ -108,3 +108,16 @@ def test_tray_commands_and_access(monkeypatch):
     items[2]["command"]()
     items[3]["command"]()
     assert [c.args for c in status.show_info.call_args_list] == [("connection",), ("version",)]
+
+
+def test_quota_alerts_remain_visible_while_main_window_is_in_tray():
+    from unittest.mock import Mock
+    from agent.tray.quota import QuotaPanel
+    ui = QuotaPanel.__new__(QuotaPanel)
+    ui.timer, ui.status, ui.warning, ui.on_notice = Mock(), Mock(), Mock(), Mock()
+    view = dict(mode="allowed", reason="active", remaining_sec=600, warning_sec=600)
+    ui.show(view)
+    ui.show(view)
+    ui.on_notice.assert_called_once()
+    ui.show(dict(view, mode="grace", grace_sec=60, warning_sec=None))
+    assert ui.on_notice.call_count == 2

@@ -92,9 +92,10 @@ def visible_window(hwnd):
 
 
 class WindowsSampler:
-    """Only the explicitly shown, closable status window enables this Lab sampler."""
-    def __init__(self,hwnd):
+    """Require a visible status window or the verified interactive tray indicator."""
+    def __init__(self,hwnd,*,tray=None):
         self.hwnd,self.expected = hwnd,caller()
+        self.tray = tray
         if self.expected[0]==SYSTEM or self.expected[1]==0:
             raise ValueError("interactive non-SYSTEM user session required")
 
@@ -102,7 +103,7 @@ class WindowsSampler:
         import pywintypes
 
         try:
-            visible = visible_window(self.hwnd)
+            visible = visible_window(self.hwnd) or bool(self.tray and self.tray.visible())
             locked = not (session_active(self.expected[1]) and default_input_desktop())
             foreground = not locked and visible and foreground_in_scope(self.expected)
             idle = read_idle() if foreground else 300
