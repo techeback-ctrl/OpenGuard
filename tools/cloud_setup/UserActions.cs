@@ -19,7 +19,18 @@ internal sealed class UserActions {
         bridge = Path.Combine(root, "ui.pyz");
     }
 
-    internal bool Exists { get { return Directory.Exists(root); } }
+    internal bool Exists { get { return File.Exists(marker); } }
+
+    // Interrupted extraction folders have no device binding. Never reuse or remove their contents.
+    internal static bool CanInitialize(string folder) {
+        CloudPackage.LocalFolder(folder);
+        foreach (string entry in Directory.GetFileSystemEntries(folder)) {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(entry),
+                @"\AOGK-runtime-stage-[a-fA-F0-9]{32}\z")) return false;
+            CloudPackage.LocalFolder(entry);
+        }
+        return true;
+    }
     internal bool Installed { get { return MenuLink.Saved(root); } }
 
     string Name() {
@@ -35,7 +46,7 @@ internal sealed class UserActions {
     string Prepare() {
         if (!Exists) {
             Directory.CreateDirectory(root);
-            CloudPackage.LocalFolder(root);
+            if (!CanInitialize(root)) throw new SetupIssue("Thư mục cài đặt chứa tệp chưa xác minh. Hãy nhờ quản trị viên kiểm tra.");
             using (var stream = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             using (var writer = new StreamWriter(stream, Encoding.ASCII))
                 writer.Write(CloudPackage.ServicePrefix + Guid.NewGuid().ToString("N"));
@@ -57,7 +68,7 @@ internal sealed class UserActions {
 
     void Remove(string name) {
         if (Directory.Exists(view)) View("check", name, "Đóng Trạng thái và Góc của em trước khi gỡ.");
-        progress("Đang chờ quản trị viên xác nhận gỡ Core…");
+        progress("Đang chờ quản trị viên xác nhận gỡ dịch vụ…");
         CoreActions.Request("remove", user, name);
         progress("Đang gỡ các tệp giao diện đã xác minh…");
         MenuLink.Remove(root);
@@ -69,7 +80,7 @@ internal sealed class UserActions {
         }
         if (Name() != name) throw new IOException();
         File.Delete(marker);
-        Directory.Delete(root, false);
+        if (Directory.GetFileSystemEntries(root).Length == 0) Directory.Delete(root, false);
     }
 
     internal string Run(string action) {
@@ -85,18 +96,16 @@ internal sealed class UserActions {
         string name = action == "install" ? Prepare() : Name();
         if (action == "remove") {
             Remove(name);
-            return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu Core vẫn được giữ.";
+            return "Đã gỡ giao diện và xác nhận dịch vụ không còn đăng ký. Dữ liệu trên máy vẫn được giữ.";
         }
         if (action != "open") {
-            progress("Đang chờ UAC hoặc xử lý dịch vụ Core. Quá trình này có thể mất vài phút…");
+            progress("Đang chờ Windows xác nhận quyền quản trị và xử lý dịch vụ…");
             CoreActions.Request(action, user, name);
-            if (action == "stop") return "Đã dừng Core. Chỉ khởi động lại khi được phép.";
+            if (action == "stop") return "Đã dừng dịch vụ. Chỉ khởi động lại khi được phép.";
         }
-        progress("Đang mở Trạng thái bằng tài khoản Standard User…");
-        View("open", name, "Chưa mở được Trạng thái. Đóng giao diện cũ rồi bấm Mở lại.");
-        if (action == "open") return "Đã mở Trạng thái. Kiểm tra kết nối với Core trong cửa sổ này.";
-        return (MenuLink.Create(root, name) ? "Tìm OpenGuard Kids trong menu Start để mở lại. " :
-            "Mở lại bằng tệp cài đặt này. ") + "Nếu chưa ghép, tạo mã trên trang Phụ huynh rồi nhập mã 8 ký tự " +
-            "và xác nhận đồng ý tại cửa sổ Trạng thái.";
+        progress("Đang mở OpenGuard Kids…");
+        View("open", name, "Chưa mở được ứng dụng. Đóng cửa sổ cũ rồi chọn Mở ứng dụng.");
+        if (action != "open") MenuLink.Create(root, name);
+        return "Đã mở OpenGuard Kids.";
     }
 }

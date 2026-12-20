@@ -21,7 +21,7 @@ class ProductWindow:
 
         self.window,self.clients=window,clients
         window.title("OpenGuard Kids - Trạng thái")
-        window.geometry("660x560")
+        window.geometry("680x650")
         window.minsize(420,480)
         self.startup = StartupNotice(window)
         self.icon=NotificationIcon()
@@ -33,7 +33,7 @@ class ProductWindow:
         self.icon_notice=ttk.Label(window,wraplength=560)
         self.icon_notice.pack(fill="x",padx=12)
         self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
-        self.child_button.pack(pady=8)
+        # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
         self.dashboard_notice.pack(anchor="w",padx=12)
         window.protocol("WM_DELETE_WINDOW",self.close)
@@ -49,6 +49,10 @@ class ProductWindow:
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
         self.dashboard.bind_device(model["device_id"] if allowed else None)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
+        if allowed and not self.child_button.winfo_manager():
+            self.child_button.pack(pady=8, before=self.dashboard_notice)
+        elif not allowed:
+            self.child_button.pack_forget()
         if running and self.quota is None:
             sampler=VisibleSampler(WindowsSampler(self.window.winfo_id()),self.icon,self.startup)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,

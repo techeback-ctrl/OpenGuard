@@ -14,8 +14,9 @@ PAIRED = dict(WAITING, state="connected", paired=True, device_id="412e5159-bf41-
 
 def panel_for(code, *, consent=True, status=WAITING):
     panel = SetupPanel.__new__(SetupPanel)
+    panel.deferred = False
     for name in ("submit", "code", "consent", "client", "parent", "connection", "policy",
-                 "reason", "feedback", "form", "worker", "on_state"):
+                 "reason", "feedback", "form", "worker", "on_state", "stage", "back", "resume"):
         setattr(panel, name, Mock())
     panel.closed = panel.pairing = False
     panel.job = panel.future = None
@@ -131,3 +132,18 @@ def test_pipe_rejects_noncanonical_codes_before_provider(code):
     request = {"operation": "pair", "code": code, "consent": True}
     assert setup_dispatch(request, identity, identity, provider) == UNAVAILABLE
     provider.pair.assert_not_called()
+
+
+def test_back_clears_pairing_fields_before_returning_to_status():
+    panel = panel_for("ABCDEFGH")
+    panel.defer()
+    panel.code.delete.assert_called_once_with(0, "end")
+    panel.consent.set.assert_called_once_with(False)
+    panel.pair()
+    panel.worker.submit.assert_not_called()
+    panel.show(WAITING)
+    assert panel.deferred
+    panel.consent.get.return_value = False
+    panel.resume_pairing()
+    panel.submit.configure.assert_called_with(state="disabled")
+    panel.worker.submit.assert_not_called()

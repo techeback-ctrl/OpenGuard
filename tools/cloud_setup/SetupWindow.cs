@@ -15,7 +15,12 @@ internal sealed class SetupWindow : Form {
     readonly Color ink = Color.FromArgb(24, 43, 68);
     readonly Color blue = Color.FromArgb(23, 89, 183);
     readonly UserActions setup;
-    Button install, open, start, stop, remove;
+    Button install, open, start, stop, remove, more, back;
+    TableLayoutPanel intro, details;
+    Label advancedInfo;
+    TableLayoutPanel steps;
+    bool advanced;
+    string currentAction;
 
     internal SetupWindow(WindowsUser user) {
         Text = "OpenGuard Kids";
@@ -23,7 +28,7 @@ internal sealed class SetupWindow : Form {
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(720, 565);
+        ClientSize = new Size(710, 558);
         MinimumSize = new Size(640, 500);
         BackColor = Color.FromArgb(244, 247, 250);
         ForeColor = ink;
@@ -35,11 +40,10 @@ internal sealed class SetupWindow : Form {
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Controls.Add(panel);
         Header(panel, user.Account);
-        Actions();
         Intro(panel);
-
-        panel.Controls.Add(actions);
+        Options(panel);
         Feedback(panel);
+        Footer(panel);
         worker.WorkerReportsProgress = true;
         worker.DoWork += (s, e) => e.Result = setup.Run((string)e.Argument);
         worker.ProgressChanged += (s, e) => status.Text = (string)e.UserState;
@@ -69,6 +73,24 @@ internal sealed class SetupWindow : Form {
         return card;
     }
 
+    void BuildSteps(TableLayoutPanel panel) {
+        steps = new TableLayoutPanel {
+            Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3, RowCount = 1,
+            Margin = new Padding(0, 5, 0, 12)
+        };
+        string[] names = { "1   Cài đặt", "2   Ghép nối", "3   Hoàn tất" };
+        for (int i = 0; i < names.Length; i++) {
+            steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / names.Length));
+            var item = Line(names[i], 10, i == 0 ? Color.White : muted, true);
+            item.TextAlign = ContentAlignment.MiddleCenter;
+            item.BackColor = i == 0 ? blue : Color.FromArgb(229, 236, 245);
+            item.Padding = new Padding(6, 9, 6, 9);
+            item.Margin = new Padding(i == 0 ? 0 : 3, 0, 0, 0);
+            steps.Controls.Add(item);
+        }
+        panel.Controls.Add(steps);
+    }
+
     void Header(TableLayoutPanel panel, string account) {
         var brand = Line("OpenGuard Kids", 12, blue, true);
         brand.Padding = new Padding(32, 0, 0, 0);
@@ -84,6 +106,7 @@ internal sealed class SetupWindow : Form {
                 g.DrawLines(pen, new [] {new Point(6,11), new Point(10,15), new Point(16,8)});
         };
         panel.Controls.Add(brand);
+        BuildSteps(panel);
         heading.Font = new Font("Segoe UI", 19, FontStyle.Bold);
         heading.AutoSize = true;
         heading.Margin = new Padding(0, 0, 0, 14);
@@ -100,20 +123,19 @@ internal sealed class SetupWindow : Form {
     }
 
     void Intro(TableLayoutPanel panel) {
-        var card = Card(panel);
+        intro = Card(panel);
         hint.AutoSize = true;
         hint.Dock = DockStyle.Top;
         hint.Margin = new Padding(0, 0, 0, 12);
-        card.Controls.Add(hint);
-        card.Controls.Add(Line("Quyền riêng tư", 10, blue, true));
-        card.Controls.Add(Line("Sau khi ghép nối, OpenGuard Kids có thể ghi nhận " +
+        intro.Controls.Add(hint);
+        intro.Controls.Add(Line("Quyền riêng tư", 10, blue, true));
+        intro.Controls.Add(Line("Sau khi ghép nối, OpenGuard Kids có thể ghi nhận " +
             "tên ứng dụng, thời lượng sử dụng và tên miền. Phần mềm không tự thay đổi DNS hoặc tường lửa.", 10, muted, false));
         consent.AutoSize = true;
         consent.Dock = DockStyle.Top;
-        consent.Margin = new Padding(0, 4, 0, 10);
+        consent.Margin = new Padding(0, 1, 0, 12);
         consent.CheckedChanged += (s, e) => RefreshButtons();
-        card.Controls.Add(consent);
-        card.Controls.Add(service);
+        panel.Controls.Add(consent);
     }
     Button Add(FlowLayoutPanel row, string label, string action, bool primary) {
         var button = new Button {
@@ -127,21 +149,44 @@ internal sealed class SetupWindow : Form {
         return button;
     }
 
-    void Actions() {
-        actions.AutoSize = true;
-        actions.Dock = DockStyle.Top;
-        actions.Margin = new Padding(0, 0, 0, 6);
-        install = Add(actions, "Cài đặt", "install", true);
-        open = Add(actions, "Mở lại Trạng thái", "open", false);
-        Add(actions, "Kiểm tra máy chủ", "server", false);
+    void Options(TableLayoutPanel panel) {
+        details = Card(panel);
+        advancedInfo = Line("", 10, muted, false);
+        details.Controls.Add(advancedInfo);
         service.AutoSize = true;
         service.Dock = DockStyle.Top;
-        service.Margin = new Padding(0, 6, 0, 0);
-        start = Add(service, "Khởi động Core", "start", false);
-        stop = Add(service, "Dừng Core", "stop", false);
+        service.Margin = Padding.Empty;
+        Add(service, "Kiểm tra kết nối", "server", false);
+        open = Add(service, "Mở ứng dụng", "open", false);
+        start = Add(service, "Khởi động dịch vụ", "start", false);
+        stop = Add(service, "Dừng dịch vụ", "stop", false);
         remove = Add(service, "Gỡ cài đặt", "remove", false);
         remove.ForeColor = Color.FromArgb(173, 46, 47);
+        details.Controls.Add(service);
+    }
 
+    void Footer(TableLayoutPanel panel) {
+        var footer = new TableLayoutPanel {
+            ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = Padding.Empty
+        };
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        var links = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty };
+        more = Add(links, "Cài đặt nâng cao", "more", false);
+        more.FlatAppearance.BorderSize = 0;
+        more.ForeColor = blue;
+        more.BackColor = BackColor;
+        back = Add(links, "Quay lại", "back", false);
+        actions.AutoSize = true;
+        actions.WrapContents = false;
+        actions.Margin = Padding.Empty;
+        CancelButton = Add(actions, "Hủy", "cancel", false);
+        install = Add(actions, "Cài đặt ngay", "primary", true);
+        install.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        install.Margin = new Padding(3, 0, 0, 8);
+        footer.Controls.Add(links);
+        footer.Controls.Add(actions);
+        panel.Controls.Add(footer);
     }
 
     void Feedback(TableLayoutPanel panel) {
@@ -154,58 +199,80 @@ internal sealed class SetupWindow : Form {
         status.Dock = DockStyle.Top;
         status.UseMnemonic = false;
         status.ForeColor = muted;
-        status.Text = setup.Installed ? "Nếu Core đang chạy, chọn Mở lại Trạng thái để kiểm tra kết nối." :
-            "Chỉ nhập mật khẩu quản trị trong hộp thoại của Windows.";
-        status.Margin = Padding.Empty;
+        status.Margin = new Padding(0, 0, 0, 9);
         panel.Controls.Add(status);
     }
 
     void RefreshButtons() {
-        bool exists = setup.Exists;
-        service.Visible = exists;
-        install.Enabled = consent.Checked;
-        open.Visible = start.Visible = stop.Visible = remove.Visible = exists;
-        open.Enabled = stop.Enabled = remove.Enabled = exists;
-        install.Text = exists ? "Tiếp tục cài" : "Cài đặt";
-        bool installed = setup.Installed;
-        heading.Text = installed ? "Quản lý máy tính của trẻ" :
+        bool exists = setup.Exists, installed = exists && setup.Installed;
+        steps.Visible = !advanced && !installed;
+        heading.Text = advanced ? (exists ? "Quản lý dịch vụ" : "Kiểm tra kết nối") : installed ? "OpenGuard Kids trên máy này" :
             exists ? "Tiếp tục thiết lập máy tính" : "Thiết lập máy tính của trẻ";
+        intro.Visible = !advanced;
+        details.Visible = back.Visible = advanced;
+        more.Visible = install.Visible = !advanced;
+        consent.Visible = advanced ? exists : !installed;
+        consent.Text = "Tôi đã thông báo cho người dùng, có quyền và đồng ý " +
+            (advanced ? "khởi động dịch vụ." : "cài đặt và khởi động dịch vụ.");
         hint.Text = installed ?
-            "Để ghép nối, hãy mở Trạng thái và nhập mã 8 ký tự do phụ huynh tạo trên web." :
-            "Cài ứng dụng cho tài khoản này. Quản trị viên xác nhận qua Windows để cài và khởi động Core. Sau đó, nhập mã 8 ký tự của phụ huynh trong cửa sổ Trạng thái.";
-        consent.Text = "Tôi đã thông báo cho người dùng máy này. Tôi có quyền và đồng ý " +
-            (installed ? "khởi động Core." : "cài đặt và khởi động Core.");
-        install.Visible = !installed;
-        install.BackColor = install.Enabled ? blue : Color.FromArgb(219, 227, 238);
-        open.ForeColor = installed ? Color.White : ink;
-        open.BackColor = installed ? blue : Color.White;
-        open.FlatAppearance.BorderColor = installed ? blue : Color.FromArgb(186, 206, 205);
+            "Mở ứng dụng để xem trạng thái kết nối hoặc nhập mã ghép nối nếu thiết bị chưa được liên kết." :
+            "Windows sẽ yêu cầu quản trị viên xác nhận. Sau khi cài đặt, ứng dụng sẽ mở để bạn nhập mã ghép nối do phụ huynh tạo.";
+        advancedInfo.Text = exists ?
+            "Dừng dịch vụ sẽ tạm ngừng quản lý. Windows yêu cầu quyền quản trị khi khởi động, dừng hoặc gỡ dịch vụ." :
+            "Kiểm tra kết nối với máy chủ trước khi cài đặt. Các tùy chọn quản lý dịch vụ sẽ xuất hiện sau khi cài.";
+        open.Visible = start.Visible = stop.Visible = remove.Visible = exists;
         start.Enabled = exists && consent.Checked;
+        install.Text = installed ? "Mở ứng dụng" : exists ? "Tiếp tục cài đặt" : "Cài đặt ngay";
+        install.Enabled = installed || consent.Checked;
+        install.BackColor = install.Enabled ? blue : Color.FromArgb(219, 227, 238);
+        install.FlatAppearance.BorderColor = install.BackColor;
+    }
+
+    void Navigate(bool showOptions) {
+        advanced = showOptions;
+        consent.Checked = false;
+        status.Text = "";
+        RefreshButtons();
+        (advanced ? back : more).Focus();
+    }
+
+    void Busy(bool busy) {
+        actions.Enabled = more.Enabled = back.Enabled = service.Enabled = consent.Enabled = !busy;
+        progress.Visible = busy;
+        progress.Style = busy ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
+        if (busy) {
+            status.ForeColor = blue;
+            status.Text = "Đang chuẩn bị…";
+        }
     }
 
     void Begin(string action) {
-        if (worker.IsBusy || ((action == "install" || action == "start") && !consent.Checked)) return;
+        if (worker.IsBusy) return;
+        if (action == "cancel") { Close(); return; }
+        if (action == "more" || action == "back") { Navigate(action == "more"); return; }
+        if (action == "primary") action = setup.Exists && setup.Installed ? "open" : "install";
+        if ((action == "install" || action == "start") && !consent.Checked) return;
         if (action == "remove" && MessageBox.Show(
             "Đóng Trạng thái và Góc của em trước khi gỡ. Gỡ giao diện và đăng ký dịch vụ? " +
-            "Kho dữ liệu Core được giữ lại. Thao tác này không xóa lịch sử hoặc thu hồi thiết bị trên máy chủ.",
+            "Dữ liệu trên máy được giữ lại. Thao tác này không xóa lịch sử hoặc thu hồi thiết bị trên máy chủ.",
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return;
-        actions.Enabled = service.Enabled = consent.Enabled = false;
-        status.ForeColor = ink;
-        progress.Visible = true;
-        progress.Style = ProgressBarStyle.Marquee;
+        currentAction = action;
+        Busy(true);
         worker.RunWorkerAsync(action);
     }
 
     void Finished(object sender, RunWorkerCompletedEventArgs e) {
-        progress.Visible = false;
-        progress.Style = ProgressBarStyle.Blocks;
-        progress.Value = e.Error == null ? 100 : 0;
+        Busy(false);
+        consent.Checked = false;
+        if (e.Error == null && (currentAction == "install" || currentAction == "open" || currentAction == "start")) {
+            Close();
+            return;
+        }
+        if (e.Error == null && currentAction == "remove") advanced = false;
+        RefreshButtons();
         status.ForeColor = e.Error == null ? blue : Color.FromArgb(160, 53, 26);
         status.Text = e.Error == null ? (string)e.Result : Explain(e.Error);
-        actions.Enabled = service.Enabled = consent.Enabled = true;
-        consent.Checked = false;
-        RefreshButtons();
     }
 
     static string Explain(Exception e) {

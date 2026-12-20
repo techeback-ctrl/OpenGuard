@@ -19,10 +19,13 @@ REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
          "policy_confirmation_failed":"Chưa xác minh được chính sách.",
          "credential_unavailable":"Tạm dừng hạn chế vì chưa xác thực được thiết bị.",
-         "observation_unavailable":"Chưa có quan sát phiên đáng tin cậy."}
+         "observation_unavailable":"Chưa xác minh được phiên sử dụng."}
 
 
 def status_text(model):
+    if model["runtime"] == "waiting" and model["state"] == "unpaired":
+        return ("Dịch vụ đang chờ ghép nối.", "Trên trang Phụ huynh, chọn hồ sơ của trẻ rồi chọn Tạo mã ghép nối.",
+                "Kiểm tra đúng hồ sơ trước khi kết nối.")
     heartbeat={"online":"Đã xác nhận kết nối","offline":"Chưa xác nhận kết nối",
                "untrusted":"Không xác minh được tín hiệu kết nối","unauthorized":"Máy chủ từ chối tín hiệu kết nối"}
     version=model["policy_version"]
@@ -72,6 +75,19 @@ class StartupNotice:
         self.body.destroy()
 
 
+def wizard_title(model):
+    if not valid_status(model) or model["runtime"] == "unavailable":
+        return "Chưa nhận được trạng thái dịch vụ"
+    if model["state"] == "reauthorize":
+        return "Cần xác thực lại thiết bị"
+    if model["paired"] and model["runtime"] == "running" and model["state"] in ("connected", "offline"):
+        if model["heartbeat"] not in ("untrusted", "unauthorized"):
+            return "3 / 3    ·    Hoàn tất ghép nối thiết bị"
+    if not model["paired"] and model["runtime"] == "waiting":
+        return "2 / 3    ·    Kết nối với tài khoản phụ huynh"
+    return "Kiểm tra trạng thái thiết bị"
+
+
 class SetupPanel:
     def __init__(self,parent,client,on_state=lambda _:None):
         import tkinter as tk
@@ -80,24 +96,20 @@ class SetupPanel:
         self.parent,self.client,self.on_state=parent,client,on_state
         self.frame=ttk.Frame(parent,padding=12)
         self.frame.bind("<Destroy>",self.close,add="+")
+        self.stage = ttk.Label(self.frame, font=("Segoe UI", 12, "bold"), foreground="#1759b7",
+                               background="#e2edfc", padding=(12, 9), wraplength=355)
+        self.stage.pack(fill="x", pady=(0, 10))
+        self.stage.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(180, e.width-32)))
         self.connection=ttk.Label(self.frame,wraplength=540)
         self.connection.pack(anchor="w")
         self.policy=ttk.Label(self.frame,wraplength=540)
         self.policy.pack(anchor="w")
         self.reason=ttk.Label(self.frame,wraplength=540)
         self.reason.pack(anchor="w")
-        self.form=ttk.Frame(self.frame)
-        ttk.Label(self.form,text="Nhập mã 8 ký tự do phụ huynh tạo trên web.").pack(anchor="w")
-        self.code=ttk.Entry(self.form,show="*")
-        self.code.pack(fill="x")
-        self.consent=tk.BooleanVar(master=parent,value=False)
-        ttk.Checkbutton(self.form,text="Tôi đã được thông báo và đồng ý ghép nối.",
-                        variable=self.consent,command=self._update_submit).pack(anchor="w")
-        self.submit=ttk.Button(self.form,text="Ghép nối",command=self.pair,state="disabled")
-        self.submit.pack(anchor="w")
-        self.feedback=ttk.Label(self.form,wraplength=380)
-        self.feedback.pack(anchor="w")
-        self.form.pack(fill="x",pady=8)
+        for label in (self.connection, self.policy, self.reason):
+            label.pack_configure(fill="x")
+            label.bind("<Configure>", StartupNotice.wrap)
+        self.build_pairing_form(tk, ttk)
         self.worker=ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.closed=None,None,False
         self.pairing,self.retry_at=False,0
@@ -105,13 +117,56 @@ class SetupPanel:
         self.show(self.model)
         self.refresh()
 
+    def build_pairing_form(self, tk, ttk):
+        self.form=ttk.Frame(self.frame)
+        ttk.Label(self.form, text="Mã ghép nối", font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        ttk.Label(self.form, text="Nhập mã 8 ký tự do phụ huynh tạo trên web. Mã có hiệu lực trong 10 phút.",
+                  wraplength=350).pack(anchor="w", pady=(2, 6))
+        self.code=ttk.Entry(self.form, show="•", width=14, font=("Consolas", 20), justify="center")
+        self.code.pack(anchor="w")
+        self.consent=tk.BooleanVar(master=self.parent,value=False)
+        ttk.Checkbutton(self.form,text="Tôi đã được thông báo và đồng ý ghép nối.",
+                        variable=self.consent,command=self._update_submit).pack(anchor="w", pady=8)
+        row = ttk.Frame(self.form)
+        row.pack(fill="x")
+        self.back = ttk.Button(row, text="Quay lại", command=self.defer)
+        self.back.pack(side="left")
+        self.submit=tk.Button(row, text="Kết nối", command=self.pair, state="disabled",
+                              font=("Segoe UI", 10, "bold"), padx=18, pady=6, relief="flat",
+                              foreground="white", background="#1759b7", activebackground="#124a98",
+                              activeforeground="white", disabledforeground="#dae2ec")
+        self.submit.pack(side="right")
+        self.feedback=ttk.Label(self.form,wraplength=360, foreground="#983512")
+        self.feedback.pack(anchor="w", pady=(5, 0))
+        self.resume = ttk.Button(self.frame, text="Nhập mã ghép nối", command=self.resume_pairing)
+        self.deferred = False
+
+    def defer(self):
+        if self.pairing:
+            return
+        self.code.delete(0, "end")
+        self.consent.set(False)
+        self.feedback.configure(text="")
+        self.deferred = True
+        self.form.pack_forget()
+        self.resume.pack(anchor="w", pady=8)
+        self._update_submit()
+
+    def resume_pairing(self):
+        self.deferred = False
+        self.resume.pack_forget()
+        self.show(self.model)
+        self.code.focus_set()
+
     def show(self,model):
         self.model=model if valid_status(model) else UNAVAILABLE.copy()
         pid = getattr(self.client, "verified_pid", None)
-        if getattr(self, "form_pid", pid) != pid and not self.model["paired"]:
+        waiting = not self.model["paired"] and self.model["runtime"] == "waiting"
+        if not waiting or getattr(self, "form_pid", pid) != pid:
             self.code.delete(0, "end")
             self.consent.set(False)
         self.form_pid = pid
+        self.stage.configure(text=wizard_title(self.model))
         status,policy,reason=status_text(self.model)
         self.connection.configure(text=status)
         self.policy.configure(text=policy)
@@ -119,16 +174,21 @@ class SetupPanel:
         if self.model["paired"]:
             self.feedback.configure(text="")
             self.retry_at=0
-            self.code.delete(0,"end")
-            self.consent.set(False)
             self.form.pack_forget()
+            self.resume.pack_forget()
+            self.deferred = False
+        elif not waiting:
+            self.form.pack_forget()
+            self.resume.pack_forget()
+        elif self.deferred:
+            self.resume.pack(anchor="w", pady=8)
         elif not self.form.winfo_ismapped():
             self.form.pack(fill="x",pady=8)
         self._update_submit()
         self.on_state(self.model)
 
     def _can_pair(self):
-        return (not self.closed and self.future is None and not self.model["paired"]
+        return (not self.closed and not self.deferred and self.future is None and not self.model["paired"]
                 and self.model["runtime"]=="waiting" and self.consent.get()
                 and monotonic()>=self.retry_at)
 
@@ -139,6 +199,7 @@ class SetupPanel:
             self.feedback.configure(text=self.retry_message+reminder)
             if remaining<=0:
                 self.retry_at=0
+        self.back.configure(state="disabled" if self.pairing else "normal")
         self.submit.configure(state="normal" if self._can_pair() else "disabled")
 
     def _start(self,fn,*args):
@@ -163,6 +224,7 @@ class SetupPanel:
             return
         self.feedback.configure(text="Đang ghép nối…")
         self.pairing=True
+        self.back.configure(state="disabled")
         self.code.delete(0,"end")
         self.consent.set(False)
         self._start(self.client.pair,code,True)

@@ -40,35 +40,59 @@ class SetupPreview {
             copy.Contains("thời lượng sử dụng") && copy.Contains("tên miền") &&
             copy.Contains("đồng ý") && copy.Contains("tường lửa");
     }
+    static Button Find(Form w, string label) {
+        return Walk(w).OfType<Button>().SingleOrDefault(b => b.Visible && b.Text == label);
+    }
+
+    static void Capture(Form w, string file) {
+        using (var bmp = new Bitmap(w.Width, w.Height)) {
+            w.DrawToBitmap(bmp, new Rectangle(Point.Empty, w.Size));
+            bmp.Save(file);
+        }
+    }
+
+    static int Check(SetupWindow w, int i, string folder) {
+        string primary = i == 2 ? "Mở ứng dụng" : i == 1 ? "Tiếp tục cài đặt" : "Cài đặt ngay";
+        var next = Find(w, primary);
+        var more = Find(w, "Cài đặt nâng cao");
+        if (next == null || more == null || Find(w, "Gỡ cài đặt") != null) return 1;
+        var controls = Walk(w).Where(c => c.Visible).ToList();
+        if (controls.OfType<ProgressBar>().Any() || Find(w, "Hủy") == null) return 2;
+        if (i != 2) {
+            if (!ValidCopy(controls) || next.Enabled) return 3;
+            controls.OfType<CheckBox>().Single().Checked = true;
+        }
+        if (!next.Enabled) return 4;
+        Capture(w, folder + "/setup" + i + ".png");
+        more.PerformClick();
+        if (Find(w, "Kiểm tra kết nối") == null || next.Visible) return 5;
+        if (i != 0) {
+            var start = Find(w, "Khởi động dịch vụ");
+            if (start == null || start.Enabled || Find(w, "Dừng dịch vụ") == null ||
+                Find(w, "Gỡ cài đặt") == null) return 6;
+            Walk(w).OfType<CheckBox>().Single(c => c.Visible).Checked = true;
+            if (!start.Enabled) return 7;
+        }
+        Capture(w, folder + "/advanced" + i + ".png");
+        Find(w, "Quay lại").PerformClick();
+        if (!next.Visible || next.Enabled != (i == 2)) return 8;
+        w.Width = w.MinimumSize.Width;
+        w.PerformLayout();
+        return Walk(w).OfType<Button>().Any(b => b.Visible && b.Right > b.Parent.ClientSize.Width) ? 9 : 0;
+    }
+
     [STAThread]
     static int Main(string[] args) {
         Application.EnableVisualStyles();
-        for (int i = 2; i >= 0; i--) {
+        for (int i = 0; i <= 2; i++) {
             UserActions.state = i;
             using (var w = new SetupWindow(new WindowsUser())) {
                 w.StartPosition = FormStartPosition.Manual;
                 w.Location = new Point(-5000, -5000);
                 w.Show();
-                var controls = Walk(w).Where(c => c.Visible).ToList();
-                if (!ValidCopy(controls)) return 4;
-                var buttons = controls.OfType<Button>().ToList();
-                var gated = buttons.Where(b => !b.Enabled).ToList();
-                using (var bmp = new Bitmap(w.Width,w.Height)) {
-                    w.DrawToBitmap(bmp, new Rectangle(Point.Empty,w.Size));
-                    bmp.Save(System.IO.Path.Combine(args[0], "setup"+i+".png"));
-                }
-                if (buttons.Count(b => b.ForeColor == Color.White) != 1 ||
-                    controls.OfType<ProgressBar>().Any() || gated.Count != (i == 1 ? 2 : 1) ||
-                    buttons.Count != (i == 0 ? 2 : i == 1 ? 6 : 5)) {
-                    Console.WriteLine("FAIL state " + i);
-                    return 1;
-                }
-                controls.OfType<CheckBox>().Single().Checked = true;
-                if (gated.Any(b => !b.Enabled)) return 2;
-                w.Width = w.MinimumSize.Width;
-                w.PerformLayout();
-                if (buttons.Any(b => b.Right > b.Parent.ClientSize.Width)) return 3;
-                Console.WriteLine("PASS state " + i);
+                int result = Check(w, i, args[0]);
+                Console.WriteLine("State {0}, result {1}", i, result);
+                if (result != 0) return result;
             }
         }
         return 0;

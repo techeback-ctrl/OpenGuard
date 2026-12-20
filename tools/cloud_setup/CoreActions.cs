@@ -122,13 +122,13 @@ internal static class CoreActions {
     }
 
     static string Prompt(string action, WindowsUser user) {
-        string verb = action == "install" ? "Cài và khởi động dịch vụ Core" :
-                      action == "start" ? "Khởi động dịch vụ Core" :
-                      action == "stop" ? "Dừng dịch vụ Core" : "Gỡ đăng ký dịch vụ Core";
+        string verb = action == "install" ? "Cài và khởi động dịch vụ OpenGuard Kids" :
+                      action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
+                      action == "stop" ? "Dừng dịch vụ OpenGuard Kids" : "Gỡ đăng ký dịch vụ OpenGuard Kids";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
             "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
-            "Core chạy dưới LocalSystem. Không thay DNS hoặc tường lửa. " +
+            "Dịch vụ chạy với quyền LocalSystem. Không thay DNS hoặc tường lửa. " +
             "Ghép nối cần mã một lần và xác nhận riêng. Gỡ dịch vụ vẫn giữ kho dữ liệu được bảo vệ.";
     }
 
@@ -159,7 +159,7 @@ internal static class CoreActions {
         if (action == "install" || action == "start") CloudPackage.CheckServer();
         if (action == "install") {
             if (Directory.Exists(Root) || File.Exists(Root))
-                throw new SetupIssue("Đã có thư mục Core. Không ghi đè. Nếu đã cài, hãy chọn Khởi động Core. " +
+                throw new SetupIssue("Đã có thư mục dịch vụ. Nếu đã cài, mở Cài đặt nâng cao và chọn Khởi động dịch vụ. " +
                     "Nếu lần cài trước bị gián đoạn, cần kiểm tra thư mục được bảo vệ.");
             Prepare();
             Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
@@ -167,7 +167,7 @@ internal static class CoreActions {
             action = "start";
         }
         Invoke(action, user, name, action == "start" ?
-            "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động Core." :
+            "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động dịch vụ." :
             "Chưa xác nhận dừng hoặc gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra bản cài.");
         if (action == "remove") ArchiveRemovedCore(name);
         return 0;

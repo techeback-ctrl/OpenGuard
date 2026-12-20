@@ -70,3 +70,12 @@ Cùng phạm vi, môi trường và lệnh ở trên, nền local c8b9f7d và Gi
 ### T086 · 20/12/2026 · Thông báo quyền và dữ liệu
 
 Theo yêu cầu Owner, bỏ câu về đối tượng và dữ liệu giả lập trong giao diện cài đặt và hộp thoại quản trị. Giữ điều kiện vận hành trong hướng dẫn lab, không thay đổi phạm vi cho phép, ghép nối hay cơ chế đồng ý. Cùng môi trường và lệnh trên, nền 9c453a3 / 8f9d148 cùng tree cee2f7e. RED mã 4 tại ValidCopy. GREEN và regression PASS 2, 1, 0 với kiểm tra nội dung quyền riêng tư và đồng ý. Hai ảnh được cập nhật. Thư viện CLOUD_SETUP PASS, chưa chạy UAC thật, đóng gói EXE hay nghiệm thu.
+
+## T086 · Wizard Windows · 20/12/2026
+
+Nhánh codex/railway-windows-installer, nền GitHub cc0d21d và local 5b483aa cùng tree 2b324fa. FR/AC-008, 009, 038, 042. Windows x64, .NET Framework csc và CPython 3.13.18, dữ liệu tổng hợp. Thay bước cài và bàn giao sang Trạng thái. Mã và đồng ý ghép nối chỉ đi qua kênh hiện có. WinForms không nhận mã. Chỉ dùng tên shortcut để chọn nút mở, không suy diễn ghép nối hay kết nối mạng. Khi thiếu service.txt, chỉ cho phép khởi tạo ở thư mục trống hoặc chỉ có thư mục giải nén dở đúng mẫu tên, không dùng lại hoặc xóa nội dung đó.
+
+- RED SetupPreview mã 1, SetupFolderChecks mã 1 và hai ca test_setup_wizard thiếu hàm chọn bước. Hồi quy phát hiện xóa mã hai lần khi mất PID, đã hợp nhất điều kiện xóa.
+- GREEN csc /codepage:65001 với SetupWindow.cs + tests/lab/SetupPreview.cs đạt mới, tiếp tục, đã cài, nâng cao, quay lại, thu nhỏ. tests/lab/SetupFolderChecks.cs chạy với thư viện CLOUD_SETUP đạt 4 trường hợp trong thư mục tạm. tests/lab/wizard_widgets.py đạt khi chạy ngoài màn hình với Tk thật và phản hồi trong bộ nhớ. Có xác nhận riêng, xóa mã khi quay lại, ẩn mã sau khi ghép và bỏ bước hoàn tất khi mất xác nhận.
+- python -m pytest -q -p no:cacheprovider tests/unit/test_setup_wizard.py tests/unit/test_pairing_panel.py tests/unit/test_product_ui.py tests/unit/test_startup_notice.py tests/unit/test_ui_wording.py tests/unit/test_cloud_setup.py tests/unit/test_integrated_core.py tests/unit/test_core_delivery.py tests/unit/test_core_installer.py --tb=short --show-capture=no đạt 109/109, không bỏ qua. Dùng môi trường tạm như biên bản ui-wording, chỉ định namespace tools của checkout và DLL pywin32 đúng lock.
+- Đóng gói theo lệnh ở trên, biên nhận theo từng EXE tại thư mục giao cục bộ. Chưa kiểm tra UAC, cài thật, SCM, ghép nối thật, DNS, tường lửa hay nghiệm thu độc lập. Không thay các giới hạn vận hành và gate hiện có.
