@@ -296,6 +296,7 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     from agent.tray.product import ProductWindow
 
     status = ProductWindow.__new__(ProductWindow)
+    status.in_tray, status.startup = False, Mock()
     status.closed, status.window = False, Mock()
     status.icon_notice, status.dashboard = Mock(), Mock()
     status.dashboard.reap.return_value = None
@@ -370,3 +371,25 @@ def test_recovery_refreshes_existing_registration_instead_of_duplicate_add(deskt
     desktop.target, desktop.now = 41, 2.4
     icon.poll()
     assert icon.visible() and desktop.added == 1
+
+
+def test_taskbar_padding_is_not_the_icon(desktop):
+    ctypes.windll.user32 = SimpleNamespace(GetSystemMetrics=lambda _: 16)
+    desktop.bounds = (960, 940, 992, 988)
+    desktop.gui.WindowFromPoint.side_effect = lambda xy: 99 if xy[1] < 952 else 41
+    icon = ui.NotificationIcon()
+    assert icon.visible()
+    desktop.gui.WindowFromPoint.side_effect = lambda xy: 99 if xy[1] == 964 else 41
+    assert not icon.visible()
+
+
+def test_user_can_open_menu_after_safety_stop_without_resuming_collection(desktop):
+    icon = ui.NotificationIcon()
+    desktop.gui.GetCursorPos.return_value = (980, 980)
+    icon._stop()
+    icon._message(icon.hwnd, 1044, 0, 517)
+    assert icon.take_menu() == (980, 980)
+    assert icon.stopped and not icon.visible()
+    icon.close()
+    icon._message(71, 1044, 0, 517)
+    assert icon.take_menu() is None
