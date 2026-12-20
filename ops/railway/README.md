@@ -1,8 +1,17 @@
-# Railway Cloud Lab — chuẩn bị ngoại tuyến
+# Railway Cloud Lab
 
-Chưa triển khai. Giữ chế độ LAN hiện có. Chỉ dùng tài khoản và sự kiện giả lập. Không đưa dữ liệu trẻ thật lên dịch vụ. Chưa đủ điều kiện phát hành.
+Chỉ dùng tài khoản và sự kiện giả lập. Nghiệm thu Windows qua Internet và các mục C01–C14 vẫn đang mở.
 
-## Phần đã chuẩn bị
+## Bản triển khai ngày 20/12/2026
+
+Railway chạy Server từ commit `9b75a073b28f5ce843a2d0216850ef43a36987e0` trong `backcommission / openguard-lab / openguard-server`. [Deployment đang chạy](https://railway.com/project/2d9d3cb6-d02a-4fab-9bb6-5dfee8f41a6a/service/50cabfe9-0542-459a-a41f-1d13fdba9a7b?id=ecfc5de6-da6c-4c3a-9ac8-7b8256ac204d)
+
+- Tên miền Railway cung cấp HTTPS trên cổng 443. `/health` trả `200` với TLS 1.2 và 1.3. Tài khoản phụ huynh tổng hợp đã đăng nhập được. Kết nối WebSocket thiếu token trả `403`. [Đăng nhập](https://openguard-server-openguard-lab.up.railway.app/ui/login) · [Kiểm tra sức khỏe](https://openguard-server-openguard-lab.up.railway.app/health)
+- Một volume tại `/data` chứa `ogk/family.db`, owner `10001:10001` và mode `0600`. Sau khi tắt khởi tạo một lần, Railway đã triển khai lại cùng image và Server mở lại cơ sở dữ liệu trên volume. Image có digest `sha256:5551df342ae9909c9e04d2d2bfc7c28da7182bd7c76d49190e62aafc7ef6c659`.
+- Railway kết thúc TLS ở biên và chuyển tiếp yêu cầu tới Nginx cổng 8080. Nginx và Uvicorn cùng chạy dưới UID 10001 trong một container. Uvicorn chỉ lắng nghe ở loopback và giới hạn proxy tin cậy ở `127.0.0.1/32`. Cấu hình này dựa vào environment cô lập chỉ chứa một service và chỉ dùng HTTPS ingress. [Cách Railway cô lập mạng](https://docs.railway.com/networking/private-networking/how-it-works) · [Header của public ingress](https://docs.railway.com/networking/public-networking/specs-and-limits)
+- Build Linux amd64 cài từ các lock bắt buộc mã băm. Đợt kiểm tra đối chiếu 23 mã băm wheel của 22 gói trên PyPI. OSV trả về 0 advisory cho tập phiên bản này vào ngày triển khai.
+
+## Cấu hình khi tạo Cloud Lab mới
 
 - Build từ gốc kho với Dockerfile tại ops/railway/Dockerfile, Linux amd64, Python 3.13. Chỉ định tệp này khi được phép triển khai. Kiểm tra digest ảnh nền, phiên bản Python và phụ thuộc trước khi dùng. Một instance, một worker. Không bật deploy tự động.
 - Server đọc PORT nội bộ từ 1024 đến 65535. OGK_CLOUD_HOST là tên DNS chữ thường, không kèm giao thức, đường dẫn hay cổng. Chỉ đưa HTTPS/WSS 443 ra ngoài.
