@@ -128,8 +128,12 @@ def test_pairing_refusal_retires_the_old_view(page, lab, family):
 
 
 def test_offline_tab_discards_form_until_online(page, family):
+    page.value("window.profileModal = document.querySelector('#profile-dialog');"
+               "document.querySelector('#add-profile').click()")
+    page.wait("profileModal.matches(':modal')")
     page.value("window.dispatchEvent(new Event('offline'))")
     check_suspended(page, family[0])
+    assert page.value("!profileModal.open")
     page.value("window.dispatchEvent(new Event('online'))")
     await_dashboard(page)
     assert has_family(page, ALIAS, family[0])

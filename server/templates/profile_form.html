@@ -1,16 +1,17 @@
-<details class="panel" $expanded>
-  <summary>Thêm hồ sơ trẻ</summary>
-  <p class="muted" id="alias-help">Biệt danh là tên hiển thị của hồ sơ. Nếu hai hồ sơ trùng tên, hãy đối chiếu mã hồ sơ khi ghép máy.
-    Không nhập tên thật hoặc thông tin liên hệ.</p>
+<div class="toolbar">
+  <button type="button" id="add-profile" aria-haspopup="dialog" aria-controls="profile-dialog">Thêm hồ sơ trẻ</button>
+</div>
+<dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-dialog-title">
+  <div class="profile-dialog-heading">
+    <h2 id="profile-dialog-title">Thêm hồ sơ trẻ</h2>
+    <button type="button" id="close-profile" aria-label="Đóng">×</button>
+  </div>
   <form method="post" action="/parent/children" autocomplete="off">
     <input type="hidden" name="csrf" value="$csrf">
     <input type="hidden" name="creation_id" value="$creation_id">
     <input type="hidden" name="age_band" value="6-11">
-    <div class="two">
-      <label>Biệt danh <input name="alias" required maxlength="40" aria-describedby="alias-help" placeholder="Ví dụ Mây Xanh"></label>
-      <p>Độ tuổi từ 6 đến 11<br><span class="muted">Giờ Việt Nam (UTC+7)</span></p>
-    </div>
+    <label for="profile-alias">Biệt danh</label>
+    <input id="profile-alias" name="alias" required maxlength="40" autofocus placeholder="Ví dụ Mây Xanh">
     <button type="submit">Tạo hồ sơ</button>
-    <p class="muted">Sau khi tạo hồ sơ, bạn cần xác nhận đồng ý trước khi ghép nối thiết bị.</p>
   </form>
-</details>
+</dialog>

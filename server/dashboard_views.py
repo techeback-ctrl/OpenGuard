@@ -64,9 +64,9 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
             f'<div class="devices">{devices}</div></section>')
 
 
-def profile_form(csrf, empty):
+def profile_form(csrf):
     template = Template((ROOT/"templates"/"profile_form.html").read_text(encoding="utf-8"))
-    return template.substitute(csrf=esc(csrf), creation_id=uuid4(), expanded="open" if empty else "")
+    return template.substitute(csrf=esc(csrf), creation_id=uuid4())
 
 
 def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,
@@ -76,7 +76,7 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     revoke_csrf = csrf if profiles_enabled else None
     notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
-        profile_form=profile_form(csrf, not children) if profiles_enabled else "",
+        profile_form=profile_form(csrf) if profiles_enabled else "",
         notifications=notifications,
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),

@@ -53,15 +53,32 @@ def select(browser, ident):
     return browser.value("document.querySelector('#pair-target').innerText")
 
 
-def test_creation_explains_display_name_without_offering_rename(dashboard):
+def test_create_profile_dialog_is_compact_and_keyboard_accessible(dashboard):
     browser, *_ = dashboard
-    browser.value("document.querySelector('[name=alias]').closest('details').open=true")
-    help_text = browser.value("document.querySelector('#alias-help').innerText")
-    assert "tên hiển thị" in help_text and "mã hồ sơ" in help_text
-    assert "Không nhập tên thật" in help_text
-    assert browser.value("document.querySelector('[name=alias]').getAttribute('aria-describedby')==='alias-help'")
-    assert browser.value("document.querySelectorAll('[name=alias]').length===1")
-    assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+    assert browser.value("document.querySelector('#add-profile') instanceof HTMLButtonElement")
+    assert browser.value("!document.querySelector('#profile-dialog').open && "
+                         "document.querySelector('#profile-alias').getClientRects().length===0")
+    browser.value("document.querySelector('#add-profile').click()")
+    browser.wait("document.querySelector('#profile-dialog').matches(':modal')")
+    assert browser.value("document.activeElement.id") == "profile-alias"
+    assert browser.value("Array.from(document.querySelectorAll('#profile-dialog input:not([type=hidden])'), "
+                         "field => field.name)") == ["alias"]
+    assert browser.value("document.querySelector('#profile-dialog form').innerText.trim().replace(/\\s+/g,' ')") == (
+        "Biệt danh Tạo hồ sơ")
+    assert browser.value("!document.querySelector('#profile-dialog form').checkValidity()")
+    for width, height in ((320, 640), (1366, 768)):
+        browser.call("Emulation.setDeviceMetricsOverride", width=width, height=height,
+                     deviceScaleFactor=1, mobile=width < 768)
+        assert browser.value("{ const box=document.querySelector('#profile-dialog').getBoundingClientRect(); "
+                             "box.left>=0 && box.right<=innerWidth+1 && box.top>=0 && box.bottom<=innerHeight+1; }")
+    browser.value("document.querySelector('#profile-alias').value='Biệt danh nháp'")
+    browser.call("Input.dispatchKeyEvent", type="keyDown", key="Escape", code="Escape", windowsVirtualKeyCode=27)
+    browser.call("Input.dispatchKeyEvent", type="keyUp", key="Escape", code="Escape", windowsVirtualKeyCode=27)
+    browser.wait("!document.querySelector('#profile-dialog').open && document.activeElement.id==='add-profile'")
+    assert browser.value("!document.querySelector('#profile-alias').value")
+    browser.value("document.querySelector('#add-profile').click()")
+    browser.value("document.querySelector('#close-profile').click()")
+    browser.wait("!document.querySelector('#profile-dialog').open")
 
 
 def test_code_inside_alias_still_has_a_separate_label_and_missing_alias_is_not_invented(dashboard):

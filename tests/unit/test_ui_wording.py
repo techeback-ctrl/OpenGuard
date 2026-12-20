@@ -29,7 +29,9 @@ def test_python_copy():
 def test_pairing_disclosure():
     for term in ("ghép nối", "được phép", "tên ứng dụng", "thời gian sử dụng", "tên miền"):
         assert term in StartupNotice.DETAILS
-    assert "Không nhập tên thật" in (ROOT/"server/templates/profile_form.html").read_text("utf8")
+    profile = (ROOT/"server/templates/profile_form.html").read_text("utf8")
+    assert '<label for="profile-alias">Biệt danh</label>' in profile
+    assert 'placeholder="Ví dụ Mây Xanh"' in profile
 
 
 def test_offline_installer_copy():

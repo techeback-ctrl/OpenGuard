@@ -1,5 +1,13 @@
 # P1 bàn giao — Khởi tạo gia đình trong Lab
 
+## Thêm hồ sơ trẻ bằng hộp thoại
+
+Ngày 20-12-2026 (UTC+7), từ nền `734efce` trên nhánh `codex/profile-create-dialog`. T061/T069, FR/AC-043. Nút **Thêm hồ sơ trẻ** mở hộp thoại tại Dashboard. Phụ huynh nhập **Biệt danh** và bấm **Tạo hồ sơ**. Biểu mẫu dùng quyền và giá trị mặc định của luồng tạo hồ sơ hiện hành. Khi đóng hoặc mất phiên hiển thị, trang xóa biệt danh đang nhập. [Biểu mẫu](../../../server/templates/profile_form.html) · [Kiểm thử Chrome](../../../tests/integration/test_pairing_labels.py).
+
+- RED ghi nhận 3 ca lỗi ở bản nền do thiếu nút hoặc hộp thoại. GREEN đạt 7 ca, gồm mở hộp thoại, đặt con trỏ vào biệt danh, đóng bằng Esc và nút đóng, tạo hai hồ sơ, xóa nháp khi mất mạng và kiểm tra câu chữ.
+- Hồi quy 51 ca đạt trên Chrome và HTTPS cục bộ, gồm quyền tạo hồ sơ, ghép thiết bị, đổi phiên, thu hồi, thông báo và tải dữ liệu nền. Kiểm tra cú pháp JavaScript, diff và giới hạn 500/40 cho tệp Python thay đổi đều đạt.
+- Đã xem ảnh từ Chrome ở 390 × 844 và 1.000 × 720. Ca giao diện kiểm tra hộp thoại nằm gọn trong khung nhìn ở 320 × 640 và 1.366 × 768. Ảnh và log dùng dữ liệu tổng hợp trên HTTPS loopback, lưu trong `codex-work/tmp/ogk-profile-dialog.hlKzNf`.
+
 ## Ghép máy khi hồ sơ trùng biệt danh
 
 **P1 và P4 bàn giao · PARTIAL.** T010/T021, T011/T022, T077/T084, T086. FR/AC-009, 041 và 034. M03, M12, Q4-B/C, 2D.1-05/06, 2D.3-14. Ngày 13-12-2026 (UTC+7), từ [b67bad9](https://github.com/techeback-ctrl/OpenGuard/commit/b67bad90204d49bc67cd049933f1c4341aa83f81) trên `codex/ogk-handover-19899db`. macOS 26.6 arm64, CPython 3.14.5, pytest 9.2.0, Chrome headless cục bộ. Dùng DB SQLite tạm, HTTPS loopback, tài khoản và hồ sơ tổng hợp. Không dùng dữ liệu trẻ.

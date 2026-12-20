@@ -169,6 +169,13 @@ def test_profile_limit_and_unreadable_alias(lab, endpoint, monkeypatch):
     assert ALIAS not in page and inventory(endpoint, cookies)[0]["child_id"] in page
 
 
+def create_profile_in_dialog(browser, alias):
+    browser.value("document.querySelector('#add-profile').click()")
+    browser.wait("document.querySelector('#profile-dialog').matches(':modal')")
+    browser.value("document.querySelector('#profile-alias').value=" + json.dumps(alias))
+    browser.value("document.querySelector('#profile-dialog button[type=submit]').click()")
+
+
 def test_new_family_mobile_browser(lab, endpoint, tmp_path):
     from report_browser import Browser, find_browser
     from test_parent_auth_browser import submit_login, await_dashboard
@@ -184,15 +191,13 @@ def test_new_family_mobile_browser(lab, endpoint, tmp_path):
         submit_login(browser, origin)
         browser.wait("location.pathname==='/ui/parent' && document.readyState==='complete' && "
                      "document.querySelector('#dashboard')?.dataset.pairReady==='true'")
-        assert browser.value("!!document.querySelector('form[action=\"/parent/children\"]')")
-        browser.value("document.querySelector('[name=alias]').value=" + json.dumps(ALIAS))
-        browser.value("document.querySelector('[name=alias]').form.requestSubmit()")
+        assert browser.value("document.querySelector('#profile-dialog')?.open===false")
+        create_profile_in_dialog(browser, ALIAS)
         browser.wait("document.querySelector('[data-pair-child]')")
         await_dashboard(browser)
         assert browser.value("document.body.textContent.includes(" + json.dumps(ALIAS) + ")")
         assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
-        browser.value("document.querySelector('[name=alias]').value='Sao Mai'")
-        browser.value("document.querySelector('[name=alias]').form.requestSubmit()")
+        create_profile_in_dialog(browser, "Sao Mai")
         browser.wait("document.querySelectorAll('[data-pair-child]').length===2")
         await_dashboard(browser)
         selected = verify_selection(browser)

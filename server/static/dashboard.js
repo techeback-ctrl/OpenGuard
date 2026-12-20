@@ -8,9 +8,23 @@
   const submit = document.getElementById("pair-submit");
   const close = document.getElementById("pair-close");
   const readiness = document.getElementById("pair-readiness");
+  const profileDialog = document.getElementById("profile-dialog");
   const buttons = () => root.querySelectorAll("[data-pair-child]");
 
   let child = null, busy = false, ready = false, retired = false, epoch = 0, timer;
+  if (profileDialog) {
+    const addProfile = document.getElementById("add-profile");
+    const profileForm = profileDialog.querySelector("form");
+    addProfile.addEventListener("click", () => {
+      if (ready && !root.hidden && !profileDialog.open) profileDialog.showModal();
+    });
+    document.getElementById("close-profile").addEventListener("click", () => profileDialog.close());
+    profileDialog.addEventListener("close", () => {
+      profileForm.reset();
+      if (ready && !root.hidden) addProfile.focus();
+    });
+  }
+
   function controls() {
     const usable = ready && !root.hidden && !busy;
     buttons().forEach(button => { button.disabled = !usable; });
@@ -103,6 +117,7 @@
     readiness.hidden = true;
     root.dataset.pairReady = "false";
     root.hidden = true;
+    if (profileDialog?.open) profileDialog.close();
     clearRevocations();
     clear();
     delete root.dataset.csrf;
