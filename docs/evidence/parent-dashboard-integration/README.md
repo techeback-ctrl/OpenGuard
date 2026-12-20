@@ -11,6 +11,8 @@ Baseline 03d6cd0 (465 Linux / 269 Windows / 5 SCM PASS). Hosted network closure 
 - RED có hai lỗi ở phần liên kết cập nhật và nút thông báo. Lượt Chromium cuối đạt 30/30, gồm cả hồi quy phiên, ghép nối, báo cáo và phân quyền yêu cầu. [Kiểm thử](../../../tests/integration/test_dashboard_live.py)
 - Hồi quy API và dữ liệu đạt 40, một ca được bỏ qua khi chạy nhóm thiếu Chromium và đã đạt trong nhóm trình duyệt. Ca `test_profile_and_audit_commit_together` lỗi trên baseline `835bc2c` do fixture đổi vai trò sang admin và gặp ràng buộc bất biến. Ca này được loại khỏi lượt hồi quy API sau khi đối chiếu baseline. Nghiệm thu Windows Client và triển khai Railway của thay đổi này còn mở.
 
+**Nhãn Trực tuyến · T061/T069, FR/AC-043.** Từ baseline `5b11a4b`, đổi nhãn ô tổng quan thành **Trực tuyến**. Trên Chromium 159 với HTTPS loopback, RED xác nhận nhãn cũ. GREEN và hồi quy đạt 5/5, gồm kiểm tra tự cập nhật sau 15 giây khi biểu mẫu ghép nối đang mở. [Kiểm thử](../../../tests/integration/test_dashboard_live.py)
+
 ## Implemented increments (new regression results require exact-source CI)
 
 - [077b163](https://github.com/techeback-ctrl/OpenGuard/commit/077b163c0a523f39feb7d880c5acb7074391c7e9): HTTPS parent dashboard, ownership at query, current heartbeat presence, per-device published version, consented one-time pairing from the browser. No device token, fingerprint or password exposure; preexisting valid parent session required. No inferred quota balance or device-applied policy revision.

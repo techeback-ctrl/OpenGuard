@@ -34,6 +34,7 @@ def dashboard(lab, device, endpoint, tmp_path):
 def test_background_heartbeat_updates_without_interrupting_pairing(dashboard, lab, device):
     browser, _ = dashboard
     assert browser.value("!Array.from(document.querySelectorAll('.toolbar a')).some(a=>a.textContent==='Cập nhật trạng thái')")
+    assert browser.value("document.querySelector('#online-count').previousElementSibling.textContent") == "Trực tuyến"
     assert browser.value("document.querySelector('#heartbeat-refresh').textContent.includes('giây')")
     browser.value("""
         window.liveDocument = true;
