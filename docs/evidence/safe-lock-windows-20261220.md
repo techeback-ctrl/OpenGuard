@@ -110,3 +110,13 @@ Read-only probe matched the one real service to synthetic protected configuratio
 marker. Six progress plans passed. No actual service or installation data modified by these tests.
 No new server dependency or version check. Elevated uninstall still requires local verification.
 Final EXE 227a32b SHA256 970b516e16f0ab18e4bdf70214cc58a13529d503533585f12fccffa5a339692c. Both setup checks and compiled CloudSetupChecks exited 0. Read-only live registry fixture repeated against the final EXE successfully.
+
+### T086 partial removal after service deregistration
+
+The Windows service was already absent (SCM 1060) while Program Files and user artifacts remained.
+After UAC, 227a32b reported UnauthorizedAccessException at remove. SYSTEM-created private directories
+only permit SYSTEM. Owner authorized scoped cleanup of inaccessible Core/state directories only.
+RED previous EXE lacks StateDirectory. GREEN compiled path boundary, temporary removal and guard tests.
+Only after verified removal, retry denied directory enumeration inside the fixed protected state path
+with non-recursive Administrators ownership and non-inherited listing/deletion rights. No file content
+access grant or change to other installs. Elevated native result pending.

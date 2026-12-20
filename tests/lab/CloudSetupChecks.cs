@@ -62,6 +62,13 @@ internal static class CloudSetupChecks {
     }
 
     static void RemovalChecks() {
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            "OpenGuardKidsCloudLab", "Core", "state");
+        Require((bool)Call("RemovalFiles", "StateDirectory", root));
+        Require((bool)Call("RemovalFiles", "StateDirectory", Path.Combine(root, "runtime")));
+        foreach (string bad in new[]{root + "-other", Path.Combine(root, "..", "python"),
+                Path.Combine(root, "runtime", "..", ".."), Path.GetTempPath()})
+            Require(!(bool)Call("RemovalFiles", "StateDirectory", bad));
         string temp = Path.Combine(Path.GetTempPath(), "OGK-remove-" + Guid.NewGuid().ToString("N"));
         string name = "OpenGuardKidsLab-" + new string('a', 32);
         Directory.CreateDirectory(Path.Combine(temp, "View"));
