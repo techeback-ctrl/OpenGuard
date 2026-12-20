@@ -1,6 +1,6 @@
 "use strict";
 {
-  const nav = document.querySelector("[data-device-report-tabs]");
+  const nav = document.querySelector("[data-report-tabs]");
   const panel = document.querySelector("[data-report-view]");
   const notice = document.getElementById("report-tab-status");
   const footer = document.getElementById("report-footer");
@@ -13,6 +13,7 @@
   let controller, refreshTimer, loadedAt;
   let dirty = false;
   let submitting = false;
+  let deletionFeedback = "";
 
   function period() {
     return location.pathname.endsWith("/week") ? "week" : "day";
@@ -42,7 +43,7 @@
       else link.removeAttribute("aria-current");
     }
     panel.setAttribute("aria-label", tabs.get(tab).textContent);
-    allDevices.setAttribute("href", allDevices.pathname.replace(/\/(day|week)$/, "/" + period()));
+    if (allDevices) allDevices.setAttribute("href", allDevices.pathname.replace(/\/(day|week)$/, "/" + period()));
     const scope = {requests: "Yêu cầu trên các thiết bị phụ huynh quản lý", audit: "Lịch sử của hồ sơ"};
     footer.textContent = scope[tab] ? "OpenGuard Kids · " + scope[tab] : reportFooter;
   }
@@ -52,10 +53,14 @@
     notice.hidden = !text;
   }
 
-  function clear(text) {
+  function stopLoading() {
     if (controller) controller.abort();
     controller = null;
     clearTimeout(refreshTimer);
+  }
+
+  function clear(text) {
+    stopLoading();
     panel.replaceChildren();
     dirty = false;
     message(text);
@@ -116,6 +121,7 @@
 
   async function load() {
     if (submitting || document.hidden) return;
+    deletionFeedback = "";
     const {tab, page} = selection();
     markActive(tab);
     clear(navigator.onLine ? "Đang tải nội dung…" : "Mất kết nối. Nội dung sẽ tải lại khi có mạng.");
@@ -159,11 +165,7 @@
     load();
   }
 
-  async function decide(event) {
-    const form = event.target;
-    if (!form.matches("form[data-decision]")) return;
-    event.preventDefault();
-    if (submitting || !navigator.onLine || selection().tab !== "requests") return;
+  async function decide(form) {
     const body = new URLSearchParams(new FormData(form));
     const action = form.action;
     const initial = location.href;
@@ -185,19 +187,88 @@
     }
   }
 
+  function hideActivity(text) {
+    for (const selector of ["#notice", "#report-content", "#deletion-receipt"]) {
+      const section = panel.querySelector(selector);
+      if (!section) continue;
+      section.replaceChildren();
+      section.hidden = true;
+    }
+    message(text);
+  }
+
+  function deletionRequest(form) {
+    const {csrf, idempotency_key, expected_generation} = form.elements;
+    return {...fetchOptions, method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf.value},
+      body: JSON.stringify({confirmation: true, idempotency_key: idempotency_key.value,
+        expected_generation: Number(expected_generation.value)})};
+  }
+
+  async function deleteActivity(form) {
+    const initial = location.href;
+    const button = form.querySelector("button");
+    stopLoading();
+    submitting = true;
+    button.disabled = true;
+    deletionFeedback = "Đang gửi yêu cầu xóa…";
+    hideActivity(deletionFeedback);
+    try {
+      const response = await fetch(form.dataset.api, deletionRequest(form));
+      if (response.status === 409) {
+        deletionFeedback = "Thế hệ xóa đã thay đổi hoặc biên nhận hết hạn. Tải lại trang để xác minh; không tự gửi lại.";
+        return;
+      }
+      if (!response.ok) throw new Error("deletion rejected");
+      const receipt = await response.json();
+      if (receipt.receipt_id !== form.elements.idempotency_key.value) throw new Error("receipt");
+      deletionFeedback = "";
+    } catch {
+      deletionFeedback = "Chưa xác minh được kết quả xóa. Hãy thử lại cùng yêu cầu; không tạo mã mới.";
+      button.disabled = false;
+    } finally {
+      submitting = false;
+      if (initial !== location.href) load();
+      else resume();
+    }
+  }
+
+  function submit(event) {
+    const form = event.target;
+    if (!form.matches("#delete-form, form[data-decision]")) return;
+    event.preventDefault();
+    if (submitting || !navigator.onLine) return;
+    if (form.id === "delete-form") {
+      if (form.elements.confirmation.checked) deleteActivity(form);
+    } else if (selection().tab === "requests") {
+      decide(form);
+    }
+  }
+
+  function suspend(text) {
+    if (deletionFeedback) hideActivity(text);
+    else clear(text);
+  }
+
+  function resume() {
+    if (document.hidden || !navigator.onLine) return;
+    if (deletionFeedback) message(deletionFeedback);
+    else load();
+  }
+
   nav.addEventListener("click", navigate);
   panel.addEventListener("click", navigate);
-  panel.addEventListener("submit", decide);
+  panel.addEventListener("submit", submit);
   panel.addEventListener("change", () => { dirty = true; });
   panel.addEventListener("input", () => { dirty = true; });
   window.addEventListener("popstate", load);
-  window.addEventListener("offline", () => clear("Mất kết nối. Nội dung sẽ tải lại khi có mạng."));
-  window.addEventListener("online", load);
-  window.addEventListener("pagehide", () => clear("Báo cáo đã đóng."));
-  window.addEventListener("pageshow", event => { if (event.persisted) load(); });
+  window.addEventListener("offline", () => suspend("Mất kết nối. Nội dung sẽ tải lại khi có mạng."));
+  window.addEventListener("online", resume);
+  window.addEventListener("pagehide", () => suspend("Báo cáo đã đóng."));
+  window.addEventListener("pageshow", event => { if (event.persisted) resume(); });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clear("Báo cáo đã tạm ẩn.");
-    else load();
+    if (document.hidden) suspend("Báo cáo đã tạm ẩn.");
+    else resume();
   });
   window.setInterval(updateCountdown, 1000);
   loadedAt = performance.now();

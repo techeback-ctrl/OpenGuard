@@ -1,5 +1,12 @@
 # Parent and child report UI — scoped Lab evidence
 
+## Chuyển tab trong báo cáo tổng hợp của phụ huynh
+
+**20/12/2026 · Lab cục bộ.** T054/T062, T074/T081, T075/T082, T077/T084 và FR/AC-003, 028, 029, 034. Baseline `9bcb85f`. Chromium 159 trên macOS 26.6 arm64, HTTPS loopback và SQLite với dữ liệu tổng hợp.
+
+- RED tái hiện ba lỗi ở trang **Báo cáo của trẻ** và ba ca đạt ở trang **Báo cáo thiết bị**. GREEN và hồi quy đạt 27/27. Cả hai trang giữ cùng tài liệu khi đổi kỳ, xem yêu cầu, phân trang lịch sử và quay lại bằng nút trình duyệt. [Kiểm thử](../../../tests/integration/test_device_report_tabs.py)
+- Kiểm thử xóa giữ nguyên thao tác xác nhận, mã yêu cầu và biên nhận. Sau lượt thử mất phản hồi, gửi lại thủ công bằng cùng mã trả biên nhận còn chờ xác nhận thiết bị. Ca biểu mẫu HTML và kiểm tra quyền cũng đạt. [Kiểm thử xóa](../../../tests/integration/test_report_browser.py)
+
 ## Chuyển tab báo cáo thiết bị trong cùng trang
 
 **20/12/2026 · Lab cục bộ.** T054/T062, T074/T081, T077/T084 và FR/AC-003, 028, 034. Baseline `835bc2c`. Chạy HTTPS loopback với dữ liệu tổng hợp trên macOS 26.6 arm64, CPython 3.15.2 và Chromium 159.

@@ -92,11 +92,11 @@ def controls(data, csrf, path, zone):
             f'<button type="submit">Xóa dữ liệu</button></form></section>')
 
 
-def nav(base, period, device_view):
+def nav(base, period, parent):
     links = []
     for p, label in (("day", "Hôm nay"), ("week", "Tuần này")):
         current = ' aria-current="page"' if p == period else ""
-        tab = f' data-report-tab="{p}"' if device_view else ""
+        tab = f' data-report-tab="{p}"' if parent else ""
         links.append(f'<a href="{esc(base)}/{p}"{current}{tab}>{label}</a>')
     return "".join(links)
 
@@ -120,17 +120,17 @@ def report_scope(data, parent):
     return base, "Báo cáo thiết bị", description, link
 
 
-def related_links(data, parent, device_view, requests_enabled, audit_enabled):
+def related_links(data, parent, requests_enabled, audit_enabled):
     role = "parent" if parent else "child"
     links = []
     if requests_enabled:
-        tab = ' data-report-tab="requests"' if device_view else ""
+        tab = ' data-report-tab="requests"' if parent else ""
         links.append(f'<a href="/ui/{role}/requests"{tab}>Yêu cầu &amp; phản hồi</a>')
     if not parent:
         links.append('<a href="/ui/child/session">Phiên web / Đăng xuất</a>')
     if audit_enabled:
         route = f'/ui/parent/{esc(data["child_id"])}/audit/1' if parent else "/ui/child/audit/1"
-        tab = ' data-report-tab="audit"' if device_view else ""
+        tab = ' data-report-tab="audit"' if parent else ""
         links.append(f'<a href="{route}"{tab}>Lịch sử thay đổi</a>')
     return "".join(links)
 
@@ -139,18 +139,17 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False, audit_enable
     zone = ZoneInfo(data["timezone"])
     base, title, description, all_devices = report_scope(data, parent)
     total = data["device_id"] is None
-    device_view = parent and not total
     path = base + "/" + data["period"]
     remaining = data["remaining_seconds"]
-    values = {"request_link": related_links(data, parent, device_view, requests_enabled, audit_enabled),
+    values = {"request_link": related_links(data, parent, requests_enabled, audit_enabled),
               "home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
-              "script": "device_report.js" if device_view else "reports.js",
-              "nav_label": "Chế độ báo cáo" if device_view else "Kỳ báo cáo",
-              "nav_data": " data-device-report-tabs" if device_view else "",
+              "script": "report_tabs.js" if parent else "reports.js",
+              "nav_label": "Chế độ báo cáo" if parent else "Kỳ báo cáo",
+              "nav_data": " data-report-tabs" if parent else "",
               "page_title": title, "description": description, "all_devices": all_devices,
               "duration_note": ("Cộng thời gian trên mọi máy, kể cả khi dùng cùng lúc."
                                 if total else "Chỉ tính ứng dụng đang được sử dụng."),
-              "tabs": nav(base, data["period"], device_view), "freshness": esc(date_time(data["server_time_utc"],zone)),
+              "tabs": nav(base, data["period"], parent), "freshness": esc(date_time(data["server_time_utc"],zone)),
               "app_seconds": data["app_duration_sec"], "app_duration": activity_duration(data["app_duration_sec"]),
               "dns_count": data["domain_query_count"], "blocked_app_count": data["blocked_app_count"],
               "blocked_domain_count": data["blocked_domain_count"], "daily": daily_chart(data["days"]),

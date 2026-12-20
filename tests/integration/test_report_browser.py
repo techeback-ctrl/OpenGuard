@@ -79,6 +79,42 @@ def test_native_form_fallback_in_guarded_browser(lab, endpoint, device, tmp_path
         assert browser.value("document.querySelector('#deletion-receipt')?.dataset.status") == "agent_pending"
 
 
+def test_parent_delete_retries_with_same_id_after_receipt_loss(lab, endpoint, device, tmp_path):
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            pytest.fail("Chromium required for report form checks")
+        pytest.skip("Chromium not installed")
+    seed(lab, endpoint, device, tmp_path)
+    origin = f"https://localhost:{endpoint[0]}"
+    with Browser(binary, tmp_path / "receipt-loss-profile", tmp_path / "certs" / "server.pem") as browser:
+        browser.visit(origin + parent_path(device), SESSION)
+        browser.value("""
+            window.originalDeleteForm = document.querySelector('#delete-form');
+            window.originalDeleteKey = originalDeleteForm.elements.idempotency_key.value;
+            const originalFetch = window.fetch;
+            window.fetch = async (path, options) => {
+                const response = await originalFetch(path, options);
+                if (options?.method === 'POST' && path.endsWith('/delete-data')) {
+                    window.fetch = originalFetch;
+                    throw new Error('fixture reception failure');
+                }
+                return response;
+            };
+            document.querySelector('[name=confirmation]').click();
+            originalDeleteForm.querySelector('button').click();
+        """)
+        browser.wait("!originalDeleteForm.querySelector('button').disabled")
+        assert counts(lab) == (0, 0, 0)
+        browser.value("window.dispatchEvent(new Event('online'))")
+        assert browser.value("originalDeleteForm === document.querySelector('#delete-form')")
+        assert browser.value("originalDeleteForm.elements.idempotency_key.value === originalDeleteKey")
+        assert browser.value("!document.querySelector('#app-duration')")
+        browser.value("originalDeleteForm.querySelector('button').click()")
+        browser.wait("document.querySelector('#deletion-receipt')?.dataset.status === 'agent_pending'")
+        assert browser.value("document.querySelector('#app-duration').dataset.value") == "0"
+
+
 def test_native_form_metadata_cannot_replace_user_authorization(lab, endpoint, device, tmp_path):
     import http.client
     from contextlib import closing
