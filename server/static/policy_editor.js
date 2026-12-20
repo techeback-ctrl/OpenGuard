@@ -70,15 +70,15 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
     return "Đã thêm vào bản nháp. Xuất bản để lưu quy tắc.";
   }
   function renderNt6(catalog) {
-    const list=byId("nt6-entries"), label=byId("nt6-version");
-    list.replaceChildren();
-    label.textContent=catalog?"Danh mục phiên bản "+catalog.version+" · chỉ xem":"Chưa xuất bản danh mục chính thức.";
-    if(!catalog)return;
-    const names={school:"Cổng trường",child_help:"Thông tin 111",rescue_info:"Thông tin cứu hộ"};
-    for(const entry of catalog.entries){
-      const item=document.createElement("li");
-      item.textContent=(names[entry.category]||"Tài nguyên thiết yếu")+": "+entry.host+" · Nguồn: "+entry.source;
-      list.append(item);
+    const label = byId("nt6-version");
+    const sources = new Map((catalog?.entries ?? []).map(entry => [entry.host, entry.source]));
+    label.hidden = !catalog;
+    label.textContent = catalog ? "Danh mục máy chủ phiên bản " + catalog.version : "";
+    for (const row of byId("nt6-entries").children) {
+      const source = sources.get(row.dataset.nt6Host);
+      const published = row.querySelector("[data-nt6-published]");
+      published.hidden = !source;
+      published.textContent = source ? " · Đã công bố · Nguồn " + source : "";
     }
   }
   function render(model) {

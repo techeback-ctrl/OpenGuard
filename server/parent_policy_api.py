@@ -8,6 +8,16 @@ from server.report_views import ROOT,esc
 from server.device_api import read_object
 from server.enrollment_api import reply
 from server.report_ui import safe,HEADERS
+from shared.nt6 import REVIEWED_HOSTS
+
+
+def built_in_nt6_items():
+    labels = {"school": "Cổng trường", "child_help": "Thông tin 111", "rescue_info": "Thông tin cứu hộ"}
+    return "".join(
+        f'<li data-nt6-host="{esc(host)}">{labels[entry["category"]]} · {esc(host)}'
+        '<span data-nt6-published hidden></span></li>'
+        for host, entry in sorted(REVIEWED_HOSTS.items())
+    )
 
 
 def register_parent_policy(app,editor):
@@ -41,4 +51,5 @@ def register_parent_policy(app,editor):
         if code!=200:
             return reply(status=code)
         html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
-        return HTMLResponse(html.substitute(device=esc(device_id),csrf=esc(editor.enrollment.csrf(session))),headers=HEADERS)
+        return HTMLResponse(html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
+                                            nt6_items=built_in_nt6_items()), headers=HEADERS)

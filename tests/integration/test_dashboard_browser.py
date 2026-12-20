@@ -5,7 +5,10 @@ import os
 import pytest
 
 from report_browser import Browser,find_browser
-from test_dashboard_policy import lab,path,view
+from server.nt6_catalog import publish_catalog
+from server.policy import Policies
+from shared.nt6 import REVIEWED_HOSTS
+from test_dashboard_policy import SIGN, STORAGE, draft, lab, path, publish, view
 from test_enrollment import lab as base_lab, guarded_endpoint as endpoint, enrolled, enroll, SESSION
 
 
@@ -45,6 +48,36 @@ def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):
         assert value["schedule"]=="0"+"1"*335
         assert value["domain_rules"]==[{"domain":"game.test","include_subdomains":True,"action":"block"}]
         assert value["safety_constraints"]=={"nt6_required":True}
+
+
+def test_mobile_safety_exceptions_show_builtin_rules_and_published_status(lab, endpoint, tmp_path):
+    binary = find_browser()
+    if not binary:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            pytest.fail("Chromium required for dashboard CI")
+        pytest.skip("Chromium not installed")
+    device = enrolled(lab, endpoint)
+    assert publish(lab, endpoint, device, draft())[0] == 201
+    url = f"https://localhost:{endpoint[0]}/ui" + path(device)
+    with Browser(binary, tmp_path / "nt6-profile", tmp_path / "certs" / "server.pem") as browser:
+        browser.mobile()
+        visit(browser, url, "document.querySelector('#policy-status').dataset.version==='1'")
+        hosts = "Array.from(document.querySelectorAll('#nt6-entries [data-nt6-host]'), row => row.dataset.nt6Host)"
+        published = ("Array.from(document.querySelectorAll('#nt6-entries [data-nt6-published]:not([hidden])'), "
+                     "marker => marker.closest('li').dataset.nt6Host)")
+        assert browser.value(hosts) == sorted(REVIEWED_HOSTS)
+        assert browser.value(published) == []
+        assert browser.value("document.querySelector('#nt6-version').hidden")
+        assert browser.value("!document.querySelector('#nt6-entries').closest('section').querySelector('input, button, select')")
+
+        policies = Policies(lab[0], lambda _: SIGN, STORAGE, consent=lab[1].has_consent)
+        selected = sorted(set(REVIEWED_HOSTS) - {"student.hcmus.edu.vn"})
+        assert publish_catalog(policies, 0, selected) == (1, 1)
+        visit(browser, url, "document.querySelector('#policy-status').dataset.version==='2'")
+        assert browser.value(hosts) == sorted(REVIEWED_HOSTS)
+        assert browser.value(published) == selected
+        assert browser.value("!document.querySelector('#nt6-version').hidden")
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
 
 
 def test_mobile_remote_control_receipt(lab,endpoint,tmp_path):

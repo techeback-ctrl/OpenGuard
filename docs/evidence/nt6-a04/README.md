@@ -35,3 +35,10 @@ service's DNS listener is still restricted to synthetic Lab traffic. The
 product decision layer is not yet wired to a real Windows resolver or native
 network enforcement. A04 remains open for that integration and Windows Client
 proof; opening an official website does not verify the OS emergency function.
+
+## Hiển thị các ngoại lệ có sẵn trong Dashboard
+
+Ngày 20/12/2026 (UTC+7), nền `6ed80d4`, nhánh `codex/show-built-in-safety-exceptions`. T061/T069, FR/AC-043 và phạm vi trình bày của A04. Trang chính sách hiển thị bốn tên miền từ cùng danh sách mà bộ lọc DNS của Agent dùng khi khóa an toàn. Khi Server có phiên bản danh mục, các mục thuộc phiên bản đó hiện dấu đã công bố và nguồn. Phụ huynh xem danh sách, còn nút xuất bản chính sách thiết bị nằm riêng bên dưới. [Giao diện](../../../server/templates/policy_editor.html) · [Quy tắc DNS sẵn có](../../../agent/policy/domain_rules.py).
+
+- RED ghi nhận ba ca lỗi vì trang thiếu các địa chỉ tích hợp và thiếu nhãn chỉ xem. Bài thử A04 còn kỳ vọng kết quả `outside_lab` trong chế độ khóa. Chạy riêng trên `6ed80d4` tái hiện kết quả thực tế `safety`. Đã cập nhật kỳ vọng cho cả trạng thái khóa và trạng thái sử dụng bình thường theo quy tắc hiện có.
+- Hồi quy đạt 82 ca với HTTPS loopback, Chromium và DNS mô phỏng. Kiểm tra cả lúc chưa công bố và lúc công bố một phần danh mục trong SQLite tạm. Nhật ký nằm trong `codex-work/tmp/ogk-safety-view.feqzjV`. Nghiệm thu áp dụng trên Windows Client còn mở.

@@ -24,10 +24,15 @@
 <div id="apps"></div></section>
 <section class="panel"><h2>Lọc tên miền</h2><p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
 <div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
-<section class="panel"><h2>Ngoại lệ an toàn</h2><p>Các địa chỉ khẩn cấp và giáo dục trong danh sách này luôn được ưu tiên. Bạn có thể xem nhưng không thể tắt các ngoại lệ này.</p>
-<p id="nt6-version">Chưa tải danh mục.</p><ul id="nt6-entries"></ul>
+<section class="panel" aria-labelledby="nt6-title">
+<h2 id="nt6-title">Ngoại lệ an toàn</h2>
+<p>Đây là các địa chỉ ưu tiên khi Agent lọc DNS trong chế độ khóa an toàn. Phụ huynh chỉ xem danh sách.</p>
+<p id="nt6-version" class="muted" hidden></p>
+<ul id="nt6-entries">$nt6_items</ul>
+</section>
+<div class="panel">
 <label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>
-<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></section>
+<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></div>
 </fieldset></form>
 <template id="app-template"><div class="rule"><strong data-app-label></strong>
 <label>Hành động <select name="app-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
