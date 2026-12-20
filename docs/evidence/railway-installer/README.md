@@ -1,0 +1,38 @@
+# T009/T020 · T010/T021 · T014/T025 · T086 — bộ cài Railway Lab
+
+Ngày 20/12/2026. Nhánh `codex/railway-windows-installer`, nền `5d566c1c90e1b69cba126f6954bddc2dbbf6b816`, thiết kế `3a8a3f0`. Phạm vi FR/AC-008, 009, 038, 042 và C01–C03, C12–C13. [Cách cài và gỡ](../../release/railway-installer.md). Chỉ mục này ghi một lần tích hợp bộ cài. Không đổi FR/AC, quyền người dùng hoặc phê duyệt release.
+
+## Phạm vi và giới hạn
+
+- Trên Windows 11 Home x64 build 22631, dùng CPython 3.13.18, pytest 9.2.0, .NET Framework x64 csc, tài khoản hiện có mang token quản trị đã lọc. Dùng dữ liệu thử, thử giao diện bằng tài khoản hiển thị giả lập. Không đăng nhập phụ huynh, không xin mã, không cài, không gọi UAC, không thay SCM, DNS hay tường lửa trên máy làm việc. Không có dữ liệu trẻ thật.
+- EXE asInvoker tách hai phần. Cửa sổ người dùng cài giao diện riêng. Quản trị viên xác nhận hành động trên đúng phiên Windows. Phần quản trị giải nén tài nguyên nhúng tại đường dẫn cố định trong Program Files với ACL riêng. Phần này dùng lại `integrated_core`, bộ xác minh Core và SCM của Lab. Không chạy mã lấy từ thư mục giao diện bằng quyền quản trị.
+- Gói giữ chế độ Lab, khởi động Core theo yêu cầu, chỉ nhận tên miền mẫu và không tự chỉnh DNS. Cấu hình cloud v2 dùng HTTPS/WSS 443, chứng chỉ công khai, SHA-256 của leaf và kiểm tra hostname. Không tự nhận chứng chỉ thay thế. Khi đổi pin cần quy trình xoay pin và xác minh kho đã liên kết.
+- [Trạng thái Railway](../../../ops/railway/README.md). Theo hồ sơ máy chủ dùng `9b75a07`. So sánh Git với nền cho thấy `agent/` và `shared/` không đổi. Kết nối công khai chỉ đọc `/health`. Việc nhận mã, lấy khóa, heartbeat, lệnh và tác động thực tế qua Internet chưa được thử ở đây.
+
+## Kiểm thử trước khi bàn giao
+
+| Bước | Kết quả thực tế |
+|---|---|
+| RED | `python -B -m pytest -p no:cacheprovider -q tests/unit/test_cloud_setup.py -k single_file_builder_has_a_cloud_entrypoint` thất bại tại assertion thiếu bộ tạo EXE tích hợp. |
+| GREEN | 54/54 ca trong `test_cloud_setup.py`, `test_core_delivery.py`, `test_integrated_core.py`, `test_core_installer.py` đạt. Dùng mô phỏng, không thực thi SCM. |
+| Hồi quy | Lần đầu phát hiện định dạng AC-041 ở bảng cũ làm mất một MUST khi đọc. Khôi phục cột mã và mức ưu tiên, giữ giải thích hai vai trò, khớp bài kiểm tra chính với T011/T022 và giữ ba liên kết bổ sung trong chỉ mục. 4/4 kiểm tra traceability đạt. |
+| Môi trường | Hai lần thu thập lỗi do gói tools của Server che namespace checkout và đường dẫn fixture native bị thiếu. Lần chạy rộng với đường dẫn TEMP 8.3 có 1 lỗi chọn tệp thủ công. Chạy lại với TEMP/TMP chuẩn hóa, ưu tiên tools của checkout và thêm tests/integration cho fixture. Không sửa ca kiểm thử hoặc kích hoạt CI. |
+| Hồi quy cuối | `tests/unit tests/contract` đạt 1.097, bỏ qua 7, 0 lỗi hoặc thất bại, 185,72 giây. Ba ca IPC cần Windows Lab riêng, ba ca xung đột tệp dành cho hệ không phải Windows, một ca cần POSIX Bash. |
+| Thử đóng gói | Gói thử ban đầu tạo thêm 167 tệp bytecode khi venv gọi ensurepip. Đặt PYTHONDONTWRITEBYTECODE cho tiến trình con, đối chiếu lại toàn bộ 2.290 tệp runtime và 3.087 mục giao diện trong thư mục tạm. Không bỏ qua kiểm tra tệp ngoài danh mục. |
+| TLS | Một lần thử kho CA mặc định của Python gặp lỗi thời hạn, sau đó có lỗi DNS tạm thời. Windows xác minh đầy đủ chuỗi đến ISRG Root X1. Bộ xác minh của Agent chấp nhận đúng CA, chuỗi và pin. Một kết nối Python độc lập kiểm tra lại leaf và HTTP 200. Không bỏ qua lỗi chứng chỉ. |
+
+## Tái tạo ngoại tuyến
+
+Dùng checkout đúng commit, máy xây dựng có CPython 3.13 x64, thư viện kiểm tra của Agent, packaging và .NET Framework csc x64. Cấp 13 wheel từ lock Agent, ZIP runtime đã kiểm chứng, thư mục chỉ gồm `ca.pem` và `server.pem` công khai đã đối chiếu với người vận hành. Các giá trị băm phải đến từ nguồn tin cậy. Không đưa khóa riêng vào bộ cài.
+
+```powershell
+$revision = (git rev-parse HEAD).Trim()
+& $python -B -m tools.build_cloud_setup --compiler $compiler --wheelhouse $wheels --runtime $runtime --runtime-sha256 $runtimeHash --trust $publicCertificates --pin $leafHash --revision $revision --output $newExe
+& $compiler /nologo /target:exe /platform:x64 /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "/out:$checker" tests/lab/CloudSetupChecks.cs
+& $checker $newExe $preview $newExtractFolder
+& $python -B -m tests.lab.cloud_setup_smoke --root $newExtractFolder --revision $revision --runtime-sha256 $runtimeHash --pair-sha256 $pairHash
+```
+
+## Nghiệm thu còn mở
+
+EXE Lab chưa ký Authenticode. Cần VM đã được phép, snapshot và khôi phục, tài khoản Standard User và Administrator khác nhau. Cần cài mới, hủy UAC thật, thử mất mạng và gián đoạn, khởi động, ghép nối có đồng ý, kiểm tra hai mạng và gỡ đúng phiên bản. [C01–C14](../../final/windows11-cloud.csv), kiểm tra độc lập và quyết định phát hành vẫn mở. Không đánh dấu AC hay task đã hoàn thành từ các kiểm tra đóng gói.

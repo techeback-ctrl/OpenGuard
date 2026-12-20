@@ -1,8 +1,8 @@
 # OpenGuard Kids
 
-> **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng kiểm](docs/final/windows11-cloud.csv).
+> **Railway Lab · 20/12/2026** · [Cài bằng một EXE trên Windows 11 x64](docs/release/railway-installer.md) · [Đăng nhập phụ huynh](https://openguard-server-openguard-lab.up.railway.app/ui/login) · [Máy chủ đã triển khai](ops/railway/README.md). Chỉ thử với người lớn và dữ liệu mẫu. [C01–C14](docs/final/windows11-cloud.csv) chưa nghiệm thu trên bản cài qua hai mạng.
 
-[Cài và gỡ giao diện Windows trong Lab](docs/evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) · Dùng gói thử Lab cho bản cài mới. Để gỡ, dùng đúng phiên bản đã cài. Gói dành cho Standard User với CPython 3.13 x64, Tk, venv và pip. Core Service cần được chuẩn bị riêng. [Tình trạng bảy hạng mục bàn giao](docs/evidence/final-product-acceptance.md#bảy-hạng-mục-bàn-giao).
+[Gói giao diện Lab cũ](docs/evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) · Chỉ gói tách rời này cần chuẩn bị Core riêng. Để gỡ, dùng đúng phiên bản đã cài. [Tình trạng bảy hạng mục bàn giao](docs/evidence/final-product-acceptance.md#bảy-hạng-mục-bàn-giao).
 
 [Báo cáo kỹ thuật và giao thức](docs/report.md) · [Kiểm thử theo từng yêu cầu](specs/001-openguard-kids-mvp/traceability.md) · [Bốn tình huống chờ nghiệm thu Windows Client](docs/evidence/final-product-acceptance.md)
 
