@@ -77,7 +77,7 @@ internal sealed class UserActions {
         progress("Đang kiểm tra tính toàn vẹn của bộ cài…");
         CloudPackage.Check();
         if (action == "install" || action == "start" || action == "server") {
-            progress("Đang kiểm tra kết nối HTTPS và chứng chỉ Railway…");
+            progress("Đang kiểm tra kết nối HTTPS và chứng chỉ máy chủ…");
             CloudPackage.CheckServer();
             if (action == "server") return "Máy chủ phản hồi bình thường. Chứng chỉ khớp bản cài.";
         }
@@ -95,7 +95,7 @@ internal sealed class UserActions {
         progress("Đang mở Trạng thái bằng tài khoản Standard User…");
         View("open", name, "Chưa mở được Trạng thái. Đóng giao diện cũ rồi bấm Mở lại.");
         if (action == "open") return "Đã mở Trạng thái. Kiểm tra kết nối với Core trong cửa sổ này.";
-        return (MenuLink.Create(root, name) ? "Mở lại từ Start → OpenGuard Kids (Railway Lab). " :
+        return (MenuLink.Create(root, name) ? "Tìm OpenGuard Kids trong menu Start để mở lại. " :
             "Mở lại bằng tệp cài đặt này. ") + "Nếu chưa ghép, tạo mã trên trang Phụ huynh rồi nhập mã 8 ký tự " +
             "và xác nhận đồng ý tại cửa sổ Trạng thái.";
     }

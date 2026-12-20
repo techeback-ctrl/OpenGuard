@@ -15,7 +15,7 @@ internal sealed class SetupIssue : Exception {
 
 internal static class CloudPackage {
     internal const string Product = "OpenGuardKidsCloudLab";
-    internal const string Caption = "OpenGuard Kids  ·  Railway Lab";
+    internal const string Caption = "OpenGuard Kids";
     internal const string ServicePrefix = "OpenGuardKidsLab-";
 
     internal static Stream Open(string name) {
@@ -57,7 +57,7 @@ internal static class CloudPackage {
                     new string(chars, 0, n).Trim() != "{\"status\":\"ok\"}") throw new InvalidDataException();
             }
         } catch (Exception) {
-            throw new SetupIssue("Chưa xác minh được máy chủ Railway. Kiểm tra mạng và đồng hồ. " +
+            throw new SetupIssue("Chưa xác minh được máy chủ OpenGuard Kids. Kiểm tra mạng và đồng hồ. " +
                 "Nếu chứng chỉ đã đổi, cần bản cài được xác minh lại. Không bỏ qua cảnh báo chứng chỉ.");
         }
     }

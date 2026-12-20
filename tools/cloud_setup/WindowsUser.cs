@@ -33,7 +33,7 @@ internal sealed class WindowsUser {
             info.Major != 10 || info.Build < 22000 || info.ProductType != 1 ||
             !String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"),"AMD64",
                            StringComparison.OrdinalIgnoreCase))
-            throw new SetupIssue("Chỉ cài trong phiên tương tác trên máy thử Windows 11 x64.");
+            throw new SetupIssue("Chỉ cài trong phiên tương tác trên máy Windows 11 x64.");
     }
 
     static string SessionField(int session, int field) {
@@ -75,7 +75,7 @@ internal sealed class WindowsUser {
             int kind, bytes;
             if (!GetTokenInformation(me.Token, 18, out kind, sizeof(int), out bytes) ||
                 bytes != sizeof(int) || !StandardToken(kind, Elevated(), me.IsSystem, me.User.Value == Sid))
-                throw new SetupIssue("Hãy đăng nhập tài khoản Windows Standard User của người thử rồi mở " +
+                throw new SetupIssue("Hãy đăng nhập tài khoản Windows Standard User rồi mở " +
                     "lại tệp này bằng nhấp đúp. Tài khoản thuộc nhóm Administrators không dùng được.");
         }
     }
