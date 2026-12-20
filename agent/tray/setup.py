@@ -19,6 +19,12 @@ REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
          "policy_confirmation_failed":"Chưa xác minh được chính sách.",
          "credential_unavailable":"Tạm dừng hạn chế vì chưa xác thực được thiết bị.",
+         "time_or_visibility_unavailable":"Chưa xác minh được thời gian máy chủ hoặc hiển thị của ứng dụng.",
+         "policy_unconfirmed":"Chưa xác nhận được phiên bản chính sách lưu trên máy.",
+         "trusted_time_not_caught_up":"Thời gian đã xác minh chưa tới mốc đã lưu của bộ đếm.",
+         "untrusted_state":"Chưa xác minh được trạng thái bộ đếm và chính sách.",
+         "session_inactive":"Kiểm tra phiên Windows đã mở khóa và biểu tượng OpenGuard đang hiển thị.",
+         "invalid_observation":"Dịch vụ chưa nhận được mẫu đo mới hợp lệ.",
          "observation_unavailable":"Chưa xác minh được phiên sử dụng."}
 
 
