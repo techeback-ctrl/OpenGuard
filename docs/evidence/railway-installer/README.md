@@ -66,3 +66,7 @@ EXE Lab chưa ký Authenticode. Cần VM đã được phép, snapshot và khôi
 ### T086 · 20/12/2026 · Câu chữ và quyền riêng tư
 
 Cùng phạm vi, môi trường và lệnh ở trên, nền local c8b9f7d và GitHub 3889877 cùng tree 2933f78. RED FAIL wording state 2. GREEN và regression PASS 2, 1, 0 sau khi thay nhãn trong cửa sổ và giữ giới hạn người lớn, dữ liệu giả lập. Cập nhật hai ảnh tại chỗ. Biên dịch thư viện CLOUD_SETUP PASS. Không chạy hộp thoại quản trị thật, không đổi tên shortcut đã dùng để nhận diện bản cài hoặc địa chỉ máy chủ. Chưa đóng gói hay nghiệm thu.
+
+### T086 · 20/12/2026 · Thông báo quyền và dữ liệu
+
+Theo yêu cầu Owner, bỏ câu về đối tượng và dữ liệu giả lập trong giao diện cài đặt và hộp thoại quản trị. Giữ điều kiện vận hành trong hướng dẫn lab, không thay đổi phạm vi cho phép, ghép nối hay cơ chế đồng ý. Cùng môi trường và lệnh trên, nền 9c453a3 / 8f9d148 cùng tree cee2f7e. RED mã 4 tại ValidCopy. GREEN và regression PASS 2, 1, 0 với kiểm tra nội dung quyền riêng tư và đồng ý. Hai ảnh được cập nhật. Thư viện CLOUD_SETUP PASS, chưa chạy UAC thật, đóng gói EXE hay nghiệm thu.

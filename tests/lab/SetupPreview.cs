@@ -35,7 +35,10 @@ class SetupPreview {
     static bool ValidCopy(List<Control> controls) {
         string copy = string.Join(" ", controls.Select(c => c.Text));
         return !copy.Contains("thử") && !copy.Contains("Railway Lab") &&
-            copy.Contains("người lớn") && copy.Contains("dữ liệu giả lập");
+            !copy.Contains("người lớn") && !copy.Contains("giả lập") &&
+            copy.Contains("Sau khi ghép nối") && copy.Contains("tên ứng dụng") &&
+            copy.Contains("thời lượng sử dụng") && copy.Contains("tên miền") &&
+            copy.Contains("đồng ý") && copy.Contains("tường lửa");
     }
     [STAThread]
     static int Main(string[] args) {
