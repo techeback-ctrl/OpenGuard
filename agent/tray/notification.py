@@ -42,6 +42,24 @@ def on_taskbar(gui, shell, bounds):
     return True
 
 
+def in_notification_area(gui, shell, bounds):
+    """Validate the current icon against the taskbar or Explorer's open flyout."""
+    if not bounds or not shell or not gui.IsWindowVisible(shell):
+        return False
+    if on_taskbar(gui, shell, bounds):
+        return True
+    for name in ("TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow"):
+        popup = gui.FindWindow(name, None)
+        if not popup or popup == shell or not on_taskbar(gui, popup, bounds):
+            continue
+        from win32process import GetWindowThreadProcessId
+
+        owner = GetWindowThreadProcessId(shell)[1]
+        if owner and owner == GetWindowThreadProcessId(popup)[1]:
+            return True
+    return False
+
+
 class NotificationIcon:
     def __init__(self):
         self.ready,self.restore,self.hwnd,self.atom=False,False,None,None
@@ -74,6 +92,7 @@ class NotificationIcon:
         import win32con
         import win32gui
 
+        previous = self.shell if self.registered else None
         self.ready, self.registered = False, False
         if self.hwnd is None or self.stopped:
             return
@@ -81,9 +100,17 @@ class NotificationIcon:
             self.shell=win32gui.FindWindow("Shell_TrayWnd",None)
             if not self.shell:
                 return
-            value=win32gui.Shell_NotifyIcon(win32gui.NIM_ADD,
-                (self.hwnd,0,win32gui.NIF_ICON|win32gui.NIF_MESSAGE|win32gui.NIF_TIP,
-                 win32con.WM_USER+20,self.icon,"OpenGuard Kids"))
+            fields = (self.hwnd, 0, win32gui.NIF_ICON | win32gui.NIF_MESSAGE | win32gui.NIF_TIP,
+                      win32con.WM_USER + 20, self.icon, "OpenGuard Kids")
+            if previous == self.shell:
+                try:
+                    value = win32gui.Shell_NotifyIcon(win32gui.NIM_MODIFY, fields)
+                    if value is None or value:
+                        self.registered = True
+                        return
+                except Exception:
+                    pass  # Explorer may have discarded the entry. Try adding it once.
+            value = win32gui.Shell_NotifyIcon(win32gui.NIM_ADD, fields)
             self.registered = value is None or bool(value)
         except Exception:
             self.registered = False
@@ -107,7 +134,7 @@ class NotificationIcon:
             return False
         try:
             if (self.registered and self.shell and win32gui.FindWindow("Shell_TrayWnd", None) == self.shell
-                    and on_taskbar(win32gui, self.shell, icon_bounds(self.hwnd))):
+                    and in_notification_area(win32gui, self.shell, icon_bounds(self.hwnd))):
                 self.ready, self.retried, self.deadline = True, False, None
                 return True
         except Exception:

@@ -127,11 +127,11 @@ class ProductWindow:
             if self.closed:
                 return
         if self.icon.stopped:
-            message = "Đã dừng quản lý. Hãy hiện biểu tượng OGK trên thanh tác vụ rồi mở lại Trạng thái."
+            message = "Đã dừng quản lý. Kiểm tra biểu tượng khiên xanh cạnh đồng hồ hoặc trong menu ^ rồi mở lại Trạng thái."
         elif not self.icon.ready:
             message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
         else:
-            message = "Đã kiểm tra vị trí biểu tượng OGK trên thanh tác vụ."
+            message = "Đã xác nhận biểu tượng khiên xanh trên thanh tác vụ hoặc trong menu ^."
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
