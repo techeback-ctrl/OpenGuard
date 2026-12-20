@@ -1,0 +1,80 @@
+# Safe Lock · Windows Lab · 20/12/2026
+
+T018, T035/T041, T049/T050, T086. FR/AC-001, 018, 021–023. Base 734efcea5f62e07bf42ea96867d3fc6b08f1faa6.
+Windows 11 22631, Standard User, synthetic session and quota, no real browsing, system restrictions or children.
+
+Owner requested .edu, .edu.vn and parent allow rules during Safe Lock. Reviewed exact NT6 hosts take precedence.
+A parent deny overrides other allows, including education. The signed include_subdomains flag still applies.
+The previous test denying a parent-allowed host during lock now checks the explicit exception and its unlisted subdomain.
+A public suffix alone does not verify a school. Network and browser enforcement beyond owned test sockets remains open.
+
+- RED four new cases in tests/integration/test_safe_lock_domains.py failed on denied exceptions and missing stream control.
+- GREEN 37 focused DNS tests passed. Added connection cancellation and ownership tests.
+- Initial regression 215 passed, one stale tray fixture missing app_picker. Updated fixture. 220 passed in 91.28s.
+- Additional overlapping package and picker checks 39 passed, one WinError 1314. Real NTFS junction fallback when the test account lacks symlink privilege. 40 passed in 3.59s.
+- Checked real elapsed time with tests/integration/windows_lock_elapsed.py, PYTHONPATH including tests/unit and repo. Elapsed 59.94s from first sampled grace tick, restriction at elapsed >=63 and <65 seconds from start for 3s quota. Real Tk test HWND closed, synthetic ordinary application admission denied. Dedicated socketpair labelled www.youtube.com closed. UDP/TCP with local fake upstream. No access to YouTube or external safety services in this test.
+- Prior tray recovery changes carried from ce0ba4e and dc5188b. No global process or socket inspection, no browser extension, no changes to DNS, firewall, Edge or registered Core. No production browser automatically registers streams. Cloud has no resolver by default. G1/G2/G3 and independent acceptance remain open.
+
+Commands with temporary pinned test tooling
+
+    python -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_app_rules.py tests/unit/test_notification_visibility.py tests/unit/test_startup_notice.py tests/unit/test_product_ui.py tests/unit/test_native_quota.py tests/unit/test_quota_engine.py tests/integration/test_dns_proxy.py tests/integration/test_dns_service.py tests/integration/test_dns_safesearch.py tests/unit/test_cloud_setup.py::test_cloud_config_uses_verified_user_and_never_the_admin_or_a_secret tests/integration/test_safe_lock_domains.py tests/unit/test_categories.py
+    python -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_core_delivery.py tests/unit/test_app_picker_agent.py tests/unit/test_cloud_setup.py tests/integration/test_safe_lock_domains.py
+    python -B tests/integration/windows_lock_elapsed.py
+
+## Package and isolated installation · Windows 11 · 18:07 UTC+7
+
+- Source 43940ac87af76b295095e9a3e2d19fbd5542e5d8. tools.build_cloud_setup with 13 lock-verified wheels, public trust bundle and runtime SHA-256 613e905b2ac5623d2a1c686cad5274aa2bf8d088eae8493ae87cdbe143d40797.
+- OpenGuard-Kids-Safe-Lock-Lab-43940ac.exe, 61883392 bytes, SHA-256 2af58cff5b27919468ae6d50a3885d57568b884a4d2bde66b6b2d41e804dd0ba. Local only. EXE --check exit 0.
+- Verified embedded pair.zip with core_delivery.verify_bytes. Installed the UI payload with tools.lab_setup.install and check_runtime under a new per-user OpenGuardKids-SafeLock-Lab-43940ac directory. No SCM/UAC install, no migration or replacement of registered service.
+- Installed interpreter -I -B with test tooling and test helpers appended. Verified agent.policy.web_sessions imported under installed prefix and file SHA-256 equals source. Repeated windows_lock_elapsed.py. PASS, 60.089 s since first grace sample. Deadline check based on elapsed time from start. Simulated user observations and upstream DNS. No arbitrary app enforcement or Edge traffic interception.
+- EXE --check-server exit 2 on retries. Intermittent hostname lookup errors including 11003. Separate HTTPS health lookup returned 200 once, and TLS hostname validation with independently resolved A record yielded matching pinned certificate. Installer online verification still FAILED. Do not replace active installation.
+- Remaining gates include Windows Client rollback, NT6 dependency validation, actual browser and app integration, session attribution and independent acceptance. No CI or release.
+
+## Direct Windows recheck, T035/T041, T049/T050, T086 · FR/AC-018, 021–023
+
+Owner requested a physical-machine test. Windows 11 build 22631, Standard User, isolated Edge profile,
+public video, synthetic quota and policy. No registry, adapter, firewall or installed service mutations.
+Baseline fc6ccf5. The real Core independently reported online, paired, version 4, quota_exhausted,
+dns_ready false. Read-only SCM access probes for STOP and CHANGE_CONFIG both returned WinError 5.
+CoreActions rejects an existing Core directory and removal would require a new binding.
+
+- RED tests/integration/test_media_session.py failed twice for absent media gate functions.
+  GREEN 10 media and domain tests passed. Tray assertion for unconfirmed enforcement failed before UI change.
+- Opt-in windows_lock_elapsed.run(Path(temp), edge=True), with tests/unit and tests/integration on sys.path.
+  Edge UI indicated Audio playing for the dedicated player. At 63.097s (3s quota plus 60s grace)
+  the window was visible. Cooperative close verified process exit, followed by rejected Lab re-launch.
+  End of synchronous checks 62.361s after first grace observation. No exact audio cessation timestamp measured.
+  The Tk fixture closed as well. This does not affect existing tabs, unmanaged applications or general browser launches.
+- python -B -m windows_dns_exceptions with tests/integration on sys.path, explicit ephemeral loopback DNS.
+  UDP and TCP each resolved mit.edu, hcmus.edu.vn and synthetic parent allowance example.org via Windows.
+  Four negative tests per transport (YouTube, GoogleVideo and two misleading suffixes) REFUSED without forwarding.
+  No machine redirection, no HTTP availability claim and no actual emergency requests.
+- EdgeLabPlayer is an opt-in test adapter. It cannot be used as a browser-wide policy, including after navigation.
+  Machine enforcement, verified NT6 and recovery, independent acceptance and Core upgrade remain open.
+- Regression suite above plus tests/integration/test_media_session.py, 223 passed in 88.65s.
+
+### Windows server lookup, T018/T086
+
+e1a004d setup SHA256 a9def2d721ec8c5b03e19cac930873b3360c745da916bd6f7b9843ed8f3f872f.
+Isolated installed package recheck via -I passed UDP/TCP and owned player at 63.026s. Exit and
+follow-up checks completed 61.22s from observed grace. Setup --check 0, --check-server 2.
+Default address selection and IPv6 lookup returned 11003 while IPv4 via same OS resolver succeeded.
+Direct IPv4 TLS with original SNI, hostname validation, pinned certificate and GET /health returned 200.
+Added IPv4 selection only for that lookup error, keeping TLS identity and no request replay.
+RED 4 missing-function failures, GREEN tests/unit/test_windows_resolution.py and test_cloud_setup.py
+21 passed. Local C# address helper and Python connector returned HTTP 200. Server-dependent
+test_pin_rotation, test_heartbeat, test_cloud_edge could not collect in Agent environment (missing
+server dependencies including uvicorn). No WSS change or Core activation.
+
+### Package 2831068, recheck 2026-12-20 18:26 local
+
+OpenGuard-Kids-Safe-Lock-Lab-2831068.exe SHA256
+329942e648a8bd89f015ecd5a38fab5e2f16065023f671a32c08912bd32fa379.
+--check and --check-server both exited 0. Isolated installation and check_runtime passed
+under LocalAppData OpenGuardKids-SafeLock-Lab-2831068 (Windows redirected local cache).
+Installed connector with original server identity and checked leaf hash returned HTTP 200.
+UDP/TCP exceptions passed again. The Edge player code is unchanged from e1a004d and imported
+from this package. The two real player runs were on e1a004d source and isolated install.
+Registered service untouched, sampled online v4 quota exhausted and dns_ready false.
+No general enforcement or native acceptance. Windows admin service replacement and verified
+rollback, DNS routing, other account isolation and active browser coverage remain outstanding.

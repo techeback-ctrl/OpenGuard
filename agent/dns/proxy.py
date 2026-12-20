@@ -95,7 +95,7 @@ class DnsProxy:
         reason = evaluate(name,state,self.catalog)
         # Only the explicit owned Lab ingress supplies an observer. The public
         # loopback listener does not prove the querying user's identity.
-        if (activity is not None and state.mode!="safe_stop" and reason!="outside_lab"
+        if (activity is not None and state.mode!="safe_stop" and lab_domain(name)
                 and query.q.qtype in TYPES):
             # The observer reauthorizes the exact snapshot and may decline
             # attribution. Its outcome must not change the DNS decision or
@@ -106,7 +106,7 @@ class DnsProxy:
                 self.cache.clear()
                 return error_reply(query,RCODE.SERVFAIL)
         if blocked(reason):
-            if (notice is not None and reason in ("block_parent","block_category","block_lock")
+            if (notice is not None and lab_domain(name) and reason in ("block_parent","block_category","block_lock")
                     and query.q.qtype in TYPES and self.state()==state):
                 notice(name,(state.lock_reason or reason) if reason=="block_lock" else reason,state)
             return error_reply(query,RCODE.REFUSED)
@@ -150,7 +150,7 @@ class DnsProxy:
         response.header.rcode = received.header.rcode
         if received.header.rcode!=RCODE.NOERROR:
             return response
-        permits = lambda alias:lab_domain(alias) and not blocked(evaluate(alias,state,self.catalog))
+        permits = lambda alias:not blocked(evaluate(alias,state,self.catalog))
         answers = checked_answers(received,upstream_name,qtype,permits)
         if target and answers:
             response.add_answer(RR(name,QTYPE.CNAME,ttl=min(60,min(rr.ttl for rr in answers)),

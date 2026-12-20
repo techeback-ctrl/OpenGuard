@@ -13,12 +13,19 @@ LABELS={"unavailable":"Không kết nối được dịch vụ","unpaired":"Chư
         "offline":"Chưa kết nối máy chủ","untrusted":"Không xác minh được kết nối",
         "reauthorize":"Quyền truy cập đã hết hạn hoặc bị thu hồi. Hãy liên hệ quản trị viên."}
 REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
-         "schedule":"Ngoài lịch sử dụng.","quota_exhausted":"Đã hết thời gian sử dụng.",
+         "schedule":"Ngoài lịch sử dụng.",
+         "quota_exhausted":"Đã hết hạn mức. Core chưa xác nhận chặn ứng dụng và web trên Windows.",
          "quota_available":"Còn thời gian sử dụng.","reserved_second":"Đang sử dụng thời gian.",
          "scope_or_nt6":"Ngoại lệ an toàn / ngoài phạm vi.",
          "waiting_for_pairing":"Cần mã ghép nối và sự đồng ý.",
          "policy_confirmation_failed":"Chưa xác minh được chính sách.",
          "credential_unavailable":"Tạm dừng hạn chế vì chưa xác thực được thiết bị.",
+         "time_or_visibility_unavailable":"Chưa xác minh được thời gian máy chủ hoặc hiển thị của ứng dụng.",
+         "policy_unconfirmed":"Chưa xác nhận được phiên bản chính sách lưu trên máy.",
+         "trusted_time_not_caught_up":"Thời gian đã xác minh chưa tới mốc đã lưu của bộ đếm.",
+         "untrusted_state":"Chưa xác minh được trạng thái bộ đếm và chính sách.",
+         "session_inactive":"Kiểm tra phiên Windows đã mở khóa và biểu tượng OpenGuard đang hiển thị.",
+         "invalid_observation":"Dịch vụ chưa nhận được mẫu đo mới hợp lệ.",
          "observation_unavailable":"Chưa xác minh được phiên sử dụng."}
 
 

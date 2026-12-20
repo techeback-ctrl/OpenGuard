@@ -2,11 +2,25 @@
 import http.client
 import json
 import re
+import socket
 from urllib.parse import urlsplit
 
 from shared.app_picker import DEVICE_APP_PICKER
 from shared.pinned_wss import PinnedContext
 from shared.transport_policy import trusted_pins
+
+
+def connect_address(address, timeout, source_address):
+    """Retry only Windows WSANO_RECOVERY before TLS. Keep the original HTTPS host."""
+    try:
+        return socket.create_connection(address, timeout, source_address)
+    except socket.gaierror as error:
+        if error.errno != 11003:
+            raise
+        addresses = socket.getaddrinfo(*address, socket.AF_INET, socket.SOCK_STREAM)
+        if not addresses:
+            raise
+        return socket.create_connection(addresses[0][4], timeout, source_address)
 
 
 def unique_object(pairs):
@@ -64,6 +78,7 @@ class PinnedHTTPS:
     def _exchange(self,route,headers,data):
         context = PinnedContext(self.cafile, self.pin)
         conn = http.client.HTTPSConnection(self.host, self.port, context=context, timeout=5)
+        conn._create_connection = connect_address
         try:
             if data is not None:
                 headers["Content-Type"] = "application/json"

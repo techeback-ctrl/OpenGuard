@@ -10,6 +10,7 @@ from agent.sync.report_source import ChildReportSource
 from agent.sync.runtime import AgentSyncRuntime
 from agent.time.native_runtime import NativeQuota
 from agent.policy.app_controller import AppController,AppOutcome,OwnedApplications
+from agent.policy.web_sessions import OwnedWebSessions
 from agent.policy.app_rules import AppDecision
 from agent.service.block_notices import NoticeStore, app_notice, domain_notice
 from agent.sync.activity import ordinary_name
@@ -49,13 +50,19 @@ class ServiceRuntime:
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
                 raise ValueError("DNS worker requires matching bound quota scope")
         self.dns = dns
-        self.app_controller = None if quota is None else AppController(self._app_decision,synthetic=True)
-        self.owned_applications = None if self.app_controller is None else OwnedApplications(self.app_controller, on_outcome=self._record_app_notice)
+        self._configure_managed_targets(quota)
         self.running = threading.Event()
         self._stop = None
         self.app_picker = (ApplicationPickerPipe(
             pipe+"-apps", user_sid, session, AgentApplicationPicker(transport, credentials, self._application_scope))
             if application_picker and quota is not None else None)
+
+    def _configure_managed_targets(self, quota):
+        self.app_controller = self.owned_applications = self.owned_web = None
+        if quota is not None:
+            self.app_controller = AppController(self._app_decision, synthetic=True)
+            self.owned_applications = OwnedApplications(self.app_controller, on_outcome=self._record_app_notice)
+            self.owned_web = OwnedWebSessions(quota.domain_state)
 
     def _application_scope(self):
         if self.running.is_set() and self._stop is not None and not self._stop.is_set():
@@ -205,6 +212,7 @@ class ServiceRuntime:
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
         if self.owned_applications is not None:
             jobs.append(("owned-applications",lambda:self.owned_applications.run(stop)))
+            jobs.append(("owned-web", lambda:self.owned_web.run(stop)))
         if self.command_client is not None:
             jobs.append(("commands",lambda:self._run_commands(stop)))
         events = [report_ready]

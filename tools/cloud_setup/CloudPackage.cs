@@ -39,7 +39,8 @@ internal static class CloudPackage {
 
     internal static void CheckServer() {
         try {
-            var request = (HttpWebRequest)WebRequest.Create("https://" + BuildInfo.Host + "/health");
+            var request = (HttpWebRequest)WebRequest.Create("https://" + ServerAddress.Resolve(BuildInfo.Host) + "/health");
+            request.Host = BuildInfo.Host;
             request.AllowAutoRedirect = false;
             request.Proxy = null;
             request.Timeout = request.ReadWriteTimeout = 15000;
