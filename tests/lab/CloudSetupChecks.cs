@@ -66,22 +66,31 @@ internal static class CloudSetupChecks {
                 Instance, null, new object[]{user}, null)) {
             var box = (CheckBox)form.GetType().GetField("consent", Instance).GetValue(form);
             var button = (Button)form.GetType().GetField("install", Instance).GetValue(form);
-            Require(!box.Checked && !button.Enabled);
-            box.Checked = true;
-            Require(button.Enabled);
-            box.Checked = false;
-            Require(!button.Enabled);
             form.ShowInTaskbar = false;
             form.Opacity = 0;
             form.Show();
             form.PerformLayout();
             Application.DoEvents();
+            bool installed = button.Text == "Mở ứng dụng";
+            Require(!box.Checked && button.Visible && button.Enabled == installed);
+            if (installed) {
+                Require(!box.Visible);
+                ((Button)form.GetType().GetField("more", Instance).GetValue(form)).PerformClick();
+                button = (Button)form.GetType().GetField("start", Instance).GetValue(form);
+            }
+            Require(box.Visible && button.Visible && !box.Checked && !button.Enabled);
+            box.Checked = true;
+            Require(button.Enabled);
+            box.Checked = false;
+            Require(!button.Enabled);
+            if (installed) ((Button)form.GetType().GetField("back", Instance).GetValue(form)).PerformClick();
+            form.PerformLayout();
             using (var bitmap = new Bitmap(form.Width, form.Height)) {
                 form.DrawToBitmap(bitmap, new Rectangle(0,0,form.Width,form.Height));
                 bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
             }
         }
-        Console.WriteLine("Consent defaults to off and gates install. Synthetic preview written.");
+        Console.WriteLine("Consent defaults to off and gates install or service start. Synthetic preview written.");
     }
 
     static void Extract(string folder) {

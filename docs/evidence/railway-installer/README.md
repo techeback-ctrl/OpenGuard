@@ -87,3 +87,11 @@ Nền GitHub 3f73b6a và local 1312469 cùng tree 7757670. Windows x64, nhánh c
 - RED SetupPreview trả 10 vì thanh cũ chạy vô định. GREEN csc /codepage:65001 /main:SetupPreview với tests/lab/SetupPreview.cs, tools/cloud_setup/SetupWindow.cs và SetupProgress.cs. WinForms với hành động mô phỏng đạt 3 trạng thái cài, dừng tại UAC 33% và bỏ chọn đồng ý, lỗi bước môi trường giữ 66%, thành công 100%. [Ảnh mô phỏng](progress.png).
 - csc /codepage:65001 với tests/lab/ProgressChecks.cs và SetupProgress.cs. Đạt 6 luồng, đồng hồ trên 60 phút, hai tiến trình cùng quyền, tách tín hiệu giữa phiên thao tác, không lặp mốc. Không kiểm tra UAC thật.
 - Hồi quy cùng lệnh pytest của wizard ở trên đạt 109/109. Bản dựng và SHA-256 theo biên nhận cục bộ cùng EXE. Không cài thật, thay đổi dịch vụ, ghép nối hay chạy CI. Chưa nghiệm thu độc lập.
+
+## T007/T018 · T086 · Menu vùng thông báo · 20/12/2026 14:20 UTC+7
+
+Nền GitHub 5743f5c, local b4c23af cùng tree b994a37. Windows x64, nhánh codex/railway-windows-installer. FR/AC-008, 009, 038, 042. [Khiên thương hiệu](tray-shield.png) được tạo trực tiếp dưới dạng biểu tượng Windows. Chuột trái mở Trạng thái. Chuột phải có bốn mục mở ứng dụng, Góc của em, trạng thái kết nối và thông tin phiên bản. Không thêm lệnh thoát hoặc thay đổi điều kiện hiển thị trên taskbar. Vấn đề phân biệt nút hiển thị biểu tượng ẩn còn mở. Thông tin phiên bản dùng số trong pyproject và mã nhận diện của bốn mô-đun giao diện, không phải mã phiên bản Core.
+
+- RED 3 ca bắt biểu tượng hệ thống cũ và thiếu menu. GREEN và hồi quy 148/148 trong môi trường pytest nêu trên với test_tray_info, test_notification_visibility, test_product_ui và bộ wizard. Kiểm tra kích thước, alpha và mask ở 16, 20, 24, 32, 48, 64, 128 pixel.
+- tests/lab/tray_controls.py tạo và giải phóng HICON thật, kiểm tra bốn lệnh Tk, trạng thái kết nối và bản dựng, chặn mở Góc của em khi chưa đủ điều kiện. Dùng mô phỏng dịch vụ, không đăng ký tray hoặc bấm chuột thật. CloudSetupChecks cũ lỗi mã 2 vì máy có sẵn ứng dụng. Đã phân biệt nút Mở ứng dụng với nút Cài đặt và kiểm tra xác nhận khởi động dịch vụ trên giao diện nâng cao, kiểm tra lại đạt mã 0.
+- Không sửa bản đang chạy, không thay đổi quyền, không nhận dữ liệu thật, chưa nghiệm thu SCM hay tương tác Explorer trực tiếp. Biên nhận gói cục bộ đi kèm EXE. Dùng csc /codepage:65001 khi biên dịch CloudSetupChecks.
