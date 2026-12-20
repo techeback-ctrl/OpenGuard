@@ -36,7 +36,7 @@ internal sealed class SetupProgress {
     internal SetupProgress(string action) {
         string sequence;
         switch (action) {
-            case "install": sequence = "package server files view uac confirm verify extract environment register start open"; break;
+            case "install": sequence = "package server files view uac verify extract environment register start open"; break;
             case "start": sequence = "package server check uac confirm verify start open"; break;
             case "stop": sequence = "package check uac confirm verify stop"; break;
             case "remove": sequence = "package check uac verify remove cleanup"; break;

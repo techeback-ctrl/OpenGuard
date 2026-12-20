@@ -113,3 +113,7 @@ RED 6 ca về nút X, khôi phục, viền nút, menu sau dừng và cảnh báo
 ### 2026-12-20 16:07 UTC+7 · T086 · FR/AC-008,042 · Gỡ cài đặt
 
 Nền GitHub 7b41998, local 963fb13 cùng tree a957026. Theo yêu cầu của chủ dự án, bỏ câu hỏi lặp sau UAC chỉ khi gỡ. Giữ xác nhận ban đầu về dữ liệu, UAC và kiểm tra phiên, gói, dịch vụ. RED CloudSetupChecks.RemovalChecks thất bại trên EXE 7b41998. GREEN trên Windows 11 build 22631, biên dịch lại C# với tài nguyên cũ và chạy CloudSetupChecks đạt. ProgressChecks đạt cả 6 luồng, riêng gỡ còn 6 bước. tools/windows_lab_pytest.py cùng phạm vi lần trước đạt 157/157, tests/lab/tray_controls.py đạt. Chưa gỡ thật bằng bản mới, chưa nghiệm thu độc lập.
+
+### 2026-12-20 16:15 +07:00 · T086 · FR/AC-008,042 · Cài đặt
+
+Nền GitHub 679d0f0 và local 29f933e cùng tree e65e7d4. Chủ dự án yêu cầu bỏ câu hỏi cài và khởi động sau UAC. Giữ ô đồng ý, kiểm tra phiên quản trị, xác minh gói và máy chủ. Khởi động và dừng riêng vẫn có xác nhận. RED CloudSetupChecks.ConfirmationChecks thất bại trên EXE 679d0f0. GREEN Windows 11 build 22631, CloudSetupChecks đạt khi biên dịch C# với tài nguyên cũ, ProgressChecks đạt 6 luồng gồm 11 bước cài, tools/windows_lab_pytest.py đạt 157/157 cùng phạm vi lần trước, tests/lab/tray_controls.py đạt. Chưa chạy cài đặt thật hoặc nghiệm thu độc lập.
