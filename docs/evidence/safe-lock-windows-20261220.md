@@ -65,3 +65,16 @@ RED 4 missing-function failures, GREEN tests/unit/test_windows_resolution.py and
 21 passed. Local C# address helper and Python connector returned HTTP 200. Server-dependent
 test_pin_rotation, test_heartbeat, test_cloud_edge could not collect in Agent environment (missing
 server dependencies including uvicorn). No WSS change or Core activation.
+
+### Package 2831068, recheck 2026-12-20 18:26 local
+
+OpenGuard-Kids-Safe-Lock-Lab-2831068.exe SHA256
+329942e648a8bd89f015ecd5a38fab5e2f16065023f671a32c08912bd32fa379.
+--check and --check-server both exited 0. Isolated installation and check_runtime passed
+under LocalAppData OpenGuardKids-SafeLock-Lab-2831068 (Windows redirected local cache).
+Installed connector with original server identity and checked leaf hash returned HTTP 200.
+UDP/TCP exceptions passed again. The Edge player code is unchanged from e1a004d and imported
+from this package. The two real player runs were on e1a004d source and isolated install.
+Registered service untouched, sampled online v4 quota exhausted and dns_ready false.
+No general enforcement or native acceptance. Windows admin service replacement and verified
+rollback, DNS routing, other account isolation and active browser coverage remain outstanding.
