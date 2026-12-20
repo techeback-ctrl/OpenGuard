@@ -32,6 +32,8 @@ class Desktop:
         if op == 0:
             self.added += 1
             return self.register
+        if op == 1:
+            return self.result == 0
 
 
 @pytest.fixture
@@ -42,7 +44,7 @@ def desktop(monkeypatch):
     guidll.Shell_NotifyIconGetRect.side_effect = state.rect
     monkeypatch.setattr(ctypes, "windll", SimpleNamespace(shell32=guidll), raising=False)
     api = Mock()
-    gui = Mock(NIM_ADD=0, NIM_DELETE=2, NIF_ICON=2, NIF_MESSAGE=1, NIF_TIP=4)
+    gui = Mock(NIM_ADD=0, NIM_MODIFY=1, NIM_DELETE=2, NIF_ICON=2, NIF_MESSAGE=1, NIF_TIP=4)
     gui.PumpWaitingMessages.return_value = 0
     gui.RegisterWindowMessage.return_value = 88
     gui.CreateWindow.return_value = 71
@@ -333,3 +335,38 @@ def test_right_click_is_separate_from_restore_and_scoped(desktop):
     icon._message(icon.hwnd, 1044, 0, 517)
     icon._lost()
     assert icon.take_menu() is None
+
+
+@pytest.mark.parametrize("name", ["NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland"])
+def test_real_shell_overflow_allows_icon_and_right_click(desktop, monkeypatch, name):
+    desktop.gui.FindWindow.side_effect = lambda cls, _: {"Shell_TrayWnd":40, name:80}.get(cls, 0)
+    desktop.gui.GetWindowRect.side_effect = lambda h: desktop.bar if h == 40 else (900,800,1250,940)
+    desktop.gui.IsChild.side_effect = lambda parent, child: (parent, child) in ((40,41),(80,81))
+    monkeypatch.setitem(sys.modules, "win32process", SimpleNamespace(GetWindowThreadProcessId=lambda h: (2,100)))
+    icon = ui.NotificationIcon()
+    desktop.bounds, desktop.target = (960,840,1000,880), 81
+    desktop.gui.GetCursorPos.return_value = (980,860)
+    for tick in (1,3,7):
+        desktop.now = tick
+        icon.poll()
+        assert icon.visible() and not icon.stopped
+    icon._message(icon.hwnd,1044,0,517)
+    assert icon.take_menu() == (980,860)
+    desktop.bounds, desktop.target = (960,960,1000,1000), 41
+    assert icon.visible() and desktop.added == 1
+    desktop.bounds, desktop.target = (960,840,1000,880), 81
+    sys.modules["win32process"].GetWindowThreadProcessId = lambda h: (2, h)
+    assert not icon.visible()
+
+
+def test_recovery_refreshes_existing_registration_instead_of_duplicate_add(desktop):
+    icon = ui.NotificationIcon()
+    desktop.target = 99
+    icon.poll()
+    desktop.register = False  # Explorer refuses duplicate NIM_ADD
+    desktop.now = 2.1
+    icon.poll()
+    assert not icon.ready
+    desktop.target, desktop.now = 41, 2.4
+    icon.poll()
+    assert icon.visible() and desktop.added == 1
