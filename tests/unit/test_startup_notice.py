@@ -98,7 +98,7 @@ def test_status_polling_dashboard_and_icon_loss_do_not_replace_explanation(statu
     status.icon.ready = False
     status.icon.stopped = True
     status.tick()
-    assert "Đã dừng" in status.icon_notice.options["text"]
+    assert "Giữ cửa sổ" in status.icon_notice.options["text"]
     assert startup_labels(status) == [title, body] and body.options["text"] == explanation
     assert "fixture-device" not in str(body.options)
     status.dispose()
@@ -116,22 +116,33 @@ def test_window_does_not_claim_running_service_after_loss_of_confirmation(status
     assert body.mapped
 
 
-@pytest.mark.parametrize("fault", ["hidden", "too_short", "too_narrow", "destroyed", "icon"])
-def test_sampling_will_not_begin_without_visible_notice_and_icon(status, fault):
+def test_window_alone_keeps_quota_when_shell_loses_icon(status):
+    status.on_state(RUNNING)
+    status.icon.visible.return_value = status.icon.ready = False
+    status.icon.stopped = True
+    status.window.state.return_value = "normal"
+    product.WindowsSampler.return_value.read.return_value = {"visible": True}
+    status.tick()
+    assert product.QuotaPanel.call_args.args[2].read()["visible"]
+    status.app_picker.set_visible.assert_called_with(True)
+    status.window.state.return_value = "iconic"
+    status.tick()
+    status.window.deiconify.assert_called_once()
+
+
+@pytest.mark.parametrize("fault", ["hidden", "too_short", "too_narrow", "destroyed"])
+def test_sampling_will_not_begin_without_visible_notice(status, fault):
     status.on_state(RUNNING)
     sampler = product.QuotaPanel.call_args.args[2]
-    if fault == "icon":
-        status.icon.visible.return_value = False
-    else:
-        title, body = startup_labels(status)
-        if fault == "hidden":
-            title.mapped = False
-        if fault == "too_short":
-            body.height = 59
-        if fault == "too_narrow":
-            body.width = 399
-        if fault == "destroyed":
-            body.winfo_viewable = Mock(side_effect=RuntimeError)
+    title, body = startup_labels(status)
+    if fault == "hidden":
+        title.mapped = False
+    if fault == "too_short":
+        body.height = 59
+    if fault == "too_narrow":
+        body.width = 399
+    if fault == "destroyed":
+        body.winfo_viewable = Mock(side_effect=RuntimeError)
     result = sampler.read()
     assert result["locked"] and not result["visible"] and not result["foreground"]
     product.WindowsSampler.return_value.read.assert_not_called()

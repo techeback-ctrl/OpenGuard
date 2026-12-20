@@ -259,3 +259,17 @@ test_game_guard.py and test_product_ui.py yielded 17 passed.
 Windows native process smoke with synthetic grace then restriction observed both
 owned processes running and both exited. Video playback and actual quota not tested
 in that smoke. No acceptance of arbitrary app blocking or ordinary browser profiles.
+
+## T007/T018 T035 T086 tray regression
+
+Windows 11 physical lab. Installer eb7eb5d SHA-256
+47d7ee3935bbc9080c13af795cd0c3c9d6b23a568a83f0709a07d4faae689dc2.
+Old version removed in 30 seconds with owner approval. Core started and paired,
+policy 2 and Windows routing enabled. Trial app and Edge player opened. Visibility
+check failed when Explorer icon could no longer be verified. Playback started but
+actual expiry test inconclusive. Core reported observation_unavailable.
+The owner explicitly requires continued management with the status window visible.
+RED 2 failures in test_startup_notice. ProductWindow now validates the displayed notice
+or the verified tray when hidden. If the tray fails, restore the window. A completely
+hidden session remains unauthorized. GREEN 81 passed with 3 warnings in test_startup_notice,
+test_notification_visibility, test_product_ui, test_game_guard and test_windows_cloud_dns.

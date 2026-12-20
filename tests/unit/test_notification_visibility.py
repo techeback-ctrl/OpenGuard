@@ -292,7 +292,7 @@ def test_icon_loss_withdraws_app_network_and_command_scope(desktop, tmp_path, ip
     assert engine.store.snapshot()["used_sec"] == used
 
 
-def test_status_explains_suspension_and_terminal_stop(desktop):
+def test_status_explains_window_fallback_after_tray_loss(desktop):
     from agent.tray.product import ProductWindow
 
     status = ProductWindow.__new__(ProductWindow)
@@ -308,10 +308,10 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     assert "thanh tác vụ" in status.icon_notice.configure.call_args.kwargs["text"]
     desktop.result = -1
     status.tick()
-    assert "Tạm dừng" in status.icon_notice.configure.call_args.kwargs["text"]
+    assert "Giữ cửa sổ" in status.icon_notice.configure.call_args.kwargs["text"]
     desktop.now = 5
     status.tick()
-    assert "Đã dừng" in status.icon_notice.configure.call_args.kwargs["text"]
+    assert "Chưa thể thu về khay" in status.icon_notice.configure.call_args.kwargs["text"]
     status.retry_icon.pack.assert_called_once()
     status.window.lift.assert_not_called()
 

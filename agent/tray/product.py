@@ -72,7 +72,8 @@ class ProductWindow:
             self.child_button.pack_forget()
         if running and self.quota is None:
             session = WindowsSampler(self.window.winfo_id(), tray=self.icon)
-            sampler = VisibleSampler(session, self.icon, self)
+            # visible() checks the notice when open, or the verified tray when hidden.
+            sampler = VisibleSampler(session, self)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=GameGuard(),
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
@@ -83,7 +84,7 @@ class ProductWindow:
                 self.quota=None
 
     def show_block_notice(self):
-        if not self.closed and self.icon.ready and not self.icon.stopped:
+        if not self.closed:
             self.restore()
 
     def visible(self):
@@ -155,24 +156,23 @@ class ProductWindow:
             return
         if self.dashboard.reap() not in (None,0):
             self.dashboard_notice.configure(text="Góc của em đã dừng. Bạn có thể mở lại.")
-        if self.icon.poll() or (self.in_tray and not self.icon.ready):
+        if self.icon.poll() or (not self.icon.ready and (self.in_tray or self.window.state() == "iconic")):
             self.restore()
         if self.startup.visible():
             self.notice_shown = True
         if self.app_picker is not None:
-            self.app_picker.set_visible(self.icon.visible() and self.visible())
+            self.app_picker.set_visible(self.visible())
         point = self.icon.take_menu()
         if isinstance(point, tuple):
             self.show_menu(point)
             if self.closed:
                 return
         if self.icon.stopped:
-            message = ("Đã dừng quản lý. Đưa biểu tượng khiên xanh ra cạnh đồng hồ rồi kiểm tra lại. "
-                       "Nếu mất biểu tượng, hãy thoát và mở lại ứng dụng.")
+            message = "Giữ cửa sổ này mở để tiếp tục quản lý. Chưa thể thu về khay Windows."
             if not self.retry_icon.winfo_manager():
                 self.retry_icon.pack(after=self.icon_notice, pady=4)
         elif not self.icon.ready:
-            message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
+            message = "Giữ cửa sổ này mở trong lúc OpenGuard kiểm tra khay Windows."
         else:
             message = "Đã xác nhận biểu tượng trên thanh tác vụ hoặc trong menu ^. Nút X thu cửa sổ về khay, ứng dụng vẫn chạy."
         self.icon_notice.configure(text=message)
