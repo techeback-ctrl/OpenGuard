@@ -62,3 +62,7 @@ EXE Lab chưa ký Authenticode. Cần VM đã được phép, snapshot và khôi
 - Biên dịch từ gốc repo bằng csc /codepage:65001 /main:SetupPreview /out:%TEMP%\preview.exe tests\lab\SetupPreview.cs tools\cloud_setup\SetupWindow.cs rồi chạy %TEMP%\preview.exe %TEMP% trong cmd.
 - RED với giao diện cũ, FAIL state 2 (thiếu nút chính khi đã cài và thanh tiến trình hiện lúc rảnh). GREEN và regression PASS state 2, 1, 0 (đã cài, dang dở, mới). Kiểm tra số nút, màu nút chính, trạng thái đồng ý, ẩn tiến trình và chiều rộng nút khi thu nhỏ.
 - Biên dịch thư viện tools/cloud_setup/*.cs cùng RuntimePack.cs và BuildInfo giả, /define:CLOUD_SETUP /warnaserror+ PASS. Lần đầu thiếu define gây CS0117, đã sửa lệnh. Không đóng gói EXE. Kiểm thử Windows Client đầy đủ, DPI, nghiệm thu và reviewer độc lập vẫn mở.
+
+### T086 · 20/12/2026 · Câu chữ và quyền riêng tư
+
+Cùng phạm vi, môi trường và lệnh ở trên, nền local c8b9f7d và GitHub 3889877 cùng tree 2933f78. RED FAIL wording state 2. GREEN và regression PASS 2, 1, 0 sau khi thay nhãn trong cửa sổ và giữ giới hạn người lớn, dữ liệu giả lập. Cập nhật hai ảnh tại chỗ. Biên dịch thư viện CLOUD_SETUP PASS. Không chạy hộp thoại quản trị thật, không đổi tên shortcut đã dùng để nhận diện bản cài hoặc địa chỉ máy chủ. Chưa đóng gói hay nghiệm thu.

@@ -32,6 +32,11 @@ class SetupPreview {
         foreach (Control child in c.Controls)
             foreach (var item in Walk(child)) yield return item;
     }
+    static bool ValidCopy(List<Control> controls) {
+        string copy = string.Join(" ", controls.Select(c => c.Text));
+        return !copy.Contains("thử") && !copy.Contains("Railway Lab") &&
+            copy.Contains("người lớn") && copy.Contains("dữ liệu giả lập");
+    }
     [STAThread]
     static int Main(string[] args) {
         Application.EnableVisualStyles();
@@ -42,6 +47,7 @@ class SetupPreview {
                 w.Location = new Point(-5000, -5000);
                 w.Show();
                 var controls = Walk(w).Where(c => c.Visible).ToList();
+                if (!ValidCopy(controls)) return 4;
                 var buttons = controls.OfType<Button>().ToList();
                 var gated = buttons.Where(b => !b.Enabled).ToList();
                 using (var bmp = new Bitmap(w.Width,w.Height)) {

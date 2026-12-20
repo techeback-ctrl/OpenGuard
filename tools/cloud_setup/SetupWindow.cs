@@ -105,9 +105,9 @@ internal sealed class SetupWindow : Form {
         hint.Dock = DockStyle.Top;
         hint.Margin = new Padding(0, 0, 0, 12);
         card.Controls.Add(hint);
-        card.Controls.Add(Line("Bản thử nghiệm  •  Chỉ dành cho người lớn dùng dữ liệu mẫu", 10, blue, true));
-        card.Controls.Add(Line("Sau khi ghép nối, OpenGuard Kids có thể ghi tên ứng dụng, thời lượng và tên miền " +
-            "thử nghiệm. Phần mềm không tự thay đổi DNS hoặc tường lửa.", 10, muted, false));
+        card.Controls.Add(Line("Quyền riêng tư", 10, blue, true));
+        card.Controls.Add(Line("Chỉ dành cho người lớn sử dụng dữ liệu giả lập. Sau khi ghép nối, OpenGuard Kids có thể ghi " +
+            "tên ứng dụng, thời lượng sử dụng và tên miền. Phần mềm không tự thay đổi DNS hoặc tường lửa.", 10, muted, false));
         consent.AutoSize = true;
         consent.Dock = DockStyle.Top;
         consent.Margin = new Padding(0, 4, 0, 10);
@@ -173,7 +173,7 @@ internal sealed class SetupWindow : Form {
         hint.Text = installed ?
             "Để ghép nối, hãy mở Trạng thái và nhập mã 8 ký tự do phụ huynh tạo trên web." :
             "Cài ứng dụng cho tài khoản này. Quản trị viên xác nhận qua Windows để cài và khởi động Core. Sau đó, nhập mã 8 ký tự của phụ huynh trong cửa sổ Trạng thái.";
-        consent.Text = "Tôi đã thông báo, được phép thử trên máy này và đồng ý " +
+        consent.Text = "Tôi đã thông báo, được phép sử dụng máy này và đồng ý " +
             (installed ? "khởi động Core." : "cài, khởi động Core.");
         install.Visible = !installed;
         install.BackColor = install.Enabled ? blue : Color.FromArgb(219, 227, 238);

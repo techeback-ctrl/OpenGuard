@@ -127,7 +127,7 @@ internal static class CoreActions {
                       action == "stop" ? "Dừng dịch vụ Core" : "Gỡ đăng ký dịch vụ Core";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
-            "Chỉ dành cho máy thử được phép, người lớn đóng vai và dữ liệu mẫu.\n\n" +
+            "Chỉ người lớn được sử dụng trên máy đã được cho phép. Chỉ dùng dữ liệu giả lập.\n\n" +
             "Core chạy dưới LocalSystem. Không thay DNS hoặc tường lửa. " +
             "Ghép nối cần mã một lần và xác nhận riêng. Gỡ dịch vụ vẫn giữ kho dữ liệu được bảo vệ.";
     }
@@ -167,7 +167,7 @@ internal static class CoreActions {
             action = "start";
         }
         Invoke(action, user, name, action == "start" ?
-            "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi thử Khởi động Core." :
+            "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động Core." :
             "Chưa xác nhận dừng hoặc gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra bản cài.");
         if (action == "remove") ArchiveRemovedCore(name);
         return 0;
