@@ -208,3 +208,32 @@ test_dns_proxy, test_dns_service, test_dns_safesearch, test_safe_lock_domains, t
 test_cloud_route, test_client_network_lease, test_windows_dns_snapshot, test_dns_ephemeral.
 Additional DNS network/session TLS fixtures blocked on missing OpenSSL CLI. No independent
 acceptance. DoH, existing streams, reboot, multi-user safety and full Windows lock remain open.
+
+## Native recheck on 20 December 2026, 20:27–20:37 UTC+7
+
+T035/T041, T045/T049/T050, T086, FR/AC-018, 021–023. Windows 11 Home 22631,
+Standard account on the owner-approved physical test PC. Build c1ece3d88254616ac9080bfa44033a99be01df29,
+installer SHA-256 A1AA36E68594C95642127BCFE0D1FA3C582EEF967B37702E64CB27AA92D20F75.
+The owner confirmed local deletion and UAC. Old service and active installation directories
+absent before reinstall. First install UAC expired, retry succeeded. Owner paired and published.
+
+- SetupClient.status and Get-DnsClientNrptPolicy -Effective at 20:33 and 20:35 showed
+  policy 1 online, quota_exhausted, dns_ready and dns_routed true, namespace dot to both
+  loopback addresses. Core owned all four UDP/TCP port 53 sockets. Grace countdown observed
+  through zero. Exact 60-second duration NOT MEASURED.
+- Windows GetHostAddresses failed for www.youtube.com and poki.com. Direct A queries via
+  agent.dns.wire.exchange on IPv4 and IPv6 loopback over UDP and TCP returned REFUSED for
+  www.youtube.com and video.googlevideo.com, NOERROR for chatgpt.com, www.berkeley.edu
+  and hcmus.edu.vn, SERVFAIL for web.mit.edu and www.stanford.edu.
+- PASS for new EdgeLabPlayer process with temporary profile and normal tab in that process.
+  Video and YouTube homepage both showed ERR_NAME_NOT_RESOLVED. ChatGPT public page,
+  Berkeley and HCMUS rendered. Control server health returned OK. No login or chat sent.
+  Owner confirmed no custom allowed domains in policy 1. Custom exceptions NOT RUN.
+- FAIL for MIT after redirect and Stanford. Replayed education A answers using the installed
+  resolve_windows and checked_answers with restricted synthetic state and empty parent rules.
+  WindowsProxy rejects the edgekey.net and netlifyglobalcdn.com aliases as blocked targets.
+  Berkeley control had no alias and passed. No CDN exemption added.
+- Existing Edge windows remained open. Session close option not confirmed enabled.
+  Interruption of an existing stream, restart of the normal user profile and whole-machine
+  app blocking remain unverified. No Edge policy edits or manual closure of user windows.
+  GitHub DNS refused under quota. No independent review or acceptance.
