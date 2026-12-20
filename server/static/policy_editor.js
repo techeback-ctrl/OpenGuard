@@ -10,6 +10,7 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
   const byId = id => document.getElementById(id);
   let version = null, busy = false, generation = 0;
   const preferredLabels = new Map();
+  const appIdentities = new WeakMap();
   const picker = new ApplicationPicker(root, route.replace(/\/policy$/, "/app-picker"), addApplication);
   const days = ["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"];
   function schedule(bits) {
@@ -40,14 +41,11 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
     if(target.children.length>=256)return;
     const row=byId(kind+"-template").content.firstElementChild.cloneNode(true);
     if(kind==="app"){
-      const name = row.querySelector("[name=app-name]");
-      const label = row.querySelector("[data-app-label]");
-      name.value=value.name||"";
-      row.querySelector("[name=app-hash]").value=value.sha256||"";
+      const {name, sha256} = value;
+      appIdentities.set(row, {name, sha256});
       row.querySelector("[name=app-action]").value=value.action||"block";
-      label.textContent=preferredLabels.get(value.sha256) || (value.name||"").replace(/\.exe$/i,"") || "Ứng dụng mới";
-      name.addEventListener("input",()=>{label.textContent=name.value.replace(/\.exe$/i,"") || "Ứng dụng mới";});
-      row.querySelector("[data-app-details]").open=!value.name;
+      row.querySelector("[data-app-label]").textContent = preferredLabels.get(sha256)
+        || name.replace(/\.exe$/i, "") || "Ứng dụng đã lưu";
     }else{
       row.querySelector("[name=domain]").value=value.domain||"";
       row.querySelector("[name=domain-action]").value=value.action||"block";
@@ -58,14 +56,15 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
     return row;
   }
   function addApplication(identity, label) {
-    const existing = Array.from(byId("apps").children)
-      .find(row => row.querySelector("[name=app-hash]").value === identity.sha256);
+    const rows = byId("apps").children;
+    const existing = Array.from(rows).find(row => appIdentities.get(row)?.sha256 === identity.sha256);
+    if (!existing && rows.length >= 256) return "Đã đạt giới hạn 256 quy tắc ứng dụng.";
+    preferredLabels.set(identity.sha256, label);
     if (existing) {
+      existing.querySelector("[data-app-label]").textContent = label;
       existing.querySelector("[name=app-action]").focus();
       return "Ứng dụng này đã có trong danh sách quy tắc.";
     }
-    if (byId("apps").children.length >= 256) return "Đã đạt giới hạn 256 quy tắc ứng dụng.";
-    preferredLabels.set(identity.sha256, label);
     const row = addRule("app", {...identity, action: "block"});
     row.querySelector("[name=app-action]").focus();
     return "Đã thêm vào bản nháp. Xuất bản để lưu quy tắc.";
@@ -105,7 +104,7 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
     return {expected_version:version,
       quota:{weekday_sec:byId("weekday").valueAsNumber,weekend_sec:byId("weekend").valueAsNumber},
       schedule:[...document.querySelectorAll("[data-slot]")].map(input=>input.checked?"1":"0").join(""),
-      app_rules:[...byId("apps").children].map(row=>({name:read(row,"app-name"),sha256:read(row,"app-hash"),action:read(row,"app-action")})),
+      app_rules:[...byId("apps").children].map(row=>({...appIdentities.get(row),action:read(row,"app-action")})),
       domain_rules:[...byId("domains").children].map(row=>({domain:read(row,"domain").trim().toLowerCase(),action:read(row,"domain-action"),include_subdomains:row.querySelector("[name=subdomains]").checked}))};
   }
   async function load() {
@@ -135,12 +134,7 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
     }catch(_){if(epoch===generation)status.textContent="Chưa xác minh được kết quả. Tải lại chính sách trước khi gửi lại.";}
     finally{busy=false;}
   });
-  byId("add-app").addEventListener("click",()=>addRule("app"));
   byId("add-domain").addEventListener("click",()=>addRule("domain"));
-  form.addEventListener("invalid", event => {
-    const details = event.target.closest("[data-app-details]");
-    if (details) details.open = true;
-  }, true);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)picker.clear();});
   window.addEventListener("offline",()=>{generation++;picker.clear();fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
   window.addEventListener("pagehide",()=>{generation++;picker.clear();preferredLabels.clear();fields.disabled=true;form.reset();renderNt6(null);byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});

@@ -12,6 +12,8 @@ def test_policy_editor_route_and_scope(lab,endpoint):
     assert code==200 and headers["cache-control"]=="no-store"
     assert 'id="policy-form"' in body and 'id="schedule"' in body
     assert 'id="publish-policy"' in body and 'id="policy-status"' in body
+    assert 'id="load-apps"' in body
+    assert all(marker not in body for marker in ('id="add-app"', 'name="app-name"', 'name="app-hash"', 'SHA-256'))
     assert device["access_token"] not in body and SESSION not in body
     assert route in read_page(endpoint,"/ui/parent")[2]
     for session in (CHILD_SESSION,"admin-session","unknown"):

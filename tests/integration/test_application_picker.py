@@ -18,7 +18,7 @@ from report_browser import Browser, find_browser
 from server.db import connect
 from server.device_auth import digest
 from test_dashboard_browser import visit
-from test_dashboard_policy import lab, path, view
+from test_dashboard_policy import draft, lab, path, publish, view
 from test_enrollment import SESSION, endpoint, enrolled, issue, lab as base_lab, post
 from test_parent_auth import request
 from test_propagation import transport
@@ -147,19 +147,25 @@ def app_fixture(endpoint, device, tmp_path):
     return pipe, catalog, label
 
 
-def test_parent_can_choose_app_by_display_name(lab, endpoint, tmp_path, synthetic_agent_storage):
+@pytest.fixture
+def app_browser_binary():
     binary = find_browser()
     if not binary:
         if os.getenv("GITHUB_ACTIONS") == "true":
             pytest.fail("Chromium needed for application picker acceptance")
         pytest.skip("Chromium unavailable")
+    return binary
+
+
+def test_parent_can_choose_app_by_display_name(lab, endpoint, tmp_path, synthetic_agent_storage, app_browser_binary):
     device = enrolled(lab, endpoint)
     origin = f"https://localhost:{endpoint[0]}"
     pipe, catalog, label = app_fixture(endpoint, device, tmp_path)
-    with Browser(binary, tmp_path / "app-picker-profile", tmp_path / "certs" / "server.pem") as browser:
+    with Browser(app_browser_binary, tmp_path / "app-picker-profile", tmp_path / "certs" / "server.pem") as browser:
         browser.mobile()
         visit(browser, origin + "/ui" + path(device), "!document.querySelector('#policy-fields').disabled")
         assert browser.value("!!document.querySelector('#load-apps')")
+        assert browser.value("!document.querySelector('#add-app') && !document.querySelector('#apps').children.length")
         browser.value("document.querySelector('#load-apps').click()")
         option, = answer_from_agent(endpoint, device, pipe, catalog, None)["apps"]
         assert set(option) == {"id", "label"}
@@ -172,7 +178,8 @@ def test_parent_can_choose_app_by_display_name(lab, endpoint, tmp_path, syntheti
         identity = {"name": "sample.exe", "sha256": hashlib.sha256(b"MZsample").hexdigest()}
         assert answer_from_agent(endpoint, device, pipe, catalog, choice_id) == {"app": identity}
         browser.wait("document.querySelector('#apps [data-app-label]')?.textContent === " + json.dumps(label))
-        assert browser.value("document.querySelector('#apps [data-app-details]').open === false")
+        assert browser.value("!document.querySelector('#apps input, #apps details')")
+        assert browser.value("!document.querySelector('#apps').innerText.includes('sample.exe')")
         assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
         browser.value("document.querySelector('#weekday').value = 1800;"
                       "document.querySelector('#weekend').value = 3600;"
@@ -180,3 +187,25 @@ def test_parent_can_choose_app_by_display_name(lab, endpoint, tmp_path, syntheti
                       "document.querySelector('#publish-policy').click()")
         browser.wait("document.querySelector('#policy-status').dataset.version === '1'")
         assert view(endpoint, device)[1]["policy"]["app_rules"] == [{**identity, "action": "block"}]
+
+
+def test_parent_can_edit_saved_app_rules_without_technical_fields(lab, endpoint, tmp_path, app_browser_binary):
+    device = enrolled(lab, endpoint)
+    original = draft()
+    legacy, = original["app_rules"]
+    original["app_rules"].append({"name": "notes.exe", "sha256": legacy["sha256"], "action": "allow"})
+    assert publish(lab, endpoint, device, original)[0] == 201
+    origin = f"https://localhost:{endpoint[0]}"
+    with Browser(app_browser_binary, tmp_path / "saved-app-rules", tmp_path / "certs" / "server.pem") as browser:
+        visit(browser, origin + "/ui" + path(device), "document.querySelector('#policy-status').dataset.version==='1'")
+        assert browser.value("Array.from(document.querySelectorAll('#apps [data-app-label]'), el => el.textContent)") == [
+            "game", "notes"]
+        assert browser.value("!document.querySelector('#apps input, #apps details')")
+        browser.value("document.querySelectorAll('#apps [name=app-action]')[0].value = 'allow';"
+                      "document.querySelectorAll('#apps [data-remove]')[1].click();"
+                      "document.querySelector('#confirm-policy').click();"
+                      "document.querySelector('#publish-policy').click()")
+        browser.wait("document.querySelector('#policy-status').dataset.version==='2'")
+        current = view(endpoint, device)[1]["policy"]
+        assert current["app_rules"] == [{**legacy, "action": "allow"}]
+        assert current["domain_rules"] == original["domain_rules"]

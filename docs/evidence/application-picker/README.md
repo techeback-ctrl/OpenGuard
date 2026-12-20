@@ -18,3 +18,10 @@ Ca chính nằm trong [test_application_picker.py](../../../tests/integration/te
 ## Phạm vi hiển thị
 
 Dashboard liệt kê tối đa 100 ứng dụng desktop từ các lối tắt cục bộ trong menu Start. Danh sách có thể thiếu ứng dụng Store và ứng dụng cài riêng không có lối tắt phù hợp. Cách hiển thị tên thân thiện áp dụng khi chọn ứng dụng và trong phiên chỉnh sửa hiện tại. Kiểm tra tác động của quy tắc trên Windows, phê duyệt độc lập và triển khai Railway còn mở.
+
+## Giao diện phụ huynh chọn ứng dụng theo tên
+
+Ngày 20/12/2026, nền `76bb406` trên nhánh `codex/profile-create-dialog`, T049/T069 và FR/AC-021, 043. Nút lấy danh sách nằm trước các quy tắc đã lưu. Phụ huynh chọn tên từ Agent, đổi hành động hoặc xóa quy tắc. Giao diện lấy nhãn từ menu Start trong phiên chỉnh sửa. Quy tắc đã lưu dùng tên rút gọn nếu chưa có nhãn do Agent trả trong phiên. Tên tệp và mã băm nằm trong dữ liệu nội bộ của quy tắc để tiếp tục dùng đường xuất bản hiện hành. [Giao diện](../../../server/templates/policy_editor.html) · [Kiểm thử](../../../tests/integration/test_application_picker.py).
+
+- RED ghi nhận 3 lỗi vì trang vẫn có nút và trường nhập kỹ thuật. Hồi quy đạt 26 ca trên HTTPS loopback và Chromium cục bộ. Ca trình duyệt chọn ứng dụng bằng tên tiếng Việt rồi xuất bản, đổi hành động và xóa một quy tắc cũ có cùng mã nhận diện với quy tắc khác. Kết quả đối chiếu giữ đúng mã nhận diện và quy tắc tên miền của bản đã lưu.
+- Kiểm tra cú pháp JavaScript, `git diff --check` và giới hạn 500/40 cho tệp Python thay đổi đều đạt. Nhật ký nằm trong `codex-work/tmp/ogk-app-rules-ui.io6elR`.
