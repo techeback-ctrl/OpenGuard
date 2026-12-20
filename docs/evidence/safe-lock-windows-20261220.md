@@ -52,3 +52,16 @@ CoreActions rejects an existing Core directory and removal would require a new b
 - EdgeLabPlayer is an opt-in test adapter. It cannot be used as a browser-wide policy, including after navigation.
   Machine enforcement, verified NT6 and recovery, independent acceptance and Core upgrade remain open.
 - Regression suite above plus tests/integration/test_media_session.py, 223 passed in 88.65s.
+
+### Windows server lookup, T018/T086
+
+e1a004d setup SHA256 a9def2d721ec8c5b03e19cac930873b3360c745da916bd6f7b9843ed8f3f872f.
+Isolated installed package recheck via -I passed UDP/TCP and owned player at 63.026s. Exit and
+follow-up checks completed 61.22s from observed grace. Setup --check 0, --check-server 2.
+Default address selection and IPv6 lookup returned 11003 while IPv4 via same OS resolver succeeded.
+Direct IPv4 TLS with original SNI, hostname validation, pinned certificate and GET /health returned 200.
+Added IPv4 selection only for that lookup error, keeping TLS identity and no request replay.
+RED 4 missing-function failures, GREEN tests/unit/test_windows_resolution.py and test_cloud_setup.py
+21 passed. Local C# address helper and Python connector returned HTTP 200. Server-dependent
+test_pin_rotation, test_heartbeat, test_cloud_edge could not collect in Agent environment (missing
+server dependencies including uvicorn). No WSS change or Core activation.
