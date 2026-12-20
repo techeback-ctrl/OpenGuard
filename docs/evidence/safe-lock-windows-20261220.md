@@ -96,3 +96,4 @@ The matched Start menu shortcut is removed only when it is the saved product sho
 - python -B -m pytest -p no:cacheprovider -q tests/unit/test_cloud_setup.py tests/unit/test_windows_resolution.py
   21 passed, six warnings during pytest cleanup of older temporary test directories.
 - Real UAC, service deletion and full uninstall/reinstall not yet verified. Removal is irreversible locally.
+- Final 7bbd3c8 EXE SHA256 e9e00c1e71f00ac2d3e538150831ec33cbd13119291617cdb8c916e8c7934826. Both --check and --check-server returned 0. CloudSetupChecks against the final assembly returned 0 including temporary cleanup and UI consent checks.
