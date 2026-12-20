@@ -189,3 +189,22 @@ video.googlevideo.com, poki.com, roblox.com. All four NOERROR with answers for m
 hcmus.edu.vn and exact Cloud control host. 19:43:58 system GetHostAddresses for www.youtube.com
 still returned 16 addresses. No Wi-Fi routing changes. Reopening prevention and full Windows
 enforcement NOT achieved. No live emergency calls, no independent acceptance.
+
+### T045/T050/T086, FR/AC-023, Windows 11 Home 22631, 2026-12-20 +07
+Baseline 4b13c57. Owner approved bounded real-machine trials and requested Windows DNS, not Edge
+policy. The Edge-only trial (private registry test passed) created temporary rules but edge://policy
+reported no policies after refresh. YouTube opened. Keys removed. No Edge policy in the installer.
+The DNS trial used a temporary NRPT root suffix rule to 127.0.0.1 and ::1 with separate cleanup.
+First run ended early code 6. Retry 20:10:31, :38, :43 one effective rule. Default Windows
+GetHostAddresses reported HostNotFound for www.youtube.com and poki.com, positive answers for
+mit.edu, hcmus.edu.vn and Cloud control. At 20:10:55 Google and Roblox were also denied.
+At 20:11:18 exit 0, zero rules, 16 YouTube addresses again. No changes to static adapter DNS.
+Implemented scoped Core heartbeat, private helper and cleanup, live status, cache flush and
+bounded DNS workers. Owner requested ChatGPT connectivity. Cloud-only label matching plus
+exact sign-in dependencies, no general CDN exemption. No collection from unowned loopback.
+RED signal, indicator, concurrent lookup and chat exceptions. GREEN 221 passed, 3 warnings
+in test_cloud_setup, test_core_installer, test_product_ui, test_windows_cloud_dns,
+test_dns_proxy, test_dns_service, test_dns_safesearch, test_safe_lock_domains, test_game_guard,
+test_cloud_route, test_client_network_lease, test_windows_dns_snapshot, test_dns_ephemeral.
+Additional DNS network/session TLS fixtures blocked on missing OpenSSL CLI. No independent
+acceptance. DoH, existing streams, reboot, multi-user safety and full Windows lock remain open.

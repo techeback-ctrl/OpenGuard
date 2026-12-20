@@ -138,7 +138,7 @@ internal sealed class SetupWindow : Form {
         intro.Controls.Add(hint);
         intro.Controls.Add(Line("Quyền riêng tư", 10, blue, true));
         intro.Controls.Add(Line("Sau khi ghép nối, OpenGuard Kids có thể ghi nhận " +
-            "tên ứng dụng, thời lượng sử dụng và tên miền. Phần mềm không tự thay đổi DNS hoặc tường lửa.", 10, muted, false));
+            "tên ứng dụng, thời lượng sử dụng và tên miền. DNS toàn máy qua OpenGuard khi quản lý, tự khôi phục khi dừng.", 10, muted, false));
         consent.AutoSize = true;
         consent.Dock = DockStyle.Top;
         consent.Margin = new Padding(0, 1, 0, 12);
