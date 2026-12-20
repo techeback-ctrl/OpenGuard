@@ -8,9 +8,9 @@ from shared.request_domains import normalize_input
 from shared.requests import DOMAIN_CTA, EXTRA_CTA, MAX_PAGE, UNVERIFIED_GRANT, valid_subject
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
-EFFECT={"queued":"Chờ Agent xác nhận","applied":"Agent xác nhận",
-        "rejected":"Agent từ chối","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
-        "published":"Policy đã xuất bản; chưa xác nhận áp dụng","superseded":"Policy đã được thay thế"}
+EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã xác nhận",
+        "rejected":"Ứng dụng đã từ chối","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
+        "published":"Đã xuất bản chính sách. Chưa xác nhận áp dụng","superseded":"Chính sách đã được thay thế"}
 HINT = "Chỉ nhập tên miền đăng ký (vd. example.com.vn), không nhập URL hoặc nội dung riêng tư."
 REFRESH_MS=15000
 

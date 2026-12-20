@@ -85,7 +85,7 @@ def test_busy_checker_explains_what_to_close(setup_window, action):
     screen.ui, screen.active_view = Mock(), "server"
     screen.ui.poll.return_value = None
     screen.start(action)
-    assert "Đối chiếu Server" in screen.messages[-1]
+    assert "Đối chiếu máy chủ" in screen.messages[-1]
 
 
 @pytest.mark.parametrize("early", [True, False])
@@ -101,7 +101,7 @@ def test_checker_failure_names_correct_view(setup_window, early):
     if not early:
         process.poll.return_value = 2
         calls.pop()()
-    assert "Đối chiếu Server" in screen.messages[-1] and "Trạng thái" not in screen.messages[-1]
+    assert "Đối chiếu máy chủ" in screen.messages[-1] and "Trạng thái" not in screen.messages[-1]
 
 
 def test_checker_finishing_normally_cannot_leave_false_error(setup_window):

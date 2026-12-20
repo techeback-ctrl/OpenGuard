@@ -67,10 +67,10 @@ def receipt_markup(deletion, zone,generation=0):
     if deletion is None:
         return '<p>Biên nhận cũ đã hết hạn hoặc không còn sẵn có.</p>' if generation else '<p>Chưa có yêu cầu xóa dữ liệu.</p>'
     confirmed = deletion["server_status"] == "confirmed"
-    label = "Đã xác nhận toàn bộ thiết bị" if confirmed else "Server đã xóa · Còn chờ thiết bị xác nhận"
+    label = "Đã xác nhận toàn bộ thiết bị" if confirmed else "Máy chủ đã xóa · Còn chờ thiết bị xác nhận"
     rows = "".join(f'<tr><td>{esc(d["device_id"])}</td>'
                    f'<td>{esc("Đã thu hồi" if d["device_status"]=="revoked" else "Đã ghép nối")}</td>'
-                   f'<td>{esc(date_time(d["ack_at"],zone) if d["ack_at"] is not None else "Chờ ACK")}</td></tr>'
+                   f'<td>{esc(date_time(d["ack_at"],zone) if d["ack_at"] is not None else "Chờ thiết bị xác nhận")}</td></tr>'
                    for d in deletion["devices"])
     return (f'<div id="deletion-receipt" data-status="{esc(deletion["server_status"])}">'
             f'<p class="status-tag{"" if confirmed else " pending"}">{label}</p>'
@@ -82,7 +82,7 @@ def receipt_markup(deletion, zone,generation=0):
 def controls(data, csrf, path, zone):
     child = esc(data["child_id"])
     return (f'<section class="panel danger"><h2>Xóa toàn bộ dữ liệu hoạt động của trẻ</h2>'
-            f'<p>Không xóa tài khoản, chính sách hoặc quota. Thiết bị offline cần xác nhận khi kết nối lại.</p>'
+            f'<p>Không xóa tài khoản, chính sách hoặc hạn mức. Thiết bị ngoại tuyến cần xác nhận khi kết nối lại.</p>'
             f'{receipt_markup(data["deletion"],zone,data["generation"])}'
             f'<form id="delete-form" method="post" action="{esc(path)}/delete" data-api="/children/{child}/delete-data">'
             f'<input type="hidden" name="csrf" value="{esc(csrf)}">'

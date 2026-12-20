@@ -16,7 +16,7 @@ def countdown(value):
 
 def quota_text(view):
     if view["mode"]=="safe_stop":
-        return ("--:--","Đang tạm dừng đo thời gian","Không có dữ liệu quota đáng tin cậy.")
+        return ("--:--","Đang tạm dừng đo thời gian","Chưa xác minh được thời gian còn lại.")
     status = {"allowed":"Được sử dụng","restricted":"Đã hết hạn / ngoài lịch",
               "grace":"Hãy lưu bài","exempt":"Ngoại lệ an toàn"}[view["mode"]]
     if view["mode"]=="grace":

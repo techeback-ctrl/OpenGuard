@@ -39,6 +39,7 @@ def test_owned_device_dashboard(lab,endpoint):
     assert "frame-ancestors 'none'" in headers["content-security-policy"]
     assert "p2-child" not in page and first["access_token"] not in page
     assert SESSION not in page and "data-pair-child" in page
+    assert "Chưa nhận được tín hiệu từ thiết bị" in page
     for unauthorized in ("unknown","admin-session",CHILD_SESSION):
         assert snapshot(endpoint,unauthorized)[0]==403
         assert read_page(endpoint,"/ui/parent",unauthorized)[0]==403

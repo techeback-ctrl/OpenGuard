@@ -9,7 +9,7 @@ PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đ�
 
 
 def last_seen(value):
-    return "Chưa có heartbeat" if value is None else datetime.fromtimestamp(
+    return "Chưa nhận được tín hiệu từ thiết bị" if value is None else "Tín hiệu gần nhất lúc " + datetime.fromtimestamp(
         value/1_000_000,timezone.utc).strftime("%d/%m/%Y %H:%M:%S UTC")
 
 
@@ -40,9 +40,9 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
     return (f'<article class="device" data-device="{ident}"><div><strong>Thiết bị Windows</strong>'
             f'<p class="identifier">{ident}</p></div>'
             f'<span class="status {esc(status)}">{PRESENCE[status]}</span>'
-            f'<p>Policy đã xuất bản: <b>{device["published_version"]}</b></p>'
+            f'<p>Chính sách đã xuất bản: <b>{device["published_version"]}</b></p>'
             f'<p class="muted">{esc(last_seen(device["last_seen"]))}</p>'
-            '<p class="muted">Heartbeat không xác nhận policy đã áp dụng hoặc quota còn lại.</p>'
+            '<p class="muted">Tín hiệu kết nối không cho biết chính sách đã được áp dụng hay còn bao nhiêu thời gian.</p>'
             +report+policy+remote+revoke+'</article>')
 
 

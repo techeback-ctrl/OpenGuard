@@ -1,14 +1,14 @@
 """Read-only comparison window for administrator-provided public Lab inputs."""
 import sys
 
-FIELDS = (("host", "Địa chỉ IPv4 riêng của Server"), ("port", "Cổng HTTPS từ 1024 đến 65535"),
+FIELDS = (("host", "Địa chỉ IPv4 riêng của máy chủ"), ("port", "Cổng HTTPS từ 1024 đến 65535"),
           ("folder", "Thư mục cục bộ chứa ca.pem và server.pem"),
-          ("pin", "SHA-256 của chứng chỉ Server · 64 ký tự 0–9 và a–f"))
+          ("pin", "SHA-256 của chứng chỉ máy chủ · 64 ký tự 0–9 và a–f"))
 WAITING = "Chưa đối chiếu. Hãy nhập thông tin quản trị viên đã cung cấp."
 FAILURE = ("Không thể xác nhận. Kiểm tra địa chỉ, cổng, hai tệp công khai, hạn chứng chỉ và SHA-256 "
            "với quản trị viên. Không đổi mã theo kết quả kết nối lỗi.")
 MATCH = ("Chứng chỉ, địa chỉ IP và SHA-256 khớp. Cổng đúng định dạng. "
-         "Chưa kết nối Server và chưa lưu cấu hình.")
+         "Chưa kết nối máy chủ và chưa lưu cấu hình.")
 
 
 def verify_fields(fields):
@@ -25,12 +25,12 @@ class ServerCheck:
         import tkinter as tk
         from tkinter import ttk
 
-        window.title("OpenGuard Kids · Đối chiếu Server")
+        window.title("OpenGuard Kids · Đối chiếu máy chủ")
         window.minsize(420, 480)
         frame = ttk.Frame(window, padding=18)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Đối chiếu Server ngoại tuyến", font=("Segoe UI", 15, "bold")).pack(anchor="w")
-        intro = ("Chỉ dùng thông tin công khai do quản trị viên Lab cấp. "
+        ttk.Label(frame, text="Đối chiếu máy chủ ngoại tuyến", font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        intro = ("Chỉ dùng thông tin công khai do quản trị viên cấp. "
                  "Không nhập khóa riêng, mật khẩu hoặc mã ghép. Bước này không thay đổi Core.")
         self.guide = ttk.Label(frame, text=intro, wraplength=490)
         self.guide.pack(anchor="w", fill="x", pady=(5, 3))
