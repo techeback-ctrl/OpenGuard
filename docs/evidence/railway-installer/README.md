@@ -2,6 +2,24 @@
 
 Ngày 20/12/2026. Nhánh `codex/railway-windows-installer`, nền `5d566c1c90e1b69cba126f6954bddc2dbbf6b816`, thiết kế `3a8a3f0`. Phạm vi FR/AC-008, 009, 038, 042 và C01–C03, C12–C13. [Cách cài và gỡ](../../release/railway-installer.md). Chỉ mục này ghi một lần tích hợp bộ cài. Không đổi FR/AC, quyền người dùng hoặc phê duyệt release.
 
+## Bản giao cục bộ đã kiểm tra
+
+Kiểm tra lúc 10 giờ 59 ngày 20/12/2026, UTC+7. [Commit nguồn cf99071741eaa6059f10bdc0dc01ed42bbd22742](https://github.com/techeback-ctrl/OpenGuard/commit/cf99071741eaa6059f10bdc0dc01ed42bbd22742). Tệp `OpenGuard-Kids-Railway-Setup.exe` ở Desktop và `appinstall/railway/` có cùng SHA-256, 61.836.800 byte. EXE không nằm trong Git, chưa ký, chưa phát hành.
+
+| Đối tượng | SHA-256 |
+|---|---|
+| EXE | `6d99cbbe6114d771c61c13552f37bbd4f3f57f569b6912a0a822e1531c69bb89` |
+| Gói ghép Core và UI | `d41b6abd6bf4a37f5a4f7bb19617c5296ac2737c2d6cf3e99f789e537b36aed6` |
+| ZIP CPython | `613e905b2ac5623d2a1c686cad5274aa2bf8d088eae8493ae87cdbe143d40797` |
+| Chứng chỉ leaf DER | `3dda5543f6c6f30a4532f859c0da5201e3d7b82b04cfefacba56d16abd6d447d` |
+
+Chứng chỉ quan sát được có hạn đến 03 giờ 01 phút 42 giây UTC ngày 24/02/2027 và có thể được thay trước mốc đó. Phải xác minh lại khi Railway đổi chứng chỉ. Không bỏ qua lỗi pin hoặc đổi pin trong kho đang dùng.
+
+- `--check` và `--check-server` trả 0. Tùy chọn lạ và bản sao cố ý đổi một byte trong runtime nhúng đều trả 2. Kiểm tra ngoại tuyến với tên máy khác và với pin sai đều bị từ chối.
+- Từ đúng gói đã trích xuất, `PinnedContext` kiểm tra TLS 1.3, hostname và pin trước khi gửi GET. `/health` trả 200 với trạng thái ok, `/ui/login` trả 200 với biểu mẫu đăng nhập. Không lưu nội dung phiên.
+- [Kiểm tra EXE](../../../tests/lab/CloudSetupChecks.cs) nạp trực tiếp assembly, thử bộ lọc token, tên dịch vụ, hành động, mã hủy 1223 và mã lỗi mô phỏng. Kiểm tra cờ Python, mặc định chưa đồng ý, nút cài chỉ được bật khi xác nhận và bảy tài nguyên đúng danh sách. Dựng hình cửa sổ bằng tên giả. Không thử UAC thật.
+- [Thử ngoại tuyến](../../../tests/lab/cloud_setup_smoke.py) với chính bảy tài nguyên đó, kiểm tra 13 wheel, nhập mô-đun Core và chuỗi chứng chỉ, đối chiếu bố cục giao diện và runtime trong thư mục tạm. [Kết quả thô](staging.txt) và [hồi quy unit và hợp đồng](regression.txt). Các bước này không đăng ký dịch vụ, mở phiên quản lý hoặc chứng nhận cài đặt hoàn chỉnh.
+
 ## Phạm vi và giới hạn
 
 - Trên Windows 11 Home x64 build 22631, dùng CPython 3.13.18, pytest 9.2.0, .NET Framework x64 csc, tài khoản hiện có mang token quản trị đã lọc. Dùng dữ liệu thử, thử giao diện bằng tài khoản hiển thị giả lập. Không đăng nhập phụ huynh, không xin mã, không cài, không gọi UAC, không thay SCM, DNS hay tường lửa trên máy làm việc. Không có dữ liệu trẻ thật.
@@ -23,7 +41,7 @@ Ngày 20/12/2026. Nhánh `codex/railway-windows-installer`, nền `5d566c1c90e1b
 
 ## Tái tạo ngoại tuyến
 
-Dùng checkout đúng commit, máy xây dựng có CPython 3.13 x64, thư viện kiểm tra của Agent, packaging và .NET Framework csc x64. Cấp 13 wheel từ lock Agent, ZIP runtime đã kiểm chứng, thư mục chỉ gồm `ca.pem` và `server.pem` công khai đã đối chiếu với người vận hành. Các giá trị băm phải đến từ nguồn tin cậy. Không đưa khóa riêng vào bộ cài.
+Dùng checkout đúng commit nguồn, máy xây dựng có CPython 3.13 x64, thư viện kiểm tra của Agent, packaging và .NET Framework csc x64. Cấp 13 wheel từ lock Agent, ZIP runtime đã kiểm chứng, thư mục chỉ gồm `ca.pem` và `server.pem` công khai đã đối chiếu với người vận hành. Các giá trị băm phải đến từ nguồn tin cậy. Không đưa khóa riêng vào bộ cài. Mã băm EXE ở trên định danh bản giao cụ thể. Khi biên dịch lại, lấy biên nhận mới của bản đó.
 
 ```powershell
 $revision = (git rev-parse HEAD).Trim()
