@@ -50,18 +50,6 @@ internal static class CoreActions {
             "Giữ nguyên tệp đã tạo và xem thông báo trong cửa sổ quản trị.");
     }
 
-    static void ArchiveRemovedCore(string name) {
-        PrivateDirectory(Root);
-        string parent = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        string source = Path.GetFullPath(Root);
-        string destination = Path.GetFullPath(Path.Combine(parent,
-            CloudPackage.Product + "-Removed-" + name.Substring(CloudPackage.ServicePrefix.Length)));
-        if (source != Path.Combine(parent, CloudPackage.Product) || Path.GetDirectoryName(destination) != parent ||
-            Directory.Exists(destination) || File.Exists(destination)) throw new IOException();
-        // Keep the protected vault intact. Never reuse an old identity on reinstall.
-        Directory.Move(source, destination);
-    }
-
     static void PrivateDirectory(string path) {
         CloudPackage.LocalFolder(path);
         var acl = Directory.GetAccessControl(path);
@@ -134,20 +122,7 @@ internal static class CoreActions {
             "Máy chủ: " + BuildInfo.Host + "\n" +
             "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
             "Dịch vụ chạy với quyền LocalSystem. Không thay DNS hoặc tường lửa. " +
-            "Ghép nối cần mã một lần và xác nhận riêng. Gỡ dịch vụ vẫn giữ kho dữ liệu được bảo vệ.";
-    }
-
-    static bool MissingCore(string name) {
-        if (Directory.Exists(Root) || File.Exists(Root)) return false;
-        using (var service = new System.ServiceProcess.ServiceController(name)) {
-            try { service.Refresh(); if ((int)service.Status <= 0) throw new IOException(); }
-            catch (InvalidOperationException e) {
-                var error = e.InnerException as System.ComponentModel.Win32Exception;
-                if (error != null && error.NativeErrorCode == 1060) return true;
-                throw;
-            }
-        }
-        throw new SetupIssue("Dịch vụ vẫn tồn tại nhưng thiếu thư mục Core. Cần kiểm tra thủ công.");
+            "Ghép nối cần mã một lần và xác nhận riêng. Gỡ cài đặt sẽ xóa dữ liệu cục bộ.";
     }
 
     internal static int Run(string[] args) {
@@ -163,9 +138,15 @@ internal static class CoreActions {
             if (MessageBox.Show(prompt, CloudPackage.Caption, MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return 1223;
         }
+        if (action == "remove") {
+            AdminProgress.Send(args[4], "remove");
+            if (Directory.Exists(Root)) PrivateDirectory(Root);
+            ServiceRemoval.Remove(name, Root);
+            return 0;
+        }
         AdminProgress.Send(args[4], "verify");
         CloudPackage.Check();
-        if (action == "remove" && MissingCore(name)) return 0;
+
         if (action == "install" || action == "start") CloudPackage.CheckServer();
         if (action == "install") {
             if (Directory.Exists(Root) || File.Exists(Root))
@@ -183,7 +164,7 @@ internal static class CoreActions {
         Invoke(action, user, name, action == "start" ?
             "Chưa xác nhận Core đang chạy. Kiểm tra đúng phiên và bản cài trước khi chọn Khởi động dịch vụ." :
             "Chưa xác nhận dừng hoặc gỡ dịch vụ. Giữ nguyên dữ liệu và kiểm tra bản cài.");
-        if (action == "remove") ArchiveRemovedCore(name);
+
         return 0;
     }
 }

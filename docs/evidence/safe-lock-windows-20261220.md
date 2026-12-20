@@ -78,3 +78,21 @@ from this package. The two real player runs were on e1a004d source and isolated 
 Registered service untouched, sampled online v4 quota exhausted and dns_ready false.
 No general enforcement or native acceptance. Windows admin service replacement and verified
 rollback, DNS routing, other account isolation and active browser coverage remain outstanding.
+
+### Cross-version removal, T086 / installer lifecycle, 20 December 2026
+
+Owner requested complete local removal independent of package revision. Previous path compared ui.pyz
+and core.pyz with the launching build, then archived the protected directory. New remove action uses
+the service marker, UAC, Windows service registration and exact product path. It does not execute
+installed Python, require server availability, or compare the installed distribution with the new build.
+Explicit confirmation now includes permanent deletion of current installation data and unsynced local
+state. No server deletion, no scan of historical archives, no deletion of unrelated user files.
+The matched Start menu shortcut is removed only when it is the saved product shortcut.
+
+- RED updated CloudSetupChecks.ConfirmationChecks against 2831068 exited 2 at the previous progress plan.
+- GREEN compiled C# guard, progress and temporary file checks. Mismatched bridge files, partial runtime,
+  protected component layout in a fixture, unrelated user file and invalid service target tested.
+  Read-only ServiceRemoval.Owned matched the installed Windows 11 service. No stop or removal performed.
+- python -B -m pytest -p no:cacheprovider -q tests/unit/test_cloud_setup.py tests/unit/test_windows_resolution.py
+  21 passed, six warnings during pytest cleanup of older temporary test directories.
+- Real UAC, service deletion and full uninstall/reinstall not yet verified. Removal is irreversible locally.

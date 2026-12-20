@@ -54,11 +54,36 @@ internal static class CloudSetupChecks {
         var type = package.GetType("SetupProgress");
         object progress = Activator.CreateInstance(type, Instance, null, new object[]{"remove"}, null);
         var steps = (string[])type.GetField("plan", Instance).GetValue(progress);
-        Require(String.Join(" ", steps) == "package check uac verify remove cleanup");
+        Require(String.Join(" ", steps) == "target uac remove cleanup");
         progress = Activator.CreateInstance(type, Instance, null, new object[]{"install"}, null);
         steps = (string[])type.GetField("plan", Instance).GetValue(progress);
         Require(String.Join(" ", steps) == "package server files view uac verify extract environment register start open");
-        Console.WriteLine("Install and removal keep UAC and verification without duplicate prompts.");
+        Console.WriteLine("Removal uses identity and UAC without version checks.");
+    }
+
+    static void RemovalChecks() {
+        string temp = Path.Combine(Path.GetTempPath(), "OGK-remove-" + Guid.NewGuid().ToString("N"));
+        string name = "OpenGuardKidsLab-" + new string('a', 32);
+        Directory.CreateDirectory(Path.Combine(temp, "View"));
+        Directory.CreateDirectory(Path.Combine(temp, "python"));
+        File.WriteAllText(Path.Combine(temp, "View", "old.exe"), "legacy");
+        File.WriteAllText(Path.Combine(temp, "ui.pyz"), "broken");
+        File.WriteAllText(Path.Combine(temp, "service.txt"), name);
+        string other = Path.Combine(temp, "unrelated.txt");
+        File.WriteAllText(other, "keep");
+        Call("RemovalFiles", "User", temp);
+        Require(Directory.GetFileSystemEntries(temp).Single() == other);
+        File.Delete(other);
+        foreach (string dir in new[]{"Core", "Installer", "Delivery", "Config"})
+            Directory.CreateDirectory(Path.Combine(temp, dir));
+        File.WriteAllText(Path.Combine(temp, "Core", "core.json"), "{\"service_name\":\"" + name + "\"}");
+        File.WriteAllText(Path.Combine(temp, "Installer", "core.pyz"), "old version");
+        Require((bool)Call("RemovalFiles", "Bound", temp, name));
+        Require(!(bool)Call("RemovalFiles", "Bound", temp, name.Replace('a', 'b')));
+        Require(!(bool)Call("ServiceRemoval", "Owned", "Spooler", temp));
+        Call("RemovalFiles", "Core", temp);
+        Require(!Directory.Exists(temp));
+        Console.WriteLine("Stale UI, Core and runtime cleanup in temporary folders OK");
     }
 
     static void PythonGuard() {
@@ -132,6 +157,7 @@ internal static class CloudSetupChecks {
             Call("CloudPackage", "Check");
             GuardChecks();
             ConfirmationChecks();
+            RemovalChecks();
             PythonGuard();
             if (args.Length == 3) Extract(args[2]);
             Snapshot(args[1]);

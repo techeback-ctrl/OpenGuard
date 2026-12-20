@@ -265,7 +265,7 @@ internal sealed class SetupWindow : Form {
         status.Visible = false;
         activity.Visible = true;
         heading.Text = currentAction == "install" ? "Đang cài đặt OpenGuard Kids" : "Tiến độ thực hiện";
-        Advance("package");
+        Advance(plan.Key);
         clock.Start();
     }
 
@@ -302,8 +302,8 @@ internal sealed class SetupWindow : Form {
         if (action == "primary") action = setup.Exists && setup.Installed ? "open" : "install";
         if ((action == "install" || action == "start") && !consent.Checked) return;
         if (action == "remove" && MessageBox.Show(
-            "Đóng Trạng thái và Góc của em trước khi gỡ. Gỡ giao diện và đăng ký dịch vụ? " +
-            "Dữ liệu trên máy được giữ lại. Thao tác này không xóa lịch sử hoặc thu hồi thiết bị trên máy chủ.",
+            "Đóng Trạng thái và Góc của em trước khi gỡ. Gỡ dịch vụ, giao diện và xóa vĩnh viễn dữ liệu cục bộ của bản cài này, kể cả dữ liệu chưa đồng bộ? " +
+            "Cài lại cần ghép nối mới. Lịch sử và thiết bị trên máy chủ vẫn được giữ.",
             Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return;
         currentAction = action;
