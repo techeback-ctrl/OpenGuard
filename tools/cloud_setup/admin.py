@@ -18,7 +18,7 @@ def configuration(sid, session, service, host, pin):
             or host != HOST or not re.fullmatch("[0-9a-f]{64}", pin)):
         raise ValueError("Invalid Cloud Lab binding")
     return dict(version=2, service_name=service, sid=sid, session=session, host=host,
-                port=443, pin=pin, domains=["school.test", "game.test"], dns_port=None)
+                port=443, pin=pin, domains=["school.test", "game.test"], dns_port=53)
 
 
 def require_binding(config, service, sid, session, host, pin, action):

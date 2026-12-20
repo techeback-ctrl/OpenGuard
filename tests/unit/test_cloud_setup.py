@@ -26,7 +26,7 @@ def test_cloud_config_uses_verified_user_and_never_the_admin_or_a_secret(tmp_pat
     parsed = core_host.options(tmp_path, value)
     assert parsed["identity"] == (SID, 3) and parsed["service_name"] == SERVICE
     assert parsed["cloud"] and parsed["host"] == HOST and parsed["port"] == 443
-    assert parsed["synthetic"] and parsed["dns_upstream"] is None
+    assert parsed["synthetic"] and parsed["dns_upstream"] == ("windows", 53)
     assert parsed["pin"] == PIN and parsed["provision_policy_key"] is True
     assert set(value) == core_host.FIELDS
 

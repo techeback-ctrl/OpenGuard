@@ -197,6 +197,12 @@ def bound_listeners(resolve,*,host="127.0.0.1",port=0,client_lab=False):
         validate_bind(host,port)
     else:
         validate_bind(host,port,client_lab=client_lab)
+    with _listeners(resolve, host, port) as pair:
+        yield pair
+
+
+@contextmanager
+def _listeners(resolve, host, port):
     with _socket_pair(host,port) as (tcp,udp):
         pair = ListenerPair(tcp,udp,resolve)
         try:

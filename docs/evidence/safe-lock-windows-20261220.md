@@ -120,3 +120,23 @@ RED previous EXE lacks StateDirectory. GREEN compiled path boundary, temporary r
 Only after verified removal, retry denied directory enumeration inside the fixed protected state path
 with non-recursive Administrators ownership and non-inherited listing/deletion rights. No file content
 access grant or change to other installs. Elevated native result pending.
+
+### T049/T050/T086 · Windows Cloud DNS and 227a32b native reinstallation
+
+8da63c6 cleanup removed the protected current-install Core directory after UAC. No archived
+directories targeted. A previous UI receipt failed verification. Removed only the matching UI
+components and reinstalled 227a32b. Service Running, newly paired. Initially no confirmed policy,
+then observed online policy v1 and quota_available. Existing 227a32b had no DNS listener.
+Installed isolated player run failed window-count assertion once, second run closed the owned Edge
+window at 63.121s and denied Lab relaunch. General Edge and ordinary apps remain outside that test.
+
+RED seven config and missing Windows resolver failures. GREEN new Cloud installs select port 53.
+The Windows worker reads the first OS IPv4 DNS resolver, no public fallback, no network settings edits.
+It probes loopback UDP/TCP on IPv4/IPv6. Setup status also requires a managed quota state.
+Readiness means listener health, not NIC routing. No loopback user attribution. External wire support
+limited to A, AAAA, CNAME. Not suitable for system-wide routing or automated adapter changes yet.
+Windows physical Standard User, python -B -m tests.integration.windows_cloud_listener, synthetic
+restricted policy. Both loopbacks port 53, UDP/TCP each returned 3 REFUSED and 3 public A answers.
+Workers released ports. Focused regression 105 passed with three warnings, including test_cloud_setup,
+test_core_installer, test_product_ui, test_windows_cloud_dns, test_dns_proxy, test_dns_service,
+test_dns_safesearch and test_safe_lock_domains. Live Core update and routing pending.

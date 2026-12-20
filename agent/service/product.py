@@ -101,7 +101,8 @@ class ProductRuntime:
             view=quota.status()
             model.update(heartbeat=heartbeat,reason=view["reason"],
                          policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None,
-                         dns_ready=runtime.dns is not None and runtime.dns.endpoint is not None)
+                         dns_ready=runtime.dns is not None and runtime.dns.endpoint is not None
+                         and getattr(runtime.dns, "healthy", True) and view["mode"] != "safe_stop")
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"
         return model

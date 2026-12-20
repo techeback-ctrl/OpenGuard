@@ -66,7 +66,12 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
                                   ready_for_offers=quota.eligible,confirm_reconnect=quota.confirm_reconnect,
                                   ready_for_recheck=quota.ready_for_recheck)
     dns=None
-    if dns_upstream is not None:
+    if dns_upstream == ("windows", 53):
+        from agent.dns.windows import WindowsDns
+        if not isinstance(transport, LabServer) or not transport.cloud:
+            raise ValueError("Windows DNS requires Cloud Core")
+        dns = WindowsDns(quota.domain_state)
+    elif dns_upstream is not None:
         from agent.dns.service import DnsService
 
         dns=DnsService(dns_upstream,quota.domain_state,synthetic=True,dual_stack=True)
