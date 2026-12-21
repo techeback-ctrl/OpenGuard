@@ -43,12 +43,13 @@ class ApplicationPopups:
         if not card:
             return
         self.dismiss()
-        self.dialog = PopupView(self.parent, card, self.start, self.dismiss)
+        study = (lambda: self.start(study=True)) if event[0] == "quota_exhausted" else None
+        self.dialog = PopupView(self.parent, card, self.start, self.dismiss, study=study)
         self.event, self.cancel = event, Event()
         self.submitted = False
         self.expires = monotonic() + 30
 
-    def start(self):
+    def start(self, *, study=False):
         if not self.event or self.submitted or self.cancel.is_set() or monotonic() >= self.expires:
             return
         reason, name = self.event
@@ -63,7 +64,7 @@ class ApplicationPopups:
             client = self.client() if self.client and current() else None
             if client is None:
                 return "offline"
-            if reason == "app_rule":
+            if reason == "app_rule" or study:
                 return submit_appeal(client, name, current)
             return request_time(client, current)
 

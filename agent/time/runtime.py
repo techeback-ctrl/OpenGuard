@@ -38,8 +38,14 @@ class QuotaRuntime:
             status = "idle" if not sample.managed or not sample.visible else (
                 "locked" if commands["manual_locked"] or sample.locked or restricted else
                 "online" if sample.active else "idle")
-            return {"status":status,"quota_period":saved["day"] or bootstrap_day,
-                    "quota_used_sec":saved["used_sec"]}
+            payload = {"status":status, "quota_period":saved["day"] or bootstrap_day,
+                       "quota_used_sec":saved["used_sec"]}
+            view = self.latest or {}
+            if (view.get("mode") in ("allowed", "restricted", "grace") and sample.managed
+                    and sample.visible and view.get("quota_period") == saved["day"]
+                    and view.get("used_sec") == saved["used_sec"] and self.latest_version):
+                payload.update(remaining_sec=view["remaining_sec"], balance_version=self.latest_version)
+            return payload
 
     def synchronize(self,token,sample,bootstrap_day,*,reconnect_guard=None):
         # Only one exchange owns the heartbeat schedule and policy cache at a time.

@@ -1,5 +1,5 @@
 const route = "/parent/requests/notifications";
-const kinds = {extra_time: "Xin thêm 15 phút", mistaken_block: "Báo chặn nhầm"};
+const kinds = {extra_time: "Xin thêm giờ", mistaken_block: "Báo chặn nhầm"};
 const statuses = {pending: "Đang chờ phản hồi", granted: "Đã chấp thuận", denied: "Đã từ chối"};
 const dates = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short"

@@ -65,7 +65,27 @@ def publish_grant(db,editor,row,subject,parent,source,now,version,verified=None)
     return {"type":"policy","version":version+1}
 
 
-def grant(db,service,row,subject,parent,source,now,expected,verified=None):
+def time_grant(db, service, device, parent, child, source, now, minutes):
+    from shared.commands import local_day
+
+    # Preserve the ordered ADD15 wire protocol and its per-command receipts.
+    first = now - (minutes // 15 - 1)
+    if minutes not in (15, 30, 60) or local_day(first) != local_day(now):
+        raise DecisionConflict
+    ids = []
+    for issued in range(first, now + 1):
+        cid = str(uuid.uuid4())
+        code, _ = service.commands.enqueue(db, cid, device, "add15", parent, child, source, issued)
+        if code != 202:
+            raise DecisionConflict
+        ids.append(cid)
+    effect = {"type": "add15", "command_id": ids[-1]}
+    if minutes != 15:
+        effect.update(minutes=minutes, prior_ids=ids[:-1])
+    return effect
+
+
+def grant(db,service,row,subject,parent,source,now,expected,verified=None,minutes=15):
     child,device,kind=row[1:4]
     scope = managed_target(db, parent, device, now, service.enrollment.has_consent)
     if scope is None or scope[0]!=child:
@@ -75,11 +95,7 @@ def grant(db,service,row,subject,parent,source,now,expected,verified=None):
     if kind=="extra_time":
         if expected is not None:
             raise DecisionConflict
-        cid=str(uuid.uuid4())
-        code,_=service.commands.enqueue(db,cid,device,"add15",parent,child,source,now)
-        if code!=202:
-            raise DecisionConflict
-        return {"type":"add15","command_id":cid}
+        return time_grant(db, service, device, parent, child, source, now, minutes)
     if expected is None or scope[1]!=expected:
         raise DecisionConflict
     return publish_grant(db,service.editor,row,subject,parent,source,now,expected,verified)

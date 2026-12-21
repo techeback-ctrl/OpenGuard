@@ -20,6 +20,16 @@ class FakeTransport:
         return self.result
 
 
+def test_old_server_accepts_legacy_heartbeat_only_after_400():
+    from unittest.mock import Mock
+    transport = Mock()
+    reply = FakeTransport().result
+    transport.request.side_effect = [RemoteRejected(400), reply]
+    client = Heartbeat(transport)
+    assert client.tick("token", {"remaining_sec": 180, "policy_version": 3}) == reply
+    assert transport.request.call_args.args[-1] == {"policy_version": 3}
+
+
 def test_schedule_and_time_anchor():
     clock = [10]
     wire = FakeTransport()

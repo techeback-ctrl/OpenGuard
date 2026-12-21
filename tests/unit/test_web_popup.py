@@ -37,7 +37,7 @@ def test_web_only_on_dns_refusal_and_explicit_time_request(monkeypatch):
         dialog.assert_called_once()
         card = dialog.call_args.args[1]
         assert card.art == "clock" and "trang web" in card.body.lower()
-        assert card.action == "Xin thêm 15 phút"
+        assert card.action == "Xin thêm giờ"
         client.submit.assert_not_called()
         ui.start()
         ui.start()
@@ -285,5 +285,21 @@ def test_domain_popup(monkeypatch, case):
             client.submit.assert_not_called()
         ui.update(MODEL, LIMIT)
         dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()
+
+
+def test_web_study_requires_explicit_valid_domain(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        request = dialog.call_args.kwargs["study"]
+        client.submit.assert_not_called()
+        request("example.org")
+        ui.request.result(timeout=2)
+        client.submit.assert_called_once()
+        data = client.submit.call_args.args[0]
+        assert data["subject_type"] == "domain" and data["subject"] == "example.org"
+        assert data["kind"] == "mistaken_block"
     finally:
         ui.close()

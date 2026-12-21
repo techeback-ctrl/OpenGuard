@@ -113,3 +113,35 @@ def test_parent_revises_policy_between_heartbeat_and_download(lab, endpoint, tmp
     assert engine.journal.state()["bonus_sec"] == 0
     assert seen == [("/heartbeat", 1), ("/policy", None), ("/heartbeat", 3)]
     assert heartbeat.next_due == 120 and runtime.cycle.policy_state == "updated"
+
+
+def test_parent_sees_only_confirmed_device_balance(lab, endpoint, tmp_path):
+    from test_enrollment import SESSION
+    from test_report_ui import read_page
+    from test_heartbeat import heartbeat, payload as packet
+
+    tokens, client, engine, runtime = compose(lab, endpoint, tmp_path)
+    today = local_day(lab[1].clock())
+    view = runtime.step(tokens["access_token"], ACTIVE, today)
+    data = runtime.heartbeat_payload(ACTIVE, today)
+    assert data.pop("balance_version") == 1
+    assert data["remaining_sec"] == view["remaining_sec"] == 179
+
+    def page():
+        code, _, body = read_page(endpoint, "/ui/parent", SESSION)
+        assert code == 200
+        return body.decode() if isinstance(body, bytes) else body
+
+    assert "00:02:59" not in page()
+    runtime.cycle.heartbeat.next_due = None
+    assert runtime.synchronize(tokens["access_token"], ACTIVE, today)
+    assert "Còn lại" in page() and "00:02:59" in page()
+    assert heartbeat(endpoint, tokens, packet(tokens, **dict(data, remaining_sec=True), policy_version=1))[0] == 400
+    assert heartbeat(endpoint, tokens, packet(tokens, **dict(data, remaining_sec=0), policy_version=1))[0] == 200
+    assert "00:00:00" in page()
+    Policies(lab[0], lambda _: SIGN, SERVER_STORAGE).publish(candidate(tokens, 2))
+    assert "00:00:00" not in page()
+    assert heartbeat(endpoint, tokens, packet(tokens, **dict(data, quota_period="2001-01-01"), policy_version=1))[0] == 200
+    assert "00:02:59" not in page()
+    runtime.invalidate("test")
+    assert "remaining_sec" not in runtime.heartbeat_payload(ACTIVE, today)

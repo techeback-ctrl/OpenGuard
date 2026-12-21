@@ -50,7 +50,15 @@ def effect_view(db,response,row,now):
     if effect["type"]=="policy":
         effect["status"] = "published" if row[9]==effect["version"] else "superseded"
     elif effect["type"]=="add15":
-        effect["status"] = grant_status(db, effect["command_id"], row[2], row[8], now)
+        ids = [*effect.pop("prior_ids", []), effect["command_id"]]
+        states = {grant_status(db, cid, row[2], row[8]-offset, now)
+                  for offset, cid in enumerate(reversed(ids))}
+        if len(states) == 1:
+            effect["status"] = states.pop()
+        elif states == {"queued", "applied"}:
+            effect["status"] = "queued"
+        else:
+            effect["status"] = "unavailable"
         effect["mode"] = "synthetic"
     return effect
 

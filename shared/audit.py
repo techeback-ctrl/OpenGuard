@@ -49,7 +49,15 @@ def request_values(old,new):
     if new["status"]!="granted" or not isinstance(effect,dict):
         return False
     if old["kind"]=="extra_time":
-        return (set(effect)=={"type","command_id"} and effect["type"]=="add15"
+        if set(effect) == {"type", "command_id", "minutes", "prior_ids"}:
+            ids, minutes = effect["prior_ids"], effect["minutes"]
+            if (type(minutes) is not int or minutes not in (30, 60) or not isinstance(ids, list)
+                    or len(ids) != minutes//15-1 or not all(valid_command_id(cid) for cid in ids)
+                    or len(set(ids)) != len(ids) or effect["command_id"] in ids):
+                return False
+        elif set(effect) != {"type", "command_id"}:
+            return False
+        return (effect["type"]=="add15"
                 and valid_command_id(effect["command_id"]) and response["expected_version"] is None)
     return (set(effect)=={"type","version"} and effect["type"]=="policy"
             and timestamp(effect["version"]) and type(response["expected_version"]) is int

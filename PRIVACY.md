@@ -812,6 +812,7 @@ Agent ↔ Server each 60s online; only current state; quota scope Child; Q5 exac
 | `API.POST_heartbeat.request.policy_version` | request | `policy_version` | applied revision | K |
 | `API.POST_heartbeat.request.quota_period` | request | `quota_period` | current period | K |
 | `API.POST_heartbeat.request.quota_used_sec` | request | `quota_used_sec` | usage to reconcile | K |
+| `API.POST_heartbeat.request.remaining_sec` | request, optional | `remaining_sec` | Current device balance including applied credits for the owning parent. One in-memory snapshot per device, replaced on heartbeat, displayed only while online on matching UTC+7 day and policy version. No activity history or grant authority. | K |
 | `API.POST_heartbeat.request.usage_checkpoint_if_needed` | request | `usage_checkpoint (if needed)` | unaccounted usage boundary | C |
 | `API.POST_heartbeat.request.heartbeat_id_if_needed` | request | `heartbeat_id (if needed)` | detect duplicate/stale state | C |
 | `API.POST_heartbeat.response.server_time_utc` | response | `server_time_utc` | authenticated time anchor | K |

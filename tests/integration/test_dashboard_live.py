@@ -56,7 +56,7 @@ def test_notifications_mark_visible_requests_read_across_refresh(dashboard, lab,
     wait_until(lambda: browser.value("document.querySelector('#unread-requests')?.textContent === '1'"
                                     " && !document.querySelector('#unread-requests').hidden"), timeout=23)
     browser.value("window.liveDocument = true; document.querySelector('#request-notifications summary').click()")
-    browser.wait("document.querySelector('#notification-list li')?.textContent.includes('Xin thêm 15 phút')")
+    browser.wait("document.querySelector('#notification-list li')?.textContent.includes('Xin thêm giờ')")
     browser.wait("document.querySelector('#unread-requests').hidden")
     assert browser.value("window.liveDocument && location.pathname === '/ui/parent'")
     assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")

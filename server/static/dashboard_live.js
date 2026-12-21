@@ -34,7 +34,7 @@ function mergeRows(current, incoming, attribute, update) {
 function updateDevice(current, incoming) {
   const presence = current.querySelector("[data-device-presence]");
   const next = incoming.querySelector("[data-device-presence]");
-  for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]"]) {
+  for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]", "[data-device-balance]"]) {
     copyText(current.querySelector(selector), incoming.querySelector(selector));
   }
   if (presence.classList.contains("revoked") !== next.classList.contains("revoked")) {

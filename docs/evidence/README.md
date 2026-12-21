@@ -528,3 +528,21 @@ RED: choose-app returned HTTP 404. GREEN: 2 HTTPS cases passed, including a devi
     python -B -m pytest -p no:cacheprovider -q tests/integration/test_appeal_picker.py tests/integration/test_application_picker.py tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings -rs -k 'not test_parent_can_choose_app_by_display_name and not test_parent_can_edit_saved_app_rules_without_technical_fields'
 
 52 passed, 1 skipped (Windows lab pipe), 2 browser examples deselected, 6 pytest cleanup warnings. AST size checks within 500/40. Native app picker, browser E2E and independent acceptance not run. No CI, deployment or gate changes.
+
+## T054/T062 FR-003 AC-003 Request study exceptions from quota popups
+
+2026-12-21T15:29:24.4382407+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base fc5233f062191c9634c93c13c4ca1ea9b05187c4
+RED 4 failures (missing actions and old labels). GREEN 49 passed. pytest tests/unit/test_web_popup.py tests/unit/test_web_signal.py tests/unit/test_application_popup.py --tb=line tests/unit/test_app_appeal.py. App name or explicitly entered registered domain uses the existing mistaken_block approval. No automatic URL collection. No local grant.
+Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
+
+## T055/T063 FR-010 AC-010 Show last confirmed per-device balance to parents
+
+2026-12-21T15:32:37.5408075+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base 7d3ac28d8a876874e42b034638bb067db4feaf57
+RED missing remaining_sec. GREEN and regression 84 passed, 6 pytest cleanup warnings. pytest tests/integration/test_quota_live.py tests/integration/test_heartbeat.py tests/integration/test_dashboard_policy.py tests/unit/test_heartbeat_clock.py tests/unit/test_stable_quota.py. Local HTTPS, IPv4 loopback localhost. Optional snapshot in process only, no browser storage. No cross-worker replication. Dashboard refresh 15s, heartbeat 60s. Legacy 400 retry without balance. No native acceptance.
+Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
+
+## T054/T062 FR-003 AC-003 Allow parent approval of 15, 30 or 60 minutes
+
+2026-12-21T15:35:34.9340742+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base 4cb401845e3d28036434759eeec8e101101bd95b
+RED duration selector absent. GREEN 3 HTTPS/WSS cases. Regression 82 passed via pytest tests/integration/test_request_minutes.py tests/integration/test_requests.py tests/integration/test_appeal_picker.py tests/integration/test_audit.py tests/integration/test_commands.py tests/unit/test_nt3_functional.py tests/unit/test_request_ipc.py tests/unit/test_request_retry.py --tb=line -rs --disable-warnings. Edge headless (sandbox retained) 6 passed via tests/integration/test_dashboard_live.py and test_requests_browser.py. 6 pytest cleanup warnings per run. Localhost resolved to IPv4. Windows Tk smoke: both quota cards show 3 controls fitting the footer. One approval transaction enqueues 1/2/4 ordered ADD15 commands for the same device. All receipts required for applied. Mixed delivery can be partial. Policy and usage unchanged. Separate manual ADD15 control remains 15 minutes.
+Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
