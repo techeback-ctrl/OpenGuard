@@ -75,10 +75,10 @@ def register_editor_pages(app, editor):
         code, family = await run_in_threadpool(transaction, editor, session, "family")
         if code != 200:
             return reply(status=code)
-        child = next((d["profile"] for d in family["devices"] if d["id"] == device_id), None)
-        if not child:
+        selected = next((d for d in family["devices"] if d["id"] == device_id), None)
+        if selected is None:
             return reply(status=403)
-        return editor_html(app, editor, session, child, device_id)
+        return editor_html(app, editor, session, selected["profile"], selected)
 
     @app.get("/ui/parent/policies/{target}")
     async def scope_page(request: Request, target: str):
@@ -89,11 +89,14 @@ def register_editor_pages(app, editor):
         code, model = await run_in_threadpool(transaction, editor, session, target)
         if code != 200:
             return reply(status=code)
-        device = model["devices"][0]["id"] if model["devices"] else ""
-        return editor_html(app, editor, session, target, device)
+        selected = model["devices"][0] if model["devices"] else None
+        return editor_html(app, editor, session, target, selected)
 
 
-def editor_html(app, editor, session, target, device_id):
+def editor_html(app, editor, session, target, selected):
+    device_id = selected["id"] if selected else ""
+    initial_machine = (f'<option value="{esc(device_id)}">{esc(selected["child"])} · {esc(selected["name"])}</option>'
+                       if selected else "")
     html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
     notices = ""
     if getattr(app.state, "child_requests_enabled", False):
@@ -101,6 +104,7 @@ def editor_html(app, editor, session, target, device_id):
     history = (f'<a id="device-history" class="workspace-button" href="/ui/parent/devices/{esc(device_id)}/policy/history/1">Lịch sử máy</a>'
                if device_id and getattr(app.state, "audit_enabled", False) else "")
     rendered = html.substitute(device=esc(device_id), target=esc(target), csrf=esc(editor.enrollment.csrf(session)),
-                               nt6_items=built_in_nt6_items(), notifications=notices, history=history,
+                               initial_machine=initial_machine, nt6_items=built_in_nt6_items(),
+                               notifications=notices, history=history,
                                rail=rail("policy", device=device_id, reports=hasattr(app.state, "child_web")))
     return HTMLResponse(rendered, headers=HEADERS)
