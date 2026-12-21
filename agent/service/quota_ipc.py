@@ -50,7 +50,11 @@ class QuotaPipe(ReportPipe):
 
     def dispatch(self,request,actual):
         if actual == self.expected and request == {"operation": "child_schedule"} and self.schedule:
-            bits = self.schedule()
+            try:
+                bits = self.schedule()
+            except Exception:
+                # Reading the optional calendar must not stop the quota pipe worker.
+                return {"schedule": None}
             return {"schedule": bits if valid_schedule(bits) else None}
         return quota_request(request,actual,self.expected,self.observe,self.decide)
 

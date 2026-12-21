@@ -116,3 +116,25 @@ def test_schedule_reader_rechecks_generation_and_restriction():
     assert service._child_schedule() == "1"*336
     service.quota.status.return_value = {"mode": "allowed"}
     assert service._child_schedule() is None
+
+
+def test_schedule_provider_failure_does_not_interrupt_existing_quota_pipe(monkeypatch):
+    from agent.service.quota_ipc import QuotaPipe
+    monkeypatch.setattr("agent.service.ipc.safe_sid", lambda s: s)
+    unavailable = Mock(side_effect=RuntimeError("lost session"))
+    pipe = QuotaPipe("test", "S-1-5-21-1-2-3-1001", 3, lambda sample: LIMIT, schedule=unavailable)
+    assert pipe.dispatch({"operation":"child_schedule"}, pipe.expected) == {"schedule": None}
+    assert pipe.dispatch({"operation":"quota_observe","sample":{}}, pipe.expected) == LIMIT
+
+
+def test_closed_popup_cannot_prevent_remaining_status_cleanup():
+    from agent.tray.quota import QuotaPanel
+    ui = QuotaPanel.__new__(QuotaPanel)
+    ui.closed, ui.job, ui.future, ui.generation = False, None, None, 4
+    ui.executor, ui.popups, ui.block_notice = Mock(), Mock(), Mock()
+    ui.popups.close.side_effect = RuntimeError("already destroyed")
+    ui.dispose()
+    ui.dispose()
+    assert ui.closed and ui.inactive and ui.generation == 5
+    ui.block_notice.dispose.assert_called_once()
+    ui.popups.close.assert_called_once()

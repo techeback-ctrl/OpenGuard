@@ -1,6 +1,7 @@
 """Visible quota and foreground application notices for the current session."""
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 
 from agent.time.quota import safe_stop
 from agent.tray.lifecycle import dispose_polling
@@ -172,7 +173,9 @@ class QuotaPanel:
             if getattr(self, "appeal", None) is not None:
                 self.appeal.close()
             if getattr(self, "popups", None) is not None:
-                self.popups.close()
+                # Tk may already have destroyed the child window during shutdown.
+                with suppress(Exception):
+                    self.popups.close()
             self.generation+=1
             self.inactive=True
             if self.block_notice is not None:
