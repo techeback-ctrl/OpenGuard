@@ -110,7 +110,10 @@ class A04CatalogTests(unittest.TestCase):
             self.assertEqual(product.decision(host.upper()+".", lambda _: "block_parent"), "safety")
         for host in ("school.test", "evil."+HOSTS[0], HOSTS[0]+".example.com", "fake.example", "123"):
             self.assertEqual(product.decision(host, lambda _: "block_parent"), "block_parent")
-        self.assertEqual(evaluate(HOSTS[0], DomainState(1,"restricted",()), {}), "outside_lab")
+        self.assertEqual(evaluate(HOSTS[0], DomainState(1,"allowed",()), {}), "outside_lab")
+        locked = DomainState(1, "restricted", ((HOSTS[0], False, "block"),))
+        self.assertEqual(evaluate(HOSTS[0], locked, {}), "safety")
+        self.assertEqual(evaluate("other.example", locked, {}), "block_lock")
 
     def test_parent_can_view_but_not_publish_catalog(self):
         self.assertEqual(self.request("GET","/ui/operator/nt6").status_code, 404)

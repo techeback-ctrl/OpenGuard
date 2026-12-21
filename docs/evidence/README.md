@@ -416,3 +416,19 @@ grouping and removal of trial controls, opt-in checkbox and redundant text.
 Python unittest loader for test_status_layout plus FunctionTestCase for all
 zero-argument tests in test_product_ui and test_game_guard passed 16/16.
 pytest unavailable (DNS), fixture tests and native UI NOT RUN. No gate change.
+
+### 2026-12-21 09:58 UTC+7 · Status and parent policy · FR-001 / AC-001, NT6
+Base 6b4776b on codex/safe-lock-windows. Synthetic local Windows regression.
+Earlier runs had 16 failures / 5 errors, then 2 failures / 5 errors. Restored
+read-only guidance, corrected stale dashboard fixtures and separated normal
+lab and restricted DNS expectations. Used workspace tools, temporary pywin32,
+OpenSSL config and isolated temporary directories with Python 3.13.18.
+
+Final pytest 9.2.0 run passed 177/177 in 129.83 s with no skips.
+Unit test modules were status_layout, game_guard, startup_notice, native_quota,
+product_ui, tray_info, dashboard_process, quota_engine, app_rules and app_picker_agent.
+Integration modules were dashboard_editor, dashboard_policy, nt6_catalog and
+safe_lock_domains (test_ prefix, .py suffix). Edge headless at 390 and 1080 px
+passed collapsed and expanded safety sources, four app groups, 336 slots,
+width and mock publish payload checks. No real policy or native restrictions
+activated. Native end-to-end acceptance and independent review remain open.

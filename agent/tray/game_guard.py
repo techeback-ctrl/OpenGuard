@@ -1,4 +1,4 @@
-"""Opt-in foreground restriction for reviewed desktop apps in the managed session."""
+"""Foreground restriction for reviewed desktop apps in the managed session."""
 from pathlib import Path
 import time
 
@@ -84,8 +84,10 @@ class GraceTransition:
 
 
 class GameGuard:
-    def __init__(self):
+    def __init__(self, *, close_browser_windows=False):
         from concurrent.futures import ThreadPoolExecutor
+        # A browser window may contain school or emergency tabs.
+        self.close_browser_windows = close_browser_windows
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.future, self.expiry, self.epoch = None, 0, 0
         self.grace = GraceTransition()
@@ -101,7 +103,7 @@ class GameGuard:
         self.expiry = time.monotonic() + 0.55
         epoch = self.epoch
         live = lambda: self.epoch == epoch and time.monotonic() < self.expiry
-        if due:
+        if due and self.close_browser_windows:
             from agent.tray.browser_windows import close_browsers
             self.pool.submit(close_browsers, live)
         if self.future is None or self.future.done():

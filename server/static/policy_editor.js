@@ -73,12 +73,15 @@ import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
   function renderNt6(catalog) {
     const list=byId("nt6-entries"), label=byId("nt6-version");
     list.replaceChildren();
-    label.textContent=catalog?"Danh mục phiên bản "+catalog.version+" · chỉ xem":"Chưa xuất bản danh mục chính thức.";
+    label.textContent=catalog?"Danh mục phiên bản "+catalog.version+" · chỉ xem":"Chưa có danh mục trong chính sách này. Chưa thể xác nhận địa chỉ được ưu tiên.";
     if(!catalog)return;
     const names={school:"Cổng trường",child_help:"Thông tin 111",rescue_info:"Thông tin cứu hộ"};
     for(const entry of catalog.entries){
       const item=document.createElement("li");
-      item.textContent=(names[entry.category]||"Tài nguyên thiết yếu")+": "+entry.host+" · Nguồn: "+entry.source;
+      const title=document.createElement("strong"), source=document.createElement("small");
+      title.textContent=names[entry.category]||"Tài nguyên thiết yếu";
+      source.textContent="Nguồn: "+entry.source;
+      item.append(title,document.createTextNode(entry.host),source);
       list.append(item);
     }
   }

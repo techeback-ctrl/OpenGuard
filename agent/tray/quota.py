@@ -1,10 +1,10 @@
-"""Visible quota panel with optional local window handling for the current session."""
+"""Visible quota and foreground application notices for the current session."""
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.time.quota import safe_stop
 from agent.tray.lifecycle import dispose_polling
-from agent.tray.trial_windows import TrialWindows, REASONS
+from agent.tray.trial_windows import REASONS
 
 
 def countdown(value):
@@ -32,7 +32,7 @@ def quota_text(view):
         status = REASONS.get(view["reason"], "Đang giới hạn sử dụng.")
         note = "Ứng dụng và web ngoài danh sách cho phép bị giới hạn. Vào Góc của em để xin thêm giờ."
     elif view["mode"] == "grace":
-        note = "Hết ân hạn, ứng dụng mẫu và video thử sẽ đóng. Hãy lưu bài ngay."
+        note = "Hãy lưu bài trước khi hết thời gian ân hạn."
     return countdown(view["remaining_sec"]),status,note
 
 
@@ -52,7 +52,8 @@ class QuotaPanel:
         self.warning = ttk.Label(self.frame, wraplength=580)
         self.warning.pack(anchor="w")
         if guard is not None:
-            self.add_controls(ttk)
+            self.guard_notice = ttk.Label(self.frame, wraplength=580, foreground="#893507")
+            self.guard_notice.pack(anchor="w")
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.started = None,None,0
         self.closed = False
@@ -70,38 +71,24 @@ class QuotaPanel:
             self.block_notice.frame.pack(fill="x")
         self.job = parent.after(100,self.poll)
 
-    def add_controls(self, ttk):
-        from tkinter import BooleanVar
-        self.trials = TrialWindows()
-        self.result = ttk.Label(self.frame, wraplength=580, foreground="#893507")
-        self.result.pack(anchor="w")
-        self.enabled = BooleanVar(self.frame, value=False)
-
-    def launch(self, kind):
-        self.result.configure(text=self.trials.launch(kind, self.view))
-
-    def reset_guard(self):
-        self.guard.update({})
+    def update_guard_notice(self):
+        message = self.guard.update(self.view)
+        if message:
+            self.guard_notice.configure(text=message)
+            if self.on_notice:
+                self.on_notice()
+        elif self.view["mode"] != "restricted":
+            self.guard_notice.configure(text="")
 
     def show(self,view):
         previous = getattr(self, "view", {})
         self.view = view.copy()
-        enabled = getattr(self, "guard", None) is not None and self.enabled.get()
+        enabled = getattr(self, "guard", None) is not None
         if enabled:
-            message = self.guard.update(self.view)
-            if message:
-                self.result.configure(text=message)
-                if self.on_notice:
-                    self.on_notice()
-        if hasattr(self, "trials"):
-            change = self.trials.update(self.view)
-            if change:
-                self.result.configure(text=change)
-            elif previous.get("mode") == "restricted" and view["mode"] != "restricted":
-                self.result.configure(text="")
+            self.update_guard_notice()
         timer,status,note = quota_text(view)
         if enabled and view["mode"] == "grace":
-            note = "Hết ân hạn, OpenGuard sẽ yêu cầu đóng tất cả cửa sổ trình duyệt được hỗ trợ."
+            note = "Hãy lưu bài. Hết ân hạn, OpenGuard sẽ thu nhỏ ứng dụng trong danh sách quản lý."
         self.timer.configure(text=timer)
         color = {"restricted":"#a62417", "grace":"#8d4800"}.get(view["mode"], "#14334c")
         self.status.configure(text=status, foreground=color)
