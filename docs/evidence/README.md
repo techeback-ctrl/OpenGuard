@@ -1,5 +1,50 @@
 # Evidence ledger — OpenGuard Kids
 
+<a id="cloud-primary-domain"></a>
+## 2026-12-21 · P4 · Tên miền chính cho Dashboard và bộ cài Windows
+
+T010/T021, T014/T025, T086 · FR/AC-009, 038. Mốc `75ef126`, nhánh `codex/live-device-countdown`. Lúc 16:36 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2. [Cấu hình máy chủ](../../ops/railway/README.md) và [giới hạn khi cập nhật tại chỗ](../release/railway-installer.md#cập-nhật-máy-đã-ghép-nối).
+
+- RED. Hai ca trong [kiểm thử bộ cài](../../tests/unit/test_cloud_setup.py) phát hiện hằng C# vẫn ghi địa chỉ cũ và Core từ chối `openguardkids.eback.vn`.
+- GREEN. 106 ca đạt, không bỏ qua. Kiểm tra Core và C# dùng chung tên miền, từ chối sai tên và pin, [ghép nối, heartbeat và lệnh qua cả tên chính và bí danh](../../tests/integration/test_cloud_edge.py) với HTTPS/WSS cục bộ, chứng chỉ và tài khoản tổng hợp. Git blob của `admin.py`, `test_cloud_setup.py`, `test_cloud_edge.py` lần lượt là `2db98e13`, `de691f47`, `77eb2af8`.
+- Trước khi đổi tên miền chính, Railway xác nhận DNS và chứng chỉ hợp lệ. Kiểm tra công khai cho thấy hai tên miền có chứng chỉ riêng. Giữ bí danh cho máy đã ghép, giữ kiểm tra kho ghép nối và pin. Chưa tạo EXE mới, chạy cài đặt Windows hoặc nghiệm thu độc lập.
+- Sau khi tích hợp `d103995`, nhóm 8 tệp về biểu tượng và khay Windows bên dưới cùng 3 tệp đồng hồ đạt 128 ca, bỏ qua 1 ca Win32. Trong đó 16 ca đồng hồ đã chạy ở nhóm trước. Tổng các nhóm đồng hồ, báo cáo, khay và tên miền sau khi loại trùng 5 ca Cloud cũ là 616 đạt, 2 bỏ qua.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{cloud_setup,cloud_update,cloud_readiness,cloud_route,core_installer}.py tests/integration/test_{cloud_edge,core_server_bundle,server_bundle_preflight,windows_cloud_dns}.py
+```
+
+<a id="dashboard-countdown"></a>
+## 2026-12-21 · P4 · Đồng hồ theo thiết bị trên Dashboard
+
+T055/T063, T061/T069 · FR/AC-010, 043. Nhánh `codex/live-device-countdown` dựa trên `6e1153ab33e8d3e75ca20fceb9cb3d6332bb758e` của `codex/report-events`, ngay sau `61a3168`. Kiểm tra lúc 16:30 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, Chrome headless, dữ liệu giả lập và HTTPS/WSS loopback.
+
+- RED. [Năm ca ban đầu](../../tests/integration/test_dashboard_countdown.py) thất bại với số đứng yên, thiếu trạng thái tạm dừng, không về 0 và thiếu giới hạn hiển thị khi sang ngày hoặc ngoại tuyến.
+- GREEN. Tổng quan và danh sách hồ sơ ước tính bằng thời gian đơn điệu trên trình duyệt. Giữ nguyên nhịp Agent 60 giây và Dashboard 15 giây khi thẻ hiển thị. Tín hiệu mới thay thế số ước tính. Kiểm tra làm mới cùng tín hiệu, tải lại trang, nhịp trình duyệt bị trễ, số tăng sau khi được cấp thêm, dừng khi khóa hoặc nhàn rỗi, hai máy khác trạng thái, không có số dư và hết ngày UTC+7. Xem bố cục 390 và 1366 px với dữ liệu tổng hợp.
+- Ba nhóm trên 42 tệp riêng biệt dưới đây đạt 16, 129 và 258 ca. Tổng 403 đạt, 1 bỏ qua tại `test_windows_report_flow.py:167` vì cần lab Windows tương tác. Kiểm tra cú pháp hai tệp JavaScript và `git diff --check` đạt. Chưa nghiệm thu thiết bị Windows thực hay đánh giá độc lập.
+- Git blob của `devices.py`, `dashboard_views.py`, `dashboard_live.js`, `workspace.js`, `workspace.css`, `dashboard.html` lần lượt là `179dca8b`, `1a50b806`, `344a42d8`, `8d437bca`, `a9e23254`, `6f9bfc78`. Hai tệp kiểm thử đồng hồ và trang phụ huynh là `8506b474`, `66632bd9`.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard_countdown,parent_workspace,quota_live}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard,dashboard_browser,dashboard_live,dashboard_session,dashboard_commands,dashboard_policy,heartbeat,device_revocation,ownership,cloud_edge,parent_auth,parent_auth_browser,requests_browser,audit_browser,pairing_labels,pairing_identity,dashboard_editor}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{report_inputs,activity_generation,dns_activity_scope,event_outbox,managed_quota,native_quota,owned_app_activity,quota_engine,quota_refresh_outage,reporting,stable_quota,windows_resolution}.py tests/integration/test_{activity_sources,dns_service,report_browser,report_ui,reports,report_parity,dashboard_reports,device_report_tabs,dns_safesearch,windows_report_flow}.py
+```
+
+## 2026-12-21 · Biểu tượng cửa sổ Windows
+
+T007/T018, T086 · FR/AC-001, I-01. Nhánh `codex/report-events`, mốc `6e1153a`. Windows 11 x64 build 22631, Python 3.13.18, Tk 8.6, 16 giờ 25 UTC+7. [Mẫu khiên](windows-taskbar-icon.png) và [tệp ICO dùng cho lối tắt](OpenGuard-Kids.ico). SHA-256 ICO `e101117f08faf0e06db4878c818ad7819270a736ac5d9e53cc930a54dbc4e4f4`.
+
+- RED. [Kiểm thử cửa sổ Tk thật](../../tests/integration/test_windows_window_icon.py) đi qua điểm vào Trạng thái với kết nối và Service mô phỏng. WM_GETICON trả 0. Đặt icon mặc định cho lớp cửa sổ vẫn chưa cấp handle trực tiếp cho cửa sổ chính.
+- GREEN. Dùng khiên hiện có của khay hệ thống cho cả lớp cửa sổ và cửa sổ chính. Kiểm tra handle nhỏ/lớn, màu xanh và góc trong suốt bằng DrawIconEx, trước và sau khi ẩn/hiện, cùng cửa sổ con. LoadImage đọc đủ 9 kích thước từ 16 đến 128 px. 113 đạt, 0 bỏ qua, 5,01 giây. Chưa cập nhật bản cài, chưa xác minh trực quan thanh tác vụ Explorer trên bản phát hành. Giữ nguyên kiểm tra hiển thị, gate an toàn và nghiệm thu độc lập.
+
+```powershell
+python -m pytest -q tests/integration/test_windows_window_icon.py tests/unit/test_tray_info.py tests/unit/test_notification_visibility.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/unit/test_dashboard_queue.py tests/unit/test_startup_notice.py tests/unit/test_status_layout.py --tb=short --show-capture=no
+```
+
+## 2026-12-21 · P5 · Báo cáo ứng dụng, tên miền và Top 10
+
+T071/T078, T073/T080, T086 · FR/AC-002, 026, 027. [Kiểm thử từ Agent Windows qua HTTPS đến trang tổng quan và báo cáo Chrome](windows-report-events.md). Dùng tiến trình và kết nối thật trong lab với dữ liệu giả lập. Chưa nghiệm thu trên máy ghép nối thực tế.
+
 ## 2026-12-21 · P4 · Tên miền phụ trên Railway
 
 T014/T025, T061/T069 · FR/AC-038, 043. Mốc `b96288ac9115ae0207b39d5a7aaac2f6fa8c50ec`, nhánh `codex/openguard-public-domain`. Kiểm tra lúc 16:02 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, dữ liệu giả, HTTPS/WSS loopback và Chrome headless. [Cấu hình hai tên miền](../../ops/railway/README.md).

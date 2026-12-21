@@ -45,7 +45,7 @@ def default_input_desktop():
         user.CloseDesktop(desktop)
 
 
-def foreground_in_scope(expected):
+def foreground_pid(expected):
     import pywintypes
     import win32api
     import win32con
@@ -55,20 +55,26 @@ def foreground_in_scope(expected):
 
     hwnd = win32gui.GetForegroundWindow()
     if not hwnd:
-        return False
+        return None
     try:
         _,pid = win32process.GetWindowThreadProcessId(hwnd)
         process = win32api.OpenProcess(0x1000,False,pid)
         try:
             token = win32security.OpenProcessToken(process,win32con.TOKEN_QUERY)
             try:
-                return identity(token)==expected
+                if identity(token) == expected and win32gui.GetForegroundWindow() == hwnd:
+                    return pid
+                return None
             finally:
                 token.Close()
         finally:
             process.Close()
     except pywintypes.error:
-        return False
+        return None
+
+
+def foreground_in_scope(expected):
+    return foreground_pid(expected) is not None
 
 
 def session_active(session):
@@ -108,9 +114,12 @@ class WindowsSampler:
             visible = visible_window(self.hwnd, include_minimized=self.taskbar)
             visible = visible or bool(self.tray and self.tray.visible())
             locked = not (session_active(self.expected[1]) and default_input_desktop())
-            foreground = not locked and visible and foreground_in_scope(self.expected)
-            idle = read_idle() if foreground else 300
+            pid = foreground_pid(self.expected) if visible and not locked else None
+            idle = read_idle() if pid else 300
         except (pywintypes.error,OSError,ValueError):
-            visible,locked,foreground,idle = False,True,False,300
-        return {"visible":visible,"locked":locked,"foreground":foreground,
-                "idle_sec":idle,"sampled_ns":time.monotonic_ns()}
+            visible,locked,pid,idle = False,True,None,300
+        sample = {"visible":visible,"locked":locked,"foreground":bool(pid),
+                  "idle_sec":idle,"sampled_ns":time.monotonic_ns()}
+        if pid and idle < 300:
+            sample["foreground_pid"] = pid
+        return sample

@@ -40,6 +40,14 @@ def build_quota(state,scope,transport,session,signing_key,*,initialize):
     return ManagedQuota(QuotaRuntime(engine,SyncCycle(Heartbeat(transport),PolicySync(transport,cache))),session)
 
 
+def bind_windows_session(service, identity):
+    from agent.service.windows_owner import scoped_process
+
+    service.quota.foreground_name = lambda pid, stamp: scoped_process(pid, identity, stamp, name=True)
+    service.pipe.require_standard = service.quota_pipe.require_standard = True
+    service.app_policy_pipe.require_standard = True
+
+
 def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,domains,dns_upstream=None,
                 require_existing=False):
     if (credentials.vault.root != state/"credentials" or credentials.transport is not transport
@@ -76,6 +84,5 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
                              policy_push=PolicyPush(transport, quota),
                              application_picker=isinstance(transport, LabServer))
     if isinstance(transport, LabServer):
-        service.pipe.require_standard = service.quota_pipe.require_standard = True
-        service.app_policy_pipe.require_standard = True
+        bind_windows_session(service, identity)
     return service

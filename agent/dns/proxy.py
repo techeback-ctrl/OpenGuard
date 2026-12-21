@@ -98,18 +98,22 @@ class DnsProxy:
                 result = reply.pack()
             return result
 
+    def activity_subject(self, name):
+        return name if lab_domain(name) else None
+
     def _resolve(self,query,name,*,activity=None,notice=None):
         state = self.state()
         self.cache.scope(state)
         reason = self.decision(name, state)
-        # Only the explicit owned Lab ingress supplies an observer. The public
-        # loopback listener does not prove the querying user's identity.
-        if (activity is not None and state.mode!="safe_stop" and lab_domain(name)
-                and query.q.qtype in TYPES):
+        # Unattributed traffic never supplies an observer.
+        subject = None
+        if activity is not None and state.mode != "safe_stop" and query.q.qtype in TYPES:
+            subject = self.activity_subject(name)
+        if subject is not None:
             # The observer reauthorizes the exact snapshot and may decline
             # attribution. Its outcome must not change the DNS decision or
             # invent an event for an unowned query.
-            activity(name,blocked(reason),state)
+            activity(subject,blocked(reason),state)
             # An owned event write can outlive the policy that authorized the query.
             if self.state()!=state:
                 self.cache.clear()

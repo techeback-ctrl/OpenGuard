@@ -1,0 +1,15 @@
+281 passed in 132.28s (0:02:12)
+125 passed in 39.27s
+................................Measured fixture 0
+Measured fixture 1
+Measured fixture 2
+Measured fixture 3
+Measured fixture 4
+Measured fixture 5
+Measured fixture 6
+Measured fixture 7
+Measured fixture 8
+Measured fixture 9
+Measured fixture 10
+Seconds, queries, app rows, domain rows: 27 12 10 10
+54 passed in 78.36s (0:01:18)

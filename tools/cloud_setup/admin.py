@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-HOST = "openguard-server-openguard-lab.up.railway.app"
+HOST = "openguardkids.eback.vn"
 PAIR = "OpenGuard-Kids-Core-UI-Lab.zip"
 LOCK = "requirements/agent-lab-windows-amd64-cp313.lock"
 

@@ -11,12 +11,28 @@ from tools import core_delivery
 
 SID = "S-1-5-21-11-22-33-1002"
 SERVICE = "OpenGuardKidsLab-" + "a" * 32
-HOST = "openguard-server-openguard-lab.up.railway.app"
+HOST = "openguardkids.eback.vn"
 PIN = "4" * 64
 
 
 def test_single_file_builder_has_a_cloud_entrypoint():
     assert importlib.util.find_spec("tools.build_cloud_setup"), "Only the split Lab installer exists"
+
+
+def test_setup_embeds_public_host_and_requires_its_own_certificate(tmp_path):
+    from tools.build_cloud_setup import build_info, trusted_files
+    from tools.lab_tls import certificate_pin, generate
+
+    tls = generate(tmp_path/"public", cloud_dns=HOST)
+    pin = certificate_pin(tls).hex()
+    info = build_info(SimpleNamespace(revision=REVISION, runtime_sha256="a"*64, pin=pin), {})
+    assert f'const string Host = "{HOST}";' in info
+    assert set(trusted_files(tls, pin)) == {"ca.pem", "server.pem"}
+    with pytest.raises(ValueError, match="bundle"):
+        trusted_files(tls, "0"*64)
+    other = generate(tmp_path/"other", cloud_dns="demo.up.railway.app")
+    with pytest.raises(ValueError, match="bundle"):
+        trusted_files(other, certificate_pin(other).hex())
 
 
 def test_cloud_config_uses_verified_user_and_never_the_admin_or_a_secret(tmp_path, monkeypatch):

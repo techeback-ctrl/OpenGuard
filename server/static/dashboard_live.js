@@ -34,9 +34,10 @@ function mergeRows(current, incoming, attribute, update) {
 function updateDevice(current, incoming) {
   const presence = current.querySelector("[data-device-presence]");
   const next = incoming.querySelector("[data-device-presence]");
-  for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]", "[data-device-balance]"]) {
+  for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]"]) {
     copyText(current.querySelector(selector), incoming.querySelector(selector));
   }
+  current.querySelector("[data-quota]").replaceWith(incoming.querySelector("[data-quota]"));
   if (presence.classList.contains("revoked") !== next.classList.contains("revoked")) {
     current.querySelector("[data-device-actions]").replaceWith(incoming.querySelector("[data-device-actions]"));
   }
@@ -46,6 +47,7 @@ function updateDevice(current, incoming) {
 function updateDashboard(page) {
   const next = page.getElementById("dashboard");
   if (next?.dataset.csrf !== root.dataset.csrf) return denied();
+  root.dataset.serverMs = next.dataset.serverMs;
   for (const id of ["child-count", "device-count", "online-count"]) {
     copyText(document.getElementById(id), page.getElementById(id));
   }
@@ -92,7 +94,9 @@ async function refresh() {
 }
 
 function tick() {
-  if (!online() || controller) return;
+  if (!online()) return;
+  root.dispatchEvent(new Event("dashboard-tick"));
+  if (controller) return;
   const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
   if (seconds === 0) refresh();
   else countdown.textContent = (retrying ? "Thử lại sau " : "Cập nhật sau ") + seconds + " giây";

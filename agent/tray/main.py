@@ -8,12 +8,12 @@ from agent.time.windows_session import WindowsSampler
 
 
 def show_reports(pipe,service_pid=None,*,service_name=None,quota_lab=False,requests_lab=False):
-    import tkinter as tk
+    from agent.tray.brand import application_window
 
     if (service_name is None)==(service_pid is None):
         raise ValueError("one trusted Service identity required")
     client = ScmReportClient(service_name,pipe) if service_name is not None else ReportPipeClient(pipe,service_pid)
-    window = tk.Tk()
+    window = application_window()
     window.title("OpenGuard Kids - Báo cáo của em")
     window.geometry("660x660" if quota_lab else "660x560")
     window.minsize(420,320)

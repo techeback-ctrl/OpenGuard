@@ -3,6 +3,8 @@ import base64
 import hashlib
 import json
 import shutil
+import sys
+from pathlib import Path
 import subprocess
 import time
 from contextlib import ExitStack
@@ -23,6 +25,12 @@ def wait_until(check, timeout=12):
 
 
 def find_browser():
+    if sys.platform == "win32":
+        for root in ("C:/Program Files", "C:/Program Files (x86)"):
+            for path in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+                binary = Path(root) / path
+                if binary.is_file():
+                    return str(binary)
     return next((shutil.which(name) for name in ("google-chrome","chromium","chromium-browser")
                  if shutil.which(name)),None)
 
@@ -72,6 +80,11 @@ class Browser:
                 "--no-default-browser-check","--remote-debugging-address=127.0.0.1",
                 "--remote-debugging-port=0","--user-data-dir="+str(self.profile),
                 "--ignore-certificate-errors-spki-list="+certificate_spki(self.cert),"about:blank"]
+        if sys.platform == "win32":
+            args.remove("--no-sandbox")
+            if self.proxy_port is None:
+                args[-1:-1] = ["--proxy-server=http://127.0.0.1:1", "--disable-quic",
+                              "--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]
         if self.proxy_port is not None:
             args[-1:-1] = [f"--proxy-server=http://127.0.0.1:{self.proxy_port}",
                           "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",

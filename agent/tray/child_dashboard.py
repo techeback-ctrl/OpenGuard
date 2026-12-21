@@ -134,9 +134,9 @@ def run_dashboard(name, pid, stop, focus):
         clients = dashboard_clients(name, pid, lookup=live_pid)
         if clients.report.lookup(name) is None:
             raise PermissionError("service changed")
-        import tkinter as tk
+        from agent.tray.brand import application_window
 
-        root = tk.Tk()
+        root = application_window()
         root.withdraw()
         if not active(parent, stop):
             root.destroy()

@@ -18,8 +18,13 @@ SAMPLE_FIELDS = {"visible","locked","foreground","idle_sec","sampled_ns"}
 
 
 def valid_sample(value,now):
-    return (isinstance(value,dict) and set(value)==SAMPLE_FIELDS
-            and all(type(value[k]) is bool for k in ("visible","locked","foreground"))
+    if not isinstance(value, dict) or set(value) not in (SAMPLE_FIELDS, SAMPLE_FIELDS | {"foreground_pid"}):
+        return False
+    pid = value.get("foreground_pid")
+    if "foreground_pid" in value and (type(pid) is not int or not 0 < pid <= 0xffffffff
+            or not value["visible"] or value["locked"] or not value["foreground"] or value["idle_sec"] == 300):
+        return False
+    return (all(type(value[k]) is bool for k in ("visible","locked","foreground"))
             and type(value["idle_sec"]) is int and 0<=value["idle_sec"]<=300
             and type(value["sampled_ns"]) is int and value["sampled_ns"]>=0
             and 0<=now-value["sampled_ns"]<LEASE_NS)

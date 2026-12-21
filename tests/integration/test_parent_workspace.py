@@ -48,6 +48,25 @@ def test_preview_validates_scope_and_revision_without_publishing(lab, endpoint, 
     assert publish(lab, endpoint, device, proposed)[0] == 409
 
 
+def test_filtered_web_table_shows_its_own_top_ten(lab, endpoint, device, tmp_path, binary):
+    value = {**device, "policy_id":view(endpoint, device)[1]["policy"]["policy_id"]}
+    now = lab[1].clock()
+    rows = [event(value, now, "domain_query", f"class{i:02}.org") for i in range(11)]
+    rows.extend(event(value, now, "blocked_domain", "class10.org") for _ in range(3))
+    result = wire(endpoint, tmp_path).request("/events", device["access_token"], batch(rows))
+    assert result["accepted_count"] == 14
+    url = f"https://localhost:{endpoint[0]}/ui/parent/{device['child_id']}/reports/day"
+    with Browser(binary, tmp_path/"ranking", tmp_path/"certs"/"server.pem") as browser:
+        browser.visit(url, SESSION)
+        visible = "Array.from(document.querySelectorAll('[data-web-row]:not([hidden]) bdi'), e=>e.textContent)"
+        browser.value("document.querySelector('[data-web-filter=allowed]').click()")
+        assert browser.value(visible) == [f"class{i:02}.org" for i in range(10)]
+        browser.value("document.querySelector('[data-web-filter=blocked]').click()")
+        assert browser.value(visible) == ["class10.org"]
+        browser.value("document.querySelector('[data-web-filter=all]').click()")
+        assert len(browser.value(visible)) == 11 and browser.value(visible)[0] == "class10.org"
+
+
 def test_report_combines_rankings_without_truncating_the_opposite_count():
     zone = ZoneInfo("Asia/Ho_Chi_Minh")
     day = from_us(1, zone).date().isoformat()
@@ -99,8 +118,8 @@ def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_
     assert code == 200 and other["child_id"] == device["child_id"]
     assert publish(lab, endpoint, other, draft())[0] == 201
     today = local_day(lab[1].clock())
-    for target, seconds in ((device, 179), (other, 0)):
-        packet = heartbeat_packet(target, policy_version=1, quota_period=today, remaining_sec=seconds)
+    for target, seconds, status in ((device, 179, "idle"), (other, 0, "online")):
+        packet = heartbeat_packet(target, policy_version=1, quota_period=today, remaining_sec=seconds, status=status)
         assert heartbeat(endpoint, target, packet)[0] == 200
     with Browser(binary, tmp_path / "device-balance", tmp_path / "certs" / "server.pem") as browser:
         browser.mobile()
@@ -111,6 +130,7 @@ def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_
             browser.value(f"document.querySelector('#device-select').value='{target['device_id']}';"
                           "document.querySelector('#device-select').dispatchEvent(new Event('change'))")
             assert expected in browser.value(balance)
+            assert ("Tạm dừng" in browser.value(balance)) == (target is device)
             assert target["device_id"] in browser.value("document.querySelector('[data-target=history]').href")
         legacy = heartbeat_packet(other, policy_version=1, quota_period=today)
         assert heartbeat(endpoint, other, legacy)[0] == 200

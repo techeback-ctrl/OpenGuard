@@ -11,7 +11,7 @@ class WindowsUser {
     public static bool Elevated() { return false; }
     public void RequireStandard() {}
 }
-class BuildInfo { public const string Host = "openguard-server-openguard-lab.up.railway.app"; }
+class BuildInfo { public const string Host = "openguardkids.eback.vn"; }
 class CloudPackage {
     public const string Caption = "OpenGuard Kids";
     public static void Check() {}
