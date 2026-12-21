@@ -157,6 +157,7 @@ def check_browser(endpoint, device, tmp_path, report):
             assert browser.value("+document.querySelector('#app-duration').dataset.value") == report["app_duration_sec"]
             assert browser.value("+document.querySelector('#blocked-domain-count').dataset.value") == 1
             browser.value("document.querySelector('[data-web-filter=allowed]').click()")
+            browser.value("document.querySelector('[data-web-top]').click()")
             names = browser.value("Array.from(document.querySelectorAll('[data-web-row]:not([hidden]) bdi'), e=>e.textContent)")
             assert names == [row["subject"] for row in report["top_domains"]]
             browser.value("document.querySelector('[data-section=apps]').click()")

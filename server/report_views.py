@@ -148,7 +148,8 @@ def web_table(rows, zone):
     body = []
     for row in rows:
         allowed, blocked = row["allowed"], row["blocked"]
-        element = (f'<tr data-web-row data-allowed="{allowed}" data-blocked="{blocked}">'
+        element = (f'<tr data-web-row data-allowed="{allowed}" data-blocked="{blocked}" '
+                   f'data-seen="{row["last_seen"]}">'
                    f'<th scope="row"><bdi>{esc(row["subject"])}</bdi>'
                    f'<small>{esc(date_time(row["last_seen"], zone))}</small></th>'
                    f'<td class="web-allowed">{allowed}</td><td class="web-blocked">{blocked}</td></tr>')

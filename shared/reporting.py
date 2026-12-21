@@ -31,10 +31,9 @@ def top(values, field):
 
 
 def web_rows(domains, blocked, seen):
-    names = {row["subject"] for row in top(domains, "count") + top(blocked, "count")}
     return [{"subject": name, "allowed": domains.get(name, 0), "blocked": blocked.get(name, 0),
              "last_seen": seen[name]}
-            for name in sorted(names, key=lambda name: (-(domains.get(name, 0) + blocked.get(name, 0)), name))]
+            for name in sorted(seen, key=lambda name: (-seen[name], name))]
 
 
 def record_usage(usage, days, event, day):

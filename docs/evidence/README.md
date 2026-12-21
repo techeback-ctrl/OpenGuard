@@ -790,3 +790,28 @@ still open. Owner confirmed one active trace. Isolated synthetic 3011 payload fo
 an isolated real Edge network process passed the in-memory parser, not native
 event delivery. No independent acceptance or deployment. See prior receipt for
 the limitations of actual IPC tests.
+
+### T050/T062 T073/T080 T074/T081 · FR/AC-023, 027–028 · 2026-12-21 UTC+7
+
+Owner requests full web domain list, newest first, alternate sort and Top 10.
+Windows 11 22631, codex/web-report-recent from 043f286. No Railway deployment.
+Current authorized web report scope only, no change to activity fields, TTL,
+native Top 10 response, authorization, or recorded domains. In-page pagination
+uses 20 rows. Sorting uses latest event time, not upload time. The full web
+response size grows with distinct domains. Existing live refresh reloads the table.
+RED local HTTPS browser and aggregation tests returned 11 instead of 20 visible
+and 11 instead of 12 distinct rows. GREEN 16 passed. Microsoft Edge forced via
+test browser selector, 3 focused tests passed (including child week at 390 and
+parent day at 1280 with synthetic facebook.com and youtube.com subjects).
+Regression 91 passed in 108.38 s with existing test venv and process-only
+localhost IPv4 mapping, lab OpenSSL on PATH, OPENSSL_CONF=NUL, unique basetemp:
+
+    python -B -m pytest -q tests/unit/test_browser_dns.py tests/unit/test_dns_activity_scope.py tests/integration/test_activity_sources.py tests/integration/test_report_parity.py tests/integration/test_reports.py tests/integration/test_parent_workspace.py tests/integration/test_report_ui.py tests/integration/test_family_overview.py
+
+Prior comparison of two synthetic repeated DNS requests on 6acaee1 vs b6bf2d6:
+0 vs 2 publications in both allowed and restricted states. Single query 1 on both.
+Newer code retains unambiguous delayed events. Real Windows installer for 043f286,
+SHA256 bc0dbc5f3a7ca7af0025475ff6ff9bc705c721b932c3dd9d8f4cb8ae5ba89c3b,
+updated the lab, Service and Tray restarted. Owner confirmed device revoked or
+removed. Reauthorization required before actual Edge attribution can be assessed.
+Synthetic passes do not establish native attribution, T086 or independent acceptance.

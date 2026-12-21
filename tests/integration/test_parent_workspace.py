@@ -48,23 +48,39 @@ def test_preview_validates_scope_and_revision_without_publishing(lab, endpoint, 
     assert publish(lab, endpoint, device, proposed)[0] == 409
 
 
-def test_filtered_web_table_shows_its_own_top_ten(lab, endpoint, device, tmp_path, binary):
+def test_filtered_web_table_recent_pages_and_separate_top_ten(lab, endpoint, device, tmp_path, binary):
     value = {**device, "policy_id":view(endpoint, device)[1]["policy"]["policy_id"]}
     now = lab[1].clock()
-    rows = [event(value, now, "domain_query", f"class{i:02}.org") for i in range(11)]
+    rows = [event(value, now - 30 + i, "domain_query", f"class{i:02}.org") for i in range(23)]
     rows.extend(event(value, now, "blocked_domain", "class10.org") for _ in range(3))
     result = wire(endpoint, tmp_path).request("/events", device["access_token"], batch(rows))
-    assert result["accepted_count"] == 14
+    assert result["accepted_count"] == 26
     url = f"https://localhost:{endpoint[0]}/ui/parent/{device['child_id']}/reports/day"
     with Browser(binary, tmp_path/"ranking", tmp_path/"certs"/"server.pem") as browser:
         browser.visit(url, SESSION)
         visible = "Array.from(document.querySelectorAll('[data-web-row]:not([hidden]) bdi'), e=>e.textContent)"
+        browser.value("window.choose = v => {const s=document.querySelector('[data-web-sort]');"
+                      "s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}")
+        assert len(browser.value(visible)) == 20
+        assert browser.value(visible)[:2] == ["class10.org", "class22.org"]
+        browser.value("document.querySelector('[data-web-next]').click()")
+        assert browser.value(visible) == ["class02.org", "class01.org", "class00.org"]
+        browser.value("choose('oldest')")
+        assert browser.value(visible)[0] == "class00.org"
+        browser.value("choose('fewest')")
+        assert "class10.org" not in browser.value(visible)
+        browser.value("choose('most')")
+        assert browser.value(visible)[0] == "class10.org"
         browser.value("document.querySelector('[data-web-filter=allowed]').click()")
+        assert len(browser.value(visible)) == 20
+        browser.value("document.querySelector('[data-web-top]').click()")
         assert browser.value(visible) == [f"class{i:02}.org" for i in range(10)]
         browser.value("document.querySelector('[data-web-filter=blocked]').click()")
         assert browser.value(visible) == ["class10.org"]
+        browser.value("document.querySelector('[data-web-top]').click()")
         browser.value("document.querySelector('[data-web-filter=all]').click()")
-        assert len(browser.value(visible)) == 11 and browser.value(visible)[0] == "class10.org"
+        assert len(browser.value(visible)) == 20 and browser.value(visible)[0] == "class10.org"
+
 
 
 def test_report_combines_rankings_without_truncating_the_opposite_count():
@@ -74,8 +90,8 @@ def test_report_combines_rankings_without_truncating_the_opposite_count():
     rows += [{"subject": "games.test", "type": "blocked_domain", "ts": 2},
              {"subject": "games.test", "type": "domain_query", "ts": 3}]
     report = aggregate(rows, [day], zone, include_web=True)
-    assert len(report["web_rows"]) == 11 and len(report["top_domains"]) == 10
-    assert report["web_rows"][-1] == {"subject": "games.test", "allowed": 1, "blocked": 1, "last_seen": 3}
+    assert len(report["web_rows"]) == 12 and len(report["top_domains"]) == 10
+    assert report["web_rows"][0] == {"subject": "games.test", "allowed": 1, "blocked": 1, "last_seen": 3}
     assert "web_rows" not in aggregate(rows, [day], zone)
 
 
@@ -199,3 +215,32 @@ def test_schedule_review_cancel_publish_and_history(workspace, endpoint, device)
     browser.value("document.querySelector('[href=\"#v1\"]').click()")
     assert browser.value("!document.querySelector('#v1').hidden && document.querySelector('#v2').hidden")
     assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
+
+@pytest.mark.parametrize("role,width", [("parent", 1280), ("child", 390)])
+def test_web_latest_includes_single_visits_below_ranking(lab, endpoint, device, tmp_path, binary, role, width):
+    from test_report_ui import child_session, parent_path
+
+    child_session(lab, device)
+    value = {**device, "policy_id": view(endpoint, device)[1]["policy"]["policy_id"]}
+    now = lab[1].clock()
+    rows = [event(value, now - 100 + i, "domain_query", f"school{i:02}.org")
+            for i in range(12) for _ in range(2)]
+    rows.extend([event(value, now, "domain_query", "youtube.com"),
+                 event(value, now - 1, "domain_query", "facebook.com")])
+    result = wire(endpoint, tmp_path).request("/events", device["access_token"], batch(rows))
+    assert result["accepted_count"] == len(rows)
+    path, session = ((parent_path(device), SESSION) if role == "parent"
+                     else ("/ui/child/reports/week", CHILD_SESSION))
+    with Browser(binary, tmp_path/"recent", tmp_path/"certs"/"server.pem") as browser:
+        browser.call("Emulation.setDeviceMetricsOverride", width=width, height=844,
+                     deviceScaleFactor=1, mobile=width < 600)
+        browser.visit(f"https://localhost:{endpoint[0]}" + path, session)
+        visible = "Array.from(document.querySelectorAll('[data-web-row]:not([hidden]) bdi'), e=>e.textContent)"
+        browser.wait("document.querySelector('[data-web-sort]')")
+        assert browser.value(visible)[:2] == ["youtube.com", "facebook.com"]
+        assert len(browser.value(visible)) == 14
+        assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
+        browser.value("document.querySelector('[data-web-top]').click()")
+        assert browser.value(visible) == [f"school{i:02}.org" for i in range(10)]
+        browser.value("document.querySelector('[data-web-top]').click()")
+        assert browser.value(visible)[:2] == ["youtube.com", "facebook.com"]

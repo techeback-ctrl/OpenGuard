@@ -32,13 +32,29 @@ $workspace_css
 </div>
 <section class="panel" id="web" aria-labelledby="web-title">
   <h2 id="web-title">Trang web</h2>
-  <p class="muted">Top 10 tên miền theo số truy vấn được phép và top 10 theo số lần bị chặn. Chỉ tính truy vấn qua OpenGuard khi xác minh được tài khoản và phiên Windows. Truy vấn qua dịch vụ DNS dùng chung có thể không xuất hiện.</p>
+  <p class="muted">Mỗi dòng là một tên miền đã ghi nhận trong kỳ. Truy vấn DNS có thể đến từ hoạt động nền. OpenGuard chỉ tính truy vấn xác minh được trình duyệt, tài khoản và phiên Windows.</p>
   <div class="tabs web-filters" role="group" aria-label="Lọc theo kết quả DNS">
     <button type="button" data-web-filter="all" aria-pressed="true">Tất cả</button>
     <button type="button" data-web-filter="allowed" aria-pressed="false">Được phép</button>
     <button type="button" data-web-filter="blocked" aria-pressed="false">Bị chặn</button>
   </div>
+  <div class="web-tools">
+    <label>Sắp xếp
+      <select data-web-sort>
+        <option value="newest">Mới nhất</option>
+        <option value="oldest">Cũ nhất</option>
+        <option value="most">Nhiều lượt nhất</option>
+        <option value="fewest">Ít lượt nhất</option>
+      </select>
+    </label>
+    <button type="button" data-web-top aria-pressed="false">Top 10 theo lượt</button>
+  </div>
   $web
+  <div class="web-tools" data-web-pages hidden>
+    <button type="button" data-web-prev>Trang trước</button>
+    <span role="status" data-web-range></span>
+    <button type="button" data-web-next>Trang sau</button>
+  </div>
   <p class="muted" data-web-empty role="status"$web_empty>Chưa có tên miền phù hợp.</p>
 </section>
 <div class="two-col" id="apps">

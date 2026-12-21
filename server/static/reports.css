@@ -67,3 +67,10 @@ footer{max-width:1180px;margin:auto;padding:0 20px 24px;font-size:.78rem;color:#
 [data-report-view] [data-decision="grant"] button{background:#16736d;border-color:#16736d}
 section[data-report-view] #audit-content .tabs{margin-bottom:12px}
 @media(max-width:520px){[data-report-view] .request-actions{grid-template-columns:1fr}}
+
+.web-tools,.web-tools label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.web-tools{justify-content:space-between;margin-top:14px;font-size:.9rem}
+.web-tools :is(button,select){font:inherit;font-weight:600;border:1px solid #9bbab9;border-radius:8px;background:white;color:#12575c;padding:9px 12px}
+.web-tools button[aria-pressed=true]{background:#12575c;color:white}
+.web-tools select:focus-visible{outline:3px solid #de8a14;outline-offset:3px}
+@media(max-width:480px){[data-web-range]{width:100%;order:-1;text-align:center}}
