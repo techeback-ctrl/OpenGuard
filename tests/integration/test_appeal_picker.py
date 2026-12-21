@@ -28,9 +28,23 @@ def test_picker_and_parent_navigation_stay_out_of_child_requests(lab, endpoint, 
     assert 'data-work-link="requests" aria-current="page"' in parent
     assert '/ui/dashboard-assets/workspace.css' in parent
     assert "/choose-app" not in parent and "SHA-256" not in parent
-    assert 'data-decision="grant"' in parent and 'data-decision="deny"' in parent
+    assert 'data-decision="grant"' not in parent and 'data-decision="deny"' in parent
+    assert "Cần gửi lại từ thiết bị" in parent and "Đang chờ phụ huynh" not in parent
+    assert "Giữ chặn" in parent and "mở lại ứng dụng" in parent
     code, _, child = read_page(endpoint, "/ui/child/requests", CHILD_SESSION)
     assert code == 200 and "study.exe" in child
+    assert "Cần gửi lại từ thiết bị" in child and "Đang chờ phụ huynh" not in child
+    assert all(item not in child for item in ("workspace.css", "workspace-rail", "/choose-app", "data-decision="))
+
+
+def test_existing_policy_still_allows_app_approval_without_attachment(lab, endpoint, device):
+    data = payload(device, "mistaken_block", "app", "game.exe")
+    assert create(lab, endpoint, data)[0] == 200
+    code, _, parent = read_page(endpoint, "/ui/parent/requests", SESSION)
+    assert code == 200 and 'data-decision="grant"' in parent
+    assert "Cần gửi lại từ thiết bị" not in parent
+    code, _, child = read_page(endpoint, "/ui/child/requests", CHILD_SESSION)
+    assert code == 200 and "Đang chờ phụ huynh" in child
     assert all(item not in child for item in ("workspace.css", "workspace-rail", "/choose-app", "data-decision="))
 
 

@@ -118,7 +118,8 @@ class Requests:
                     return 403, None
                 if identity is None:
                     return (401 if role=="device" else 403),None
-                values,truncated=recent(db,self.key,role,identity,now,MAX_LIST,page)
+                values,truncated=recent(db,self.key,role,identity,now,MAX_LIST,page,
+                                        html_policies=self.editor.policies if html and self.editor else None)
                 devices=devices_for_child(db,identity,now) if role=="child" else []
                 model={"requests":values,"devices":devices,"truncated":truncated,"page":page,"server_time_utc":now}
                 if html and role in ("parent", "child"):

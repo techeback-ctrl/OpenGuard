@@ -42,6 +42,8 @@ def parent_actions(row,csrf):
     ident=esc(row["request_id"])
     forms=[]
     for action,label in (("grant","Chấp thuận"),("deny","Từ chối")):
+        if action == "grant" and row.get("needs_resubmission"):
+            continue
         if row.get("subject_type") == "app":
             label = "Cho phép ứng dụng" if action == "grant" else "Giữ chặn"
         version=row["current_version"] if action=="grant" and row["kind"]=="mistaken_block" else ""
@@ -70,6 +72,12 @@ def request_card(row,parent,csrf,names=None):
     title="Xin thêm giờ" if row["kind"]=="extra_time" else "Báo chặn nhầm · "+row["subject"]
     effect=row["effect"]
     status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
+    label = STATUS[row["status"]]
+    if row.get("needs_resubmission"):
+        label = "Cần gửi lại từ thiết bị"
+        status = ("Thiết bị chưa xác minh được tệp. Chọn Giữ chặn để đóng yêu cầu cũ, "
+                  "sau đó nhờ trẻ mở lại ứng dụng và gửi yêu cầu từ thông báo chặn."
+                  if parent else "Nhờ bố mẹ đóng yêu cầu cũ, sau đó mở lại ứng dụng và gửi từ thông báo chặn.")
     if effect and effect["type"] == "add15":
         title += f' · Đã duyệt {effect.get("minutes", 15)} phút'
     if effect and effect["type"]=="policy":
@@ -79,7 +87,7 @@ def request_card(row,parent,csrf,names=None):
     buttons=parent_actions(row,csrf) if parent and row["status"]=="pending" else ""
     return (f'<article class="panel request-card" id="request-{esc(row["request_id"])}" data-request-id="{esc(row["request_id"])}" '
             f'data-status="{esc(row["status"])}" data-effect="{esc(effect["status"] if effect else "none")}">'
-            f'<h2>{esc(title)}</h2><p class="status">{STATUS[row["status"]]}</p>'
+            f'<h2>{esc(title)}</h2><p class="status">{esc(label)}</p>'
             f'<p class="identifier">Hồ sơ {esc(row["child_id"])} · Thiết bị {esc(names.get(row["device_id"], row["device_id"]))}</p>'
             f'<p>{esc(status)}</p><p class="muted">Gửi: {esc(created)} · Phản hồi: {esc(decided)}</p>{buttons}</article>')
 

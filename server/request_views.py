@@ -97,7 +97,23 @@ def matches_creation(row,data,child,key):
                          {"type":data["subject_type"],"value":data["subject"]}))
 
 
-def recent(db,key,role,identity,now,limit,page=1):
+def mark_missing_identity(db, key, rows, views, policies):
+    # Only enrich scoped HTML. Never expose stored hashes or change the API receipt.
+    rules = {}
+    for row, view in zip(rows, views):
+        if view["status"] != "pending" or view["subject_type"] != "app":
+            continue
+        if subject_value(row, key).get("sha256"):
+            continue
+        scope = (view["device_id"], view["child_id"], view["current_version"])
+        if scope not in rules:
+            policy = policies.read_revision(db, *scope) if scope[2] else None
+            rules[scope] = {r["name"].casefold() for r in (policy or {}).get("app_rules", [])}
+        if view["subject"].casefold() not in rules[scope]:
+            view["needs_resubmission"] = True
+
+
+def recent(db,key,role,identity,now,limit,page=1,*,html_policies=None):
     scope = "r.child_id=?" if role=="child" else "r.child_id IN (SELECT id FROM child WHERE parent_id=?)"
     if role=="device":
         scope = "r.device_id=?"
@@ -105,7 +121,10 @@ def recent(db,key,role,identity,now,limit,page=1):
     rows = db.execute(SELECT+" WHERE "+scope+""" AND r.requested_at>? AND r.requested_at<=?
         ORDER BY r.requested_at DESC,r.id LIMIT ? OFFSET ?""",
                       (identity,now-RETENTION_US,now,limit+1,(page-1)*limit)).fetchall()
-    return [public_view(db,row,key,now) for row in rows[:limit]],len(rows)>limit
+    views = [public_view(db,row,key,now) for row in rows[:limit]]
+    if html_policies is not None and role in ("parent", "child"):
+        mark_missing_identity(db, key, rows, views, html_policies)
+    return views, len(rows)>limit
 
 
 def request_key(events):
