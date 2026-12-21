@@ -1,5 +1,41 @@
 # Parent Dashboard integration — implementation receipt
 
+<a id="child-profile-list"></a>
+
+## 21/12/2026 · Quản lý máy theo từng hồ sơ trẻ
+
+P2/P4 · T010/T021 (FR/AC-009), T011/T022 (FR/AC-041), T013/T024 (FR/AC-037), T061/T069 (FR/AC-043). Nhánh `codex/child-profile-list` từ `2888f30de63ae2da601e647b87ce66a077d52f36`. [Mã và kiểm thử ffabad6](https://github.com/techeback-ctrl/OpenGuard/commit/ffabad69ca35aed88d42d4198f5478bdcc4bc9b7).
+
+- Khi vào Hồ sơ trẻ lần đầu, mở hồ sơ đầu tiên có máy chờ ghép. Nếu không có máy chờ thì mở hồ sơ đầu tiên. Liên kết từ một máy mở đúng hồ sơ của máy đó. Mỗi nhóm đóng mở độc lập. Máy đã thu hồi nằm trong nhóm riêng và không tính vào tổng máy đã ghép. Tên hồ sơ trùng nhau có mã rút gọn để phân biệt.
+- Nút **Thêm thiết bị** nằm trên từng hồ sơ. Có thể lưu tên rồi chọn **Để sau**. Khi cấp mã, giữ mã hồ sơ đầy đủ và yêu cầu xác nhận đồng ý. Đồng hồ đếm ngược từ lúc gửi yêu cầu, máy chủ vẫn kiểm tra thời hạn 10 phút và chỉ cho dùng mã một lần. Đồng bộ nền giữ nhóm đang mở, vị trí nhập và bản nháp. Khi tạm dừng phiên, web xóa cả các hàng trong danh sách đã tách khỏi trang.
+- **⋯** chứa các thao tác theo quyền của hồ sơ hoặc máy. Đóng menu sẽ bỏ xác nhận thu hồi. Không đổi API, cơ sở dữ liệu, Windows Agent hay quyền truy cập. Giữ các điều kiện Q4-B/C, M03 và M12.
+
+### Kiểm thử cục bộ
+
+Chạy ngày 21/12/2026 từ 18 giờ 35 đến 18 giờ 46 UTC+7 trên macOS 26.6 (25G72) arm64, Python 3.15.2, pytest 9.2.0, Chrome 159.0.8154.108 và SQLite 3.54.1. Máy chủ HTTPS trên loopback, hồ sơ trình duyệt riêng, dữ liệu gia đình và thao tác đồng ý giả lập.
+
+1. Ba ca RED ban đầu phát hiện thiếu nút mở nhóm và menu. Các ca bổ sung tái hiện nút thu hồi bị khuất, tên máy chưa bấm được và danh sách còn giữ hàng sau khi mất mạng. Kiểm tra bước đồng ý cũng phát hiện việc ẩn mã hồ sơ khi tên không trùng. Đã giữ mã đầy đủ ở bước này. Cả [8 ca mới](../../../tests/integration/test_profile_list.py) đạt trong lượt cuối.
+2. API và tích hợp đạt **155** trong 76,05 giây. Nhóm web đạt **58**, bỏ qua **1** trong 168,17 giây. Sau các sửa đổi cuối, nhóm ghép nối, quyền sở hữu, phiên, thu hồi và Hồ sơ trẻ đạt **76/76** trong 66,81 giây. Đối chiếu danh sách ca bằng `pytest --collect-only` cho **241 ca riêng biệt đạt và 1 bỏ qua**. [Ca báo cáo Windows](../../../tests/integration/test_windows_report_flow.py#L169) cần phòng lab Windows tương tác.
+3. Kiểm tra bố cục bổ sung bằng script tạm đạt trong 4,82 giây, tính riêng. Dữ liệu gồm 3 trẻ, 4 máy đã ghép, 1 máy chờ và 1 máy đã thu hồi. Đã kiểm tra vùng bấm và tràn ngang ở bề rộng 320, 390, 540, 650, 768, 920, 1.024 và 1.366 px. Thử riêng tên dài 40 ký tự ở 6 bề rộng. Cú pháp JavaScript, giới hạn 500/40 và `git diff --check` đạt.
+
+| Tóm tắt pytest | SHA-256 |
+|---|---|
+| API và tích hợp | `c331dfb6524d3adb5d14141c92288ed4a9024e223f05a37dace11152cfd167d6` |
+| Web | `77428276412077bdbb95faf12b05d50bb1f80472b549e3065128c7e86e50c0f1` |
+| Nhóm kiểm tra cuối | `d9221e6cd54bd4cd2090713c833f3f2ccd84d55e85a1389a03c14c9f78741760` |
+| Bố cục bổ sung | `732760a7870e440c27b01f7050cbc0b59de973d60de25370705d56e61b9cd4fe` |
+
+Chạy lại 242 ca của đợt kiểm tra này bằng zsh với Chrome trong PATH.
+
+```sh
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs \
+  tests/integration/test_{dashboard,dashboard_commands,dashboard_editor,dashboard_policy,dashboard_reports,heartbeat,ownership,parent_auth,pairing_identity,named_devices,device_revocation,device_report_tabs,requests,requests_browser,requests_auth_browser,appeal_picker,app_appeal_flow,reports,report_parity}.py \
+  tests/integration/test_{profile_list,dashboard_countdown,dashboard_live,dashboard_session,dashboard_browser,named_device_browser,pairing_labels,parent_auth_browser,parent_workspace,family_overview,windows_report_flow}.py \
+  tests/integration/test_enrollment.py
+```
+
+Phạm vi được duyệt dừng ở `main`. Không chạy CI hoặc triển khai Railway. Chưa nghiệm thu trên Windows hoặc qua đánh giá độc lập. Giữ nguyên các điều kiện nghiệm thu của dự án.
+
 <a id="compact-family"></a>
 
 ## 21/12/2026 · Danh sách máy thu gọn và thời gian còn lại

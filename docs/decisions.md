@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Quản lý máy theo từng hồ sơ trẻ
+
+Chủ dự án duyệt mẫu danh sách theo trẻ, ưu tiên quản lý thiết bị của từng trẻ và thu gọn thao tác ít dùng. Giữ luồng đặt tên máy trước khi tạo mã ghép nối. Chủ dự án chỉ cho phép merge vào `main`, chưa triển khai Railway. Giữ nguyên quy định xác nhận đồng ý, quyền sở hữu và thời hạn mã ghép nối.
+
 ### 21/12/2026 · Thu gọn danh sách máy trên Tổng quan
 
 Chủ dự án yêu cầu mặc định thu gọn thiết bị của từng trẻ, hiển thị số máy trực tuyến và ngoại tuyến, cho xem thời gian còn lại của từng máy khi mở nhóm. Phạm vi lần này là merge vào main, chưa triển khai Railway. Giữ nguyên nguồn thời gian của Agent và cách Server xác định máy trực tuyến.

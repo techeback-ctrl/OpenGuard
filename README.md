@@ -10,7 +10,9 @@ Khi đang xem, trang cập nhật dữ liệu ở nền. Sau khi đổi thẻ ho
 
 ### Đặt tên và ghép thiết bị
 
-Vào [Hồ sơ trẻ](https://openguardkids.eback.vn/ui/parent#profiles), chọn **Thêm thiết bị** trong đúng hồ sơ, nhập tên dễ nhớ rồi lưu. Chọn **Tạo mã ghép nối** sau khi xác nhận đồng ý. Có thể tiếp tục sau tại mục **Chờ ghép nối**. Với máy đã ghép, chọn **Đặt tên** hoặc **Đổi tên** ngay trên Tổng quan. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).
+Trong **Hồ sơ trẻ**, mỗi trẻ có một danh sách máy riêng. Nhấn tên trẻ để mở hoặc thu gọn danh sách. Trang ưu tiên mở hồ sơ có máy chờ ghép nối. Chọn tên máy đã ghép để xem chi tiết. Mở **⋯** bên cạnh tên trẻ hoặc tên máy để đổi tên, xem thông tin hoặc thực hiện các thao tác khác.
+
+Chọn **Thêm thiết bị** ở đúng hồ sơ, đặt tên máy rồi chọn **Lưu và tiếp tục**. Kiểm tra tên máy và mã hồ sơ, xác nhận đồng ý rồi chọn **Tạo mã ghép nối**. Mã dùng một lần, có hiệu lực 10 phút. Nếu chưa có máy bên cạnh, chọn **Để sau**. Khi sẵn sàng, chọn **Tạo mã** ở dòng máy đang chờ. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).
 
 ### Cửa sổ Trạng thái trên Windows
 
