@@ -1,5 +1,9 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T054/T062, T061/T069 · FR/AC-003, 043.** [Menu phụ huynh](../../server/workspace.py) và [hiển thị yêu cầu](../../server/static/workspace.js) → [kiểm tra Chrome](../../tests/integration/test_family_overview.py) và [phân quyền trang yêu cầu](../../tests/integration/test_appeal_picker.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#parent-navigation).
+
+**21/12/2026 · T010/T021, T011/T022, T013/T024, T061/T069 · FR/AC-009, 041, 037, 043.** [Danh sách theo trẻ](../../server/static/profiles.js) và [ghép máy đã đặt tên](../../server/static/device_setup.js) → [kiểm thử trên Chrome](../../tests/integration/test_profile_list.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#child-profile-list). Giữ nguyên phạm vi quyền và các điều kiện nghiệm thu.
+
 **21/12/2026 · T054/T062, T061/T069, T073/T080, T075/T082, T077/T084 · FR/AC-003, 043, 027, 029, 034.** [Tổng quan gia đình](../../server/static/family.js) và [cập nhật tại chỗ](../../server/static/live_views.js) → [kiểm thử Chrome](../../tests/integration/test_family_overview.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#family-overview-live). Giữ các gate đang mở.
 
 **21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.

@@ -66,6 +66,7 @@ def register_dashboard_assets(app):
                  "policy_delivery.js":"application/javascript",
                  "workspace.css":"text/css","workspace.js":"application/javascript",
                  "family.css":"text/css","family.js":"application/javascript",
+                 "profiles.css":"text/css","profiles.js":"application/javascript",
                  "week.js":"application/javascript","policy_review.js":"application/javascript",
                  "command_dashboard.js":"application/javascript",
                  "requests.js":"application/javascript","dashboard_live.js":"application/javascript",

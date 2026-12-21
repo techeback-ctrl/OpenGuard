@@ -28,7 +28,7 @@ def register_command_dashboard(app,commands):
         if code!=200:
             return reply(status=code)
         template = Template((ROOT/"templates"/"command_dashboard.html").read_text(encoding="utf-8"))
-        nav = rail("overview", device=device_id, requests=getattr(app.state, "child_requests_enabled", False),
+        nav = rail("overview", device=device_id,
                    policy=hasattr(app.state, "policy_delivery"), reports=hasattr(app.state, "child_web"))
         name = page_names(commands.enrollment, session).get(device_id, fallback(device_id))
         return HTMLResponse(template.substitute(device=esc(device_id), device_name=esc(name), rail=nav,
