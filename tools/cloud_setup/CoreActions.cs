@@ -98,6 +98,7 @@ internal static class CoreActions {
         WriteProtected(certs, "ca.pem", "ca.pem");
         WriteProtected(certs, "server.pem", "server.pem");
         WriteProtected(Stage, "core.pyz", "core.pyz");
+        WriteProtected(Stage, "DnsRoute.exe", "DnsRoute.exe");
         RuntimePack.Prepare(Path.Combine(Stage, "python"));
     }
 
@@ -121,7 +122,7 @@ internal static class CoreActions {
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
             "Máy chủ: " + BuildInfo.Host + "\n" +
             "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
-            "Dịch vụ chạy với quyền LocalSystem. Không thay DNS hoặc tường lửa. " +
+            "Dịch vụ chạy với quyền LocalSystem. DNS Windows qua OpenGuard khi quản lý, tự gỡ quy tắc khi dừng. " +
             "Ghép nối cần mã một lần và xác nhận riêng. Gỡ cài đặt sẽ xóa dữ liệu cục bộ.";
     }
 

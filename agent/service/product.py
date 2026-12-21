@@ -103,6 +103,9 @@ class ProductRuntime:
                          policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None,
                          dns_ready=runtime.dns is not None and runtime.dns.endpoint is not None
                          and getattr(runtime.dns, "healthy", True) and view["mode"] != "safe_stop")
+            route = getattr(runtime.dns, "route", None)
+            if route is not None:
+                model["dns_routed"] = model["dns_ready"] and route.ready
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"
         return model

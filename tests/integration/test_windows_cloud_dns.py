@@ -60,3 +60,85 @@ def test_use_saved_resolver_only_while_local_redirect_owned(monkeypatch):
     proxy.release_resolver()
     with pytest.raises(ValueError):
         proxy.active_resolver()
+
+def test_slow_upstream_does_not_delay_blocked_names(monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from agent.dns import windows
+    from agent.dns.listener import _listeners
+    from agent.dns.wire import exchange
+    entered, release = threading.Event(), threading.Event()
+    state = DomainState(2, "restricted", ())
+
+    def upstream(name, qtype, endpoint=None):
+        entered.set()
+        release.wait(3)
+        return DNSRecord.question(name).reply()
+
+    monkeypatch.setattr(windows, "resolve_windows", upstream)
+    proxy = windows.WindowsProxy(lambda: state)
+    with ThreadPoolExecutor(2) as pool, _listeners(proxy.handle, "127.0.0.1", 0, concurrent=True) as pair:
+        pending = pool.submit(exchange, DNSRecord.question("mit.edu"), pair.endpoint)
+        try:
+            assert entered.wait(1)
+            denied = exchange(DNSRecord.question("www.youtube.com"), pair.endpoint)
+            assert denied.header.rcode == RCODE.REFUSED
+            state = DomainState(3, "restricted", (("mit.edu", True, "block"),))
+        finally:
+            release.set()
+        assert pending.result().header.rcode == RCODE.SERVFAIL
+
+
+def test_chat_requests_during_quota_lock(monkeypatch):
+    from agent.dns import windows
+    from dnslib import CNAME
+    state = DomainState(2, "restricted", (), "quota_exhausted")
+    proxy = windows.WindowsProxy(lambda: state)
+    alias = "auth.openai.com.cdn.cloudflare.net"
+
+    def upstream(name, qtype, endpoint=None):
+        reply = DNSRecord.question(name).reply()
+        if name == "auth.openai.com":
+            reply.add_answer(RR(name, QTYPE.CNAME, ttl=30, rdata=CNAME(alias)))
+            name = alias
+        reply.add_answer(RR(name, QTYPE.A, ttl=30, rdata=A("192.0.2.3")))
+        return reply
+
+    monkeypatch.setattr(windows, "resolve_windows", upstream)
+    def ask(name):
+        return DNSRecord.parse(proxy.handle(DNSRecord.question(name).pack())).header.rcode
+
+    for name in ("chatgpt.com", "ws.chatgpt.com", "auth.openai.com", "cdn.oaistatic.com",
+                 "files.oaiusercontent.com", "challenges.cloudflare.com", "api.openai.com"):
+        assert ask(name) == RCODE.NOERROR
+    for name in ("youtube.com", "chatgpt.com.example.net", "fakeopenai.com", alias, "other.cloudflare.com"):
+        assert ask(name) == RCODE.REFUSED
+    state = DomainState(3, "restricted", (("openai.com", True, "block"),))
+    assert ask("api.openai.com") == RCODE.REFUSED
+
+
+def test_exception_cname_chain_scoped_to_original_question(monkeypatch):
+    from agent.dns import windows
+    from dnslib import CNAME
+    rules = (("family.test", False, "allow"),)
+    state = DomainState(1, "restricted", rules, "quota_exhausted")
+    proxy = windows.WindowsProxy(lambda: state)
+
+    def upstream(name, qtype, endpoint=None):
+        reply = DNSRecord.question(name).reply()
+        for alias in ("edge.example.net", "pool.example.net"):
+            reply.add_answer(RR(name, QTYPE.CNAME, ttl=30, rdata=CNAME(alias)))
+            name = alias
+        reply.add_answer(RR(name, QTYPE.A, ttl=30, rdata=A("192.0.2.3")))
+        return reply
+
+    monkeypatch.setattr(windows, "resolve_windows", upstream)
+    def ask(name):
+        return DNSRecord.parse(proxy.handle(DNSRecord.question(name).pack())).header.rcode
+
+    for name in ("web.mit.edu", "school.edu.vn", "family.test"):
+        assert ask(name) == RCODE.NOERROR
+    for name in ("edu.example.net", "sub.family.test", "edge.example.net", "pool.example.net"):
+        assert ask(name) == RCODE.REFUSED
+    state = DomainState(2, "restricted", rules + (("pool.example.net", False, "block"),))
+    assert ask("web.mit.edu") == RCODE.SERVFAIL

@@ -110,6 +110,10 @@ internal static class ServiceRemoval {
         } finally { CloseServiceHandle(manager); }
         if (Installed(root).Length != 0)
             throw new SetupIssue("Thư mục Core vẫn được một dịch vụ sử dụng. Chưa xóa tệp.");
+        if (files && File.Exists(Path.Combine(root, "Installer", "DnsRoute.exe"))) {
+            var id = Guid.ParseExact(name.Substring(CloudPackage.ServicePrefix.Length), "N");
+            using (var dns = new DnsCommands(id)) dns.Restore();
+        }
         if (files) RemovalFiles.Core(root);
     }
 }

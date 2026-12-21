@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 20/12/2026 · Vòng đời cửa sổ Trạng thái trên Windows
+
+Owner yêu cầu giữ nút X thu về khay, bỏ tự bật cửa sổ và duy trì quản lý khi biểu tượng bị che. Áp dụng cho T007/T018, T009/T020 và T086. Trạng thái mở, thu nhỏ bằng nút – hoặc đã thu về khay mà Explorer vẫn xác nhận mục OpenGuard đều duy trì phiên sau thông báo ban đầu. Khôi phục mục khay không được kích hoạt cửa sổ. Thông báo chặn dùng thông báo Windows và nội dung trong Trạng thái. Giữ F5 nếu mọi dấu hiệu đều mất, giữ quyền thoát và gỡ của quản trị viên. Không coi riêng tiến trình còn sống là bằng chứng người dùng đã nhận thông báo. Chưa nghiệm thu độc lập.
+
 > **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. Thay yêu cầu hai phiên bản Windows và hai máy LAN cho T086–T087. Giữ nguyên các điều kiện an toàn, phê duyệt deploy và phát hành. Các quyết định cũ được lưu theo thời điểm.
 
 ## L01 · Quyền khởi tạo kho một lần ngày 13-12-2026

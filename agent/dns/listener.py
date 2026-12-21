@@ -38,6 +38,24 @@ class TcpHandler(socketserver.BaseRequestHandler):
 
 
 class ExclusiveBind:
+    def process_request(self, request, client_address):
+        pool = getattr(self, "request_pool", None)
+        if pool is None:
+            return super().process_request(request, client_address)
+        if not self.capacity.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        pool.submit(self._serve_one, request, client_address)
+
+    def _serve_one(self, request, client_address):
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.handle_error(request, client_address)
+            self.shutdown_request(request)
+        finally:
+            self.capacity.release()
+
     def server_bind(self):
         if self.address_family==socket.AF_INET6:
             self.socket.setsockopt(socket.IPPROTO_IPV6,socket.IPV6_V6ONLY,1)
@@ -202,8 +220,13 @@ def bound_listeners(resolve,*,host="127.0.0.1",port=0,client_lab=False):
 
 
 @contextmanager
-def _listeners(resolve, host, port):
-    with _socket_pair(host,port) as (tcp,udp):
+def _listeners(resolve, host, port, *, concurrent=False):
+    from concurrent.futures import ThreadPoolExecutor
+    with _socket_pair(host,port) as (tcp,udp), ExitStack() as workers:
+        if concurrent:
+            for server in (tcp, udp):
+                server.request_pool = workers.enter_context(ThreadPoolExecutor(4))
+                server.capacity = threading.BoundedSemaphore(8)
         pair = ListenerPair(tcp,udp,resolve)
         try:
             pair.start()

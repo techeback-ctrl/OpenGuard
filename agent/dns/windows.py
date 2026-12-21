@@ -1,4 +1,4 @@
-"""Windows Cloud Core DNS listener. Never edit NIC settings or attribute loopback traffic."""
+"""Cloud Core listener. Routing requires a separately authorized local adapter."""
 import ctypes
 import ipaddress
 import sys
@@ -13,8 +13,18 @@ from agent.dns.proxy import DnsProxy
 from agent.dns.service import DnsService
 from agent.dns.wire import _exchange, clean_query, exchange
 from agent.policy.domain_rules import lock_exception
-from shared.domain_categories import classify, DEFAULT_BLOCK
+from shared.domain_categories import classify, DEFAULT_BLOCK, matches
 from shared.lab_address import cloud_host
+
+# Owner-approved Cloud exception. Keep third-party authentication hosts exact.
+CHAT_DOMAINS = ("chatgpt.com", "openai.com", "oaistatic.com", "oaiusercontent.com", "oaistatsig.com")
+CHAT_HOSTS = {"challenges.cloudflare.com", "cdn.openaimerge.com", "cdn.workos.com",
+              "forwarder.workos.com", "frontend-apps-multi-region.workos.com", "images.workoscdn.com",
+              "setup.workos.com", "workos.imgix.net"}
+
+
+def chat_host(name):
+    return name in CHAT_HOSTS or any(matches(name, base) for base in CHAT_DOMAINS)
 
 
 class _FirstServer(ctypes.Structure):
@@ -47,7 +57,10 @@ def windows_resolver():
 def resolve_windows(name, qtype, endpoint=None):
     endpoint = endpoint or windows_resolver()
     query = clean_query(name, qtype)
-    reply = _exchange(query, endpoint, False)
+    try:
+        reply = _exchange(query, endpoint, False)
+    except TimeoutError:
+        reply = _exchange(clean_query(name, qtype), endpoint, False)
     if reply.header.tc:
         reply = _exchange(query, endpoint, True)
     if reply.header.tc:
@@ -70,8 +83,9 @@ class WindowsProxy(DnsProxy):
 
     def release_resolver(self):
         with self.lock:
-            self._saved = None
-            self.cache.clear()
+            if self._saved is not None:
+                self._saved = None
+                self.cache.clear()
 
     def active_resolver(self):
         return self._saved or windows_resolver()
@@ -82,6 +96,8 @@ class WindowsProxy(DnsProxy):
         if state.mode == "safe_stop":
             return "safe_stop"
         decision = lock_exception(name, state)
+        if not decision and chat_host(name):
+            return "allow_chat"
         if state.mode == "restricted":
             return decision or "block_lock"
         if decision:
@@ -91,6 +107,27 @@ class WindowsProxy(DnsProxy):
     def resolve(self, name, qtype):
         return resolve_windows(name, qtype, self._saved)
 
+    def permits_alias(self, origin, alias, state):
+        allowed = {"allow_chat", "allow_education", "allow_parent", "safety"}
+        if self.decision(origin, state) in allowed and self.decision(alias, state) == "block_lock":
+            # Only a validated CNAME chain in this response. No standalone CDN exemption.
+            return True
+        return super().permits_alias(origin, alias, state)
+
+    def _forward(self, query, name, state):
+        # DnsProxy.handle owns one cache lock. Do not serialize unrelated lookups
+        # behind an upstream timeout. _answer rechecks policy before publication.
+        endpoint = self._saved
+        self.lock.release()
+        try:
+            response = super()._forward(query, name, state)
+        finally:
+            self.lock.acquire()
+        if self._saved != endpoint:
+            raise ValueError("resolver changed")
+        self.cache.scope(state)
+        return response
+
 
 class WindowsDns(DnsService):
     """A port collision must not take down policy sync, tray IPC or the quota worker."""
@@ -99,6 +136,7 @@ class WindowsDns(DnsService):
         self.endpoint, self.endpoints = None, ()
         self.healthy = False
         self.lock = threading.Lock()
+        self.route = None
 
     def probe(self):
         try:
@@ -118,9 +156,12 @@ class WindowsDns(DnsService):
             return self._resolve(wire, tcp, stop)
 
         with ExitStack() as stack:
-            pairs = [stack.enter_context(_listeners(resolve, host, 53)) for host in ("127.0.0.1", "::1")]
+            pairs = [stack.enter_context(_listeners(resolve, host, 53, concurrent=True))
+                     for host in ("127.0.0.1", "::1")]
             self.endpoints = tuple(pair.endpoint for pair in pairs)
             self.endpoint = self.endpoints[0]
+            if self.route is not None:
+                stack.callback(self.route.close)
             check_at = 0
             while not stop.is_set():
                 for pair in pairs:
@@ -130,6 +171,8 @@ class WindowsDns(DnsService):
                     check_at = time.monotonic() + 10
                     ready.set()
                 self.proxy.refresh()
+                if self.route is not None:
+                    self.route.update(self.healthy and not stop.is_set())
                 stop.wait(0.25)
 
     def run(self, stop, ready):

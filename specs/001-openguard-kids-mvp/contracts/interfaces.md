@@ -118,7 +118,7 @@ Trước lần xóa đầu tiên khi gỡ hoặc hoàn tác, kiểm tra thuộc 
 
 NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Mỗi lần mở Status UI Lab, hiển thị một thông báo trong cửa sổ chính trước phần ghép nối. Nêu điều kiện ghi nhận, dữ liệu hoạt động mẫu, nơi xem báo cáo và gửi yêu cầu. Không mở hộp thoại chặn tương tác, thay đổi đồng ý hoặc ghi sự kiện. Việc mở cửa sổ không xác nhận Core đã khởi động, có kết nối hay đã áp dụng hạn chế.
 
-Giữ thông báo khi chưa có IPC, khi ẩn mẫu ghép nối, khi mở lại Góc của em và khi mất biểu tượng. Chỉ báo dịch vụ đã khởi động khi phản hồi hợp lệ cho biết máy đã ghép và Core đang chạy. Khi không còn xác nhận, trở lại thông báo mở cửa sổ. Trước và sau mỗi lần lấy mẫu, nếu nội dung thông báo chưa hiện đủ trong bố cục hoặc không xác minh được, xử lý như mất hiển thị. Mọi điều kiện biểu tượng, phiên, chính sách và ACL trước đây vẫn áp dụng. Chưa thể suy ra người dùng thực sự nhìn thấy thông báo từ kích thước cửa sổ.
+Giữ thông báo khi chưa có IPC, khi ẩn mẫu ghép nối, khi mở lại Góc của em và khi mất biểu tượng. Chỉ báo dịch vụ đã khởi động khi phản hồi hợp lệ cho biết máy đã ghép và Core đang chạy. Kiểm tra hiển thị trước và sau mỗi lần lấy mẫu theo trạng thái cửa sổ bên dưới. Giữ điều kiện về phiên, chính sách và ACL. Kích thước cửa sổ chưa chứng minh người dùng đã đọc thông báo.
 
 ## Báo cáo riêng từng thiết bị trên Dashboard
 
@@ -136,9 +136,9 @@ Khi mở trình cài mà Tcl/Tk thiếu hoặc lỗi, báo cách khắc phục b
 
 ## Kiểm tra hiển thị trước khi lấy mẫu
 
-I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Trong Status UI Lab, đăng ký biểu tượng hoặc thấy tiến trình Explorer chưa đủ để cấp quyền. Trước và sau khi đọc phiên, kiểm tra biểu tượng của chính cửa sổ trên thanh tác vụ. Nếu không xác nhận được, không đọc thêm foreground hay thời gian nhàn rỗi và thay mẫu bằng trạng thái không hiển thị. Không lưu tọa độ, định danh cửa sổ ngoài hay hình ảnh. Cửa sổ Trạng thái, tài khoản và các điều kiện quản lý hiện có vẫn bắt buộc.
+I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Khi mở, Trạng thái phải hiện đủ thông báo. Sau khi thông báo đã hiện, nút – giữ cửa sổ trên thanh tác vụ. Nút X chỉ thu về khay khi xác nhận được mục OpenGuard. Khi cửa sổ đã ẩn, kiểm tra đúng Explorer và mục khay của ứng dụng bằng NIM_MODIFY. Không phụ thuộc vị trí biểu tượng hay việc mở menu ^. Không lưu tọa độ, định danh cửa sổ ngoài hay hình ảnh.
 
-Khi mất dấu biểu tượng, báo dừng trên giao diện, chỉ thử khôi phục công khai có giới hạn. Không cho thông báo Explorer khởi động lại gây vòng lặp. Hết lượt mà không xác nhận được thì dừng quản lý trong phiên Trạng thái này. Không tự khởi chạy tiến trình, thay tùy chọn hiển thị của Windows hoặc thay đổi SCM. Không dùng phép thử hình học làm nghiệm thu người dùng nhìn thấy biểu tượng.
+Không tự mở hoặc đưa cửa sổ lên trước khi mất khay, kết nối lại hoặc có cảnh báo. Chỉ mở lại theo thao tác người dùng. Nếu Explorer mất mục khay, thử đăng ký lại có giới hạn. Khi cửa sổ đã ẩn và mục khay thực sự không còn, tạm dừng lấy mẫu và hạn chế đến khi có dấu hiệu hợp lệ theo F5. Không tự khởi chạy tiến trình, thay tùy chọn Windows hoặc thay đổi SCM.
 
 ## Một hàng đợi cho các tab Góc của em
 

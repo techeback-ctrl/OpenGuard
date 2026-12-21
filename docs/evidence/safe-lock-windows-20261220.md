@@ -171,3 +171,120 @@ from domain mode and close_browsers restricted to owned Edge PID. At 63.066s WM_
 Edge exited, 62.655s elapsed since grace including exit wait. Lab relaunch denied only.
 No playback assertion, no other profiles targeted. Optional UI action off at startup, six game
 names minimize only. NT6/session routing, recovery, full app enforcement, review and acceptance OPEN.
+
+### Installed 0faac7d, Windows 11 Home 22631, 2026-12-20 +07, T049/T086 partial
+OpenGuard-Kids-Safe-Lock-Lab-0faac7d.exe SHA256
+30b0b991626afd810c52457efa3554983dd16eaadae5a1586c167ed60974ef1f.
+--check and --check-server exit 0, CloudSetupChecks OK. Owner approved clean removal,
+reinstall and confirmed UAC. 19:35 old SCM, View and Core gone. Installed module import -I OK.
+Isolated windows_lock_elapsed harness using real quota views and installed GraceTransition,
+only_pid restricted to dedicated test Edge. At 63.168s due true, exited 62.538s since grace.
+19:39 service waiting. Owner paired. At 19:41:49 online policy 1 quota_available and
+four listener sockets owned by Core, UI session option observed checked. Dedicated Edge test
+profile launched 19:41:50, YouTube playhead advanced 1 to 4 to 10s, last samples unchanged at
+10s. Test process exited independently 19:43:35 before harness cleanup. Precise cause and
+uninterrupted playback at transition not independently confirmed. 19:43:43 quota_exhausted,
+direct A probes via installed Core IPv4/IPv6 UDP and TCP all REFUSED for www.youtube.com,
+video.googlevideo.com, poki.com, roblox.com. All four NOERROR with answers for mit.edu,
+hcmus.edu.vn and exact Cloud control host. 19:43:58 system GetHostAddresses for www.youtube.com
+still returned 16 addresses. No Wi-Fi routing changes. Reopening prevention and full Windows
+enforcement NOT achieved. No live emergency calls, no independent acceptance.
+
+### T045/T050/T086, FR/AC-023, Windows 11 Home 22631, 2026-12-20 +07
+Baseline 4b13c57. Owner approved bounded real-machine trials and requested Windows DNS, not Edge
+policy. The Edge-only trial (private registry test passed) created temporary rules but edge://policy
+reported no policies after refresh. YouTube opened. Keys removed. No Edge policy in the installer.
+The DNS trial used a temporary NRPT root suffix rule to 127.0.0.1 and ::1 with separate cleanup.
+First run ended early code 6. Retry 20:10:31, :38, :43 one effective rule. Default Windows
+GetHostAddresses reported HostNotFound for www.youtube.com and poki.com, positive answers for
+mit.edu, hcmus.edu.vn and Cloud control. At 20:10:55 Google and Roblox were also denied.
+At 20:11:18 exit 0, zero rules, 16 YouTube addresses again. No changes to static adapter DNS.
+Implemented scoped Core heartbeat, private helper and cleanup, live status, cache flush and
+bounded DNS workers. Owner requested ChatGPT connectivity. Cloud-only label matching plus
+exact sign-in dependencies, no general CDN exemption. No collection from unowned loopback.
+RED signal, indicator, concurrent lookup and chat exceptions. GREEN 221 passed, 3 warnings
+in test_cloud_setup, test_core_installer, test_product_ui, test_windows_cloud_dns,
+test_dns_proxy, test_dns_service, test_dns_safesearch, test_safe_lock_domains, test_game_guard,
+test_cloud_route, test_client_network_lease, test_windows_dns_snapshot, test_dns_ephemeral.
+Additional DNS network/session TLS fixtures blocked on missing OpenSSL CLI. No independent
+acceptance. DoH, existing streams, reboot, multi-user safety and full Windows lock remain open.
+
+## Native recheck on 20 December 2026, 20:27–20:37 UTC+7
+
+T035/T041, T045/T049/T050, T086, FR/AC-018, 021–023. Windows 11 Home 22631,
+Standard account on the owner-approved physical test PC. Build c1ece3d88254616ac9080bfa44033a99be01df29,
+installer SHA-256 A1AA36E68594C95642127BCFE0D1FA3C582EEF967B37702E64CB27AA92D20F75.
+The owner confirmed local deletion and UAC. Old service and active installation directories
+absent before reinstall. First install UAC expired, retry succeeded. Owner paired and published.
+
+- SetupClient.status and Get-DnsClientNrptPolicy -Effective at 20:33 and 20:35 showed
+  policy 1 online, quota_exhausted, dns_ready and dns_routed true, namespace dot to both
+  loopback addresses. Core owned all four UDP/TCP port 53 sockets. Grace countdown observed
+  through zero. Exact 60-second duration NOT MEASURED.
+- Windows GetHostAddresses failed for www.youtube.com and poki.com. Direct A queries via
+  agent.dns.wire.exchange on IPv4 and IPv6 loopback over UDP and TCP returned REFUSED for
+  www.youtube.com and video.googlevideo.com, NOERROR for chatgpt.com, www.berkeley.edu
+  and hcmus.edu.vn, SERVFAIL for web.mit.edu and www.stanford.edu.
+- PASS for new EdgeLabPlayer process with temporary profile and normal tab in that process.
+  Video and YouTube homepage both showed ERR_NAME_NOT_RESOLVED. ChatGPT public page,
+  Berkeley and HCMUS rendered. Control server health returned OK. No login or chat sent.
+  Owner confirmed no custom allowed domains in policy 1. Custom exceptions NOT RUN.
+- FAIL for MIT after redirect and Stanford. Replayed education A answers using the installed
+  resolve_windows and checked_answers with restricted synthetic state and empty parent rules.
+  WindowsProxy rejects the edgekey.net and netlifyglobalcdn.com aliases as blocked targets.
+  Berkeley control had no alias and passed. No CDN exemption added.
+- Existing Edge windows remained open. Session close option not confirmed enabled.
+  Interruption of an existing stream, restart of the normal user profile and whole-machine
+  app blocking remain unverified. No Edge policy edits or manual closure of user windows.
+  GitHub DNS refused under quota. No independent review or acceptance.
+
+## T045/T050 Windows exception chain correction, 20 December
+
+At fcf1632, test_exception_cname_chain_scoped_to_original_question reproduced SERVFAIL.
+WindowsProxy now checks the admitted question and validated answer chain together.
+Explicit parent blocks still win. No standalone CDN exemption or new DNS attribution.
+All 11 tests in test_windows_cloud_dns.py passed. Native retest pending.
+
+## T035/T041 T049 T086 Windows trial, 20 December
+
+Base 97c5249. Scope limited by owner to the sample app and temporary Edge profile.
+Quota status explains the reason and extra time action. TrialWindows observes the
+first 60-second sample through restriction, requests close only for its own processes,
+checks actual exit and refuses new test launches while restricted. Optional reviewed
+foreground minimization and personal browser handling remain off during testing.
+Initial test_game_guard.py run had 3 failures including missing trial APIs and reason text.
+Targeted Windows, DNS, installer, quota and UI regression via python -m pytest yielded
+255 passed with 3 warnings. After refining duplicate notices and the app list,
+test_game_guard.py and test_product_ui.py yielded 17 passed.
+Windows native process smoke with synthetic grace then restriction observed both
+owned processes running and both exited. Video playback and actual quota not tested
+in that smoke. No acceptance of arbitrary app blocking or ordinary browser profiles.
+
+## T007/T018 T035 T086 tray regression
+
+Windows 11 physical lab. Installer eb7eb5d SHA-256
+47d7ee3935bbc9080c13af795cd0c3c9d6b23a568a83f0709a07d4faae689dc2.
+Old version removed in 30 seconds with owner approval. Core started and paired,
+policy 2 and Windows routing enabled. Trial app and Edge player opened. Visibility
+check failed when Explorer icon could no longer be verified. Playback started but
+actual expiry test inconclusive. Core reported observation_unavailable.
+The owner explicitly requires continued management with the status window visible.
+RED 2 failures in test_startup_notice. ProductWindow now validates the displayed notice
+or the verified tray when hidden. If the tray fails, restore the window. A completely
+hidden session remains unauthorized. GREEN 81 passed with 3 warnings in test_startup_notice,
+test_notification_visibility, test_product_ui, test_game_guard and test_windows_cloud_dns.
+
+## T007/T018 T009/T020 T086 · X returns to tray without automatic restore
+
+Base 6752add. Windows 11 22631, Standard account. Owner retained X to tray.
+No automatic raise for icon loss, status transitions or quota alerts. The product
+verifies its Explorer tray entry even when the overflow panel is closed.
+RED included an unwanted deiconify call and missing resident behavior. Separate
+offline Windows dependencies were used after the installed View became unavailable.
+With OGK_TASKBAR_TEST=1, python -m pytest on the previous five files plus
+tests/integration/test_taskbar_status.py returned 85 passed and 3 warnings.
+The interactive Tk test used a real minimized and withdrawn window and a simulated
+tray. It did not restart Explorer, test a live paired quota or establish acceptance.
+Rerun with test_resident_entry_in_real_explorer included returned 86 passed and
+3 warnings. The real Explorer entry was reachable before and after the X handler
+with the Tk window withdrawn. The test removed only its own temporary tray entry.

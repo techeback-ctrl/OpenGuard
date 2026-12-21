@@ -34,6 +34,14 @@ class EdgeLabPlayer:
     def running(self):
         return self._process is not None and self._process.poll() is None
 
+    @property
+    def process(self):
+        return self._process
+
+    def cleanup(self):
+        if self._profile and not self.running():
+            self._profile.cleanup()
+
     def windows(self):
         import win32gui
         import win32process
@@ -66,7 +74,7 @@ class EdgeLabPlayer:
             self._process.wait(timeout=4)
         except subprocess.TimeoutExpired:
             return False
-        self._profile.cleanup()
+        self.cleanup()
         return True
 
     def poll(self):

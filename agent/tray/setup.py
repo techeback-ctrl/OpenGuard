@@ -36,10 +36,14 @@ def status_text(model):
     heartbeat={"online":"Đã xác nhận kết nối","offline":"Chưa xác nhận kết nối",
                "untrusted":"Không xác minh được tín hiệu kết nối","unauthorized":"Máy chủ từ chối tín hiệu kết nối"}
     version=model["policy_version"]
+    reason = REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh.")
+    if model["reason"] == "quota_exhausted" and model.get("dns_routed"):
+        reason = "Đã dùng hết hạn mức hôm nay. Xem thời gian ân hạn và lý do chặn bên dưới."
     return (LABELS[model["state"]]+" · "+heartbeat[model["heartbeat"]],
             "Phiên bản chính sách đã xác nhận: "+("--" if version is None else str(version))+
-            " · DNS: "+("đang nghe, chưa xác minh DNS Windows" if model["dns_ready"] else "chưa sẵn sàng"),
-            REASONS.get(model["reason"],"Chưa có trạng thái hạn chế được xác minh."))
+            (" · DNS Windows qua OpenGuard" if model.get("dns_routed") else
+             " · DNS: "+("đang nghe, chưa xác minh DNS Windows" if model["dns_ready"] else "chưa sẵn sàng")),
+            reason)
 
 
 class StartupNotice:

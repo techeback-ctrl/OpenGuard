@@ -1,5 +1,11 @@
 # OpenGuard Kids
 
+### Cửa sổ Trạng thái trên Windows
+
+Nút **X** thu cửa sổ về khay như trước. Mở lại bằng biểu tượng OpenGuard cạnh đồng hồ hoặc trong menu **^**. Nút **–** thu nhỏ xuống thanh tác vụ. Chọn **Thoát ứng dụng** để đóng giao diện và kết thúc phiên quản lý.
+
+Đóng menu **^** hoặc che biểu tượng không làm dừng bộ đếm. Mất khay, kết nối lại và cảnh báo hạn mức không tự bật cửa sổ. Windows có thể ẩn thông báo theo cài đặt của máy. Mở Trạng thái để đọc lý do chặn. Nếu Explorer thực sự mất mục OpenGuard trong lúc cửa sổ ẩn, ứng dụng thử đăng ký lại mà không giành tiêu điểm. Xem [điều kiện hiển thị](specs/001-openguard-kids-mvp/contracts/interfaces.md#kiểm-tra-hiển-thị-trước-khi-lấy-mẫu).
+
 > **Railway Lab · 20/12/2026** · [Cài bằng một EXE trên Windows 11 x64](docs/release/railway-installer.md) · [Đăng nhập phụ huynh](https://openguard-server-openguard-lab.up.railway.app/ui/login) · [Máy chủ đã triển khai](ops/railway/README.md). Chỉ thử với người lớn và dữ liệu mẫu. [C01–C14](docs/final/windows11-cloud.csv) chưa nghiệm thu trên bản cài qua hai mạng.
 
 [Gói giao diện Lab cũ](docs/evidence/windows-agent-package/README.md#trình-cài-giao-diện-lab) · Chỉ gói tách rời này cần chuẩn bị Core riêng. Để gỡ, dùng đúng phiên bản đã cài. [Tình trạng bảy hạng mục bàn giao](docs/evidence/final-product-acceptance.md#bảy-hạng-mục-bàn-giao).

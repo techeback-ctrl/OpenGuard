@@ -18,7 +18,9 @@ def valid_binding(value):
 
 
 def valid_status(value):
-    return (isinstance(value,dict) and set(value)==set(UNAVAILABLE)
+    return (isinstance(value,dict) and set(value)-{"dns_routed"}==set(UNAVAILABLE)
+            and type(value.get("dns_routed",False)) is bool
+            and (not value.get("dns_routed") or value["dns_ready"] is True)
             and value["state"] in STATES and value["runtime"] in RUNTIMES
             and type(value["paired"]) is bool and type(value["dns_ready"]) is bool
             and valid_binding(value)

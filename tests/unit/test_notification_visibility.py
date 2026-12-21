@@ -68,6 +68,23 @@ def signal(stamp=0):
     return dict(visible=True, locked=False, foreground=True, idle_sec=4, sampled_ns=stamp)
 
 
+def test_resident_tray_accepts_overflow_and_recovers_after_explorer_restart(desktop):
+    desktop.target = 99
+    icon = ui.NotificationIcon(resident=True)
+    assert icon.visible()
+    desktop.result = -1
+    assert not icon.visible()
+    desktop.now = 5
+    assert not icon.poll() and icon.stopped
+    desktop.result = 0
+    icon._message(icon.hwnd, icon.restart, 0, 0)
+    assert not icon.poll()
+    desktop.now += 2.1
+    assert not icon.poll() and icon.visible()
+    assert not icon.restore
+    icon.close()
+
+
 def test_visible_requires_own_registered_icon_and_taskbar(desktop):
     icon = ui.NotificationIcon()
     icon.poll()
@@ -292,11 +309,11 @@ def test_icon_loss_withdraws_app_network_and_command_scope(desktop, tmp_path, ip
     assert engine.store.snapshot()["used_sec"] == used
 
 
-def test_status_explains_suspension_and_terminal_stop(desktop):
+def test_status_explains_window_fallback_after_tray_loss(desktop):
     from agent.tray.product import ProductWindow
 
     status = ProductWindow.__new__(ProductWindow)
-    status.in_tray, status.startup = False, Mock()
+    status.startup = Mock()
     status.app_picker = None
     status.closed, status.window = False, Mock()
     status.icon_notice, status.dashboard = Mock(), Mock()
@@ -308,10 +325,10 @@ def test_status_explains_suspension_and_terminal_stop(desktop):
     assert "thanh tác vụ" in status.icon_notice.configure.call_args.kwargs["text"]
     desktop.result = -1
     status.tick()
-    assert "Tạm dừng" in status.icon_notice.configure.call_args.kwargs["text"]
+    assert "thu nhỏ" in status.icon_notice.configure.call_args.kwargs["text"]
     desktop.now = 5
     status.tick()
-    assert "Đã dừng" in status.icon_notice.configure.call_args.kwargs["text"]
+    assert "khay Windows" in status.icon_notice.configure.call_args.kwargs["text"]
     status.retry_icon.pack.assert_called_once()
     status.window.lift.assert_not_called()
 

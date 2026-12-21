@@ -144,6 +144,9 @@ class DnsProxy:
         except (OSError,EOFError,DNSError,ValueError,UnicodeError,IndexError):
             return error_reply(query,RCODE.SERVFAIL)
 
+    def permits_alias(self, origin, alias, state):
+        return not blocked(self.decision(alias, state))
+
     def _forward(self,query,name,state):
         target = safe_target(name,state)
         upstream_name = target or name
@@ -159,7 +162,7 @@ class DnsProxy:
         response.header.rcode = received.header.rcode
         if received.header.rcode!=RCODE.NOERROR:
             return response
-        permits = lambda alias:not blocked(self.decision(alias, state))
+        permits = lambda alias:self.permits_alias(name, alias, state)
         answers = checked_answers(received,upstream_name,qtype,permits)
         if target and answers:
             response.add_answer(RR(name,QTYPE.CNAME,ttl=min(60,min(rr.ttl for rr in answers)),

@@ -62,6 +62,21 @@ def trusted_files(folder, pin):
     return contents
 
 
+def automation_dll(compiler):
+    folder = Path(compiler).resolve().parents[2]/"assembly"/"GAC_MSIL"/"System.Management.Automation"
+    return next(folder.glob("v4.0_3.0.0.0__*/System.Management.Automation.dll"))
+
+
+def route_binary(args, work):
+    output = work/"DnsRoute.exe"
+    sources = sorted((ROOT/"tools/dns_route").glob("*.cs"))
+    subprocess.run([str(args.compiler), "/nologo", "/target:exe", "/platform:x64", "/optimize+",
+                    "/codepage:65001", "/warnaserror+", "/reference:System.Windows.Forms.dll",
+                    "/reference:System.ServiceProcess.dll", "/reference:"+str(automation_dll(args.compiler)),
+                    "/out:"+str(output), *map(str, sources)], check=True, timeout=90)
+    return output.read_bytes()
+
+
 def resources(args, work):
     trust = trusted_files(args.trust.resolve(), args.pin)
     runtime = runtime_bundle.checked_file(args.runtime)
@@ -72,7 +87,7 @@ def resources(args, work):
     receipt = f"{expected}  {PAIR}\n{args.runtime_sha256}  {RUNTIME}\n".encode("ascii")
     admin, user = bridges(pair, expected, args.revision, args.pin, digest(receipt))
     return dict(trust, **{"runtime.zip": runtime, "pair.zip": pair, "core.pyz": admin,
-                          "ui.pyz": user, "SHA256SUMS": receipt})
+                          "ui.pyz": user, "SHA256SUMS": receipt, "DnsRoute.exe": route_binary(args, work)})
 
 
 def build_info(args, data):
@@ -103,7 +118,9 @@ def compile_exe(args, work, data):
         resource = work/name
         resource.write_bytes(raw)
         command.append(f"/resource:{resource},OGK.{name}")
-    sources = [ROOT/"tools/release/RuntimePack.cs", *sorted(SOURCES.glob("*.cs")), info]
+    command.append("/reference:"+str(automation_dll(args.compiler)))
+    sources = [ROOT/"tools/release/RuntimePack.cs", ROOT/"tools/dns_route/DnsCommands.cs",
+               *sorted(SOURCES.glob("*.cs")), info]
     subprocess.run(command+list(map(str, sources)), check=True, timeout=180)
     verify = [str(work/"Cloud.exe"), "--check"]
     subprocess.run(verify, cwd=work, check=True, timeout=90)

@@ -28,11 +28,10 @@ class ProductWindow:
         window.minsize(420,480)
         self.startup = StartupNotice(window)
         self.menu = self.info = None
-        self.icon=NotificationIcon()
+        self.icon=NotificationIcon(resident=True)
         self.quota,self.job=None,None
         self.dashboard=dashboard
         self.closed=False
-        self.in_tray = False
         self.notice_shown = False
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
@@ -57,10 +56,6 @@ class ProductWindow:
         if self.info is not None:
             self.info.refresh(model)
         running=model["runtime"]=="running" and model["paired"]
-        if self.startup.running != running:
-            self.notice_shown = False
-            if self.in_tray:
-                self.restore()
         self.startup.show(running)
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
@@ -71,8 +66,8 @@ class ProductWindow:
         elif not allowed:
             self.child_button.pack_forget()
         if running and self.quota is None:
-            session = WindowsSampler(self.window.winfo_id(), tray=self.icon)
-            sampler = VisibleSampler(session, self.icon, self)
+            session = WindowsSampler(self.window.winfo_id(), tray=self.icon, taskbar=True)
+            sampler = VisibleSampler(session, self)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=GameGuard(),
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
@@ -83,16 +78,31 @@ class ProductWindow:
                 self.quota=None
 
     def show_block_notice(self):
-        if not self.closed and self.icon.ready and not self.icon.stopped:
-            self.restore()
+        if self.closed:
+            return
+        panel = getattr(self, "quota", None)
+        view = getattr(panel, "view", None)
+        text = "Mở OpenGuard Kids để xem thông báo."
+        notice = getattr(getattr(panel, "block_notice", None), "value", None)
+        if isinstance(notice, dict):
+            from agent.tray.block_notice import notice_text
+            text = " ".join(notice_text(notice))
+        elif isinstance(view, dict):
+            from agent.tray.quota import quota_text
+            _, status, detail = quota_text(view)
+            text = (status + " " + detail).strip()
+        self.icon.notify(text)
+        if self.window.state() == "iconic":
+            self.window.title("OpenGuard Kids · " + ("Có thông báo chặn" if isinstance(notice, dict) else text[:80]))
 
     def visible(self):
         if self.closed:
             return False
-        if self.in_tray and self.window.state() == "withdrawn":
+        state = self.window.state()
+        if state == "withdrawn":
             return self.notice_shown and self.icon.visible()
-        if self.window.state() == "iconic":
-            return self.notice_shown and self.icon.visible()
+        if state == "iconic":
+            return self.notice_shown
         return self.startup.visible()
 
     def hide_to_tray(self):
@@ -100,7 +110,7 @@ class ProductWindow:
             return
         if not self.startup.visible() and not self.notice_shown:
             return
-        self.notice_shown = self.in_tray = True
+        self.notice_shown = True
         self.window.withdraw()
 
     def open_child(self):
@@ -111,9 +121,9 @@ class ProductWindow:
 
     def restore(self):
         if not self.closed:
-            self.in_tray = False
             self.window.deiconify()
             self.window.lift()
+            self.window.title("OpenGuard Kids - Trạng thái")
 
     def show_info(self, kind):
         from agent.tray.tray_info import TrayInfo
@@ -153,28 +163,29 @@ class ProductWindow:
     def tick(self):
         if self.closed:
             return
+        if self.window.state() in ("normal", "zoomed") and self.window.title() != "OpenGuard Kids - Trạng thái":
+            self.window.title("OpenGuard Kids - Trạng thái")
         if self.dashboard.reap() not in (None,0):
             self.dashboard_notice.configure(text="Góc của em đã dừng. Bạn có thể mở lại.")
-        if self.icon.poll() or (self.in_tray and not self.icon.ready):
+        if self.icon.poll():
             self.restore()
         if self.startup.visible():
             self.notice_shown = True
         if self.app_picker is not None:
-            self.app_picker.set_visible(self.icon.visible() and self.visible())
+            self.app_picker.set_visible(self.visible())
         point = self.icon.take_menu()
         if isinstance(point, tuple):
             self.show_menu(point)
             if self.closed:
                 return
         if self.icon.stopped:
-            message = ("Đã dừng quản lý. Đưa biểu tượng khiên xanh ra cạnh đồng hồ rồi kiểm tra lại. "
-                       "Nếu mất biểu tượng, hãy thoát và mở lại ứng dụng.")
+            message = "Chưa kết nối được khay Windows. Bạn có thể thu nhỏ bằng nút – trên thanh tiêu đề."
             if not self.retry_icon.winfo_manager():
                 self.retry_icon.pack(after=self.icon_notice, pady=4)
         elif not self.icon.ready:
-            message = "Tạm dừng quản lý. Đang kiểm tra lại biểu tượng trên thanh tác vụ."
+            message = "Đang kiểm tra khay Windows. Bạn có thể thu nhỏ bằng nút – trên thanh tiêu đề."
         else:
-            message = "Đã xác nhận biểu tượng trên thanh tác vụ hoặc trong menu ^. Nút X thu cửa sổ về khay, ứng dụng vẫn chạy."
+            message = "Nút X thu cửa sổ về khay trên thanh tác vụ. Chọn Thoát ứng dụng để kết thúc phiên quản lý."
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
