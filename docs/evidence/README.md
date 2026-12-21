@@ -1,5 +1,18 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · P3/P4 · Thông báo khi chặn ứng dụng Windows
+
+T044/T049, T054/T062, T086 · FR/AC-021/022/003. Nhánh `codex/report-events` từ `d103995f001078115a379b580e411c28d9b7e1ff`. Windows 11 x64 build 22631, Python 3.13.18, 16 giờ 32–16 giờ 41 UTC+7. Chủ dự án yêu cầu tắt hẳn thông báo chưa xác minh quy tắc ứng dụng.
+
+- RED. [Kiểm thử giao diện và vòng kiểm tra](../../tests/unit/test_app_notice_delivery.py) ban đầu có 6 ca lỗi. Năm lần thử lại phát năm thông báo, hộp thoại bị đưa lên trước bốn lần, yêu cầu đã gửi hoặc đang chờ vẫn mở lại hộp thoại. Hai ca cuối tái hiện dòng nhắc còn hiện trong Trạng thái khi kết quả trống hoặc tác vụ lỗi.
+- GREEN. [GameGuard](../../agent/tray/game_guard.py) tiếp tục kiểm tra ngầm. [Trạng thái](../../agent/tray/quota.py) không gửi thông báo Windows trùng với [hộp ứng dụng](../../agent/tray/app_popup.py). Giữ thời hạn 30 giây ban đầu của nút. Sau khi đóng hoặc xác nhận yêu cầu, các lần phát hiện cùng ứng dụng và lý do được gộp đến khi ngắt 30 giây hoặc đổi trạng thái. Chỉ dùng bộ nhớ của giao diện. Giữ phản hồi lỗi, kiểm tra quyền và yêu cầu duyệt. Không thay đổi cơ chế chặn, thời gian, IPC hay dữ liệu lưu.
+- Hồi quy. 38 ca tập trung đạt, lần chạy rộng 324 đạt, 0 bỏ qua trong 51,49 giây. Có kiểm thử tích hợp HTTPS/WSS cục bộ với tài khoản giả lập, phụ huynh duyệt 15/30/60 phút và Agent xác nhận. Môi trường thiếu OpenSSL CLI nên dùng bộ tạo chứng thư nội bộ từ `appinstall/local_tls.py` và localhost IPv4 trong cấu hình pytest tạm.
+- Thử bổ sung với Tk 8.6.15 thật, giữ cửa sổ ẩn, mô phỏng tác vụ kiểm tra và kênh gửi yêu cầu. 40 kết quả trống, một lần chặn, một lần xử lý phản hồi, sau đó 100 lần xen kẽ kết quả trống và chặn trùng. 142 lượt, một hộp thoại, một yêu cầu, 0 lần gọi thông báo khay Windows. Kiểm tra AST 500/40 đạt. Chưa thay bản cài, chưa nghiệm thu trên phiên quản lý thực hoặc đánh giá độc lập.
+
+```powershell
+python -m pytest -q -ra tests/unit/test_app_notice_delivery.py tests/unit/test_application_popup.py tests/unit/test_app_appeal.py tests/unit/test_game_guard.py tests/unit/test_parent_windows.py tests/unit/test_quota_windows.py tests/unit/test_stable_quota.py tests/unit/test_product_ui.py tests/unit/test_notification_visibility.py tests/unit/test_web_popup.py tests/unit/test_startup_notice.py tests/unit/test_status_layout.py tests/unit/test_request_ipc.py tests/unit/test_request_retry.py tests/unit/test_native_quota.py tests/integration/test_app_appeal_flow.py tests/integration/test_request_minutes.py tests/integration/test_requests.py tests/integration/test_web_popup_flow.py tests/integration/test_windows_window_icon.py tests/unit/test_app_rules.py tests/unit/test_tray_info.py --tb=line --show-capture=no
+```
+
 ## 2026-12-21 · Biểu tượng cửa sổ Windows
 
 T007/T018, T086 · FR/AC-001, I-01. Nhánh `codex/report-events`, mốc `6e1153a`. Windows 11 x64 build 22631, Python 3.13.18, Tk 8.6, 16 giờ 25 UTC+7. [Mẫu khiên](windows-taskbar-icon.png) và [tệp ICO dùng cho lối tắt](OpenGuard-Kids.ico). SHA-256 ICO `e101117f08faf0e06db4878c818ad7819270a736ac5d9e53cc930a54dbc4e4f4`.
