@@ -80,9 +80,11 @@ class QuotaPanel:
 
     def update_guard_notice(self):
         message = self.guard.update(self.view)
+        handled = False
         if getattr(self, "popups", None) is not None:
             try:
-                self.popups.update(self.view, self.guard.popup_event(self.view) if message else None)
+                event = self.guard.popup_event(self.view) if message else None
+                handled = self.popups.update(self.view, event)
             except Exception:
                 # An optional presentation failure must not interrupt sampling or tray notices.
                 pass
@@ -91,12 +93,17 @@ class QuotaPanel:
         if message:
             self.guard_notice_until = time.monotonic() + 3
             name = getattr(self.guard, "appeal_name", None)
-            shown = name and self.offer_appeal(name)
-            self.guard_notice.configure(text="" if shown else message)
-            if self.on_notice:
+            shown = name and (handled or self.offer_appeal(name))
+            self._guard_text("" if shown else message)
+            if self.on_notice and not handled:
                 self.on_notice(message)
         elif self.view["mode"] in ("safe_stop", "exempt") or time.monotonic() >= getattr(self, "guard_notice_until", 0):
-            self.guard_notice.configure(text="")
+            self._guard_text("")
+
+    def _guard_text(self, text):
+        if text != getattr(self, "printed_guard", None):
+            self.guard_notice.configure(text=text)
+            self.printed_guard = text
 
     def offer_appeal(self, name):
         if self.appeal is None and self.appeal_client:

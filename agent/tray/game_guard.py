@@ -11,8 +11,6 @@ from agent.tray.app_files import MAX_EXE_BYTES, executable_identity, local_file,
 from agent.tray.browser_handler import default_handler
 from shared.policy import valid_hash
 
-UNVERIFIED = "Chưa xác minh được quy tắc ứng dụng. OpenGuard đang thử lại."
-
 
 def decision_for(view, app, live, app_status):
     if (getattr(app, "role", "ordinary") != "ordinary" or not selectable(app.name)
@@ -165,15 +163,13 @@ class GameGuard:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.future, self.expiry, self.epoch = None, 0, 0
         self.grace = GraceTransition()
-        self.last_notice = -10
         self.appeal_name = self.last_name = None
 
-    def _notice(self, name, now):
-        if name is False or (name is None and self.last_name is None and now - self.last_notice < 3):
+    def _notice(self, name, _now):
+        # Only confirmed window actions have a user-facing explanation.
+        self.last_name = name
+        if name is None or name is False:
             return
-        self.last_name, self.last_notice = name, now
-        if name is None:
-            return UNVERIFIED
         if isinstance(name, tuple):
             return "Đã yêu cầu thu nhỏ " + name[1] + " theo giới hạn thời gian hoặc khóa thiết bị."
         self.appeal_name = name
@@ -197,7 +193,7 @@ class GameGuard:
         if state != self.mode or now >= self.expiry:
             self.epoch += 1
             self.mode = state
-            self.last_name, self.last_notice = None, -10
+            self.last_name = None
             self.future = None
             self.cache = ForegroundIdentity()
         limited = mode == "restricted" and view.get("restricted") is True
@@ -216,8 +212,6 @@ class GameGuard:
             name = False
             if self.future:
                 name = None if self.future.exception() else self.future.result()
-                if name is False:
-                    self.last_name = None
             self.future = self.pool.submit(foreground_game, view.copy(), live, self.app_status, self.cache)
             return self._notice(name, now)
 

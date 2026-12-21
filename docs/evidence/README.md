@@ -1,33 +1,16 @@
 # Evidence ledger — OpenGuard Kids
 
-<a id="cloud-primary-domain"></a>
-## 2026-12-21 · P4 · Tên miền chính cho Dashboard và bộ cài Windows
+## 2026-12-21 · P3/P4 · Thông báo khi chặn ứng dụng Windows
 
-T010/T021, T014/T025, T086 · FR/AC-009, 038. Mốc `75ef126`, nhánh `codex/live-device-countdown`. Lúc 16:36 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2. [Cấu hình máy chủ](../../ops/railway/README.md) và [giới hạn khi cập nhật tại chỗ](../release/railway-installer.md#cập-nhật-máy-đã-ghép-nối).
+T044/T049, T054/T062, T086 · FR/AC-021/022/003. Nhánh `codex/report-events` từ `d103995f001078115a379b580e411c28d9b7e1ff`. Windows 11 x64 build 22631, Python 3.13.18, 16 giờ 32–16 giờ 41 UTC+7. Chủ dự án yêu cầu tắt hẳn thông báo chưa xác minh quy tắc ứng dụng.
 
-- RED. Hai ca trong [kiểm thử bộ cài](../../tests/unit/test_cloud_setup.py) phát hiện hằng C# vẫn ghi địa chỉ cũ và Core từ chối `openguardkids.eback.vn`.
-- GREEN. 106 ca đạt, không bỏ qua. Kiểm tra Core và C# dùng chung tên miền, từ chối sai tên và pin, [ghép nối, heartbeat và lệnh qua cả tên chính và bí danh](../../tests/integration/test_cloud_edge.py) với HTTPS/WSS cục bộ, chứng chỉ và tài khoản tổng hợp. Git blob của `admin.py`, `test_cloud_setup.py`, `test_cloud_edge.py` lần lượt là `2db98e13`, `de691f47`, `77eb2af8`.
-- Trước khi đổi tên miền chính, Railway xác nhận DNS và chứng chỉ hợp lệ. Kiểm tra công khai cho thấy hai tên miền có chứng chỉ riêng. Giữ bí danh cho máy đã ghép, giữ kiểm tra kho ghép nối và pin. Chưa tạo EXE mới, chạy cài đặt Windows hoặc nghiệm thu độc lập.
-- Sau khi tích hợp `d103995`, nhóm 8 tệp về biểu tượng và khay Windows bên dưới cùng 3 tệp đồng hồ đạt 128 ca, bỏ qua 1 ca Win32. Trong đó 16 ca đồng hồ đã chạy ở nhóm trước. Tổng các nhóm đồng hồ, báo cáo, khay và tên miền sau khi loại trùng 5 ca Cloud cũ là 616 đạt, 2 bỏ qua.
+- RED. [Kiểm thử giao diện và vòng kiểm tra](../../tests/unit/test_app_notice_delivery.py) ban đầu có 6 ca lỗi. Năm lần thử lại phát năm thông báo, hộp thoại bị đưa lên trước bốn lần, yêu cầu đã gửi hoặc đang chờ vẫn mở lại hộp thoại. Hai ca cuối tái hiện dòng nhắc còn hiện trong Trạng thái khi kết quả trống hoặc tác vụ lỗi.
+- GREEN. [GameGuard](../../agent/tray/game_guard.py) tiếp tục kiểm tra ngầm. [Trạng thái](../../agent/tray/quota.py) không gửi thông báo Windows trùng với [hộp ứng dụng](../../agent/tray/app_popup.py). Giữ thời hạn 30 giây ban đầu của nút. Sau khi đóng hoặc xác nhận yêu cầu, các lần phát hiện cùng ứng dụng và lý do được gộp đến khi ngắt 30 giây hoặc đổi trạng thái. Chỉ dùng bộ nhớ của giao diện. Giữ phản hồi lỗi, kiểm tra quyền và yêu cầu duyệt. Không thay đổi cơ chế chặn, thời gian, IPC hay dữ liệu lưu.
+- Hồi quy. 38 ca tập trung đạt, lần chạy rộng 324 đạt, 0 bỏ qua trong 51,49 giây. Có kiểm thử tích hợp HTTPS/WSS cục bộ với tài khoản giả lập, phụ huynh duyệt 15/30/60 phút và Agent xác nhận. Môi trường thiếu OpenSSL CLI nên dùng bộ tạo chứng thư nội bộ từ `appinstall/local_tls.py` và localhost IPv4 trong cấu hình pytest tạm.
+- Thử bổ sung với Tk 8.6.15 thật, giữ cửa sổ ẩn, mô phỏng tác vụ kiểm tra và kênh gửi yêu cầu. 40 kết quả trống, một lần chặn, một lần xử lý phản hồi, sau đó 100 lần xen kẽ kết quả trống và chặn trùng. 142 lượt, một hộp thoại, một yêu cầu, 0 lần gọi thông báo khay Windows. Kiểm tra AST 500/40 đạt. Chưa thay bản cài, chưa nghiệm thu trên phiên quản lý thực hoặc đánh giá độc lập.
 
-```sh
-python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{cloud_setup,cloud_update,cloud_readiness,cloud_route,core_installer}.py tests/integration/test_{cloud_edge,core_server_bundle,server_bundle_preflight,windows_cloud_dns}.py
-```
-
-<a id="dashboard-countdown"></a>
-## 2026-12-21 · P4 · Đồng hồ theo thiết bị trên Dashboard
-
-T055/T063, T061/T069 · FR/AC-010, 043. Nhánh `codex/live-device-countdown` dựa trên `6e1153ab33e8d3e75ca20fceb9cb3d6332bb758e` của `codex/report-events`, ngay sau `61a3168`. Kiểm tra lúc 16:30 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, Chrome headless, dữ liệu giả lập và HTTPS/WSS loopback.
-
-- RED. [Năm ca ban đầu](../../tests/integration/test_dashboard_countdown.py) thất bại với số đứng yên, thiếu trạng thái tạm dừng, không về 0 và thiếu giới hạn hiển thị khi sang ngày hoặc ngoại tuyến.
-- GREEN. Tổng quan và danh sách hồ sơ ước tính bằng thời gian đơn điệu trên trình duyệt. Giữ nguyên nhịp Agent 60 giây và Dashboard 15 giây khi thẻ hiển thị. Tín hiệu mới thay thế số ước tính. Kiểm tra làm mới cùng tín hiệu, tải lại trang, nhịp trình duyệt bị trễ, số tăng sau khi được cấp thêm, dừng khi khóa hoặc nhàn rỗi, hai máy khác trạng thái, không có số dư và hết ngày UTC+7. Xem bố cục 390 và 1366 px với dữ liệu tổng hợp.
-- Ba nhóm trên 42 tệp riêng biệt dưới đây đạt 16, 129 và 258 ca. Tổng 403 đạt, 1 bỏ qua tại `test_windows_report_flow.py:167` vì cần lab Windows tương tác. Kiểm tra cú pháp hai tệp JavaScript và `git diff --check` đạt. Chưa nghiệm thu thiết bị Windows thực hay đánh giá độc lập.
-- Git blob của `devices.py`, `dashboard_views.py`, `dashboard_live.js`, `workspace.js`, `workspace.css`, `dashboard.html` lần lượt là `179dca8b`, `1a50b806`, `344a42d8`, `8d437bca`, `a9e23254`, `6f9bfc78`. Hai tệp kiểm thử đồng hồ và trang phụ huynh là `8506b474`, `66632bd9`.
-
-```sh
-python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard_countdown,parent_workspace,quota_live}.py
-python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard,dashboard_browser,dashboard_live,dashboard_session,dashboard_commands,dashboard_policy,heartbeat,device_revocation,ownership,cloud_edge,parent_auth,parent_auth_browser,requests_browser,audit_browser,pairing_labels,pairing_identity,dashboard_editor}.py
-python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{report_inputs,activity_generation,dns_activity_scope,event_outbox,managed_quota,native_quota,owned_app_activity,quota_engine,quota_refresh_outage,reporting,stable_quota,windows_resolution}.py tests/integration/test_{activity_sources,dns_service,report_browser,report_ui,reports,report_parity,dashboard_reports,device_report_tabs,dns_safesearch,windows_report_flow}.py
+```powershell
+python -m pytest -q -ra tests/unit/test_app_notice_delivery.py tests/unit/test_application_popup.py tests/unit/test_app_appeal.py tests/unit/test_game_guard.py tests/unit/test_parent_windows.py tests/unit/test_quota_windows.py tests/unit/test_stable_quota.py tests/unit/test_product_ui.py tests/unit/test_notification_visibility.py tests/unit/test_web_popup.py tests/unit/test_startup_notice.py tests/unit/test_status_layout.py tests/unit/test_request_ipc.py tests/unit/test_request_retry.py tests/unit/test_native_quota.py tests/integration/test_app_appeal_flow.py tests/integration/test_request_minutes.py tests/integration/test_requests.py tests/integration/test_web_popup_flow.py tests/integration/test_windows_window_icon.py tests/unit/test_app_rules.py tests/unit/test_tray_info.py --tb=line --show-capture=no
 ```
 
 ## 2026-12-21 · Biểu tượng cửa sổ Windows
