@@ -146,6 +146,7 @@ class ScmSetupClient(ScmReportClient):
 
         super().__init__(name,pipe,lookup=lookup,client=client or SetupClient)
         self._verified = (None, None)
+        self._channel_lock = Lock()
 
     @property
     def verified_pid(self):
@@ -154,6 +155,34 @@ class ScmSetupClient(ScmReportClient):
     def quota_pid(self):
         pid, phase = self._verified
         return pid if phase == "running" else None
+
+    def read_web_notice(self, *, wait=False):
+        """Read only the two DNS flags without changing the verified pairing state."""
+        # The existing setup pipe serves one connection. Skip background probes if busy.
+        if not self._channel_lock.acquire(timeout=1 if wait else 0):
+            return None
+        try:
+            return self._web_notice()
+        finally:
+            self._channel_lock.release()
+
+    def _web_notice(self):
+        pid = self.quota_pid()
+
+        def current():
+            return pid == self.quota_pid() and self.lookup(self.name) == pid
+
+        try:
+            if type(pid) is not int or pid <= 0 or not current():
+                return None
+            channel = self.client(self.pipe + "-setup", pid, before_send=current)
+            value = channel.exchange({"operation": "web_notice"})
+            if (current() and isinstance(value, dict) and set(value) == {"quota", "recent"}
+                    and all(type(flag) is bool for flag in value.values())):
+                return value
+        except (OSError, ValueError):
+            pass
+        return None
 
     def _call(self,operation,*args):
         from agent.service.setup_ipc import UNAVAILABLE
@@ -178,10 +207,12 @@ class ScmSetupClient(ScmReportClient):
             self._verified = confirmed
 
     def status(self):
-        return self._call("status")
+        with self._channel_lock:
+            return self._call("status")
 
     def pair(self,code,consent):
-        return self._call("pair",code,consent)
+        with self._channel_lock:
+            return self._call("pair",code,consent)
 
 
 class ScmAuditClient(ScmRequestClient):

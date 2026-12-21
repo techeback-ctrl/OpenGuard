@@ -1,5 +1,6 @@
 """Windows Status UI with an independent child dashboard and tray lifetime."""
 import argparse
+from contextlib import suppress
 from types import SimpleNamespace
 
 from agent.tray.application_picker import TrayApplicationPicker
@@ -32,6 +33,7 @@ class ProductWindow:
         self.menu = self.info = None
         self.icon=NotificationIcon(resident=True)
         self.quota,self.job=None,None
+        self.web_popups = None
         self.dashboard=dashboard
         self.closed=False
         self.notice_shown = False
@@ -82,10 +84,37 @@ class ProductWindow:
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:
+            self.stop_web_popup()
             if self.quota is not None:
                 self.quota.dispose()
                 self.quota.frame.destroy()
                 self.quota=None
+
+    def poll_web_popup(self):
+        """Only the window coordinates presentation priority. Guard decisions stay separate."""
+        panel = getattr(self, "quota", None)
+        if getattr(panel, "inactive", True):
+            self.stop_web_popup()
+            return
+        try:
+            if self.web_popups is None:
+                if self.setup.model.get("dns_routed") is not True:
+                    return
+                from agent.tray.web_popup import WebPopups
+
+                self.web_popups = WebPopups(self.window, self.clients.setup.read_web_notice,
+                                            getattr(self.clients, "appeal_client", None))
+            busy = getattr(panel.popups, "dialog", None) is not None
+            self.web_popups.update(self.setup.model, panel.view, app_open=busy)
+        except Exception:
+            # Optional web UI must never stop the existing status timer.
+            self.stop_web_popup()
+
+    def stop_web_popup(self):
+        popup, self.web_popups = getattr(self, "web_popups", None), None
+        if popup is not None:
+            with suppress(Exception):
+                popup.close()
 
     def show_block_notice(self, app_message=None):
         if self.closed:
@@ -200,6 +229,7 @@ class ProductWindow:
         else:
             message = ""
         self.icon_notice.configure(text=message)
+        self.poll_web_popup()
         self.job=self.window.after(200,self.tick)
 
     def dispose(self,*,destroy_widgets=True):
@@ -212,6 +242,7 @@ class ProductWindow:
         if job is not None:
             self.window.after_cancel(job)
         self.dashboard.bind_device(None)
+        self.stop_web_popup()
         self.setup.dispose()
         quota,self.quota=self.quota,None
         if quota is not None:

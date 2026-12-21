@@ -3,17 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 from agent.policy.desktop_apps import selectable
-from agent.tray.requests import new_request
+from agent.tray.requests import RESULTS, new_request
 from shared.requests import APP_CTA
-
-RESULTS = {
-    "accepted": "Đã gửi cho bố mẹ. Em có thể xem phản hồi trong Góc của em.",
-    "pending": "Bố mẹ đã nhận được yêu cầu này.",
-    "busy": "Có yêu cầu chưa xác nhận. Em hãy kiểm tra trong Góc của em.",
-    "offline": "Chưa kết nối được. Em có thể gửi lại trong Góc của em.",
-    "uncertain": "Chưa xác nhận được. Em hãy kiểm tra trong Góc của em.",
-    "rejected": "Chưa gửi được yêu cầu. Em hãy kiểm tra trong Góc của em.",
-}
 
 
 def submit_appeal(client, name, current=lambda: True):
