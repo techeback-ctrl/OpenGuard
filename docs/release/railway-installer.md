@@ -1,15 +1,17 @@
 # Cài OpenGuard Kids trên máy thử Windows 11
 
-Bản Railway Lab dùng một tệp `OpenGuard-Kids-Railway-Setup.exe`. Máy thử không cần cài Python, chạy PowerShell hay tải thêm ZIP. Phụ huynh dùng [website OpenGuard Kids](https://openguard-server-openguard-lab.up.railway.app/ui/login). Xem [hồ sơ triển khai Railway](../../ops/railway/README.md).
+Bản Railway Lab dùng một tệp `OpenGuard-Kids-Railway-Setup.exe`. Máy thử không cần cài Python, chạy PowerShell hay tải thêm ZIP. Phụ huynh dùng [website OpenGuard Kids](https://openguardkids.eback.vn/ui/login). Xem [hồ sơ triển khai Railway](../../ops/railway/README.md).
 
 ## Trước khi bắt đầu
 
 - Chỉ dùng VM Windows 11 x64 được phép, có bản chụp và đường khôi phục riêng. Người lớn đóng vai, chỉ dùng dữ liệu mẫu. Theo [hướng dẫn an toàn](../lab-safety.md).
 - Chuẩn bị một tài khoản Windows **Standard User** cho người thử, một tài khoản **Administrator** riêng để phụ huynh xác nhận và tài khoản phụ huynh thử nghiệm trên website.
 - Bản Lab chưa ký Authenticode. Đối chiếu SHA-256 với [biên bản bàn giao](../evidence/railway-installer/README.md) nhận qua kênh tin cậy. Chỉ dùng tệp gốc trong thư mục riêng trên ổ đĩa cục bộ. Nếu Windows chặn tệp hoặc mã băm khác, dừng để kiểm tra. Không tắt bảo vệ Windows.
-- Dùng bộ cài Windows Railway mới nhất để cập nhật hoặc gỡ. Bạn có thể xóa tệp EXE cũ.
+- Bộ cài tạo từ mã mới dùng `openguardkids.eback.vn`. EXE cũ giữ địa chỉ và chứng chỉ đã nhúng. Mã băm trong biên bản ngày 20/12 chỉ áp dụng cho bản cũ. Cần xác minh riêng gói mới trước khi cài.
 
 ## Cập nhật máy đã ghép nối
+
+Chỉ cập nhật tại chỗ khi bộ cài và máy đã ghép dùng cùng tên miền và chứng chỉ đã ghim. Máy dùng địa chỉ Railway cũ vẫn kết nối qua bí danh của máy chủ. Bạn có thể dùng ngay trang phụ huynh mới với máy đó. Không sửa trực tiếp `core.json` hoặc thay chứng chỉ trong kho đã ghép. Nếu cần chuyển cả Agent sang tên miền mới, đồng bộ hết dữ liệu trước khi gỡ, cài bản mới đã xác minh và ghép lại. Xem lưu ý về dữ liệu khi gỡ bên dưới.
 
 1. Đăng nhập tài khoản Windows đã cài. Chọn **Thoát ứng dụng** trong Trạng thái và đóng **Góc của em**. Nút X chỉ thu cửa sổ về khay.
 2. Mở EXE mới. Khi phát hiện bản khác, bộ cài hiện **Cập nhật**. Xác nhận quyền cập nhật và khởi động dịch vụ, chọn **Cập nhật** rồi cho phép trong hộp thoại UAC.
@@ -20,7 +22,7 @@ Nếu hủy UAC, bộ cài khôi phục tệp giao diện cũ. Nếu thay Core t
 ## Cài trên máy thử
 
 1. Đăng nhập **Standard User**. Nhấp đúp EXE. Nếu tài khoản thuộc nhóm Administrators, hãy đăng nhập tài khoản tiêu chuẩn riêng.
-2. Kiểm tra tên người dùng Windows và tên miền `openguard-server-openguard-lab.up.railway.app`. Bộ cài tự kiểm tra kết nối và chứng chỉ máy chủ.
+2. Kiểm tra tên người dùng Windows và tên miền `openguardkids.eback.vn`. Bộ cài tự kiểm tra kết nối và chứng chỉ máy chủ.
 3. Đọc thông báo, xác nhận đã được phép và chọn **Cài đặt ngay**. Bộ cài chuẩn bị giao diện trong hồ sơ người dùng, sau đó yêu cầu quyền quản trị cho Core.
 4. Phụ huynh nhập thông tin quản trị chỉ trong [hộp thoại UAC của Windows](https://learn.microsoft.com/en-us/windows/win32/shell/launch#object-verbs). Nếu hủy UAC khi cài lần đầu, hãy chọn **Tiếp tục cài đặt** khi sẵn sàng.
 5. Chờ cửa sổ **OpenGuard Kids - Trạng thái**. Chỉ tạo mã khi dịch vụ đã kết nối với giao diện và máy ở trạng thái **Chưa ghép nối**.

@@ -1,5 +1,19 @@
 # Evidence ledger — OpenGuard Kids
 
+<a id="cloud-primary-domain"></a>
+## 2026-12-21 · P4 · Tên miền chính cho Dashboard và bộ cài Windows
+
+T010/T021, T014/T025, T086 · FR/AC-009, 038. Mốc `75ef126`, nhánh `codex/live-device-countdown`. Lúc 16:36 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2. [Cấu hình máy chủ](../../ops/railway/README.md) và [giới hạn khi cập nhật tại chỗ](../release/railway-installer.md#cập-nhật-máy-đã-ghép-nối).
+
+- RED. Hai ca trong [kiểm thử bộ cài](../../tests/unit/test_cloud_setup.py) phát hiện hằng C# vẫn ghi địa chỉ cũ và Core từ chối `openguardkids.eback.vn`.
+- GREEN. 106 ca đạt, không bỏ qua. Kiểm tra Core và C# dùng chung tên miền, từ chối sai tên và pin, [ghép nối, heartbeat và lệnh qua cả tên chính và bí danh](../../tests/integration/test_cloud_edge.py) với HTTPS/WSS cục bộ, chứng chỉ và tài khoản tổng hợp. Git blob của `admin.py`, `test_cloud_setup.py`, `test_cloud_edge.py` lần lượt là `2db98e13`, `de691f47`, `77eb2af8`.
+- Trước khi đổi tên miền chính, Railway xác nhận DNS và chứng chỉ hợp lệ. Kiểm tra công khai cho thấy hai tên miền có chứng chỉ riêng. Giữ bí danh cho máy đã ghép, giữ kiểm tra kho ghép nối và pin. Chưa tạo EXE mới, chạy cài đặt Windows hoặc nghiệm thu độc lập.
+- Sau khi tích hợp `d103995`, nhóm 8 tệp về biểu tượng và khay Windows bên dưới cùng 3 tệp đồng hồ đạt 128 ca, bỏ qua 1 ca Win32. Trong đó 16 ca đồng hồ đã chạy ở nhóm trước. Tổng các nhóm đồng hồ, báo cáo, khay và tên miền sau khi loại trùng 5 ca Cloud cũ là 616 đạt, 2 bỏ qua.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{cloud_setup,cloud_update,cloud_readiness,cloud_route,core_installer}.py tests/integration/test_{cloud_edge,core_server_bundle,server_bundle_preflight,windows_cloud_dns}.py
+```
+
 <a id="dashboard-countdown"></a>
 ## 2026-12-21 · P4 · Đồng hồ theo thiết bị trên Dashboard
 

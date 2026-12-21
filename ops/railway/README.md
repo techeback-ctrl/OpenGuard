@@ -2,17 +2,18 @@
 
 Chỉ dùng tài khoản và sự kiện giả lập. Nghiệm thu Windows qua Internet và các mục C01–C14 vẫn đang mở.
 
-## Tên miền web ngày 21/12/2026
+## Tên miền chính ngày 21/12/2026
 
-- Dịch vụ `openguard-server` trong môi trường `openguard-lab` nhận [openguardkids.eback.vn](https://openguardkids.eback.vn/) trên cùng cổng nội bộ 8080 với [tên miền Railway](https://openguard-server-openguard-lab.up.railway.app/). Đường dẫn `/` chuyển đến `/ui/parent`. Nếu thiếu phiên hợp lệ, Dashboard chuyển đến `/ui/login`.
-- Giữ `OGK_CLOUD_HOST=openguard-server-openguard-lab.up.railway.app` cho thiết bị đã ghép và đặt `OGK_CLOUD_ALIAS=openguardkids.eback.vn`. Biến thứ hai là tùy chọn, chỉ nhận một tên DNS chính xác. Khi có `Origin` dạng HTTPS, tên miền phải trùng với `Host` của chính yêu cầu đó. Cookie đăng nhập chỉ áp dụng cho từng tên miền. Không đổi địa chỉ hay chứng chỉ đã ghim của Agent.
-- Cloudflare dùng CNAME `openguardkids` trỏ đến `j50r8ulu.up.railway.app` ở chế độ DNS only và TXT `_railway-verify.openguardkids` theo giá trị Railway cấp. Nếu tạo lại tên miền, đối chiếu lại cả hai giá trị trên Railway. Kiểm tra chứng chỉ, `/health` và đăng nhập trên cả hai địa chỉ. Nếu cần ngừng dùng tên miền phụ, gỡ biến phụ và triển khai lại trước khi gỡ các bản ghi tương ứng và liên kết tên miền trên Railway.
+- Dịch vụ `openguard-server` trong môi trường `openguard-lab` dùng `OGK_CLOUD_HOST=openguardkids.eback.vn` trên cổng nội bộ 8080. [Trang chính](https://openguardkids.eback.vn/) chuyển đến `/ui/parent`. Nếu thiếu phiên hợp lệ, Dashboard chuyển đến [đăng nhập](https://openguardkids.eback.vn/ui/login). [Kiểm tra sức khỏe](https://openguardkids.eback.vn/health).
+- Đặt `OGK_CLOUD_ALIAS=openguard-server-openguard-lab.up.railway.app` để các Agent đã ghép vẫn dùng được địa chỉ cũ qua HTTPS/WSS. Không chuyển hướng kết nối của Agent. Khi có `Origin` dạng HTTPS, tên miền phải trùng với `Host` của chính yêu cầu đó. Cookie đăng nhập chỉ áp dụng cho từng tên miền.
+- [Bộ cài mới](../../tools/cloud_setup/admin.py) dùng tên miền chính. Khi xây dựng EXE, cung cấp chuỗi chứng chỉ và pin SHA-256 đã xác minh độc lập cho đúng tên miền. Kho ghép nối cũ vẫn gắn với tên miền và pin cũ. [Hướng dẫn cập nhật](../../docs/release/railway-installer.md#cập-nhật-máy-đã-ghép-nối).
+- Cloudflare dùng CNAME `openguardkids` trỏ đến `j50r8ulu.up.railway.app` ở chế độ DNS only và TXT `_railway-verify.openguardkids` theo giá trị Railway cấp. Nếu tạo lại tên miền, đối chiếu lại cả hai giá trị trên Railway. Kiểm tra chứng chỉ, `/health` và đăng nhập trên cả hai địa chỉ.
 
 ## Bản triển khai ngày 20/12/2026
 
 Ngày 20/12, Railway chạy Server từ commit `9b75a073b28f5ce843a2d0216850ef43a36987e0` trong `backcommission / openguard-lab / openguard-server`. [Bản triển khai ngày 20/12](https://railway.com/project/2d9d3cb6-d02a-4fab-9bb6-5dfee8f41a6a/service/50cabfe9-0542-459a-a41f-1d13fdba9a7b?id=ecfc5de6-da6c-4c3a-9ac8-7b8256ac204d)
 
-- Tên miền Railway cung cấp HTTPS trên cổng 443. `/health` trả `200` với TLS 1.2 và 1.3. Tài khoản phụ huynh tổng hợp đã đăng nhập được. Kết nối WebSocket thiếu token trả `403`. [Đăng nhập](https://openguard-server-openguard-lab.up.railway.app/ui/login) · [Kiểm tra sức khỏe](https://openguard-server-openguard-lab.up.railway.app/health)
+- Tên miền Railway cung cấp HTTPS trên cổng 443. `/health` trả `200` với TLS 1.2 và 1.3. Tài khoản phụ huynh tổng hợp đã đăng nhập được. Kết nối WebSocket thiếu token trả `403`.
 - Một volume tại `/data` chứa `ogk/family.db`, owner `10001:10001` và mode `0600`. Sau khi tắt khởi tạo một lần, Railway đã triển khai lại cùng image và Server mở lại cơ sở dữ liệu trên volume. Image có digest `sha256:5551df342ae9909c9e04d2d2bfc7c28da7182bd7c76d49190e62aafc7ef6c659`.
 - Railway kết thúc TLS ở biên và chuyển tiếp yêu cầu tới Nginx cổng 8080. Nginx và Uvicorn cùng chạy dưới UID 10001 trong một container. Uvicorn chỉ lắng nghe ở loopback và giới hạn proxy tin cậy ở `127.0.0.1/32`. Cấu hình này dựa vào environment cô lập chỉ chứa một service và chỉ dùng HTTPS ingress. [Cách Railway cô lập mạng](https://docs.railway.com/networking/private-networking/how-it-works) · [Header của public ingress](https://docs.railway.com/networking/public-networking/specs-and-limits)
 - Build Linux amd64 cài từ các lock bắt buộc mã băm. Đợt kiểm tra đối chiếu 23 mã băm wheel của 22 gói trên PyPI. OSV trả về 0 advisory cho tập phiên bản này vào ngày triển khai.
