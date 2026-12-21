@@ -2,12 +2,30 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách thiết bị | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"><script type="module" src="/ui/dashboard-assets/policy_editor.js"></script></head>
-<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
+<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><div class="dashboard-header-actions"><span>Phụ huynh</span>$notifications</div></header>
 <main id="policy-editor" data-device="$device" data-csrf="$csrf">
 <nav><a href="/ui/parent">Quay về danh sách thiết bị</a></nav>
 <p class="eyebrow">CHÍNH SÁCH THIẾT BỊ</p><h1>Cấu hình quản lý</h1><p class="identifier">$device</p>
 <p id="policy-status" role="status" aria-live="polite">Đang tải chính sách hiện hành...</p>
 <noscript>Trình chỉnh sửa cần JavaScript cục bộ để kiểm tra và gửi chính sách.</noscript>
+<section class="panel" aria-labelledby="safety-heading">
+<p class="eyebrow">Chính sách mặc định · Chỉ xem</p>
+<h2 id="safety-heading">Ngoại lệ an toàn</h2>
+<div class="safety-rules">
+<div><strong>Giáo dục</strong>
+<p>Khi thiết bị bị giới hạn, các tên miền kết thúc bằng <code>.edu</code> hoặc <code>.edu.vn</code> vẫn được phép, trừ khi phụ huynh chặn riêng.</p></div>
+<div><strong>Luôn ưu tiên</strong>
+<p>Các địa chỉ đã xác minh của cổng trường, Tổng đài 111 và dịch vụ cứu hộ được ưu tiên kể cả khi có quy tắc chặn.</p></div>
+</div>
+<details><summary>Cách áp dụng và nguồn tham khảo</summary>
+<p>Ví dụ, <code>library.example.edu</code> và <code>truong.example.edu.vn</code> đều thuộc nhóm giáo dục. OpenGuard nhận diện theo đuôi tên miền, không giới hạn ở các ví dụ này.</p>
+<p>Quyền ưu tiên cao nhất chỉ áp dụng cho đúng địa chỉ đã xác minh. Các tên miền con khác vẫn được xét theo quy tắc của gia đình, sau đó mới đến quy tắc giáo dục.</p>
+<h3>Địa chỉ ưu tiên đã xác minh</h3>
+<p>Phụ huynh chỉ xem danh mục này. Các quy tắc của gia đình không thể tắt quyền ưu tiên.</p>
+<p id="nt6-version" class="muted" hidden></p>
+<ul id="nt6-entries">$nt6_items</ul>
+</details>
+</section>
 <form id="policy-form"><fieldset id="policy-fields" disabled>
 <section class="panel"><h2>Hạn mức sử dụng</h2><p>Nhập số giây mỗi ngày cho thiết bị này. Một giờ tương đương 3.600 giây.</p>
 <div class="two"><label>Ngày thường <input id="weekday" type="number" min="0" max="86400" step="1" required></label>
@@ -15,6 +33,24 @@
 <section class="panel"><h2>Lịch tuần</h2><p>Múi giờ Việt Nam UTC+7 · Mỗi ô 30 phút; tích để cho phép sử dụng.</p>
 <div id="schedule"></div></section>
 <section class="panel"><h2>Quản lý ứng dụng</h2>
+<h3>Danh sách cố định · Bật mặc định</h3>
+<p>Khi hết ân hạn, ngoài lịch hoặc khi phụ huynh khóa thiết bị, OpenGuard yêu cầu thu nhỏ cửa sổ đang dùng nếu ứng dụng thuộc danh sách dưới đây. Ứng dụng có thể vẫn chạy nền. Trẻ không thể tắt tính năng này trong cửa sổ Trạng thái.</p>
+<div class="two">
+<details><summary>Trò chơi và nền tảng</summary>
+<p>Roblox, Valorant, Fortnite, Counter-Strike 2, Dota 2, Minecraft, Genshin Impact, Terraria, Roblox Studio, Steam, Epic Games, Riot, Battle.net và League of Legends.</p>
+<small>robloxplayerbeta.exe, valorant-win64-shipping.exe, fortniteclient-win64-shipping.exe, cs2.exe, dota2.exe, minecraft.windows.exe, genshinimpact.exe, terraria.exe, robloxstudiobeta.exe, steam.exe, steamwebhelper.exe, epicgameslauncher.exe, riotclientux.exe, battle.net.exe, minecraftlauncher.exe, leagueclientux.exe</small></details>
+<details><summary>Giải trí và trò chuyện</summary>
+<p>Spotify, VLC, Windows Media Player, Groove Music, Phim &amp; TV, Media Player, Discord, TikTok, Netflix, MPC-HC, mpv và PotPlayer.</p>
+<small>spotify.exe, vlc.exe, wmplayer.exe, music.ui.exe, video.ui.exe, microsoft.media.player.exe, discord.exe, tiktok.exe, netflix.exe, mpc-hc64.exe, mpv.exe, potplayermini64.exe</small></details>
+<details><summary>Tiện ích Windows</summary>
+<p>Notepad, Paint, Máy tính và Công cụ Cắt.</p>
+<small>notepad.exe, mspaint.exe, calculatorapp.exe, calculator.exe, snippingtool.exe</small></details>
+<details><summary>Trình duyệt · Không tự đóng</summary>
+<p>Để giữ các tab học tập và cứu trợ, tính năng này không tự đóng Edge, Chrome, Firefox, Brave, Opera, Vivaldi hay Cốc Cốc. Quy tắc lọc tên miền áp dụng riêng.</p></details>
+</div>
+<h3>Quy tắc do phụ huynh đặt</h3>
+<p>Chặn áp dụng cả với ứng dụng được chọn từ menu Start ngoài danh sách cố định. Khi trẻ dùng hoặc mở lại ứng dụng, OpenGuard yêu cầu thu nhỏ cửa sổ. Ứng dụng có thể vẫn chạy nền. Cho phép gỡ chặn riêng và giữ nguyên hạn mức, lịch và khóa thiết bị.</p>
+<p class="muted">Trình duyệt được bảo vệ, công cụ quản trị và thành phần hệ thống được loại khỏi danh sách chọn. Sau khi ứng dụng cập nhật, hãy lấy lại danh sách từ máy Windows và chọn lại ứng dụng để cập nhật quy tắc.</p>
 <p>Chọn ứng dụng từ menu Start của tài khoản Windows được quản lý.</p>
 <div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>
 <p id="app-picker-status" class="muted" role="status"></p>
@@ -24,15 +60,10 @@
 <div id="apps"></div></section>
 <section class="panel"><h2>Lọc tên miền</h2><p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
 <div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
-<section class="panel" aria-labelledby="nt6-title">
-<h2 id="nt6-title">Ngoại lệ an toàn</h2>
-<p>Đây là các địa chỉ ưu tiên khi Agent lọc DNS trong chế độ khóa an toàn. Phụ huynh chỉ xem danh sách.</p>
-<p id="nt6-version" class="muted" hidden></p>
-<ul id="nt6-entries">$nt6_items</ul>
-</section>
-<div class="panel">
+<section class="panel"><h2>Xuất bản chính sách</h2>
 <label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>
-<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></div>
+<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div>
+<p id="policy-delivery" role="status" aria-live="polite" hidden></p></section>
 </fieldset></form>
 <template id="app-template"><div class="rule"><strong data-app-label></strong>
 <label>Hành động <select name="app-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
@@ -41,4 +72,4 @@
 <label>Hành động <select name="domain-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
 <label><input name="subdomains" type="checkbox" checked> Bao gồm miền con</label>
 <button type="button" data-remove>Xóa dòng</button></div></template>
-</main><footer>Sau khi xuất bản, hãy kiểm tra trên thiết bị để biết chính sách đã được áp dụng chưa.</footer></body></html>
+</main><footer>Trạng thái áp dụng do thiết bị xác nhận. Khi ngoại tuyến, thiết bị sẽ đồng bộ sau khi kết nối lại.</footer></body></html>

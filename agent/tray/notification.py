@@ -186,7 +186,8 @@ class NotificationIcon:
             if hwnd == self.hwnd and self.hwnd and wparam == 0:
                 if lparam == win32con.WM_RBUTTONUP and self.registered:
                     self.menu_position = win32gui.GetCursorPos()
-                elif self.ready and lparam in (win32con.WM_LBUTTONUP, win32con.WM_LBUTTONDBLCLK):
+                elif self.ready and lparam in (win32con.WM_LBUTTONUP, win32con.WM_LBUTTONDBLCLK,
+                                               getattr(win32con, "NIN_BALLOONUSERCLICK", 0x405)):
                     self.restore = True
             return 0
         return win32gui.DefWindowProc(hwnd,message,wparam,lparam)

@@ -5,10 +5,11 @@ from types import SimpleNamespace
 from agent.tray.application_picker import TrayApplicationPicker
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
+from agent.tray.policy_notice import PolicyNotice
 from agent.tray.game_guard import GameGuard
-from agent.tray.child_dashboard import require_standard_user
+from agent.tray.child_dashboard import dashboard_clients, require_standard_user
 from agent.tray.dashboard_process import DashboardProcess
-from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, service_pipe
+from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, running_pid, service_pipe
 from agent.tray.setup import SetupPanel, StartupNotice
 from agent.time.windows_session import WindowsSampler
 
@@ -33,17 +34,20 @@ class ProductWindow:
         self.dashboard=dashboard
         self.closed=False
         self.notice_shown = False
+        self.policy_notice = PolicyNotice(window)
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
         self.icon_notice=ttk.Label(window,wraplength=560)
         self.icon_notice.pack(fill="x",padx=12)
         self.retry_icon = ttk.Button(window, text="Kiểm tra lại biểu tượng", command=self.recheck_icon)
-        self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
+        self.actions = ttk.Frame(window)
+        self.actions.pack(side="bottom", anchor="e", padx=12, pady=8)
+        self.child_button=ttk.Button(self.actions,text="Mở Góc của em",command=self.open_child,state="disabled")
         # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
         self.dashboard_notice.pack(anchor="w",padx=12)
-        self.exit_button = ttk.Button(window, text="Thoát ứng dụng", command=self.close)
-        self.exit_button.pack(side="bottom", anchor="e", padx=12, pady=8)
+        self.exit_button = ttk.Button(self.actions, text="Thoát ứng dụng", command=self.close)
+        self.exit_button.pack(side="right")
         window.protocol("WM_DELETE_WINDOW",self.hide_to_tray)
         window.bind("<Destroy>",self.destroyed,add="+")
         self.tick()
@@ -60,15 +64,18 @@ class ProductWindow:
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
         self.dashboard.bind_device(model["device_id"] if allowed else None)
+        self.policy_notice.update(model, allowed)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if allowed and not self.child_button.winfo_manager():
-            self.child_button.pack(pady=8, before=self.dashboard_notice)
+            self.child_button.pack(side="right", padx=(0, 8))
         elif not allowed:
             self.child_button.pack_forget()
         if running and self.quota is None:
             session = WindowsSampler(self.window.winfo_id(), tray=self.icon, taskbar=True)
             sampler = VisibleSampler(session, self)
-            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=GameGuard(),
+            guard = GameGuard(app_status=self.clients.quota.app_status)
+            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=guard,
+                                  appeal_client=getattr(self.clients, "appeal_client", None),
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:
@@ -77,8 +84,11 @@ class ProductWindow:
                 self.quota.frame.destroy()
                 self.quota=None
 
-    def show_block_notice(self):
+    def show_block_notice(self, app_message=None):
         if self.closed:
+            return
+        if app_message:
+            self.icon.notify(app_message)
             return
         panel = getattr(self, "quota", None)
         view = getattr(panel, "view", None)
@@ -185,7 +195,7 @@ class ProductWindow:
         elif not self.icon.ready:
             message = "Đang kiểm tra khay Windows. Bạn có thể thu nhỏ bằng nút – trên thanh tiêu đề."
         else:
-            message = "Nút X thu cửa sổ về khay trên thanh tác vụ. Chọn Thoát ứng dụng để kết thúc phiên quản lý."
+            message = ""
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
@@ -205,12 +215,13 @@ class ProductWindow:
             quota.dispose()
         self.icon.close()
         if destroy_widgets:
+            self.policy_notice.dismiss()
             if self.menu is not None:
                 self.menu.destroy()
             if self.info is not None and self.info.window.winfo_exists():
                 self.info.window.destroy()
             for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice,
-                           self.retry_icon,self.exit_button):
+                           self.retry_icon,self.exit_button,self.actions):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()
@@ -229,7 +240,18 @@ def clients_for(service_name):
     setup=ScmSetupClient(service_name,pipe)
     quota=ScmQuotaClient(service_name,pipe,confirmed=setup.quota_pid)
     app_picker = TrayApplicationPicker(service_name, pipe, setup.quota_pid)
-    return SimpleNamespace(setup=setup, quota=quota, app_picker=app_picker)
+
+    def appeal_client():
+        pid = setup.quota_pid()
+        if not pid:
+            return None
+
+        def lookup(name):
+            return running_pid(name) if setup.quota_pid() == pid else None
+
+        return dashboard_clients(service_name, pid, lookup=lookup).requests
+
+    return SimpleNamespace(setup=setup, quota=quota, app_picker=app_picker, appeal_client=appeal_client)
 
 
 def main():

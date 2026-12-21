@@ -18,7 +18,7 @@ from agent.sync.activity import ordinary_name
 
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
-                 *,quota=None,command_client=None,dns=None,requests_lab=False,application_picker=False):
+                 *,quota=None,command_client=None,dns=None,requests_lab=False,application_picker=False,policy_push=None):
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
         if requests_lab is True:
@@ -37,14 +37,12 @@ class ServiceRuntime:
             self.pipe=ReportPipe(pipe,user_sid,session,source.read)
         self.notices = NoticeStore()
         self.pipe.read_block_notice = self.read_block_notice
-        self.quota,self.command_client = quota,command_client
-        if quota is not None and (not isinstance(quota,NativeQuota) or quota.session!=session):
-            raise ValueError("explicit bound native quota Lab required")
-        if command_client is not None and (quota is None or command_client.journal is not quota.runtime.engine.journal):
-            raise ValueError("matching quota command journal required")
+        self.quota, self.command_client, self.policy_push = quota, command_client, policy_push
+        self._validate_quota_workers(session, transport)
         journal = quota.runtime.engine.journal if quota is not None else None
         self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
-        self.quota_pipe = None if quota is None else QuotaPipe(pipe+"-quota",user_sid,session,quota.observe)
+        self.quota_pipe = None if quota is None else QuotaPipe(
+            pipe+"-quota", user_sid, session, quota.observe, self._parent_app_decision)
         if dns is not None:
             from agent.dns.service import DnsService
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
@@ -56,6 +54,15 @@ class ServiceRuntime:
         self.app_picker = (ApplicationPickerPipe(
             pipe+"-apps", user_sid, session, AgentApplicationPicker(transport, credentials, self._application_scope))
             if application_picker and quota is not None else None)
+
+    def _validate_quota_workers(self, session, transport):
+        quota, command, push = self.quota, self.command_client, self.policy_push
+        if quota is not None and (not isinstance(quota, NativeQuota) or quota.session != session):
+            raise ValueError("explicit bound native quota Lab required")
+        if command is not None and (quota is None or command.journal is not quota.runtime.engine.journal):
+            raise ValueError("matching quota command journal required")
+        if push is not None and (quota is None or push.quota is not quota or push.transport is not transport):
+            raise ValueError("matching policy scope and transport required")
 
     def _configure_managed_targets(self, quota):
         self.app_controller = self.owned_applications = self.owned_web = None
@@ -71,6 +78,12 @@ class ServiceRuntime:
 
     def _app_decision(self, identity):
         decision = self.quota.application_decision(identity)
+        if not self.running.is_set() or self._stop is None or self._stop.is_set():
+            return AppDecision("safe_stop", "scope_unavailable")
+        return decision
+
+    def _parent_app_decision(self, target):
+        decision = self.quota.parent_application_decision(target)
         if not self.running.is_set() or self._stop is None or self._stop.is_set():
             return AppDecision("safe_stop", "scope_unavailable")
         return decision
@@ -215,6 +228,8 @@ class ServiceRuntime:
             jobs.append(("owned-web", lambda:self.owned_web.run(stop)))
         if self.command_client is not None:
             jobs.append(("commands",lambda:self._run_commands(stop)))
+        if self.policy_push is not None:
+            jobs.append(("policy-push",lambda:self.policy_push.run(stop, self.credentials)))
         events = [report_ready]
         if self.quota is not None:
             events.append(quota_ready)

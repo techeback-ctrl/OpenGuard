@@ -34,20 +34,30 @@ class PinnedContext(ssl.SSLContext):
 
 def open_pinned_wss(uri, cafile, pin, access_token):
     """Return an authenticated connection; no proxy, downgrade or TOFU."""
+    return _open_channel(uri, cafile, pin, access_token, "/commands")
+
+
+def open_policy_wss(uri, cafile, pin, access_token):
+    return _open_channel(uri, cafile, pin, access_token, "/policy-updates")
+
+
+def _open_channel(uri, cafile, pin, access_token, path):
     target = urlsplit(uri)
     if (target.scheme != "wss" or not target.hostname or target.username is not None
-            or target.password is not None or target.path != "/commands"
+            or target.password is not None or target.path != path
             or target.query or target.fragment):
-        raise ValueError("explicit wss commands endpoint required")
+        raise ValueError("explicit WSS channel required")
     pin = trusted_pins(pin)
     if not isinstance(access_token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", access_token):
         raise ValueError("invalid access credential")
     from websockets.sync.client import connect
+    from shared.wss_client import UpgradeFirstConnection
 
     # Library debug logging may contain Authorization; do not emit wire logs.
     logger = logging.Logger("ogk.pinned_wss")
     logger.disabled = True
     return connect(uri, ssl=PinnedContext(cafile, pin), proxy=None,
+                   create_connection=UpgradeFirstConnection,
                    additional_headers={"Authorization": "Bearer " + access_token},
                    open_timeout=5, close_timeout=5, max_size=16384,
                    compression=None, logger=logger)

@@ -43,6 +43,8 @@ def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):
         browser.value("document.querySelector('[name=domain]').value='game.test';document.querySelector('[name=domain-action]').value='block'")
         browser.value("document.querySelector('#confirm-policy').click();document.querySelector('#publish-policy').click()")
         browser.wait("document.querySelector('#policy-status').dataset.version==='1'")
+        browser.wait("document.querySelector('#policy-delivery').dataset.state==='offline'")
+        verify_policy_receipt(browser, endpoint, device, tmp_path)
         value = view(endpoint,device)[1]["policy"]
         assert value["quota"]=={"weekday_sec":1800,"weekend_sec":3600}
         assert value["schedule"]=="0"+"1"*335
@@ -68,6 +70,11 @@ def test_mobile_safety_exceptions_show_builtin_rules_and_published_status(lab, e
         assert browser.value(hosts) == sorted(REVIEWED_HOSTS)
         assert browser.value(published) == []
         assert browser.value("document.querySelector('#nt6-version').hidden")
+        for element in ("nt6-entries", "nt6-version", "apps", "policy-delivery"):
+            assert browser.value(f"document.querySelectorAll('#{element}').length") == 1
+        assert browser.value("!document.querySelector('#nt6-entries').closest('details').open")
+        browser.value("document.querySelector('#nt6-entries').closest('details').querySelector('summary').click()")
+        assert browser.value("document.querySelector('#nt6-entries').closest('details').open")
         assert browser.value("!document.querySelector('#nt6-entries').closest('section').querySelector('input, button, select')")
 
         policies = Policies(lab[0], lambda _: SIGN, STORAGE, consent=lab[1].has_consent)
@@ -78,6 +85,25 @@ def test_mobile_safety_exceptions_show_builtin_rules_and_published_status(lab, e
         assert browser.value(published) == selected
         assert browser.value("!document.querySelector('#nt6-version').hidden")
         assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+
+
+def verify_policy_receipt(browser, endpoint, device, tmp_path):
+    import threading
+    from agent.sync.policy_push import PolicyPush
+    from test_policy_push import quota_for, sampling
+    from test_propagation import transport
+
+    wire = transport(endpoint, tmp_path)
+    wire.host = "127.0.0.1"
+    quota = quota_for(tmp_path, device, wire)
+    client = PolicyPush(wire, quota)
+    stop = threading.Event()
+    token = device["access_token"]
+    with client.connect(token) as ws, sampling(quota, stop):
+        client.receive(ws, token, lambda: True, stop)
+        browser.wait("document.querySelector('#policy-delivery').dataset.state==='applied'")
+        assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
+        assert browser.value("document.querySelector('#policy-delivery').innerText.includes('Đã áp dụng')")
 
 
 def test_mobile_remote_control_receipt(lab,endpoint,tmp_path):

@@ -35,6 +35,7 @@ def public_policy(value,device,version):
 class ParentPolicies:
     def __init__(self,policies,enrollment):
         self.policies,self.enrollment = policies,enrollment
+        self.delivery = None
 
     def _authorize(self,db,session,device,now):
         parent = parent_identity(db,session,now)
@@ -100,6 +101,8 @@ class ParentPolicies:
         saved = self.policies.store_revision(db,new)
         new["safety_constraints"] = saved["safety_constraints"]
         self._audit(db,parent,child,device,now,source,old,new)
+        if self.delivery is not None:
+            self.delivery.published(db, device, version+1, now)
         db.commit()
         return 201,public_policy(new,device,version+1)
 

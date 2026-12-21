@@ -105,6 +105,8 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
                                    command_storage_key,deletions,provision_policy_keys)
     if commands is not None and deletions is None:
         app.state.retention_scheduler = server_retention(commands, retention_interval)
+    elif commands is None and deletions is None and policy_keys is not None:
+        app.state.retention_scheduler = server_retention(app.state.policy_delivery, retention_interval)
     if parent_auth_key is not None and getattr(app.state, "audit_enabled", False):
         register_profiles(app, Profiles(enrollment, deletions.events))
         register_device_revocation(app, DeviceRevocation(enrollment, deletions.events))

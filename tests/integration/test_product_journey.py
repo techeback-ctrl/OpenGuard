@@ -14,6 +14,7 @@ from agent.dns.listener import listening
 from agent.service import product as product_module
 from agent.service.ipc import ReportPipe
 from agent.sync.managed import ManagedEventSync, RotatingCommandClient
+from agent.sync.policy_push import PolicyPush
 from agent.time.clock import SECOND, TrustedClock
 from agent.time.managed_quota import ManagedQuota
 from dns_fixture import Resolver, ask
@@ -59,7 +60,7 @@ def journey(monkeypatch, request):
     return family
 
 
-def configure_workers(monkeypatch, clock):
+def configure_workers(monkeypatch, clock, *, live_push=False):
     original = product_module.build_agent
 
     def build(*args):
@@ -87,6 +88,8 @@ def configure_workers(monkeypatch, clock):
     # The test drives the real sampler, heartbeat and event transfer at precise simulated times.
     monkeypatch.setattr(ManagedQuota, "run", scheduled_by_test)
     monkeypatch.setattr(ManagedQuota, "sync", scheduled_by_test)
+    if not live_push:
+        monkeypatch.setattr(PolicyPush, "run", scheduled_by_test)
     monkeypatch.setattr(ManagedEventSync, "run", scheduled_by_test)
 
 
@@ -116,6 +119,27 @@ def sample(family, elapsed, *, active=True, visible=True):
     if elapsed % 60 == 0:
         service.quota.network(core.credentials())
     return service.quota.tick()
+
+
+def test_live_push_and_urgent_commands_share_a_managed_session(journey, monkeypatch):
+    configure_workers(monkeypatch, journey.clock, live_push=True)
+    core = enroll(journey, None)
+    route = path(core.credentials.scope())
+    with running(core):
+        assert core.agent_ready.wait(5)
+        sample(journey, 0, active=False)
+        wait_until(lambda: journey.parent.send(route+"/sync")["state"] == "applied")
+        assert manual(journey, "lock")["manual_locked"]
+        update = dict(draft(1), quota={"weekday_sec":720, "weekend_sec":720})
+        journey.parent.send(route, data=update, headers=journey.headers, expected=201)
+        wait_until(lambda: core.runtime.quota.runtime.engine.cache.current()["version"] == 2)
+        wait_until(lambda: core.runtime.quota.runtime.engine.clock.anchor[2] == 2)
+        locked = sample(journey, .25, active=False)
+        assert locked["reason"] == "manual" and locked["remaining_sec"] == 720
+        wait_until(lambda: journey.parent.send(route+"/sync")["state"] == "applied")
+        assert core.status()["policy_version"] == 2
+        assert not manual(journey, "unlock")["manual_locked"]
+        assert sample(journey, .5, active=False)["mode"] == "allowed"
 
 
 def consume(family):

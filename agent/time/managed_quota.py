@@ -13,6 +13,18 @@ from shared.commands import local_day
 class ManagedQuota(NativeQuota):
     activity=None
 
+    def applied_version(self):
+        """Confirm a published native sample and its still-valid signed policy."""
+        with self.lock:
+            context = self.activity_context()
+            if context is None:
+                return None
+            policy = self.activity_policy()
+            _, _, anchor = context
+            if policy and context == self.activity_context() and anchor[2] == policy["version"]:
+                return policy["version"]
+            return None
+
     def activity_policy(self,*,active=False):
         with self.lock:
             with self._observations:
@@ -132,7 +144,17 @@ class ManagedQuota(NativeQuota):
                 self.clear("policy_confirmation_failed")
         # Eligibility can perform SQLite reads. Recheck the reconnect guard
         # on both sides without holding the native observation lock.
-        return confirmed and guard() and self.eligible() and guard()
+        if not (confirmed and guard() and self.eligible() and guard()):
+            return False
+        # A session restored during the download can still have a safe-stop
+        # snapshot. Re-evaluate through the same serialized sampler before a
+        # command can run. The journal charges at most once per active second.
+        with self.lock:
+            if not guard():
+                return False
+            if self.status()["mode"] == "safe_stop" and self.tick()["mode"] == "safe_stop":
+                return False
+        return guard()
 
     def sync(self,stop,credentials):
         managed = isinstance(credentials, Credentials)

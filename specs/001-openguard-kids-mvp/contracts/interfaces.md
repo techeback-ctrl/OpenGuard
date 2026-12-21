@@ -1,8 +1,24 @@
 # Interface contracts (design draft)
 
+## T059/T067 · FR-032/AC-032 · Đồng bộ sau xuất bản
+
+Ứng viên triển khai ngày 21/12/2026. Kênh WSS `/policy-updates` dùng cùng xác thực thiết bị và TLS pin với `/commands`, tách luồng để không xen vào thứ tự lệnh và biên nhận. Sau khi giao dịch xuất bản hoàn tất, Server báo phiên bản cho đúng thiết bị. Khi nối lại, Server gửi lại phiên bản hiện hành. Heartbeat 60 giây vẫn hoạt động độc lập.
+
+| Hướng | Khung | Nội dung và điều kiện |
+|---|---|---|
+| Server → Agent | `policy_version` | `device_id`, `child_id`, `version` chỉ dùng để đối chiếu và đánh thức luồng xác thực. |
+| Agent → Server | `policy_ack` | `version`, `result` thuộc `pending`, `failed`, `applied`. Chỉ xác nhận áp dụng khi phiên quản lý còn hiệu lực, bản có chữ ký đã được xác nhận và bộ tính giờ đã ghi trạng thái tương ứng. |
+| Server → Agent | `policy_receipt` | `version`, `outcome` thuộc `confirmed`, `superseded`. Biên nhận cũ không thể thay thế kết quả mới. Gửi lại không làm tăng hạn mức hoặc đổi giờ ACK thành công đầu tiên. |
+
+`GET /parent/devices/{device_id}/policy/sync` kiểm tra phiên phụ huynh, quyền sở hữu và đồng ý. Kết quả gồm `version`, `state` (pending, offline, failed, applied), `ack_ms` (UTC epoch) và `delay_ms` (từ thời điểm ghi nhận xuất bản đến khi nhận ACK). Mốc không có dữ liệu trả về null. ACK phản ánh Agent đã dùng chính sách, không phải bằng chứng trẻ đọc thông báo hoặc mọi tác động Windows đã được nghiệm thu. Không thay đổi hợp đồng lệnh khẩn hay lịch sử đã duyệt.
+
 > **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../../docs/final/README.md) · HTTPS và WSS công khai qua tên miền cổng 443. Agent mở kết nối ra ngoài. Kiểm tra TLS, pin, Origin, Host, phạm vi và thời hạn. Heartbeat mỗi 60 giây, cập nhật policy trong 60 giây, lệnh online dưới 5 giây. Hợp đồng LAN bên dưới chỉ áp dụng cho Lab nội bộ.
 
 ## Chọn ứng dụng theo tên trong Dashboard
+
+T044/T049 và T054/T062, FR/AC-021, 022, 003. Trạng thái dùng thao tác đọc `app_status` trên ống quota đã xác thực SID và phiên. Với ứng dụng ngoài danh sách cố định, truy vấn chỉ có `operation,name` có thể trả `candidate` để tính mã băm, `allow` hoặc `safe_stop`. Chỉ truy vấn đủ `operation,name,sha256` mới có thể nhận `block` theo chính sách đã xác minh. Chỉ gửi yêu cầu thu nhỏ cửa sổ trong phiên hợp lệ. Chưa xác nhận kết thúc tiến trình theo AC-022.
+
+Nút báo chặn nhầm dùng `request_submit` với `mistaken_block` và `subject_type=app`. Sau khi ghi thành công, Server đánh thức các lượt GET `/parent/requests/notifications` của đúng phụ huynh đang chờ với header `X-Wait-Unread` là số chưa đọc. Tối đa 8 lượt chờ đồng thời mỗi phụ huynh, khoảng 12 giây mỗi lượt, đọc lại quyền trước khi trả kết quả. Không giữ giao dịch khi chờ. Duyệt yêu cầu dùng `grant` với `expected_version`, giữ nguyên quy tắc dùng `deny`. Chỉ phiên bản được xuất bản mới đi qua đồng bộ chính sách đã ký.
 
 T044/T049, T061/T069 và T086, FR/AC-021 và 043. `POST /parent/devices/{device_id}/app-picker` nhận `{}` để lấy danh sách hoặc `{"choice_id": "<uuid>"}` để xác minh lựa chọn. Server kiểm tra phiên phụ huynh, Origin, CSRF, quyền sở hữu và đồng ý. Khi chờ, `GET /device/app-picker` chỉ giao yêu cầu cho thiết bị đã xác thực và có đồng ý. `POST /device/app-picker` kiểm tra lại thiết bị, mã yêu cầu và cấu trúc kết quả. Danh sách tối đa 100 mục `{id, label}`. Một yêu cầu chờ tối đa 18 giây và kết quả dùng `no-store`.
 

@@ -1,8 +1,10 @@
 """HTTPS, bounded strict JSON and parent-scoped policy endpoints."""
 from fastapi import Request
 from fastapi.responses import HTMLResponse
+from starlette.concurrency import run_in_threadpool
 from string import Template
 from server.app_picker import register_app_picker
+from server.policy_channel import register_policy_channel
 from server.report_views import ROOT,esc
 
 from server.device_api import read_object
@@ -22,6 +24,8 @@ def built_in_nt6_items():
 
 def register_parent_policy(app,editor):
     register_app_picker(app, editor)
+    signals = register_policy_channel(app, editor)
+    app.state.policy_delivery = editor.delivery
 
     @app.get("/parent/devices/{device_id}/policy")
     async def read(request: Request,device_id: str):
@@ -37,10 +41,11 @@ def register_parent_policy(app,editor):
         headers = request.headers.getlist("x-csrf-token")
         csrf = headers[0] if len(headers)==1 else None
         data = await read_object(request,limit=120000)
-        code,value = editor.write(request.cookies.get("session"),csrf,device_id,data,
-                                  request.client.host if request.client else None)
+        code,value = await run_in_threadpool(editor.write, request.cookies.get("session"), csrf,
+                                             device_id, data, request.client.host if request.client else None)
+        if code == 201:
+            signals.publish(device_id)
         return reply(value,code)
-
 
     @app.get("/ui/parent/devices/{device_id}/policy")
     async def page(request: Request,device_id: str):
@@ -51,5 +56,9 @@ def register_parent_policy(app,editor):
         if code!=200:
             return reply(status=code)
         html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
-        return HTMLResponse(html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
-                                            nt6_items=built_in_nt6_items()), headers=HEADERS)
+        notices = ""
+        if getattr(app.state, "child_requests_enabled", False):
+            notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
+        rendered = html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
+                                   nt6_items=built_in_nt6_items(), notifications=notices)
+        return HTMLResponse(rendered, headers=HEADERS)

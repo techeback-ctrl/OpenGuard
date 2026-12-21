@@ -1,10 +1,20 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Đồng bộ chính sách và xác nhận áp dụng
+
+Server gửi phiên bản, mã thiết bị và mã hồ sơ qua WSS đã xác thực. Agent đối chiếu phạm vi, tải chính sách có chữ ký qua HTTPS và trả phiên bản cùng kết quả. Server kiểm tra lại quyền quản lý và phiên bản hiện hành trước khi ghi nhận. Không gửi nội dung chính sách qua WSS.
+
+SQLite lưu tối đa một dòng `policy_delivery` cho mỗi thiết bị, gồm mã thiết bị, phiên bản, thời điểm bắt đầu xuất bản nếu có, kết quả và thời điểm nhận phản hồi. Khi đổi phiên bản hoặc thu hồi thiết bị, Server xóa dòng cũ. Bộ dọn định kỳ xóa mốc xuất bản và phản hồi sau tối đa 90 ngày tính riêng theo từng mốc. Không tạo lịch sử heartbeat hay loại ActivityEvent mới.
+
+Chỉ phụ huynh có phiên hợp lệ và quyền quản lý thiết bị mới đọc được trạng thái đồng bộ, phiên bản, giờ xác nhận và độ trễ qua HTTPS. Trang chỉ giữ trạng thái trong bộ nhớ. Cửa sổ Trạng thái dùng phiên bản đã xác minh từ Core. Nút **Đã biết** chỉ đóng thông báo cục bộ, không ghi nhận hành vi của trẻ hoặc gửi ACK thay Agent. **Góc của em → Lịch sử** tiếp tục đọc nhật ký thay đổi theo phạm vi và thời hạn hiện có.
+
 ## Chọn ứng dụng trên thiết bị Windows
 
 Khi phụ huynh yêu cầu danh sách, Trạng thái đọc siêu dữ liệu lối tắt trong menu Start của tài khoản Standard User đang được quản lý và phần menu dùng chung của Windows. Trạng thái giữ tạm tên hiển thị, mã lựa chọn ngẫu nhiên và đường dẫn cục bộ trong RAM tối đa 120 giây. Server đối chiếu quyền sở hữu và đồng ý khi tiếp nhận và trả kết quả. Danh sách truyền qua Server chỉ có tên hiển thị và mã lựa chọn. Dashboard xóa danh sách khi hết hạn, chuyển thẻ, rời trang hoặc mất mạng.
 
 Trạng thái đọc tệp chương trình cục bộ để tính mã băm của đúng mục phụ huynh chọn. Phản hồi xác minh chỉ chứa tên tệp và mã băm. Kho chính sách nhận hai giá trị này trong quy tắc ứng dụng khi phụ huynh xuất bản. [Kiểm thử](docs/evidence/application-picker/README.md).
+
+Khi có phiên quản lý hợp lệ, Trạng thái hỏi Core qua ống quota về tên tệp thực thi của cửa sổ đang dùng. Với ứng dụng ngoài danh sách cố định, chỉ tính SHA-256 khi có quy tắc chặn cùng tên. Core xác minh lại chính sách trước khi trả quyết định. Không gửi PID, đường dẫn, tiêu đề cửa sổ hoặc danh sách tiến trình lên Server. Nút báo chặn nhầm trong Trạng thái hiện tối đa 30 giây. Chỉ khi trẻ bấm gửi, yêu cầu ứng dụng mới dùng luồng có sẵn của Góc của em, với tên tệp chuẩn hóa và không kèm mã băm. Chuông web chỉ đọc tóm tắt trong phạm vi phụ huynh. Không thêm kho lưu, thời hạn lưu lịch sử hoặc loại ActivityEvent.
 
 ## Kiểm tra DNS của máy thử
 

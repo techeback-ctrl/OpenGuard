@@ -409,3 +409,43 @@ All six review items approved at design/acceptance-criteria level only; no exclu
 - Q1-B06 Acceptance Criteria: 60-minute stopwatch comparison absolute error <=30 seconds including lock/idle; idle 10 minutes counts first five only if otherwise eligible; lock 10 minutes and sleep 30 minutes excluded; rollback three hours does not increase quota; restart preserves accrued usage; no duplicate process accounting on one device; 15-minute quota warns at 10/5/1, 3-minute quota at 1; grace 60 seconds. Existing FR-016/017/018, AC-016/017/018 and T033/T039, T034/T040, T035/T041 preserved; all tests NOT RUN. No new normative IDs.
 
 Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C through Q1-H remain OPEN; Q1–Q5 OPEN; all R/S/QA/A blockers and Privacy/Safety/Architecture Quality Gates preserved. No physical/wire schema, Windows API, trusted-time protocol, quota algorithm or implementation selected. No code, CI/deploy, release, official Spec Kit execution or runtime PASS authorized.
+### 2026-12-21 09:22 UTC+7 · Status layout · T007 / FR-001 / AC-001
+Base 3e825ab9, codex/safe-lock-windows. Windows local synthetic UI mocks only.
+RED tests/unit/test_status_layout.py displayed restricted detail. GREEN after footer
+grouping and removal of trial controls, opt-in checkbox and redundant text.
+Python unittest loader for test_status_layout plus FunctionTestCase for all
+zero-argument tests in test_product_ui and test_game_guard passed 16/16.
+pytest unavailable (DNS), fixture tests and native UI NOT RUN. No gate change.
+
+### 2026-12-21 09:58 UTC+7 · Status and parent policy · FR-001 / AC-001, NT6
+Base 6b4776b on codex/safe-lock-windows. Synthetic local Windows regression.
+Earlier runs had 16 failures / 5 errors, then 2 failures / 5 errors. Restored
+read-only guidance, corrected stale dashboard fixtures and separated normal
+lab and restricted DNS expectations. Used workspace tools, temporary pywin32,
+OpenSSL config and isolated temporary directories with Python 3.13.18.
+
+Final pytest 9.2.0 run passed 177/177 in 129.83 s with no skips.
+Unit test modules were status_layout, game_guard, startup_notice, native_quota,
+product_ui, tray_info, dashboard_process, quota_engine, app_rules and app_picker_agent.
+Integration modules were dashboard_editor, dashboard_policy, nt6_catalog and
+safe_lock_domains (test_ prefix, .py suffix). Edge headless at 390 and 1080 px
+passed collapsed and expanded safety sources, four app groups, 336 slots,
+width and mock publish payload checks. No real policy or native restrictions
+activated. Native end-to-end acceptance and independent review remain open.
+
+### 2026-12-21 · T044/T049 · FR/AC-021, 022 · Windows foreground policy
+Base 98f6905e31c63e96c467f9457ff1228a0c6df375 on codex/safe-lock-windows.
+Read-only app_status on the authenticated quota pipe takes name and SHA-256 for a reviewed foreground application. Core returns block, allow or safe_stop. No PID, path, title, command, new event or persisted history. Status requests SC_MINIMIZE only for reviewed targets. An IPC failure never means allow. The fixed restricted-mode behavior remains independent.
+RED 4 errors for missing policy interfaces. GREEN and regression via Python unittest, tests.unit.test_parent_windows and tests.unit.test_status_layout, plus unittest.FunctionTestCase for zero-argument tests in test_product_ui and test_game_guard. 27/27 synthetic PASS including mocked PostMessage, restored foreground, re-open, allow, grace, focus loss, service replacement and malformed replies. AST 500/40 and git diff --check PASS.
+Windows native, real policy delivery, termination, background control, full pytest and independent acceptance NOT RUN. S04/QA07 and NT6 gates remain open. No process termination, deployment or native activation. No successful enforcement ACK inferred.
+
+### 2026-12-21 · Parent-selected Windows apps and mistaken-block appeals
+- P3/P4 T044/T049 and T054/T062. FR/AC-021, 022, 003. Branch codex/safe-lock-windows, local base 8cd6964, GitHub equivalent 2fb2934 (tree e2d307f38f6767d7e097a45c2f28065a3378bcf9).
+- RED synthetic desktop denial and notice assertions failed, missing appeal module and owner wait. Fixture setup initially rejected an invalid synthetic password placeholder, corrected before the wait test. No change to validation.
+- GREEN on Windows with Python 3.13.18. Run python -m unittest tests.unit.test_app_appeal tests.unit.test_parent_windows tests.unit.test_status_layout tests.integration.test_app_appeal_flow plus unittest.FunctionTestCase for zero-argument tests in tests.unit.test_game_guard, test_product_ui and test_request_ipc. Combined 40/40 PASS. Scope includes the name probe, hash mismatch, foreground PID replacement, time limits, IPC visibility, pending requests, stale sessions, SQLite ownership, denial, grant replay and unchanged unrelated rules. AST 500/40, node --check and git diff --check PASS.
+- Separate mobile Edge headless checks, 390×844, disposable SQLite and TLS, loopback only. POST /device/requests with synthetic app, wait for unread badge, open matching request from bell, confirm allow, verify published status and policy editor version 2 with actions allow and block. Both runs PASS. POST start to badge observation 2406 ms using localhost and 504 ms using 127.0.0.1. These two local measurements are not a latency guarantee.
+- Native foreground actions mocked. No real app interference, client installation, service activation, full pytest, CI or deployment. Minimize request only, no verified process exit or background suppression. Windows client acceptance, end-to-end installed sync, NT6, PQG, S04/QA07 and independent review remain open.
+
+### 2026-12-21 · P4 T059/T067 · FR-032/AC-032
+
+[Policy push and applied receipts](policy-push/README.md). Final scoped regression on Windows 11 passed 438/438 with synthetic inputs, Edge, loopback HTTPS/WSS and SQLite. Includes retry, consent, version ordering, runtime activation, command coexistence and the child's informational notice. Installed-client and independent acceptance remain open.

@@ -6,6 +6,7 @@ from agent.sync.command_journal import CommandLease
 from agent.time.clock import MAX_AGE
 from agent.time.quota import safe_stop
 from agent.policy.app_rules import AppDecision
+from agent.policy.desktop_apps import parent_rule
 from agent.policy.domain_rules import DomainState
 from agent.time.usage import Sample
 from agent.time.windows_session import session_active
@@ -161,10 +162,18 @@ class NativeQuota:
         return self._sample(now)
 
     def application_decision(self,identity):
+        return self._checked_decision(identity, self.runtime.application_decision)
+
+    def parent_application_decision(self, target):
+        def decide(app, sample):
+            return parent_rule(app, *self.runtime.verified_view(sample))
+        return self._checked_decision(target, decide)
+
+    def _checked_decision(self, identity, decide):
         with self.lock:
             with self._observations:
                 generation,sample = self.generation,self._decision_sample()
-            result = self.runtime.application_decision(identity,sample)
+            result = decide(identity, sample)
             # The SQLite read can outlive the visible session's observation.
             with self._observations:
                 if result.mode!="exempt" and (generation!=self.generation or not self._decision_sample().managed):

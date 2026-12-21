@@ -66,7 +66,6 @@ async function refresh() {
   const attempt = new AbortController();
   controller = attempt;
   countdown.textContent = "Đang cập nhật…";
-  notices.refresh();
   try {
     const response = await fetch("/ui/parent", {
       credentials: "same-origin", cache: "no-store", mode: "same-origin", redirect: "manual",

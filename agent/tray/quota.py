@@ -1,10 +1,10 @@
-"""Visible quota panel with optional local window handling for the current session."""
+"""Visible quota and foreground application notices for the current session."""
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from agent.time.quota import safe_stop
 from agent.tray.lifecycle import dispose_polling
-from agent.tray.trial_windows import TrialWindows, REASONS
+from agent.tray.trial_windows import REASONS
 
 
 def countdown(value):
@@ -32,16 +32,17 @@ def quota_text(view):
         status = REASONS.get(view["reason"], "Đang giới hạn sử dụng.")
         note = "Ứng dụng và web ngoài danh sách cho phép bị giới hạn. Vào Góc của em để xin thêm giờ."
     elif view["mode"] == "grace":
-        note = "Hết ân hạn, ứng dụng mẫu và video thử sẽ đóng. Hãy lưu bài ngay."
+        note = "Hãy lưu bài trước khi hết thời gian ân hạn."
     return countdown(view["remaining_sec"]),status,note
 
 
 class QuotaPanel:
-    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None):
+    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None,appeal_client=None):
         from tkinter import ttk
 
         self.parent,self.observe,self.sampler = parent,observe,sampler
         self.guard = guard
+        self.appeal_client, self.appeal = appeal_client, None
         self.frame = ttk.Frame(parent,padding=(16,12))
         self.frame.bind("<Destroy>",self.close,add="+")
         ttk.Label(self.frame,text="OpenGuard Kids · Đo thời gian").pack(anchor="w")
@@ -52,7 +53,8 @@ class QuotaPanel:
         self.warning = ttk.Label(self.frame, wraplength=580)
         self.warning.pack(anchor="w")
         if guard is not None:
-            self.add_controls(ttk)
+            self.guard_notice = ttk.Label(self.frame, wraplength=580, foreground="#893507")
+            self.guard_notice.pack(anchor="w")
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.future,self.job,self.started = None,None,0
         self.closed = False
@@ -70,49 +72,44 @@ class QuotaPanel:
             self.block_notice.frame.pack(fill="x")
         self.job = parent.after(100,self.poll)
 
-    def add_controls(self, ttk):
-        from tkinter import BooleanVar
-        self.trials = TrialWindows()
-        row = ttk.Frame(self.frame)
-        row.pack(anchor="w", pady=4)
-        for key, caption in (("app", "Mở ứng dụng thử"), ("video", "Mở YouTube thử")):
-            ttk.Button(row, text=caption, command=lambda k=key: self.launch(k)).pack(side="left", padx=3)
-        self.result = ttk.Label(self.frame, wraplength=580, foreground="#893507")
-        self.result.pack(anchor="w")
-        self.enabled = BooleanVar(self.frame, value=False)
-        ttk.Checkbutton(self.frame, variable=self.enabled, command=self.reset_guard,
-                        text="Mở rộng sang ứng dụng được hỗ trợ và trình duyệt cá nhân trong phiên này").pack(anchor="w")
-        ttk.Label(self.frame, text="Tất cả các tab có thể đóng, kể cả trang học tập. Hãy lưu bài trước.").pack(anchor="w")
+    def update_guard_notice(self):
+        message = self.guard.update(self.view)
+        if self.appeal is not None:
+            self.appeal.tick(self.view["mode"] in ("allowed", "grace", "restricted"))
+        if message:
+            self.guard_notice_until = time.monotonic() + 3
+            name = getattr(self.guard, "appeal_name", None)
+            shown = name and self.offer_appeal(name)
+            self.guard_notice.configure(text="" if shown else message)
+            if self.on_notice:
+                self.on_notice(message)
+        elif self.view["mode"] in ("safe_stop", "exempt") or time.monotonic() >= getattr(self, "guard_notice_until", 0):
+            self.guard_notice.configure(text="")
 
-    def launch(self, kind):
-        self.result.configure(text=self.trials.launch(kind, self.view))
-
-    def reset_guard(self):
-        self.guard.update({})
+    def offer_appeal(self, name):
+        if self.appeal is None and self.appeal_client:
+            from agent.tray.app_appeal import AppAppeal
+            client = self.appeal_client()
+            if client is not None:
+                self.appeal = AppAppeal(self.frame, client)
+        if self.appeal is not None and self.appeal.future is None:
+            self.appeal.show(name)
+            return True
+        return False
 
     def show(self,view):
         previous = getattr(self, "view", {})
         self.view = view.copy()
-        enabled = getattr(self, "guard", None) is not None and self.enabled.get()
+        enabled = getattr(self, "guard", None) is not None
         if enabled:
-            message = self.guard.update(self.view)
-            if message:
-                self.result.configure(text=message)
-                if self.on_notice:
-                    self.on_notice()
-        if hasattr(self, "trials"):
-            change = self.trials.update(self.view)
-            if change:
-                self.result.configure(text=change)
-            elif previous.get("mode") == "restricted" and view["mode"] != "restricted":
-                self.result.configure(text="")
+            self.update_guard_notice()
         timer,status,note = quota_text(view)
         if enabled and view["mode"] == "grace":
-            note = "Hết ân hạn, OpenGuard sẽ yêu cầu đóng tất cả cửa sổ trình duyệt được hỗ trợ."
+            note = "Hãy lưu bài. Hết ân hạn, OpenGuard sẽ thu nhỏ ứng dụng trong danh sách quản lý."
         self.timer.configure(text=timer)
         color = {"restricted":"#a62417", "grace":"#8d4800"}.get(view["mode"], "#14334c")
         self.status.configure(text=status, foreground=color)
-        self.warning.configure(text=note)
+        self.warning.configure(text="" if view["mode"] == "restricted" else note)
         warning = view.get("warning_sec")
         new_warning = warning is not None and warning != previous.get("warning_sec")
         transition = view["mode"] in ("grace", "restricted") and view["mode"] != previous.get("mode")
@@ -164,6 +161,8 @@ class QuotaPanel:
         if dispose_polling(self,self.executor):
             if getattr(self, "guard", None) is not None:
                 self.guard.close()
+            if getattr(self, "appeal", None) is not None:
+                self.appeal.close()
             self.generation+=1
             self.inactive=True
             if self.block_notice is not None:

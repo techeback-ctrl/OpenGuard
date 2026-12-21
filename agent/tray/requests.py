@@ -5,7 +5,7 @@ from datetime import timezone
 from agent.tray.lifecycle import dispose_polling, panel_executor
 from shared.reporting import from_us
 from shared.request_domains import normalize_input
-from shared.requests import DOMAIN_CTA, EXTRA_CTA, MAX_PAGE, UNVERIFIED_GRANT, valid_subject
+from shared.requests import APP_CTA, DOMAIN_CTA, EXTRA_CTA, MAX_PAGE, UNVERIFIED_GRANT, valid_subject
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã xác nhận",
@@ -84,7 +84,7 @@ class RequestPanel:
         self.subject.pack(fill="x")
         self.domain=ttk.Button(self.frame,text=DOMAIN_CTA,command=lambda:self.submit("domain"))
         self.domain.pack(fill="x",pady=4)
-        self.app=ttk.Button(self.frame,text="Báo chặn nhầm ứng dụng",command=lambda:self.submit("app"))
+        self.app=ttk.Button(self.frame,text=APP_CTA,command=lambda:self.submit("app"))
         self.app.pack(anchor="w")
         self.retry=ttk.Button(self.frame,text="Thử lại cùng yêu cầu",command=self.submit,state="disabled")
         self.retry.pack(anchor="w",pady=4)

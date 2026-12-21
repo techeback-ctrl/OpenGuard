@@ -10,6 +10,7 @@ from agent.sync.managed import ManagedEventSync,RotatingCommandClient
 from agent.sync.outbox import Outbox
 from agent.sync.activity import ActivityProducer
 from agent.sync.policy_sync import PolicySync,SyncCycle
+from agent.sync.policy_push import PolicyPush
 from agent.time.managed_quota import ManagedQuota
 from agent.time.quota import QuotaEngine
 from agent.time.runtime import QuotaRuntime
@@ -72,6 +73,7 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
         dns=DnsService(dns_upstream,quota.domain_state,synthetic=True,dual_stack=True)
     service = ServiceRuntime(ManagedEventSync(transport,outbox),transport,credentials,pipe,*identity,
                              quota=quota,command_client=command,dns=dns,requests_lab=True,
+                             policy_push=PolicyPush(transport, quota),
                              application_picker=isinstance(transport, LabServer))
     if isinstance(transport, LabServer):
         service.pipe.require_standard = service.quota_pipe.require_standard = True

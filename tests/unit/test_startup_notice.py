@@ -56,7 +56,7 @@ def status(monkeypatch):
         labels.append(Label(*args, **kwargs))
         return labels[-1]
 
-    ttk = SimpleNamespace(Label=label, Button=Mock())
+    ttk = SimpleNamespace(Label=label, Button=Mock(), Frame=Mock())
     monkeypatch.setitem(sys.modules, "tkinter", SimpleNamespace(ttk=ttk))
     for name in ("SetupPanel", "NotificationIcon", "QuotaPanel", "WindowsSampler"):
         monkeypatch.setattr(product, name, Mock())

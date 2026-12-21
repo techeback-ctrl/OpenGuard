@@ -15,6 +15,8 @@ LIVE = dict(runtime="running", paired=True, device_id="device-a", state="connect
 def status_ui():
     ui = ProductWindow.__new__(ProductWindow)
     ui.closed = False
+    ui.info = None
+    ui.policy_notice = Mock()
     ui.window = Mock()
     ui.startup = Mock()
     ui.child = None
@@ -28,8 +30,14 @@ def status_ui():
     return ui
 
 
-def test_cli_status_clients_have_no_report_request_or_web_capabilities():
-    assert set(vars(clients_for(NAME))) == {"setup", "quota"}
+def test_status_clients_only_expose_expected_scoped_capabilities(monkeypatch):
+    from agent.tray.application_picker import TrayApplicationPicker
+
+    clients = clients_for(NAME)
+    assert set(vars(clients)) == {"setup", "quota", "app_picker", "appeal_client"}
+    assert isinstance(clients.app_picker, TrayApplicationPicker)
+    monkeypatch.setattr(clients.setup, "quota_pid", lambda: None)
+    assert clients.appeal_client() is None
 
 
 def test_open_child_delegates_without_tk_toplevel(monkeypatch):
