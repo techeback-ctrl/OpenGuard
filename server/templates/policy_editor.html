@@ -63,7 +63,8 @@
 <div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
 <section class="panel"><h2>Xuất bản chính sách</h2>
 <label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>
-<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div></section>
+<div class="toolbar"><button type="submit" id="publish-policy">Xuất bản chính sách</button><a href="/ui/parent/devices/$device/policy">Tải lại chính sách</a></div>
+<p id="policy-delivery" role="status" aria-live="polite" hidden></p></section>
 </fieldset></form>
 <template id="app-template"><div class="rule"><strong data-app-label></strong>
 <label>Hành động <select name="app-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
@@ -74,4 +75,4 @@
 <label>Hành động <select name="domain-action"><option value="block">Chặn</option><option value="allow">Cho phép</option></select></label>
 <label><input name="subdomains" type="checkbox" checked> Bao gồm miền con</label>
 <button type="button" data-remove>Xóa dòng</button></div></template>
-</main><footer>Sau khi xuất bản, hãy kiểm tra trên thiết bị để biết chính sách đã được áp dụng chưa.</footer></body></html>
+</main><footer>Trạng thái áp dụng do thiết bị xác nhận. Khi ngoại tuyến, thiết bị sẽ đồng bộ sau khi kết nối lại.</footer></body></html>

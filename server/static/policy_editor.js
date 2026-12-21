@@ -1,4 +1,5 @@
 import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
+import {PolicyDelivery} from "/ui/dashboard-assets/policy_delivery.js";
 import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
 
 (() => {
@@ -10,6 +11,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
   const status = document.getElementById("policy-status");
   const route = "/parent/devices/"+encodeURIComponent(root.dataset.device)+"/policy";
   const byId = id => document.getElementById(id);
+  const delivery = new PolicyDelivery(route, byId("policy-delivery"));
   let version = null, busy = false, generation = 0;
   const preferredLabels = new Map();
   const picker = new ApplicationPicker(root, route.replace(/\/policy$/, "/app-picker"), addApplication);
@@ -103,7 +105,8 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     byId("confirm-policy").checked=false;
     fields.disabled=false;
     status.dataset.version=String(version);
-    status.textContent=policy?"Phiên bản "+version+" đã xuất bản. Chưa có xác nhận áp dụng từ thiết bị.":"Chưa có chính sách. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
+    status.textContent=policy?"Đã xuất bản phiên bản "+version+".":"Chưa có chính sách. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
+    delivery.watch(version);
   }
   function draft() {
     const read=(row,name)=>row.querySelector("[name="+name+"]").value;
@@ -126,6 +129,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     event.preventDefault();
     if(busy||fields.disabled||version===null||!form.checkValidity())return;
     picker.clear();
+    delivery.watch(0);
     const value=draft(),epoch=generation;busy=true;fields.disabled=true;
     status.textContent="Đang xuất bản...";
     try{
@@ -133,7 +137,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
         headers:{"Content-Type":"application/json","X-CSRF-Token":root.dataset.csrf},body:JSON.stringify(value)});
       if(epoch!==generation)return;
       if(response.status===409){status.textContent="Phiên bản đã thay đổi. Tải lại trước khi chỉnh sửa.";return;}
-      if(response.status===400){fields.disabled=false;status.textContent="Cấu hình không hợp lệ. Kiểm tra từng trường.";return;}
+      if(response.status===400){fields.disabled=false;delivery.watch(version);status.textContent="Cấu hình không hợp lệ. Kiểm tra từng trường.";return;}
       if(!response.ok)throw new Error("rejected");
       const model=await response.json();
       if(epoch===generation)render(model);
@@ -147,8 +151,23 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     if (details) details.open = true;
   }, true);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)picker.clear();});
-  window.addEventListener("offline",()=>{generation++;picker.clear();fields.disabled=true;status.textContent="Mất kết nối. Tải lại khi có mạng.";});
-  window.addEventListener("pagehide",()=>{generation++;picker.clear();preferredLabels.clear();fields.disabled=true;form.reset();renderNt6(null);byId("apps").replaceChildren();byId("domains").replaceChildren();byId("schedule").replaceChildren();});
+  function pauseEditor() {
+    generation++;
+    delivery.watch(0);
+    picker.clear();
+    fields.disabled = true;
+  }
+  window.addEventListener("offline",()=>{
+    pauseEditor();
+    status.textContent="Mất kết nối. Tải lại khi có mạng.";
+  });
+  window.addEventListener("pagehide",()=>{
+    pauseEditor();
+    preferredLabels.clear();
+    form.reset();
+    renderNt6(null);
+    for (const id of ["apps","domains","schedule"]) byId(id).replaceChildren();
+  });
   window.addEventListener("pageshow",event=>{if(event.persisted)load();});
   load();
 })();

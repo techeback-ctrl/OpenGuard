@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from agent.tray.application_picker import TrayApplicationPicker
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
+from agent.tray.policy_notice import PolicyNotice
 from agent.tray.game_guard import GameGuard
 from agent.tray.child_dashboard import dashboard_clients, require_standard_user
 from agent.tray.dashboard_process import DashboardProcess
@@ -33,6 +34,7 @@ class ProductWindow:
         self.dashboard=dashboard
         self.closed=False
         self.notice_shown = False
+        self.policy_notice = PolicyNotice(window)
         self.setup=SetupPanel(window,clients.setup,self.on_state)
         self.setup.frame.pack(fill="x")
         self.icon_notice=ttk.Label(window,wraplength=560)
@@ -62,6 +64,7 @@ class ProductWindow:
         allowed=(running and model["state"] in ("connected","offline")
                  and model["heartbeat"] not in ("untrusted","unauthorized"))
         self.dashboard.bind_device(model["device_id"] if allowed else None)
+        self.policy_notice.update(model, allowed)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if allowed and not self.child_button.winfo_manager():
             self.child_button.pack(side="right", padx=(0, 8))
@@ -212,6 +215,7 @@ class ProductWindow:
             quota.dispose()
         self.icon.close()
         if destroy_widgets:
+            self.policy_notice.dismiss()
             if self.menu is not None:
                 self.menu.destroy()
             if self.info is not None and self.info.window.winfo_exists():

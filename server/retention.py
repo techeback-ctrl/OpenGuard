@@ -39,6 +39,16 @@ def purge_command_history(db, now):
     db.execute("""DELETE FROM audit_entry WHERE timestamp<=? AND audit_id IN
                   (SELECT command_id FROM remote_command WHERE issued_at<=?)""", (cutoff, cutoff))
     db.execute("DELETE FROM remote_command WHERE issued_at<=?", (cutoff,))
+    purge_policy_delivery(db, now)
+
+
+def purge_policy_delivery(db, now):
+    if not db.in_transaction or not timestamp(now):
+        raise ValueError("policy receipt cleanup requires a transaction and valid UTC")
+    if db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='policy_delivery'").fetchone():
+        cutoff = now - RETENTION_US
+        db.execute("DELETE FROM policy_delivery WHERE coalesce(received_us,published_us)<=?", (cutoff,))
+        db.execute("UPDATE policy_delivery SET published_us=NULL WHERE published_us<=?", (cutoff,))
 
 
 def deletion_state(db, child):

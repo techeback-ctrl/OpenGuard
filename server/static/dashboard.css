@@ -36,6 +36,10 @@ input:not([type=checkbox]):not([type=radio]),select{display:block;width:100%;pad
 .safety-rules p{margin:4px 0 0}
 .safety-rules code{font-weight:700;white-space:nowrap}
 #nt6-entries{list-style:none;padding:0}
+#policy-delivery{padding:12px 14px;border-radius:8px;background:#e3eef0;color:#214953;font-weight:600}
+#policy-delivery[data-state=applied]{background:#e1f3e9;color:#175d3e}
+#policy-delivery[data-state=failed]{background:#f9e6e6;color:#9c3333}
+#policy-delivery:is([data-state=offline],[data-state=unknown]){background:#fff2d9;color:#744000}
 #nt6-entries li{display:grid;gap:4px;padding:10px 0;border-top:1px solid #d4e4e7}
 #nt6-entries small,#policy-editor details small{color:#526c76}
 details{border:1px solid #d4e4e7;border-radius:8px;margin:8px 0;padding:8px 12px}

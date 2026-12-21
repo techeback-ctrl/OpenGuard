@@ -140,7 +140,7 @@ class ProductRuntime:
                 heartbeat={"untrusted":"untrusted","reauthorize":"unauthorized"}.get(model["state"],"offline")
             view=quota.status()
             model.update(heartbeat=heartbeat,reason=view["reason"],
-                         policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None)
+                         policy_version=quota.applied_version() if heartbeat=="online" and view["mode"]!="safe_stop" else None)
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"
         self.update_dns_status(model)
