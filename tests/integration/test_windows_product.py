@@ -139,7 +139,7 @@ def test_visible_pairing_and_child_dashboard(lab,endpoint,tmp_path,window,monkey
                 assert set(clients.setup.status())==set(ui.setup.model)
                 wait_ui(window,lambda:clients.requests.list()["status"]=="online",stage="live child request source")
                 wait_ui(window,lambda:clients.audit.read_audit(1)["status"]=="online",stage="live child audit source")
-                assert len(ui.dashboard.board.panels)==4
+                assert len(ui.dashboard.board.panels)==3
                 verify_web_handoff(window,ui,endpoint,pipe)
                 exercise_child_windows(window,ui)
                 assert ui.dashboard.child is None and window.winfo_viewable()
@@ -162,7 +162,13 @@ def verify_web_handoff(window,ui,endpoint,pipe):
 
     assert ChildWebPipeClient(pipe,os.getpid()+1000).issue_web(True)==UNAVAILABLE
     assert ui.clients.web.issue_web(False)==UNAVAILABLE
-    web=ui.dashboard.board.panels[-1]
+    # Mount the web handoff only in this isolated test.
+    from agent.tray.child_web import WebSessionPanel
+    board=ui.dashboard.board
+    notebook=board.panels[0].frame.master
+    web=WebSessionPanel(notebook,ui.clients.web,executor=board.worker)
+    board.panels.append(web)
+    notebook.add(web.frame,text="Test")
     web.frame.master.select(web.frame)
     window.update()
     web.generate.invoke()
@@ -176,6 +182,9 @@ def verify_web_handoff(window,ui,endpoint,pipe):
     web.frame.master.select(ui.dashboard.board.panels[0].frame)
     window.update()
     assert web.code.get()==""
+    web.dispose()
+    web.frame.destroy()
+    board.panels.remove(web)
     print("Child web handoff: scoped native IPC, single-use HTTPS redemption and hidden-code clear PASS",flush=True)
 
 

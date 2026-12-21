@@ -638,3 +638,12 @@ Synthetic data only. Windows native acceptance and independent review pending. N
 
 
 [Windows browser DNS and quota requests](browser-dns.md)
+
+### Windows child dashboard • 2026-12-21 UTC+7
+
+T071/T078, FR/AC-026/027, T086 pending. Owner requested hiding the web session tab only.
+Base 2888f30 plus prior Agent fix 5ba01ef. Windows 11 x64, synthetic Tk and IPC, loopback.
+RED test_dashboard_only_shows_windows_tabs found a fourth tab. GREEN 120 passed in 19.93s.
+Legacy web panel mounted only in test fixtures. No server change, live install or native acceptance.
+
+    python -m pytest -q tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/integration/test_child_web_session.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_web_popup.py tests/unit/test_browser_dns.py

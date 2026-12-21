@@ -60,7 +60,6 @@ class DashboardWindow:
     def __init__(self, window, clients, *, on_close=None):
         from tkinter import ttk
         from agent.tray.audit import AuditPanel
-        from agent.tray.child_web import WebSessionPanel
         from agent.tray.reports import ReportPanel
         from agent.tray.requests import RequestPanel
 
@@ -78,7 +77,6 @@ class DashboardWindow:
                 ("Báo cáo", ReportPanel, clients.report.read),
                 ("Yêu cầu", RequestPanel, clients.requests),
                 ("Lịch sử", AuditPanel, clients.audit.read_audit),
-                ("Phiên web", WebSessionPanel, clients.web),
             ):
                 view = panel(tabs, source, executor=self.worker)
                 self.panels.append(view)

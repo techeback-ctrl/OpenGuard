@@ -54,13 +54,29 @@ def ui(monkeypatch):
     return Mock()
 
 
+def test_dashboard_only_shows_windows_tabs(monkeypatch):
+    root = ui(monkeypatch)
+    clients = dashboard_clients(NAME, 23, lookup=lambda _: None)
+    board = DashboardWindow(root, clients)
+    try:
+        tabs = sys.modules["tkinter"].ttk.Notebook.return_value
+        assert [call.kwargs["text"] for call in tabs.add.call_args_list] == ["Báo cáo", "Yêu cầu", "Lịch sử"]
+        assert len(board.panels) == 3
+    finally:
+        board.close()
+
+
 @contextmanager
 def loading(monkeypatch):
     pipe = Pipe()
     clients = dashboard_clients(NAME, pipe.pid, lookup=lambda _: pipe.pid)
     for client in vars(clients).values():
         client.client = lambda name, pid: pipe
+    from agent.tray.child_web import WebSessionPanel
+
     board = DashboardWindow(ui(monkeypatch), clients)
+    # Exercise legacy ticket cancellation on a shared worker only in this fixture.
+    board.panels.append(WebSessionPanel(board.window, clients.web, executor=board.worker))
     try:
         assert pipe.entered.wait(3)
         yield board, pipe
