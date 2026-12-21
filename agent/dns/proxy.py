@@ -118,10 +118,13 @@ class DnsProxy:
             if (notice is not None and lab_domain(name) and reason in ("block_parent","block_category","block_lock")
                     and query.q.qtype in TYPES and self.state()==state):
                 notice(name,(state.lock_reason or reason) if reason=="block_lock" else reason,state)
-            return error_reply(query,RCODE.REFUSED)
+            return self._refused(query, reason, state)
         if query.q.qtype not in TYPES:
             return error_reply(query,RCODE.NOTIMP)
         return self._answer(query,name,state)
+
+    def _refused(self, query, reason, state):
+        return error_reply(query, RCODE.REFUSED)
 
     def _answer(self,query,name,state):
         key = (name,query.q.qtype)
