@@ -65,6 +65,9 @@ def publish_grant(db,editor,row,subject,parent,source,now,version,verified=None)
         data["app_rules"]=change_app(data["app_rules"],subject["value"],verified)
     else:
         data["domain_rules"]=change_domain(data["domain_rules"],subject["value"])
+    if editor.layers.active(db, parent, child):
+        editor.layers.grant(db, parent, child, data, source, now, (device, row[0]))
+        return {"type": "policy", "version": version+1}
     new=draft_value(device,child,version+1,data)
     saved=editor.policies.store_revision(db,new)
     new["safety_constraints"]=saved["safety_constraints"]

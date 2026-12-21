@@ -609,3 +609,6 @@ Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C 
 
 
 Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance OPEN. See Constitution v0.1.29 and Plan Q1-D–H. Existing FR/AC/task mappings, blockers and gates unchanged; runtime NOT RUN.
+
+
+2026-12-21 · [Chính sách gia đình và hồ sơ trẻ](../../docs/evidence/family-policy.md) · T054/T062 (FR-003/AC-003), T059/T067 (FR-032/AC-032), T060/T068 (FR-033/AC-033), T061/T069 (FR-043/AC-043). Giữ nguyên trạng thái nghiệm thu.

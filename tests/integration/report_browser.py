@@ -48,7 +48,8 @@ def await_debug_port(path, process):
             raise AssertionError("browser process exited")
         try:
             value, newline, _ = path.read_text(encoding="ascii").partition("\n")
-        except FileNotFoundError:
+        except (FileNotFoundError, PermissionError):
+            # Chromium may still hold the file exclusively on Windows. Retry within the existing timeout.
             return False
         if not newline:
             return False
