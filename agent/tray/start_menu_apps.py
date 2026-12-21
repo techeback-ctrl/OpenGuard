@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agent.policy.app_rules import NAME
+from agent.policy.desktop_apps import selectable
 from agent.sync.lab_config import checked_stat, existing_directory, local_path
 from shared.app_picker import MAX_CHOICES, valid_label
 
@@ -70,7 +71,7 @@ def shortcut_target(shortcut, windows, read_target):
         if not value:
             return None
         target = local_path(ntpath.expandvars(value))
-        if not NAME.fullmatch(target.name) or target.is_relative_to(windows):
+        if not selectable(target.name) or target.is_relative_to(windows):
             return None
         local_file(target, MAX_EXE_BYTES)
     except (OSError, ValueError):

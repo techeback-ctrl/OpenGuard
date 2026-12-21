@@ -41,4 +41,8 @@ def register_parent_policy(app,editor):
         if code!=200:
             return reply(status=code)
         html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
-        return HTMLResponse(html.substitute(device=esc(device_id),csrf=esc(editor.enrollment.csrf(session))),headers=HEADERS)
+        notices = ""
+        if getattr(app.state, "child_requests_enabled", False):
+            notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
+        return HTMLResponse(html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
+                                            notifications=notices), headers=HEADERS)

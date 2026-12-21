@@ -10,6 +10,7 @@ MAX_LIST = 100
 MAX_PAGE = 10000
 EXTRA_CTA = "Xin thêm giờ"
 DOMAIN_CTA = "Con nghĩ trang này bị chặn nhầm"
+APP_CTA = "Con nghĩ ứng dụng này bị chặn nhầm"
 
 
 def valid_page(page):

@@ -1,4 +1,5 @@
 """Parent-scoped request summaries and transient read state for the dashboard."""
+import asyncio
 import sqlite3
 from contextlib import closing
 from threading import Lock
@@ -23,6 +24,54 @@ class RequestNotices:
         self.requests = requests
         self._seen = {}
         self._lock = Lock()
+        self._listeners = {}
+        requests.on_created = self._notify
+
+    def _notify(self, parent):
+        with self._lock:
+            listeners = tuple(self._listeners.get(parent, ()))
+        for loop, event in listeners:
+            try:
+                loop.call_soon_threadsafe(event.set)
+            except RuntimeError:
+                continue  # A closed browser connection cannot invalidate a committed receipt.
+
+    def _owner(self, session):
+        with closing(self.requests.events._connect()) as db:
+            return parent_identity(db, session, self.requests.clock())
+
+    async def wait(self, session, unread, disconnected=None):
+        """Subscribe before querying. No database connection stays open while waiting."""
+        try:
+            parent = await asyncio.to_thread(self._owner, session)
+        except sqlite3.Error:
+            return 503, None
+        if parent is None:
+            return 403, None
+        listener = asyncio.get_running_loop(), asyncio.Event()
+        with self._lock:
+            group = self._listeners.setdefault(parent, set())
+            if len(group) >= 8:
+                return 429, None
+            group.add(listener)
+        try:
+            code, data = await asyncio.to_thread(self.snapshot, session)
+            if code != 200 or data["unread_count"] != unread:
+                return code, data
+            deadline = listener[0].time() + 12
+            while not listener[1].is_set() and listener[0].time() < deadline:
+                if disconnected and await disconnected():
+                    return 408, None
+                try:
+                    await asyncio.wait_for(listener[1].wait(), timeout=0.5)
+                except TimeoutError:
+                    continue
+            return await asyncio.to_thread(self.snapshot, session)
+        finally:
+            with self._lock:
+                group.discard(listener)
+                if not group:
+                    self._listeners.pop(parent, None)
 
     def snapshot(self, session, ids=()):
         try:

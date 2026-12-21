@@ -45,7 +45,7 @@ class ServiceRuntime:
         journal = quota.runtime.engine.journal if quota is not None else None
         self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
         self.quota_pipe = None if quota is None else QuotaPipe(
-            pipe+"-quota", user_sid, session, quota.observe, self._app_decision)
+            pipe+"-quota", user_sid, session, quota.observe, self._parent_app_decision)
         if dns is not None:
             from agent.dns.service import DnsService
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
@@ -72,6 +72,12 @@ class ServiceRuntime:
 
     def _app_decision(self, identity):
         decision = self.quota.application_decision(identity)
+        if not self.running.is_set() or self._stop is None or self._stop.is_set():
+            return AppDecision("safe_stop", "scope_unavailable")
+        return decision
+
+    def _parent_app_decision(self, target):
+        decision = self.quota.parent_application_decision(target)
         if not self.running.is_set() or self._stop is None or self._stop.is_set():
             return AppDecision("safe_stop", "scope_unavailable")
         return decision

@@ -1,8 +1,10 @@
 import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
+import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
 
 (() => {
   const root = document.getElementById("policy-editor");
   if (!root) return;
+  pageNotices(root);
   const form = document.getElementById("policy-form");
   const fields = document.getElementById("policy-fields");
   const status = document.getElementById("policy-status");

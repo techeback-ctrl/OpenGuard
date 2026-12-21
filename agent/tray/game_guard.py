@@ -1,9 +1,10 @@
 """Foreground restriction for reviewed desktop apps in the managed session."""
+import os
 from pathlib import Path
 import time
 
 from agent.policy.app_rules import AppIdentity
-from agent.policy.desktop_apps import ORDINARY, ordinary
+from agent.policy.desktop_apps import ORDINARY, ordinary, selectable
 from agent.service.ipc import caller
 from agent.time.windows_session import default_input_desktop, foreground_in_scope, session_active
 from agent.tray.start_menu_apps import MAX_EXE_BYTES, executable_identity, local_file, same_file_version
@@ -13,14 +14,17 @@ UNVERIFIED = "Chưa xác minh được quy tắc ứng dụng. OpenGuard đang t
 
 
 def enforce(view, app, live, minimize, app_status=None):
-    if not ordinary(app.name) or not valid_hash(app.sha256) or not live():
+    if (getattr(app, "role", "ordinary") != "ordinary" or not selectable(app.name)
+            or not valid_hash(app.sha256) or not live()):
         return False
-    if view.get("mode") in ("allowed", "grace") and view.get("restricted") is False and app_status:
+    limited = view.get("mode") == "restricted" and view.get("restricted") is True
+    normal = view.get("mode") in ("allowed", "grace") and view.get("restricted") is False
+    if not (limited and ordinary(app.name)):
+        if not (normal or limited) or not app_status:
+            return False
         decision = app_status(app)
         if decision != "block":
             return False if decision == "allow" else None
-    elif view.get("mode") != "restricted" or view.get("restricted") is not True:
-        return False
     if not live():
         return False
     minimize()
@@ -54,6 +58,26 @@ def request_minimize(hwnd):
     win32gui.PostMessage(hwnd, win32con.WM_SYSCOMMAND, win32con.SC_MINIMIZE, 0)
 
 
+def candidate_path(proc, path, app_status):
+    if proc.name().casefold() != path.name.casefold() or not selectable(path.name):
+        return False
+    if ordinary(path.name):
+        return True
+    import win32api
+
+    if not app_status or path.is_relative_to(Path(win32api.GetWindowsDirectory())):
+        return False
+    return app_status(path.name) == "candidate"
+
+
+def notice_target(app, view, app_status, live):
+    # A time limit alone must never create a mistaken-app appeal.
+    if view.get("mode") == "restricted" and ordinary(app.name):
+        if not app_status or not live() or app_status(app) != "block":
+            return ("limit", app.name)
+    return app.name
+
+
 def foreground_game(view, live, app_status=None, cache=None):
     import psutil
     import pywintypes
@@ -68,9 +92,11 @@ def foreground_game(view, live, app_status=None, cache=None):
             return False
         pid = win32process.GetWindowThreadProcessId(hwnd)[1]
         proc = psutil.Process(pid)
-        if not ordinary(proc.name()) or not same_user(pid, expected):
+        if pid == os.getpid() or not same_user(pid, expected):
             return False
         path = Path(proc.exe())
+        if not candidate_path(proc, path, app_status) or not live():
+            return False
 
         def current():
             return (live() and proc.is_running() and win32gui.GetForegroundWindow() == hwnd
@@ -87,9 +113,8 @@ def foreground_game(view, live, app_status=None, cache=None):
         if not found:
             return False
         app = AppIdentity(**found, role="ordinary")
-
         result = enforce(view, app, eligible, lambda: request_minimize(hwnd), app_status)
-        return app.name if result else result
+        return notice_target(app, view, app_status, live) if result else result
     except (pywintypes.error, OSError, ValueError, psutil.Error):
         return False
 
@@ -117,14 +142,28 @@ class GameGuard:
         self.future, self.expiry, self.epoch = None, 0, 0
         self.grace = GraceTransition()
         self.last_notice = -10
+        self.appeal_name = self.last_name = None
+
+    def _notice(self, name, now):
+        if name is False or (name == self.last_name and now - self.last_notice < 3):
+            return
+        self.last_name, self.last_notice = name, now
+        if name is None:
+            return UNVERIFIED
+        if isinstance(name, tuple):
+            return "Đã yêu cầu thu nhỏ " + name[1] + " theo giới hạn thời gian hoặc khóa thiết bị."
+        self.appeal_name = name
+        return f"{name} đã bị bố mẹ chặn. Em có thể báo chặn nhầm trong cửa sổ Trạng thái."
 
     def update(self, view):
+        self.appeal_name = None
         due = self.grace.enter(view)
         mode = view.get("mode")
         now = time.monotonic()
         if mode != self.mode or now >= self.expiry:
             self.epoch += 1
             self.mode = mode
+            self.last_name, self.last_notice = None, -10
             self.future = None
             self.cache = ForegroundIdentity()
         fixed = mode == "restricted" and view.get("restricted") is True
@@ -143,13 +182,10 @@ class GameGuard:
             name = False
             if self.future:
                 name = None if self.future.exception() else self.future.result()
+                if name is False:
+                    self.last_name = None
             self.future = self.pool.submit(foreground_game, view.copy(), live, self.app_status, self.cache)
-            if name is not False and now - self.last_notice >= 3:
-                self.last_notice = now
-                if name is None:
-                    return UNVERIFIED
-                reason = "theo giới hạn thời gian hoặc khóa thiết bị." if fixed else "vì phụ huynh đã chặn ứng dụng này."
-                return "Đã yêu cầu thu nhỏ " + name + " " + reason
+            return self._notice(name, now)
 
     def close(self):
         self.update({})

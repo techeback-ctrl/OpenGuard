@@ -3,14 +3,20 @@ from agent.service.block_notices import valid_notice
 from agent.service.ipc import ReportPipe,ReportPipeClient
 from agent.time.quota import safe_stop
 from agent.policy.app_rules import AppDecision, AppIdentity
-from agent.policy.desktop_apps import ordinary
+from agent.policy.desktop_apps import selectable
 
 
 def app_status(request, decide):
-    if set(request) == {"operation", "name", "sha256"} and decide is not None:
+    if decide is not None and selectable(request.get("name")):
         try:
-            app = AppIdentity(request["name"], request["sha256"], "ordinary")
-            if ordinary(app.name):
+            if set(request) == {"operation", "name"}:
+                result = decide(request["name"])
+                if result == AppDecision("candidate", "app_rule"):
+                    return {"app_status": "candidate"}
+                if result.mode == "allow":
+                    return {"app_status": "allow"}
+            elif set(request) == {"operation", "name", "sha256"}:
+                app = AppIdentity(request["name"], request["sha256"], "ordinary")
                 result = decide(app)
                 if result == AppDecision("block", "app_rule"):
                     return {"app_status": "block"}
@@ -43,8 +49,11 @@ class QuotaPipe(ReportPipe):
 
 class QuotaPipeClient(ReportPipeClient):
     def app_status(self, app):
-        reply = self.exchange(dict(operation="app_status", name=app.name, sha256=app.sha256))
-        if isinstance(reply, dict) and set(reply) == {"app_status"} and reply["app_status"] in ("block", "allow"):
+        probe = isinstance(app, str)
+        fields = dict(name=app) if probe else dict(name=app.name, sha256=app.sha256)
+        reply = self.exchange(dict(operation="app_status", **fields))
+        expected = ("candidate", "allow") if probe else ("block", "allow")
+        if isinstance(reply, dict) and set(reply) == {"app_status"} and reply["app_status"] in expected:
             return reply["app_status"]
         return "safe_stop"
 

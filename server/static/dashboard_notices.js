@@ -7,13 +7,15 @@ const dates = new Intl.DateTimeFormat("vi-VN", {
 
 function itemRow(item, root) {
   const row = document.createElement("li");
-  const label = document.createElement("strong");
-  label.textContent = kinds[item.kind];
+  const label = document.createElement("a");
+  const path = location.pathname === "/ui/parent/requests" ? "/ui/parent/requests/page/1" : "/ui/parent/requests";
+  label.href = path + "#request-" + encodeURIComponent(item.request_id);
+  label.textContent = kinds[item.kind] + (item.status === "pending" ? " · Xem và xử lý" : " · Xem phản hồi");
   const child = Array.from(root.querySelectorAll("[data-dashboard-child]"))
     .find(profile => profile.dataset.dashboardChild === item.child_id);
   const detail = document.createElement("small");
-  const profile = child?.querySelector("h2").textContent || "Hồ sơ " + item.child_id;
-  detail.textContent = [profile, dates.format(item.requested_at / 1000), statuses[item.status]].join(" · ");
+  const profile = child?.querySelector("h2")?.textContent;
+  detail.textContent = [profile, dates.format(item.requested_at / 1000), statuses[item.status]].filter(Boolean).join(" · ");
   row.append(label, detail);
   return row;
 }
@@ -30,6 +32,8 @@ class RequestNotices {
     this.list = document.getElementById("notification-list");
     this.controller = null;
     this.markOnLoad = false;
+    this.timer = null;
+    this.count = null;
     bell.addEventListener("toggle", () => this.toggle());
     bell.addEventListener("keydown", event => {
       if (event.key === "Escape" && bell.open) {
@@ -46,6 +50,10 @@ class RequestNotices {
     if (this.bell.open && this.online()) {
       this.markOnLoad = true;
       this.message("Đang tải thông báo…");
+      if (this.waiting) {
+        this.controller?.abort();
+        this.controller = null;
+      }
       this.refresh();
     } else {
       this.markOnLoad = false;
@@ -59,6 +67,7 @@ class RequestNotices {
   }
 
   setCount(count) {
+    this.count = count;
     this.badge.textContent = count ? String(count) : "";
     this.badge.hidden = count === 0;
     this.trigger.setAttribute("aria-label",
@@ -74,11 +83,12 @@ class RequestNotices {
     this.message(data.items.length ? "" : "Chưa có yêu cầu của trẻ.");
   }
 
-  async read(attempt, ids) {
+  async read(attempt, ids, wait = false) {
     const options = {
       mode: "same-origin", credentials: "same-origin", cache: "no-store", signal: attempt.signal,
       headers: {"X-CSRF-Token": this.root.dataset.csrf}
     };
+    if (wait) options.headers["X-Wait-Unread"] = String(this.count);
     if (ids) {
       options.method = "POST";
       options.headers["Content-Type"] = "application/json";
@@ -86,17 +96,21 @@ class RequestNotices {
       options.referrerPolicy = "strict-origin";
     }
     const response = await fetch(ids ? route + "/seen" : route, options);
-    if (response.status === 401 || response.status === 403) this.denied();
+    if (!attempt.signal.aborted && (response.status === 401 || response.status === 403)) this.denied();
     if (!response.ok) throw new Error("notifications unavailable");
     return response.json();
   }
 
-  async refresh() {
+  async refresh(wait = false) {
     if (!this.online() || this.controller) return;
+    clearTimeout(this.timer);
     const attempt = new AbortController();
     this.controller = attempt;
+    this.waiting = wait;
+    let delay = 200;
+    const deadline = setTimeout(() => attempt.abort(), 18000);
     try {
-      const data = await this.read(attempt);
+      const data = await this.read(attempt, null, wait);
       if (this.controller !== attempt || !this.online()) return;
       this.show(data);
       if (this.bell.open && this.markOnLoad) {
@@ -108,17 +122,25 @@ class RequestNotices {
         }
       }
     } catch {
+      delay = 3000;
       if (this.controller === attempt) {
         this.setCount(0);
+        this.count = null;
         this.list.replaceChildren();
         if (this.bell.open) this.message("Chưa cập nhật được thông báo.");
       }
     } finally {
-      if (this.controller === attempt) this.controller = null;
+      clearTimeout(deadline);
+      if (this.controller === attempt) {
+        this.controller = null;
+        this.waiting = false;
+        if (this.online()) this.timer = setTimeout(() => this.refresh(this.count !== null), delay);
+      }
     }
   }
 
   stop() {
+    clearTimeout(this.timer);
     if (this.controller) this.controller.abort();
     this.controller = null;
     this.markOnLoad = false;
@@ -138,4 +160,17 @@ class RequestNotices {
 export function requestNotices(root, online, denied) {
   const bell = document.getElementById("request-notifications");
   return bell ? new RequestNotices(bell, root, online, denied) : {start() {}, refresh() {}, stop() {}};
+}
+
+export function pageNotices(root) {
+  if (!root || !document.getElementById("request-notifications")) return;
+  const online = () => !document.hidden && navigator.onLine;
+  const notices = requestNotices(root, online, () => notices.stop());
+  const update = () => online() ? notices.start() : notices.stop();
+  document.addEventListener("visibilitychange", update);
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  window.addEventListener("pagehide", () => notices.stop());
+  window.addEventListener("pageshow", update);
+  update();
 }
