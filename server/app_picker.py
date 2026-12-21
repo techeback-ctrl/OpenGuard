@@ -79,7 +79,7 @@ def register_parent_picker(app, editor, picker):
 
 
 def register_app_picker(app, editor):
-    picker = ApplicationPicker()
+    picker = editor.picker = ApplicationPicker()
     auth = DeviceAuth(editor.policies.path, editor.policies.clock, consent=editor.enrollment.has_consent)
     register_parent_picker(app, editor, picker)
 

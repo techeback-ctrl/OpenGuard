@@ -27,7 +27,7 @@ def built_in_nt6_items():
 
 def register_parent_policy(app,editor):
     register_app_picker(app, editor)
-    signals = register_policy_channel(app, editor)
+    signals = editor.signals = register_policy_channel(app, editor)
     app.state.policy_delivery = editor.delivery
 
     @app.get("/parent/devices/{device_id}/policy")

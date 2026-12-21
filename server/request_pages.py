@@ -3,7 +3,6 @@ from string import Template
 from uuid import uuid4
 from datetime import timezone
 
-from server.workspace import rail
 from server.report_views import ROOT,esc,date_time
 from shared.requests import UNVERIFIED_GRANT, EXTRA_CTA, DOMAIN_CTA, MAX_PAGE
 
@@ -49,15 +48,19 @@ def parent_actions(row,csrf):
         if action=="grant" and row["kind"]=="extra_time":
             text="Xác nhận cộng đúng 15 phút cho thiết bị này"
         if action=="grant" and row["kind"]=="mistaken_block":
-            text=f"Xác nhận chỉ sửa quy tắc chặn tương ứng ở phiên bản {version}"
-            if row.get("subject_type") == "app":
-                text=f'Xuất bản phiên bản {version + 1} để cho phép {row["subject"]}. Giữ nguyên các quy tắc khác.'
+            text = (f'Duyệt báo chặn nhầm · v{version} → v{version + 1}. '
+                    f'Cho phép {row["subject"]} kể cả khi hết giờ. Giữ nguyên các quy tắc khác.')
         elif action == "deny" and row.get("subject_type") == "app":
             text="Từ chối yêu cầu và giữ nguyên chính sách hiện tại."
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
-    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem quy tắc trong chính sách thiết bị</a></p>' if row["kind"]=="mistaken_block" else ""
+    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem chính sách và mã SHA-256 của quy tắc ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
+    if row.get("subject_type") == "app":
+        link += (f'<form method="post" action="/ui/parent/requests/{ident}/choose-app">'
+                 f'{hidden("csrf", csrf)}{hidden("expected_version", row["current_version"])}'
+                 '<p>Nếu ứng dụng chưa có trong chính sách, hãy xác minh trên thiết bị trước khi duyệt.</p>'
+                 '<button type="submit">Chọn ứng dụng từ thiết bị</button></form>')
     return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 
@@ -66,7 +69,7 @@ def request_card(row,parent,csrf):
     effect=row["effect"]
     status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
     if effect and effect["type"]=="policy":
-        status+=f' · Revision {effect["version"]}'
+        status+=f' · Phiên bản v{effect["version"]} · Duyệt báo chặn nhầm'
     created=date_time(row["requested_at"],timezone.utc)
     decided=date_time(row["decided_at"],timezone.utc) if row["decided_at"] is not None else "Chưa quyết định"
     buttons=parent_actions(row,csrf) if parent and row["status"]=="pending" else ""
@@ -98,8 +101,6 @@ def render(model,role,csrf,message=""):
     warning=history_links(model,role)
     notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if parent else ""
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
-        workspace_class="parent-workspace" if parent else "", rail=rail("requests") if parent else "",
-        workspace_css='<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">' if parent else "",
         notifications=notices, parent_csrf=esc(csrf) if parent else "",
         title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,
         rows=rows,warning=warning,updated=esc(date_time(model["server_time_utc"],timezone.utc)),message=esc(message),

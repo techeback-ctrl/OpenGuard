@@ -237,3 +237,53 @@ def test_controllers_load_independently(entry, forbidden):
     source = f"import sys, {entry}\nassert not set({forbidden!r}).intersection(sys.modules)"
     subprocess.run([sys.executable, "-B", "-c", source], check=True, timeout=15,
                    cwd=Path(__file__).resolve().parents[2])
+
+OPEN = dict(mode="allowed", restricted=False, reason="quota_available", grace_sec=0)
+NOTICE = dict(kind="domain", reason="block_parent", subject="example.org")
+
+
+@pytest.mark.parametrize("case", ["send", "changed", "pending", "invalid", "schedule", "background"])
+def test_domain_popup(monkeypatch, case):
+    ui, dialog, client = popup(monkeypatch)
+    value = NOTICE.copy()
+    if case == "invalid":
+        value["subject"] = "https://example.org/path"
+    if case == "schedule":
+        value["reason"] = "schedule"
+    if case == "background":
+        ui.foreground.return_value = None
+    ui.read.return_value = {"notice": value}
+    try:
+        ui.update(MODEL, OPEN)
+        assert ui.probe is not None
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, OPEN)
+        client.submit.assert_not_called()
+        if case in ("invalid", "schedule", "background"):
+            dialog.assert_not_called()
+            return
+        card = dialog.call_args.args[1]
+        assert (card.art, card.subtitle, card.action) == ("shield", "example.org", "Báo chặn nhầm")
+        if case == "changed":
+            ui.update(dict(MODEL, policy_version=2), OPEN)
+            ui.start()
+            client.submit.assert_not_called()
+            dialog.return_value.close.assert_called_once()
+            return
+        if case == "pending":
+            client.list.return_value["requests"] = [dict(status="pending", subject_type="domain",
+                                                         subject="example.org")]
+        ui.start()
+        ui.start()
+        ui.request.result(timeout=2)
+        if case == "send":
+            client.submit.assert_called_once()
+            data = client.submit.call_args.args[0]
+            assert data["kind"] == "mistaken_block" and data["subject_type"] == "domain"
+            assert data["subject"] == "example.org"
+        else:
+            client.submit.assert_not_called()
+        ui.update(MODEL, LIMIT)
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()

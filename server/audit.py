@@ -10,6 +10,7 @@ from server.device_revocation import revocation_aad, revocation_key
 from server.parent_policy import audit_aad
 from server.profiles import profile_aad, profile_key
 from server.request_views import request_aad,request_key
+from shared.commands import valid_command_id
 from shared.audit import PAGE_SIZE,valid_entry,valid_page,MAX_PAGE
 from shared.events import RETENTION_US
 from shared.policy import canonical,valid_id
@@ -27,7 +28,7 @@ class AuditHistory:
                    "deletion":hmac.digest(events.mac,b"OGK-DELETION-AUDIT-V1","sha256"),
                    "revocation":revocation_key(events)}
 
-    def decode(self,row):
+    def decode(self,row,*,html=False):
         ident,actor,child,device,ts,ip,old,new=row
         actor = self.private_fields.open_actor(ident, child, device, ts, actor)
         kind,binding=bindings(ident,child,device)
@@ -36,11 +37,18 @@ class AuditHistory:
         result={"audit_id":ident,"kind":kind,"actor":actor,"timestamp":ts,"source_ip":fields[0],
                 "target_scope":{"child_id":child,"device_id":device},
                 "old_values":fields[1],"new_values":fields[2]}
+        appeal = None
+        if kind == "policy" and isinstance(fields[2], dict) and "approved_appeal" in fields[2]:
+            appeal = fields[2].pop("approved_appeal")
+            if not valid_command_id(appeal) or fields[1] is None:
+                raise ValueError("invalid policy approval")
         if not valid_entry(result,child):
             raise ValueError("invalid audit values")
+        if html and appeal:
+            result["approved_appeal"] = appeal
         return result
 
-    def read(self,role,credential,page,child=None):
+    def read(self,role,credential,page,child=None,*,html=False):
         if not valid_page(page) or role=="parent" and not valid_id(child):
             return 400,None
         try:
@@ -50,37 +58,20 @@ class AuditHistory:
                 scope = authorize(db, role, credential, child, now, self.events)
                 if scope is None:
                     return (401 if role=="device" else 403),None
-                return self._page(db,*scope,page,now,role=="device")
+                return self._page(db,*scope,page,now,role=="device",html=html and role in ("child","parent"))
         except (ValueError,TypeError,KeyError,sqlite3.Error,OverflowError):
             return 503,None
 
-    def policy_history(self, session, device, page):
-        if not valid_page(page) or not valid_id(device):
-            return 400, None
-        try:
-            with closing(self.events._connect()) as db:
-                db.execute("BEGIN")
-                now = self.events.clock()
-                parent = parent_identity(db, session, now)
-                row = db.execute("""SELECT d.child_id FROM device d JOIN child c ON c.id=d.child_id
-                    WHERE d.device_id=? AND c.parent_id=?""", (device, parent)).fetchone()
-                if row is None:
-                    return 403, None
-                return self._page(db, row[0], device, page, now, False, policy_only=True)
-        except (ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
-            return 503, None
-
-    def _page(self,db,child,device,page,now,bounded,*,policy_only=False):
+    def _page(self,db,child,device,page,now,bounded,*,html=False):
         rows=db.execute("""SELECT audit_id,actor,child_id,device_id,timestamp,source_ip,old_values,new_values
             FROM audit_entry WHERE child_id=? AND timestamp>? AND timestamp<=?
             AND (? IS NULL OR device_id=? OR device_id IS NULL)
-            AND (NOT ? OR (device_id=? AND audit_id LIKE 'policy-%'))
             ORDER BY timestamp DESC,audit_id DESC LIMIT ? OFFSET ?""",
-            (child,now-RETENTION_US,now,device,device,policy_only,device,PAGE_SIZE+1,page-1)).fetchall()
+            (child,now-RETENTION_US,now,device,device,PAGE_SIZE+1,page-1)).fetchall()
         model={"child_id":child,"device_id":device,"page":page,"next_page":None,
                "entries":[],"server_time_utc":now}
         for row in rows[:PAGE_SIZE]:
-            entry=self.decode(row)
+            entry=self.decode(row,html=html)
             if bounded and len(canonical([*model["entries"],entry]))>WIRE_LIMIT:
                 if not model["entries"]:
                     return 413,None

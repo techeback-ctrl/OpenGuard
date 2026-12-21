@@ -46,7 +46,7 @@ def validated_base(device, data):
 class ParentPolicies:
     def __init__(self,policies,enrollment):
         self.policies,self.enrollment = policies,enrollment
-        self.delivery = None
+        self.delivery = self.signals = None
 
     def _authorize(self,db,session,device,now):
         parent = parent_identity(db,session,now)
@@ -126,10 +126,11 @@ class ParentPolicies:
         db.commit()
         return 201,public_policy(new,device,version+1)
 
-    def _audit(self,db,parent,child,device,now,source,old,new):
+    def _audit(self,db,parent,child,device,now,source,old,new,*,appeal=None):
         ident = "policy-"+str(uuid.uuid4())
         before = None if old is None else {k:old[k] for k in new}
-        values = (source,before,new)
+        change = new if appeal is None else {**new, 'approved_appeal': appeal}
+        values = (source,before,change)
         encrypted = tuple(seal_json(value,self.policies.storage_key,audit_aad(ident,purpose))
                           for value,purpose in zip(values,(b"ip",b"old",b"new")))
         append_audit(db, self.enrollment.fields, ident, parent, child, device, now, encrypted)

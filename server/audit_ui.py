@@ -26,6 +26,17 @@ def values(value):
     return esc(json.dumps(value,ensure_ascii=False,indent=2,sort_keys=True))
 
 
+def policy_reason(row):
+    if "approved_appeal" not in row:
+        return ""
+    old, new = row["old_values"], row["new_values"]
+    changed = [rule[key] for group, key in (("app_rules", "name"), ("domain_rules", "domain"))
+               for rule in new[group] if rule["action"] == "allow" and rule not in old[group]]
+    subject = esc(changed[0]) if len(changed) == 1 else "Xem thay đổi bên dưới"
+    return (f'<p><strong>v{old["version"]} → v{new["version"]} · Duyệt báo chặn nhầm</strong>'
+            f' · {subject}</p><p class="identifier">Mã yêu cầu: {esc(row["approved_appeal"])}</p>')
+
+
 def card(row):
     scope=row["target_scope"]
     summary = ""
@@ -33,6 +44,7 @@ def card(row):
         old, new = row["old_values"], row["new_values"]
         summary = diff_table(changes(old, new), old["version"] if old else None, new["version"])
     return (f'<article class="panel"><h2>{LABELS[row["kind"]]}</h2>'
+            f'{policy_reason(row)}'
             f'<p>Người thay đổi: {esc(row["actor"])} · {esc(date_time(row["timestamp"],timezone.utc))}</p>'
             f'<p class="identifier">Hồ sơ {esc(scope["child_id"])} · Thiết bị {esc(scope["device_id"] or "Tất cả")}</p>'
             f'<p>IP nguồn: {esc(row["source_ip"])}</p>{summary}<details><summary>Giá trị cũ</summary>'
@@ -73,7 +85,7 @@ def read_response(request,service,role,page,child=None,html=False):
     if page is None:
         return reply(status=400)
     credential=bearer(request) if role=="device" else request.cookies.get("session")
-    code,value=service.read(role,credential,page,child)
+    code,value=service.read(role,credential,page,child,html=html)
     if code==200 and html:
         return HTMLResponse(page_html(value,role),headers=HEADERS)
     return reply(value,code)

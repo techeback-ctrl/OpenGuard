@@ -484,3 +484,32 @@ Windows native, real policy delivery, termination, background control, full pyte
 - Windows 11 build 22631, Python 3.13.18, synthetic inputs. Focused pytest -q passed 91/91 across test_web_popup, test_web_signal, test_application_popup, test_product_ui, test_status_layout, test_notification_visibility, test_setup_ipc, test_scm_client, test_setup_wizard and integration test_web_popup_flow. Includes A and AAAA denials through the real proxy and setup dispatcher with simulated IPC, app priority, explicit click, no local grant, generation changes and cancellation. Foreground tests simulated Chrome, Firefox, Cốc Cốc and Edge. Hidden Tk smoke rendered all four cards at 485×463 or 485×509 and displayed simulated request confirmation. Agent kit and UI source layout contain the shared view, both controllers and all three images, with no web host.
 - Broader regression passed 706/706 in 184.86 s at 11:51 UTC+7. pytest -q -ra -p no:cacheprovider --tb=short with fresh temporary root, Windows setup as in [policy push](policy-push/README.md). Its [42 files](policy-push/tests.txt) plus integration test_dns_existing_session, test_dns_proxy, test_dns_service, test_windows_cloud_dns, test_windows_dns_continuity, test_windows_dns_snapshot and unit test_agent_bundle, test_application_popup, test_cloud_route, test_cloud_setup, test_core_delivery, test_lab_setup, test_notification_visibility, test_scm_client, test_setup_wizard, test_web_popup, test_web_signal. This run started before adding four simulated browser cases and the two integration popup cases. All six passed in the focused run above. Counts overlap. AST 500/40 and git diff checks passed.
 - Installed Windows foreground, real browser to DNS to UI behavior, NT6, S04/QA07, PQG and independent review remain open. No CI, rollout or release.
+## T045/T050 and T054/T062 · Web appeal popup · 2026-12-21 14:40 UTC+7
+
+FR/AC-023 and FR/AC-003. Owner approved the popup mockup. Base 40a367901172f44b0e4a20c47e09c85303cba3cc on codex/windows-stable-quota. Windows 10.0.22631, synthetic DNS packets and mocked foreground, IPC and request receipts. No live service or child data.
+
+RED: six web popup cases had no probe. After fixing a missing test import the DNS case returned anonymous quota flags instead of the expected domain notice. GREEN: 40 targeted cases passed after correcting Python dependency precedence. Regression command:
+
+    python -B -m pytest -p no:cacheprovider -q tests/unit/test_web_popup.py tests/unit/test_web_signal.py tests/unit/test_application_popup.py tests/unit/test_app_appeal.py tests/unit/test_child_web_ipc.py tests/unit/test_setup_ipc.py tests/unit/test_quota_engine.py --tb=line
+
+Local pytest 9.2.0 with installed dnslib on fallback path. 76 passed, 0 skipped, 6 cleanup warnings (old pytest directories, WinError 145). The DNS decision stays REFUSED. The verified session can see a recent registered domain for parent/category blocks via web_notice for under three seconds. The foreground browser check does not prove origin or tab. No URL, activity attribution or automatic submission. A child confirms the displayed subject explicitly. App priority, cancellation, pending duplicate and quota regression covered.
+
+Native end-to-end, privacy review, independent acceptance NOT RUN. No gate changes. Separate pending work: study-only app/domain requests and parent duration presets of 15, 30, 60 minutes. Do not use a permanent policy grant for timed study.
+## T054/T062 · T077/T084 · Versioned appeals · 2026-12-21 14:53 UTC+7
+
+FR/AC-003, FR/AC-034. Base fab23fbe801dd498b7347b7dd97776ba00764a1c, codex/windows-stable-quota, Windows 10.0.22631, synthetic accounts, local HTTPS/WSS. Owner requires a new policy and reason for each approved mistaken block. Existing encrypted policy audit now links the approved request. The HTML audit view extracts the reference after authorization. Policy and audit API shapes stay unchanged. No prior entries rewritten. The device must confirm delivery separately.
+
+RED after configuring OpenSSL for temporary TLS fixtures: both reason assertions failed and the missing exact domain got 409. Parent version preview also failed before UI change. GREEN for those scenarios. Regression with Python 3.13 and pytest 9.2.0 (localhost resolved to IPv4 loopback in process for test speed, HTTPS hostname unchanged):
+
+    python -B -m pytest -p no:cacheprovider -q tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings
+
+47 passed, 1 skipped (authorized Windows pipe lab, test_audit_pagination.py:147), 6 pytest cleanup warnings. Verified repeat decision, rollback, prior versions, delivery pending, audit, scope and exact domain insertion. Only unique app identities already in policy can be granted here. No wildcard expansion, time credit changes, native acceptance, CI or gate closure. Independent review pending.
+## T054/T062 · Verified app insertion · 2026-12-21 14:59 UTC+7
+
+FR/AC-003, related FR/AC-034. Base 731d11f43cae0bc42a61f0e4b172cd50459565c1, codex/windows-stable-quota. Same Windows build and synthetic HTTPS environment as above. New parent HTML forms use the existing authorized device picker for previously unlisted apps. Only the selected name and verified digest enter the rule. No path, browser-supplied digest, permanent inventory or new child request fields. No revision on failed verification or stale approval.
+
+RED: choose-app returned HTTP 404. GREEN: 2 HTTPS cases passed, including a device picker response racing a policy update. Regression with localhost resolved to IPv4 loopback as above:
+
+    python -B -m pytest -p no:cacheprovider -q tests/integration/test_appeal_picker.py tests/integration/test_application_picker.py tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings -rs -k 'not test_parent_can_choose_app_by_display_name and not test_parent_can_edit_saved_app_rules_without_technical_fields'
+
+52 passed, 1 skipped (Windows lab pipe), 2 browser examples deselected, 6 pytest cleanup warnings. AST size checks within 500/40. Native app picker, browser E2E and independent acceptance not run. No CI, deployment or gate changes.

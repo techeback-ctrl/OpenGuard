@@ -158,7 +158,7 @@ class ScmSetupClient(ScmReportClient):
         return pid if phase == "running" else None
 
     def read_web_notice(self, *, wait=False):
-        """Read only the two DNS flags without changing the verified pairing state."""
+        """Read validated web notices without changing the verified pairing state."""
         # The existing setup pipe serves one connection. Skip background probes if busy.
         if not self._channel_lock.acquire(timeout=1 if wait else 0):
             return None
@@ -178,8 +178,8 @@ class ScmSetupClient(ScmReportClient):
                 return None
             channel = self.client(self.pipe + "-setup", pid, before_send=current)
             value = channel.exchange({"operation": "web_notice"})
-            if (current() and isinstance(value, dict) and set(value) == {"quota", "recent"}
-                    and all(type(flag) is bool for flag in value.values())):
+            from agent.service.setup_ipc import valid_web_reply
+            if current() and valid_web_reply(value):
                 return value
         except (OSError, ValueError):
             pass

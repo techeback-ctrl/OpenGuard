@@ -89,7 +89,12 @@ class WindowsProxy(DnsProxy):
 
     def _refused(self, query, reason, state):
         reply = super()._refused(query, reason, state)
-        if reason != "block_lock" or state.lock_reason != "quota_exhausted":
+        if reason in ("block_parent", "block_category") and query.q.qtype in (QTYPE.A, QTYPE.AAAA):
+            try:
+                self.web_signal.refused(state, str(query.q.qname).lower().rstrip("."), reason)
+            except Exception:
+                self._web_notice()
+        elif reason != "block_lock" or state.lock_reason != "quota_exhausted":
             self._web_notice()
         elif query.q.qtype in (QTYPE.A, QTYPE.AAAA):
             self._web_notice(state)
@@ -184,6 +189,10 @@ class WindowsDns(DnsService):
         previous = None
         while not stop.is_set():
             current = self.proxy.state()
+            with self.proxy.lock:
+                signal = self.proxy.web_signal
+                if signal.block and not signal.appeal(current):
+                    signal.block = None
             if current != previous:
                 with self.proxy.lock:
                     self.proxy.cache.scope(current)
