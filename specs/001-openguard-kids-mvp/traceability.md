@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T054/T062, T061/T069, T073/T080, T075/T082, T077/T084 · FR/AC-003, 043, 027, 029, 034.** [Tổng quan gia đình](../../server/static/family.js) và [cập nhật tại chỗ](../../server/static/live_views.js) → [kiểm thử Chrome](../../tests/integration/test_family_overview.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#family-overview-live). Giữ các gate đang mở.
+
 **21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
 
 **21/12/2026 · T010/T021, T014/T025, T086.** FR/AC-009, 038 · [Tên miền chính, ghép nối và kiểm tra chứng chỉ](../../docs/evidence/README.md#cloud-primary-domain). Giữ ràng buộc tên miền và pin của máy đã ghép.

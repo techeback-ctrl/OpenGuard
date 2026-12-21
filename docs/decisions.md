@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Tổng quan gia đình và cập nhật tại chỗ
+
+Chủ dự án chọn danh sách theo từng trẻ, hiển thị các máy ngay bên dưới, bỏ hai ô chọn trên trang đầu và xử lý tình trạng tải lại định kỳ. Cho phép merge vào main và triển khai lên openguardkids.eback.vn sau kiểm thử. Chi tiết vẫn gắn với từng máy. Giữ nguyên cách tính giờ của Agent, quyền theo hồ sơ, các điều kiện ẩn dữ liệu khi đổi phiên và giới hạn lưu trữ.
+
 ### 21/12/2026 · Thêm và đặt tên thiết bị trước khi ghép
 
 Chủ dự án yêu cầu phụ huynh thêm thiết bị theo hồ sơ và đặt tên trước khi tạo mã, dùng tên trên giao diện về sau, đồng thời cho phép merge vào main và triển khai lên openguardkids.eback.vn. Tên là nhãn do phụ huynh đặt. Hệ thống vẫn dùng UUID cho phân quyền, chính sách, hạn mức, hoạt động và lệnh. Một đăng ký đang chờ chưa có quyền thiết bị. Giữ yêu cầu đồng ý, thời hạn mã và giao thức Windows. [Phạm vi và kiểm thử](evidence/README.md#named-devices).
