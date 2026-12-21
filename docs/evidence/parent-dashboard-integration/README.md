@@ -1,5 +1,41 @@
 # Parent Dashboard integration — implementation receipt
 
+<a id="family-trends"></a>
+
+## 21/12/2026 · Báo cáo gia đình theo ngày và tích hợp các nhánh sản phẩm
+
+P4/P5 · T061/T069 (FR/AC-043), T073/T080 (FR/AC-027), Q4/Q5. Chủ dự án chọn phương án 1 và cho phép gộp các commit sản phẩm mới vào `main`, triển khai máy chủ và web lên Railway. Nhánh `codex/family-report-trends` xuất phát từ `b6581c9390d9b871db458167a562a697b15e39db`. Đợt kiểm tra từ 19 giờ 20 UTC+7 trên macOS 26.6 (25G72), Chrome 159, Python 3.15.2, dữ liệu tổng hợp qua HTTPS cục bộ.
+
+- [Mã báo cáo d8d7d83](https://github.com/techeback-ctrl/OpenGuard/commit/d8d7d8306a8154276ffed49fc2adbc1cacb1e2b9). Ban đầu API trả 404 và Chrome thiếu vùng `#family-reports`. Sau sửa, kiểm tra ngày và tuần, bốn thống kê, phân bổ theo trẻ và máy, xếp hạng toàn bộ trước khi lấy 10 mục, quyền sở hữu, CSRF, mốc xóa và đổi ngày theo giờ Việt Nam. Kiểm tra chuyển giữa gia đình, trẻ và máy, cập nhật tại chỗ, dọn dữ liệu khi hết phiên.
+- Gộp lịch sử bộ cài `149cd50` tại `52e3057`. Giữ cơ chế cập nhật và gỡ cài đặt đã có trên main. Gộp Góc của em `6c762d4` tại `41fc5f5` và chính sách gia đình `34f408f` tại `aed2da9`. Giữ cả điều hướng báo cáo và chính sách chung. Gộp tiếp `d22d6ea` tại `bc3b400` cho các lần thử lại DNS và tên miền điều khiển, chỉ xung đột ở biên bản. Các nhánh thử nghiệm T002 và video cũ không thuộc đợt này.
+- Ca đổi tên máy trong `test_named_devices.py` phát hiện trang chính sách trả 200 nhưng thiếu tên mới trước khi JavaScript chạy. [Bản sửa 1ac827a](https://github.com/techeback-ctrl/OpenGuard/commit/1ac827a1a2add16d04c914f6d7f30613d3a911f9) hiển thị lựa chọn ban đầu từ danh sách máy đã xác minh, có escape. Không sửa quyền hoặc logic xuất bản. Cây `server` là `aa588edd1ab54aa0d6df887b73f5b475be1caeac`, cây `shared` là `1282b9120fa22aeb399be22eb0a32a63e1692803`.
+- Lần đầu Chrome có một lần quá hạn khởi động. Lần sau, ca đổi tên hồ sơ hết hạn khi mở chi tiết, chạy riêng nhóm ghép nối đạt 5/5. [Kiểm thử 1203515](https://github.com/techeback-ctrl/OpenGuard/commit/1203515c978acf653c636f5d2bb15bbd36aa3422) mở menu và kiểm tra nút hiển thị, đợi thẻ đã đổi tên trên trang mới rồi kiểm tra đúng hồ sơ. Bảo toàn các điều kiện cũ.
+- Tạo SQLite giả bằng mã máy chủ từ gói Railway `c3d676e`, thêm một tài khoản tổng hợp và chạy lại hàm kiểm tra cơ sở dữ liệu cùng hàm khởi tạo ứng dụng mới hai lần. Phiên bản 11, định nghĩa 26 bảng và tài khoản giả được giữ nguyên. Bảng `policy_layer` trống, không có lỗi toàn vẹn hoặc khóa ngoại. Không sử dụng dữ liệu thật hay xuất bản chính sách.
+- Kiểm tra bổ sung bằng Chrome với ba trẻ, bốn máy tổng hợp, 7 trạng thái × 8 độ rộng từ 320 đến 1.366 px. Cả 56 bố cục đều không tràn ngang, nút và liên kết hiện ra đều chọn được. Đã kiểm tra cú pháp JavaScript, Python và `git diff --check`.
+
+### Hồi quy cục bộ sau tích hợp
+
+Các lệnh dùng zsh, thư mục tạm riêng cho từng lượt, trình duyệt chỉ kết nối loopback. Tách hai tệp cần Tk sang Python 3.11.16 vì Python 3.15.2 thiếu mô-đun này.
+
+```zsh
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/integration/test_{dashboard,dashboard_commands,dashboard_editor,dashboard_policy,dashboard_reports,heartbeat,ownership,parent_auth,pairing_identity,named_devices,device_revocation,device_report_tabs,requests,requests_browser,requests_auth_browser,appeal_picker,app_appeal_flow,reports,report_parity,enrollment,report_ui,family_reports,cloud_edge}.py tests/unit/test_report*.py tests/integration/test_{policy_push,propagation,application_picker,audit_pagination,child_view_freshness,audit}.py tests/contract/test_{policy_integrity,field_migration}.py
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/integration/test_{pairing_labels,profile_list,dashboard_countdown,dashboard_live,dashboard_session,dashboard_browser,named_device_browser}.py
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/integration/test_{parent_auth_browser,parent_workspace,family_overview,windows_report_flow,family_report_browser,report_browser,child_web_browser,family_policy}.py
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/unit/test_{browser_dns,child_cards,dashboard_queue,dashboard_tabs,popup_close,dashboard_lifecycle,dashboard_process,cloud_setup,cloud_update,request_retry,request_ipc,audit_ipc,web_signal,dns_activity_scope,windows_resolution,cloud_route,domain_update,app_rules,notification_visibility,product_ui,native_quota,quota_engine}.py tests/integration/test_{windows_product,windows_dns_continuity,dns_service,child_web_session}.py tests/integration/test_{activity_sources,windows_cloud_dns}.py
+python3.11 -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/unit/test_{web_popup,application_popup}.py
+```
+
+| Nhóm | Đạt | Bỏ qua | SHA-256 của tóm tắt pytest |
+|---|---:|---:|---|
+| API, hợp đồng và tích hợp | 337 | 1 | `82a2f86c7e67908fec0b88305eb18bd2c3d6640185f8dac98b677d59000bf763` |
+| Hồ sơ, ghép nối, phiên và đồng hồ | 39 | 0 | `a739c32dd554ea70512a56c2839c60659165776037b9370dc4d566e0cd3aa5f8` |
+| Báo cáo, điều hướng và chính sách | 41 | 1 | `b838864c23ee51cacca7f4f90de9bba7966e317d57d20a3527a805c0f8c8cfb7` |
+| Agent, DNS và đồng bộ | 345 | 12 | `5ae25efa9a78cdf352a12b4d5c8f32aa7cb58b82c4f020b2ebf07b457f3c4501` |
+| Hộp thoại với Python có Tk | 47 | 0 | `19bec9c0c3e6192c515d4a54e4f2b03efbef38c78eff401c44dc9ba46439dc40` |
+| **Tổng** | **809** | **14** | Các ca bỏ qua cần Windows, Tk trên Windows hoặc lab tương tác. |
+
+Chỉ tính một lần mỗi ca trong các nhóm trên. Kiểm tra giao diện bổ sung và khởi động SQLite ghi riêng. Không chạy CI, không cài hoặc kích hoạt Agent, không xác nhận nghiệm thu Windows hay thay thế đánh giá độc lập. Các điều kiện T086 và các gate còn mở được giữ nguyên.
+
 <a id="parent-navigation"></a>
 
 ## 21/12/2026 · Menu phụ huynh bốn mục

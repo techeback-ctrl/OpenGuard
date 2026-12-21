@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**21/12/2026 · T061/T069, T073/T080 · FR/AC-043, 027.** [Biểu đồ gia đình, báo cáo từng trẻ và thiết bị, kiểm thử sau khi gộp các nhánh](parent-dashboard-integration/README.md#family-trends).
+
 **21/12/2026 · T054/T062, T061/T069 · FR/AC-003, 043.** [Menu phụ huynh bốn mục và các lối mở yêu cầu](parent-dashboard-integration/README.md#parent-navigation).
 
 **21/12/2026 · T010/T021, T011/T022, T013/T024, T061/T069 · FR/AC-009, 041, 037, 043.** [Hồ sơ trẻ, quản lý máy và ghép nối theo từng trẻ](parent-dashboard-integration/README.md#child-profile-list). Kiểm thử cục bộ, giữ nguyên trạng thái nghiệm thu.

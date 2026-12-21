@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T061/T069, T073/T080 · FR/AC-043, 027.** [Tổng hợp theo phạm vi](../../server/family_reports.py) và [biểu đồ](../../server/static/report_charts.js) → [kiểm thử quyền, xếp hạng và mốc xóa](../../tests/integration/test_family_reports.py), [kiểm thử Chrome](../../tests/integration/test_family_report_browser.py) và [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#family-trends).
+
 **21/12/2026 · T054/T062, T061/T069 · FR/AC-003, 043.** [Menu phụ huynh](../../server/workspace.py) và [hiển thị yêu cầu](../../server/static/workspace.js) → [kiểm tra Chrome](../../tests/integration/test_family_overview.py) và [phân quyền trang yêu cầu](../../tests/integration/test_appeal_picker.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#parent-navigation).
 
 **21/12/2026 · T010/T021, T011/T022, T013/T024, T061/T069 · FR/AC-009, 041, 037, 043.** [Danh sách theo trẻ](../../server/static/profiles.js) và [ghép máy đã đặt tên](../../server/static/device_setup.js) → [kiểm thử trên Chrome](../../tests/integration/test_profile_list.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#child-profile-list). Giữ nguyên phạm vi quyền và các điều kiện nghiệm thu.
