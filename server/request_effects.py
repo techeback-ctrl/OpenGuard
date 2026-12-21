@@ -15,8 +15,15 @@ class DecisionConflict(Exception):
     pass
 
 
-def change_app(rules,subject):
+def change_app(rules,subject,verified=None):
     selected = [r for r in rules if r["name"].casefold()==subject]
+    if verified is not None:
+        from shared.app_picker import valid_identity
+        if (selected or len(rules) >= 256 or not valid_identity(verified)
+                or verified["name"].casefold() != subject
+                or any(r["sha256"] == verified["sha256"] for r in rules)):
+            raise DecisionConflict
+        return [*rules, {**verified, "action": "allow"}]
     if len(selected)!=1 or selected[0]["action"]!="block":
         raise DecisionConflict
     hashed = selected[0]["sha256"]
@@ -39,14 +46,14 @@ def change_domain(rules,subject):
     return [{**r,"action":"allow"} if r is selected else r for r in rules]
 
 
-def publish_grant(db,editor,row,subject,parent,source,now,version):
+def publish_grant(db,editor,row,subject,parent,source,now,version,verified=None):
     child,device=row[1:3]
     old=editor.policies.read_revision(db,device,child,version)
     if old is None or version>=2**63-1:
         raise DecisionConflict
     data={k:old[k] for k in ("quota","schedule","app_rules","domain_rules")}
     if subject["type"]=="app":
-        data["app_rules"]=change_app(data["app_rules"],subject["value"])
+        data["app_rules"]=change_app(data["app_rules"],subject["value"],verified)
     else:
         data["domain_rules"]=change_domain(data["domain_rules"],subject["value"])
     new=draft_value(device,child,version+1,data)
@@ -58,10 +65,12 @@ def publish_grant(db,editor,row,subject,parent,source,now,version):
     return {"type":"policy","version":version+1}
 
 
-def grant(db,service,row,subject,parent,source,now,expected):
+def grant(db,service,row,subject,parent,source,now,expected,verified=None):
     child,device,kind=row[1:4]
     scope = managed_target(db, parent, device, now, service.enrollment.has_consent)
     if scope is None or scope[0]!=child:
+        raise DecisionConflict
+    if verified is not None and (not subject or subject["type"] != "app"):
         raise DecisionConflict
     if kind=="extra_time":
         if expected is not None:
@@ -73,7 +82,7 @@ def grant(db,service,row,subject,parent,source,now,expected):
         return {"type":"add15","command_id":cid}
     if expected is None or scope[1]!=expected:
         raise DecisionConflict
-    return publish_grant(db,service.editor,row,subject,parent,source,now,expected)
+    return publish_grant(db,service.editor,row,subject,parent,source,now,expected,verified)
 
 
 def audit(db,key,fields,row,parent,source,now,response):

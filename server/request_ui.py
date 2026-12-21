@@ -56,6 +56,8 @@ def register_request_ui(app,service):
     async def parent_history(request: Request,position: int):
         return history_page(request,service,"parent",position)
 
+    from server.appeal_picker import register_appeal_picker
+    register_appeal_picker(app, service, FORM_HEADERS, result)
     register_request_forms(app,service)
 
 

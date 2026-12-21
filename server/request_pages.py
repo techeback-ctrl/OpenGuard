@@ -56,6 +56,11 @@ def parent_actions(row,csrf):
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
     link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem chính sách và mã SHA-256 của quy tắc ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
+    if row.get("subject_type") == "app":
+        link += (f'<form method="post" action="/ui/parent/requests/{ident}/choose-app">'
+                 f'{hidden("csrf", csrf)}{hidden("expected_version", row["current_version"])}'
+                 '<p>Nếu ứng dụng chưa có trong chính sách, hãy xác minh trên thiết bị trước khi duyệt.</p>'
+                 '<button type="submit">Chọn ứng dụng từ thiết bị</button></form>')
     return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 

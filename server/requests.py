@@ -117,7 +117,7 @@ class Requests:
         except (sqlite3.Error,ValueError,TypeError,KeyError):
             return 503,None
 
-    def decide(self,session,csrf,ident,data,source):
+    def decide(self,session,csrf,ident,data,source,*,picked=None):
         if not valid_command_id(ident) or not valid_decision(data):
             return 400,None
         if not valid_session_csrf(self.enrollment,session,csrf):
@@ -136,17 +136,20 @@ class Requests:
                     if before is None or any(before[k]!=data[k] for k in data):
                         return 409,None
                     return 200,public_view(db,row,self.key,now)
-                return self._decide(db,row,parent,data,source,now)
+                if picked and picked[0] != row[2]:
+                    return 409,None
+                return self._decide(db,row,parent,data,source,now,picked)
         except DecisionConflict:
             return 409,None
         except (sqlite3.Error,ValueError,TypeError,KeyError):
             return 503,None
 
-    def _decide(self,db,row,parent,data,source,now):
+    def _decide(self,db,row,parent,data,source,now,picked):
         effect=None
         if data["decision"]=="grant":
             subject=subject_value(row,self.key)
-            effect=grant(db,self,row,subject,parent,source,now,data["expected_version"])
+            effect=grant(db,self,row,subject,parent,source,now,data["expected_version"],
+                         picked[1] if picked else None)
             record_transition(self.events,db,row[0],row[1],row[2],"override_granted",now,
                               subject["value"] if subject is not None and (subject["type"]=="app"
                               or subject["value"] in self.events.domains) else None)

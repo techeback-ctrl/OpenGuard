@@ -504,3 +504,12 @@ RED after configuring OpenSSL for temporary TLS fixtures: both reason assertions
     python -B -m pytest -p no:cacheprovider -q tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings
 
 47 passed, 1 skipped (authorized Windows pipe lab, test_audit_pagination.py:147), 6 pytest cleanup warnings. Verified repeat decision, rollback, prior versions, delivery pending, audit, scope and exact domain insertion. Only unique app identities already in policy can be granted here. No wildcard expansion, time credit changes, native acceptance, CI or gate closure. Independent review pending.
+## T054/T062 · Verified app insertion · 2026-12-21 14:59 UTC+7
+
+FR/AC-003, related FR/AC-034. Base 731d11f43cae0bc42a61f0e4b172cd50459565c1, codex/windows-stable-quota. Same Windows build and synthetic HTTPS environment as above. New parent HTML forms use the existing authorized device picker for previously unlisted apps. Only the selected name and verified digest enter the rule. No path, browser-supplied digest, permanent inventory or new child request fields. No revision on failed verification or stale approval.
+
+RED: choose-app returned HTTP 404. GREEN: 2 HTTPS cases passed, including a device picker response racing a policy update. Regression with localhost resolved to IPv4 loopback as above:
+
+    python -B -m pytest -p no:cacheprovider -q tests/integration/test_appeal_picker.py tests/integration/test_application_picker.py tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings -rs -k 'not test_parent_can_choose_app_by_display_name and not test_parent_can_edit_saved_app_rules_without_technical_fields'
+
+52 passed, 1 skipped (Windows lab pipe), 2 browser examples deselected, 6 pytest cleanup warnings. AST size checks within 500/40. Native app picker, browser E2E and independent acceptance not run. No CI, deployment or gate changes.
