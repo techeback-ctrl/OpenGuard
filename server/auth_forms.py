@@ -15,7 +15,7 @@ def same_origin(request):
     return safe(request) and origins==[str(request.base_url).rstrip("/")]
 
 
-async def read_form(request,required):
+async def read_form(request,required,*,optional=frozenset()):
     media = request.headers.get("content-type","").split(";")[0].strip().lower()
     if media!="application/x-www-form-urlencoded":
         return None
@@ -26,9 +26,9 @@ async def read_form(request,required):
                 return None
             raw.extend(chunk)
         pairs = parse_qsl(raw.decode("ascii"),keep_blank_values=True,strict_parsing=True,
-                          max_num_fields=len(required),encoding="utf-8",errors="strict")
+                          max_num_fields=len(required | optional),encoding="utf-8",errors="strict")
         values = dict(pairs)
-        return values if len(pairs)==len(required) and set(values)==required else None
+        return values if len(pairs)==len(values) and required <= set(values) <= required | optional else None
     except (ValueError,UnicodeError):
         return None
 

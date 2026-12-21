@@ -25,7 +25,7 @@ RESULTS = {
 
 
 def title(row):
-    return "Xin thêm 15 phút" if row["kind"] == "extra_time" else "Báo chặn nhầm: " + row["subject"]
+    return "Xin thêm giờ" if row["kind"] == "extra_time" else "Báo chặn nhầm: " + row["subject"]
 
 
 def request_text(view):
@@ -38,6 +38,8 @@ def request_text(view):
         lines.append("Trên máy này · Chưa xác nhận · " + title(view["retry"]))
     for row in view["requests"]:
         detail=EFFECT.get((row["effect"] or {}).get("status"),"")
+        if row["kind"] == "extra_time" and row["effect"]:
+            detail = f'Đã duyệt {row["effect"].get("minutes", 15)} phút · ' + detail
         lines.append(title(row)+" · "+STATUS[row["status"]]+(" · "+detail if detail else ""))
         lines.append("Gửi: "+from_us(row["requested_at"],timezone.utc).isoformat())
         if row["decided_at"] is not None:
@@ -87,7 +89,7 @@ class RequestPanel:
         self.kind=tk.StringVar(master=self.parent,value="domain")
         self.extra=ttk.Button(self.frame,text=EXTRA_CTA,command=lambda:self.submit("extra_time"))
         self.extra.pack(fill="x",pady=(8,2))
-        ttk.Label(self.frame,text="Gửi yêu cầu cộng 15 phút để phụ huynh xem xét.").pack(anchor="w")
+        ttk.Label(self.frame,text="Bố mẹ có thể chọn cộng 15 phút, 30 phút hoặc 60 phút.").pack(anchor="w")
         ttk.Label(self.frame,text="Tên miền hoặc tên ứng dụng .exe").pack(anchor="w",pady=(8,0))
         self.subject=ttk.Entry(self.frame)
         self.subject.pack(fill="x")

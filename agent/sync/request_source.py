@@ -42,6 +42,10 @@ def valid_effect(row):
     if not isinstance(value,dict):
         return False
     if row["kind"]=="extra_time":
+        if "minutes" in value:
+            if type(value["minutes"]) is not int or value["minutes"] not in (30, 60):
+                return False
+            value = {k: v for k, v in value.items() if k != "minutes"}
         return (set(value)=={"type","command_id","status","mode"} and value["type"]=="add15"
                 and valid_command_id(value["command_id"]) and value["mode"]=="synthetic"
                 and value["status"] in ("queued","applied","rejected","expired","unavailable"))

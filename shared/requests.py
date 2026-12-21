@@ -38,7 +38,10 @@ def valid_subject(kind, typ, subject, domains):
 
 
 def valid_decision(data):
-    if not isinstance(data,dict) or set(data)!=DECISION_FIELDS:
+    if not isinstance(data,dict) or set(data) not in (DECISION_FIELDS, DECISION_FIELDS | {"minutes"}):
+        return False
+    if "minutes" in data and (data["decision"] != "grant" or data["expected_version"] is not None
+                              or type(data["minutes"]) is not int or data["minutes"] not in (15, 30, 60)):
         return False
     decision,version = data["decision"],data["expected_version"]
     if decision=="deny":

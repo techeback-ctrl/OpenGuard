@@ -83,13 +83,17 @@ def register_request_forms(app,service):
         if not same_origin(request):
             return reply(status=403)
         session=request.cookies.get("session")
-        form=await read_form(request,{"csrf","decision","expected_version","confirmation"})
+        form=await read_form(request,{"csrf","decision","expected_version","confirmation"}, optional={"minutes"})
         if form is None or form["confirmation"]!="yes":
             return reply(status=400)
         raw=form["expected_version"]
         if raw and (not raw.isascii() or not raw.isdecimal() or len(raw)>19):
             return reply(status=400)
         data={"decision":form["decision"],"expected_version":int(raw) if raw else None}
+        if "minutes" in form:
+            if form["minutes"] not in ("15", "30", "60"):
+                return reply(status=400)
+            data["minutes"] = int(form["minutes"])
         code,_ = await run_in_threadpool(
             service.decide, session, form["csrf"], request_id, data,
             request.client.host if request.client else None)

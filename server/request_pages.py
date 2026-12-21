@@ -7,7 +7,7 @@ from server.report_views import ROOT,esc,date_time
 from shared.requests import UNVERIFIED_GRANT, EXTRA_CTA, DOMAIN_CTA, MAX_PAGE
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
-EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã xác nhận cộng 15 phút",
+EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Thiết bị đã xác nhận cộng giờ",
         "rejected":"Ứng dụng đã từ chối lệnh","expired":"Lệnh hết hạn","unavailable":UNVERIFIED_GRANT,
         "published":"Đã xuất bản chính sách. Chưa xác nhận áp dụng","superseded":"Chính sách đã được thay thế bởi phiên bản mới"}
 
@@ -25,7 +25,7 @@ def child_form(devices,csrf,kind):
     if kind=="extra_time":
         fields+=hidden("subject_type","")+hidden("subject","")
         label=EXTRA_CTA
-        fields+='<p>Gửi yêu cầu cộng 15 phút để phụ huynh xem xét.</p>'
+        fields+='<p>Bố mẹ có thể chọn cộng 15 phút, 30 phút hoặc 60 phút.</p>'
     else:
         fields+=('<label>Loại<select name="subject_type" required><option value="domain">Tên miền</option>'
                  '<option value="app">Ứng dụng</option></select></label>'
@@ -46,7 +46,10 @@ def parent_actions(row,csrf):
         fields=hidden("csrf",csrf)+hidden("decision",action)+hidden("expected_version",version)
         text="Xác nhận quyết định này"
         if action=="grant" and row["kind"]=="extra_time":
-            text="Xác nhận cộng đúng 15 phút cho thiết bị này"
+            fields += ('<label>Thời gian cấp thêm<select name="minutes" required>'
+                       '<option value="15">15 phút</option><option value="30">30 phút</option>'
+                       '<option value="60">60 phút</option></select></label>')
+            text="Cộng thời gian dùng chung hôm nay cho thiết bị này"
         if action=="grant" and row["kind"]=="mistaken_block":
             text = (f'Duyệt báo chặn nhầm · v{version} → v{version + 1}. '
                     f'Cho phép {row["subject"]} kể cả khi hết giờ. Giữ nguyên các quy tắc khác.')
@@ -65,9 +68,11 @@ def parent_actions(row,csrf):
 
 
 def request_card(row,parent,csrf):
-    title="Xin thêm 15 phút" if row["kind"]=="extra_time" else "Báo chặn nhầm · "+row["subject"]
+    title="Xin thêm giờ" if row["kind"]=="extra_time" else "Báo chặn nhầm · "+row["subject"]
     effect=row["effect"]
     status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
+    if effect and effect["type"] == "add15":
+        title += f' · Đã duyệt {effect.get("minutes", 15)} phút'
     if effect and effect["type"]=="policy":
         status+=f' · Phiên bản v{effect["version"]} · Duyệt báo chặn nhầm'
     created=date_time(row["requested_at"],timezone.utc)

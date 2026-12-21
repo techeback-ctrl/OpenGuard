@@ -133,7 +133,9 @@ class Requests:
                     return 403,None
                 if row[5]!="pending":
                     before=decision_value(row,self.key)
-                    if before is None or any(before[k]!=data[k] for k in data):
+                    if (before is None or before["decision"] != data["decision"]
+                            or before["expected_version"] != data["expected_version"]
+                            or (before["effect"] or {}).get("minutes", 15) != data.get("minutes", 15)):
                         return 409,None
                     return 200,public_view(db,row,self.key,now)
                 if picked and picked[0] != row[2]:
@@ -149,11 +151,11 @@ class Requests:
         if data["decision"]=="grant":
             subject=subject_value(row,self.key)
             effect=grant(db,self,row,subject,parent,source,now,data["expected_version"],
-                         picked[1] if picked else None)
+                         picked[1] if picked else None, data.get("minutes", 15))
             record_transition(self.events,db,row[0],row[1],row[2],"override_granted",now,
                               subject["value"] if subject is not None and (subject["type"]=="app"
                               or subject["value"] in self.events.domains) else None)
-        response={**data,"effect":effect}
+        response={"decision":data["decision"],"expected_version":data["expected_version"],"effect":effect}
         encrypted=seal_json(response,self.key,request_aad(*row[:3],"response"))
         status="granted" if data["decision"]=="grant" else "denied"
         db.execute("UPDATE child_request SET status=?,response=?,decided_at=? WHERE id=? AND status='pending'",
