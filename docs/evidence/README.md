@@ -2,6 +2,8 @@
 
 **21/12/2026 · T054/T062, T061/T069, T073/T080, T075/T082, T077/T084.** [Tổng quan gia đình và cập nhật tại chỗ](parent-dashboard-integration/README.md#family-overview-live). Kết quả cục bộ, giữ nguyên trạng thái nghiệm thu.
 
+**21/12/2026 · T010/T021, T014/T025, T086 · FR/AC-009, 038.** [Cập nhật tên miền](domain-update.md).
+
 **21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
 
 ## 2026-12-21 · P3/P4 · Thông báo khi chặn ứng dụng Windows

@@ -27,3 +27,9 @@ tests/unit/test_owned_app_activity.py
 ```
 
 SHA-256 tệp kiểm thử test_appeal_picker.py tại workspace b5899aecb62d59c0e1b47fe466c66e5aaca6c294812c7176c0e716bfde4bc901. Windows native, kiểm tra ứng dụng thật, independent review và nghiệm thu AC vẫn OPEN. Không xác nhận máy trẻ đã áp dụng chính sách.
+
+## Yêu cầu chưa đủ thông tin trên web
+
+21/12/2026 · T054/T062, FR/AC-003. Trên nền cd34183, Windows 11 build 22631, HTTPS cục bộ, dữ liệu tổng hợp. Khi chưa có mã xác minh và chưa có quy tắc cùng tên, web hướng dẫn đóng yêu cầu cũ rồi gửi lại từ thông báo chặn. Không tự đổi quyết định, không lộ mã và không thay đổi API hay trạng thái lưu trong DB.
+
+RED có một ca lỗi vì trang vẫn cho duyệt, ca ứng dụng đã có quy tắc đạt. GREEN và hồi quy 51 PASS trong 46,93 giây. Chạy python -m pytest -q với tests/integration/test_{appeal_picker,requests,app_appeal_flow,named_devices,device_report_tabs,requests_browser,requests_auth_browser}.py và tests/unit/test_app_appeal.py, phân giải localhost thành IPv4 trong tiến trình kiểm thử. Chưa triển khai web, chưa nghiệm thu độc lập.

@@ -62,11 +62,16 @@ class ProductRuntime:
         self.transport,self.dns_upstream=transport,dns_upstream
         self._runtime_exists, vault_exists = inspect_state(state)
         first_use = initialize is True and not self._runtime_exists and not vault_exists
-        self._check_configuration(check_ca=first_use)
+        # The existing vault authenticates its original endpoint. Only network
+        # clients use the verified replacement, including the command channel.
+        if vault_exists and public_guard is not None:
+            from agent.service.domain_update import connection_for_update
+            self.transport = connection_for_update(state, transport)
+        self._check_configuration(check_ca=first_use or self.transport is not transport)
         self.root=private_directory(state, create=first_use)
         vault=CredentialVault(self.root/"credentials",transport,initialize=first_use,
                               runtime_exists=self._runtime_exists)
-        self.credentials=Credentials(transport,vault,before_pair=self._check_configuration)
+        self.credentials=Credentials(self.transport,vault,before_pair=self._check_configuration)
         self.pipe,self.identity=pipe,identity
         self.signing_key = ProvisionedPolicyKey(self.credentials) if provision_policy_key else signing_key
         self.runtime=None

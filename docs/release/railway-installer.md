@@ -11,7 +11,7 @@ Bản Railway Lab dùng một tệp `OpenGuard-Kids-Railway-Setup.exe`. Máy th�
 
 ## Cập nhật máy đã ghép nối
 
-Chỉ cập nhật tại chỗ khi bộ cài và máy đã ghép dùng cùng tên miền và chứng chỉ đã ghim. Máy dùng địa chỉ Railway cũ vẫn kết nối qua bí danh của máy chủ. Bạn có thể dùng ngay trang phụ huynh mới với máy đó. Không sửa trực tiếp `core.json` hoặc thay chứng chỉ trong kho đã ghép. Nếu cần chuyển cả Agent sang tên miền mới, đồng bộ hết dữ liệu trước khi gỡ, cài bản mới đã xác minh và ghép lại. Xem lưu ý về dữ liệu khi gỡ bên dưới.
+Máy đã ghép với địa chỉ Railway gốc có thể chọn **Cập nhật** để chuyển sang `openguardkids.eback.vn` khi cặp tên miền và chứng chỉ khớp [bản chuyển đổi](../../agent/service/domain_update.py). Dùng đúng tài khoản và phiên Windows đã ghép. Không cần gỡ ứng dụng. Thông tin gốc vẫn dùng để mở kho cục bộ. Kết nối mới dùng chứng chỉ đi kèm bản cập nhật. Không sửa trực tiếp `core.json`. Kiểm tra Trạng thái và lần liên lạc mới nhất của đúng thiết bị trên web sau khi cập nhật.
 
 1. Đăng nhập tài khoản Windows đã cài. Chọn **Thoát ứng dụng** trong Trạng thái và đóng **Góc của em**. Nút X chỉ thu cửa sổ về khay.
 2. Mở EXE mới. Khi phát hiện bản khác, bộ cài hiện **Cập nhật**. Xác nhận quyền cập nhật và khởi động dịch vụ, chọn **Cập nhật** rồi cho phép trong hộp thoại UAC.
