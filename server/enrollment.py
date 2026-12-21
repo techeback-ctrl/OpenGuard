@@ -107,6 +107,8 @@ class Enrollment:
                    (now, receipt, hashed))
         db.execute("UPDATE enrollment_binding SET pending_consent=NULL,device_id=? WHERE code_digest=?",
                    (device, hashed))
+        if getattr(self, "policy_enrollment", None):
+            self.policy_enrollment(db, parent, child, device, now)
         db.commit()
         return {"device_id": device, "child_id": child, "access_token": access,
                 "refresh_token": refresh, "expires_in": ACCESS_SECONDS}

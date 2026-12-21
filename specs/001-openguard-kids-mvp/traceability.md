@@ -614,3 +614,5 @@ Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance
 T045/T050, T054/T062, T071/T078, T073/T080 — [Browser DNS synthetic evidence](../../docs/evidence/browser-dns.md). Native acceptance pending.
 
 T054/T062, T072–T074/T079–T081, T077/T084 · [Góc của em · Windows dashboard](../../docs/evidence/child-dashboard-windows.md). T086 pending.
+
+2026-12-21 · [Chính sách gia đình và hồ sơ trẻ](../../docs/evidence/family-policy.md) · T054/T062 (FR-003/AC-003), T059/T067 (FR-032/AC-032), T060/T068 (FR-033/AC-033), T061/T069 (FR-043/AC-043). Giữ nguyên trạng thái nghiệm thu.

@@ -11,7 +11,6 @@ from server.report_views import ROOT,esc
 
 from server.device_api import read_object
 from server.enrollment_api import reply
-from server.device_names import page_names, fallback
 from server.report_ui import safe,HEADERS
 from server.workspace import rail
 from shared.nt6 import REVIEWED_HOSTS
@@ -51,6 +50,8 @@ def register_parent_policy(app,editor):
             signals.publish(device_id)
         return reply(value,code)
 
+    from server.family_policy import register_layers
+    register_layers(app, editor)
     register_editor_pages(app, editor)
 
 
@@ -70,17 +71,36 @@ def register_editor_pages(app, editor):
         if not safe(request):
             return reply(status=403)
         session = request.cookies.get("session")
-        code,_ = editor.read(session,device_id)
-        if code!=200:
+        from server.family_policy import transaction
+        code, family = await run_in_threadpool(transaction, editor, session, "family")
+        if code != 200:
             return reply(status=code)
-        html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
-        notices = ""
-        if getattr(app.state, "child_requests_enabled", False):
-            notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
-        history = (f'<a class="workspace-button" href="/ui/parent/devices/{esc(device_id)}/policy/history/1">Lịch sử</a>'
-                   if getattr(app.state, "audit_enabled", False) else "")
-        name = page_names(editor.enrollment, session).get(device_id, fallback(device_id))
-        rendered = html.substitute(device=esc(device_id), device_name=esc(name), csrf=esc(editor.enrollment.csrf(session)),
-                                   nt6_items=built_in_nt6_items(), notifications=notices, history=history,
-                                   rail=rail("policy", device=device_id, reports=hasattr(app.state, "child_web")))
-        return HTMLResponse(rendered, headers=HEADERS)
+        child = next((d["profile"] for d in family["devices"] if d["id"] == device_id), None)
+        if not child:
+            return reply(status=403)
+        return editor_html(app, editor, session, child, device_id)
+
+    @app.get("/ui/parent/policies/{target}")
+    async def scope_page(request: Request, target: str):
+        from server.family_policy import transaction
+        if not safe(request):
+            return reply(status=403)
+        session = request.cookies.get("session")
+        code, model = await run_in_threadpool(transaction, editor, session, target)
+        if code != 200:
+            return reply(status=code)
+        device = model["devices"][0]["id"] if model["devices"] else ""
+        return editor_html(app, editor, session, target, device)
+
+
+def editor_html(app, editor, session, target, device_id):
+    html = Template((ROOT/"templates"/"policy_editor.html").read_text(encoding="utf-8"))
+    notices = ""
+    if getattr(app.state, "child_requests_enabled", False):
+        notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
+    history = (f'<a id="device-history" class="workspace-button" href="/ui/parent/devices/{esc(device_id)}/policy/history/1">Lịch sử máy</a>'
+               if device_id and getattr(app.state, "audit_enabled", False) else "")
+    rendered = html.substitute(device=esc(device_id), target=esc(target), csrf=esc(editor.enrollment.csrf(session)),
+                               nt6_items=built_in_nt6_items(), notifications=notices, history=history,
+                               rail=rail("policy", device=device_id, reports=hasattr(app.state, "child_web")))
+    return HTMLResponse(rendered, headers=HEADERS)

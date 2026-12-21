@@ -735,3 +735,5 @@ RED tab widths [73,104,99] then [105,72,99]. GREEN equal across selections.
 After synthetic quota exhaustion REFUSED sets a recent popup signal. Matching browser evidence adds one encrypted event and one blocked domain to the report. Allowed query adds zero blocks. Popup alone does not establish identity.
 tests/integration/test_report_ui.py BLOCKED (9 fixture errors, openssl executable unavailable on PATH).
 Actual device incident, installed build, native acceptance and independent review remain unverified.
+
+2026-12-21 · [Chính sách chung và riêng theo hồ sơ trẻ](family-policy.md) · T054/T062, T059–T061, T067–T069. Kiểm thử cục bộ với dữ liệu giả lập.

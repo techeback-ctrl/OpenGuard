@@ -18,10 +18,7 @@ from shared.domain_categories import classify, DEFAULT_BLOCK, matches
 from shared.lab_address import cloud_host
 
 # Owner-approved Cloud exception. Keep third-party authentication hosts exact.
-CHAT_DOMAINS = ("chatgpt.com", "openai.com", "oaistatic.com", "oaiusercontent.com", "oaistatsig.com")
-CHAT_HOSTS = {"challenges.cloudflare.com", "cdn.openaimerge.com", "cdn.workos.com",
-              "forwarder.workos.com", "frontend-apps-multi-region.workos.com", "images.workoscdn.com",
-              "setup.workos.com", "workos.imgix.net"}
+from shared.browser_defaults import CHAT_DOMAINS, CHAT_HOSTS, GITHUB_DOMAIN
 
 
 def chat_host(name):
@@ -134,7 +131,7 @@ class WindowsProxy(DnsProxy):
         decision = lock_exception(name, state)
         if not decision and chat_host(name):
             return "allow_chat"
-        if not decision and matches(name, "github.com"):
+        if not decision and matches(name, GITHUB_DOMAIN):
             return "allow_github"
         if state.mode == "restricted":
             return decision or "block_lock"

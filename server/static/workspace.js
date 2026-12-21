@@ -64,7 +64,7 @@ function links(card, device) {
     if (dest) link.href = dest;
     else link.removeAttribute("href");
   }
-  if (rail("policy")) rail("policy").href = policy || "#policy";
+  if (rail("policy")) rail("policy").href = "/ui/parent/policies/family";
   if (rail("reports")) rail("reports").href = reports || "#reports";
   byId("today-policy").hidden = !policy;
   for (const panel of all(root, "[data-report-box]")) panel.hidden = !reports;
@@ -76,7 +76,7 @@ function pageHeader(scope, area) {
   const date = new Date(Number(root.dataset.serverMs)).toLocaleDateString("vi-VN",
     {...vietnam, weekday: "long", day: "numeric", month: "numeric"});
   const titles = {profiles: "Hồ sơ trẻ", policy: "Chính sách", reports: "Báo cáo", overview: "Tổng quan gia đình"};
-  const subtitles = {policy: "Chọn máy để xem và chỉnh sửa chính sách.",
+  const subtitles = {policy: "Quản lý quy tắc chung và ngoại lệ cho từng trẻ.",
     reports: "Xem báo cáo của trẻ hoặc từng máy."};
   byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
   byId("workspace-subtitle").textContent = subtitles[area] || date + " · giờ Việt Nam";

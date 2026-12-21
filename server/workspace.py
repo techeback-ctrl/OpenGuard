@@ -24,7 +24,7 @@ def icon(name):
 def rail(active, *, device=None, report=None, policy=True, reports=True):
     home = "/ui/parent"
     suffix = "/" + escape(device, quote=True) if device else ""
-    editor = f"{home}/devices{suffix}/policy" if device else home + "#profiles"
+    editor = home + "/policies/family"
     links = (("overview", "Tổng quan", home + "#overview"),
              ("profiles", "Hồ sơ trẻ", home + "#profiles"),
              ("policy", "Chính sách", editor if policy else None),

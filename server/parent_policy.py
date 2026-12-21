@@ -14,18 +14,13 @@ from server.device_auth import managed_target
 from shared.policy import valid_id,validate_policy
 from shared.policy_crypto import seal_json
 
-EDIT = {"quota","schedule","app_rules","domain_rules"}
+from server.policy_layers import EDIT, Layers, draft_value
+
 DRAFT = EDIT | {"expected_version"}
 
 
 def audit_aad(audit_id,purpose):
     return b"OGK-POLICY-AUDIT-V1:"+audit_id.encode("ascii")+b":"+purpose
-
-
-def draft_value(device,child,version,data):
-    return {"policy_id":str(uuid.uuid4()),"version":version,
-            "scope":{"device_id":device,"child_id":child},
-            **{k:data[k] for k in EDIT},"safety_constraints":{"nt6_required":True}}
 
 
 def public_policy(value,device,version):
@@ -47,6 +42,8 @@ class ParentPolicies:
     def __init__(self,policies,enrollment):
         self.policies,self.enrollment = policies,enrollment
         self.delivery = self.signals = None
+        self.layers = Layers(self)
+        enrollment.policy_enrollment = self.layers.enroll
 
     def _authorize(self,db,session,device,now):
         parent = parent_identity(db,session,now)
@@ -95,7 +92,7 @@ class ParentPolicies:
                 if identity is None:
                     return 403,None
                 parent,child,version = identity
-                if expected!=version:
+                if expected!=version or self.layers.active(db, parent, child):
                     return 409,None
                 return self._write(db,parent,child,device,version,data,source,now)
         except (ValueError,TypeError,KeyError,sqlite3.Error):
