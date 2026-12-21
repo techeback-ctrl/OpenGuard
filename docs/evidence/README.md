@@ -760,3 +760,31 @@ simulated lost ACK, 0 after retry, 2 blocks on both day/week pages and paired ch
 The earlier disjoint-response test now expects the verified original and retry once each.
 Only the exact configured host benefits from the validated alias chain. Direct alias denial remains.
 No real browsing, installation, CI, deployment or independent/native acceptance. T086 stays open.
+
+### T050/T062 · FR/AC-023 and FR/AC-003 · 2026-12-21 19:48 UTC+7
+
+Windows 11 build 22631, installed Core and Tray 6acaee1, paired lab, Standard User.
+Owner allowed testing the revised Tray with installed Core. No new diagnostic
+installation, no Core change or IPC extension. Edge synthetic example.org subdomains.
+Installed topmost windows disappeared after 0.83 s and 0.58 s. In-memory Python call
+profiling on the installed UI observed _present at 59.98 s followed at 60.23 s by
+product.py:108 -> web_popup.py:64 -> dismiss:231 -> popup_view.py:169.
+App dialog absent, quota_exhausted, same restricted mode, ready and paired, DNS routed.
+Only the scope mismatch could select that branch. Separate status polling returned
+4,4,None,4,4,4,4,None,4,4 with unchanged device. No direct capture of both versions
+at the profiled call. Status may lack applied_version temporarily. Previous Tray
+treated an absent version as a replacement. UI now suppresses actions and clears
+choices until authority returns. Actual version change still dismisses.
+
+RED 3 cases for missing/restored/changed version, then 1 for retry deadline reset.
+GREEN and regression 178 passed, 0 skipped in 8.22 s. Same command and OpenSSL
+environment as 6acaee1 plus tests/unit/test_web_policy_gap.py.
+With the revised Tray launched from this worktree against installed Core, interactive
+Edge test, window polling at 120 ms saw a single continuous topmost Tray popup for
+41.06 s. Three temporary verification layouts and recoveries, retry layout after
+10.21 s. No user content, PID or raw identifiers retained. Stopped measuring at
+41 s. No evidence of verified real Edge domain delivery. Native DNS attribution
+still open. Owner confirmed one active trace. Isolated synthetic 3011 payload for
+an isolated real Edge network process passed the in-memory parser, not native
+event delivery. No independent acceptance or deployment. See prior receipt for
+the limitations of actual IPC tests.
