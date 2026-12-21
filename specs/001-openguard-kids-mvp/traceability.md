@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T061/T069, FR/AC-043.** [Nguồn và khôi phục từng trường](../../server/static/policy_fields.js) → [kiểm tra giao diện](../../tests/integration/test_policy_field_browser.py), [quyền và kế thừa sau xuất bản](../../tests/integration/test_policy_inheritance.py), [biên bản](../../docs/evidence/family-policy.md#field-inheritance).
+
 **21/12/2026 · T061/T069, T073/T080 · FR/AC-043, 027.** [Tổng hợp theo phạm vi](../../server/family_reports.py) và [biểu đồ](../../server/static/report_charts.js) → [kiểm thử quyền, xếp hạng và mốc xóa](../../tests/integration/test_family_reports.py), [kiểm thử Chrome](../../tests/integration/test_family_report_browser.py) và [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#family-trends).
 
 **21/12/2026 · T054/T062, T061/T069 · FR/AC-003, 043.** [Menu phụ huynh](../../server/workspace.py) và [hiển thị yêu cầu](../../server/static/workspace.js) → [kiểm tra Chrome](../../tests/integration/test_family_overview.py) và [phân quyền trang yêu cầu](../../tests/integration/test_appeal_picker.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#parent-navigation).

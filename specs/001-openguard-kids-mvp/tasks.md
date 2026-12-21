@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> T061/T069 · 21/12/2026. [Kiểm thử nguồn thiết lập và khôi phục theo từng trường](../../docs/evidence/family-policy.md#field-inheritance). Giữ nguyên các điều kiện nghiệm thu.
+
 > T061/T069, T073/T080 · 21/12/2026. [Xu hướng theo ngày, thống kê gia đình và báo cáo riêng của trẻ](../../docs/evidence/parent-dashboard-integration/README.md#family-trends). Kiểm thử cục bộ với dữ liệu tổng hợp. Giữ nguyên trạng thái nghiệm thu.
 
 > T054/T062, T061/T069 · 21/12/2026. [Điều hướng bốn mục và truy cập yêu cầu từ Tổng quan hoặc chuông](../../docs/evidence/parent-dashboard-integration/README.md#parent-navigation). Giữ trạng thái nghiệm thu.
