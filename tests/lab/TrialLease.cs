@@ -10,7 +10,7 @@ internal sealed class TrialLease : IDisposable {
     static readonly string[] Allow = {
         "edu", "edu.vn", ".portal.hcmus.edu.vn", ".student.hcmus.edu.vn",
         ".tongdai111.vn", ".bvhttdl.gov.vn",
-        ".openguard-server-openguard-lab.up.railway.app",
+        ".openguardkids.eback.vn",
         "school.test", "emergency.test", "ogk-server.test", "ogk-status.test"
     };
     static readonly string[] Block = { "*" };

@@ -20,10 +20,10 @@ from test_product_lan import round_trip
 import test_server_lan_flow as flow
 from test_server_runtime import secrets_env
 from tls_fixture import tls_endpoint
+from tools.cloud_setup.admin import HOST
 from tools.lab_tls import certificate_pin, generate
 
-HOST = "demo.up.railway.app"
-ALIAS = "family.example.org"
+ALIAS = "demo.up.railway.app"
 
 
 @pytest.fixture
@@ -80,12 +80,13 @@ def test_cloud_pinning_before_credentials(cloud):
     assert not cloud.visits
 
 
+@pytest.mark.parametrize("cloud", [HOST, ALIAS], indirect=True)
 def test_cloud_consent_policy_and_commands(cloud, tmp_path, monkeypatch):
     monkeypatch.setattr(ServiceRuntime, "run", lambda *_: "composed")
     child, cloud.headers = flow.onboard(cloud.parent)
     code = cloud.parent.send("/enroll/code", headers=cloud.headers,
                              data={"child_id":child, "consent_confirmation":True})["pairing_code"]
-    core = ProductRuntime.for_lan_lab(tmp_path/"client", cloud=True, host=HOST, port=443,
+    core = ProductRuntime.for_lan_lab(tmp_path/"client", cloud=True, host=flow.AUTHORITY, port=443,
         cafile=cloud.root/"ca.pem", pin=certificate_pin(cloud.root).hex(), domains=("school.test","game.test"),
         identity=("synthetic-sid",1), service_name="OpenGuardKidsLab", synthetic=True, initialize=True,
         provision_policy_key=True)
