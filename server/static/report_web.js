@@ -15,7 +15,19 @@
 
   function applyFilter() {
     const rows = Array.from(report.querySelectorAll("[data-web-row]"));
-    for (const row of rows) row.hidden = filter !== "all" && Number(row.dataset[filter]) === 0;
+    const count = row => filter === "all"
+      ? Number(row.dataset.allowed) + Number(row.dataset.blocked)
+      : Number(row.dataset[filter]);
+    // The combined table is a union. Each individual ranking has its own cutoff.
+    rows.sort((a, b) => {
+      const first = a.querySelector("bdi").textContent;
+      const second = b.querySelector("bdi").textContent;
+      return count(b) - count(a) || (first < second ? -1 : first > second ? 1 : 0);
+    });
+    rows.forEach((row, index) => {
+      row.hidden = filter !== "all" && (!count(row) || index >= 10);
+      row.parentNode.appendChild(row);
+    });
     report.querySelectorAll("[data-web-filter]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.webFilter === filter));
     });

@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · P5 · Báo cáo ứng dụng, tên miền và Top 10
+
+T071/T078, T073/T080, T086 · FR/AC-002, 026, 027. [Kiểm thử từ Agent Windows qua HTTPS đến trang tổng quan và báo cáo Chrome](windows-report-events.md). Dùng tiến trình và kết nối thật trong lab với dữ liệu giả lập. Chưa nghiệm thu trên máy ghép nối thực tế.
+
 ## 2026-12-21 · P4 · Tên miền phụ trên Railway
 
 T014/T025, T061/T069 · FR/AC-038, 043. Mốc `b96288ac9115ae0207b39d5a7aaac2f6fa8c50ec`, nhánh `codex/openguard-public-domain`. Kiểm tra lúc 16:02 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, dữ liệu giả, HTTPS/WSS loopback và Chrome headless. [Cấu hình hai tên miền](../../ops/railway/README.md).

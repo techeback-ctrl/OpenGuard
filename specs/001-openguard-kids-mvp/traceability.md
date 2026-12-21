@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T071/T078, T073/T080, T086.** FR/AC-002, 026, 027 · [Nguồn ứng dụng, DNS, đồng bộ và hai bảng Top 10](../../docs/evidence/windows-report-events.md). Chỉ xác minh trong lab với phiên giả lập và tiến trình Windows thật.
+
 **21/12/2026 · T031/T037, T033/T039, T034/T040, T035/T041, T086.** FR/AC-014, 016, 017, 018. [Đếm thời gian Windows khi mất mẫu, khóa máy và mở lại](../../docs/evidence/windows-stable-quota.md). Chưa nghiệm thu phiên Windows thật trên máy ghép nối.
 
 **21/12/2026 · T044/T049, T045/T050, T054/T062, T086.** FR/AC-021, 022, 023, 003. [Chính sách ngoại lệ và popup Windows](../../docs/evidence/windows-quota-exceptions.md). Chưa xác nhận kết thúc tiến trình theo AC-022.

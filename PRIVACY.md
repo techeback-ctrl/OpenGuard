@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## 21/12/2026 · Phạm vi đo hoạt động Windows cho báo cáo
+
+- Khi cửa sổ trạng thái hoặc biểu tượng hiển thị, phiên mở và chưa đủ 300 giây nhàn rỗi, Status UI có thể gửi thêm `foreground_pid` trong mẫu qua Named Pipe của phiên đã xác thực. Core kiểm tra SID, phiên, quyền và thời điểm tạo tiến trình. PID và đường dẫn chỉ dùng trong RAM. Tên tệp thực thi hợp lệ là nhãn báo cáo, không cấp quyền chặn hay miễn trừ ứng dụng. Không đọc tiêu đề, phím hoặc nội dung.
+- Khi tuyến DNS Windows đang hoạt động, Core đối chiếu tạm thời đầu cuối loopback với bảng socket của Windows, PID và token trước và sau xử lý. Bỏ qua nếu không rõ chủ sở hữu, nhiều kết quả, sai người dùng, phiên hoặc quyền. Không lưu bảng socket, địa chỉ, cổng hay PID. Dịch vụ DNS trung gian dùng chung không chứng minh được nguồn. Tên đầy đủ chỉ phục vụ phân giải và chuẩn hóa trong RAM. Chỉ tên miền đăng ký theo danh sách hậu tố cục bộ đi vào sự kiện. Danh sách miền giả lập vẫn giới hạn riêng.
+- Quyền thu thập, chính sách đã xác minh, thời gian tin cậy, phạm vi thiết bị, thế hệ xóa và kiểm tra trước khi ghi vẫn bắt buộc. Dùng lại bảy trường ActivityEvent, hàng đợi và kho mã hóa, giới hạn 90 ngày từ thời điểm sự kiện. Không thêm nơi nhận. [Kiểm thử và giới hạn](docs/evidence/windows-report-events.md) chỉ dùng dữ liệu lab.
+
 ## Đồng bộ chính sách và xác nhận áp dụng
 
 Server gửi phiên bản, mã thiết bị và mã hồ sơ qua WSS đã xác thực. Agent đối chiếu phạm vi, tải chính sách có chữ ký qua HTTPS và trả phiên bản cùng kết quả. Server kiểm tra lại quyền quản lý và phiên bản hiện hành trước khi ghi nhận. Không gửi nội dung chính sách qua WSS.

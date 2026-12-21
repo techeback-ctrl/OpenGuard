@@ -1,4 +1,4 @@
-"""Explicit consented synthetic sources only; no process or browsing surveillance."""
+"""Scoped, consent-bound usage segments and DNS counts."""
 import sqlite3
 import time
 import uuid
@@ -6,6 +6,7 @@ from threading import RLock
 
 from agent.policy.app_rules import AppIdentity
 from shared.events import APP
+from shared.request_domains import valid_request_domain
 from shared.policy import valid_id
 
 MAX_GAP=.9
@@ -40,7 +41,7 @@ class ActivityProducer:
             # Never change enforcement or invent an event on collection failure.
             return False
 
-    def _finish(self,current):
+    def _finish(self,current,guard=None):
         segment,self.interval=self.interval,None
         if segment is None or current is None or segment["generation"]!=current[0]:
             return
@@ -49,12 +50,19 @@ class ActivityProducer:
         if duration>0:
             self._emit(segment["policy"],"app_stop",segment["name"],
                        (segment["generation"],segment["last_ts"]),
-                       start=segment["first_ts"],duration=duration)
+                       start=segment["first_ts"],duration=duration,current=guard)
 
     def foreground(self,policy,identity,active):
         """Trusted owned-app observation, not a process-start event or client IPC."""
+        self.observe_name(policy, ordinary_name(identity) if active is True else None)
+
+    def observe_name(self, policy, name, *, guard=None):
         with self.lock,self.outbox.collection() as stamp:
-            name=ordinary_name(identity) if active is True and valid_id(policy) else None
+            if guard is not None and not guard():
+                self.interval = None
+                return
+            if not valid_id(policy) or not isinstance(name, str) or not APP.fullmatch(name):
+                name = None
             tick=self.clock()
             old=self.interval
             if stamp is None or old is not None and tick<old["last_tick"]:
@@ -67,8 +75,8 @@ class ActivityProducer:
                     old.update(last_tick=tick,last_ts=stamp[1])
                     if tick-old["first_tick"]<MAX_SEGMENT:
                         return
-                self._finish(stamp)
-            if name is not None and self._emit(policy,"app_start",name,stamp):
+                self._finish(stamp,guard)
+            if name is not None and self._emit(policy,"app_start",name,stamp,current=guard):
                 self.interval={"name":name,"policy":policy,"generation":stamp[0],
                                "first_ts":stamp[1],"last_ts":stamp[1],
                                "first_tick":tick,"last_tick":tick}
@@ -102,7 +110,7 @@ class ActivityProducer:
         return False
 
     def dns(self,policy,name,blocked,*,expected_generation=None,current=None):
-        if not isinstance(name,str) or name not in self.outbox.domains or type(blocked) is not bool:
+        if not valid_request_domain(name, self.outbox.domains) or type(blocked) is not bool:
             return False
         with self.outbox.collection() as stamp:
             if stamp is None or expected_generation is not None and stamp[0]!=expected_generation:

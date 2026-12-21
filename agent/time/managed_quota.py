@@ -12,6 +12,7 @@ from shared.commands import local_day
 
 class ManagedQuota(NativeQuota):
     activity=None
+    foreground_name=None
 
     def applied_version(self):
         """Confirm a published native sample and its still-valid signed policy."""
@@ -93,6 +94,38 @@ class ManagedQuota(NativeQuota):
             return producer.dns(policy["policy_id"],name,blocked,
                                 expected_generation=generation,current=current)
 
+    def _foreground(self, producer, sample, view, observed):
+        if self.foreground_name is None:
+            if not sample.active or view["restricted"]:
+                producer.foreground(None, None, False)
+            return
+        context = self.activity_context()
+        if context is None or observed is None:
+            producer.discard()
+            return
+
+        pid = observed.get("foreground_pid")
+
+        def current():
+            with self._observations:
+                return (producer is self.activity and context == self.activity_context()
+                        and self.sample is not None and self.sample.get("foreground_pid") == pid)
+
+        if not sample.active or view["restricted"] or pid is None:
+            producer.observe_name(None, None, guard=current)
+            return
+        name = self.foreground_name(pid, observed["sampled_ns"])
+        # A signed policy read can straddle a paid second. Re-evaluate read-only
+        # without extending the quota reservation or charging another second.
+        policy, decision = self.runtime.domain_snapshot(sample)
+        if not policy or policy["version"] != context[2][2]:
+            producer.discard()
+            return
+        if decision["mode"] not in ("allowed", "grace"):
+            name = None
+        if current():
+            producer.observe_name(policy["policy_id"], name, guard=current)
+
     def tick(self):
         view=super().tick()
         producer=self.activity
@@ -100,12 +133,12 @@ class ManagedQuota(NativeQuota):
             with self.lock:
                 with self._observations:
                     sample=self._sample(self.clock())
+                    observed=self.sample
                     current=self.status()
                 if view["collection"] is not True or current["collection"] is not True or not sample.managed:
                     producer.discard()
                 else:
-                    if not sample.active or view["restricted"]:
-                        producer.foreground(None,None,False)
+                    self._foreground(producer, sample, current, observed)
                     if view["warning_sec"]!=producer.warning or view["restricted"]!=producer.restricted:
                         policy=self.activity_policy()
                         producer.quota(policy["policy_id"] if policy else None,view)

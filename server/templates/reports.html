@@ -32,7 +32,7 @@ $workspace_css
 </div>
 <section class="panel" id="web" aria-labelledby="web-title">
   <h2 id="web-title">Trang web</h2>
-  <p class="muted">Top 10 tên miền theo số truy vấn được phép và top 10 theo số lần bị chặn. Số lượt tính theo truy vấn DNS quan sát được.</p>
+  <p class="muted">Top 10 tên miền theo số truy vấn được phép và top 10 theo số lần bị chặn. Chỉ tính truy vấn qua OpenGuard khi xác minh được tài khoản và phiên Windows. Truy vấn qua dịch vụ DNS dùng chung có thể không xuất hiện.</p>
   <div class="tabs web-filters" role="group" aria-label="Lọc theo kết quả DNS">
     <button type="button" data-web-filter="all" aria-pressed="true">Tất cả</button>
     <button type="button" data-web-filter="allowed" aria-pressed="false">Được phép</button>
@@ -42,7 +42,7 @@ $workspace_css
   <p class="muted" data-web-empty role="status"$web_empty>Chưa có tên miền phù hợp.</p>
 </section>
 <div class="two-col" id="apps">
-<section class="panel" data-top-apps><h2>Top 10 ứng dụng</h2>$apps</section>
+<section class="panel" data-top-apps><h2>Top 10 ứng dụng</h2><p class="muted">Thời gian được cập nhật sau khi đổi ứng dụng hoặc kết thúc một đoạn sử dụng tối đa 60 giây và đồng bộ với máy chủ.</p>$apps</section>
 <section class="panel"><h2>Ứng dụng bị chặn</h2>$blocked_apps</section>
 </div>
 <section class="panel"><h2>Hoạt động theo ngày</h2><p class="muted">Thời gian sử dụng và số truy vấn có thang đo riêng.</p>$daily</section>

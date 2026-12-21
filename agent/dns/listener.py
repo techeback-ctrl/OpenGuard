@@ -13,11 +13,19 @@ from agent.dns.wire import read_frame,frame,TIMEOUT,MAX_WIRE
 EPHEMERAL_ATTEMPTS = 4
 
 
+def resolve_request(handler, wire, tcp):
+    resolver = handler.server.resolve
+    scoped = getattr(resolver, "from_peer", None)
+    if scoped is not None:
+        return scoped(wire, tcp, handler.client_address[:2], handler.server.server_address[:2])
+    return resolver(wire, tcp)
+
+
 class UdpHandler(socketserver.BaseRequestHandler):
     def handle(self):
         wire,sock = self.request
         if len(wire)<=MAX_WIRE:
-            reply = self.server.resolve(wire,False)
+            reply = resolve_request(self,wire,False)
             try:
                 sock.sendto(reply,self.client_address)
             except OSError:
@@ -30,7 +38,7 @@ class TcpHandler(socketserver.BaseRequestHandler):
         try:
             for _ in range(8):
                 wire = read_frame(self.request,deadline)
-                response = self.server.resolve(wire,True)
+                response = resolve_request(self,wire,True)
                 self.request.settimeout(TIMEOUT)
                 self.request.sendall(frame(response))
         except (EOFError,OSError,ValueError):

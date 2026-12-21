@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from shared.commands import timestamp, valid_command_id
 from shared.policy import canonical, valid_domain, valid_id
+from shared.request_domains import valid_request_domain
 
 DAY_US = 86400 * 1_000_000
 RETENTION_US = 90 * DAY_US
@@ -32,7 +33,7 @@ class ActivityEvent(BaseModel):
 
 
 def domain_allowlist(domains):
-    """Only preapproved normalized synthetic domains; production PSL is separate."""
+    """Only these synthetic names may bypass public suffix validation."""
     if not isinstance(domains, (set, frozenset, tuple)):
         raise ValueError("explicit Lab domain allowlist required")
     if any(not valid_domain(d) or len(d.split(".")) != 2 or not d.endswith((".test", ".example"))
@@ -47,7 +48,7 @@ def valid_subject(kind, subject, domains):
     if kind in APP_TYPES:
         return app
     if kind in DOMAIN_TYPES:
-        return domain
+        return valid_request_domain(subject, domains)
     if kind == "override_granted":
         return subject is None or app or domain
     return subject is None

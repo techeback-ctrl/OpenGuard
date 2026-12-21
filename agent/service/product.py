@@ -98,6 +98,35 @@ class ProductRuntime:
             return DomainState.verified(None, None)
         return policy
 
+    def dns_observer(self):
+        from agent.dns.cloud_route import active_session
+
+        service = self.runtime
+        if self.phase != "running" or not self.agent_ready.is_set() or service is None:
+            return None
+        quota = service.quota
+        producer = quota.activity
+        context = quota.dns_activity_context()
+        if producer is None or context is None:
+            return None
+        stamp = producer.outbox.collection_stamp()
+        if stamp is None:
+            return None
+
+        def live():
+            dns = self.windows_dns
+            return (self.phase == "running" and self.agent_ready.is_set() and service is self.runtime
+                    and service.running.is_set() and service._stop is not None and not service._stop.is_set()
+                    and quota is service.quota and quota.activity is producer
+                    and dns.healthy and dns.route is not None and dns.route.ready
+                    and active_session(self.identity[1]))
+
+        def publish(subject, denied, snapshot):
+            if live() and self.windows_dns_policy() == snapshot:
+                quota.collect_dns_activity(context, stamp[0], subject, denied, snapshot, live=live)
+
+        return (self.identity, publish) if live() else None
+
     def start_windows_dns(self, stop):
         if self.dns_upstream != ("windows", 53):
             return None
@@ -107,6 +136,7 @@ class ProductRuntime:
         if not isinstance(self.transport, LabServer) or not self.transport.cloud:
             raise ValueError("Windows DNS requires Cloud Core")
         self.windows_dns = WindowsDns(self.windows_dns_policy, control_host=self.transport.host)
+        self.windows_dns.observer = self.dns_observer
         self.windows_dns.route = installed_route(self.root, self.pipe)
         worker = threading.Thread(target=self.windows_dns.run, args=(stop, threading.Event()),
                                   name="ogk-windows-dns")

@@ -77,6 +77,11 @@ class WindowsProxy(DnsProxy):
         self.web_signal = WebSignal()
         self._initialize(None)
 
+    def activity_subject(self, name):
+        from shared.request_domains import registrable_domain
+
+        return None if name == self.control_host else registrable_domain(name)
+
     def _web_notice(self, state=None):
         try:
             if state is None:
@@ -170,6 +175,7 @@ class WindowsDns(DnsService):
         self.healthy = False
         self.lock = threading.Lock()
         self.route = None
+        self.observer = None
 
     def probe(self):
         try:
@@ -202,8 +208,9 @@ class WindowsDns(DnsService):
             stop.wait(0.25)
 
     def serve(self, stop, ready):
-        def resolve(wire, tcp):
-            return self._resolve(wire, tcp, stop)
+        from agent.dns.observed import ScopedResolver
+
+        resolve = ScopedResolver(self, stop)
 
         with ExitStack() as stack:
             pairs = [stack.enter_context(_listeners(resolve, host, 53, concurrent=True))
