@@ -495,3 +495,12 @@ RED: six web popup cases had no probe. After fixing a missing test import the DN
 Local pytest 9.2.0 with installed dnslib on fallback path. 76 passed, 0 skipped, 6 cleanup warnings (old pytest directories, WinError 145). The DNS decision stays REFUSED. The verified session can see a recent registered domain for parent/category blocks via web_notice for under three seconds. The foreground browser check does not prove origin or tab. No URL, activity attribution or automatic submission. A child confirms the displayed subject explicitly. App priority, cancellation, pending duplicate and quota regression covered.
 
 Native end-to-end, privacy review, independent acceptance NOT RUN. No gate changes. Separate pending work: study-only app/domain requests and parent duration presets of 15, 30, 60 minutes. Do not use a permanent policy grant for timed study.
+## T054/T062 · T077/T084 · Versioned appeals · 2026-12-21 14:53 UTC+7
+
+FR/AC-003, FR/AC-034. Base fab23fbe801dd498b7347b7dd97776ba00764a1c, codex/windows-stable-quota, Windows 10.0.22631, synthetic accounts, local HTTPS/WSS. Owner requires a new policy and reason for each approved mistaken block. Existing encrypted policy audit now links the approved request. The HTML audit view extracts the reference after authorization. Policy and audit API shapes stay unchanged. No prior entries rewritten. The device must confirm delivery separately.
+
+RED after configuring OpenSSL for temporary TLS fixtures: both reason assertions failed and the missing exact domain got 409. Parent version preview also failed before UI change. GREEN for those scenarios. Regression with Python 3.13 and pytest 9.2.0 (localhost resolved to IPv4 loopback in process for test speed, HTTPS hostname unchanged):
+
+    python -B -m pytest -p no:cacheprovider -q tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings
+
+47 passed, 1 skipped (authorized Windows pipe lab, test_audit_pagination.py:147), 6 pytest cleanup warnings. Verified repeat decision, rollback, prior versions, delivery pending, audit, scope and exact domain insertion. Only unique app identities already in policy can be granted here. No wildcard expansion, time credit changes, native acceptance, CI or gate closure. Independent review pending.

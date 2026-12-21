@@ -410,3 +410,45 @@ def test_parent_decision_does_not_block_tls_health_or_publish_early(lab, endpoin
     # Same request can be reconciled after an uncertain response, not granted twice.
     assert decide(lab, endpoint, request_id)[0] == 200
     assert decision_snapshot(lab[0], request_id) == ("granted", 1, 1, 1)
+
+
+@pytest.mark.parametrize("kind,name", [("domain", "game.test"), ("app", "game.exe")])
+def test_approval_history_links_exact_request_to_policy(lab, endpoint, device, kind, name):
+    data = payload(device, "mistaken_block", kind, name)
+    ident = data["request_id"]
+    assert create(lab, endpoint, data)[0] == 200
+    assert decide(lab, endpoint, ident, version=1)[0] == 200
+    assert decide(lab, endpoint, ident, version=1)[0] == 200
+    path = "/ui/parent/" + device["child_id"] + "/audit/1"
+    code, _, body = read_page(endpoint, path, SESSION)
+    assert code == 200
+    page = body.decode() if isinstance(body, bytes) else body
+    assert page.count("Duyệt báo chặn nhầm") == 1
+    code, _, raw = read_page(endpoint, "/parent/" + device["child_id"] + "/audit/1", SESSION)
+    assert code == 200
+    entries = json.loads(raw)["entries"]
+    assert all("approved_appeal" not in entry["new_values"] for entry in entries)
+    assert any(entry["audit_id"] == "request:" + ident and
+               entry["new_values"]["response"]["effect"] == {"type": "policy", "version": 2}
+               for entry in entries)
+    assert "v1 → v2" in page and ident in page and name in page
+    with closing(connect(lab[0])) as db:
+        assert db.execute("SELECT version,result FROM policy_delivery").fetchall() == [(2, "pending")]
+        assert db.execute("SELECT count(*) FROM policy_version").fetchone() == (2,)
+
+
+def test_approved_missing_domain_appends_exact_allow(lab, endpoint, device):
+    from server.policy import Policies
+    data = payload(device, "mistaken_block", "domain", "example.org")
+    assert create(lab, endpoint, data)[0] == 200
+    code, _, form = read_page(endpoint, "/ui/parent/requests", SESSION)
+    assert code == 200
+    assert "v1 → v2" in (form.decode() if isinstance(form, bytes) else form)
+    assert decide(lab, endpoint, data["request_id"], version=1)[0] == 200
+    with closing(connect(lab[0])) as db:
+        policies = Policies(lab[0], lambda _: b"p"*32, b"s"*32)
+        before, after = [policies.read_revision(db, device["device_id"], device["child_id"], v)
+                         for v in (1, 2)]
+    assert after["domain_rules"] == before["domain_rules"] + [
+        {"domain": "example.org", "include_subdomains": False, "action": "allow"}]
+    assert all(before[k] == after[k] for k in ("app_rules", "quota", "schedule", "scope"))

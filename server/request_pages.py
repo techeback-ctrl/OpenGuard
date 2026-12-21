@@ -48,9 +48,8 @@ def parent_actions(row,csrf):
         if action=="grant" and row["kind"]=="extra_time":
             text="Xác nhận cộng đúng 15 phút cho thiết bị này"
         if action=="grant" and row["kind"]=="mistaken_block":
-            text=f"Xác nhận chỉ sửa quy tắc chặn tương ứng ở phiên bản {version}"
-            if row.get("subject_type") == "app":
-                text=f'Xuất bản phiên bản {version + 1} để cho phép {row["subject"]}. Giữ nguyên các quy tắc khác.'
+            text = (f'Duyệt báo chặn nhầm · v{version} → v{version + 1}. '
+                    f'Cho phép {row["subject"]} kể cả khi hết giờ. Giữ nguyên các quy tắc khác.')
         elif action == "deny" and row.get("subject_type") == "app":
             text="Từ chối yêu cầu và giữ nguyên chính sách hiện tại."
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
@@ -65,7 +64,7 @@ def request_card(row,parent,csrf):
     effect=row["effect"]
     status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
     if effect and effect["type"]=="policy":
-        status+=f' · Revision {effect["version"]}'
+        status+=f' · Phiên bản v{effect["version"]} · Duyệt báo chặn nhầm'
     created=date_time(row["requested_at"],timezone.utc)
     decided=date_time(row["decided_at"],timezone.utc) if row["decided_at"] is not None else "Chưa quyết định"
     buttons=parent_actions(row,csrf) if parent and row["status"]=="pending" else ""

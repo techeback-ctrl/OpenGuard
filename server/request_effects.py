@@ -28,11 +28,15 @@ def change_app(rules,subject):
 def change_domain(rules,subject):
     if any(matches(subject,name) for name in SAFETY):
         raise DecisionConflict
-    selected = [r for r in rules if r["action"]=="block"
-                and matches(subject,r["domain"],r["include_subdomains"])]
-    if len(selected)!=1 or selected[0]["domain"]!=subject or selected[0]["include_subdomains"]:
+    matching = [r for r in rules if matches(subject, r["domain"], r["include_subdomains"])]
+    if not matching and len(rules) < 256:
+        return [*rules, {"domain": subject, "include_subdomains": False, "action": "allow"}]
+    if len(matching) != 1:
         raise DecisionConflict
-    return [{**r,"action":"allow"} if r is selected[0] else r for r in rules]
+    selected = matching[0]
+    if selected["action"] != "block" or selected["domain"] != subject or selected["include_subdomains"]:
+        raise DecisionConflict
+    return [{**r,"action":"allow"} if r is selected else r for r in rules]
 
 
 def publish_grant(db,editor,row,subject,parent,source,now,version):
@@ -48,7 +52,9 @@ def publish_grant(db,editor,row,subject,parent,source,now,version):
     new=draft_value(device,child,version+1,data)
     saved=editor.policies.store_revision(db,new)
     new["safety_constraints"]=saved["safety_constraints"]
-    editor._audit(db,parent,child,device,now,source,old,new)
+    editor._audit(db,parent,child,device,now,source,old,new,appeal=row[0])
+    if editor.delivery is not None:
+        editor.delivery.published(db, device, version+1, now)
     return {"type":"policy","version":version+1}
 
 

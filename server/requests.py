@@ -158,4 +158,6 @@ class Requests:
         audit(db,self.key,self.enrollment.fields,row,parent,source,now,response)
         value=public_view(db,row_for(db,row[0]),self.key,now)
         db.commit()
+        if effect and effect["type"] == "policy" and self.editor.signals is not None:
+            self.editor.signals.publish(row[2])
         return 200,value
