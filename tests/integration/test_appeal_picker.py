@@ -5,6 +5,7 @@ from contextlib import closing
 from urllib.parse import urlencode
 
 from server.db import connect
+from test_report_ui import CHILD_SESSION, read_page
 from test_requests import SESSION, lab, base_lab, endpoint, device, create, decide, payload
 
 
@@ -17,6 +18,19 @@ def app_approval_form(lab, endpoint, ident, action, **extra):
         conn.request("POST", f"/ui/parent/requests/{ident}/{action}", urlencode(fields), headers)
         response = conn.getresponse()
         return response.status, response.read().decode()
+
+
+def test_picker_and_parent_navigation_stay_out_of_child_requests(lab, endpoint, device):
+    data = payload(device, "mistaken_block", "app", "study.exe")
+    assert create(lab, endpoint, data)[0] == 200
+    code, _, parent = read_page(endpoint, "/ui/parent/requests", SESSION)
+    assert code == 200
+    assert 'data-work-link="requests" aria-current="page"' in parent
+    assert '/ui/dashboard-assets/workspace.css' in parent
+    assert f'/requests/{data["request_id"]}/choose-app' in parent
+    code, _, child = read_page(endpoint, "/ui/child/requests", CHILD_SESSION)
+    assert code == 200 and "study.exe" in child
+    assert all(item not in child for item in ("workspace.css", "workspace-rail", "/choose-app", "data-decision="))
 
 
 def test_missing_app_requires_verified_picker(lab, endpoint, device, monkeypatch):

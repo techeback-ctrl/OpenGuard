@@ -19,6 +19,30 @@ def get(endpoint,path,session=SESSION):
     return status,json.loads(body)
 
 
+def test_device_history_keeps_approved_policy_separate_from_other_audits(lab, endpoint, device):
+    from test_enrollment import issue, post
+
+    code, pairing = issue(lab, endpoint)
+    assert code == 200
+    code, sibling = post(endpoint, "/enroll", {"pairing_code": pairing["pairing_code"],
+                                               "device_fingerprint": "b"*64})
+    assert code == 200 and sibling["child_id"] == device["child_id"]
+    assert publish(lab, endpoint, sibling, draft())[0] == 201
+    data = payload(device, "mistaken_block", "app", "game.exe")
+    assert create(lab, endpoint, data)[0] == 200
+    assert decide(lab, endpoint, data["request_id"], version=1)[0] == 200
+    route = f'/ui/parent/devices/{device["device_id"]}/policy/history/1'
+    status, _, html = read_page(endpoint, route)
+    assert status == 200 and html.count("data-policy-version=") == 2
+    assert "v1 → v2" in html and data["request_id"] in html and "Duyệt báo chặn nhầm" in html
+    assert "Phản hồi yêu cầu" not in html and sibling["device_id"] not in html
+    with closing(connect(lab[0])) as db:
+        db.execute("INSERT INTO session VALUES (?,?,NULL,?,NULL)",
+                   (digest("other-parent"), "p2", lab[1].clock() + 10**12))
+    for session in (CHILD_SESSION, "other-parent", "admin-session", "unknown"):
+        assert read_page(endpoint, route, session)[0] == 403
+
+
 def test_audit_policy_request_and_device_parity(lab,endpoint,device,tmp_path):
     route="/parent/"+device["child_id"]+"/audit/1"
     update=draft(1)

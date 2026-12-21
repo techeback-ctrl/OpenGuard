@@ -1,5 +1,20 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · P4/P5 · Khôi phục Yêu cầu và Lịch sử chính sách sau merge
+
+T054/T062, T061/T069, T077/T084 · FR/AC-003, 043, 034. Mốc `4bcf3a469b4054ad193a71cb2ae9e982ebce8d42` trên nhánh `codex/restore-parent-requests-history`. Đối chiếu hai cha `91887ec` và `fc5233f`. Dữ liệu giả lập trên macOS 26.6 arm64 (25G72), Python 3.15.2, SQLite, HTTPS/WSS loopback và Chrome headless với hồ sơ tạm riêng. Kiểm tra lúc 15:10 UTC+7.
+
+- RED. [Trang yêu cầu hai vai trò](../../tests/integration/test_appeal_picker.py) trả 500 do thiếu `workspace_css`. [Lịch sử từng máy](../../tests/integration/test_audit.py) trả 500 do thiếu `AuditHistory.policy_history`. Cả hai lỗi tái hiện qua HTTPS độc lập với lỗi mở Chrome qua liên kết tượng trưng. Chạy lại Chrome trực tiếp bằng tệp thực thi trên máy.
+- GREEN. Khôi phục điều hướng riêng của phụ huynh, truy vấn theo chủ sở hữu và thiết bị, lọc phiên bản trước phân trang. Giữ kiểm tra ứng dụng đã chọn và hiển thị mã yêu cầu đã duyệt trong HTML. Kiểm thử hai máy cùng hồ sơ, từ chối phiên trẻ, phụ huynh khác, quản trị và phiên lạ. Không đổi dữ liệu lưu, API Agent hoặc quy tắc thời gian.
+- Ba lượt dưới đây lần lượt đạt 55, 87 và 86 ca. Tổng 228 đạt, 1 bỏ qua tại `test_audit_pagination.py:147` do cần Named Pipe Windows. Chưa kiểm tra Windows thực hoặc đánh giá độc lập. Không đóng gate.
+- Git blob đã kiểm thử cho `server/audit.py`, `server/audit_ui.py`, `server/request_pages.py` lần lượt là `054a0251`, `33e9a278`, `0d14aa28`.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{appeal_picker,app_appeal_flow,requests,application_picker,dashboard_editor,dashboard_policy,cloud_edge,audit,requests_browser,requests_auth_browser,parent_workspace,dashboard,audit_browser}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{dashboard_browser,dashboard_session,audit_pagination,request_activity,nt3_history,request_recovery,dashboard_commands,dashboard_live,policy_push,dashboard_reports,device_report_tabs,report_ui,parent_auth,parent_auth_browser,ownership}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{reports,report_browser,report_parity,nt6_catalog,device_revocation,reconnect_policy,enrollment}.py tests/contract/test_policy_integrity.py
+```
+
 ## T031/T037, T033–T035, T039–T041, T086 · Bộ đếm Windows
 
 [Kiểm tra bộ đếm và số dư sau khi mở khóa](windows-stable-quota.md) với SQLite, IPC Windows và Tk, dữ liệu tổng hợp. Kiểm thử máy đã ghép nối và đánh giá độc lập vẫn mở.

@@ -108,7 +108,8 @@ def history_entry(row, receipt, *, selected):
     visibility = "" if selected else " hidden"
     html = (f'<article class="panel" id="v{version}" data-policy-version="{version}"{visibility}>'
             f'<div class="workspace-row"><h2>{title}</h2><span class="status">{esc(confirmed)}</span></div>'
-            f'<p class="muted">Xuất bản {stamp} · Người thay đổi <bdi>{esc(row["actor"])}</bdi></p>{detail}</article>')
+            f'<p class="muted">Xuất bản {stamp} · Người thay đổi <bdi>{esc(row["actor"])}</bdi></p>'
+            f'{policy_reason(row)}{detail}</article>')
     marker = ' aria-current="true"' if selected else ""
     choice = (f'<a class="workspace-button" href="#v{version}"{marker}>'
               f'<strong>v{version}</strong><small>{stamp}</small></a>')

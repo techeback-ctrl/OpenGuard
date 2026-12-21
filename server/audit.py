@@ -62,12 +62,29 @@ class AuditHistory:
         except (ValueError,TypeError,KeyError,sqlite3.Error,OverflowError):
             return 503,None
 
-    def _page(self,db,child,device,page,now,bounded,*,html=False):
+    def policy_history(self, session, device, page):
+        if not valid_page(page) or not valid_id(device):
+            return 400, None
+        try:
+            with closing(self.events._connect()) as db:
+                db.execute("BEGIN")
+                now = self.events.clock()
+                parent = parent_identity(db, session, now)
+                row = db.execute("""SELECT d.child_id FROM device d JOIN child c ON c.id=d.child_id
+                    WHERE d.device_id=? AND c.parent_id=?""", (device, parent)).fetchone()
+                if row is None:
+                    return 403, None
+                return self._page(db, row[0], device, page, now, False, policy_only=True, html=True)
+        except (ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
+            return 503, None
+
+    def _page(self,db,child,device,page,now,bounded,*,html=False,policy_only=False):
         rows=db.execute("""SELECT audit_id,actor,child_id,device_id,timestamp,source_ip,old_values,new_values
             FROM audit_entry WHERE child_id=? AND timestamp>? AND timestamp<=?
             AND (? IS NULL OR device_id=? OR device_id IS NULL)
+            AND (NOT ? OR (device_id=? AND audit_id LIKE 'policy-%'))
             ORDER BY timestamp DESC,audit_id DESC LIMIT ? OFFSET ?""",
-            (child,now-RETENTION_US,now,device,device,PAGE_SIZE+1,page-1)).fetchall()
+            (child,now-RETENTION_US,now,device,device,policy_only,device,PAGE_SIZE+1,page-1)).fetchall()
         model={"child_id":child,"device_id":device,"page":page,"next_page":None,
                "entries":[],"server_time_utc":now}
         for row in rows[:PAGE_SIZE]:
