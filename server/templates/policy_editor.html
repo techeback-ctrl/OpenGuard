@@ -3,37 +3,104 @@
 <title>Chính sách gia đình | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
 <link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
+<link rel="stylesheet" href="/ui/dashboard-assets/policy_fields.css">
 <script type="module" src="/ui/dashboard-assets/policy_editor.js"></script></head>
 <body class="parent-workspace">$rail
 <header class="workspace-bar"><a href="/ui/parent#overview">← Tổng quan gia đình</a>
 <div class="dashboard-header-actions"><span>Phụ huynh</span>$notifications</div></header>
 <main id="policy-editor" data-target="$target" data-device="$device" data-csrf="$csrf">
-<h1>Chính sách</h1>
-<section class="panel layer-choice">
-<div class="two">
-<div><a id="family-link" class="workspace-button" href="/ui/parent/policies/family">Chính sách chung</a>
-<p class="muted">Áp dụng cho mọi trẻ trong gia đình, kể cả hồ sơ tạo sau này.</p></div>
-<label>Chính sách riêng theo trẻ<select id="profile-target" disabled><option>Chọn hồ sơ trẻ</option></select></label>
+<div class="workspace-row policy-heading">
+  <h1>Chính sách</h1>
+  <p id="policy-status" role="status" aria-live="polite">Đang tải chính sách…</p>
 </div>
-<h2 id="scope-title">Đang tải…</h2><p id="scope-note"></p>
-<button type="button" id="inherit-all" class="secondary" hidden>Dùng lại toàn bộ chính sách chung</button>
-<p id="migration-note" class="muted"></p>
-<div id="scope-differences" hidden></div>
+<nav class="policy-scopes" aria-label="Chọn phạm vi chỉnh sửa">
+  <a data-scope="family" id="family-link" href="/ui/parent/policies/family">
+    <span class="scope-heading">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8"/></svg>
+      <strong>Chính sách chung</strong><span class="editing">Đang chỉnh</span><span class="open-common">Chỉnh sửa →</span>
+    </span>
+    <span class="scope-description">Dùng cho cả gia đình, kể cả hồ sơ tạo sau này.</span>
+  </a>
+  <div data-scope="child">
+    <label class="scope-heading" for="profile-target">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1"/></svg>
+      <strong>Chính sách riêng theo trẻ</strong><span class="editing">Đang chỉnh</span>
+    </label>
+    <select id="profile-target" disabled><option>Chọn hồ sơ trẻ</option></select>
+  </div>
+</nav>
+<section class="scope-summary" aria-labelledby="scope-title">
+  <div><h2 id="scope-title">Đang tải…</h2><p id="scope-note"></p>
+  <p id="scope-differences" hidden></p><p id="migration-note" class="muted"></p></div>
+  <button type="button" id="inherit-all" class="secondary" aria-label="Khôi phục tất cả thiết lập của trẻ theo gia đình" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1 5"/></svg>Khôi phục tất cả</button>
 </section>
-<div class="panel policy-state">
-  <div><span class="muted">Bản mới nhất trên máy chủ</span>
-  <p id="policy-status" role="status" aria-live="polite">Đang tải chính sách hiện hành…</p></div>
-  <div id="receipt-box"><label>Máy để xem đồng bộ và lấy ứng dụng<select id="policy-machine">$initial_machine</select></label><p id="policy-delivery" role="status" aria-live="polite" hidden></p>
-  <p id="no-receipt">Chưa có xác nhận.</p></div>
-</div>
 <noscript>Trình chỉnh sửa cần JavaScript cục bộ để kiểm tra và gửi chính sách.</noscript>
+<div class="policy-tools">
 <nav class="workspace-tabs" aria-label="Mục chính sách">
   <a class="workspace-button" href="#setup" aria-current="page">Cài đặt</a>
   <a class="workspace-button" href="#schedule">Lịch tuần</a>$history
 </nav>
+<div id="receipt-box">
+  <details id="sync-options">
+    <summary>Đồng bộ thiết bị <span id="sync-name"></span></summary>
+    <label for="policy-machine">Chọn máy để xem đồng bộ và lấy danh sách ứng dụng</label>
+    <select id="policy-machine">$initial_machine</select>
+    <small>Chọn máy ở đây không thay đổi phạm vi xuất bản.</small>
+  </details>
+  <p id="policy-delivery" role="status" aria-live="polite" hidden></p>
+  <p id="no-receipt">Chưa có xác nhận.</p>
+</div>
+</div>
 <form id="policy-form"><fieldset id="policy-fields" disabled>
 <div id="settings-panel" class="settings-layout">
-<div class="workspace-stack">
+<section class="panel limit-panel">
+  <div class="workspace-row"><h2>Hạn mức sử dụng mỗi ngày</h2>
+  <a class="text-link" href="#schedule">Chỉnh lịch tuần →</a></div>
+  <p class="muted">Thời gian đã dùng tính riêng cho từng máy. Tối đa 1.440 phút mỗi ngày.</p>
+  <div class="quota-pair">
+    <div data-limit="weekday">
+      <div class="field-title"><label for="weekday">Ngày thường</label><span class="field-origin"></span></div>
+      <div class="limit-value">
+        <input id="weekday" type="number" inputmode="numeric" min="0" max="1440" step="1" required><span>phút</span>
+        <label class="extra-seconds" hidden><input id="weekday-rest" type="number" min="0" max="59" step="1" value="0" required aria-label="Giây lẻ ngày thường">giây</label>
+        <small data-baseline></small>
+      </div>
+    </div>
+    <div data-limit="weekend">
+      <div class="field-title"><label for="weekend">Cuối tuần</label><span class="field-origin"></span></div>
+      <div class="limit-value">
+        <input id="weekend" type="number" inputmode="numeric" min="0" max="1440" step="1" required><span>phút</span>
+        <label class="extra-seconds" hidden><input id="weekend-rest" type="number" min="0" max="59" step="1" value="0" required aria-label="Giây lẻ cuối tuần">giây</label>
+        <small data-baseline></small>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="panel rules-panel"><h2>Quản lý ứng dụng</h2>
+<div id="apps"></div><div id="removed-apps"></div>
+<details><summary>Cách áp dụng quy tắc ứng dụng</summary>
+<p>Hết thời gian ân hạn, trẻ chỉ được dùng các ứng dụng bạn chọn <strong>Cho phép</strong>. OpenGuard thu nhỏ cửa sổ của các ứng dụng khác và thông báo khi trẻ mở lại. Ứng dụng có thể vẫn chạy nền.</p>
+
+<p><strong>Chặn</strong> áp dụng cả khi trẻ còn thời gian. Xóa quy tắc để ứng dụng dùng lại hạn mức chung. Ngoài lịch hoặc khi bạn khóa thiết bị, các ngoại lệ về thời gian không áp dụng.</p>
+<p class="muted">OpenGuard bảo vệ công cụ quản trị, trợ năng và thành phần hệ thống. Trình duyệt dùng quy tắc lọc tên miền riêng. Nếu ứng dụng đổi phiên bản, hãy chọn lại để cập nhật ngoại lệ.</p>
+</details>
+<p id="picker-help">Chọn ứng dụng từ menu Start hoặc Microsoft Store. Quy tắc áp dụng cho cùng phiên bản ứng dụng trên các máy trong phạm vi đã chọn.</p>
+<div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>
+<p id="app-picker-status" class="muted" role="status"></p>
+<div id="app-picker" hidden>
+<label for="device-apps">Tên ứng dụng</label><select id="device-apps"></select>
+<div class="toolbar"><button type="button" id="choose-app" disabled>Thêm quy tắc</button></div></div>
+</section>
+<section class="panel rules-panel"><h2>Lọc tên miền</h2>
+<div id="domains"></div><div id="removed-domains"></div>
+<button type="button" id="add-domain" class="secondary">Thêm tên miền</button>
+<p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
+<details id="builtins"><summary>Quy tắc có sẵn của OpenGuard</summary>
+<p>Các tên miền dưới đây được phép khi hết giờ. Chọn Chặn để thêm quy tắc chặn cả khi còn giờ. Xóa quy tắc vừa thêm để khôi phục mặc định.</p>
+<div id="builtin-list"></div><h3>Nhóm trang web mặc định</h3><div id="category-list"></div>
+<p>Danh mục nhóm hiện dùng dữ liệu thử nghiệm. Chọn Thêm tên miền để đặt ngoại lệ.</p></details>
+<p class="muted">Khi cùng tên miền có hai quy tắc, ưu tiên thiết lập riêng của trẻ. Ngoại lệ an toàn luôn được bảo vệ.</p>
+</section>
 <section class="panel" aria-labelledby="safety-heading">
 <p class="eyebrow">Chính sách mặc định · Chỉ xem</p>
 <h2 id="safety-heading">Ngoại lệ an toàn</h2>
@@ -52,56 +119,25 @@
 <ul id="nt6-entries">$nt6_items</ul>
 </details>
 </section>
-<section class="panel"><h2>Hạn mức sử dụng mỗi ngày</h2>
-<div class="two">
-<label>Ngày thường · phút<input id="weekday" type="number" min="0" max="1440" step="1" required></label>
-<label>Cuối tuần · phút<input id="weekend" type="number" min="0" max="1440" step="1" required></label>
 </div>
-<div class="two" id="extra-seconds" hidden>
-<label>Giây lẻ ngày thường<input type="number" id="weekday-rest" min="0" max="59" step="1" value="0" required></label>
-<label>Giây lẻ cuối tuần<input type="number" id="weekend-rest" min="0" max="59" step="1" value="0" required></label>
-</div>
-<p class="muted">Cùng một hạn mức trên các máy của trẻ. Thời gian đã dùng tính riêng từng máy. Tối đa 1.440 phút mỗi ngày.</p>
-<a class="text-link" href="#schedule">Chỉnh lịch sử dụng trong tuần →</a></section>
-</div>
-<div class="workspace-stack">
-<section class="panel"><h2>Quản lý ứng dụng</h2>
-<p>Hết thời gian ân hạn, trẻ chỉ được dùng các ứng dụng bạn chọn <strong>Cho phép</strong>. OpenGuard thu nhỏ cửa sổ của các ứng dụng khác và thông báo khi trẻ mở lại. Ứng dụng có thể vẫn chạy nền.</p>
-<details><summary>Cách áp dụng quy tắc riêng</summary>
-<p><strong>Chặn</strong> áp dụng cả khi trẻ còn thời gian. Xóa quy tắc để ứng dụng dùng lại hạn mức chung. Ngoài lịch hoặc khi bạn khóa thiết bị, các ngoại lệ về thời gian không áp dụng.</p>
-<p class="muted">OpenGuard bảo vệ công cụ quản trị, trợ năng và thành phần hệ thống. Trình duyệt dùng quy tắc lọc tên miền riêng. Nếu ứng dụng đổi phiên bản, hãy chọn lại để cập nhật ngoại lệ.</p>
-</details>
-<p id="picker-help">Chọn ứng dụng từ menu Start hoặc Microsoft Store. Quy tắc áp dụng cho cùng phiên bản ứng dụng trên các máy trong phạm vi đã chọn.</p>
-<div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>
-<p id="app-picker-status" class="muted" role="status"></p>
-<div id="app-picker" hidden>
-<label for="device-apps">Tên ứng dụng</label><select id="device-apps"></select>
-<div class="toolbar"><button type="button" id="choose-app" disabled>Thêm quy tắc</button></div></div>
-<div id="apps"></div></section>
-<section class="panel"><h2>Lọc tên miền</h2><p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
-<details id="builtins" open><summary>Quy tắc có sẵn của OpenGuard</summary>
-<p>Các tên miền dưới đây được phép khi hết giờ. Chọn Chặn để thêm quy tắc chặn cả khi còn giờ. Xóa quy tắc vừa thêm để khôi phục mặc định.</p>
-<div id="builtin-list"></div><h3>Nhóm trang web mặc định</h3><div id="category-list"></div>
-<p>Danh mục nhóm hiện dùng dữ liệu thử nghiệm. Có thể thêm ngoại lệ cho từng tên miền bên dưới.</p></details>
-<p class="muted">Khi cùng tên miền có hai quy tắc, ưu tiên thiết lập riêng của trẻ. Ngoại lệ an toàn luôn được bảo vệ.</p>
-<div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
-</div></div>
 <section class="panel" id="schedule-panel" hidden>
   <div class="workspace-row"><h2>Ma trận lịch tuần</h2><span class="muted">Giờ Việt Nam · 30 phút mỗi ô</span></div>
-  <div class="week-legend"><span>Được dùng</span><span>Giới hạn</span></div>
+  <div class="week-legend"><span>Được dùng</span><span>Giới hạn</span><span id="private-legend" hidden>Thiết lập riêng</span></div>
   <div class="week-axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
   <div id="schedule" role="group" aria-label="Lịch tuần, đánh dấu để cho phép"></div>
   <div class="range-controls">
-    <h3>Chỉnh khung giờ</h3><p class="muted">Chọn ngày, giờ bắt đầu và giờ kết thúc, sau đó chọn cho phép hoặc giới hạn.</p><p id="day-ranges"></p>
+    <div class="workspace-row"><h3>Chỉnh khung giờ</h3>
+    <div class="field-origin" id="day-origin"><button type="button" class="secondary" id="inherit-day" hidden>Khôi phục cả ngày</button></div></div><p class="muted">Chọn ngày, giờ bắt đầu và giờ kết thúc, sau đó chọn cho phép hoặc giới hạn.</p><p id="day-ranges"></p>
     <div class="range-fields"><label>Ngày<select id="range-day"></select></label>
       <label>Từ giờ<select id="range-start"></select></label><label>Đến giờ<select id="range-end"></select></label></div>
+    <div class="field-origin" id="range-origin"><button type="button" class="secondary" id="inherit-range" hidden>Khôi phục khung giờ</button></div>
     <div class="toolbar"><button type="button" data-set-range="allow">Cho phép khung giờ</button>
     <button class="secondary" type="button" data-set-range="limit">Giới hạn khung giờ</button></div>
     <p id="range-feedback" class="muted" role="status"></p>
   </div>
 </section>
 <section class="panel workspace-row review-bar">
-  <div><strong id="draft-state" role="status">Đang tải bản nháp…</strong>
+  <div><span id="draft-target"></span><strong id="draft-state" role="status">Đang tải bản nháp…</strong>
     <a class="text-link" href="/ui/parent/policies/$target">Tải lại chính sách</a></div>
   <button type="submit" id="preview-policy">Xem thay đổi</button>
 </section>

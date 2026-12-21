@@ -62,7 +62,8 @@ def register_dashboard_assets(app):
     async def asset(request: Request,name: str):
         media = {"device_setup.js":"application/javascript",
                  "dashboard.css":"text/css","dashboard.js":"application/javascript",
-                 "policy_layers.js":"application/javascript",
+                 "policy_layers.js":"application/javascript","policy_fields.js":"application/javascript",
+                 "policy_fields.css":"text/css",
                  "policy_editor.js":"application/javascript","policy_apps.js":"application/javascript",
                  "policy_delivery.js":"application/javascript",
                  "workspace.css":"text/css","workspace.js":"application/javascript",

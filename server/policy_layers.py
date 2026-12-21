@@ -59,6 +59,22 @@ def difference(base, data, previous=None):
     return result
 
 
+def release_overrides(base, data, previous, inherit):
+    """Drop only saved exceptions whose submitted value matches the family, including absences."""
+    if not base or not previous or not isinstance(inherit, dict) or not inherit:
+        raise ValueError("missing family or exceptions")
+    changed = difference(base, data)
+    retained = {group: entries.copy() for group, entries in previous.items()}
+    for group, keys in inherit.items():
+        if group not in changed or not isinstance(keys, list) or not keys:
+            raise ValueError("invalid inheritance group")
+        for item in keys:
+            if not isinstance(item, str) or item not in retained[group] or item in changed[group]:
+                raise ValueError("unknown, duplicate or inconsistent exception")
+            del retained[group][item]
+    return retained
+
+
 def compose(base, patch):
     if patch is None:
         return base

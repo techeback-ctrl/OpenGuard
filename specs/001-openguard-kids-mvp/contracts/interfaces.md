@@ -1,5 +1,11 @@
 # Interface contracts (design draft)
 
+## T061/T069 · FR-043/AC-043 · Khôi phục từng thiết lập của trẻ
+
+Khi có chính sách gia đình, bản nháp gửi đến `POST /parent/policies/child-{id}` và `/preview` có thể kèm `inherit`. Đối tượng này chỉ gồm các nhóm cần khôi phục, mỗi nhóm là một danh sách khóa chuỗi duy nhất, không rỗng. Nhóm `quota` dùng `weekday_sec` hoặc `weekend_sec`, `slots` dùng vị trí "0" đến "335", `app_rules` dùng SHA-256 ứng dụng, `domain_rules` dùng tên miền. Mỗi khóa phải có trong ngoại lệ đã lưu và giá trị gửi lên phải khớp chính sách chung, kể cả khi quy tắc không còn trong chính sách chung. Không kết hợp với `reset: true`.
+
+Phiên, CSRF, quyền sở hữu, phiên bản và dấu kiểm tra phạm vi vẫn bắt buộc. Máy chủ so sánh lại khi xuất bản, trả 409 nếu dữ liệu đã thay đổi. Xem trước không ghi. Khôi phục xóa liên kết riêng của đúng mục, kể cả khi hai giá trị hiện bằng nhau. Giữ nguyên hợp đồng Agent, lịch 336 ô, quyền ưu tiên NT6 và hạn mức tính riêng từng máy.
+
 ## T059/T067 · FR-032/AC-032 · Đồng bộ sau xuất bản
 
 Ứng viên triển khai ngày 21/12/2026. Kênh WSS `/policy-updates` dùng cùng xác thực thiết bị và TLS pin với `/commands`, tách luồng để không xen vào thứ tự lệnh và biên nhận. Sau khi giao dịch xuất bản hoàn tất, Server báo phiên bản cho đúng thiết bị. Khi nối lại, Server gửi lại phiên bản hiện hành. Heartbeat 60 giây vẫn hoạt động độc lập.

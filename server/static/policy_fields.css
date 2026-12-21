@@ -1,0 +1,128 @@
+/* The editor uses the same two scopes at every viewport size. */
+#policy-editor .policy-heading{gap:6px 16px;margin:0 0 18px}
+.policy-heading h1{margin:0}
+.policy-heading #policy-status{background:none;border:0;padding:0;color:var(--muted);font-size:.9rem;margin:0}
+.policy-scopes,.quota-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#policy-editor [data-scope]{
+  display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0;
+  padding:16px 19px;border-radius:13px;border:1px solid var(--line);background:#fff;
+  color:var(--ink);text-decoration:none;
+}
+#policy-editor [data-scope][aria-current]{background:#f3f8ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#policy-editor #family-link:hover{border-color:var(--blue)}
+#policy-editor .scope-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;font-size:1.02rem}
+.scope-heading strong{font-weight:710;letter-spacing:-.015em}
+.scope-heading svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+[data-scope][aria-current] .scope-heading{color:var(--blue)}
+.scope-description{color:var(--muted);font-weight:450;font-size:.9rem;max-width:54ch}
+.scope-heading .editing{display:none;margin-left:auto;font-size:.75rem;color:var(--blue);font-weight:700}
+.open-common{color:var(--blue);font-size:.83rem;margin-left:auto}
+[aria-current] .open-common{display:none}
+[aria-current] .editing{display:inline-flex;align-items:center;gap:5px}
+.editing:before,.field-origin .origin:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#policy-editor :is(input,select):not([type=checkbox]){font-size:16px;min-width:0;max-width:100%}
+#profile-target{width:100%}
+.scope-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 10px}
+.scope-summary h2{margin:0 0 4px;font-size:1.24rem;overflow-wrap:anywhere}
+.scope-summary p{margin:3px 0;color:var(--muted);font-size:.88rem}
+#scope-differences{color:var(--green);font-weight:550}
+#scope-differences:empty,#migration-note:empty,.field-origin small:empty,[data-baseline]:empty{display:none}
+#inherit-all{flex:none;font-size:.86rem}
+.policy-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;margin:14px 0}
+.policy-tools .workspace-tabs{margin:0;justify-content:flex-start}
+#receipt-box{max-width:min(100%,460px);min-width:0}
+#policy-editor #sync-options{border:none;padding:0;margin:0;background:transparent;text-align:right}
+#sync-options summary{cursor:pointer;min-height:36px;padding:7px 0;color:var(--blue);font-size:.87rem}
+#sync-options #sync-name{font-weight:500;color:var(--muted)}
+#sync-options[open] #sync-name{display:none}
+#receipt-box label{font-size:.82rem;color:var(--muted);margin:0 0 5px}
+#policy-editor #policy-machine{width:100%;min-height:44px}
+#receipt-box p{font-size:.81rem;font-weight:540;padding:3px 8px;margin:2px 0;text-align:center}
+#no-receipt{color:var(--muted)}
+#policy-fields{padding:0;margin:0;min-width:0;border:0}
+#policy-editor .settings-layout>.panel{margin:0}
+#policy-editor .settings-layout>:is(.limit-panel,[aria-labelledby=safety-heading]){grid-column:1/-1}
+#policy-editor .limit-panel .workspace-row h2{margin:0}
+#policy-editor :is(.limit-panel,.rules-panel) h2{font-size:1.06rem}
+.quota-pair{border-top:1px solid var(--line);margin-top:16px;gap:0;padding-top:16px}
+[data-limit]:first-child{padding-right:18px}
+[data-limit]+[data-limit]{padding-left:18px;border-left:1px solid var(--line)}
+.field-title,.limit-value,.field-origin,.extra-seconds{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.field-title{min-height:38px;margin-bottom:8px}
+.field-title label{font-weight:650;margin:0}
+#policy-editor .limit-value{color:var(--muted)}
+#policy-editor .limit-value input{width:96px;font-weight:690;font-variant-numeric:tabular-nums}
+#policy-editor .extra-seconds{gap:8px;color:var(--muted);margin:0}
+#policy-editor .extra-seconds input{width:74px}
+.limit-value small{font-size:.83rem;margin-left:4px}
+#policy-editor .field-origin{grid-column:1/-1;flex:1 1 auto;gap:5px 10px}
+#policy-editor .origin{display:inline-flex;align-items:center;gap:6px;font-weight:640;color:#166343;background:#e5f4eb;
+  font-size:.77rem;line-height:1.5;border-radius:6px;padding:4px 8px}
+#policy-editor .origin.private{background:#fff0d8;color:#864708}
+#policy-editor .field-origin button{font-size:.84rem;min-height:38px;line-height:1.4;background:transparent;
+  color:var(--blue);border-color:transparent;padding:5px 7px;gap:6px;margin-left:auto}
+#policy-editor :is(.field-origin,#inherit-all) svg{width:16px;height:16px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#policy-editor .rule{background:white;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-color:var(--line);margin:12px 0}
+#policy-editor .rule button[data-remove]{justify-self:end;min-height:38px;padding:6px 10px;color:var(--muted);font-weight:560}
+#policy-editor .rule label:has([name=subdomains]){font-size:.88rem;display:flex;align-items:center;gap:6px}
+#policy-editor .rule [data-app-label]{overflow-wrap:anywhere;font-weight:670}
+#policy-editor .omitted-rule{padding:12px;border:1px dashed #b9c9c2;border-radius:9px;margin:12px 0;color:var(--muted)}
+#policy-editor .omitted-rule .field-origin{margin-bottom:4px}
+#policy-editor .rules-panel>p{color:var(--muted)}
+#policy-editor :is(#load-apps,#add-domain){font-size:.9rem}
+#policy-editor .rules-panel details{margin:14px 0}
+#policy-editor .week-legend{flex-wrap:wrap;margin:12px 0}
+#policy-editor .week-grid input[data-private],#private-legend:before{box-shadow:inset 0 -5px #d98220}
+#policy-editor .range-controls .workspace-row{justify-content:flex-start}
+#policy-editor #day-origin,#policy-editor #range-origin{flex:0 1 auto;justify-content:flex-start}
+#policy-editor :is(#day-origin,#range-origin) button{margin-left:0}
+#range-origin{margin-top:12px}
+#draft-target{color:var(--muted);font-weight:560;font-size:.82rem}
+#policy-editor #policy-form:not([data-edited]) .review-bar{position:static;box-shadow:none}
+#policy-editor .review-bar{padding:14px 18px}
+#policy-editor .review-bar>div{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;flex:1}
+#policy-editor .review-bar strong{font-size:.91rem}
+#policy-editor :is(input,select,button,summary){scroll-margin-bottom:145px}
+@media(max-width:1120px){
+  .policy-tools{align-items:flex-start;flex-direction:column-reverse}
+  #policy-editor #sync-options{text-align:left}
+  #receipt-box p{text-align:left}
+  #policy-editor .rule{grid-template-columns:1fr}
+  #policy-editor .rule button[data-remove]{justify-self:start}
+}
+@media(max-width:820px){
+  .policy-scopes{gap:10px}
+  #policy-editor [data-scope]{padding:14px}
+  .quota-pair{grid-template-columns:1fr;gap:14px}
+  [data-limit]:first-child{padding:0}
+  [data-limit]+[data-limit]{padding:14px 0 0;border-left:none;border-top:1px solid var(--line)}
+  .field-title{min-height:30px}
+  #policy-editor .field-origin button{min-height:44px}
+  #policy-editor .review-bar>div{display:grid;gap:2px}
+}
+@media(max-width:660px){
+  .policy-scopes{grid-template-columns:1fr}
+  #policy-editor [data-scope]{gap:7px;padding:12px 14px}
+  #policy-editor .scope-heading{font-size:.95rem;gap:6px}
+  .scope-heading svg{width:18px;height:18px}
+  .scope-description{font-size:.83rem}
+  .scope-summary{align-items:start;flex-direction:column;gap:2px;margin:14px 0 4px}
+  #policy-editor #inherit-all{padding:5px 0;border:none;background:none;min-height:38px}
+  .policy-tools{gap:8px;margin:4px 0 12px}
+  #policy-editor #sync-options:not([open])~p{display:none}
+  .policy-heading #policy-status{font-size:.81rem}
+  #policy-editor .scope-summary h2{font-size:1.12rem}
+  #policy-editor #policy-machine{width:100%}
+  #receipt-box{width:100%}
+  #policy-editor .workspace-tabs{gap:6px;width:100%}
+  #policy-editor .workspace-tabs a{flex:1 1 auto;padding:9px 7px;font-size:.83rem}
+  #policy-editor .review-bar{align-items:center;bottom:5px}
+  #policy-editor .review-bar>div{width:auto;flex:1 1 125px}
+  #policy-editor .review-bar button{width:auto;flex:0 1 112px;padding:8px}
+  #policy-editor .review-bar .text-link,#draft-target{font-size:.76rem}
+  #policy-editor .review-bar strong{font-size:.82rem}
+  .field-title{gap:2px 8px}
+  #policy-editor .field-title .field-origin{flex:1 1 175px}
+  .field-origin .origin{white-space:nowrap}
+}

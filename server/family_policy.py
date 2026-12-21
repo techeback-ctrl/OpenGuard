@@ -15,8 +15,8 @@ from server.device_names import names_for_parent
 from server.enrollment_api import reply
 from server.nt6_catalog import latest_catalog
 from server.parent_policy import EDIT, validated_base
-from server.policy_changes import changes
-from server.policy_layers import RULES, compose, difference, index, key, legacy
+from server.policy_changes import changes, inheritance_changes
+from server.policy_layers import RULES, compose, difference, index, key, legacy, release_overrides
 from server.report_ui import safe
 from shared.browser_defaults import CHAT_DOMAINS, CHAT_HOSTS, GITHUB_DOMAIN
 from shared.domain_categories import CATEGORIES, DEFAULT_BLOCK
@@ -79,13 +79,15 @@ class Workspace:
                     devices=devices, source=group.get("source"), defaults=defaults(),
                     nt6_catalog=latest_catalog(self.db), overrides=group.get("patch"))
 
-    def prepare(self, data, reset):
+    def prepare(self, data, reset, inherit):
         for group in RULES:
             index(data, group)
         plans = []
         for child, item in self.groups.items():
             patch = item["patch"]
             if self.child:
+                if inherit:
+                    patch = release_overrides(self.base, data, patch, inherit)
                 patch = difference(self.base, data, None if reset else patch)
                 effective = compose(self.base, patch)
             else:
@@ -117,6 +119,9 @@ class Workspace:
         fields = payload.copy()
         stamp = fields.pop("stamp", None)
         reset = fields.pop("reset", False)
+        if "inherit" in fields and (not self.child or reset or not fields["inherit"]):
+            return 400, None, []
+        inherit = fields.pop("inherit", None)
         if type(reset) is not bool or reset and (not self.child or self.base is None):
             return 400, None, []
         try:
@@ -126,7 +131,7 @@ class Workspace:
                 return 409, None, []
             if reset and data != self.base:
                 return 400, None, []
-            plans = self.prepare(data, reset)
+            plans = self.prepare(data, reset, inherit)
         except (ValueError, TypeError, KeyError, RecursionError):
             return 400, None, []
         if preview:
@@ -140,6 +145,8 @@ class Workspace:
                                      f"{count} mục thay đổi"))
             if reset:
                 rows.append(("Quy tắc riêng", "Đang tùy chỉnh", "Theo gia đình"))
+            elif inherit:
+                rows.extend(inheritance_changes(inherit, self.base, self.current))
             if not self.version and self.current and self.groups[self.child]["source"]:
                 rows.append(("Phạm vi", "Từng máy", "Tất cả máy của trẻ"))
             return 200, dict(base=self.version, changes=rows), []
