@@ -33,7 +33,16 @@ def balance_text(device):
     if seconds is None:
         return "Ngoại tuyến" if device["presence"] == "offline" else "Chờ thiết bị xác nhận"
     hours, rest = divmod(seconds, 3600)
-    return f"{hours:02d}:{rest//60:02d}:{rest%60:02d} · theo tín hiệu gần nhất"
+    return f"{hours:02d}:{rest//60:02d}:{rest%60:02d}"
+
+
+def balance_row(device):
+    attrs = ""
+    if device.get("balance_until_us") is not None:
+        attrs = (f' data-seconds="{device["remaining_sec"]}" data-counting="{int(device["balance_running"])}"'
+                 f' data-seen-ms="{device["last_seen"] // 1000}" data-until-ms="{device["balance_until_us"] // 1000}"')
+    return (f'<p data-quota>Còn lại hôm nay: <strong{attrs} data-device-balance>{esc(balance_text(device))}</strong>'
+            '<small data-balance-note></small></p>')
 
 
 def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=None):
@@ -53,7 +62,7 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
             f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span>'
             f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
             f'<p class="muted" data-device-seen>{esc(last_seen(device["last_seen"]))}</p>'
-            f'<p>Còn lại hôm nay: <strong data-device-balance>{esc(balance_text(device))}</strong></p>'
+            f'{balance_row(device)}'
             '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
 
 
@@ -99,6 +108,7 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     revoke_csrf = csrf if profiles_enabled else None
     notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
+        server_ms=model["server_time_utc"] // 1000,
         profile_form=profile_form(csrf) if profiles_enabled else "",
         notifications=notifications, rail=rail("overview", policy=policy_enabled, requests=requests_enabled, reports=reports),
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),

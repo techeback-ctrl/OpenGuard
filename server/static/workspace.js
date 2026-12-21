@@ -12,6 +12,9 @@ const ready = () => root.dataset.pairReady === "true" && !root.hidden;
 const vietnam = {timeZone: "Asia/Ho_Chi_Minh"};
 const stamp = new Intl.DateTimeFormat("vi-VN", {...vietnam, dateStyle: "short", timeStyle: "short"});
 let controller, current, expiry;
+let selectedBalance = null;
+// Use the server's sample age and a monotonic clock, independent of the parent's wall clock.
+let serverOffset = Number(root.dataset.serverMs) - performance.now();
 
 function options(select, choices, value, fallback) {
   const items = choices.length ? choices : [[fallback, ""]];
@@ -86,11 +89,48 @@ function deviceDetails(device) {
   byId("selected-device").textContent = device ? "Windows · " + device.dataset.device : "Chưa có thiết bị ghép nối";
   byId("selected-seen").textContent = device?.querySelector("[data-device-seen]").textContent || "";
   const balance = device?.querySelector("[data-device-balance]");
-  const showBalance = balance && state && !state.classList.contains("revoked");
-  byId("selected-balance").textContent = showBalance ? balance.textContent : "";
-  byId("selected-quota").hidden = !showBalance;
+  selectedBalance = state && !state.classList.contains("revoked") ? balance : null;
+  byId("selected-quota").hidden = !selectedBalance;
+  if (!selectedBalance) {
+    byId("selected-balance").textContent = "";
+    byId("selected-quota").querySelector("[data-balance-note]").textContent = "";
+  }
   const version = device?.querySelector("[data-device-version]").textContent;
   byId("published-policy").textContent = Number(version) ? "Đã xuất bản v" + version : "Chưa xuất bản chính sách";
+}
+
+function clockText(seconds) {
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function drawBalance(source, target, now) {
+  const {seconds, counting, seenMs, untilMs} = source.dataset;
+  const valid = seconds !== undefined && now < Number(untilMs);
+  let text = source.textContent, note = "";
+  if (valid) {
+    const age = Math.max(0, Math.floor((now - Number(seenMs)) / 1000));
+    const running = counting === "1";
+    const remaining = Math.max(0, Number(seconds) - (running ? age : 0));
+    text = clockText(remaining);
+    const state = running ? (Number(seconds) > 0 ? "Ước tính · " : "") : "Tạm dừng · ";
+    note = state + (age ? "Đồng bộ " + age + " giây trước" : "Đồng bộ vừa xong");
+  } else if (seconds !== undefined) {
+    text = "Chờ thiết bị xác nhận";
+  }
+  target.toggleAttribute("data-clock", valid);
+  if (target.textContent !== text) target.textContent = text;
+  target.nextElementSibling.textContent = note;
+}
+
+function drawBalances() {
+  if (!ready()) return;
+  const now = serverOffset + performance.now();
+  if (!byId("profile-list").hidden) {
+    for (const row of all(root, "[data-device-balance][data-seconds]")) drawBalance(row, row, now);
+  } else if (selectedBalance) {
+    drawBalance(selectedBalance, byId("selected-balance"), now);
+  }
 }
 
 async function read(path, signal, html = false) {
@@ -214,8 +254,9 @@ function show() {
     clearReports("Đang tải báo cáo…");
     current = key;
   }
+  if (!listing) deviceDetails(device);
+  drawBalances();
   if (listing) return;
-  deviceDetails(device);
   const signal = controller.signal;
   requests(card, signal);
   if (reports) activities(reports, signal);
@@ -246,8 +287,14 @@ window.addEventListener("hashchange", () => {
 });
 root.addEventListener("dashboard-suspended", () => {
   controller?.abort();
+  selectedBalance = null;
   clearTimeout(expiry);
 });
 root.addEventListener("dashboard-ready", show);
-root.addEventListener("dashboard-updated", show);
+root.addEventListener("dashboard-tick", drawBalances);
+root.addEventListener("dashboard-updated", () => {
+  // A refresh of the same heartbeat must never rewind the countdown.
+  serverOffset = Math.max(serverOffset, Number(root.dataset.serverMs) - performance.now());
+  show();
+});
 if (ready()) show();

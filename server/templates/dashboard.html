@@ -12,7 +12,7 @@
   <a href="/ui/parent">Tải lại trang quản lý</a>
 </div>
 <p id="pair-readiness" class="panel" role="status">Đang kiểm tra phiên phụ huynh. Nếu trang chưa hiện, hãy kiểm tra kết nối, bật JavaScript và <a href="/ui/parent">tải lại trang</a>.</p>
-<div id="dashboard" data-csrf="$csrf" data-pair-ready="false" hidden>
+<div id="dashboard" data-csrf="$csrf" data-pair-ready="false" data-server-ms="$server_ms" hidden>
 $rail
 <header class="workspace-bar">
   <div class="workspace-context">
@@ -51,7 +51,11 @@ $rail
       <section class="panel" id="device-panel">
         <div class="workspace-row"><h2>Thiết bị đang xem</h2><span id="selected-presence"></span></div>
         <strong id="selected-device"></strong><p class="muted" id="selected-seen"></p>
-        <div id="selected-quota" hidden><b>Thời gian còn lại</b><p id="selected-balance" class="muted"></p></div>
+        <div id="selected-quota" hidden>
+          <b>Thời gian còn lại</b>
+          <p id="selected-balance" class="muted" role="timer" aria-live="off"></p>
+          <small data-balance-note></small>
+        </div>
         <div class="toolbar device-shortcuts">
           <a data-target="bonus" class="workspace-button">＋ Cộng 15 phút</a>
           <a data-target="lock" class="workspace-button">Khóa truy cập</a>

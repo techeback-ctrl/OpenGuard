@@ -101,6 +101,9 @@
 #device-panel .workspace-row{margin-bottom:15px}
 #selected-device{font-weight:620;font-size:.88rem}
 #selected-quota,#today-policy{padding-top:14px;margin-top:16px;border-top:1px solid var(--line)}
+#selected-balance,[data-device-balance]{font-variant-numeric:tabular-nums}
+#selected-balance[data-clock]{font-size:1.85rem;font-weight:700;line-height:1.2;color:var(--ink);letter-spacing:.01em}
+[data-balance-note]:not(:empty){display:block;margin-top:3px;font-variant-numeric:tabular-nums}
 #today-policy{margin-bottom:16px}
 #today-policy h3{margin-top:0}
 #today-schedule{font-size:.9rem}

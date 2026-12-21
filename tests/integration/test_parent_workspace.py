@@ -118,8 +118,8 @@ def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_
     assert code == 200 and other["child_id"] == device["child_id"]
     assert publish(lab, endpoint, other, draft())[0] == 201
     today = local_day(lab[1].clock())
-    for target, seconds in ((device, 179), (other, 0)):
-        packet = heartbeat_packet(target, policy_version=1, quota_period=today, remaining_sec=seconds)
+    for target, seconds, status in ((device, 179, "idle"), (other, 0, "online")):
+        packet = heartbeat_packet(target, policy_version=1, quota_period=today, remaining_sec=seconds, status=status)
         assert heartbeat(endpoint, target, packet)[0] == 200
     with Browser(binary, tmp_path / "device-balance", tmp_path / "certs" / "server.pem") as browser:
         browser.mobile()
@@ -130,6 +130,7 @@ def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_
             browser.value(f"document.querySelector('#device-select').value='{target['device_id']}';"
                           "document.querySelector('#device-select').dispatchEvent(new Event('change'))")
             assert expected in browser.value(balance)
+            assert ("Tạm dừng" in browser.value(balance)) == (target is device)
             assert target["device_id"] in browser.value("document.querySelector('[data-target=history]').href")
         legacy = heartbeat_packet(other, policy_version=1, quota_period=today)
         assert heartbeat(endpoint, other, legacy)[0] == 200

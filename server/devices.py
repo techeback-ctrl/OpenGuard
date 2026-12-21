@@ -1,7 +1,7 @@
 """Current device presence only; no heartbeat history or quota grants."""
 from contextlib import closing
 from collections import OrderedDict
-from shared.commands import local_day
+from shared.commands import DAY_US, VN_OFFSET_US, local_day
 from datetime import date
 
 from server.db import connect
@@ -57,7 +57,7 @@ class Devices:
             self.balances.popitem(last=False)
         if (latest and data["policy_version"] == latest and data["quota_period"] == local_day(now)
                 and "remaining_sec" in data):
-            self.balances[device] = (now, child, latest, data["remaining_sec"])
+            self.balances[device] = (now, child, latest, data["remaining_sec"], data["status"] == "online")
 
     def attach_balances(self, model):
         now = model["server_time_utc"]
@@ -66,7 +66,10 @@ class Devices:
                 value = self.balances.get(device["device_id"])
                 if (value and device["presence"] == "online" and local_day(value[0]) == local_day(now)
                         and value[:3] == (device["last_seen"], child["child_id"], device["published_version"])):
-                    device["remaining_sec"] = value[3]
+                    seen = value[0]
+                    midnight = seen + DAY_US - (seen + VN_OFFSET_US) % DAY_US
+                    device.update(remaining_sec=value[3], balance_running=value[4],
+                                  balance_until_us=min(seen + OFFLINE_US, midnight))
 
     def heartbeat(self, token, data):
         if not valid_heartbeat(data):
