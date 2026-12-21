@@ -9,6 +9,9 @@ from agent.service.windows_owner import BROWSERS, scoped_process
 from shared.domain_categories import normalize
 
 
+DELIVERY_SECONDS = 10
+
+
 def unpack(data):
     # Microsoft-Windows-DNS-Client 3011 v1/v2. Ignore trailing pointer metadata.
     if not 14 <= len(data) <= 768:
@@ -37,7 +40,7 @@ class BrowserQueries:
     def expire(self):
         now = self.clock()
         with self.lock:
-            self.entries = {k:v for k,v in self.entries.items() if 0 <= now-v[0] < 3}
+            self.entries = {k:v for k,v in self.entries.items() if 0 <= now-v[0] < DELIVERY_SECONDS}
 
     def expect(self, name, kind, identity, publish, ready):
         key = self._key(name, kind)
@@ -62,7 +65,7 @@ class BrowserQueries:
                     return
                 del self.entries[key]
             expected, publish, ready = row[1]
-            if not 0 <= self.clock()-row[0] < 3 or not ready():
+            if not 0 <= self.clock()-row[0] < DELIVERY_SECONDS or not ready():
                 return
             if scoped_process(pid, expected, int(row[0]*1e9), name=True) in BROWSERS and ready():
                 publish()

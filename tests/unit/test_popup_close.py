@@ -40,6 +40,7 @@ def test_only_header_dismisses_after_study_request(monkeypatch):
         root.update()
         assert popup.window is window and popup.window.winfo_ismapped()
         assert popup.study is None and popup.footer.pack_slaves() == [popup.primary]
+        check_retry(popup, extra, dismiss, root)
         from dataclasses import replace
         identified = replace(WEB_CARD, subtitle="alibabacloud.com", domains=("alibabacloud.com",))
         popup.replace(identified, extra, dismiss, study=study)
@@ -52,3 +53,15 @@ def test_only_header_dismisses_after_study_request(monkeypatch):
         dismiss.assert_called_once_with()
     finally:
         root.destroy()
+
+
+def check_retry(popup, extra, dismiss, root):
+    from agent.tray.web_popup import WEB_CARD
+    retry = Mock()
+    popup.replace(WEB_CARD, extra, dismiss, retry=retry)
+    root.update()
+    control = popup.footer.pack_slaves()[1]
+    assert control.itemcget(2, "text") == "Thử lại"
+    control.event_generate("<Button-1>")
+    retry.assert_called_once_with()
+    extra.assert_not_called()

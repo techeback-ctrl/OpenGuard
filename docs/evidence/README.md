@@ -682,3 +682,22 @@ immediately on a recent quota refusal, offer study only for verified choices, an
 to time-only fallback at the existing three-second cutoff. No live DNS capture or T086 signoff.
 
     python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py
+
+### Web popup lookup, retry and retained choices · 2026-12-21 UTC+7
+
+T045/T050 FR/AC-023, T054/T062 FR/AC-003. Windows 11 x64, base c7cfdd0 including b6581c9.
+Owner approved 3/10 s UI phases, retry and removing the 30 s displayed domain timeout.
+Existing user installation cd34183 only understands quota/recent booleans for exhausted time.
+Read-only status online, DNS routed, local v4/v6 UDP 53 listeners. Two isolated Edge sessions
+with synthetic example.org subdomains. Second run started without recent refusal and observed
+a generic refusal flag 0.63 s after launch, no verified domain in 10 s. Cannot attribute
+that flag to a specific request. Standard-user trace startup returned Win32 error 5.
+No administrator elevation, settings changes or actual user browsing data recorded.
+
+RED 3 failing behaviors. GREEN 133 passed. Final regression 216 passed in 36.30s including
+Tk retry click, synthetic delayed 8 s delivery, explicit appeal at 65 s, lost authority and IPC.
+Temporary test folder, local IPv4 localhost override in pytest process, OPENSSL_CONF=NUL.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py tests/integration/test_windows_dns_continuity.py tests/integration/test_dns_service.py tests/integration/test_requests.py
+
+Native end-to-end attribution with new LocalSystem service and installation pending. T086 open.

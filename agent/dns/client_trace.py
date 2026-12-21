@@ -4,7 +4,7 @@ import threading
 import time
 from uuid import UUID, uuid4
 
-from agent.dns.browser_dns import BrowserQueries
+from agent.dns.browser_dns import BrowserQueries, DELIVERY_SECONDS
 
 DNS = UUID("1c95126e-7eea-49a9-a3fe-a378b03ddb4d").bytes_le
 U32, U64, PTR = c.c_uint32, c.c_uint64, c.c_void_p
@@ -74,7 +74,7 @@ class ClientTrace:
                 return
             # ProcessTrace converts the timestamp to FILETIME unless RAW_TIMESTAMP is set.
             age = time.time() - (row.timestamp / 10_000_000 - 11644473600)
-            if -0.02 <= age < 3:
+            if -0.02 <= age < DELIVERY_SECONDS:
                 self.pending.event(c.string_at(row.data, row.length), time.monotonic()-age)
         except Exception:
             # Never leak the event payload to stderr or affect resolution.

@@ -43,7 +43,7 @@ class PopupView:
             scale = min(win.winfo_fpixels("1i")/96, win.winfo_screenheight()/555,
                         win.winfo_screenwidth()/505)
             self.px = lambda n: max(1, round(n * scale))
-            self.study = study
+            self.study, self.retry = study, None
             self.layout(card, action, dismiss)
             self.center()
             win.deiconify()
@@ -53,9 +53,9 @@ class PopupView:
             win.destroy()
             raise
 
-    def replace(self, card, action, dismiss, *, study=None):
+    def replace(self, card, action, dismiss, *, study=None, retry=None):
         self.shell.destroy()
-        self.study = study
+        self.study, self.retry = study, retry
         self.layout(card, action, dismiss)
         self.center()
         self.dismiss_button.focus_set()
@@ -91,6 +91,8 @@ class PopupView:
         self.primary = button(footer, card.action, action, px, True, 142 if self.study else None)
         if self.study:
             button(footer, "Xin dùng để học", lambda: self.confirm(card), px, width=172)
+        elif self.retry:
+            button(footer, "Thử lại", self.retry, px)
 
     def confirm(self, card):
         for widget in self.footer.winfo_children():

@@ -48,7 +48,7 @@ def test_dns_client_correlates_exact_query_once(monkeypatch, case):
     monkeypatch.setattr(mod, "scoped_process", lambda *a, **k:
                         None if case == "wrong_session" else "other.exe" if case == "not_browser" else "chrome.exe")
     pending.expect("private.example.org", 1, ("sid", 1), publish, lambda: case != "stopped")
-    now[0] += 4 if case == "old" else 0.5
+    now[0] += 10 if case == "old" else 0.5
     data = packet(address="8.8.8.8" if case == "wrong_dns" else "127.0.0.1",
                   name="other.example.org" if case == "different" else "private.example.org")
     pending.event(data, 100.0)
@@ -128,3 +128,19 @@ def test_shared_quota_notice_requires_matching_browser(monkeypatch, host, base):
     pending.event(packet(name=host), 100)
     publish.assert_called_once_with(base, True, STATE)
     assert web_notice(dns, lambda: STATE)["domains"] == [base]
+
+
+def test_late_delivery_preserves_original_event_timestamp(monkeypatch):
+    from agent.dns import browser_dns
+    now = [100.]
+    signal = WebSignal(lambda: now[0])
+    signal.record(STATE)
+    pending = browser_dns.BrowserQueries(lambda: now[0])
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **kw: "msedge.exe")
+    pending.expect("private.example.org", 1, ("sid", 1),
+                   lambda: signal.confirm(STATE, "example.org"), lambda: True)
+    now[0] += 8
+    assert not signal.matches(STATE)
+    pending.expire()
+    pending.event(packet(), 100.1)
+    assert signal.choices(STATE) == ["example.org"]

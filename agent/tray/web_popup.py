@@ -10,12 +10,16 @@ from agent.tray.web_foreground import current_window, foreground_browser
 
 WEB_CARD = Card("clock", "Đã hết giờ sử dụng hôm nay",
                 "Trang web này tạm thời bị giới hạn.\n"
-                "Chưa xác định được tên miền. Em có thể xin thêm giờ.", "Xin thêm giờ")
+                "Chưa xác định được tên miền. Bấm Thử lại rồi tải lại trang em muốn mở.", "Xin thêm giờ")
 
 
 LOADING_CARD = Card("clock", WEB_CARD.title,
                     "Đang lấy tên miền…\nKhi tên trang web hiện ra, em có thể xin bố mẹ cho phép.",
                     WEB_CARD.action)
+
+
+WAITING_CARD = Card("clock", WEB_CARD.title,
+                    "Đang xác định trang web, em chờ một chút nhé…", WEB_CARD.action)
 
 
 def ready(model):
@@ -80,23 +84,15 @@ class WebPopups:
         self.dialog.feedback("Đang kiểm tra lại thời gian sử dụng…")
 
     def _refresh(self, now):
-        if self.notice and now >= self.expires:
-            self.dismiss()
-            return
-        if self.paused or (self.named and now >= self.expires):
-            # Keep the window, but discard the original site and its callbacks.
+        if self.paused:
             self.paused = self.named = False
-            if not self.submitted:
-                self.cancel = Event()
-            self.dialog.replace(WEB_CARD, self.start, self.dismiss)
             if self.submitted:
                 self.dialog.feedback(self.message)
-        if self.late_until and now >= self.late_until:
-            self.late_until = 0
-            if not self.submitted and not self.named:
-                self.dialog.replace(WEB_CARD, self.start, self.dismiss)
-        if not self.submitted and not self.named and now < self.late_until:
-            self._late_domain()
+            else:
+                self.cancel = Event()
+                self.retry()
+        if self.late_until and not self.submitted:
+            self._lookup(now)
         elif self.probe:
             self.probe.cancel()
             self.probe = None
@@ -106,18 +102,40 @@ class WebPopups:
             self.message = RESULTS.get(result, RESULTS["uncertain"])
             self.dialog.feedback(self.message)
 
-    def _late_domain(self):
-        from agent.service.setup_ipc import valid_web_reply
+    def retry(self):
+        if not self.dialog or self.submitted or self.named or self.paused or self.notice or self.late_until:
+            return
+        self.late_until = self.clock() + 10
+        self.waiting = False
+        self.dialog.replace(LOADING_CARD, self.start, self.dismiss)
+
+    def _lookup(self, now):
+        if self.probe and self.probe.done():
+            self._late_domain()
+            if self.named:
+                return
+        if now >= self.late_until:
+            self.late_until = 0
+            if self.probe:
+                self.probe.cancel()
+                self.probe = None
+            self.dialog.replace(WEB_CARD, self.start, self.dismiss, retry=self.retry)
+            return
+        if not self.waiting and now >= self.late_until - 7:
+            self.waiting = True
+            self.dialog.replace(WAITING_CARD, self.start, self.dismiss)
         if self.probe is None:
             self.probe = self.pool.submit(self.read)
-        elif self.probe.done():
-            task, self.probe = self.probe, None
-            reply = None if task.exception() else task.result()
-            if valid_web_reply(reply) and reply.get("domains"):
-                self.late_until = 0
-                self.named = True
-                card, study = self._study_card(tuple(reply["domains"]))
-                self.dialog.replace(card, self.start, self.dismiss, study=study)
+
+    def _late_domain(self):
+        from agent.service.setup_ipc import valid_web_reply
+        task, self.probe = self.probe, None
+        reply = None if task.exception() else task.result()
+        if valid_web_reply(reply) and reply.get("domains"):
+            self.late_until = 0
+            self.named = True
+            card, study = self._study_card(tuple(reply["domains"]))
+            self.dialog.replace(card, self.start, self.dismiss, study=study)
 
     def _check(self, quota):
         from agent.service.setup_ipc import valid_web_reply
@@ -139,7 +157,7 @@ class WebPopups:
         from agent.tray.popup_view import PopupView
 
         self.cancel, self.submitted = Event(), False
-        self.expires = now + 30
+        self.waiting = False
         self.notice = result[1]
         card = LOADING_CARD
         if self.notice:
@@ -148,7 +166,7 @@ class WebPopups:
                         "hãy gửi yêu cầu để bố mẹ xem xét nhé.", "Báo chặn nhầm", self.notice["subject"])
         sites = result[2]
         self.named, self.paused = bool(sites), False
-        self.late_until = self.started + 3 if not sites and not self.notice else 0
+        self.late_until = now + 10 if not sites and not self.notice else 0
         card, study = self._study_card(sites) if sites else (card, None)
         self.dialog = PopupView(self.parent, card, self.start, self.dismiss, study=study)
 
@@ -168,10 +186,9 @@ class WebPopups:
             return
         if domain is not None and not self.named:
             return
-        if (domain is not None or self.notice) and self.clock() >= self.expires:
-            return
         cancel, notice = self.cancel, self.notice
-        expires = self.expires if domain is not None or notice else self.clock() + 30
+        # Bound the IPC operation from the click, independent of how long the card was open.
+        expires = self.clock() + 30
 
         def current():
             return not cancel.is_set() and self.clock() < expires

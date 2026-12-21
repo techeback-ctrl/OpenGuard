@@ -349,7 +349,7 @@ def test_loading_visible_while_waiting_for_delayed_dns(monkeypatch):
 
 
 @pytest.mark.parametrize("named", [False, True])
-def test_quota_dialog_survives_timeout_without_reusing_domain(monkeypatch, named):
+def test_quota_dialog_keeps_verified_domain_until_scope_change(monkeypatch, named):
     ui, dialog, client = popup(monkeypatch)
     if named:
         ui.read.return_value = dict(DENIED, domains=["example.org"])
@@ -358,13 +358,16 @@ def test_quota_dialog_survives_timeout_without_reusing_domain(monkeypatch, named
         ui.clock.return_value += 65
         ui.update(MODEL, LIMIT)
         dialog.return_value.close.assert_not_called()
-        if named:
-            dialog.return_value.replace.assert_called_once()
-            dialog.call_args.kwargs["study"]()
         client.submit.assert_not_called()
-        ui.start()
+        if named:
+            dialog.return_value.replace.assert_not_called()
+            dialog.call_args.kwargs["study"]()
+        else:
+            ui.start()
         ui.request.result(timeout=2)
-        assert client.submit.call_args.args[0]["kind"] == "extra_time"
+        sent = client.submit.call_args.args[0]
+        assert sent["subject"] == ("example.org" if named else None)
+        assert sent["kind"] == ("mistaken_block" if named else "extra_time")
         ui.update(MODEL, OPEN)
         dialog.return_value.close.assert_called_once()
     finally:
@@ -416,11 +419,22 @@ def test_domain_timeout_replaces_loading_once_without_dismissal(monkeypatch):
         probe(ui)
         ui.clock.return_value += 3
         ui.update(MODEL, LIMIT)
-        ui.update(MODEL, LIMIT)
         replacement = dialog.return_value.replace
-        replacement.assert_called_once()
+        assert "Đang xác định" in replacement.call_args.args[0].body
+        ui.clock.return_value += 7
+        ui.update(MODEL, LIMIT)
+        ui.update(MODEL, LIMIT)
+        assert replacement.call_count == 2
         assert "Chưa xác định" in replacement.call_args.args[0].body
         assert replacement.call_args.kwargs.get("study") is None
+        retry = replacement.call_args.kwargs["retry"]
+        ui.read.return_value = dict(DENIED, domains=["alibabacloud.com"])
+        retry()
+        assert "Đang lấy tên miền" in replacement.call_args.args[0].body
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert replacement.call_args.args[0].subtitle == "alibabacloud.com"
         dialog.return_value.close.assert_not_called()
         client.submit.assert_not_called()
     finally:
