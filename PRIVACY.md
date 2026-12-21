@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## 21/12/2026 · Báo cáo gia đình trên Dashboard
+
+T061/T069, T073/T080 · FR/AC-043, 027 · Q4/Q5. Máy chủ xác minh phiên phụ huynh, mã CSRF, quyền sở hữu hồ sơ và quan hệ giữa máy với hồ sơ trước khi tổng hợp. Báo cáo chỉ đọc các sự kiện còn hiệu lực sau mốc xóa của từng trẻ. Mỗi hàng phân bổ gồm mã trẻ, mã máy và số giây theo ngày. Trình duyệt đối chiếu tên từ danh sách máy đã xác thực. Chỉ hiển thị bảng xếp hạng trong phạm vi đã chọn.
+
+Không thêm trường vào ActivityEvent, không lưu bảng tổng hợp riêng và không gửi dữ liệu cho dịch vụ biểu đồ bên ngoài. Không dùng bộ đếm hạn mức để tạo lại lịch sử. Số truy vấn DNS không được quy đổi thành thời gian xem web. Xem [hợp đồng báo cáo](specs/001-openguard-kids-mvp/contracts/interfaces.md).
+
 ## Yêu cầu cho phép ứng dụng từ Agent
 
 Khi Core trả quyết định chặn ứng dụng thông thường trong phiên quản lý, Core giữ tạm tối đa 16 tên tệp kèm SHA-256 trong RAM. Mỗi mục chỉ dùng được trong 30 giây từ lần chặn gần nhất, cùng phiên hiển thị. Core dọn mỗi giây và khi dừng. Nếu cùng tên có nhiều mã thì Core không chọn thay người dùng.

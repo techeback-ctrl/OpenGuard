@@ -145,3 +145,24 @@ def test_exception_cname_chain_scoped_to_original_question(monkeypatch):
         assert ask(name) == RCODE.REFUSED
     state = DomainState(2, "restricted", rules + (("pool.example.net", False, "block"),))
     assert ask("web.mit.edu") == RCODE.SERVFAIL
+
+
+def test_control_host_only_exempts_its_validated_alias_chain(monkeypatch):
+    from dnslib import CNAME
+    from agent.dns.windows import WindowsProxy
+
+    host, alias = "control.example.org", "edge.example.net"
+    state = DomainState(2, "restricted", (("example.net", True, "block"),), "quota_exhausted")
+    proxy = WindowsProxy(lambda: state, control_host=host)
+    def resolve(name, kind):
+        assert name == host
+        response = DNSRecord.question(name).reply()
+        response.add_answer(RR(name, QTYPE.CNAME, rdata=CNAME(alias)))
+        response.add_answer(RR(alias, QTYPE.A, rdata=A("192.0.2.1")))
+        return response
+    monkeypatch.setattr(proxy, "resolve", resolve)
+    def unexpected(*args):
+        pytest.fail("control host must not produce browsing activity")
+    result = DNSRecord.parse(proxy.handle(DNSRecord.question(host.upper()+".").pack(), activity=unexpected))
+    assert result.header.rcode == RCODE.NOERROR and len(result.rr) == 2
+    assert DNSRecord.parse(proxy.handle(DNSRecord.question(alias).pack())).header.rcode == RCODE.REFUSED

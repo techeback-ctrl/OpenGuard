@@ -42,18 +42,39 @@ class BrowserQueries:
     def expire(self):
         now = self.clock()
         with self.lock:
-            self.entries = {k:v for k,v in self.entries.items() if 0 <= now-v[0] < DELIVERY_SECONDS}
+            for key in list(self.entries):
+                rows = [r for r in self.entries[key] if 0 <= now-r[0] < DELIVERY_SECONDS]
+                if rows:
+                    self.entries[key] = rows
+                else:
+                    del self.entries[key]
 
     def expect(self, name, kind, identity, publish, ready):
         key = self._key(name, kind)
         with self.lock:
             now = self.clock()
-            previous = self.entries.get(key)
-            if previous and now - CLOCK_SKEW <= previous[0] + RESPONSE_SECONDS:
-                # Overlapping event windows cannot identify a unique browser request.
-                self.entries[key] = (now, None)
-            elif previous or len(self.entries) < 256:
-                self.entries[key] = (now, (identity, publish, ready))
+            if key not in self.entries and len(self.entries) >= 256:
+                return
+            rows = self.entries.setdefault(key, [])
+            if len(rows) >= 8:
+                # Keep a marker at the oldest retained boundary. An evicted
+                # response may still overlap it, even if its event arrives late.
+                rows.pop(0)
+                rows[0] = (rows[0][0], None)
+            rows.append((now, (identity, publish, ready)))
+
+    def _take(self, key, when):
+        with self.lock:
+            rows = self.entries.get(key, ())
+            matches = [i for i, (start, _) in enumerate(rows)
+                       if start - CLOCK_SKEW <= when <= start + RESPONSE_SECONDS]
+            if len(matches) != 1:
+                return None
+            index = matches[0]
+            start, callback = rows[index]
+            # Keep the window as a marker so duplicates cannot match another retry.
+            rows[index] = (start, None)
+            return (start, callback) if callback else None
 
     def event(self, data, when):
         try:
@@ -62,11 +83,9 @@ class BrowserQueries:
                     return
             name, kind, pid = unpack(data)
             key = self._key(name, kind)
-            with self.lock:
-                row = self.entries.get(key)
-                if not row or not row[1] or not row[0] - CLOCK_SKEW <= when <= row[0] + RESPONSE_SECONDS:
-                    return
-                del self.entries[key]
+            row = self._take(key, when)
+            if not row:
+                return
             expected, publish, ready = row[1]
             if not 0 <= self.clock()-row[0] < DELIVERY_SECONDS or not ready():
                 return

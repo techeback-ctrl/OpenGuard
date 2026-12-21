@@ -1,5 +1,13 @@
 # OpenGuard Kids
 
+### Báo cáo gia đình
+
+Mở [Báo cáo](https://openguardkids.eback.vn/ui/parent#reports) để xem thời gian dùng ứng dụng, số truy vấn DNS được phép, số lần chặn tên miền và số lần chặn ứng dụng của cả gia đình. Chế độ **Tuần này** bắt đầu từ thứ Hai theo giờ Việt Nam. Chọn một cột để xem thời gian của từng trẻ trong ngày đó. Bốn số tổng và bảng xếp hạng vẫn tính cho cả kỳ.
+
+Chọn tên trẻ để mở báo cáo riêng, rồi chọn một máy nếu cần. **Hôm nay** cho biết thời gian theo máy ở trang gia đình và tỷ lệ sử dụng từng ứng dụng ở trang của trẻ. Các bảng hiển thị tối đa 10 ứng dụng hoặc tên miền cho từng nhóm. Chọn **Báo cáo gia đình** để quay lại.
+
+Thời gian được cộng theo thiết bị đã đồng bộ. Nếu hai máy cùng chạy ứng dụng trong 30 phút, tổng là 1 giờ. Một ứng dụng chạy nền cũng có thể gửi truy vấn DNS, nên số truy vấn không cho biết trẻ đã mở trang bao nhiêu lần hoặc xem trong bao lâu.
+
 ### Tổng quan gia đình
 
 [Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị số máy trực tuyến và ngoại tuyến của cả gia đình và từng trẻ. Chỉ tính các máy đã ghép và chưa thu hồi. Máy chờ ghép nối có nhãn riêng.

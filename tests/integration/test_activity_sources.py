@@ -90,3 +90,68 @@ def test_open_interval_discarded_across_deletion_and_visibility_loss(lab,endpoin
     source.foreground(policy,AppIdentity("school.exe","c"*64,"school"),True)
     source.dns(policy,"https://school.test/private",False)
     assert box.count()==0
+
+
+def test_quota_refusal_retries_reach_both_dashboards(lab, endpoint, device, tmp_path, monkeypatch):
+    from test_report_ui import child_session, metric, parent_path
+    from agent.sync.report_source import ChildReportSource
+    from agent.tray.child_charts import ranking
+    source, box, sync, policy, _ = make_source(lab, endpoint, device, tmp_path)
+    child_session(lab, device)
+    refused_browser_retries(source, policy, monkeypatch)
+    assert box.count() == 2
+    token = device["access_token"]
+    real = sync.transport.request
+
+    def lost_ack(path, *args):
+        result = real(path, *args)
+        if path == "/events":
+            raise OSError("synthetic lost ACK")
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sync.transport, "request", lost_ack)
+        assert sync.tick(token) == "offline" and box.count() == 2
+    assert sync.tick(token) == "accepted" and box.count() == 0
+    for period in ("day", "week"):
+        snapshot = ChildReportSource(sync.transport, lambda: token, box).read(period)
+        assert snapshot["status"] == "online" and snapshot["local_pending"] == 0
+        paired = snapshot["report"]
+        assert ranking(paired, True, "blocked") == [("example.org", None, 2)]
+        assert paired["blocked_domain_count"] == 2 and paired["domain_query_count"] == 0
+        for path, session in ((parent_path(device, period), SESSION),
+                              ("/ui/child/reports/" + period, CHILD_SESSION)):
+            page = read_page(endpoint, path, session)[2]
+            assert metric(page, "blocked-domain-count", 2)
+            assert "example.org" in page and "private.example.org" not in page
+
+
+def refused_browser_retries(source, policy, monkeypatch):
+    from threading import Event
+    from types import SimpleNamespace
+    import struct
+    from agent.dns import browser_dns, observed
+    from agent.dns.windows import WindowsDns
+
+    state = DomainState(1, "restricted", (), "quota_exhausted")
+    dns = WindowsDns(lambda: state, control_host="control.example.org")
+    dns.healthy, dns.route, dns.browser_only = True, SimpleNamespace(ready=True), True
+    def publish(subject, denied, snapshot):
+        return snapshot == state and source.dns(policy, subject, denied)
+    dns.observer = lambda: (("sid", 1), publish)
+    monkeypatch.setattr(observed, "owner_pid", lambda *a: 987)
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **k: "msedge.exe")
+    resolver = observed.ScopedResolver(dns, Event())
+    pending = browser_dns.BrowserQueries(lambda: now)
+    resolver.shared = SimpleNamespace(pid=987, pending=pending)
+    host = "private.example.org"
+    for now in (100., 100.5):
+        reply = resolver.from_peer(DNSRecord.question(host).pack(), False,
+                                   ("127.0.0.1", 12345), ("127.0.0.1", 53))
+        assert DNSRecord.parse(reply).header.rcode == RCODE.REFUSED
+    assert source.outbox.count() == 0
+    packet = ((host+"\0").encode("utf-16-le") + struct.pack("<I", 1)
+              + "127.0.0.1\0".encode("utf-16-le") + struct.pack("<II", 5, 43))
+    now = 104.
+    for stamp in (100.1, 100.1, 100.6, 101.2):
+        pending.event(packet, stamp)
