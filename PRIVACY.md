@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Yêu cầu cho phép ứng dụng từ Agent
+
+Khi Core trả quyết định chặn ứng dụng thông thường trong phiên quản lý, Core giữ tạm tối đa 16 tên tệp kèm SHA-256 trong RAM. Mỗi mục chỉ dùng được trong 30 giây từ lần chặn gần nhất, cùng phiên hiển thị. Core dọn mỗi giây và khi dừng. Nếu cùng tên có nhiều mã thì Core không chọn thay người dùng.
+
+Khi trẻ gửi yêu cầu ứng dụng, Core có thể kèm `app_sha256` qua HTTPS đã xác thực tại `POST /device/requests`. Không thêm trường vào ActivityEvent, bản lưu thử lại hay biểu mẫu trẻ. Server chỉ nhận trường này từ thiết bị ghép nối đúng phạm vi. Mã nằm trong `ChildRequest.safe_subject` đã mã hóa khi chờ quyết định, chịu cùng giới hạn xóa và lưu trữ của yêu cầu (tối đa 90 ngày). Khi duyệt hoặc từ chối, Server loại mã khỏi yêu cầu trong cùng giao dịch. Quy tắc đã xuất bản và kiểm toán tuân theo vòng đời hiện có. Không gửi đường dẫn, không đưa mã lên trang yêu cầu hoặc biên nhận công khai.
+
 ## Đồng bộ chính sách và xác nhận áp dụng
 
 Server gửi phiên bản, mã thiết bị và mã hồ sơ qua WSS đã xác thực. Agent đối chiếu phạm vi, tải chính sách có chữ ký qua HTTPS và trả phiên bản cùng kết quả. Server kiểm tra lại quyền quản lý và phiên bản hiện hành trước khi ghi nhận. Không gửi nội dung chính sách qua WSS.

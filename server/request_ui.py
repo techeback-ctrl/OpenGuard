@@ -83,7 +83,7 @@ def register_request_forms(app,service):
         if not same_origin(request):
             return reply(status=403)
         session=request.cookies.get("session")
-        form=await read_form(request,{"csrf","decision","expected_version","confirmation"}, optional={"minutes"})
+        form=await read_form(request,{"csrf","decision","expected_version","confirmation"}, optional={"minutes", "appeal"})
         if form is None or form["confirmation"]!="yes":
             return reply(status=400)
         raw=form["expected_version"]
@@ -97,5 +97,12 @@ def register_request_forms(app,service):
         code,_ = await run_in_threadpool(
             service.decide, session, form["csrf"], request_id, data,
             request.client.host if request.client else None)
-        # The error page can also read SQLite; keep that work off the event loop.
-        return await run_in_threadpool(result, service, "parent", session, code)
+        return await run_in_threadpool(decision_result, service, session, code, form)
+
+
+def decision_result(service, session, code, form):
+    if code == 409 and form["decision"] == "grant" and form.get("appeal") == "app":
+        return page(service, "parent", session, 409,
+                    "Chưa thể duyệt. Hãy kiểm tra lại chính sách và thiết bị. Nếu ứng dụng chưa được xác minh, "
+                    "chọn Giữ chặn cho yêu cầu cũ rồi nhờ trẻ mở lại ứng dụng và gửi yêu cầu từ thông báo mới.")
+    return result(service, "parent", session, code)

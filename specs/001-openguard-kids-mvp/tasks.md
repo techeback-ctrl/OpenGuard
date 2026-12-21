@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 > T031/T037, T033/T039, T034/T040, T035/T041 và T086 · 21/12/2026. [Đồng hồ Windows, khóa máy và kiểm tra thời gian](../../docs/evidence/windows-stable-quota.md). Giữ các điều kiện nghiệm thu hiện hành.
 
 > T044/T049, T045/T050, T054/T062 và T086 · 21/12/2026. [Ngoại lệ hạn mức ứng dụng Windows và DNS GitHub](../../docs/evidence/windows-quota-exceptions.md). Giữ trạng thái nghiệm thu và phụ thuộc hiện có.

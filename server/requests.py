@@ -41,8 +41,17 @@ class Requests:
         self.on_created = None
 
     def create(self,data,*,session=None,csrf=None,token=None,device_auth=False):
+        from shared.app_picker import valid_identity
+        digest = None
+        if device_auth and isinstance(data, dict) and "app_sha256" in data:
+            data = data.copy()
+            digest = data.pop("app_sha256")
+            if data.get("subject_type") != "app" or not valid_identity(dict(name=data.get("subject"), sha256=digest)):
+                return 400,None
         if not valid_create(data,self.events.domains):
             return 400,None
+        if digest:
+            data["app_sha256"] = digest
         if not device_auth and not valid_session_csrf(self.enrollment,session,csrf):
             return 403,None
         try:
@@ -160,6 +169,10 @@ class Requests:
         status="granted" if data["decision"]=="grant" else "denied"
         db.execute("UPDATE child_request SET status=?,response=?,decided_at=? WHERE id=? AND status='pending'",
                    (status,encrypted,now,row[0]))
+        stored = subject_value(row, self.key)
+        if stored and stored.pop("sha256", None):
+            sealed = seal_json(stored, self.key, request_aad(*row[:3], "subject"))
+            db.execute("UPDATE child_request SET safe_subject=? WHERE id=?", (sealed, row[0]))
         audit(db,self.key,self.enrollment.fields,row,parent,source,now,response)
         value=public_view(db,row_for(db,row[0]),self.key,now)
         db.commit()

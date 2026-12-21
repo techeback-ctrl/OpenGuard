@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 ## T031/T037, T033–T035, T039–T041, T086 · Bộ đếm Windows
 
 [Kiểm tra bộ đếm và số dư sau khi mở khóa](windows-stable-quota.md) với SQLite, IPC Windows và Tk, dữ liệu tổng hợp. Kiểm thử máy đã ghép nối và đánh giá độc lập vẫn mở.
