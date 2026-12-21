@@ -76,9 +76,9 @@ def main():
         from agent.tray.child_dashboard import require_standard_user
 
         require_standard_user()
-        import tkinter as tk
+        from agent.tray.brand import application_window
 
-        window = tk.Tk()
+        window = application_window()
         ServerCheck(window)
         window.mainloop()
     except Exception:

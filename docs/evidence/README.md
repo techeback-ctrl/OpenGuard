@@ -1,5 +1,16 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · Biểu tượng cửa sổ Windows
+
+T007/T018, T086 · FR/AC-001, I-01. Nhánh `codex/report-events`, mốc `6e1153a`. Windows 11 x64 build 22631, Python 3.13.18, Tk 8.6, 16 giờ 25 UTC+7. [Mẫu khiên](windows-taskbar-icon.png) và [tệp ICO dùng cho lối tắt](OpenGuard-Kids.ico). SHA-256 ICO `e101117f08faf0e06db4878c818ad7819270a736ac5d9e53cc930a54dbc4e4f4`.
+
+- RED. [Kiểm thử cửa sổ Tk thật](../../tests/integration/test_windows_window_icon.py) đi qua điểm vào Trạng thái với kết nối và Service mô phỏng. WM_GETICON trả 0. Đặt icon mặc định cho lớp cửa sổ vẫn chưa cấp handle trực tiếp cho cửa sổ chính.
+- GREEN. Dùng khiên hiện có của khay hệ thống cho cả lớp cửa sổ và cửa sổ chính. Kiểm tra handle nhỏ/lớn, màu xanh và góc trong suốt bằng DrawIconEx, trước và sau khi ẩn/hiện, cùng cửa sổ con. LoadImage đọc đủ 9 kích thước từ 16 đến 128 px. 113 đạt, 0 bỏ qua, 5,01 giây. Chưa cập nhật bản cài, chưa xác minh trực quan thanh tác vụ Explorer trên bản phát hành. Giữ nguyên kiểm tra hiển thị, gate an toàn và nghiệm thu độc lập.
+
+```powershell
+python -m pytest -q tests/integration/test_windows_window_icon.py tests/unit/test_tray_info.py tests/unit/test_notification_visibility.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/unit/test_dashboard_queue.py tests/unit/test_startup_notice.py tests/unit/test_status_layout.py --tb=short --show-capture=no
+```
+
 ## 2026-12-21 · P5 · Báo cáo ứng dụng, tên miền và Top 10
 
 T071/T078, T073/T080, T086 · FR/AC-002, 026, 027. [Kiểm thử từ Agent Windows qua HTTPS đến trang tổng quan và báo cáo Chrome](windows-report-events.md). Dùng tiến trình và kết nối thật trong lab với dữ liệu giả lập. Chưa nghiệm thu trên máy ghép nối thực tế.

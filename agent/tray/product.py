@@ -289,7 +289,7 @@ def clients_for(service_name):
 
 
 def main():
-    import tkinter as tk
+    from agent.tray.brand import application_window
 
     parser=argparse.ArgumentParser(description="Visible authorized OpenGuard Windows Lab UI")
     parser.add_argument("--service",required=True)
@@ -299,7 +299,7 @@ def main():
     except Exception:
         parser.error("Cần tài khoản Windows Standard User trong phiên tương tác.")
     clients=clients_for(args.service)
-    root=tk.Tk()
+    root=application_window()
     ui=ProductWindow(root,clients,DashboardProcess(args.service,clients.setup))
     try:
         root.mainloop()
