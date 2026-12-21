@@ -176,6 +176,7 @@ class WindowsDns(DnsService):
         self.lock = threading.Lock()
         self.route = None
         self.observer = None
+        self.browser_only = False
 
     def probe(self):
         try:
@@ -197,6 +198,8 @@ class WindowsDns(DnsService):
             current = self.proxy.state()
             with self.proxy.lock:
                 signal = self.proxy.web_signal
+                if signal.sites and not signal.choices(current):
+                    signal.sites = ()
                 if signal.block and not signal.appeal(current):
                     signal.block = None
             if current != previous:
@@ -219,6 +222,14 @@ class WindowsDns(DnsService):
             self.endpoint = self.endpoints[0]
             if self.route is not None:
                 stack.callback(self.route.close)
+            if self.browser_only and self.observer is not None and self.route is not None:
+                from agent.dns.client_trace import monitor
+                closed = threading.Event()
+                events = threading.Thread(target=monitor, args=(resolve, closed), daemon=True,
+                                          name="ogk-dns-scope")
+                events.start()
+                stack.callback(events.join, 5)
+                stack.callback(closed.set)
             check_at = 0
             while not stop.is_set():
                 for pair in pairs:

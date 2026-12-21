@@ -12,6 +12,7 @@ class Card:
     body: str
     action: str
     subtitle: str = ""
+    domains: tuple[str, ...] = ()
 
 
 def app_card(reason, name):

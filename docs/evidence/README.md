@@ -633,3 +633,6 @@ Synthetic data only. Windows native acceptance and independent review pending. N
 2026-12-21T15:35:34.9340742+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base 4cb401845e3d28036434759eeec8e101101bd95b
 RED duration selector absent. GREEN 3 HTTPS/WSS cases. Regression 82 passed via pytest tests/integration/test_request_minutes.py tests/integration/test_requests.py tests/integration/test_appeal_picker.py tests/integration/test_audit.py tests/integration/test_commands.py tests/unit/test_nt3_functional.py tests/unit/test_request_ipc.py tests/unit/test_request_retry.py --tb=line -rs --disable-warnings. Edge headless (sandbox retained) 6 passed via tests/integration/test_dashboard_live.py and test_requests_browser.py. 6 pytest cleanup warnings per run. Localhost resolved to IPv4. Windows Tk smoke: both quota cards show 3 controls fitting the footer. One approval transaction enqueues 1/2/4 ordered ADD15 commands for the same device. All receipts required for applied. Mixed delivery can be partial. Policy and usage unchanged. Separate manual ADD15 control remains 15 minutes.
 Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
+
+
+[Windows browser DNS and quota requests](browser-dns.md)

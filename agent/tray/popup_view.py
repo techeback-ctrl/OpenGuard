@@ -87,28 +87,22 @@ class PopupView:
         self.done = button(footer, "Đã hiểu", dismiss, px, width=94 if self.study else None)
 
     def confirm(self, card, action, dismiss):
-        from shared.request_domains import normalize_input, registrable_domain
         for widget in self.footer.winfo_children():
             widget.destroy()
-        subject = card.subtitle or "trang web này"
-        self.body.configure(text=f"Nếu bố mẹ đồng ý, em được dùng {subject} kể cả khi hết giờ, "
-                                 "cho đến khi bố mẹ đổi quy tắc.")
-        if not card.subtitle:
-            self.text(self.content, "Nhập tên miền, ví dụ chatgpt.com", 16)
-            entry = ttk.Entry(self.content, width=35)
-            entry.pack()
-            entry.focus_set()
-
-        def send():
-            if card.subtitle:
-                return self.study()
-            name = normalize_input(entry.get())
-            if not name or registrable_domain(name) != name:
-                self.body.configure(text="Chỉ nhập tên miền chính, không nhập đường dẫn hoặc tên miền phụ.")
-                return
-            entry.configure(state="disabled")
-            self.study(name)
-
+        if len(card.domains) > 1:
+            self.body.configure(text="Chọn đúng trang em cần dùng để học kể cả khi hết giờ.")
+            choice = ttk.Combobox(self.content, values=card.domains, state="readonly", width=36)
+            choice.pack()
+            def send():
+                if choice.get() in card.domains:
+                    choice.configure(state="disabled")
+                    self.study(choice.get())
+                else:
+                    self.body.configure(text="Em hãy chọn một trang trước khi gửi.")
+        else:
+            self.body.configure(text=f"Nếu bố mẹ đồng ý, em được dùng {card.subtitle} kể cả khi hết giờ, "
+                                     "cho đến khi bố mẹ đổi quy tắc.")
+            send = self.study
         self.primary = button(self.footer, "Gửi yêu cầu", send, self.px, True)
         self.done = button(self.footer, "Đóng", dismiss, self.px)
         self.center()

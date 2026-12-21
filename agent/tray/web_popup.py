@@ -10,7 +10,7 @@ from agent.tray.web_foreground import current_window, foreground_browser
 
 WEB_CARD = Card("clock", "Đã hết giờ sử dụng hôm nay",
                 "Trang web này tạm thời bị giới hạn.\n"
-                "Em có thể xin thêm giờ hoặc xin dùng để học.", "Xin thêm giờ")
+                "Chưa xác định được tên miền. Em có thể xin thêm giờ.", "Xin thêm giờ")
 
 
 def eligible(model, view):
@@ -57,6 +57,7 @@ class WebPopups:
             if self.probe.done():
                 self._present(now)
         elif now >= self.next_check:
+            self.cancel = Event()
             self.started, self.next_check = now, now + 1
             self.probe = self.pool.submit(self._check, scope[-1])
 
@@ -65,14 +66,19 @@ class WebPopups:
         window = self.foreground()
         reply = self.read() if window else None
         if quota and reply == {"quota": True, "recent": True}:
-            return window, None
+            # Give Windows DNS Client time to deliver the matching browser event.
+            if self.cancel.wait(1.15):
+                return None
+            reply = self.read()
+        if quota and valid_web_reply(reply) and reply.get("quota") and reply.get("recent"):
+            return window, None, tuple(reply.get("domains", ()))
         if not quota and valid_web_reply(reply) and "notice" in reply:
-            return window, reply["notice"]
+            return window, reply["notice"], ()
         return None
 
     def _present(self, now):
         task, self.probe = self.probe, None
-        if task.exception() or not 0 <= now - self.started < 2:
+        if task.exception() or not 0 <= now - self.started < 3:
             return
         result = task.result()
         if not result or result[0] != self.current():
@@ -87,7 +93,17 @@ class WebPopups:
             card = Card("shield", "Trang web này đã bị chặn",
                         "Nếu em nghĩ trang web này bị chặn nhầm,\n"
                         "hãy gửi yêu cầu để bố mẹ xem xét nhé.", "Báo chặn nhầm", self.notice["subject"])
-        study = None if self.notice else lambda domain: self.start(domain)
+        sites = result[2]
+        study = None
+        if sites:
+            subject = sites[0] if len(sites) == 1 else "Chọn trong các trang vừa bị chặn"
+            card = Card("clock", WEB_CARD.title, "Em có thể xin thêm giờ hoặc xin dùng để học.",
+                        WEB_CARD.action, subject, sites)
+            def study(domain=None):
+                if domain is None and len(sites) == 1:
+                    domain = sites[0]
+                if domain in sites:
+                    self.start(domain)
         self.dialog = PopupView(self.parent, card, self.start, self.dismiss, study=study)
 
     def start(self, domain=None):
