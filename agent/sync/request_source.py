@@ -66,6 +66,7 @@ class ChildRequestSource:
         self.transport, self.credentials, self.scope = transport, credentials, outbox
         self.cache = outbox.request_retry if durable else None
         self.last_success = None
+        self.app_digest = None
 
     def _require_current(self, token):
         if self.cache is not None and (token is None or not self.credentials.current(token)):
@@ -125,7 +126,9 @@ class ChildRequestSource:
         self._require_current(token)
         data = {**original, "device_id": self.scope.device}
         try:
-            row = self.transport.request("/device/requests", token, data)
+            digest = self.app_digest(data["subject"]) if self.app_digest and data["subject_type"] == "app" else None
+            body = dict(data, app_sha256=digest) if digest else data
+            row = self.transport.request("/device/requests", token, body)
         except RemoteRejected as error:
             if self.cache is not None and error.status in (400, 409):
                 self._require_current(token)

@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 **21/12/2026 · T010/T021, T014/T025, T086.** FR/AC-009, 038 · [Tên miền chính, ghép nối và kiểm tra chứng chỉ](../../docs/evidence/README.md#cloud-primary-domain). Giữ ràng buộc tên miền và pin của máy đã ghép.
 
 **21/12/2026 · T010/T021, T061/T069, T073/T080, T076/T083.** FR/AC-009, 043, 027, 030 · [Ghép đúng máy đã đặt tên, dùng tên trong các trang theo quyền và đối chiếu lược đồ](../../docs/evidence/README.md#named-devices). Giữ nguyên UUID và dữ liệu hoạt động của máy đã ghép.

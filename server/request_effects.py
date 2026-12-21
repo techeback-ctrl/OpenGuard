@@ -53,6 +53,15 @@ def publish_grant(db,editor,row,subject,parent,source,now,version,verified=None)
         raise DecisionConflict
     data={k:old[k] for k in ("quota","schedule","app_rules","domain_rules")}
     if subject["type"]=="app":
+        digest = subject.get("sha256")
+        if digest:
+            if verified is not None:
+                raise DecisionConflict
+            named = [rule for rule in data["app_rules"] if rule["name"].casefold() == subject["value"]]
+            if not named:
+                verified = {"name": subject["value"], "sha256": digest}
+            elif len(named) != 1 or named[0]["sha256"] != digest:
+                raise DecisionConflict
         data["app_rules"]=change_app(data["app_rules"],subject["value"],verified)
     else:
         data["domain_rules"]=change_domain(data["domain_rules"],subject["value"])

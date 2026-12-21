@@ -46,6 +46,8 @@ def parent_actions(row,csrf):
             label = "Cho phép ứng dụng" if action == "grant" else "Giữ chặn"
         version=row["current_version"] if action=="grant" and row["kind"]=="mistaken_block" else ""
         fields=hidden("csrf",csrf)+hidden("decision",action)+hidden("expected_version",version)
+        if row.get("subject_type") == "app" and action == "grant":
+            fields += hidden("appeal", "app")
         text="Xác nhận quyết định này"
         if action=="grant" and row["kind"]=="extra_time":
             fields += ('<label>Thời gian cấp thêm<select name="minutes" required>'
@@ -60,13 +62,7 @@ def parent_actions(row,csrf):
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
-    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem quy tắc trong chính sách thiết bị</a></p>' if row["kind"]=="mistaken_block" else ""
-    if row.get("subject_type") == "app":
-        link += (f'<form method="post" action="/ui/parent/requests/{ident}/choose-app">'
-                 f'{hidden("csrf", csrf)}{hidden("expected_version", row["current_version"])}'
-                 '<p>Nếu ứng dụng chưa có trong chính sách, hãy xác minh trên thiết bị trước khi duyệt.</p>'
-                 '<button type="submit">Chọn ứng dụng từ thiết bị</button></form>')
-    return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
+    return '<div class="two request-actions">'+"".join(forms)+"</div>"
 
 
 def request_card(row,parent,csrf,names=None):

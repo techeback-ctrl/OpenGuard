@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 > T010/T021, T014/T025, T086 · 21/12/2026. [Tên miền chính cho bộ cài và Dashboard](../../docs/evidence/README.md#cloud-primary-domain). Đã thử hai địa chỉ bằng HTTPS/WSS cục bộ. Chưa nghiệm thu bộ cài Windows mới.
 
 > T010/T021, T061/T069, T073/T080, T076/T083 · 21/12/2026. [Đặt tên máy trước khi cấp mã, hiển thị đúng máy và lưu nhãn mã hóa](../../docs/evidence/README.md#named-devices). Phạm vi Server và web. Giữ nguyên các điều kiện nghiệm thu Windows và đánh giá độc lập.

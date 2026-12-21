@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 ## 2026-12-21 · P3/P4 · Thông báo khi chặn ứng dụng Windows
 
 T044/T049, T054/T062, T086 · FR/AC-021/022/003. Nhánh `codex/report-events` từ `d103995f001078115a379b580e411c28d9b7e1ff`. Windows 11 x64 build 22631, Python 3.13.18, 16 giờ 32–16 giờ 41 UTC+7. Chủ dự án yêu cầu tắt hẳn thông báo chưa xác minh quy tắc ứng dụng.

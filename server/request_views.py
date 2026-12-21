@@ -77,12 +77,21 @@ def public_view(db,row,key,now):
 def seal_subject(key,data,child):
     if data["kind"]=="extra_time":
         return None
-    return seal_json({"type":data["subject_type"],"value":data["subject"]},key,
+    subject = {"type": data["subject_type"], "value": data["subject"]}
+    if "app_sha256" in data:
+        subject["sha256"] = data["app_sha256"]
+    return seal_json(subject,key,
                      request_aad(data["request_id"],child,data["device_id"],"subject"))
 
 
 def matches_creation(row,data,child,key):
     subject = subject_value(row,key)
+    if subject and "sha256" in subject:
+        digest = subject.pop("sha256")
+        if data.get("app_sha256", digest) != digest:
+            return False
+    elif "app_sha256" in data and row[5] == "pending":
+        return False
     return (row[1:4]==(child,data["device_id"],data["kind"])
             and subject==(None if data["kind"]=="extra_time" else
                          {"type":data["subject_type"],"value":data["subject"]}))

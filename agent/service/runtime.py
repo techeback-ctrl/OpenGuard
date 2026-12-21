@@ -19,12 +19,16 @@ from agent.sync.activity import ordinary_name
 class ServiceRuntime:
     def __init__(self,sync,transport,credentials,pipe,user_sid,session,retention_interval=60,
                  *,quota=None,command_client=None,dns=None,requests_lab=False,application_picker=False,policy_push=None):
+        from agent.sync.appeal_identity import RecentBlocks
+        self.recent_blocks = RecentBlocks()
         self.credentials = credentials
         source = ChildReportSource(transport,credentials,sync.outbox)
         if requests_lab is True:
             from agent.service.request_ipc import RequestReportPipe
             from agent.sync.request_source import ChildRequestSource
             requests=ChildRequestSource(transport,credentials,sync.outbox,durable=True)
+            if quota is not None:
+                requests.app_digest = lambda name: self.recent_blocks.lookup(name, self._application_scope())
             if getattr(quota,"activity",None) is not None:
                 from agent.service.child_web_ipc import ChildWebReportPipe
                 from agent.sync.audit_source import ChildAuditSource
@@ -99,7 +103,10 @@ class ServiceRuntime:
         return decision
 
     def _parent_app_decision(self, target):
+        scope = self._application_scope() if not isinstance(target, str) else None
         decision = self.quota.parent_application_decision(target)
+        if scope is not None and decision.mode == "block" and scope == self._application_scope():
+            self.recent_blocks.remember(target, scope)
         if not self.running.is_set() or self._stop is None or self._stop.is_set():
             return AppDecision("safe_stop", "scope_unavailable")
         return decision
@@ -236,6 +243,7 @@ class ServiceRuntime:
         jobs = [("report-ipc",lambda:self.pipe.serve(stop,report_ready))]
         events = [report_ready]
         if self.quota is not None:
+            jobs.append(("appeal-expiry", lambda: self.recent_blocks.expire(stop)))
             quota_ready, policy_ready = threading.Event(), threading.Event()
             events.extend((quota_ready, policy_ready))
             jobs.extend([("quota-ipc",lambda:self.quota_pipe.serve(stop,quota_ready)),
@@ -290,6 +298,7 @@ class ServiceRuntime:
             return result
         finally:
             self.running.clear()
+            self.recent_blocks.clear()
             self.notices.clear()
             stop.set()
             for worker in workers:
