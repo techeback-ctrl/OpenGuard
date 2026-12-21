@@ -128,7 +128,7 @@ class ProductRuntime:
 
         def publish(subject, denied, snapshot):
             if live() and self.windows_dns_policy() == snapshot:
-                quota.collect_dns_activity(context, stamp[0], subject, denied, snapshot, live=live)
+                return quota.collect_dns_activity(context, stamp[0], subject, denied, snapshot, live=live)
 
         return (self.identity, publish) if live() else None
 
@@ -141,6 +141,7 @@ class ProductRuntime:
         if not isinstance(self.transport, LabServer) or not self.transport.cloud:
             raise ValueError("Windows DNS requires Cloud Core")
         self.windows_dns = WindowsDns(self.windows_dns_policy, control_host=self.transport.host)
+        self.windows_dns.browser_only = True
         self.windows_dns.observer = self.dns_observer
         self.windows_dns.route = installed_route(self.root, self.pipe)
         worker = threading.Thread(target=self.windows_dns.run, args=(stop, threading.Event()),

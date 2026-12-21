@@ -639,3 +639,99 @@ Synthetic data only. Windows native acceptance and independent review pending. N
 2026-12-21T15:35:34.9340742+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base 4cb401845e3d28036434759eeec8e101101bd95b
 RED duration selector absent. GREEN 3 HTTPS/WSS cases. Regression 82 passed via pytest tests/integration/test_request_minutes.py tests/integration/test_requests.py tests/integration/test_appeal_picker.py tests/integration/test_audit.py tests/integration/test_commands.py tests/unit/test_nt3_functional.py tests/unit/test_request_ipc.py tests/unit/test_request_retry.py --tb=line -rs --disable-warnings. Edge headless (sandbox retained) 6 passed via tests/integration/test_dashboard_live.py and test_requests_browser.py. 6 pytest cleanup warnings per run. Localhost resolved to IPv4. Windows Tk smoke: both quota cards show 3 controls fitting the footer. One approval transaction enqueues 1/2/4 ordered ADD15 commands for the same device. All receipts required for applied. Mixed delivery can be partial. Policy and usage unchanged. Separate manual ADD15 control remains 15 minutes.
 Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
+
+
+[Windows browser DNS and quota requests](browser-dns.md)
+
+### Windows child dashboard • 2026-12-21 UTC+7
+
+T071/T078, FR/AC-026/027, T086 pending. Owner requested hiding the web session tab only.
+Base 2888f30 plus prior Agent fix 5ba01ef. Windows 11 x64, synthetic Tk and IPC, loopback.
+RED test_dashboard_only_shows_windows_tabs found a fourth tab. GREEN 120 passed in 19.93s.
+Legacy web panel mounted only in test fixtures. No server change, live install or native acceptance.
+
+    python -m pytest -q tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/integration/test_child_web_session.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_web_popup.py tests/unit/test_browser_dns.py
+
+T054/T062, T072–T074/T079–T081, T077/T084 · [Góc của em · Windows dashboard](child-dashboard-windows.md). T086 pending.
+
+### Popup dismissal · 2026-12-21 UTC+7
+
+T054/T062 FR/AC-003, baseline 594fcd4. Single header close button for shared application and web cards.
+Windows 11 x64 synthetic Tk RED three footer actions instead of two. GREEN study confirmation,
+feedback, header dismissal and regression 86 passed in 15.91s. No install or T086 acceptance.
+
+    python -m pytest -q tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/unit/test_child_cards.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py
+
+### Late domain and persistent quota reminder · 2026-12-21 UTC+7
+
+T045/T050 FR/AC-023, T054/T062 FR/AC-003. Windows 11 x64 synthetic Tk, base 560dd04.
+RED three premature-close assertions and missing late domain read. GREEN 131 passed in 20.58s.
+Synthetic www.alibabacloud.com response matched to mocked browser PID and session, late UI
+update in the same window and explicit submission of alibabacloud.com. At 65 simulated seconds
+only the time request remained available. Temporary stale quota pauses actions. Scope loss closes.
+Earlier mixed run 113 passed and one Tcl initialization failure. Tk tests passed independently
+and together at the start of the final run. No live attribution or T086 acceptance.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py
+
+### Web quota lookup state · 2026-12-21 UTC+7
+
+T050/T062 FR/AC-023 and 003. Based on 441e516 with main b6581c9. Windows 11 x64 synthetic.
+RED 2 missing loading/timeout transitions. GREEN 132 passed in 5.18s. Show a pending message
+immediately on a recent quota refusal, offer study only for verified choices, and switch once
+to time-only fallback at the existing three-second cutoff. No live DNS capture or T086 signoff.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py
+
+### Web popup lookup, retry and retained choices · 2026-12-21 UTC+7
+
+T045/T050 FR/AC-023, T054/T062 FR/AC-003. Windows 11 x64, base c7cfdd0 including b6581c9.
+Owner approved 3/10 s UI phases, retry and removing the 30 s displayed domain timeout.
+Existing user installation cd34183 only understands quota/recent booleans for exhausted time.
+Read-only status online, DNS routed, local v4/v6 UDP 53 listeners. Two isolated Edge sessions
+with synthetic example.org subdomains. Second run started without recent refusal and observed
+a generic refusal flag 0.63 s after launch, no verified domain in 10 s. Cannot attribute
+that flag to a specific request. Standard-user trace startup returned Win32 error 5.
+No administrator elevation, settings changes or actual user browsing data recorded.
+
+RED 3 failing behaviors. GREEN 133 passed. Final regression 216 passed in 36.30s including
+Tk retry click, synthetic delayed 8 s delivery, explicit appeal at 65 s, lost authority and IPC.
+Temporary test folder, local IPv4 localhost override in pytest process, OPENSSL_CONF=NUL.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py tests/integration/test_windows_dns_continuity.py tests/integration/test_dns_service.py tests/integration/test_requests.py
+
+Native end-to-end attribution with new LocalSystem service and installation pending. T086 open.
+
+### T050/T062 · FR/AC-023 and FR/AC-003 · 2026-12-21 19:27 UTC+7
+
+Windows 11 build 22631, Standard User, base 625eb28, codex/child-dashboard.
+Read-only IPC, paired Service running and DNS routed. Local Tray web_popup.py
+blob f9b3ba4 (same as cd34183) has a 30 s dismissal and lacks the screenshot
+waiting text. Installed setup_ipc.py also differs from 625eb28. Core source inaccessible.
+Isolated headless Edge, unique synthetic subdomain of example.org, 55 web_notice polls
+at 200 ms plus IPC overhead. Recent flag at 0.73 s, absent at 4.66 s, present at 14.35 s.
+No example.org choice observed. The generic flag alone does not attribute any query.
+No user browsing data logged. Screenshot process and exact dismissal branch unverified.
+
+RED 3 failures in test_browser_dns and test_web_popup. A second lookup after 2 s
+discarded both responses despite disjoint valid timestamp windows. Two transient
+quota samples closed the dialog. GREEN 99 passed, then added overlapping response
+negative control. Expanded suite 173 passed and 1 missing OpenSSL executable.
+After adding the existing lab OpenSSL directory to process PATH, OPENSSL_CONF=NUL,
+174 passed, 0 skipped in 14.10 s. Command with a unique temporary basetemp:
+
+    python -B -m pytest -q --tb=line tests/unit/test_browser_dns.py tests/unit/test_web_popup.py tests/unit/test_popup_close.py tests/unit/test_web_signal.py tests/integration/test_web_popup_flow.py tests/unit/test_dns_activity_scope.py tests/unit/test_application_popup.py tests/unit/test_cloud_update.py tests/unit/test_cloud_setup.py tests/unit/test_app_notice_delivery.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py
+
+Transient pause removes site/actions. Clock anomaly and lost authority still invalidate.
+No change to browser ownership, IPC freshness, collection or authorization criteria.
+Updated LocalSystem + interactive browser acceptance and independent review pending.
+
+### 2026-12-21 19:30 UTC+7 · T073/T080, T074/T081 · FR/AC-027, 028
+
+Windows Tk 8.6.15, codex/child-dashboard, base 6acaee1. Synthetic only.
+Run python -m pytest -q tests/unit/test_dashboard_tabs.py tests/unit/test_browser_dns.py tests/unit/test_dns_activity_scope.py tests/unit/test_web_popup.py
+RED tab widths [73,104,99] then [105,72,99]. GREEN equal across selections.
+78 passed, 6 warnings (pytest temporary directory cleanup). Two DNS cases passed again after test refactoring.
+After synthetic quota exhaustion REFUSED sets a recent popup signal. Matching browser evidence adds one encrypted event and one blocked domain to the report. Allowed query adds zero blocks. Popup alone does not establish identity.
+tests/integration/test_report_ui.py BLOCKED (9 fixture errors, openssl executable unavailable on PATH).
+Actual device incident, installed build, native acceptance and independent review remain unverified.

@@ -289,17 +289,173 @@ def test_domain_popup(monkeypatch, case):
         ui.close()
 
 
-def test_web_study_requires_explicit_valid_domain(monkeypatch):
+def test_quota_study_sends_displayed_domain_without_typing(monkeypatch):
     ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org"])
     try:
         probe(ui)
-        request = dialog.call_args.kwargs["study"]
+        assert dialog.call_args.args[1].subtitle == "example.org"
         client.submit.assert_not_called()
-        request("example.org")
+        dialog.call_args.kwargs["study"]()
         ui.request.result(timeout=2)
         client.submit.assert_called_once()
         data = client.submit.call_args.args[0]
         assert data["subject_type"] == "domain" and data["subject"] == "example.org"
         assert data["kind"] == "mistaken_block"
+    finally:
+        ui.close()
+
+
+def test_no_manual_domain_or_guessed_site(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        assert dialog.call_args.kwargs["study"] is None
+        client.submit.assert_not_called()
+    finally:
+        ui.close()
+
+
+def test_two_sites_require_selection_from_verified_list(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org", "example.com"])
+    try:
+        probe(ui)
+        assert dialog.call_args.args[1].domains == ("example.org", "example.com")
+        send = dialog.call_args.kwargs["study"]
+        send("other.org")
+        client.submit.assert_not_called()
+        send("example.com")
+        ui.request.result(timeout=2)
+        assert client.submit.call_args.args[0]["subject"] == "example.com"
+    finally:
+        ui.close()
+
+
+def test_loading_visible_while_waiting_for_delayed_dns(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.side_effect = [DENIED, dict(DENIED, domains=["example.org"])]
+    try:
+        probe(ui)
+        assert "Đang lấy tên miền…" in dialog.call_args.args[1].body
+        assert dialog.call_args.kwargs["study"] is None
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert dialog.return_value.replace.call_args.args[0].subtitle == "example.org"
+        client.submit.assert_not_called()
+    finally:
+        ui.close()
+
+
+@pytest.mark.parametrize("named", [False, True])
+def test_quota_dialog_keeps_verified_domain_until_scope_change(monkeypatch, named):
+    ui, dialog, client = popup(monkeypatch)
+    if named:
+        ui.read.return_value = dict(DENIED, domains=["example.org"])
+    try:
+        probe(ui)
+        ui.clock.return_value += 65
+        ui.update(MODEL, LIMIT)
+        dialog.return_value.close.assert_not_called()
+        client.submit.assert_not_called()
+        if named:
+            dialog.return_value.replace.assert_not_called()
+            dialog.call_args.kwargs["study"]()
+        else:
+            ui.start()
+        ui.request.result(timeout=2)
+        sent = client.submit.call_args.args[0]
+        assert sent["subject"] == ("example.org" if named else None)
+        assert sent["kind"] == ("mistaken_block" if named else "extra_time")
+        ui.update(MODEL, OPEN)
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()
+
+
+def test_slow_observation_disables_actions_until_reconfirmed(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org"])
+    try:
+        probe(ui)
+        ui.update(MODEL, dict(mode="safe_stop", reason="stale"))
+        dialog.return_value.close.assert_not_called()
+        ui.start()
+        assert ui.request is None
+        ui.update(MODEL, LIMIT)
+        ui.start()
+        ui.request.result(timeout=2)
+        client.submit.assert_called_once()
+        ui.update(dict(MODEL, paired=False), LIMIT)
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()
+
+
+def test_domain_arrives_after_generic_popup(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        ui.read.return_value = dict(DENIED, domains=["alibabacloud.com"])
+        ui.clock.return_value += .25
+        ui.update(MODEL, LIMIT)
+        assert ui.probe is not None
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        replace = dialog.return_value.replace
+        assert replace.call_args.args[0].subtitle == "alibabacloud.com"
+        replace.call_args.kwargs["study"]()
+        ui.request.result(timeout=2)
+        assert client.submit.call_args.args[0]["subject"] == "alibabacloud.com"
+        dialog.return_value.close.assert_not_called()
+    finally:
+        ui.close()
+
+
+def test_domain_timeout_replaces_loading_once_without_dismissal(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        ui.clock.return_value += 3
+        ui.update(MODEL, LIMIT)
+        replacement = dialog.return_value.replace
+        assert "Đang xác định" in replacement.call_args.args[0].body
+        ui.clock.return_value += 7
+        ui.update(MODEL, LIMIT)
+        ui.update(MODEL, LIMIT)
+        assert replacement.call_count == 2
+        assert "Chưa xác định" in replacement.call_args.args[0].body
+        assert replacement.call_args.kwargs.get("study") is None
+        retry = replacement.call_args.kwargs["retry"]
+        ui.read.return_value = dict(DENIED, domains=["alibabacloud.com"])
+        retry()
+        assert "Đang lấy tên miền" in replacement.call_args.args[0].body
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert replacement.call_args.args[0].subtitle == "alibabacloud.com"
+        dialog.return_value.close.assert_not_called()
+        client.submit.assert_not_called()
+    finally:
+        ui.close()
+
+@pytest.mark.parametrize("reason", ["observation_unavailable", "time_or_visibility_unavailable"])
+def test_transient_quota_sample_hides_site_without_closing(monkeypatch, reason):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        ui.read.return_value = dict(DENIED, domains=["example.org"])
+        probe(ui)
+        ui.update(MODEL, dict(mode="safe_stop", reason=reason))
+        dialog.return_value.close.assert_not_called()
+        assert ui.paused and not ui.named
+        ui.start()
+        assert ui.request is None
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert ui.named
+        ui.update(MODEL, dict(mode="safe_stop", reason=reason, clock_anomaly=True))
+        dialog.return_value.close.assert_called_once()
     finally:
         ui.close()

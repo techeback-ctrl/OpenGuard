@@ -43,15 +43,22 @@ class PopupView:
             scale = min(win.winfo_fpixels("1i")/96, win.winfo_screenheight()/555,
                         win.winfo_screenwidth()/505)
             self.px = lambda n: max(1, round(n * scale))
-            self.study = study
+            self.study, self.retry = study, None
             self.layout(card, action, dismiss)
             self.center()
             win.deiconify()
             win.lift()
-            self.done.focus_set()
+            self.dismiss_button.focus_set()
         except Exception:
             win.destroy()
             raise
+
+    def replace(self, card, action, dismiss, *, study=None, retry=None):
+        self.shell.destroy()
+        self.study, self.retry = study, retry
+        self.layout(card, action, dismiss)
+        self.center()
+        self.dismiss_button.focus_set()
 
     def layout(self, card, action, dismiss):
         px, win = self.px, self.window
@@ -76,41 +83,35 @@ class PopupView:
         self.body = self.text(content, card.body, 17, pady=9)
         footer = tk.Frame(frame, bg=BG)
         footer.pack(pady=(px(13), px(20)))
-        self.actions(footer, card, action, dismiss)
+        self.actions(footer, card, action)
 
-    def actions(self, footer, card, action, dismiss):
+    def actions(self, footer, card, action):
         px = self.px
         self.footer = footer
         self.primary = button(footer, card.action, action, px, True, 142 if self.study else None)
         if self.study:
-            button(footer, "Xin dùng để học", lambda: self.confirm(card, action, dismiss), px, width=172)
-        self.done = button(footer, "Đã hiểu", dismiss, px, width=94 if self.study else None)
+            button(footer, "Xin dùng để học", lambda: self.confirm(card), px, width=172)
+        elif self.retry:
+            button(footer, "Thử lại", self.retry, px)
 
-    def confirm(self, card, action, dismiss):
-        from shared.request_domains import normalize_input, registrable_domain
+    def confirm(self, card):
         for widget in self.footer.winfo_children():
             widget.destroy()
-        subject = card.subtitle or "trang web này"
-        self.body.configure(text=f"Nếu bố mẹ đồng ý, em được dùng {subject} kể cả khi hết giờ, "
-                                 "cho đến khi bố mẹ đổi quy tắc.")
-        if not card.subtitle:
-            self.text(self.content, "Nhập tên miền, ví dụ chatgpt.com", 16)
-            entry = ttk.Entry(self.content, width=35)
-            entry.pack()
-            entry.focus_set()
-
-        def send():
-            if card.subtitle:
-                return self.study()
-            name = normalize_input(entry.get())
-            if not name or registrable_domain(name) != name:
-                self.body.configure(text="Chỉ nhập tên miền chính, không nhập đường dẫn hoặc tên miền phụ.")
-                return
-            entry.configure(state="disabled")
-            self.study(name)
-
+        if len(card.domains) > 1:
+            self.body.configure(text="Chọn đúng trang em cần dùng để học kể cả khi hết giờ.")
+            choice = ttk.Combobox(self.content, values=card.domains, state="readonly", width=36)
+            choice.pack()
+            def send():
+                if choice.get() in card.domains:
+                    choice.configure(state="disabled")
+                    self.study(choice.get())
+                else:
+                    self.body.configure(text="Em hãy chọn một trang trước khi gửi.")
+        else:
+            self.body.configure(text=f"Nếu bố mẹ đồng ý, em được dùng {card.subtitle} kể cả khi hết giờ, "
+                                     "cho đến khi bố mẹ đổi quy tắc.")
+            send = self.study
         self.primary = button(self.footer, "Gửi yêu cầu", send, self.px, True)
-        self.done = button(self.footer, "Đóng", dismiss, self.px)
         self.center()
 
     def text(self, parent, text, size, weight="normal", pady=0):
@@ -130,8 +131,9 @@ class PopupView:
         mark.create_line(*map(px, (8, 14, 13, 19, 21, 10)), fill="white", width=px(3))
         tk.Label(bar, text="OpenGuard Kids", font=("Segoe UI", -px(17), "bold"),
                  fg=INK, bg=BG).pack(side="left")
-        tk.Button(bar, text="×", command=dismiss, bd=0, bg=BG, fg="#444444", cursor="hand2",
-                  font=("Segoe UI", -px(23))).pack(side="right")
+        self.dismiss_button = tk.Button(bar, text="×", command=dismiss, bd=0, bg=BG, fg="#444444",
+                                        cursor="hand2", font=("Segoe UI", -px(23)))
+        self.dismiss_button.pack(side="right")
         tk.Frame(frame, height=1, bg="#e2e1df").pack(fill="x")
 
     def center(self):
@@ -146,9 +148,7 @@ class PopupView:
         win.geometry(f"{w}x{h}+{(win.winfo_screenwidth()-w)//2}+{max(0,(win.winfo_screenheight()-h)//2)}")
 
     def feedback(self, message, schedule=False):
-        for widget in self.footer.winfo_children():
-            if widget is not self.done:
-                widget.pack_forget()
+        self.footer.pack_forget()
         if schedule:
             for widget in self.content.winfo_children():
                 widget.destroy()
@@ -164,7 +164,7 @@ class PopupView:
         else:
             self.body.configure(text=message)
         self.center()
-        self.done.focus_set()
+        self.dismiss_button.focus_set()
 
     def close(self):
         if self.window.winfo_exists():

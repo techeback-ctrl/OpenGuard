@@ -163,7 +163,7 @@ def test_overview_scope_and_dns_filters(workspace):
             assert browser.value("document.querySelector('[data-target=policy]').hidden")
     browser.wait("document.querySelector('#today-web [data-web-row]')")
     browser.value("document.querySelector('[data-target=web]').click()")
-    browser.wait("document.querySelector('#web [data-web-row]')")
+    browser.wait("document.readyState === 'complete' && document.querySelector('#web [data-web-row]')")
     browser.mobile()
     for key, domain in (("blocked", "game.test"), ("allowed", "school.test")):
         browser.value(f"document.querySelector('[data-web-filter={key}]').click()")

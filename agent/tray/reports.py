@@ -5,6 +5,7 @@ A production authenticated IPC adapter and Windows Service binding are separate 
 from datetime import timezone
 
 from shared.reporting import from_us
+from agent.tray import child_cards, child_charts
 from agent.tray.lifecycle import dispose_polling, panel_executor
 
 
@@ -57,13 +58,15 @@ class ReportPanel:
         self.parent, self.read_report = parent, read_report
         self.executor = panel_executor(self, executor)
         self.future, self.job, self.closed = None, None, False
+        self.web, self.filter, self.snapshot, self.offset = False, "all", None, 0
         self.period = tk.StringVar(master=parent,value="day")
         self.frame = ttk.Frame(parent,padding=16)
-        ttk.Label(self.frame,text="Hôm nay em đã dùng gì?",font=("Segoe UI",16,"bold")).pack(anchor="w")
+        ttk.Label(self.frame,text="Hoạt động của em",font=("Segoe UI",16,"bold")).pack(anchor="w")
         toolbar = ttk.Frame(self.frame)
         toolbar.pack(fill="x",pady=8)
-        ttk.Radiobutton(toolbar,text="Hôm nay",variable=self.period,value="day",command=self.refresh).pack(side="left")
-        ttk.Radiobutton(toolbar,text="Tuần này",variable=self.period,value="week",command=self.refresh).pack(side="left")
+        for title, value in (("Hôm nay", "day"), ("Tuần này", "week")):
+            ttk.Radiobutton(toolbar, text=title, variable=self.period, value=value,
+                            command=self.change_period).pack(side="left", padx=(0, 10))
         ttk.Button(toolbar,text="Làm mới",command=self.refresh).pack(side="right")
         body = ttk.Frame(self.frame)
         body.pack(fill="both",expand=True)
@@ -72,10 +75,27 @@ class ReportPanel:
         self.text.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right",fill="y")
         self.text.pack(side="left",fill="both",expand=True)
+        child_cards.decorate(self.text)
+        self.text.bind("<Configure>", lambda e: child_charts.resize(self.text, e.width))
         self.frame.bind("<Destroy>",self._destroy,add="+")
         self.refresh()
 
+    def change_period(self):
+        self.snapshot, self.offset = None, 0
+        self.refresh()
+
+    def select(self, key, value):
+        if self.closed or self.snapshot is None:
+            return
+        if key == "web":
+            self.web = value
+        elif key == "filter":
+            self.filter = value
+        self.offset = 0
+        child_charts.render(self)
+
     def _show(self, text):
+        self.snapshot = None
         self.text.configure(state="normal")
         self.text.delete("1.0","end")
         self.text.insert("1.0",text)
@@ -84,6 +104,8 @@ class ReportPanel:
     def refresh(self):
         if self.closed:
             return
+        if self.snapshot:
+            self.offset = self.text.yview()[0]
         self._show("Đang cập nhật báo cáo...")
         if self.future is not None:
             return
@@ -102,14 +124,21 @@ class ReportPanel:
         value = None
         try:
             value = self.future.result()
-            text = report_text(value)
+            text = report_text(value) if value.get("status") != "online" or not value.get("report") else None
         except Exception:
             text = "Báo cáo chưa khả dụng. Không hiển thị dữ liệu cũ."
         self.future, self.job = None, None
         if self.period.get() != period:
             self.refresh()
             return
-        self._show(text)
+        if text is None:
+            self.snapshot = value
+            try:
+                child_charts.render(self)
+            except Exception:
+                self._show("Chưa hiển thị được báo cáo. Em hãy thử làm mới.")
+        else:
+            self._show(text)
         delay = 15000
         if isinstance(value, dict) and value.get("report") is not None:
             remaining = value["report"].get("remaining_seconds")
@@ -119,7 +148,7 @@ class ReportPanel:
 
     def dispose(self):
         if dispose_polling(self,self.executor):
-            self.period=None
+            self.period = self.snapshot = None
 
     def _destroy(self,event):
         if event.widget is self.frame:

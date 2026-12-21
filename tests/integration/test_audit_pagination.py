@@ -22,10 +22,24 @@ from test_requests import lab, device
 LARGE = {"status": "large_entry", "audit": None}
 
 
+@pytest.fixture
+def mock_history_buttons(monkeypatch):
+    monkeypatch.setattr("agent.tray.child_cards.button", Mock())
+
+
 def panel_for(read):
     panel = object.__new__(AuditPanel)
     panel.closed, panel.future, panel.job = False, None, None
-    panel.show, panel.next, panel.parent, panel.executor = Mock(), Mock(), Mock(), Mock()
+    panel.text, panel.next, panel.parent, panel.executor = Mock(), Mock(), Mock(), Mock()
+    panel.expanded, panel.model, panel.offset = set(), None, 0
+    panel.text.yview.return_value = (0., 1.)
+    panel.output = ""
+    def clear(*args):
+        panel.output = ""
+    def append(index, value, *tags):
+        panel.output += value
+    panel.text.delete.side_effect = clear
+    panel.text.insert.side_effect = append
     panel.read, panel.next_page = read, None
 
     def submit(fn, page):
@@ -64,6 +78,7 @@ def web_entries(endpoint, device, page):
 
 
 @pytest.mark.parametrize("small_head", [False, True])
+@pytest.mark.usefixtures("mock_history_buttons")
 def test_oversized_pair_requires_an_explicit_click(lab, endpoint, device, tmp_path, small_head):
     for version in (1, 2):
         assert publish(lab, endpoint, device, large_draft(version))[0] == 201
@@ -85,7 +100,7 @@ def test_oversized_pair_requires_an_explicit_click(lab, endpoint, device, tmp_pa
     panel.poll()
     assert panel.next_page == index + 2
     panel.next.configure.assert_called_with(state="normal")
-    assert "Cũ hơn" in panel.show.call_args.args[0] and panel.read.call_count == index + 1
+    assert "Cũ hơn" in panel.output and panel.read.call_count == index + 1
     panel.parent.after.call_args.args[1]()  # Timer rechecks the same entry.
     assert panel.page == index + 1 and panel.next_page is None
     panel.poll()
@@ -93,10 +108,11 @@ def test_oversized_pair_requires_an_explicit_click(lab, endpoint, device, tmp_pa
     assert panel.page == index + 2 and panel.read.call_count == index + 3
     assert panel.future.result()["audit"]["entries"] == rows[index + 1:]
     panel.poll()
-    assert panel.next_page is None and "Thay đổi chính sách" in panel.show.call_args.args[0]
+    assert panel.next_page is None and "Thay đổi chính sách" in panel.output
     panel.next.configure.assert_called_with(state="disabled")
 
 
+@pytest.mark.usefixtures("mock_history_buttons")
 def test_full_page_uses_server_position(lab, endpoint, device, tmp_path):
     for version in range(1, 11):
         assert publish(lab, endpoint, device, draft(version))[0] == 201
@@ -121,16 +137,18 @@ def test_full_page_uses_server_position(lab, endpoint, device, tmp_path):
     (2, {"status": "online", "audit": dict(page=2, entries=[{}], next_page=3, server_time_utc=1)}),
     (2, {"status": "online", "audit": dict(page=1, entries=[], next_page=None, server_time_utc=1)}),
 ])
+@pytest.mark.usefixtures("mock_history_buttons")
 def test_no_navigation_on_limit_or_unverified_result(page, reply):
     panel = panel_for(Mock(return_value=reply))
     panel.refresh(page)
     panel.poll()
-    assert panel.next_page is None and "Cũ hơn" not in panel.show.call_args.args[0]
+    assert panel.next_page is None and "Cũ hơn" not in panel.output
     panel.next.configure.assert_called_with(state="disabled")
     panel.older()
     panel.read.assert_called_once_with(page)
 
 
+@pytest.mark.usefixtures("mock_history_buttons")
 def test_empty_tail_does_not_claim_no_history():
     empty = dict(entries=[], next_page=None, page=MAX_PAGE, server_time_utc=1)
     panel = panel_for(Mock(side_effect=[LARGE, {"status": "online", "audit": empty}]))
@@ -139,7 +157,7 @@ def test_empty_tail_does_not_claim_no_history():
     assert panel.next_page == MAX_PAGE
     panel.older()
     panel.poll()
-    text = panel.show.call_args.args[0]
+    text = panel.output
     assert "Chưa có thay đổi" not in text and "cũ hơn" in text
     assert panel.next_page is None
 

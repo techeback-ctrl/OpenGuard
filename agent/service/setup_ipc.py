@@ -35,6 +35,12 @@ def valid_web_reply(value):
     if set(value) == {"quota", "recent"}:
         return all(type(flag) is bool for flag in value.values())
     from shared.request_domains import registrable_domain
+    if set(value) == {"quota", "recent", "domains"}:
+        sites = value["domains"]
+        return (value["quota"] is True and value["recent"] is True
+                and type(sites) is list and 1 <= len(sites) <= 3
+                and all(isinstance(s, str) and s and registrable_domain(s) == s for s in sites)
+                and len(set(sites)) == len(sites))
     item = value.get("notice")
     return (set(value) == {"notice"} and isinstance(item, dict)
             and set(item) == {"kind", "subject", "reason"} and item["kind"] == "domain"

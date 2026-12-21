@@ -60,14 +60,16 @@ class DashboardWindow:
     def __init__(self, window, clients, *, on_close=None):
         from tkinter import ttk
         from agent.tray.audit import AuditPanel
-        from agent.tray.child_web import WebSessionPanel
         from agent.tray.reports import ReportPanel
         from agent.tray.requests import RequestPanel
 
+        from agent.tray.child_cards import theme
+        theme(window)
         self.window, self.closed, self.job = window, False, None
         self.panels = []
         window.title("OpenGuard Kids - Góc của em")
-        window.geometry("660x620")
+        window.geometry("740x690")
+        window.minsize(610, 540)
         window.protocol("WM_DELETE_WINDOW", self.close)
         window.bind("<Destroy>", self.destroyed, add="+")
         tabs = ttk.Notebook(window)
@@ -78,7 +80,6 @@ class DashboardWindow:
                 ("Báo cáo", ReportPanel, clients.report.read),
                 ("Yêu cầu", RequestPanel, clients.requests),
                 ("Lịch sử", AuditPanel, clients.audit.read_audit),
-                ("Phiên web", WebSessionPanel, clients.web),
             ):
                 view = panel(tabs, source, executor=self.worker)
                 self.panels.append(view)
