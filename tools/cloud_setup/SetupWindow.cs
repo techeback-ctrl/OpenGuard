@@ -372,7 +372,7 @@ internal sealed class SetupWindow : Form {
             }
             return 0;
         } catch (Exception e) {
-            if (args.Length == 0 || (args[0] == "--core" && WindowsUser.Elevated()))
+            if (args.Length == 0)
                 MessageBox.Show(Explain(e), CloudPackage.Caption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 2;
         }

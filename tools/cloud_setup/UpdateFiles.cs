@@ -37,14 +37,26 @@ internal static class UpdateFiles {
         string done = Path.Combine(root, "Update.done");
         RemovalFiles.Folder(root, "Update.done");
         if (Directory.Exists(backup)) Restore(root, backup, parts);
+        var missing = new System.Collections.Generic.List<string>();
         Directory.CreateDirectory(backup);
         try {
-            foreach (string part in parts)
-                Move(Path.Combine(root, part), Path.Combine(backup, Path.GetFileName(part)));
+            foreach (string part in parts) {
+                string source = Path.Combine(root, part);
+                // A missing UI component can be rebuilt. Never skip a missing Core component.
+                if (!core) {
+                    try { File.GetAttributes(source); }
+                    catch (FileNotFoundException) { missing.Add(part); continue; }
+                }
+                Move(source, Path.Combine(backup, Path.GetFileName(part)));
+            }
             apply();
         } catch {
             beforeRollback();
             Restore(root, backup, parts);
+            foreach (string part in missing) {
+                if (part == "ui.pyz") File.Delete(Path.Combine(root, part));
+                else RemovalFiles.Folder(root, part);
+            }
             throw;
         }
         // The elevated child may already have committed. A locked obsolete file

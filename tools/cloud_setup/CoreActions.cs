@@ -46,8 +46,8 @@ internal static partial class CoreActions {
 
     internal static void RequireSuccess(int code) {
         if (code == 1223) throw new SetupIssue("Đã hủy bước quản trị. Chưa thay đổi dịch vụ. Có thể thử lại.");
-        if (code != 0) throw new SetupIssue("Bước quản trị chưa hoàn tất. " +
-            "Giữ nguyên tệp đã tạo và xem thông báo trong cửa sổ quản trị.");
+        if (code == 183) throw new SetupIssue("Đã có Core. Dùng tài khoản đã cài và chọn Cập nhật. Không gỡ ứng dụng.");
+        if (code != 0) throw new SetupIssue("Bước quản trị chưa hoàn tất. Kiểm tra tài khoản, phiên Windows và quyền quản trị.");
     }
 
     static void PrivateDirectory(string path) {
@@ -133,8 +133,6 @@ internal static partial class CoreActions {
     }
 
     static void Install(WindowsUser user, string name, string id) {
-        if (Directory.Exists(Root) || File.Exists(Root))
-            throw new SetupIssue("Đã có thư mục dịch vụ. Hãy dùng tài khoản đã cài để cập nhật hoặc gỡ OpenGuard Kids.");
         AdminProgress.Send(id, "extract");
         Prepare();
         AdminProgress.Send(id, "environment");
@@ -168,6 +166,7 @@ internal static partial class CoreActions {
         if (action == "install" || action == "update" || action == "start") CloudPackage.CheckServer();
         if (action == "update") return Update(user, name, args[4]);
         if (action == "install") {
+            if (Directory.Exists(Root) || File.Exists(Root)) return 183;
             Install(user, name, args[4]);
             action = "start";
         }

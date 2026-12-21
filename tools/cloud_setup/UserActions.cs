@@ -42,10 +42,20 @@ internal sealed class UserActions {
         return false;
     }
 
-    internal bool NeedsUpdate { get { return Exists && DifferentBuild(root); } }
+    // UI evidence selects the wizard only. The elevated updater verifies service, SID and session.
+    internal bool NeedsUpdate {
+        get {
+            if (!Exists) return false;
+            if (DifferentBuild(root)) return true;
+            return Installed && (!File.Exists(bridge) || !Directory.Exists(view) ||
+                !File.Exists(Path.Combine(view, ".ogk-ui-lab.json")) ||
+                !File.Exists(Path.Combine(runtime, "python.exe")));
+        }
+    }
+
     internal bool Installed {
         get {
-            if (!Directory.Exists(view)) return false;
+            if (!Exists) return false;
             if (MenuLink.Saved(root)) return true;
             string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             try { return ServiceRemoval.Owned(Name(), Path.Combine(programs, CloudPackage.Product)); }
@@ -125,6 +135,14 @@ internal sealed class UserActions {
         }
     }
 
+    void RequireFreshInstall() {
+        if (Installed || NeedsUpdate)
+            throw new SetupIssue("Đã phát hiện bản cài. Hãy chọn Cập nhật hoặc Mở ứng dụng.");
+        string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        if (ServiceRemoval.Installed(Path.Combine(programs, CloudPackage.Product)).Length != 0)
+            throw new SetupIssue("Đã có Core. Dùng tài khoản đã cài để cập nhật. Không gỡ ứng dụng.");
+    }
+
     internal string Run(string action) {
         user.RequireStandard();
         if (action == "remove") {
@@ -132,6 +150,7 @@ internal sealed class UserActions {
             Remove(Name());
             return "Đã gỡ dịch vụ, giao diện và dữ liệu cục bộ của bản cài này. Dữ liệu trên máy chủ vẫn được giữ.";
         }
+        if (action == "install") RequireFreshInstall();
         progress("package");
         CloudPackage.Check();
         if (action == "install" || action == "update" || action == "start" || action == "server") {

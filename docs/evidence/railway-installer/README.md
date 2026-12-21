@@ -117,3 +117,22 @@ Nền GitHub 7b41998, local 963fb13 cùng tree a957026. Theo yêu cầu của ch
 ### 2026-12-20 16:15 +07:00 · T086 · FR/AC-008,042 · Cài đặt
 
 Nền GitHub 679d0f0 và local 29f933e cùng tree e65e7d4. Chủ dự án yêu cầu bỏ câu hỏi cài và khởi động sau UAC. Giữ ô đồng ý, kiểm tra phiên quản trị, xác minh gói và máy chủ. Khởi động và dừng riêng vẫn có xác nhận. RED CloudSetupChecks.ConfirmationChecks thất bại trên EXE 679d0f0. GREEN Windows 11 build 22631, CloudSetupChecks đạt khi biên dịch C# với tài nguyên cũ, ProgressChecks đạt 6 luồng gồm 11 bước cài, tools/windows_lab_pytest.py đạt 157/157 cùng phạm vi lần trước, tests/lab/tray_controls.py đạt. Chưa chạy cài đặt thật hoặc nghiệm thu độc lập.
+
+## 2026-12-21 · T009/T020, T010/T021, T086 · FR/AC-008,009,042
+
+Base e56e335, Windows x64, CPython 3.13, .NET Framework x64 csc. Owner requested a Lab update.
+The observed installer waited behind an elevated error dialog while the existing service ran.
+The original routing decision was not reproducible afterwards. A synthetic incomplete UI reproduced
+the incorrect install route with tests/lab/InstallerDetectionChecks.cs against Lab 2 (exit 3).
+Candidate checks via the same harness passed (exit 0), including missing UI recovery, cancellation,
+retained service marker and error 183. CloudSetupChecks.cs passed on temporary fixtures (exit 0),
+including Core/UI rollback, synthetic paired state, token guards and consent. Build --check passed.
+The wizard checks existing UI evidence and rechecks registered services before fresh setup.
+Only the elevated update path can authorize replacement after verifying the existing binding.
+Install collisions return to the main window. No new data fields, enrollment or service registration on update.
+
+Run python -B -m pytest -p no:cacheprovider -q on tests/unit/test_{cloud_update,cloud_setup,
+setup_wizard,domain_update,core_installer,integrated_core,core_delivery}.py (expand names).
+Initial 64 passed, one TLS fixture failed due to missing OpenSSL / configuration.
+65 passed, no skips after configuring portable Git OpenSSL. No real UAC, service replacement,
+live pairing, network enforcement, native acceptance or independent sign-off. Gates remain open.
