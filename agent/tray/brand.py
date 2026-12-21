@@ -3,6 +3,8 @@ import ctypes
 from ctypes import wintypes
 from functools import lru_cache
 import struct
+import sys
+import zlib
 
 
 def _pixel(x, y):
@@ -46,6 +48,47 @@ def icon_resource(size):
                 mask[row * stride + x // 8] |= 128 >> (x % 8)
     header = struct.pack("<IiiHHIIiiII", 40, size, 2 * size, 1, 32, 0, len(pixels), 0, 0, 0, 0)
     return header + pixels + mask
+
+
+def _chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+@lru_cache(maxsize=6)
+def _shield_png(size):
+    """Tk accepts PNG in memory. Convert the tray bitmap from premultiplied BGRA."""
+    bitmap = icon_resource(size)
+    rows = bytearray()
+    for y in reversed(range(size)):
+        rows.append(0)  # unfiltered PNG scanline
+        for x in range(size):
+            b, g, r, a = struct.unpack_from("4B", bitmap, 40 + (y * size + x) * 4)
+            if a:
+                rows.extend((r * 255 // a, g * 255 // a, b * 255 // a, a))
+            else:
+                rows.extend((0, 0, 0, 0))
+    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", header)
+            + _chunk(b"IDAT", zlib.compress(rows)) + _chunk(b"IEND", b""))
+
+
+def application_window():
+    """Use the same identity for Status and its separate dashboard process."""
+    import tkinter as tk
+
+    if sys.platform == "win32":
+        set_id = ctypes.WinDLL("shell32").SetCurrentProcessExplicitAppUserModelID
+        set_id.argtypes = [wintypes.LPCWSTR]
+        set_id.restype = ctypes.c_long
+        set_id("OpenGuard.Kids.Desktop")
+    root = tk.Tk()
+    # Let Tk own the icons for the lifetime of this interpreter, including
+    # future Toplevel dialogs. This also works when launched from ui.pyz.
+    images = [root.tk.call("image", "create", "photo", "-data", _shield_png(size))
+              for size in (32, 16, 24, 48, 64)]
+    root.iconphoto(True, *images)   # class defaults for child windows
+    root.iconphoto(False, *images)  # explicit WM_GETICON handles on the taskbar window
+    return root
 
 
 def create_icon():
