@@ -332,12 +332,17 @@ def test_two_sites_require_selection_from_verified_list(monkeypatch):
         ui.close()
 
 
-def test_wait_for_delayed_dns_before_display(monkeypatch):
+def test_loading_visible_while_waiting_for_delayed_dns(monkeypatch):
     ui, dialog, client = popup(monkeypatch)
     ui.read.side_effect = [DENIED, dict(DENIED, domains=["example.org"])]
     try:
         probe(ui)
-        assert dialog.call_args.args[1].subtitle == "example.org"
+        assert "Đang lấy tên miền…" in dialog.call_args.args[1].body
+        assert dialog.call_args.kwargs["study"] is None
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert dialog.return_value.replace.call_args.args[0].subtitle == "example.org"
         client.submit.assert_not_called()
     finally:
         ui.close()
@@ -401,5 +406,22 @@ def test_domain_arrives_after_generic_popup(monkeypatch):
         ui.request.result(timeout=2)
         assert client.submit.call_args.args[0]["subject"] == "alibabacloud.com"
         dialog.return_value.close.assert_not_called()
+    finally:
+        ui.close()
+
+
+def test_domain_timeout_replaces_loading_once_without_dismissal(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        ui.clock.return_value += 3
+        ui.update(MODEL, LIMIT)
+        ui.update(MODEL, LIMIT)
+        replacement = dialog.return_value.replace
+        replacement.assert_called_once()
+        assert "Chưa xác định" in replacement.call_args.args[0].body
+        assert replacement.call_args.kwargs.get("study") is None
+        dialog.return_value.close.assert_not_called()
+        client.submit.assert_not_called()
     finally:
         ui.close()

@@ -673,3 +673,12 @@ Earlier mixed run 113 passed and one Tcl initialization failure. Tk tests passed
 and together at the start of the final run. No live attribution or T086 acceptance.
 
     python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py
+
+### Web quota lookup state · 2026-12-21 UTC+7
+
+T050/T062 FR/AC-023 and 003. Based on 441e516 with main b6581c9. Windows 11 x64 synthetic.
+RED 2 missing loading/timeout transitions. GREEN 132 passed in 5.18s. Show a pending message
+immediately on a recent quota refusal, offer study only for verified choices, and switch once
+to time-only fallback at the existing three-second cutoff. No live DNS capture or T086 signoff.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py

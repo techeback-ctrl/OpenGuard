@@ -13,6 +13,11 @@ WEB_CARD = Card("clock", "Đã hết giờ sử dụng hôm nay",
                 "Chưa xác định được tên miền. Em có thể xin thêm giờ.", "Xin thêm giờ")
 
 
+LOADING_CARD = Card("clock", WEB_CARD.title,
+                    "Đang lấy tên miền…\nKhi tên trang web hiện ra, em có thể xin bố mẹ cho phép.",
+                    WEB_CARD.action)
+
+
 def ready(model):
     return (model.get("paired") is True and model.get("runtime") == "running"
             and model.get("state") in ("connected", "offline")
@@ -86,8 +91,12 @@ class WebPopups:
             self.dialog.replace(WEB_CARD, self.start, self.dismiss)
             if self.submitted:
                 self.dialog.feedback(self.message)
+        if self.late_until and now >= self.late_until:
+            self.late_until = 0
+            if not self.submitted and not self.named:
+                self.dialog.replace(WEB_CARD, self.start, self.dismiss)
         if not self.submitted and not self.named and now < self.late_until:
-            self._late_domain(now)
+            self._late_domain()
         elif self.probe:
             self.probe.cancel()
             self.probe = None
@@ -97,7 +106,7 @@ class WebPopups:
             self.message = RESULTS.get(result, RESULTS["uncertain"])
             self.dialog.feedback(self.message)
 
-    def _late_domain(self, now):
+    def _late_domain(self):
         from agent.service.setup_ipc import valid_web_reply
         if self.probe is None:
             self.probe = self.pool.submit(self.read)
@@ -105,6 +114,7 @@ class WebPopups:
             task, self.probe = self.probe, None
             reply = None if task.exception() else task.result()
             if valid_web_reply(reply) and reply.get("domains"):
+                self.late_until = 0
                 self.named = True
                 card, study = self._study_card(tuple(reply["domains"]))
                 self.dialog.replace(card, self.start, self.dismiss, study=study)
@@ -113,13 +123,6 @@ class WebPopups:
         from agent.service.setup_ipc import valid_web_reply
         window = self.foreground()
         reply = self.read() if window else None
-        if quota and reply == {"quota": True, "recent": True}:
-            # Give Windows DNS Client time to deliver the matching browser event.
-            if self.cancel.wait(1.15):
-                return None
-            late = self.read()
-            if late is not None:
-                reply = late
         if quota and valid_web_reply(reply) and reply.get("quota") and reply.get("recent"):
             return window, None, tuple(reply.get("domains", ()))
         if not quota and valid_web_reply(reply) and "notice" in reply:
@@ -138,7 +141,7 @@ class WebPopups:
         self.cancel, self.submitted = Event(), False
         self.expires = now + 30
         self.notice = result[1]
-        card = WEB_CARD
+        card = LOADING_CARD
         if self.notice:
             card = Card("shield", "Trang web này đã bị chặn",
                         "Nếu em nghĩ trang web này bị chặn nhầm,\n"
