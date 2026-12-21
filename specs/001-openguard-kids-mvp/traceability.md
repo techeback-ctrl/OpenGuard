@@ -10,6 +10,8 @@
 
 **21/12/2026 · T055/T063, T061/T069.** FR/AC-010, 043 · [Đồng hồ theo thiết bị](../../docs/evidence/README.md#dashboard-countdown). Kiểm thử Chrome qua HTTPS cục bộ với heartbeat giả lập. Chưa nghiệm thu Windows thật.
 
+**21/12/2026 · T055/T063, T061/T069 · FR/AC-010, 043.** [Nhóm máy thu gọn và đồng hồ từng máy](../../server/static/family.js) → [kiểm thử tương tác và tín hiệu](../../tests/integration/test_family_overview.py) → [biên bản](../../docs/evidence/parent-dashboard-integration/README.md#compact-family).
+
 **21/12/2026 · T071/T078, T073/T080, T086.** FR/AC-002, 026, 027 · [Nguồn ứng dụng, DNS, đồng bộ và hai bảng Top 10](../../docs/evidence/windows-report-events.md). Chỉ xác minh trong lab với phiên giả lập và tiến trình Windows thật.
 
 **21/12/2026 · T031/T037, T033/T039, T034/T040, T035/T041, T086.** FR/AC-014, 016, 017, 018. [Đếm thời gian Windows khi mất mẫu, khóa máy và mở lại](../../docs/evidence/windows-stable-quota.md). Chưa nghiệm thu phiên Windows thật trên máy ghép nối.

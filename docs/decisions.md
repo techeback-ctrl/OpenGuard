@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Thu gọn danh sách máy trên Tổng quan
+
+Chủ dự án yêu cầu mặc định thu gọn thiết bị của từng trẻ, hiển thị số máy trực tuyến và ngoại tuyến, cho xem thời gian còn lại của từng máy khi mở nhóm. Phạm vi lần này là merge vào main, chưa triển khai Railway. Giữ nguyên nguồn thời gian của Agent và cách Server xác định máy trực tuyến.
+
 ### 21/12/2026 · Tổng quan gia đình và cập nhật tại chỗ
 
 Chủ dự án chọn danh sách theo từng trẻ, hiển thị các máy ngay bên dưới, bỏ hai ô chọn trên trang đầu và xử lý tình trạng tải lại định kỳ. Cho phép merge vào main và triển khai lên openguardkids.eback.vn sau kiểm thử. Chi tiết vẫn gắn với từng máy. Giữ nguyên cách tính giờ của Agent, quyền theo hồ sơ, các điều kiện ẩn dữ liệu khi đổi phiên và giới hạn lưu trữ.
