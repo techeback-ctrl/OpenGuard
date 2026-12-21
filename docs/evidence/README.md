@@ -513,3 +513,9 @@ RED: choose-app returned HTTP 404. GREEN: 2 HTTPS cases passed, including a devi
     python -B -m pytest -p no:cacheprovider -q tests/integration/test_appeal_picker.py tests/integration/test_application_picker.py tests/integration/test_requests.py tests/integration/test_audit.py tests/integration/test_audit_pagination.py tests/integration/test_dashboard_policy.py tests/integration/test_policy_push.py --tb=line --disable-warnings -rs -k 'not test_parent_can_choose_app_by_display_name and not test_parent_can_edit_saved_app_rules_without_technical_fields'
 
 52 passed, 1 skipped (Windows lab pipe), 2 browser examples deselected, 6 pytest cleanup warnings. AST size checks within 500/40. Native app picker, browser E2E and independent acceptance not run. No CI, deployment or gate changes.
+
+## T054/T062 FR-003 AC-003 Request study exceptions from quota popups
+
+2026-12-21T15:29:24.4382407+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base fc5233f062191c9634c93c13c4ca1ea9b05187c4
+RED 4 failures (missing actions and old labels). GREEN 49 passed. pytest tests/unit/test_web_popup.py tests/unit/test_web_signal.py tests/unit/test_application_popup.py --tb=line tests/unit/test_app_appeal.py. App name or explicitly entered registered domain uses the existing mistaken_block approval. No automatic URL collection. No local grant.
+Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.

@@ -26,7 +26,7 @@ def test_guard_distinguishes_time_and_app_events():
 def test_three_app_cards_and_schedule():
     from agent.tray.popup_model import app_card, format_schedule
     quota = app_card("quota_exhausted", APP)
-    assert "Roblox" in quota.body and quota.action == "Xin thêm 15 phút"
+    assert "Roblox" in quota.body and quota.action == "Xin thêm giờ"
     assert app_card("app_rule", "Zalo.exe").action == "Báo chặn nhầm"
     assert app_card("schedule", APP).action == "Xem lịch sử dụng"
     assert app_card("manual", APP) is None
@@ -138,3 +138,23 @@ def test_closed_popup_cannot_prevent_remaining_status_cleanup():
     assert ui.closed and ui.inactive and ui.generation == 5
     ui.block_notice.dispose.assert_called_once()
     ui.popups.close.assert_called_once()
+
+
+def test_quota_study_only_requests_named_app(monkeypatch):
+    from agent.tray.app_popup import ApplicationPopups
+    dialog, client = Mock(), Mock()
+    monkeypatch.setattr("agent.tray.popup_view.PopupView", dialog)
+    client.list.return_value = dict(status="online", requests=[])
+    client.submit.side_effect = lambda data: dict(status="accepted", request=data)
+    ui = ApplicationPopups(None, lambda: client, None)
+    try:
+        ui.update(LIMIT, ("quota_exhausted", APP))
+        client.submit.assert_not_called()
+        dialog.call_args.kwargs["study"]()
+        ui.start()
+        ui.future.result(timeout=2)
+        client.submit.assert_called_once()
+        data = client.submit.call_args.args[0]
+        assert data["kind"] == "mistaken_block" and data["subject"] == APP.lower()
+    finally:
+        ui.close()

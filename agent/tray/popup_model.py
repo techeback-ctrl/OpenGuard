@@ -25,7 +25,7 @@ def app_card(reason, name):
     if reason == "quota_exhausted":
         return Card("clock", "Đã hết giờ sử dụng hôm nay",
                     f"Em chưa thể sử dụng {app} lúc này.\n"
-                    "Em vẫn có thể vào các trang học tập được phép.", "Xin thêm 15 phút")
+                    "Em có thể xin thêm giờ hoặc xin dùng để học.", "Xin thêm giờ", app)
     if reason == "app_rule":
         return Card("shield", "Ứng dụng này đã bị bố mẹ chặn",
                     "Nếu em nghĩ ứng dụng này bị chặn nhầm,\n"

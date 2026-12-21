@@ -10,7 +10,7 @@ from agent.tray.web_foreground import current_window, foreground_browser
 
 WEB_CARD = Card("clock", "Đã hết giờ sử dụng hôm nay",
                 "Trang web này tạm thời bị giới hạn.\n"
-                "Em vẫn có thể vào các trang học tập được phép.", "Xin thêm 15 phút")
+                "Em có thể xin thêm giờ hoặc xin dùng để học.", "Xin thêm giờ")
 
 
 def eligible(model, view):
@@ -87,9 +87,10 @@ class WebPopups:
             card = Card("shield", "Trang web này đã bị chặn",
                         "Nếu em nghĩ trang web này bị chặn nhầm,\n"
                         "hãy gửi yêu cầu để bố mẹ xem xét nhé.", "Báo chặn nhầm", self.notice["subject"])
-        self.dialog = PopupView(self.parent, card, self.start, self.dismiss)
+        study = None if self.notice else lambda domain: self.start(domain)
+        self.dialog = PopupView(self.parent, card, self.start, self.dismiss, study=study)
 
-    def start(self):
+    def start(self, domain=None):
         if not self.dialog or self.submitted or self.clock() >= self.expires:
             return
         cancel, expires, notice = self.cancel, self.expires, self.notice
@@ -109,6 +110,9 @@ class WebPopups:
             def authorized():
                 return current() and (self.read(wait=True) or {}).get("quota") is True and current()
 
+            if domain is not None:
+                from agent.tray.app_appeal import submit_report
+                return submit_report(client, "domain", domain, authorized)
             return request_time(client, authorized)
 
         self.submitted = True

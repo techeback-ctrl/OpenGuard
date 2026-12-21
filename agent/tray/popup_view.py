@@ -13,8 +13,8 @@ def rounded(canvas, w, h, r, fill, outline):
     return canvas.create_polygon(points, smooth=True, splinesteps=16, fill=fill, outline=outline)
 
 
-def button(parent, label, command, px, primary=False):
-    w, h = px(213 if primary else 153), px(46)
+def button(parent, label, command, px, primary=False, width=None):
+    w, h = px(width or (213 if primary else 153)), px(46)
     canvas = tk.Canvas(parent, width=w, height=h, bg=BG, bd=0, takefocus=True, cursor="hand2",
                        highlightthickness=2, highlightbackground=BG, highlightcolor=INK)
     color = TEAL if primary else "white"
@@ -31,7 +31,7 @@ def button(parent, label, command, px, primary=False):
 
 
 class PopupView:
-    def __init__(self, parent, card, action, dismiss):
+    def __init__(self, parent, card, action, dismiss, *, study=None):
         self.window = win = tk.Toplevel(parent, bg=BG)
         win.withdraw()
         try:
@@ -43,6 +43,7 @@ class PopupView:
             scale = min(win.winfo_fpixels("1i")/96, win.winfo_screenheight()/555,
                         win.winfo_screenwidth()/505)
             self.px = lambda n: max(1, round(n * scale))
+            self.study = study
             self.layout(card, action, dismiss)
             self.center()
             win.deiconify()
@@ -75,8 +76,42 @@ class PopupView:
         self.body = self.text(content, card.body, 17, pady=9)
         footer = tk.Frame(frame, bg=BG)
         footer.pack(pady=(px(13), px(20)))
-        self.primary = button(footer, card.action, action, px, True)
-        self.done = button(footer, "Đã hiểu", dismiss, px)
+        self.actions(footer, card, action, dismiss)
+
+    def actions(self, footer, card, action, dismiss):
+        px = self.px
+        self.footer = footer
+        self.primary = button(footer, card.action, action, px, True, 142 if self.study else None)
+        if self.study:
+            button(footer, "Xin dùng để học", lambda: self.confirm(card, action, dismiss), px, width=172)
+        self.done = button(footer, "Đã hiểu", dismiss, px, width=94 if self.study else None)
+
+    def confirm(self, card, action, dismiss):
+        from shared.request_domains import normalize_input, registrable_domain
+        for widget in self.footer.winfo_children():
+            widget.destroy()
+        subject = card.subtitle or "trang web này"
+        self.body.configure(text=f"Nếu bố mẹ đồng ý, em được dùng {subject} kể cả khi hết giờ, "
+                                 "cho đến khi bố mẹ đổi quy tắc.")
+        if not card.subtitle:
+            self.text(self.content, "Nhập tên miền, ví dụ chatgpt.com", 16)
+            entry = ttk.Entry(self.content, width=35)
+            entry.pack()
+            entry.focus_set()
+
+        def send():
+            if card.subtitle:
+                return self.study()
+            name = normalize_input(entry.get())
+            if not name or registrable_domain(name) != name:
+                self.body.configure(text="Chỉ nhập tên miền chính, không nhập đường dẫn hoặc tên miền phụ.")
+                return
+            entry.configure(state="disabled")
+            self.study(name)
+
+        self.primary = button(self.footer, "Gửi yêu cầu", send, self.px, True)
+        self.done = button(self.footer, "Đóng", dismiss, self.px)
+        self.center()
 
     def text(self, parent, text, size, weight="normal", pady=0):
         label = tk.Label(parent, bg=BG, fg=INK, text=text, wraplength=self.px(444),
@@ -111,7 +146,9 @@ class PopupView:
         win.geometry(f"{w}x{h}+{(win.winfo_screenwidth()-w)//2}+{max(0,(win.winfo_screenheight()-h)//2)}")
 
     def feedback(self, message, schedule=False):
-        self.primary.pack_forget()
+        for widget in self.footer.winfo_children():
+            if widget is not self.done:
+                widget.pack_forget()
         if schedule:
             for widget in self.content.winfo_children():
                 widget.destroy()
