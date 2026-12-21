@@ -208,3 +208,11 @@ def test_real_session_authorizes_owned_policy_command_and_report(lab,endpoint,tm
     assert request(endpoint,"/auth/logout",method="POST",cookies=cookies,form={"csrf":csrf})[0]==303
     assert post(endpoint,path(device),draft(1),headers)[0]==403
     assert post(endpoint,"/commands",payload(device),headers)[0]==403
+
+
+def test_historical_admin_cannot_create_profiles(lab, endpoint):
+    from uuid import uuid4
+
+    token = "admin-session"
+    form = {"csrf": lab[1].csrf(token), "alias": "Mây", "creation_id": str(uuid4()), "age_band": "6-11"}
+    assert request(endpoint, "/parent/children", method="POST", cookies={"session": token}, form=form)[0] == 403

@@ -10,6 +10,7 @@ from server.auth_forms import CHALLENGE_SECONDS,new_challenge,read_form,same_ori
 from server.enrollment_api import reply
 from server.report_ui import HEADERS,safe
 from server.report_views import ROOT,esc
+from server.workspace import icon
 from server.session import SESSION_SECONDS,revoke_parent_session
 
 COOKIE = {"secure":True,"httponly":True,"samesite":"lax","path":"/"}
@@ -18,7 +19,7 @@ COOKIE = {"secure":True,"httponly":True,"samesite":"lax","path":"/"}
 def login_page(auth,status=200,message=""):
     challenge,csrf = new_challenge(auth)
     template = Template((ROOT/"templates"/"login.html").read_text(encoding="utf-8"))
-    response = HTMLResponse(template.substitute(csrf=esc(csrf),message=esc(message)),
+    response = HTMLResponse(template.substitute(csrf=esc(csrf), message=esc(message), shield=icon("brand")),
                             status_code=status,headers={**HEADERS,"Referrer-Policy":"same-origin"})
     response.set_cookie("ogk_login",challenge,max_age=CHALLENGE_SECONDS,
                         secure=True,httponly=True,samesite="lax",path="/auth/login")

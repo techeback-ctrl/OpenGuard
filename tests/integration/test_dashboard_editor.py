@@ -22,3 +22,19 @@ def test_policy_editor_route_and_scope(lab,endpoint):
         assert read_page(endpoint,route,session)[0]==403
     assert read_page(endpoint,"/ui/parent/devices/foreign/policy")[0]==403
     assert read_page(endpoint,"/ui/dashboard-assets/policy_editor.js")[0]==200
+
+
+def test_policy_history_is_read_only_and_bound_to_device(lab, endpoint):
+    device = enrolled(lab, endpoint)
+    child_session(lab, device)
+    route = "/ui" + path(device) + "/history/1"
+    assert publish(lab, endpoint, device, draft())[0] == 201
+    updated = dict(draft(1), quota={"weekday_sec": 2700, "weekend_sec": 3600})
+    assert publish(lab, endpoint, device, updated)[0] == 201
+    code, headers, body = read_page(endpoint, route)
+    assert code == 200 and headers["cache-control"] == "no-store"
+    assert 'data-policy-version="2"' in body
+    assert "30 phút" in body and "45 phút" in body
+    assert device["access_token"] not in body and SESSION not in body
+    assert read_page(endpoint, route, CHILD_SESSION)[0] == 403
+    assert read_page(endpoint, "/ui/parent/devices/foreign/policy/history/1")[0] == 403

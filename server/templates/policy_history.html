@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch sử chính sách | OpenGuard Kids</title>
+<link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
+<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
+<script defer src="/ui/assets/audit.js"></script></head>
+<body class="parent-workspace">$rail
+<header class="workspace-bar"><a href="/ui/parent#overview/$device">← Tổng quan thiết bị</a><span>Phụ huynh</span></header>
+<main>
+  <nav class="workspace-tabs" aria-label="Chính sách">
+    <a class="workspace-button" href="$editor">Cài đặt</a>
+    <a class="workspace-button" href="$editor#schedule">Lịch tuần</a>
+    <span class="workspace-button" aria-current="page">Lịch sử</span>
+  </nav>
+  <h1>Lịch sử chính sách</h1>
+  <p class="identifier">Thiết bị $device</p>
+  <p id="audit-notice" class="muted" role="status">Các thay đổi của phụ huynh trong 90 ngày gần nhất.</p>
+  <div id="audit-content" data-expiry-ms="$expiry_ms">
+    <div class="history-layout">
+      <nav class="panel version-picker" aria-label="Phiên bản chính sách">
+        <h2>Phiên bản đã xuất bản</h2>
+        <div data-policy-versions>$choices</div>
+        <div class="toolbar"><a href="$newest">Mới nhất</a>$pages</div>
+      </nav>
+      <div>$entries</div>
+    </div>
+  </div>
+</main></body></html>

@@ -88,6 +88,7 @@ def test_parent_report_page(lab, endpoint, device, tmp_path):
     assert metric(body,"dns-count",2) and metric(body,"blocked-app-count",1)
     assert metric(body,"blocked-domain-count",1)
     assert "notepad.exe" in body and "school.test" in body and "game.exe" in body
+    assert 'data-web-row data-allowed="2" data-blocked="1"' in body
     assert 'id="expiry"' in body and 'id="countdown"' in body
     assert 'name="confirmation"' in body and 'required' in body
     assert device["access_token"] not in body and SESSION not in body

@@ -29,13 +29,30 @@ def register_profiles(app, service):
         if not valid_session_csrf(service.enrollment, session, form["csrf"]):
             return reply(status=403)
         status = await run_in_threadpool(service.create, session, form, request.client.host)
-        if status == 303:
-            return RedirectResponse("/ui/parent", status_code=303, headers=HEADERS)
-        if status not in ERRORS:
-            return reply(status=status)
-        html = ('<!doctype html><html lang="vi"><meta charset="utf-8">'
-                '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<title>Chưa tạo được hồ sơ</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">'
-                f'<main><h1>Chưa tạo được hồ sơ</h1><p>{ERRORS[status]}</p>'
-                '<a href="/ui/parent">Quay lại trang quản lý</a></main></html>')
-        return HTMLResponse(html, status_code=status, headers=HEADERS)
+        return profile_response(status, "/ui/parent")
+
+    @app.post("/parent/children/{child_id}/rename")
+    async def rename(request: Request, child_id: str):
+        if not same_origin(request):
+            return reply(status=403)
+        form = await read_form(request, {"csrf", "alias"})
+        if form is None:
+            return reply(status=400)
+        session = request.cookies.get("session")
+        if not valid_session_csrf(service.enrollment, session, form["csrf"]):
+            return reply(status=403)
+        status = await run_in_threadpool(service.rename, session, child_id, form["alias"])
+        return profile_response(status, "/ui/parent#profiles")
+
+
+def profile_response(status, location):
+    if status == 303:
+        return RedirectResponse(location, status_code=303, headers=HEADERS)
+    if status not in ERRORS:
+        return reply(status=status)
+    html = ('<!doctype html><html lang="vi"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<title>Chưa lưu được hồ sơ</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">'
+            f'<main><h1>Chưa lưu được hồ sơ</h1><p>{ERRORS[status]}</p>'
+            '<a href="/ui/parent#profiles">Quay lại danh sách hồ sơ</a></main></html>')
+    return HTMLResponse(html, status_code=status, headers=HEADERS)

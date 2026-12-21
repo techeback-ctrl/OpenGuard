@@ -9,6 +9,7 @@ from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.db import connect
 from server.nt6_catalog import latest_catalog
+from server.policy_changes import changes
 from server.device_auth import managed_target
 from shared.policy import valid_id,validate_policy
 from shared.policy_crypto import seal_json
@@ -30,6 +31,16 @@ def draft_value(device,child,version,data):
 def public_policy(value,device,version):
     return {"device_id":device,"version":version,
             "policy":None if value is None else {k:value[k] for k in EDIT|{"policy_id","safety_constraints"}}}
+
+
+def validated_base(device, data):
+    if not isinstance(data, dict) or set(data) != DRAFT or not valid_id(device):
+        raise ValueError("invalid draft fields")
+    expected = data["expected_version"]
+    if type(expected) is not int or not 0 <= expected < 2**63 - 1:
+        raise ValueError("invalid expected revision")
+    validate_policy(draft_value(device, "validation", expected + 1, data))
+    return expected
 
 
 class ParentPolicies:
@@ -71,14 +82,9 @@ class ParentPolicies:
         if not isinstance(csrf,str) or not csrf.isascii() or not hmac.compare_digest(
                 self.enrollment.csrf(session),csrf):
             return 403,None
-        if not isinstance(data,dict) or set(data)!=DRAFT or not valid_id(device):
-            return 400,None
-        expected = data["expected_version"]
-        if type(expected) is not int or not 0<=expected<2**63-1:
-            return 400,None
         try:
             source = str(ip_address(source))
-            validate_policy(draft_value(device,"validation",expected+1,data))
+            expected = validated_base(device, data)
         except (ValueError,TypeError,KeyError,RecursionError):
             return 400,None
         try:
@@ -94,6 +100,20 @@ class ParentPolicies:
                 return self._write(db,parent,child,device,version,data,source,now)
         except (ValueError,TypeError,KeyError,sqlite3.Error):
             return 503,None
+
+    def preview(self, session, device, data):
+        try:
+            expected = validated_base(device, data)
+        except (ValueError, TypeError, KeyError, RecursionError):
+            return 400, None
+        code, model = self.read(session, device)
+        if code != 200:
+            return code, None
+        if model["version"] != expected:
+            return 409, None
+        base = model["policy"]
+        value = {**data, "safety_constraints": base["safety_constraints"] if base else {}}
+        return 200, {"base": expected, "changes": changes(base, value)}
 
     def _write(self,db,parent,child,device,version,data,source,now):
         old = self.policies.read_revision(db,device,child,version)

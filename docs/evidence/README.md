@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## T061/T069, T073/T080 và T077/T084 · Bảng quản lý của phụ huynh
+
+[Kiểm thử giao diện phụ huynh](parent-dashboard-integration/README.md#bảng-quản-lý-của-phụ-huynh) bao gồm luồng đổi hồ sơ, lịch 7 × 48, so sánh chính sách trước và sau khi xuất bản, cùng báo cáo tên miền được phép và bị chặn.
+
 ## T045/T050/T086 · Tuyến DNS theo vòng đời Core
 
 [Biên bản kiểm tra DNS Windows](windows-dns-continuity.md) ghi lại cách tách định tuyến khỏi ghép nối, phiên Windows và bộ đếm. Cần kiểm chứng NRPT trên bản cài mới.

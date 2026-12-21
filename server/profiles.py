@@ -11,7 +11,7 @@ from server.audit_store import append_audit
 from server.commands import parent_identity
 from server.db import connect
 from shared.commands import valid_command_id
-from shared.policy import canonical
+from shared.policy import canonical, valid_id
 from shared.policy_crypto import seal_json
 
 
@@ -56,6 +56,33 @@ class Profiles:
                 binding = canonical([parent, form["creation_id"]]).decode("ascii")
                 child = self.enrollment.keyed(b"profile-create-v1", binding).hex()[:32]
                 return self._store(db, parent, child, alias, form["age_band"], source, stamp)
+        except (sqlite3.Error, ValueError):
+            return 503
+
+    def rename(self, session, child, alias):
+        alias = normalized_alias(alias)
+        if alias is None or not valid_id(child):
+            return 400
+        try:
+            with closing(connect(self.enrollment.path)) as db:
+                db.execute("BEGIN IMMEDIATE")
+                parent = parent_identity(db, session, self.enrollment.clock())
+                if parent is None:
+                    return 403
+                row = db.execute("SELECT display_alias FROM child WHERE id=? AND parent_id=?",
+                                 (child, parent)).fetchone()
+                if row is None:
+                    return 403
+                fields = self.enrollment.fields
+                try:
+                    current = fields.open_alias(child, parent, row[0])
+                except ValueError:
+                    current = None
+                if current != alias:
+                    db.execute("UPDATE child SET display_alias=? WHERE id=? AND parent_id=?",
+                               (fields.seal_alias(child, parent, alias), child, parent))
+                db.commit()
+                return 303
         except (sqlite3.Error, ValueError):
             return 503
 

@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Điều khiển từ xa | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
+<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
 <script defer src="/ui/dashboard-assets/command_dashboard.js"></script></head>
-<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
+<body class="parent-workspace">$rail<header class="workspace-bar"><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
 <main id="command-dashboard" data-device="$device" data-csrf="$csrf">
-<nav><a href="/ui/parent">Quay về thiết bị</a></nav><p class="eyebrow">ĐIỀU KHIỂN TỪ XA</p><h1>Gửi lệnh tới thiết bị</h1>
+<nav><a href="/ui/parent#overview/$device">Quay về thiết bị</a></nav><p class="eyebrow">ĐIỀU KHIỂN TỪ XA</p><h1>Gửi lệnh tới thiết bị</h1>
 <p class="identifier">$device</p><p>Máy chủ ghi nhận lệnh trước khi thiết bị phản hồi. Phản hồi của ứng dụng chưa xác nhận Windows đã áp dụng giới hạn.</p>
 <p id="command-notice" role="status" aria-live="polite">Đang lấy trạng thái từ máy chủ...</p>
 <section class="panel"><h2>Lệnh khẩn</h2>

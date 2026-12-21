@@ -3,6 +3,7 @@ from string import Template
 from uuid import uuid4
 from datetime import timezone
 
+from server.workspace import rail
 from server.report_views import ROOT,esc,date_time
 from shared.requests import UNVERIFIED_GRANT, EXTRA_CTA, DOMAIN_CTA, MAX_PAGE
 
@@ -56,7 +57,7 @@ def parent_actions(row,csrf):
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
-    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem chính sách và mã SHA-256 của quy tắc ứng dụng</a></p>' if row["kind"]=="mistaken_block" else ""
+    link = f'<p><a href="/ui/parent/devices/{esc(row["device_id"])}/policy">Xem quy tắc trong chính sách thiết bị</a></p>' if row["kind"]=="mistaken_block" else ""
     return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 
@@ -97,6 +98,8 @@ def render(model,role,csrf,message=""):
     warning=history_links(model,role)
     notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if parent else ""
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
+        workspace_class="parent-workspace" if parent else "", rail=rail("requests") if parent else "",
+        workspace_css='<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">' if parent else "",
         notifications=notices, parent_csrf=esc(csrf) if parent else "",
         title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,
         rows=rows,warning=warning,updated=esc(date_time(model["server_time_utc"],timezone.utc)),message=esc(message),

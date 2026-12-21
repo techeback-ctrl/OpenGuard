@@ -5,32 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$page_title | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/assets/reports.css">
+$workspace_css
 <script src="/ui/assets/$script" defer></script>
+<script src="/ui/assets/report_web.js" defer></script>
 </head>
-<body>
+<body class="$workspace_class">$rail
 <header class="topbar"><a class="brand" href="$home">OpenGuard Kids</a><span class="role">$role</span></header>
 <main>
 <section class="intro">
-<div class="report-heading"><p class="eyebrow">BÁO CÁO HOẠT ĐỘNG</p><h1>$page_title</h1><p>$description</p>$all_devices</div>
+<div class="report-heading"><p class="eyebrow">BÁO CÁO HOẠT ĐỘNG</p><h1>$page_title</h1><div data-report-scope><p>$description</p>$all_devices</div></div>
 <nav aria-label="$nav_label" class="tabs"$nav_data>$tabs$request_link</nav>
 </section>
 <p id="report-tab-status" class="notice" role="status" hidden></p>
 <section data-report-view aria-label="Nội dung báo cáo">
-<p id="notice" role="status" aria-live="polite" class="notice">Dữ liệu đã đồng bộ · $freshness</p>
+<p id="notice" role="status" aria-live="polite" class="notice">Báo cáo lập lúc $freshness · Chỉ gồm dữ liệu đã đồng bộ</p>
 <div id="report-content">
 <section class="metrics" aria-label="Chỉ số chính">
 <article><p>Thời gian dùng ứng dụng</p><strong id="app-duration" data-value="$app_seconds">$app_duration</strong><small>$duration_note</small></article>
-<article><p>Truy vấn DNS</p><strong id="dns-count" data-value="$dns_count">$dns_count</strong><small>Không phải lượt truy cập website</small></article>
+<article><p>Truy vấn DNS được phép</p><strong id="dns-count" data-value="$dns_count">$dns_count</strong><small>Không phải lượt truy cập website</small></article>
 <article><p>Lần chặn ứng dụng</p><strong id="blocked-app-count" data-value="$blocked_app_count">$blocked_app_count</strong><small>Tính cả lần mở lại bị chặn.</small></article>
 <article><p>Lần chặn tên miền</p><strong id="blocked-domain-count" data-value="$blocked_domain_count">$blocked_domain_count</strong><small>Số truy vấn DNS bị chặn.</small></article>
 </section>
-<section class="panel"><h2>Hoạt động theo ngày</h2><p class="muted">Thời gian sử dụng và số truy vấn có thang đo riêng.</p>$daily</section>
-<div class="two-col">
-<section class="panel"><h2>Top 10 ứng dụng</h2>$apps</section>
-<section class="panel"><h2>Top 10 tên miền</h2>$domains</section>
-<section class="panel"><h2>Ứng dụng bị chặn</h2>$blocked_apps</section>
-<section class="panel"><h2>Tên miền bị chặn</h2>$blocked_domains</section>
+<div class="tabs report-sections" role="group" aria-label="Nội dung báo cáo">
+  <button type="button" data-section="web" aria-pressed="true">Trang web</button>
+  <button type="button" data-section="apps" aria-pressed="false">Ứng dụng</button>
 </div>
+<section class="panel" id="web" aria-labelledby="web-title">
+  <h2 id="web-title">Trang web</h2>
+  <p class="muted">Top 10 tên miền theo số truy vấn được phép và top 10 theo số lần bị chặn. Số lượt tính theo truy vấn DNS quan sát được.</p>
+  <div class="tabs web-filters" role="group" aria-label="Lọc theo kết quả DNS">
+    <button type="button" data-web-filter="all" aria-pressed="true">Tất cả</button>
+    <button type="button" data-web-filter="allowed" aria-pressed="false">Được phép</button>
+    <button type="button" data-web-filter="blocked" aria-pressed="false">Bị chặn</button>
+  </div>
+  $web
+  <p class="muted" data-web-empty role="status"$web_empty>Chưa có tên miền phù hợp.</p>
+</section>
+<div class="two-col" id="apps">
+<section class="panel" data-top-apps><h2>Top 10 ứng dụng</h2>$apps</section>
+<section class="panel"><h2>Ứng dụng bị chặn</h2>$blocked_apps</section>
+</div>
+<section class="panel"><h2>Hoạt động theo ngày</h2><p class="muted">Thời gian sử dụng và số truy vấn có thang đo riêng.</p>$daily</section>
 <section class="panel retention"><div><p class="eyebrow">QUYỀN RIÊNG TƯ</p><h2>Lưu trữ tối đa 90 ngày</h2><p>Thời hạn tính từ lúc sự kiện phát sinh, không tính lại khi đồng bộ.</p></div><div><p>Dữ liệu tiếp theo hết hạn</p>$expiry<p>Còn lại: <output id="countdown" data-seconds="$remaining">$countdown</output></p></div></section>
 </div>
 $parent_controls

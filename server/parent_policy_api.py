@@ -4,12 +4,15 @@ from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 from string import Template
 from server.app_picker import register_app_picker
+from server.auth_forms import same_origin
+from server.auth_ui import valid_session_csrf
 from server.policy_channel import register_policy_channel
 from server.report_views import ROOT,esc
 
 from server.device_api import read_object
 from server.enrollment_api import reply
 from server.report_ui import safe,HEADERS
+from server.workspace import rail
 from shared.nt6 import REVIEWED_HOSTS
 
 
@@ -47,6 +50,20 @@ def register_parent_policy(app,editor):
             signals.publish(device_id)
         return reply(value,code)
 
+    register_editor_pages(app, editor)
+
+
+def register_editor_pages(app, editor):
+    @app.post("/ui/parent/devices/{device_id}/policy/preview")
+    async def preview(request: Request, device_id: str):
+        session = request.cookies.get("session")
+        tokens = request.headers.getlist("x-csrf-token")
+        if not same_origin(request) or len(tokens) != 1 or not valid_session_csrf(editor.enrollment, session, tokens[0]):
+            return reply(status=403)
+        data = await read_object(request, limit=120000)
+        code, value = await run_in_threadpool(editor.preview, session, device_id, data)
+        return reply(value, code)
+
     @app.get("/ui/parent/devices/{device_id}/policy")
     async def page(request: Request,device_id: str):
         if not safe(request):
@@ -59,6 +76,10 @@ def register_parent_policy(app,editor):
         notices = ""
         if getattr(app.state, "child_requests_enabled", False):
             notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
+        history = (f'<a class="workspace-button" href="/ui/parent/devices/{esc(device_id)}/policy/history/1">Lịch sử</a>'
+                   if getattr(app.state, "audit_enabled", False) else "")
         rendered = html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
-                                   nt6_items=built_in_nt6_items(), notifications=notices)
+                                   nt6_items=built_in_nt6_items(), notifications=notices, history=history,
+                                   rail=rail("policy", device=device_id, requests=bool(notices),
+                                             reports=hasattr(app.state, "child_web")))
         return HTMLResponse(rendered, headers=HEADERS)

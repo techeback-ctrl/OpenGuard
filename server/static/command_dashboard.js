@@ -59,6 +59,7 @@
       if(epoch===generation){notice.textContent="Chưa xác minh được kết quả. Chỉ thử lại cùng mã lệnh; không tạo lệnh trùng.";retry.hidden=false;}
     }finally{busy=false;if(epoch===generation)refresh();}
   }
+  if (["#lock", "#add15"].includes(location.hash)) form.elements.kind.value = location.hash.slice(1);
   form.addEventListener("submit",event=>{
     event.preventDefault();
     if(!authorized||busy||pending||!form.checkValidity())return;

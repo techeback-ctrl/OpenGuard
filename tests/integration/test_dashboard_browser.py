@@ -37,11 +37,11 @@ def test_mobile_policy_editor_publish(lab,endpoint,tmp_path):
         visit(browser,origin+"/ui"+path(device),"document.querySelector('#policy-fields') && !document.querySelector('#policy-fields').disabled")
         assert browser.value("document.querySelectorAll('[data-slot]').length")==336
         assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
-        browser.value("document.querySelector('#weekday').value='1800';document.querySelector('#weekend').value='3600'")
+        browser.value("document.querySelector('#weekday').value='30';document.querySelector('#weekend').value='60'")
         browser.value("document.querySelector('[data-slot=\"0\"]').checked=false")
         browser.value("document.querySelector('#add-domain').click()")
         browser.value("document.querySelector('[name=domain]').value='game.test';document.querySelector('[name=domain-action]').value='block'")
-        browser.value("document.querySelector('#confirm-policy').click();document.querySelector('#publish-policy').click()")
+        browser.publish_reviewed()
         browser.wait("document.querySelector('#policy-status').dataset.version==='1'")
         browser.wait("document.querySelector('#policy-delivery').dataset.state==='offline'")
         verify_policy_receipt(browser, endpoint, device, tmp_path)

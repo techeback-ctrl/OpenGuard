@@ -181,10 +181,9 @@ def test_parent_can_choose_app_by_display_name(lab, endpoint, tmp_path, syntheti
         assert browser.value("!document.querySelector('#apps input, #apps details')")
         assert browser.value("!document.querySelector('#apps').innerText.includes('sample.exe')")
         assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
-        browser.value("document.querySelector('#weekday').value = 1800;"
-                      "document.querySelector('#weekend').value = 3600;"
-                      "document.querySelector('#confirm-policy').click();"
-                      "document.querySelector('#publish-policy').click()")
+        browser.value("document.querySelector('#weekday').value = 30;"
+                      "document.querySelector('#weekend').value = 60;")
+        browser.publish_reviewed()
         browser.wait("document.querySelector('#policy-status').dataset.version === '1'")
         assert view(endpoint, device)[1]["policy"]["app_rules"] == [{**identity, "action": "block"}]
 
@@ -202,9 +201,8 @@ def test_parent_can_edit_saved_app_rules_without_technical_fields(lab, endpoint,
             "game", "notes"]
         assert browser.value("!document.querySelector('#apps input, #apps details')")
         browser.value("document.querySelectorAll('#apps [name=app-action]')[0].value = 'allow';"
-                      "document.querySelectorAll('#apps [data-remove]')[1].click();"
-                      "document.querySelector('#confirm-policy').click();"
-                      "document.querySelector('#publish-policy').click()")
+                      "document.querySelectorAll('#apps [data-remove]')[1].click();")
+        browser.publish_reviewed()
         browser.wait("document.querySelector('#policy-status').dataset.version==='2'")
         current = view(endpoint, device)[1]["policy"]
         assert current["app_rules"] == [{**legacy, "action": "allow"}]

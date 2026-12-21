@@ -5,6 +5,7 @@ from string import Template
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from server.workspace import rail
 from shared.reporting import from_us
 
 ROOT = Path(__file__).parent
@@ -112,12 +113,44 @@ def report_scope(data, parent):
                 "Em đang xem hoạt động trên tất cả các máy. Dữ liệu chưa gửi sẽ được cập nhật sau.", "")
     child, device = data["child_id"], data["device_id"]
     base = parent_report_base(child, device)
+    scope = data.get("browser_scope", {})
+    alias = esc(scope.get("alias") or ("Hồ sơ " + child))
+    title = "Báo cáo của trẻ" if device is None else "Báo cáo thiết bị"
     if device is None:
-        return base, "Báo cáo của trẻ", "Hồ sơ " + esc(child), ""
+        return base, title, alias + " · Tất cả thiết bị", device_scope_picker(data)
     total = parent_report_base(child) + "/" + data["period"]
     link = f'<a class="all-devices" href="{esc(total)}">Xem tất cả thiết bị</a>'
-    description = f'Máy <bdi>{esc(device)}</bdi><br>Hồ sơ <bdi>{esc(child)}</bdi>'
-    return base, "Báo cáo thiết bị", description, link
+    description = f'{alias} · <bdi>{esc(device)}</bdi>'
+    return base, title, description, device_scope_picker(data) + link
+
+
+def device_scope_picker(data):
+    scope = data.get("browser_scope", {})
+    devices = scope.get("devices", [])
+    if not devices:
+        return ""
+    total = parent_report_base(data["child_id"])
+    items = [(None, "Tất cả thiết bị")] + [(device, f"Windows · {device}") for device in devices]
+    options = []
+    for device, label in items:
+        base = total if device is None else parent_report_base(data["child_id"], device)
+        selected = " selected" if device == data["device_id"] else ""
+        options.append(f'<option value="{esc(base)}/"{selected}>{esc(label)}</option>')
+    return '<label class="report-device">Thiết bị<select data-report-device>' + "".join(options) + "</select></label>"
+
+
+def web_table(rows, zone):
+    body = []
+    for row in rows:
+        allowed, blocked = row["allowed"], row["blocked"]
+        element = (f'<tr data-web-row data-allowed="{allowed}" data-blocked="{blocked}">'
+                   f'<th scope="row"><bdi>{esc(row["subject"])}</bdi>'
+                   f'<small>{esc(date_time(row["last_seen"], zone))}</small></th>'
+                   f'<td class="web-allowed">{allowed}</td><td class="web-blocked">{blocked}</td></tr>')
+        body.append(element)
+    return ('<table class="web-table"><thead><tr><th scope="col">Tên miền · lần ghi nhận cuối</th>'
+            '<th scope="col">Được phép</th><th scope="col">Bị chặn</th></tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table>')
 
 
 def related_links(data, parent, requests_enabled, audit_enabled):
@@ -141,7 +174,10 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False, audit_enable
     total = data["device_id"] is None
     path = base + "/" + data["period"]
     remaining = data["remaining_seconds"]
-    values = {"request_link": related_links(data, parent, requests_enabled, audit_enabled),
+    values = {"rail": rail("reports", device=data["device_id"], report=path,
+                          requests=requests_enabled, policy=audit_enabled) if parent else "",
+              "workspace_class": "parent-workspace report-page" if parent else "",
+              "request_link": related_links(data, parent, requests_enabled, audit_enabled),
               "home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",
               "script": "report_tabs.js" if parent else "reports.js",
               "nav_label": "Chế độ báo cáo" if parent else "Kỳ báo cáo",
@@ -154,9 +190,10 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False, audit_enable
               "dns_count": data["domain_query_count"], "blocked_app_count": data["blocked_app_count"],
               "blocked_domain_count": data["blocked_domain_count"], "daily": daily_chart(data["days"]),
               "apps": table(data["top_apps"],"duration_sec","Thời lượng",activity_duration),
-              "domains": table(data["top_domains"],"query_count","Số truy vấn DNS"),
+              "workspace_css": '<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">' if parent else "",
+              "web": web_table(data.get("web_rows", []), zone),
+              "web_empty": "" if not data.get("web_rows") else " hidden",
               "blocked_apps": table(data["blocked_apps"],"blocked_count","Số lần chặn"),
-              "blocked_domains": table(data["blocked_domains"],"blocked_count","Số lần chặn"),
               "expiry": expiry_markup(data["next_expiry_utc"],zone), "remaining": "" if remaining is None else remaining,
               "countdown": countdown(remaining), "parent_controls": controls(data,csrf,path,zone) if parent and total else "",
               "scope": "Tất cả thiết bị của trẻ" if total else "Chỉ thiết bị đã chọn", "timezone": esc(data["timezone"])}

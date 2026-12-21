@@ -146,3 +146,10 @@ class Browser:
     def mobile(self):
         self.call("Emulation.setDeviceMetricsOverride",width=390,height=844,
                   deviceScaleFactor=1,mobile=True)
+
+    def publish_reviewed(self):
+        self.value("document.querySelector('#preview-policy').click()")
+        self.wait("document.querySelector('#policy-review').open")
+        assert self.value("document.querySelectorAll('#draft-diff tr').length > 0")
+        assert self.value("!document.querySelector('#confirm-form').checkValidity()")
+        self.value("document.querySelector('#confirm-policy').click();document.querySelector('#publish-policy').click()")

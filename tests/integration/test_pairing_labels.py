@@ -130,3 +130,17 @@ def test_full_identifier_visible_at_narrow_and_desktop_widths(dashboard):
         assert browser.value("document.activeElement.id==='pair-consent'")
         browser.value("document.querySelector('#pair-close').click()")
         assert browser.value("!document.querySelector('#pair-target').textContent")
+
+
+def test_rename_from_profile_list_preserves_selected_identity(dashboard):
+    browser, _, ident, _ = dashboard
+    card = "document.querySelector('[data-dashboard-child=" + json.dumps(ident) + "]')"
+    browser.value(card + ".querySelector('.rename summary').click()")
+    browser.value(card + ".querySelector('.rename [name=alias]').value='Trăng Non'")
+    browser.value(card + ".querySelector('.rename button').click()")
+    browser.wait("location.hash==='#profiles' && document.querySelector('#dashboard')?.dataset.pairReady==='true'")
+    assert browser.value(card + ".querySelector('h2').textContent") == "Trăng Non"
+    browser.value(card + ".querySelector('[data-open-child]').click()")
+    browser.wait("document.querySelector('#workspace-title').textContent.includes('Trăng Non')")
+    assert browser.value("document.querySelector('#child-select').value") == ident
+    assert browser.value("document.documentElement.scrollWidth <= innerWidth+1")

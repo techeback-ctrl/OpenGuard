@@ -5,7 +5,7 @@
   const notice = document.getElementById("report-tab-status");
   const footer = document.getElementById("report-footer");
   const reportFooter = footer.textContent;
-  const allDevices = document.querySelector(".all-devices");
+  const scope = document.querySelector("[data-report-scope]");
   const tabs = new Map(Array.from(nav.querySelectorAll("[data-report-tab]"),
     link => [link.dataset.reportTab, link]));
   const fetchOptions = {mode: "same-origin", credentials: "same-origin", cache: "no-store"};
@@ -43,9 +43,12 @@
       else link.removeAttribute("aria-current");
     }
     panel.setAttribute("aria-label", tabs.get(tab).textContent);
+    const reportLink = document.querySelector('[data-work-link="reports"]');
+    if (reportLink) reportLink.href = location.pathname;
+    const allDevices = scope.querySelector(".all-devices");
     if (allDevices) allDevices.setAttribute("href", allDevices.pathname.replace(/\/(day|week)$/, "/" + period()));
-    const scope = {requests: "Yêu cầu trên các thiết bị phụ huynh quản lý", audit: "Lịch sử của hồ sơ"};
-    footer.textContent = scope[tab] ? "OpenGuard Kids · " + scope[tab] : reportFooter;
+    const labels = {requests: "Yêu cầu trên các thiết bị phụ huynh quản lý", audit: "Lịch sử của hồ sơ"};
+    footer.textContent = labels[tab] ? "OpenGuard Kids · " + labels[tab] : reportFooter;
   }
 
   function message(text) {
@@ -112,7 +115,10 @@
       refreshTimer = setTimeout(refresh, 1000);
       return;
     }
+    const context = content.ownerDocument.querySelector("[data-report-scope]");
+    if (context && !scope.contains(document.activeElement)) scope.replaceChildren(...context.children);
     panel.replaceChildren(...content.children);
+    panel.dispatchEvent(new Event("report-loaded"));
     dirty = false;
     loadedAt = performance.now();
     message("");
@@ -134,7 +140,10 @@
       const content = await readView(response);
       if (controller === attempt) show(content);
     } catch {
-      if (controller === attempt) message("Chưa tải được nội dung. Chọn lại tab để thử lại.");
+      if (controller === attempt) {
+        scope.replaceChildren();
+        message("Chưa tải được nội dung. Chọn lại tab để thử lại.");
+      }
     } finally {
       if (controller === attempt) controller = null;
     }
@@ -246,6 +255,7 @@
   }
 
   function suspend(text) {
+    scope.replaceChildren();
     if (deletionFeedback) hideActivity(text);
     else clear(text);
   }

@@ -30,16 +30,26 @@ def top(values, field):
             for subject, count in sorted(values.items(), key=lambda pair: (-pair[1], pair[0]))[:10]]
 
 
-def aggregate(records, days, zone):
+def web_rows(domains, blocked, seen):
+    names = {row["subject"] for row in top(domains, "count") + top(blocked, "count")}
+    return [{"subject": name, "allowed": domains.get(name, 0), "blocked": blocked.get(name, 0),
+             "last_seen": seen[name]}
+            for name in sorted(names, key=lambda name: (-(domains.get(name, 0) + blocked.get(name, 0)), name))]
+
+
+def aggregate(records, days, zone, *, include_web=False):
     daily = {day: {"date": day, "app_duration_sec": 0, "domain_query_count": 0,
                    "blocked_count": 0} for day in days}
     apps, domains, blocked_apps, blocked_domains = [defaultdict(int) for _ in range(4)]
+    seen = {}
     count = 0
     for event in records:
         count += 1
         day = from_us(event["ts"], zone).date().isoformat()
         group = daily[day]
         kind, subject = event["type"], event["subject"]
+        if include_web and kind in ("domain_query", "blocked_domain"):
+            seen[subject] = max(seen.get(subject, 0), event["ts"])
         if kind == "app_stop":
             duration = event["duration_sec"]
             apps[subject] += duration
@@ -50,9 +60,12 @@ def aggregate(records, days, zone):
         elif kind in ("blocked_app", "blocked_domain"):
             (blocked_apps if kind == "blocked_app" else blocked_domains)[subject] += 1
             group["blocked_count"] += 1
-    return {"event_count": count, "app_duration_sec": sum(apps.values()),
+    report = {"event_count": count, "app_duration_sec": sum(apps.values()),
             "domain_query_count": sum(domains.values()), "blocked_app_count": sum(blocked_apps.values()),
             "blocked_domain_count": sum(blocked_domains.values()), "days": list(daily.values()),
             "top_apps": top(apps, "duration_sec"), "top_domains": top(domains, "query_count"),
             "blocked_apps": top(blocked_apps, "blocked_count"),
             "blocked_domains": top(blocked_domains, "blocked_count")}
+    if include_web:
+        report["web_rows"] = web_rows(domains, blocked_domains, seen)
+    return report

@@ -15,6 +15,7 @@
   if (profileDialog) {
     const addProfile = document.getElementById("add-profile");
     const profileForm = profileDialog.querySelector("form");
+    profileForm.addEventListener("submit", () => { profileForm.action = "/parent/children#profiles"; });
     addProfile.addEventListener("click", () => {
       if (ready && !root.hidden && !profileDialog.open) profileDialog.showModal();
     });

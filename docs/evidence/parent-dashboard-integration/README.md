@@ -2,6 +2,30 @@
 
 Baseline 03d6cd0 (465 Linux / 269 Windows / 5 SCM PASS). Hosted network closure committed [1d7156c](https://github.com/techeback-ctrl/OpenGuard/commit/1d7156c16b237356686b8c97105309dc11915768); Windows client acceptance moved to [T086/T087](../final-product-acceptance.md), not waived.
 
+## Bảng quản lý của phụ huynh
+
+Ngày 21/12/2026, nhánh `codex/parent-dashboard`, baseline `3e08e7235abbf9ccba1f56f36ffcefc45aaffd22`. Phạm vi P4 và P5 gồm T011/T022, T037/T038, T054/T062, T061/T069, T073/T080 và T077/T084. Đối chiếu FR/AC-003, 014, 015, 027, 034, 041 và 043.
+
+- Tổng quan ưu tiên yêu cầu cần phản hồi của hồ sơ đang chọn. Hoạt động và chính sách theo thiết bị. Hạn mức đã xuất bản và trạng thái xác nhận tách riêng. Máy chủ chưa có số phút còn lại để hiển thị.
+- Biệt danh cập nhật trong trường đã mã hóa của hồ sơ thuộc phụ huynh. Không sao chép biệt danh vào nhật ký. Giữ cấu trúc phản hồi JSON cho Agent và bảy trường ActivityEvent.
+- Ma trận lịch có 336 ô, 30 phút mỗi ô theo giờ Việt Nam. Bản xem trước chỉ đọc. Bước xuất bản kiểm tra lại phiên bản. Lịch sử theo máy lấy các thay đổi chính sách do phụ huynh thực hiện còn trong thời hạn 90 ngày. Chỉ phiên bản có biên nhận phù hợp mới hiện xác nhận từ thiết bị.
+- Bảng web gộp top 10 tên miền theo truy vấn được phép và top 10 theo số truy vấn bị chặn, dùng số đếm đầy đủ của cả hai nhóm. Cột thời gian là lần ghi nhận gần nhất trong kỳ. DNS có thể phát sinh từ ứng dụng chạy nền.
+
+### Kiểm thử cục bộ
+
+Máy macOS 26.6 arm64, Python 3.15.2, Chrome 159.0.8154.108, SQLite và HTTPS/WSS loopback với tài khoản, thiết bị và bản ghi giả lập. Không dùng dữ liệu trẻ thật.
+
+1. RED ghi nhận ba thiếu sót ở đường dẫn đổi tên, lịch sử theo thiết bị và bảng đếm tên miền hai chiều. Các ca tương ứng ở [ownership](../../../tests/integration/test_ownership.py), [policy editor](../../../tests/integration/test_dashboard_editor.py) và [report UI](../../../tests/integration/test_report_ui.py).
+2. Khi chạy thử, phát hiện hộp so sánh bị xóa nếu mở lại quá nhanh, liên kết báo cáo không cập nhật khi chuyển kỳ và fixture cũ cố đổi vai trò bất biến. Đã sửa vòng đời hộp thoại, liên kết báo cáo và kiểm tra riêng tài khoản admin lịch sử. Lượt kiểm thử chạy trong lúc cập nhật mẫu đăng nhập dùng phiên bản Python cũ nên thiếu biến `shield`. Đã chạy lại trong tiến trình mới với cùng một bộ tệp.
+3. GREEN và hồi quy đạt **198 ca**, **1 ca bỏ qua** trong 147,75 giây. Ca `test_oversized_history_through_windows_pipe` cần phòng lab Windows được phép. [Luồng mới](../../../tests/integration/test_parent_workspace.py) kiểm tra đổi trẻ, lọc tên miền, xem và hủy bản nháp, xác nhận xuất bản, chọn phiên bản, từ chối CSRF sai và xung đột phiên bản. Đã kiểm tra bố cục 320, 390, 1.024 và 1.366 px. Kiểm tra cú pháp JavaScript và `git diff --check` đạt.
+4. SHA-256 của bản tóm tắt pytest là `9a5877c61c737b8d103cd1c2b4caa71d93f685b338d0f82431ae33eac4e4f2ed`. Kết quả chỉ áp dụng cho phạm vi kiểm thử cục bộ. Nghiệm thu độc lập, Windows native và các gate còn mở giữ nguyên.
+
+Lệnh kiểm thử trên zsh với Chrome có trong PATH
+
+```sh
+python -m pytest -q -p no:cacheprovider -rs --tb=short tests/integration/test_{dashboard,dashboard_browser,dashboard_live,dashboard_editor,dashboard_policy,dashboard_reports,dashboard_commands,dashboard_session,report_ui,report_parity,reports,report_browser,device_report_tabs,parent_auth,parent_auth_browser,ownership,audit,audit_browser,audit_pagination,requests,requests_browser,requests_auth_browser,policy_push,request_activity,request_recovery,pairing_labels,device_revocation,application_picker,parent_workspace,enrollment,cloud_edge}.py tests/unit/test_reporting.py
+```
+
 ## Làm mới nền và thông báo yêu cầu
 
 **20/12/2026 · Lab cục bộ.** T054/T062 và T061/T069, FR/AC-003 và 043. Baseline `2a0ebea`. Chạy HTTPS loopback, SQLite và Chromium 159 trên macOS 26.6 arm64 với dữ liệu tổng hợp.

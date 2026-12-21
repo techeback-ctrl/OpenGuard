@@ -1,6 +1,7 @@
 """M12: start with an empty Server, never seed child, device or session rows."""
 import json
 import os
+import sqlite3
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -117,6 +118,23 @@ def test_profile_rejects_forgery_and_invalid_fields(lab, endpoint):
     assert submit(endpoint, cookies, form)[0] == 403
 
 
+def test_profile_rename_uses_only_owned_child(lab, endpoint):
+    cookies, form = account(lab, endpoint)
+    assert submit(endpoint, cookies, form)[0] == 303
+    child, = inventory(endpoint, cookies)
+    route = "/parent/children/" + child["child_id"] + "/rename"
+    changed = {"csrf": form["csrf"], "alias": "Mây Trắng"}
+    other, other_form = account(lab, endpoint, identifier="other-family")
+    assert request(endpoint, route, method="POST", cookies=other,
+                   form={**changed, "csrf": other_form["csrf"]})[0] == 403
+    assert request(endpoint, route, method="POST", cookies=cookies, form=changed, origin=False)[0] == 403
+    assert request(endpoint, route, method="POST", cookies=cookies, form=changed)[0] == 303
+    assert inventory(endpoint, cookies) == [child]
+    page = request(endpoint, "/ui/parent", cookies=cookies)[2]
+    assert "Mây Trắng" in page and ALIAS not in page
+    assert "Mây Trắng" not in request(endpoint, "/ui/parent", cookies=other)[2]
+
+
 def test_multiple_children_repeat_conflict_and_isolation(lab, endpoint):
     cookies, form = account(lab, endpoint)
     with ThreadPoolExecutor(2) as pool:
@@ -149,7 +167,9 @@ def test_profile_and_audit_commit_together(lab, endpoint):
     assert inventory(endpoint, cookies) == []
     with closing(connect(lab[0])) as db:
         db.execute("DROP TRIGGER abort_audit")
-        db.execute("UPDATE parent SET role='admin'")
+        with pytest.raises(sqlite3.IntegrityError, match="role is immutable"):
+            db.execute("UPDATE parent SET role='admin'")
+        db.execute("UPDATE session SET revoked_at=0")
     assert submit(endpoint, cookies, form)[0] == 403
     with closing(connect(lab[0])) as db:
         assert db.execute("SELECT count(*) FROM child").fetchone() == (0,)
