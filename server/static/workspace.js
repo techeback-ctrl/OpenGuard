@@ -65,7 +65,7 @@ function links(card, device) {
     if (dest) link.href = dest;
     else link.removeAttribute("href");
   }
-  if (rail("policy")) rail("policy").href = policy || "#policy";
+  if (rail("policy")) rail("policy").href = "/ui/parent/policies/family";
   if (rail("reports")) rail("reports").href = "#reports";
   byId("today-policy").hidden = !policy;
   for (const panel of all(root, "[data-report-box]")) panel.hidden = !reports;
@@ -79,7 +79,8 @@ function pageHeader(scope, area) {
   const titles = {profiles: "Hồ sơ trẻ", policy: "Chính sách", reports: "Báo cáo", overview: "Tổng quan gia đình"};
   if (!reporting) {
     byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
-    byId("workspace-subtitle").textContent = area === "policy" ? "Chọn máy để xem và chỉnh sửa chính sách." : date + " · giờ Việt Nam";
+    byId("workspace-subtitle").textContent = area === "policy" ?
+      "Quản lý quy tắc chung và ngoại lệ cho từng trẻ." : date + " · giờ Việt Nam";
   }
   byId("workspace-subtitle").hidden = listing;
   byId("profile-counts").hidden = !listing;

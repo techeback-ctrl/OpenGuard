@@ -1,3 +1,4 @@
+import {scopeInfo, annotate} from "/ui/dashboard-assets/policy_layers.js";
 import {weekEditor} from "/ui/dashboard-assets/week.js";
 import {configurePanels, reviewDialog} from "/ui/dashboard-assets/policy_review.js";
 import {ApplicationPicker} from "/ui/dashboard-assets/policy_apps.js";
@@ -11,13 +12,14 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
   const form = document.getElementById("policy-form");
   const fields = document.getElementById("policy-fields");
   const status = document.getElementById("policy-status");
-  const route = "/parent/devices/"+encodeURIComponent(root.dataset.device)+"/policy";
+  const route = "/parent/policies/" + encodeURIComponent(root.dataset.target);
+  let modelData, reset = false;
   const byId = id => document.getElementById(id);
-  const delivery = new PolicyDelivery(route, byId("policy-delivery"));
+  const delivery = new PolicyDelivery("", byId("policy-delivery"));
   let version = null, busy = false, generation = 0;
   const preferredLabels = new Map();
   const appIdentities = new WeakMap();
-  const picker = new ApplicationPicker(root, route.replace(/\/policy$/, "/app-picker"), addApplication);
+  const picker = new ApplicationPicker(root, "", addApplication);
   const week = weekEditor(byId("schedule"));
   const review = reviewDialog(body => submit(body, true));
   const draftState = byId("draft-state");
@@ -36,6 +38,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     byId("extra-seconds").hidden = !extras;
   }
   function edited() {
+    reset = false;
     draftState.textContent = "Bản nháp chưa xuất bản";
     review.clear();
   }
@@ -56,6 +59,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
       row.querySelector("[name=subdomains]").checked=value.include_subdomains!==false;
     }
     row.querySelector("[data-remove]").addEventListener("click",() => {row.remove(); edited();});
+    if (modelData?.family && modelData.target !== "family") annotate(row, modelData.family, kind, value);
     target.append(row);
     return row;
   }
@@ -87,13 +91,16 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     }
   }
   function render(model) {
-    if(model.device_id!==root.dataset.device||!Number.isSafeInteger(model.version))throw new Error("revision");
+    if (model.target !== root.dataset.target || !Number.isSafeInteger(model.version)) throw new Error("revision");
+    modelData = model;
+    reset = false;
+    scopeInfo(model, root.dataset.device, selectMachine, blockDefault);
     version=model.version;
     const policy=model.policy;
     renderNt6(policy?.safety_constraints?.nt6_catalog ?? model.nt6_catalog);
     loadLimits(policy);
     week.render(policy?policy.schedule:"1".repeat(336));
-    byId("no-receipt").hidden = !!version;
+
     draftState.textContent = version ? "Chưa có thay đổi · v" + version : "Thiết lập chính sách đầu tiên";
     byId("apps").replaceChildren(); byId("domains").replaceChildren();
     if(policy){
@@ -102,13 +109,48 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     }
     byId("confirm-policy").checked=false;
     fields.disabled=false;
-    status.dataset.version=String(version);
-    status.textContent=policy?"Đã xuất bản phiên bản "+version+".":"Chưa có chính sách. Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
-    delivery.watch(version);
+
+    status.textContent = version ? "Đã lưu phiên bản " + version + "." : policy
+      ? (model.source ? "Đang dùng bản gần nhất của trẻ." : "Đang theo chính sách chung.")
+      : "Nhập hạn mức và xác nhận lịch trước khi xuất bản.";
   }
+  function selectMachine(machine) {
+    picker.clear();
+    root.dataset.device = machine?.id || "";
+    const path = "/parent/devices/" + encodeURIComponent(root.dataset.device);
+    picker.route = path + "/app-picker";
+    delivery.route = path + "/policy/sync";
+    byId("no-receipt").hidden = !!machine?.version;
+    status.dataset.version = String(machine?.version ?? modelData.version);
+    delivery.watch(machine?.version || 0);
+  }
+  function blockDefault(rule) {
+    const input = [...byId("domains").querySelectorAll("[name=domain]")].find(i => i.value === rule.domain);
+    const row = input?.closest(".rule") || addRule("domain", {...rule, action:"block"});
+    if (!row) return message("Đã đủ 256 quy tắc tên miền.");
+    const action = row.querySelector("[name=domain-action]");
+    action.value = "block";
+    row.querySelector("[name=subdomains]").checked = rule.include_subdomains;
+    action.dispatchEvent(new Event("input", {bubbles:true}));
+    action.focus();
+  }
+  byId("inherit-all").onclick = () => {
+    if (busy || !modelData?.family) return;
+    const base = modelData.family;
+    loadLimits(base);
+    week.render(base.schedule);
+    byId("apps").replaceChildren();
+    byId("domains").replaceChildren();
+    base.app_rules.forEach(r => addRule("app", r));
+    base.domain_rules.forEach(r => addRule("domain", r));
+    edited();
+    reset = true;
+    byId("scope-differences").textContent = "Bản nháp đang dùng toàn bộ thiết lập của gia đình.";
+    draftState.textContent = "Xuất bản để dùng lại chính sách chung.";
+  };
   function draft() {
     const read=(row,name)=>row.querySelector("[name="+name+"]").value;
-    return {expected_version:version,
+    return {expected_version:version, stamp:modelData.stamp, reset,
       quota:{weekday_sec:quota("weekday"),weekend_sec:quota("weekend")},
       schedule:week.bits(),
       app_rules:[...byId("apps").children].map(row=>({...appIdentities.get(row),action:read(row,"app-action")})),
@@ -144,7 +186,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
     busy = fields.disabled = true;
     draftState.textContent = publish ? "Đang xuất bản…" : "Đang so sánh…";
     try {
-      const response = await fetch(publish ? route : "/ui" + route + "/preview", {
+      const response = await fetch(publish ? route : route + "/preview", {
         method: "POST", credentials: "same-origin", cache: "no-store", referrerPolicy: "strict-origin",
         headers: {"Content-Type": "application/json", "X-CSRF-Token": root.dataset.csrf}, body
       });
@@ -152,7 +194,7 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
       if (response.status === 409) return message("Phiên bản đã thay đổi. Tải lại trước khi chỉnh sửa.");
       if (response.status === 400) {
         fields.disabled = false;
-        draftState.textContent = "Cấu hình không hợp lệ. Kiểm tra hạn mức và quy tắc.";
+        draftState.textContent = "Kiểm tra hạn mức, quy tắc trùng và giới hạn 256 mục sau khi gộp.";
         return;
       }
       if (!response.ok) throw new Error("rejected");
@@ -198,6 +240,11 @@ import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
   window.addEventListener("pagehide",()=>{
     pauseEditor();
     preferredLabels.clear();
+    modelData = null;
+    for (const id of ["scope-title","scope-note","migration-note","scope-differences","review-scope"])
+      byId(id).textContent = "";
+    byId("policy-machine").replaceChildren();
+    byId("profile-target").replaceChildren();
     form.reset();
     renderNt6(null);
     for (const id of ["apps","domains","schedule"]) byId(id).replaceChildren();

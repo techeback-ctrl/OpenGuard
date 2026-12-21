@@ -1,5 +1,4 @@
 """Shared navigation for authenticated parent pages. No persisted browser selection."""
-from html import escape
 
 ICONS = {
     "brand": "M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M8 12l3 3 5-6",
@@ -23,8 +22,7 @@ def icon(name):
 
 def rail(active, *, device=None, policy=True, reports=True):
     home = "/ui/parent"
-    suffix = "/" + escape(device, quote=True) if device else ""
-    editor = f"{home}/devices{suffix}/policy" if device else home + "#profiles"
+    editor = home + "/policies/family"
     links = (("overview", "Tổng quan", home + "#overview"),
              ("profiles", "Hồ sơ trẻ", home + "#profiles"),
              ("policy", "Chính sách", editor if policy else None),

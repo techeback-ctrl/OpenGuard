@@ -272,3 +272,13 @@
 @media(forced-colors:active){
   .week-grid input[type=checkbox]{appearance:auto}
 }
+
+#policy-editor .layer-choice{border-top:4px solid #14776a}
+#policy-editor .layer-choice h2{margin-top:16px}
+#policy-editor .layer-choice [aria-current=page]{background:#126a60;color:white}
+#policy-editor :is(.layer-choice,.policy-state,.two)>*{min-width:0;overflow-wrap:anywhere}
+#policy-editor select{max-width:100%}
+#policy-editor .origin{grid-column:1/-1;font-size:.8rem;font-weight:650;color:#15685c}
+#policy-editor .origin.private{color:#874911}
+#builtin-list>div,#category-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+#builtin-list button{font-size:.8rem;min-height:34px}

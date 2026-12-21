@@ -180,7 +180,11 @@ class Requests:
             db.execute("UPDATE child_request SET safe_subject=? WHERE id=?", (sealed, row[0]))
         audit(db,self.key,self.enrollment.fields,row,parent,source,now,response)
         value=public_view(db,row_for(db,row[0]),self.key,now)
-        db.commit()
+        targets = ()
         if effect and effect["type"] == "policy" and self.editor.signals is not None:
-            self.editor.signals.publish(row[2])
+            layers = self.editor.layers
+            targets = layers.devices(db, parent, row[1], now) if layers.active(db, parent, row[1]) else (row[2],)
+        db.commit()
+        for target in targets:
+            self.editor.signals.publish(target)
         return 200,value
