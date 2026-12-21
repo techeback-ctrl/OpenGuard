@@ -1,5 +1,21 @@
 # Evidence ledger — OpenGuard Kids
 
+<a id="dashboard-countdown"></a>
+## 2026-12-21 · P4 · Đồng hồ theo thiết bị trên Dashboard
+
+T055/T063, T061/T069 · FR/AC-010, 043. Nhánh `codex/live-device-countdown` dựa trên `6e1153ab33e8d3e75ca20fceb9cb3d6332bb758e` của `codex/report-events`, ngay sau `61a3168`. Kiểm tra lúc 16:30 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, Chrome headless, dữ liệu giả lập và HTTPS/WSS loopback.
+
+- RED. [Năm ca ban đầu](../../tests/integration/test_dashboard_countdown.py) thất bại với số đứng yên, thiếu trạng thái tạm dừng, không về 0 và thiếu giới hạn hiển thị khi sang ngày hoặc ngoại tuyến.
+- GREEN. Tổng quan và danh sách hồ sơ ước tính bằng thời gian đơn điệu trên trình duyệt. Giữ nguyên nhịp Agent 60 giây và Dashboard 15 giây khi thẻ hiển thị. Tín hiệu mới thay thế số ước tính. Kiểm tra làm mới cùng tín hiệu, tải lại trang, nhịp trình duyệt bị trễ, số tăng sau khi được cấp thêm, dừng khi khóa hoặc nhàn rỗi, hai máy khác trạng thái, không có số dư và hết ngày UTC+7. Xem bố cục 390 và 1366 px với dữ liệu tổng hợp.
+- Ba nhóm trên 42 tệp riêng biệt dưới đây đạt 16, 129 và 258 ca. Tổng 403 đạt, 1 bỏ qua tại `test_windows_report_flow.py:167` vì cần lab Windows tương tác. Kiểm tra cú pháp hai tệp JavaScript và `git diff --check` đạt. Chưa nghiệm thu thiết bị Windows thực hay đánh giá độc lập.
+- Git blob của `devices.py`, `dashboard_views.py`, `dashboard_live.js`, `workspace.js`, `workspace.css`, `dashboard.html` lần lượt là `179dca8b`, `1a50b806`, `344a42d8`, `8d437bca`, `a9e23254`, `6f9bfc78`. Hai tệp kiểm thử đồng hồ và trang phụ huynh là `8506b474`, `66632bd9`.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard_countdown,parent_workspace,quota_live}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/integration/test_{dashboard,dashboard_browser,dashboard_live,dashboard_session,dashboard_commands,dashboard_policy,heartbeat,device_revocation,ownership,cloud_edge,parent_auth,parent_auth_browser,requests_browser,audit_browser,pairing_labels,pairing_identity,dashboard_editor}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs --show-capture=no tests/unit/test_{report_inputs,activity_generation,dns_activity_scope,event_outbox,managed_quota,native_quota,owned_app_activity,quota_engine,quota_refresh_outage,reporting,stable_quota,windows_resolution}.py tests/integration/test_{activity_sources,dns_service,report_browser,report_ui,reports,report_parity,dashboard_reports,device_report_tabs,dns_safesearch,windows_report_flow}.py
+```
+
 ## 2026-12-21 · P5 · Báo cáo ứng dụng, tên miền và Top 10
 
 T071/T078, T073/T080, T086 · FR/AC-002, 026, 027. [Kiểm thử từ Agent Windows qua HTTPS đến trang tổng quan và báo cáo Chrome](windows-report-events.md). Dùng tiến trình và kết nối thật trong lab với dữ liệu giả lập. Chưa nghiệm thu trên máy ghép nối thực tế.

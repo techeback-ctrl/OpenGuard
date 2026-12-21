@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> T055/T063, T061/T069 · 21/12/2026. [Ước tính thời gian còn lại trên Dashboard và đối chiếu với Agent](../../docs/evidence/README.md#dashboard-countdown). Giữ nguyên nhịp heartbeat và điều kiện nghiệm thu.
+
 > T071/T078, T073/T080, T086 · 21/12/2026. [Nối nguồn hoạt động Windows với báo cáo](../../docs/evidence/windows-report-events.md). Đã kiểm thử dữ liệu lab. Giữ trạng thái nghiệm thu, phụ thuộc và yêu cầu đánh giá độc lập.
 
 > T031/T037, T033/T039, T034/T040, T035/T041 và T086 · 21/12/2026. [Đồng hồ Windows, khóa máy và kiểm tra thời gian](../../docs/evidence/windows-stable-quota.md). Giữ các điều kiện nghiệm thu hiện hành.

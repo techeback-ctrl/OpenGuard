@@ -1,5 +1,9 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## 21/12/2026 · Đồng hồ trên Dashboard phụ huynh
+
+Với tín hiệu hợp lệ, Server giữ trong bộ nhớ số giây còn lại và một cờ cho biết Agent có đang tính thời gian hay không. Cờ này lấy từ trạng thái hiện có trong heartbeat. Chỉ trang của phụ huynh có quyền với thiết bị nhận các giá trị đó cùng thời điểm nhận tín hiệu và thời hạn hiển thị. Trình duyệt ước tính tại chỗ, dừng khi Agent báo nhàn rỗi hoặc khóa máy và bỏ số cũ khi mất hiệu lực, đến 00:00 giờ Việt Nam hoặc khi thiết bị ngoại tuyến. Không ghi lịch sử heartbeat, thêm trường vào ActivityEvent hoặc lưu số ước tính vào thiết bị. Quyết định hạn mức vẫn ở Agent.
+
 ## 21/12/2026 · Phạm vi đo hoạt động Windows cho báo cáo
 
 - Khi cửa sổ trạng thái hoặc biểu tượng hiển thị, phiên mở và chưa đủ 300 giây nhàn rỗi, Status UI có thể gửi thêm `foreground_pid` trong mẫu qua Named Pipe của phiên đã xác thực. Core kiểm tra SID, phiên, quyền và thời điểm tạo tiến trình. PID và đường dẫn chỉ dùng trong RAM. Tên tệp thực thi hợp lệ là nhãn báo cáo, không cấp quyền chặn hay miễn trừ ứng dụng. Không đọc tiêu đề, phím hoặc nội dung.
