@@ -5,6 +5,7 @@ from time import monotonic
 class WebSignal:
     def __init__(self, clock=monotonic):
         self.clock = clock
+        self.sites = ()
         self.latest = self.block = None
 
     def refused(self, state, name, reason):
@@ -25,7 +26,23 @@ class WebSignal:
         self.block = None
         self.latest = (state.version, self.clock())
 
+    def confirm(self, state, subject):
+        from shared.request_domains import registrable_domain
+        if not self.matches(state) or not subject or registrable_domain(subject) != subject:
+            return
+        rows = [row for row in self.sites if row[0] == state.version and row[2] != subject
+                and 0 <= self.clock() - row[1] < 3]
+        self.sites = ((state.version, self.clock(), subject), *rows[:2])
+
+    def choices(self, state):
+        if not self.matches(state):
+            self.sites = ()
+            return []
+        return [s for version, stamp, s in self.sites
+                if version == state.version and 0 <= self.clock() - stamp < 3]
+
     def clear(self):
+        self.sites = ()
         self.latest = self.block = None
 
     def matches(self, state):
@@ -48,4 +65,11 @@ def web_notice(dns, policy):
         return unavailable
     if not dns.healthy or not dns.route.ready:
         return unavailable
-    return {"quota": True, "recent": dns.proxy.web_signal.matches(state)}
+    signal = dns.proxy.web_signal
+    sites = signal.choices(state)
+    if policy() != state:
+        return unavailable
+    result = {"quota": True, "recent": signal.matches(state)}
+    if sites and result["recent"]:
+        result["domains"] = sites
+    return result

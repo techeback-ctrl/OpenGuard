@@ -289,17 +289,55 @@ def test_domain_popup(monkeypatch, case):
         ui.close()
 
 
-def test_web_study_requires_explicit_valid_domain(monkeypatch):
+def test_quota_study_sends_displayed_domain_without_typing(monkeypatch):
     ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org"])
     try:
         probe(ui)
-        request = dialog.call_args.kwargs["study"]
+        assert dialog.call_args.args[1].subtitle == "example.org"
         client.submit.assert_not_called()
-        request("example.org")
+        dialog.call_args.kwargs["study"]()
         ui.request.result(timeout=2)
         client.submit.assert_called_once()
         data = client.submit.call_args.args[0]
         assert data["subject_type"] == "domain" and data["subject"] == "example.org"
         assert data["kind"] == "mistaken_block"
+    finally:
+        ui.close()
+
+
+def test_no_manual_domain_or_guessed_site(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        assert dialog.call_args.kwargs["study"] is None
+        client.submit.assert_not_called()
+    finally:
+        ui.close()
+
+
+def test_two_sites_require_selection_from_verified_list(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org", "example.com"])
+    try:
+        probe(ui)
+        assert dialog.call_args.args[1].domains == ("example.org", "example.com")
+        send = dialog.call_args.kwargs["study"]
+        send("other.org")
+        client.submit.assert_not_called()
+        send("example.com")
+        ui.request.result(timeout=2)
+        assert client.submit.call_args.args[0]["subject"] == "example.com"
+    finally:
+        ui.close()
+
+
+def test_wait_for_delayed_dns_before_display(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.side_effect = [DENIED, dict(DENIED, domains=["example.org"])]
+    try:
+        probe(ui)
+        assert dialog.call_args.args[1].subtitle == "example.org"
+        client.submit.assert_not_called()
     finally:
         ui.close()
