@@ -53,12 +53,15 @@ class WebPopups:
         if self.closed:
             return
         scope = (model.get("device_id"), model.get("policy_version"), view.get("mode") == "restricted")
-        if (self.dialog and not app_open and ready(model) and self.scope == (*scope[:2], True)
-                and view.get("mode") == "safe_stop" and view.get("reason") in TRANSIENT
-                and not view.get("clock_anomaly")):
-            self._pause()
-            return
-        if app_open or not eligible(model, view) or (self.scope and self.scope != scope):
+        missing = scope[1] is None and model.get("heartbeat") == "online"
+        if (self.dialog and not app_open and ready(model) and self.scope[2]
+                and self.scope[0] == scope[0] and not view.get("clock_anomaly")
+                and (missing or self.scope[1] == scope[1])):
+            transient = view.get("mode") == "safe_stop" and view.get("reason") in TRANSIENT
+            if transient or (missing and scope[2] and eligible(model, view)):
+                self._pause()
+                return
+        if app_open or missing or not eligible(model, view) or (self.scope and self.scope != scope):
             self.scope = None
             if self.dialog or self.probe:
                 self.dismiss()
@@ -78,8 +81,8 @@ class WebPopups:
     def _pause(self):
         if self.paused:
             return
+        self.resume_named = self.named
         self.paused, self.named = True, False
-        self.late_until = 0
         self.probe = None
         self.cancel.set()
         self.dialog.replace(WEB_CARD, self.start, self.dismiss)
@@ -92,7 +95,15 @@ class WebPopups:
                 self.dialog.feedback(self.message)
             else:
                 self.cancel = Event()
-                self.retry()
+                if self.resume_named:
+                    self.retry()
+                elif now >= self.late_until:
+                    self.late_until = 0
+                    self.dialog.replace(WEB_CARD, self.start, self.dismiss, retry=self.retry)
+                else:
+                    self.waiting = now >= self.late_until - 7
+                    card = WAITING_CARD if self.waiting else LOADING_CARD
+                    self.dialog.replace(card, self.start, self.dismiss)
         if self.late_until and not self.submitted:
             self._lookup(now)
         elif self.probe:
