@@ -29,6 +29,65 @@ def add_sibling(lab):
                    ("sibling", "p1", bytes(29), lab[1].fields.seal_band("sibling", "lab"), "Asia/Ho_Chi_Minh"))
 
 
+def test_compact_overview_counts_and_independent_disclosure(page, lab, endpoint, device):
+    browser, origin = page
+    add_sibling(lab)
+    status, code = issue(lab, endpoint, "sibling")
+    assert status == 200
+    status, other = post(endpoint, "/enroll", {"pairing_code": code["pairing_code"], "device_fingerprint": "b"*64})
+    assert status == 200
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device SET last_seen=NULL WHERE device_id=?", (other["device_id"],))
+    confirm(lab, endpoint, device, 300, "idle")
+    visit(browser, origin+"/ui/parent#overview", "document.querySelector('#family-overview')?.offsetHeight")
+    assert browser.value("Array.from(document.querySelectorAll('[data-family-open]')).every(link=>!link.offsetHeight)")
+    assert browser.value("['total','online','offline'].map(id=>document.getElementById('family-'+id).innerText)") == ["2","1","1"]
+    browser.value("""
+        window.first=document.querySelector('[data-family-child="p1-child"]');
+        window.second=document.querySelector('[data-family-child=sibling]');
+        window.toggle=first.querySelector('[data-family-toggle]');
+        window.rows=document.getElementById(toggle.getAttribute('aria-controls'));
+        toggle.focus();
+    """)
+    assert browser.value("rows.hidden && first.contains(rows) && toggle.getAttribute('aria-expanded')==='false'")
+    assert "1 trực tuyến" in browser.value("first.innerText") and "1 ngoại tuyến" in browser.value("second.innerText")
+    assert browser.value("document.activeElement === toggle")
+    browser.call("Input.dispatchKeyEvent", type="keyDown", key="Enter", code="Enter", text="\r", windowsVirtualKeyCode=13)
+    browser.call("Input.dispatchKeyEvent", type="keyUp", key="Enter", code="Enter", windowsVirtualKeyCode=13)
+    browser.wait("rows.offsetHeight && toggle.getAttribute('aria-expanded')==='true'")
+    assert browser.value("!second.querySelector('[data-family-open]').offsetHeight")
+    browser.value("second.querySelector('[data-family-toggle]').click();toggle.click()")
+    assert browser.value("rows.hidden && second.querySelector('[data-family-open]').offsetHeight>0")
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device SET last_seen=? WHERE device_id=?", (lab[1].clock(), other["device_id"]))
+    browser.value("document.querySelector('#dashboard').dispatchEvent(new Event('dashboard-refresh'))")
+    browser.wait("document.querySelector('#family-online').innerText==='2'")
+    assert browser.value("rows.hidden && document.activeElement===toggle && document.querySelector('#family-offline').innerText==='0'")
+    assert browser.value("second.querySelector('[data-family-open]').offsetHeight && second.innerText.includes('1 trực tuyến')")
+
+
+def test_waiting_and_revoked_are_not_counted_as_offline(page, lab, endpoint, device):
+    browser, origin = page
+    assert issue(lab, endpoint)[0] == 200
+    with closing(connect(lab[0])) as db:
+        db.execute("UPDATE device SET status='revoked' WHERE device_id=?", (device["device_id"],))
+    visit(browser, origin+"/ui/parent", "document.querySelector('#dashboard')")
+    assert browser.value("document.querySelector('#family-offline')?.innerText") == "0"
+    assert browser.value("document.querySelector('#family-total').innerText") == "0"
+    assert browser.value("document.querySelector('#family-online').innerText") == "0"
+    assert "1 chờ ghép nối" in browser.value("document.querySelector('[data-family-child]').innerText")
+    browser.expand_family_devices()
+    assert browser.value("document.querySelector('[data-family-open]').hash==='#profiles'")
+    assert browser.value("document.querySelectorAll('[data-family-device]').length===1")
+    for section in ("reports", "policy"):
+        browser.value("location.hash='#" + section + "'")
+        browser.wait("document.querySelector('[data-work-link=" + section + "]').hasAttribute('aria-current')")
+        assert browser.value("!!document.querySelector('[data-family-open]').offsetHeight")
+    browser.value("location.hash='#overview'")
+    browser.wait("document.querySelector('[data-work-link=overview]').hasAttribute('aria-current')")
+    assert browser.value("!document.querySelector('[data-family-open]').offsetHeight")
+
+
 def test_whole_family_first_and_only_explicit_detail(page, lab, endpoint, device):
     browser, origin = page
     add_sibling(lab)
@@ -46,6 +105,8 @@ def test_whole_family_first_and_only_explicit_detail(page, lab, endpoint, device
     assert browser.value("!document.querySelector('#device-panel').offsetHeight && !document.querySelector('#today-web table')")
     assert browser.value("!performance.getEntriesByType('resource').some(r=>/\\/(reports|policy)\\//.test(r.name))")
     assert browser.value("document.querySelector('[data-family-child=sibling]').innerText.includes('Chưa có thiết bị')")
+    assert not browser.value("document.querySelector('[data-family-child=sibling] [data-family-toggle]').offsetHeight")
+    browser.expand_family_devices()
     check_rows(browser, device, other, data)
     browser.value("document.querySelector('[data-family-open]').click()")
     browser.wait("document.querySelector('#device-panel').offsetHeight")
@@ -63,7 +124,10 @@ def check_rows(browser, device, other, data):
     browser.wait(row + ".querySelector('[data-family-request]').offsetHeight")
     assert browser.value(row + ".querySelector('[data-family-request]').hash") == "#request-" + data["request_id"]
     assert browser.value("!" + sibling + ".querySelector('[data-family-request]').offsetHeight")
-    assert "8 phút" in browser.value(row + ".innerText")
+    assert "Còn 00:08:26" in browser.value(row + ".innerText")
+    assert "Tạm dừng" in browser.value(row + ".innerText")
+    assert "Chưa có tín hiệu" in browser.value(sibling + ".innerText")
+    assert "00:00:00" not in browser.value(sibling + ".innerText")
     assert browser.value(row + ".closest('[data-family-child]').querySelector('h2 a').pathname") == parent_path(device)
     assert browser.value("document.querySelector('#family-pending').innerText.includes('1 yêu cầu')")
     assert browser.value("!document.querySelector('[data-family-device] .machine-status.waiting')")
@@ -78,6 +142,7 @@ def test_live_rows_keep_focus_and_update_pending(page, lab, endpoint, device):
     assert create(lab, endpoint, data)[0] == 200
     visit(browser, origin+"/ui/parent", "document.querySelector('#dashboard')")
     assert browser.value("!!document.querySelector('[data-family-open]')")
+    browser.expand_family_devices()
     browser.wait("document.querySelector('[data-family-request]').offsetHeight")
     browser.value("window.row = document.querySelector('[data-family-open]'); row.focus()")
     assert decide(lab, endpoint, data["request_id"], "deny")[0] == 200
@@ -88,6 +153,31 @@ def test_live_rows_keep_focus_and_update_pending(page, lab, endpoint, device):
     assert browser.value("row.querySelector('.machine-status.online:not(.waiting)') !== null")
     browser.value("window.dispatchEvent(new Event('offline'))")
     assert browser.value("!document.querySelector('[data-family-child]')")
+
+
+def test_expanded_machine_clock_tracks_agent_and_pauses(page, lab, endpoint, device):
+    browser, origin = page
+    confirm(lab, endpoint, device, 3750)
+    visit(browser, origin+"/ui/parent", "document.querySelector('#dashboard')")
+    browser.expand_family_devices()
+    clock = "document.querySelector('.machine-time').innerText"
+    initial = browser.value(clock)
+    assert initial.startswith("Còn 01:02:")
+    browser.wait(clock + " !== " + json.dumps(initial))
+    assert browser.value(clock) < initial
+    browser.value("window.toggle=document.querySelector('[data-family-toggle]');toggle.click()")
+    confirm(lab, endpoint, device, 506, "locked")
+    browser.value("document.querySelector('#dashboard').dispatchEvent(new Event('dashboard-refresh'))")
+    browser.wait("document.querySelector('[data-device-balance]').dataset.seconds==='506'")
+    assert browser.value("!document.querySelector('.machine-time').offsetHeight")
+    browser.value("toggle.click()")
+    assert "Còn 00:08:26" in browser.value(clock) and "Tạm dừng" in browser.value(clock)
+    browser.value("window.elapsed=performance.now.bind(performance);performance.now=()=>elapsed()+3000;"
+                  "document.querySelector('#dashboard').dispatchEvent(new Event('dashboard-tick'))")
+    assert "Còn 00:08:26" in browser.value(clock)
+    browser.value("performance.now=()=>elapsed()+181000;"
+                  "document.querySelector('#dashboard').dispatchEvent(new Event('dashboard-tick'))")
+    assert browser.value(clock) == "Chờ xác nhận"
 
 
 def accelerate(browser):
@@ -195,6 +285,7 @@ def test_unchanged_device_activity_never_blanks_during_poll(page, lab, endpoint,
     result = wire(endpoint, tmp_path).request("/events", device["access_token"], batch([event(value,lab[1].clock())]))
     assert result["accepted_count"] == 1
     visit(browser, origin + "/ui/parent", "document.querySelector('#dashboard')")
+    browser.expand_family_devices()
     browser.value("document.querySelector('[data-family-open]').click()")
     browser.wait("document.querySelector('#today-web bdi')")
     browser.value("""

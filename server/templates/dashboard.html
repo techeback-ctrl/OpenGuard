@@ -37,21 +37,32 @@ $rail
       <b id="family-count"></b> trẻ</span>
     <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></svg>
-      <b id="family-online"></b> máy trực tuyến</span>
+      <b id="family-total"></b> thiết bị</span>
+    <span class="family-presence online"><b id="family-online"></b> trực tuyến</span>
+    <span class="family-presence"><b id="family-offline"></b> ngoại tuyến</span>
     <a id="family-pending" href="/ui/parent/requests" hidden>Yêu cầu của trẻ</a>
   </div>
   <div id="family-groups"></div>
   <p id="family-empty" class="panel" hidden>Chưa có hồ sơ trẻ. Hãy tạo hồ sơ để thêm thiết bị đầu tiên.</p>
-  <p class="muted" id="family-note">Thời gian còn lại tính riêng cho từng máy. Máy trực tuyến có thể đang tạm dừng tính giờ.</p>
+  <p class="muted" id="family-note">Thời gian còn lại được ước tính theo tín hiệu gần nhất của từng máy.</p>
 </section>
 <template id="family-group">
   <section class="panel family-group">
     <div class="family-heading">
       <span class="avatar" aria-hidden="true"></span>
-      <h2><a></a></h2><small></small>
+      <div class="family-title"><h2><a></a></h2><small></small></div>
+      <div class="family-stats" hidden>
+        <span class="family-presence online"></span>
+        <span class="family-presence offline"></span>
+        <span class="family-presence waiting" hidden></span>
+      </div>
       <a class="family-report" hidden>Báo cáo <span aria-hidden="true">↗</span></a>
+      <button type="button" class="secondary" data-family-toggle aria-expanded="false" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
     </div>
-    <div class="family-machines"></div>
+    <div class="family-machines" hidden></div>
     <a class="family-empty-row" href="#profiles" hidden>Chưa có thiết bị · Quản lý hồ sơ →</a>
   </section>
 </template>
@@ -63,7 +74,7 @@ $rail
           stroke-linecap="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></svg>
         <bdi></bdi>
       </span>
-      <span class="machine-status"></span><span class="machine-time"></span>
+      <span class="machine-status"></span><span class="machine-time"><span></span><small></small></span>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
     </a>

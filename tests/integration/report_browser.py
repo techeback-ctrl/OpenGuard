@@ -71,6 +71,11 @@ class Browser:
             raise ValueError("explicit loopback browser proxy port required")
         self.proxy_port = proxy_port
 
+    def expand_family_devices(self):
+        self.wait("document.querySelector('[data-family-toggle]:not([hidden])')?.offsetHeight")
+        self.value("document.querySelector('[data-family-toggle]:not([hidden])').click()")
+        self.wait("document.querySelector('[data-family-open]')?.offsetHeight")
+
     def name_device(self):
         from uuid import uuid4
 
