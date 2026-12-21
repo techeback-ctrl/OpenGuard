@@ -439,3 +439,23 @@ def test_domain_timeout_replaces_loading_once_without_dismissal(monkeypatch):
         client.submit.assert_not_called()
     finally:
         ui.close()
+
+@pytest.mark.parametrize("reason", ["observation_unavailable", "time_or_visibility_unavailable"])
+def test_transient_quota_sample_hides_site_without_closing(monkeypatch, reason):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        ui.read.return_value = dict(DENIED, domains=["example.org"])
+        probe(ui)
+        ui.update(MODEL, dict(mode="safe_stop", reason=reason))
+        dialog.return_value.close.assert_not_called()
+        assert ui.paused and not ui.named
+        ui.start()
+        assert ui.request is None
+        ui.update(MODEL, LIMIT)
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        assert ui.named
+        ui.update(MODEL, dict(mode="safe_stop", reason=reason, clock_anomaly=True))
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()

@@ -144,3 +144,32 @@ def test_late_delivery_preserves_original_event_timestamp(monkeypatch):
     pending.expire()
     pending.event(packet(), 100.1)
     assert signal.choices(STATE) == ["example.org"]
+
+
+def test_retry_can_match_after_previous_response_window(monkeypatch):
+    from agent.dns import browser_dns
+    now = [100.]
+    pending = browser_dns.BrowserQueries(lambda: now[0])
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **kw: "msedge.exe")
+    old, retry = Mock(), Mock()
+    pending.expect("private.example.org", 1, ("sid", 1), old, lambda: True)
+    now[0] += 2
+    pending.expect("private.example.org", 1, ("sid", 1), retry, lambda: True)
+    pending.event(packet(), 100.2)
+    old.assert_not_called()
+    retry.assert_not_called()
+    pending.event(packet(), 102.1)
+    retry.assert_called_once()
+
+
+def test_overlapping_replies_remain_ambiguous(monkeypatch):
+    from agent.dns import browser_dns
+    now = [100.]
+    pending = browser_dns.BrowserQueries(lambda: now[0])
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **kw: "msedge.exe")
+    publish = Mock()
+    for stamp in (100., 100.5):
+        now[0] = stamp
+        pending.expect("private.example.org", 1, ("sid", 1), publish, lambda: True)
+    pending.event(packet(), 100.51)
+    publish.assert_not_called()

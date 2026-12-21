@@ -701,3 +701,27 @@ Temporary test folder, local IPv4 localhost override in pytest process, OPENSSL_
     python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py tests/integration/test_windows_dns_continuity.py tests/integration/test_dns_service.py tests/integration/test_requests.py
 
 Native end-to-end attribution with new LocalSystem service and installation pending. T086 open.
+
+### T050/T062 · FR/AC-023 and FR/AC-003 · 2026-12-21 19:27 UTC+7
+
+Windows 11 build 22631, Standard User, base 625eb28, codex/child-dashboard.
+Read-only IPC, paired Service running and DNS routed. Local Tray web_popup.py
+blob f9b3ba4 (same as cd34183) has a 30 s dismissal and lacks the screenshot
+waiting text. Installed setup_ipc.py also differs from 625eb28. Core source inaccessible.
+Isolated headless Edge, unique synthetic subdomain of example.org, 55 web_notice polls
+at 200 ms plus IPC overhead. Recent flag at 0.73 s, absent at 4.66 s, present at 14.35 s.
+No example.org choice observed. The generic flag alone does not attribute any query.
+No user browsing data logged. Screenshot process and exact dismissal branch unverified.
+
+RED 3 failures in test_browser_dns and test_web_popup. A second lookup after 2 s
+discarded both responses despite disjoint valid timestamp windows. Two transient
+quota samples closed the dialog. GREEN 99 passed, then added overlapping response
+negative control. Expanded suite 173 passed and 1 missing OpenSSL executable.
+After adding the existing lab OpenSSL directory to process PATH, OPENSSL_CONF=NUL,
+174 passed, 0 skipped in 14.10 s. Command with a unique temporary basetemp:
+
+    python -B -m pytest -q --tb=line tests/unit/test_browser_dns.py tests/unit/test_web_popup.py tests/unit/test_popup_close.py tests/unit/test_web_signal.py tests/integration/test_web_popup_flow.py tests/unit/test_dns_activity_scope.py tests/unit/test_application_popup.py tests/unit/test_cloud_update.py tests/unit/test_cloud_setup.py tests/unit/test_app_notice_delivery.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py
+
+Transient pause removes site/actions. Clock anomaly and lost authority still invalidate.
+No change to browser ownership, IPC freshness, collection or authorization criteria.
+Updated LocalSystem + interactive browser acceptance and independent review pending.

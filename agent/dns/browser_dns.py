@@ -10,6 +10,8 @@ from shared.domain_categories import normalize
 
 
 DELIVERY_SECONDS = 10
+RESPONSE_SECONDS = 1
+CLOCK_SKEW = 0.02
 
 
 def unpack(data):
@@ -46,10 +48,11 @@ class BrowserQueries:
         key = self._key(name, kind)
         with self.lock:
             now = self.clock()
-            if key in self.entries:
-                # Multiple replies cannot identify a unique browser request.
+            previous = self.entries.get(key)
+            if previous and now - CLOCK_SKEW <= previous[0] + RESPONSE_SECONDS:
+                # Overlapping event windows cannot identify a unique browser request.
                 self.entries[key] = (now, None)
-            elif len(self.entries) < 256:
+            elif previous or len(self.entries) < 256:
                 self.entries[key] = (now, (identity, publish, ready))
 
     def event(self, data, when):
@@ -61,7 +64,7 @@ class BrowserQueries:
             key = self._key(name, kind)
             with self.lock:
                 row = self.entries.get(key)
-                if not row or not row[1] or not row[0] - 0.02 <= when <= row[0] + 1:
+                if not row or not row[1] or not row[0] - CLOCK_SKEW <= when <= row[0] + RESPONSE_SECONDS:
                     return
                 del self.entries[key]
             expected, publish, ready = row[1]

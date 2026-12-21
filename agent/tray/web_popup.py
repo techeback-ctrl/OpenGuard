@@ -5,6 +5,7 @@ from time import monotonic
 
 from agent.tray.popup_model import Card
 from agent.tray.requests import RESULTS
+from agent.tray.quota import TRANSIENT
 from agent.tray.time_request import request_time
 from agent.tray.web_foreground import current_window, foreground_browser
 
@@ -53,7 +54,8 @@ class WebPopups:
             return
         scope = (model.get("device_id"), model.get("policy_version"), view.get("mode") == "restricted")
         if (self.dialog and not app_open and ready(model) and self.scope == (*scope[:2], True)
-                and view.get("mode") == "safe_stop" and view.get("reason") in ("stale", "ipc_unavailable")):
+                and view.get("mode") == "safe_stop" and view.get("reason") in TRANSIENT
+                and not view.get("clock_anomaly")):
             self._pause()
             return
         if app_open or not eligible(model, view) or (self.scope and self.scope != scope):
@@ -76,7 +78,7 @@ class WebPopups:
     def _pause(self):
         if self.paused:
             return
-        self.paused = True
+        self.paused, self.named = True, False
         self.late_until = 0
         self.probe = None
         self.cancel.set()
