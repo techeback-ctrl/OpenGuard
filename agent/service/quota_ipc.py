@@ -2,7 +2,7 @@
 from agent.service.block_notices import valid_notice
 from agent.service.ipc import ReportPipe,ReportPipeClient
 from agent.time.quota import safe_stop
-from agent.policy.app_rules import AppDecision, AppIdentity
+from agent.policy.app_rules import AppDecision, AppIdentity, LIMIT_REASONS
 from agent.policy.desktop_apps import selectable
 
 
@@ -20,6 +20,8 @@ def app_status(request, decide):
                 result = decide(app)
                 if result == AppDecision("block", "app_rule"):
                     return {"app_status": "block"}
+                if result.mode == "block" and result.reason in LIMIT_REASONS:
+                    return {"app_status": result.reason}
                 if result.mode == "allow":
                     return {"app_status": "allow"}
         except (ValueError, OSError):
@@ -70,7 +72,7 @@ class QuotaPipeClient(ReportPipeClient):
         probe = isinstance(app, str)
         fields = dict(name=app) if probe else dict(name=app.name, sha256=app.sha256)
         reply = self.exchange(dict(operation="app_status", **fields))
-        expected = ("candidate", "allow") if probe else ("block", "allow")
+        expected = ("candidate", "allow") if probe else ("block", "allow", *LIMIT_REASONS)
         if isinstance(reply, dict) and set(reply) == {"app_status"} and reply["app_status"] in expected:
             return reply["app_status"]
         return "safe_stop"

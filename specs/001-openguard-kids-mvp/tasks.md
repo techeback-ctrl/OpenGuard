@@ -1,5 +1,7 @@
 # Tasks: OpenGuard Kids MVP
 
+> T044/T049, T045/T050, T054/T062 và T086 · 21/12/2026. [Ngoại lệ hạn mức ứng dụng Windows và DNS GitHub](../../docs/evidence/windows-quota-exceptions.md). Giữ trạng thái nghiệm thu và phụ thuộc hiện có.
+
 > **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng đo C01–C14](../../docs/final/windows11-cloud.csv). T086–087 OPEN. Các dòng theo commit bên dưới là lịch sử.
 
 ## Cloud Architecture Integration & Railway Readiness — 16/12/2026

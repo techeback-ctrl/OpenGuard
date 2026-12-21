@@ -26,6 +26,9 @@ class ApplicationPopups:
                 self.dismiss()
         if event and event != self.event:
             self.show(event)
+        elif event and self.dialog:
+            self.expires = monotonic() + 30
+            self.dialog.window.lift()
         if self.future and self.future.done():
             task, self.future = self.future, None
             result = None if task.exception() else task.result()

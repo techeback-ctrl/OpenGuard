@@ -1,5 +1,11 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Ứng dụng sau khi hết thời gian và ngoại lệ GitHub
+
+Chủ dự án yêu cầu bỏ danh sách 33 ứng dụng, áp dụng giới hạn sau ân hạn cho mọi cửa sổ ứng dụng thông thường xác minh được trong phiên trẻ, gồm ứng dụng Microsoft Store. Quy tắc **Cho phép** khớp tên tệp và SHA-256 là ngoại lệ cho hạn mức ngày. Không mở khóa thủ công hoặc bỏ lịch. Giữ ngoại lệ an toàn, trình duyệt, công cụ quản trị và OpenGuard. Gửi yêu cầu thu nhỏ khi cửa sổ đang mở hoặc được mở lại, kèm popup đúng nguyên nhân. Không đóng tiến trình tùy ý. AC-022 và kiểm chứng thật còn mở.
+
+DNS Windows áp dụng ngoại lệ giống ChatGPT cho `github.com` và tên miền con. Phụ huynh vẫn có thể chặn riêng. [Bằng chứng và giới hạn](evidence/windows-quota-exceptions.md).
+
 ### 20/12/2026 · Vòng đời cửa sổ Trạng thái trên Windows
 
 Owner yêu cầu giữ nút X thu về khay, bỏ tự bật cửa sổ và duy trì quản lý khi biểu tượng bị che. Áp dụng cho T007/T018, T009/T020 và T086. Trạng thái mở, thu nhỏ bằng nút – hoặc đã thu về khay mà Explorer vẫn xác nhận mục OpenGuard đều duy trì phiên sau thông báo ban đầu. Khôi phục mục khay không được kích hoạt cửa sổ. Thông báo chặn dùng thông báo Windows và nội dung trong Trạng thái. Giữ F5 nếu mọi dấu hiệu đều mất, giữ quyền thoát và gỡ của quản trị viên. Không coi riêng tiến trình còn sống là bằng chứng người dùng đã nhận thông báo. Chưa nghiệm thu độc lập.

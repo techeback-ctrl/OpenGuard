@@ -39,10 +39,12 @@ class StatusLayout(TestCase):
     def test_default_policy_matches_guard(self):
         from pathlib import Path
         import re
-        from agent.tray.game_guard import ORDINARY
         html = Path("server/templates/policy_editor.html").read_text(encoding="utf8")
         files = re.findall(r"[a-z0-9.-]+\.exe\b", html)
-        self.assertCountEqual(files, ORDINARY)
+        self.assertEqual(files, [])
+        self.assertNotIn("Danh sách cố định", html)
+        self.assertIn("Microsoft Store", html)
+        self.assertIn("Cho phép", html)
         self.assertLess(html.index("Ngoại lệ an toàn"), html.index("Hạn mức sử dụng"))
         self.assertEqual(html.count('id="nt6-entries"'), 1)
 

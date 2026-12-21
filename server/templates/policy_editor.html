@@ -33,25 +33,11 @@
 <section class="panel"><h2>Lịch tuần</h2><p>Múi giờ Việt Nam UTC+7 · Mỗi ô 30 phút; tích để cho phép sử dụng.</p>
 <div id="schedule"></div></section>
 <section class="panel"><h2>Quản lý ứng dụng</h2>
-<h3>Danh sách cố định · Bật mặc định</h3>
-<p>Khi hết ân hạn, ngoài lịch hoặc khi phụ huynh khóa thiết bị, OpenGuard yêu cầu thu nhỏ cửa sổ đang dùng nếu ứng dụng thuộc danh sách dưới đây. Ứng dụng có thể vẫn chạy nền. Trẻ không thể tắt tính năng này trong cửa sổ Trạng thái.</p>
-<div class="two">
-<details><summary>Trò chơi và nền tảng</summary>
-<p>Roblox, Valorant, Fortnite, Counter-Strike 2, Dota 2, Minecraft, Genshin Impact, Terraria, Roblox Studio, Steam, Epic Games, Riot, Battle.net và League of Legends.</p>
-<small>robloxplayerbeta.exe, valorant-win64-shipping.exe, fortniteclient-win64-shipping.exe, cs2.exe, dota2.exe, minecraft.windows.exe, genshinimpact.exe, terraria.exe, robloxstudiobeta.exe, steam.exe, steamwebhelper.exe, epicgameslauncher.exe, riotclientux.exe, battle.net.exe, minecraftlauncher.exe, leagueclientux.exe</small></details>
-<details><summary>Giải trí và trò chuyện</summary>
-<p>Spotify, VLC, Windows Media Player, Groove Music, Phim &amp; TV, Media Player, Discord, TikTok, Netflix, MPC-HC, mpv và PotPlayer.</p>
-<small>spotify.exe, vlc.exe, wmplayer.exe, music.ui.exe, video.ui.exe, microsoft.media.player.exe, discord.exe, tiktok.exe, netflix.exe, mpc-hc64.exe, mpv.exe, potplayermini64.exe</small></details>
-<details><summary>Tiện ích Windows</summary>
-<p>Notepad, Paint, Máy tính và Công cụ Cắt.</p>
-<small>notepad.exe, mspaint.exe, calculatorapp.exe, calculator.exe, snippingtool.exe</small></details>
-<details><summary>Trình duyệt · Không tự đóng</summary>
-<p>Để giữ các tab học tập và cứu trợ, tính năng này không tự đóng Edge, Chrome, Firefox, Brave, Opera, Vivaldi hay Cốc Cốc. Quy tắc lọc tên miền áp dụng riêng.</p></details>
-</div>
+<p>Hết thời gian ân hạn, trẻ chỉ được dùng các ứng dụng bạn chọn <strong>Cho phép</strong>. OpenGuard thu nhỏ cửa sổ của các ứng dụng khác và thông báo khi trẻ mở lại. Ứng dụng có thể vẫn chạy nền.</p>
+<p><strong>Chặn</strong> áp dụng cả khi trẻ còn thời gian. Xóa quy tắc để ứng dụng dùng lại hạn mức chung. Ngoài lịch hoặc khi bạn khóa thiết bị, các ngoại lệ về thời gian không áp dụng.</p>
+<p class="muted">OpenGuard bảo vệ công cụ quản trị, trợ năng và thành phần hệ thống. Trình duyệt dùng quy tắc lọc tên miền riêng. Nếu ứng dụng đổi phiên bản, hãy chọn lại để cập nhật ngoại lệ.</p>
 <h3>Quy tắc do phụ huynh đặt</h3>
-<p>Chặn áp dụng cả với ứng dụng được chọn từ menu Start ngoài danh sách cố định. Khi trẻ dùng hoặc mở lại ứng dụng, OpenGuard yêu cầu thu nhỏ cửa sổ. Ứng dụng có thể vẫn chạy nền. Cho phép gỡ chặn riêng và giữ nguyên hạn mức, lịch và khóa thiết bị.</p>
-<p class="muted">Trình duyệt được bảo vệ, công cụ quản trị và thành phần hệ thống được loại khỏi danh sách chọn. Sau khi ứng dụng cập nhật, hãy lấy lại danh sách từ máy Windows và chọn lại ứng dụng để cập nhật quy tắc.</p>
-<p>Chọn ứng dụng từ menu Start của tài khoản Windows được quản lý.</p>
+<p>Chọn ứng dụng từ menu Start hoặc Microsoft Store trên máy Windows của trẻ.</p>
 <div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>
 <p id="app-picker-status" class="muted" role="status"></p>
 <div id="app-picker" hidden>
@@ -59,6 +45,7 @@
 <div class="toolbar"><button type="button" id="choose-app" disabled>Thêm quy tắc</button></div></div>
 <div id="apps"></div></section>
 <section class="panel"><h2>Lọc tên miền</h2><p>Chỉ nhập tên miền. Không nhập đường dẫn, tham số hoặc nội dung trang.</p>
+<p class="muted">Trên Windows, quy tắc mặc định vẫn cho phép truy vấn DNS đến ChatGPT và github.com (kể cả tên miền con) khi hết giờ, trừ khi bạn chặn riêng.</p>
 <div id="domains"></div><button type="button" id="add-domain">Thêm tên miền</button></section>
 <section class="panel"><h2>Xuất bản chính sách</h2>
 <label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>

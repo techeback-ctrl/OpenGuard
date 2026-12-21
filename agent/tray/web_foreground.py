@@ -1,27 +1,8 @@
 """Read only foreground window identity. No title, URL, UI content or input capture."""
-import ctypes
-from ctypes import wintypes
-from pathlib import PureWindowsPath
-
 from agent.service.ipc import caller
 from agent.time.windows_session import default_input_desktop, read_idle, session_active
 from agent.tray.browser_windows import browser_window, same_user
-
-
-def default_handler(path):
-    """Also recognize other browsers registered as the Windows HTTP/S handler."""
-    query = ctypes.WinDLL("shlwapi").AssocQueryStringW
-    query.argtypes = (wintypes.DWORD, wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR,
-                      wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
-    query.restype = wintypes.LONG
-    protocol, executable = 0x1000, 2  # ASSOCF_IS_PROTOCOL, ASSOCSTR_EXECUTABLE
-    buffer = ctypes.create_unicode_buffer(32768)
-    for scheme in ("https", "http"):
-        size = wintypes.DWORD(len(buffer))
-        if query(protocol, executable, scheme, "open", buffer, ctypes.byref(size)) == 0:
-            if PureWindowsPath(buffer.value) == PureWindowsPath(path):
-                return True
-    return False
+from agent.tray.browser_handler import default_handler
 
 
 def browser(name, cls, default=lambda: False):

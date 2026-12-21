@@ -41,14 +41,14 @@ class ParentWindowTests(TestCase):
             self.assertNotEqual(self.dispatch(invalid), {"app_status": "block"})
         self.assertNotEqual(self.dispatch(request, ("sid", 3)), {"app_status": "block"})
 
-    def test_expiry_during_lookup_and_fixed_limits(self):
+    def test_expiry_during_lookup_and_quota_exception(self):
         effect = Mock()
         live = Mock(side_effect=[True, False])
         self.assertFalse(enforce(VIEW, APP, live, effect, lambda app: "block"))
         effect.assert_not_called()
-        restricted = dict(mode="restricted", restricted=True)
-        self.assertTrue(enforce(restricted, APP, lambda: True, effect, lambda app: "allow"))
-        effect.assert_called_once()
+        restricted = dict(mode="restricted", reason="quota_exhausted", restricted=True)
+        self.assertFalse(enforce(restricted, APP, lambda: True, effect, lambda app: "allow"))
+        effect.assert_not_called()
 
     def test_worker_drops_stale_decision_on_stop(self):
         guard = GameGuard(app_status=self.client.app_status)
@@ -78,7 +78,8 @@ class ParentWindowTests(TestCase):
 
     def test_foreground_windows_and_focus_change(self):
         from agent.tray import game_guard as guard
-        gui, processes, system, constants = Mock(), Mock(), Mock(), Mock()
+        gui, processes, system, constants, api = Mock(), Mock(), Mock(), Mock(), Mock()
+        api.GetWindowsDirectory.return_value = "C:/Windows"
         processes.GetWindowThreadProcessId.return_value = (4, 5)
         proc = system.Process.return_value
         proc.name.return_value = APP.name
@@ -87,13 +88,14 @@ class ParentWindowTests(TestCase):
         cache.read.return_value = dict(name=APP.name, sha256=APP.sha256)
         gui.GetForegroundWindow.return_value = 7
         modules = dict(win32gui=gui, win32process=processes, psutil=system, pywintypes=Mock(error=OSError),
-                       win32con=constants)
+                       win32con=constants, win32api=api)
         with patch.dict("sys.modules", modules), patch("agent.tray.browser_windows.same_user", return_value=True), \
                 patch.multiple(guard, caller=lambda: SESSION, foreground_in_scope=lambda _: True,
                                local_file=Mock(), same_file_version=Mock(return_value=True),
                                session_active=lambda _: True, default_input_desktop=lambda: True):
             def check():
-                return guard.foreground_game(VIEW, lambda: True, self.client.app_status, cache)
+                probe = lambda app: "candidate" if isinstance(app, str) else self.client.app_status(app)
+                return guard.foreground_game(VIEW, lambda: True, probe, cache)
             self.assertEqual(check(), APP.name)
             gui.PostMessage.assert_called_once_with(7, constants.WM_SYSCOMMAND, constants.SC_MINIMIZE, 0)
             gui.GetForegroundWindow.side_effect = [7, 7, 8]

@@ -11,6 +11,8 @@ def submit_appeal(client, name, current=lambda: True):
     if not selectable(name) or not current():
         return "rejected"
     data = new_request("app", name)
+    if data is None:
+        return "rejected"
     view = client.list()
     if view.get("status") != "online":
         return "offline"
