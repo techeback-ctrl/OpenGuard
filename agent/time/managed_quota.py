@@ -15,28 +15,26 @@ class ManagedQuota(NativeQuota):
 
     def applied_version(self):
         """Confirm a published native sample and its still-valid signed policy."""
-        with self.lock:
-            context = self.activity_context()
-            if context is None:
-                return None
-            policy = self.activity_policy()
-            _, _, anchor = context
-            if policy and context == self.activity_context() and anchor[2] == policy["version"]:
-                return policy["version"]
+        context = self.activity_context()
+        if context is None:
             return None
+        policy = self.activity_policy()
+        _, _, anchor = context
+        if policy and context == self.activity_context() and anchor[2] == policy["version"]:
+            return policy["version"]
+        return None
 
     def activity_policy(self,*,active=False):
-        with self.lock:
-            with self._observations:
-                generation,sample=self.generation,self._sample(self.clock())
-            if not sample.managed or (active and not sample.active):
+        with self._observations:
+            generation,sample=self.generation,self._sample(self.clock())
+        if not sample.managed or (active and not sample.active):
+            return None
+        policy,_=self.runtime.verified_view(sample)
+        with self._observations:
+            latest=self._sample(self.clock())
+            if generation!=self.generation or not latest.managed or (active and not latest.active):
                 return None
-            policy,_=self.runtime.verified_view(sample)
-            with self._observations:
-                latest=self._sample(self.clock())
-                if generation!=self.generation or not latest.managed or (active and not latest.active):
-                    return None
-            return policy
+        return policy
 
     def dns_activity_context(self):
         return self.activity_context()

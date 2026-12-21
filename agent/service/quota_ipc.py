@@ -34,7 +34,7 @@ def quota_request(request,actual,expected,observe,decide=None):
         return safe_stop("ipc_unavailable")
     if request.get("operation") == "app_status":
         return app_status(request, decide)
-    if set(request)!={"operation","sample"} or request["operation"]!="quota_observe":
+    if observe is None or set(request)!={"operation","sample"} or request["operation"]!="quota_observe":
         return safe_stop("ipc_unavailable")
     return observe(request["sample"])
 

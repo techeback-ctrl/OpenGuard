@@ -58,6 +58,7 @@ class ScmQuotaClient(ScmReportClient):
         super().__init__(name,pipe,lookup=lookup,client=client)
         self.confirmed = confirmed
         self.quota_lock = Lock()
+        self.policy_lock = Lock()
 
     def _current(self, pid):
         return (self.confirmed is None or self.confirmed() == pid) and self.lookup(self.name) == pid
@@ -78,23 +79,23 @@ class ScmQuotaClient(ScmReportClient):
             return self._observe(sample)
 
     def app_status(self, app):
-        with self.quota_lock:
+        with self.policy_lock:
             try:
                 pid = self.lookup(self.name)
                 if type(pid) is not int or pid <= 0 or not self._current(pid):
                     return "safe_stop"
-                channel = self.client(self.pipe+"-quota", pid, before_send=lambda: self._current(pid))
+                channel = self.client(self.pipe+"-app-policy", pid, before_send=lambda: self._current(pid))
                 decision = channel.app_status(app)
                 return decision if self._current(pid) else "safe_stop"
             except (OSError, ValueError):
                 return "safe_stop"
 
     def read_schedule(self):
-        with self.quota_lock:
+        with self.policy_lock:
             pid = self.lookup(self.name)
             if type(pid) is not int or pid <= 0 or not self._current(pid):
                 return None
-            channel = self.client(self.pipe+"-quota", pid, before_send=lambda: self._current(pid))
+            channel = self.client(self.pipe+"-app-policy", pid, before_send=lambda: self._current(pid))
             bits = channel.read_schedule()
             return bits if self._current(pid) else None
 

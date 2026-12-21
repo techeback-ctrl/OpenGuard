@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T031/T037, T033/T039, T034/T040, T035/T041, T086.** FR/AC-014, 016, 017, 018. [Đếm thời gian Windows khi mất mẫu, khóa máy và mở lại](../../docs/evidence/windows-stable-quota.md). Chưa nghiệm thu phiên Windows thật trên máy ghép nối.
+
 **21/12/2026 · T044/T049, T045/T050, T054/T062, T086.** FR/AC-021, 022, 023, 003. [Chính sách ngoại lệ và popup Windows](../../docs/evidence/windows-quota-exceptions.md). Chưa xác nhận kết thúc tiến trình theo AC-022.
 
 > **Phạm vi nghiệm thu 16/12/2026** · [OpenGuard Kids trên Railway](../../docs/final/README.md) · Một máy Windows 11 x64 của trẻ, phụ huynh dùng trình duyệt qua mạng khác, Server trên Railway. Local/LAN phục vụ hồi quy. Chưa triển khai Cloud và chưa đạt C01–C14. [Bảng đo](../../docs/final/windows11-cloud.csv). C01–03 gắn US1, C04 gắn US2, C05 và C09 gắn US4, C06–07 gắn US3, C08 và C11 gắn US5. C10, C12–14 kiểm tra xuyên các story và T086–087.

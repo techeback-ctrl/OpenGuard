@@ -41,9 +41,7 @@ class ServiceRuntime:
         self._validate_quota_workers(session, transport)
         journal = quota.runtime.engine.journal if quota is not None else None
         self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
-        self.quota_pipe = None if quota is None else QuotaPipe(
-            pipe+"-quota", user_sid, session, quota.observe, self._parent_app_decision,
-            schedule=self._child_schedule)
+        self._quota_channels(pipe, user_sid, session)
         if dns is not None:
             from agent.dns.service import DnsService
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
@@ -55,6 +53,14 @@ class ServiceRuntime:
         self.app_picker = (ApplicationPickerPipe(
             pipe+"-apps", user_sid, session, AgentApplicationPicker(transport, credentials, self._application_scope))
             if application_picker and quota is not None else None)
+
+    def _quota_channels(self, pipe, user_sid, session):
+        # Keep slow policy and calendar reads off the single-client observation pipe.
+        self.quota_pipe = self.app_policy_pipe = None
+        if self.quota is not None:
+            self.quota_pipe = QuotaPipe(pipe+"-quota", user_sid, session, self.quota.observe)
+            self.app_policy_pipe = QuotaPipe(pipe+"-app-policy", user_sid, session, None,
+                                             self._parent_app_decision, schedule=self._child_schedule)
 
     def _validate_quota_workers(self, session, transport):
         quota, command, push = self.quota, self.command_client, self.policy_push
@@ -228,9 +234,12 @@ class ServiceRuntime:
 
     def _workers(self,stop,report_ready):
         jobs = [("report-ipc",lambda:self.pipe.serve(stop,report_ready))]
-        quota_ready = threading.Event()
+        events = [report_ready]
         if self.quota is not None:
+            quota_ready, policy_ready = threading.Event(), threading.Event()
+            events.extend((quota_ready, policy_ready))
             jobs.extend([("quota-ipc",lambda:self.quota_pipe.serve(stop,quota_ready)),
+                         ("app-policy-ipc",lambda:self.app_policy_pipe.serve(stop,policy_ready)),
                          ("quota-sampler",lambda:self.quota.run(stop)),
                          ("quota-sync",lambda:self.quota.sync(stop,self.credentials))])
         if self.owned_applications is not None:
@@ -240,9 +249,6 @@ class ServiceRuntime:
             jobs.append(("commands",lambda:self._run_commands(stop)))
         if self.policy_push is not None:
             jobs.append(("policy-push",lambda:self.policy_push.run(stop, self.credentials)))
-        events = [report_ready]
-        if self.quota is not None:
-            events.append(quota_ready)
         if self.dns is not None:
             dns_ready = threading.Event()
             jobs.append(("dns",lambda:self.dns.run(stop,dns_ready)))

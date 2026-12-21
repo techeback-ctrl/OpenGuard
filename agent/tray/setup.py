@@ -6,6 +6,7 @@ from time import monotonic
 from agent.service.setup_ipc import UNAVAILABLE,valid_status
 from agent.sync.credentials import RETRY_SECONDS
 from agent.tray.lifecycle import dispose_polling
+from agent.tray.quota import DISPLAY_SECONDS, TRANSIENT
 from shared.pairing import valid_pairing_code
 
 LABELS={"unavailable":"Không kết nối được dịch vụ","unpaired":"Chưa ghép nối",
@@ -173,6 +174,25 @@ class SetupPanel:
         self.show(self.model)
         self.code.focus_set()
 
+    def display_status(self, model, pid, now):
+        """Smooth a missing version at a second boundary, never the model used by clients."""
+        last = getattr(self, "last_version", None)
+        scope = pid, model["device_id"]
+        active = (type(pid) is int and pid > 0 and model["paired"] and model["runtime"] == "running"
+                  and model["state"] == "connected" and model["heartbeat"] == "online")
+        transient = model["reason"] in TRANSIENT
+        if not active or not (transient or model["reason"] in (
+                "quota_available", "reserved_second", "quota_exhausted", "schedule", "manual")):
+            self.last_version = None
+        elif model["policy_version"] is not None:
+            self.last_version = scope, now, model["policy_version"]
+        elif last and scope == last[0] and 0 <= now-last[1] < DISPLAY_SECONDS:
+            status, policy, reason = status_text(dict(model, policy_version=last[2]))
+            return status, policy, "Đang xác minh thời gian…" if transient else reason
+        else:
+            self.last_version = None
+        return status_text(model)
+
     def show(self,model):
         self.model=model if valid_status(model) else UNAVAILABLE.copy()
         pid = getattr(self.client, "verified_pid", None)
@@ -182,7 +202,7 @@ class SetupPanel:
             self.consent.set(False)
         self.form_pid = pid
         self.stage.configure(text=wizard_title(self.model))
-        status,policy,reason=status_text(self.model)
+        status,policy,reason=self.display_status(self.model, pid, monotonic())
         self.connection.configure(text=status)
         self.policy.configure(text=policy)
         self.reason.configure(text=reason)

@@ -156,12 +156,16 @@ def test_installed_clients_reach_bound_lan_providers(journey, monkeypatch, name,
         assert pipes.clients(NAME if name == BASE else BASE).setup.status() == UNAVAILABLE
         enroll(journey, core, pipes, ui)
         base = "ogk-report-" + tail
-        suffixes = ("", "-setup", "-quota", "-apps")
+        suffixes = ("", "-setup", "-quota", "-app-policy", "-apps")
         assert set(pipes.endpoints) == {ipc.pipe_name(base + suffix) for suffix in suffixes}
         assert ui.app_picker.pipe == base + "-apps"
         assert ApplicationPickerPipeClient(ui.app_picker.pipe, PID).pull() == {"job": None}
         with core.runtime.quota.runtime.sampling_session():
             observe(journey, core, ui)
+            assert ui.quota.read_schedule() is None
+            assert pipes.sent[-1] == (base + "-app-policy", "child_schedule")
+            assert ui.quota.app_status("fixture.exe") in ("allow", "candidate")
+            assert pipes.sent[-1] == (base + "-app-policy", "app_status")
             board = dashboard_clients(name, ui.setup.verified_pid, lookup=ui.setup.lookup)
             check_dashboard(journey, board, pipes)
         assert {addr for addr, _ in pipes.sent} == {base + suffix for suffix in suffixes}

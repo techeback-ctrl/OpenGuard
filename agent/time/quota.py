@@ -175,20 +175,21 @@ class QuotaEngine:
                 "grace_sec":grace,"clock_anomaly":state["clock_anomaly"],
                 "valid_until_us":(now//SECOND+1)*SECOND}
 
-    def policy_view(self,sample):
+    def policy_view(self,sample,*,read_clock=None):
         """Read current app/network rules and command effects without reserving time."""
         if (not isinstance(sample,Sample) or not sample.managed or not sample.visible
                 or sample.locked or sample.sleeping or sample.nt6):
             return None,safe_stop("scope_unavailable")
         try:
-            stamp = self.clock.read()
+            read = self.clock.read if read_clock is None else read_clock
+            stamp = read()
             policy = self.cache.current()
             if stamp is None or policy is None or stamp[1]!=policy["version"]:
                 return None,safe_stop("policy_unconfirmed")
             with closing(self.journal._connect()) as db:
                 db.execute("BEGIN")
                 state,commands = self.store.read(db),self.journal._state(db)
-                current = self.clock.read()
+                current = read()
                 if current is None or current[1]!=stamp[1]:
                     return None,safe_stop("policy_unconfirmed")
                 now = current[0]

@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Ổn định đồng hồ Windows và kiểm tra thời gian khóa máy
+
+Chủ dự án yêu cầu tránh nhấp nháy khi chờ xác minh, giữ đúng số dư khi khóa Windows và không cấp thêm thời gian. Giao diện chỉ giữ số đo cuối trong tối đa 2 giây cho gián đoạn ngắn. Kênh lấy mẫu tách khỏi tra cứu ứng dụng và lịch, giữ nguyên xác thực và phạm vi phiên. Nếu phản hồi đã xác thực cùng phiên bản chính sách chậm tối đa một nhịp đo so với dự tính, Core có thể bỏ qua hiệu chỉnh lùi và giữ nguyên mốc hợp lệ cùng hạn cũ. Giữ quy tắc Q1-B và Q5, gồm dừng ngay khi khóa hoặc ngủ, dừng từ giây 300 khi máy đang mở nhưng không có thao tác. [Bằng chứng và giới hạn](evidence/windows-stable-quota.md).
+
 ### 21/12/2026 · Ứng dụng sau khi hết thời gian và ngoại lệ GitHub
 
 Chủ dự án yêu cầu bỏ danh sách 33 ứng dụng, áp dụng giới hạn sau ân hạn cho mọi cửa sổ ứng dụng thông thường xác minh được trong phiên trẻ, gồm ứng dụng Microsoft Store. Quy tắc **Cho phép** khớp tên tệp và SHA-256 là ngoại lệ cho hạn mức ngày. Không mở khóa thủ công hoặc bỏ lịch. Giữ ngoại lệ an toàn, trình duyệt, công cụ quản trị và OpenGuard. Gửi yêu cầu thu nhỏ khi cửa sổ đang mở hoặc được mở lại, kèm popup đúng nguyên nhân. Không đóng tiến trình tùy ý. AC-022 và kiểm chứng thật còn mở.
