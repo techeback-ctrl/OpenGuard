@@ -27,7 +27,8 @@ def test_picker_and_parent_navigation_stay_out_of_child_requests(lab, endpoint, 
     assert code == 200
     assert 'data-work-link="requests" aria-current="page"' in parent
     assert '/ui/dashboard-assets/workspace.css' in parent
-    assert f'/requests/{data["request_id"]}/choose-app' in parent
+    assert "/choose-app" not in parent and "SHA-256" not in parent
+    assert 'data-decision="grant"' in parent and 'data-decision="deny"' in parent
     code, _, child = read_page(endpoint, "/ui/child/requests", CHILD_SESSION)
     assert code == 200 and "study.exe" in child
     assert all(item not in child for item in ("workspace.css", "workspace-rail", "/choose-app", "data-decision="))
@@ -51,6 +52,9 @@ def test_missing_app_requires_verified_picker(lab, endpoint, device, monkeypatch
     ident = data["request_id"]
     assert create(lab, endpoint, data)[0] == 200
     assert decide(lab, endpoint, ident, version=1)[0] == 409
+    code, error = app_approval_form(lab, endpoint, ident, "decision", decision="grant",
+                                    confirmation="yes", appeal="app")
+    assert code == 409 and "gửi yêu cầu từ thông báo mới" in error and "choose-app" not in error
     status, page = app_approval_form(lab, endpoint, ident, "choose-app")
     assert status == 200 and choice in page and "Study &amp; Learn" in page
     approve = lambda: app_approval_form(lab, endpoint, ident, "approve-app",
@@ -97,3 +101,67 @@ def test_picker_rechecks_policy_after_device_response(lab, endpoint, device):
     with closing(connect(lab[0])) as db:
         assert db.execute("SELECT status FROM child_request WHERE id=?", (ident,)).fetchone() == ("pending",)
         assert db.execute("SELECT COUNT(*) FROM policy_version").fetchone() == (2,)
+
+
+def test_automatic_app_grant(lab, endpoint, device, tmp_path):
+    from agent.sync.outbox import Outbox
+    from agent.sync.request_source import ChildRequestSource
+    from server.policy import Policies
+    from test_offline_sync import wire
+    name = "cloudsetupchecks.exe"
+    data = payload(device, "mistaken_block", "app", name)
+    assert create(lab, endpoint, dict(data, app_sha256="c"*64))[0] == 400
+    scope = Outbox(tmp_path/"app.db", device["device_id"], device["child_id"], b"o"*32, (), synthetic=True)
+    source = ChildRequestSource(wire(endpoint, tmp_path), lambda: device["access_token"], scope)
+    from agent.policy.app_rules import AppIdentity, AppDecision
+    from agent.service.runtime import ServiceRuntime
+    from agent.sync.appeal_identity import RecentBlocks
+    from unittest.mock import Mock
+    runtime = Mock(recent_blocks=RecentBlocks())
+    runtime._application_scope.return_value = 1
+    runtime._stop.is_set.return_value = False
+    runtime.quota.parent_application_decision.return_value = AppDecision("block", "quota_exhausted")
+    ServiceRuntime._parent_app_decision(runtime, AppIdentity(name, "c"*64, "ordinary"))
+    source.app_digest = lambda subject: runtime.recent_blocks.lookup(subject, 1)
+    data.pop("device_id")
+    receipt = source.submit(data)
+    assert receipt["status"] == "accepted" and "c"*64 not in str(receipt)
+    assert source.submit(data) == receipt
+    source.app_digest = lambda _: "d"*64
+    assert source.submit(data)["status"] == "rejected"
+    ident = data["request_id"]
+    assert app_approval_form(lab, endpoint, ident, "decision", decision="grant", confirmation="yes", appeal="app")[0] == 303
+    with closing(connect(lab[0])) as db:
+        policies = Policies(lab[0], lambda _: b"p"*32, b"s"*32)
+        after = policies.read_revision(db, device["device_id"], device["child_id"], 2)
+        from server.request_views import request_key, row_for, subject_value
+        from server.events import Events
+        key = request_key(Events(lab[0], b"v"*32, ("game.test", "school.test")))
+        assert subject_value(row_for(db, ident), key) == {"type": "app", "value": name}
+        assert after["app_rules"][-1] == dict(name=name, sha256="c"*64, action="allow")
+
+
+def test_simple_parent_controls():
+    from server.request_pages import parent_actions
+    html = parent_actions(dict(request_id="a", device_id="d", current_version=1,
+                               kind="mistaken_block", subject_type="app", subject="cloudsetupchecks.exe"), "csrf")
+    assert "choose-app" not in html and "SHA-256" not in html
+    assert "Cho phép ứng dụng" in html and "Giữ chặn" in html
+
+
+def test_recent_block_scope():
+    from agent.sync.appeal_identity import RecentBlocks
+    from agent.policy.app_rules import AppIdentity
+    now = [0]
+    cache = RecentBlocks(lambda: now[0])
+    app = AppIdentity("Example.exe", "c"*64, "ordinary")
+    cache.remember(app, 1)
+    assert cache.lookup("example.exe", 1) == app.sha256
+    cache.remember(AppIdentity(app.name, "d"*64, "ordinary"), 1)
+    assert cache.lookup("example.exe", 1) is None
+    cache.remember(AppIdentity("other.exe", "e"*64, "ordinary"), 1)
+    now[0] = 31
+    assert cache.lookup("other.exe", 1) is None
+    assert cache.lookup("example.exe", 1) is None
+    cache.remember(app, 1)
+    assert cache.lookup("example.exe", 2) is None

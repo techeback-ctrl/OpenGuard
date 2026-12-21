@@ -1,5 +1,11 @@
 # PRIVACY.md — Canonical Privacy Data Inventory
 
+## Yêu cầu cho phép ứng dụng từ Agent
+
+Khi Core trả quyết định chặn ứng dụng thông thường trong phiên quản lý, Core giữ tạm tối đa 16 tên tệp kèm SHA-256 trong RAM. Mỗi mục chỉ dùng được trong 30 giây từ lần chặn gần nhất, cùng phiên hiển thị. Core dọn mỗi giây và khi dừng. Nếu cùng tên có nhiều mã thì Core không chọn thay người dùng.
+
+Khi trẻ gửi yêu cầu ứng dụng, Core có thể kèm `app_sha256` qua HTTPS đã xác thực tại `POST /device/requests`. Không thêm trường vào ActivityEvent, bản lưu thử lại hay biểu mẫu trẻ. Server chỉ nhận trường này từ thiết bị ghép nối đúng phạm vi. Mã nằm trong `ChildRequest.safe_subject` đã mã hóa khi chờ quyết định, chịu cùng giới hạn xóa và lưu trữ của yêu cầu (tối đa 90 ngày). Khi duyệt hoặc từ chối, Server loại mã khỏi yêu cầu trong cùng giao dịch. Quy tắc đã xuất bản và kiểm toán tuân theo vòng đời hiện có. Không gửi đường dẫn, không đưa mã lên trang yêu cầu hoặc biên nhận công khai.
+
 ## 21/12/2026 · Đồng hồ trên Dashboard phụ huynh
 
 Với tín hiệu hợp lệ, Server giữ trong bộ nhớ số giây còn lại và một cờ cho biết Agent có đang tính thời gian hay không. Cờ này lấy từ trạng thái hiện có trong heartbeat. Chỉ trang của phụ huynh có quyền với thiết bị nhận các giá trị đó cùng thời điểm nhận tín hiệu và thời hạn hiển thị. Trình duyệt ước tính tại chỗ, dừng khi Agent báo nhàn rỗi hoặc khóa máy và bỏ số cũ khi mất hiệu lực, đến 00:00 giờ Việt Nam hoặc khi thiết bị ngoại tuyến. Không ghi lịch sử heartbeat, thêm trường vào ActivityEvent hoặc lưu số ước tính vào thiết bị. Quyết định hạn mức vẫn ở Agent.

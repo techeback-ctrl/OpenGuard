@@ -1,5 +1,7 @@
 # Traceability & Acceptance Matrix
 
+**21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
+
 **21/12/2026 · T010/T021, T014/T025, T086.** FR/AC-009, 038 · [Tên miền chính, ghép nối và kiểm tra chứng chỉ](../../docs/evidence/README.md#cloud-primary-domain). Giữ ràng buộc tên miền và pin của máy đã ghép.
 
 **21/12/2026 · T055/T063, T061/T069.** FR/AC-010, 043 · [Đồng hồ theo thiết bị](../../docs/evidence/README.md#dashboard-countdown). Kiểm thử Chrome qua HTTPS cục bộ với heartbeat giả lập. Chưa nghiệm thu Windows thật.
