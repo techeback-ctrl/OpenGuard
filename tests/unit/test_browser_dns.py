@@ -57,12 +57,25 @@ def test_dns_client_correlates_exact_query_once(monkeypatch, case):
     assert "private.example.org" not in repr(pending.entries)
 
 
-def test_shared_resolver_to_encrypted_report(owned_dns, monkeypatch):
+def exhaust_quota(lab):
+    from test_native_quota import signal
+
+    for _ in range(241):
+        lab.clock.advance()
+        lab.quota.observe(signal(lab.clock.tick * 1000))
+        lab.quota.tick()
+    assert lab.quota.domain_state().lock_reason == "quota_exhausted"
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_shared_resolver_to_encrypted_report(owned_dns, monkeypatch, expired):
     from agent.dns import observed, browser_dns, cloud_route
     from agent.dns.windows import WindowsDns
     from agent.service.product import ProductRuntime
     from dnslib import DNSRecord, RCODE
     lab = owned_dns
+    if expired:
+        exhaust_quota(lab)
     product = ProductRuntime.__new__(ProductRuntime)
     product.phase, product.runtime, product.agent_ready = "running", lab.service, lab.service.running
     product.identity = ("sid", 1)
@@ -78,11 +91,25 @@ def test_shared_resolver_to_encrypted_report(owned_dns, monkeypatch):
     resolver.shared = SimpleNamespace(pid=987, pending=pending)
     reply = resolver.from_peer(DNSRecord.question("private.example.org").pack(), False,
                                ("127.0.0.1", 12345), ("127.0.0.1", 53))
-    assert DNSRecord.parse(reply).header.rcode == RCODE.NOERROR
-    assert lab.outbox.count() == 0
+    assert DNSRecord.parse(reply).header.rcode == (RCODE.REFUSED if expired else RCODE.NOERROR)
+    if expired:
+        assert dns.proxy.web_signal.matches(lab.quota.domain_state())
+    before = lab.outbox.count()
+    if not expired:
+        assert before == 0
     pending.event(packet(), 100)
-    event, = lab.outbox.prepare()["events"]
-    assert event["type"] == "domain_query" and event["subject"] == "example.org"
+    assert lab.outbox.count() == before + 1
+    check_dns_report(lab.outbox.prepare()["events"], expired)
+
+
+def check_dns_report(events, expired):
+    from datetime import timezone
+    from shared.reporting import aggregate, from_us
+
+    event, = [row for row in events if row["subject"] == "example.org"]
+    assert event["type"] == ("blocked_domain" if expired else "domain_query")
+    report = aggregate(events, [from_us(event["ts"]).date().isoformat()], timezone.utc, include_web=True)
+    assert report["blocked_domain_count"] == int(expired)
     assert len(event) == 7 and event["duration_sec"] is None
 
 

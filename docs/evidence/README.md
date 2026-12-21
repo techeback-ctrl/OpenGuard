@@ -725,3 +725,13 @@ After adding the existing lab OpenSSL directory to process PATH, OPENSSL_CONF=NU
 Transient pause removes site/actions. Clock anomaly and lost authority still invalidate.
 No change to browser ownership, IPC freshness, collection or authorization criteria.
 Updated LocalSystem + interactive browser acceptance and independent review pending.
+
+### 2026-12-21 19:30 UTC+7 · T073/T080, T074/T081 · FR/AC-027, 028
+
+Windows Tk 8.6.15, codex/child-dashboard, base 6acaee1. Synthetic only.
+Run python -m pytest -q tests/unit/test_dashboard_tabs.py tests/unit/test_browser_dns.py tests/unit/test_dns_activity_scope.py tests/unit/test_web_popup.py
+RED tab widths [73,104,99] then [105,72,99]. GREEN equal across selections.
+78 passed, 6 warnings (pytest temporary directory cleanup). Two DNS cases passed again after test refactoring.
+After synthetic quota exhaustion REFUSED sets a recent popup signal. Matching browser evidence adds one encrypted event and one blocked domain to the report. Allowed query adds zero blocks. Popup alone does not establish identity.
+tests/integration/test_report_ui.py BLOCKED (9 fixture errors, openssl executable unavailable on PATH).
+Actual device incident, installed build, native acceptance and independent review remain unverified.

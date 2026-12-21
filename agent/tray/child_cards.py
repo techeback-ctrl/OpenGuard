@@ -28,8 +28,8 @@ def theme(window):
     style.theme_use("clam")
     style.configure(".", background=BG, foreground=INK, font=("Segoe UI", 10))
     style.configure("TNotebook", borderwidth=0, tabmargins=0)
-    style.configure("TNotebook.Tab", padding=(22, 10), font=("Segoe UI", 11, "bold"))
-    style.map("TNotebook.Tab", background=[("selected", BLUE), ("!selected", "white")],
+    style.configure("TNotebook.Tab", width=10, anchor="center", padding=(10, 10), font=("Segoe UI", 11, "bold"))
+    style.map("TNotebook.Tab", padding=[], background=[("selected", BLUE), ("!selected", "white")],
               foreground=[("selected", "white"), ("!selected", MUTED)])
     style.configure("TButton", padding=(10, 6), background="white", bordercolor="#d6e0ea")
     style.map("TButton", background=[("active", "#e8f0ff")])
