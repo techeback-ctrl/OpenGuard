@@ -8,6 +8,12 @@ ICONS = {
     "policy": "M3 6h4m4 0h10M3 18h10m4 0h4 M7 4h4v4H7z M13 16h4v4h-4z",
     "requests": "M3 13l4-9h10l4 9v7H3z M3 13h5l2 3h4l2-3h5",
     "reports": "M4 20V12 M12 20V4 M20 20V8",
+    "monitor": "M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M12 17v4M8 21h8",
+    "more": "M5 12h.01M12 12h.01M19 12h.01",
+    "key": "M14 13a5.5 5.5 0 1 0-3-3l-8 8v3h4v-3h3v-2z M17 7h.01",
+    "down": "m6 9 6 6 6-6",
+    "right": "m9 6 6 6-6 6",
+    "plus": "M5 12h14M12 5v14",
 }
 
 

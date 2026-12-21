@@ -4,7 +4,7 @@ from datetime import datetime,timezone,timedelta
 from uuid import uuid4
 
 from server.report_views import ROOT, esc, parent_report_base
-from server.workspace import rail
+from server.workspace import icon, rail
 from server.device_names import fallback
 
 PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đã thu hồi"}
@@ -46,26 +46,42 @@ def balance_row(device):
             '<small data-balance-note></small></p>')
 
 
-def device_title(device, ident):
-    name = esc(device.get("name") or fallback(device["device_id"]))
-    action = "Đặt tên" if device.get("unnamed") else "Đổi tên"
-    return (f'<div class="device-heading"><strong data-device-name>{name}</strong>'
-            f'<button type="button" class="secondary" data-rename-device disabled>{action}</button></div>'
-            f'<details class="device-id"><summary>Mã thiết bị</summary><p class="identifier">{ident}</p></details>')
+def more_options(name, actions):
+    return ('<details class="profile-more">'
+            f'<summary aria-label="Tùy chọn {name}">{icon("more")}</summary>'
+            f'<div class="profile-options"><strong data-menu-name>{name}</strong>{actions}</div></details>')
+
+
+def device_title(name, paired=True):
+    seen = '<small data-short-seen></small>' if paired else ''
+    return (f'<div class="profile-machine" data-device-title>{icon("monitor")}'
+            f'<div><strong data-device-name>{name}</strong>{seen}</div></div>')
 
 
 def pending_device(ident, name):
-    action = '<button type="button" data-resume-pair disabled>Tạo mã ghép nối</button>' if name else ""
+    label = esc(name or "Không đọc được tên")
+    action = (f'<button type="button" class="secondary" data-resume-pair disabled '
+              f'aria-label="Tạo mã cho {label}">{icon("key")}Tạo mã</button>') if name else ""
+    cancel = '<button type="button" class="secondary" data-cancel-device disabled>Hủy thêm thiết bị</button>'
     return (f'<article class="device pending-device" data-registration="{esc(ident)}">'
-            f'<div class="workspace-row"><strong data-device-name>{esc(name or "Không đọc được tên")}</strong>'
-            '<span class="status waiting">Chờ ghép nối</span></div>'
-            f'<div class="toolbar">{action}'
-            '<button type="button" class="secondary" data-cancel-device disabled>Hủy thêm thiết bị</button>'
-            '</div></article>')
+            f'{device_title(label, False)}<span class="status waiting">Chờ ghép nối</span>'
+            f'{action}{more_options(label, cancel)}</article>')
+
+
+def device_information(device, ident):
+    action = "Đặt tên" if device.get("unnamed") else "Đổi tên"
+    seen = "" if device["last_seen"] is None else device["last_seen"] // 1000
+    return (f'<button type="button" class="secondary" data-rename-device disabled>{action}</button>'
+            '<details class="device-id"><summary>Thông tin thiết bị</summary>'
+            f'<p class="identifier">Mã thiết bị <bdi>{ident}</bdi></p>'
+            f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
+            f'<p data-device-seen data-last-seen="{seen}">{esc(last_seen(device["last_seen"]))}</p>'
+            f'{balance_row(device)}</details>')
 
 
 def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=None):
     ident = esc(device["device_id"])
+    name = esc(device.get("name") or fallback(device["device_id"]))
     report = ""
     if report_child is not None:
         path = parent_report_base(report_child, device["device_id"])
@@ -77,14 +93,11 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
     if status == "revoked":
         revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
     unnamed = " data-unnamed" if device.get("unnamed") else ""
-    seen = "" if device["last_seen"] is None else device["last_seen"] // 1000
-    return (f'<article class="device" data-device="{ident}"{unnamed}><div class="workspace-row device-top">'
-            f'<div data-device-title>{device_title(device, ident)}</div>'
-            f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span></div>'
-            f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
-            f'<p class="muted" data-device-seen data-last-seen="{seen}">{esc(last_seen(device["last_seen"]))}</p>'
-            f'{balance_row(device)}'
-            '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
+    actions = device_information(device, ident) + '<div data-device-actions>'+report+policy+remote+revoke+'</div>'
+    return (f'<article class="device" data-device="{ident}"{unnamed}>{device_title(name)}'
+            f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span>'
+            f'<a data-profile-detail aria-label="Chi tiết {name}" href="#overview/{ident}">Chi tiết{icon("right")}</a>'
+            f'{more_options(name, actions)}</article>')
 
 
 def rename_form(ident, csrf):
@@ -103,29 +116,40 @@ def device_list(child, scope, policy_enabled, commands_enabled, csrf):
     pending = "".join(pending_device(*row) for row in child.get("pending", []))
     hidden = "" if revoked else " hidden"
     return (f'<div class="pending-devices">{pending}</div><div class="devices active-devices">{"".join(active)}</div>'
-            '<p class="empty-devices muted">Chưa có thiết bị đang được quản lý.</p>'
-            f'<details class="revoked-group"{hidden}><summary>Thiết bị đã thu hồi ({len(revoked)})</summary>'
+            '<p class="empty-devices muted">Chưa có máy nào được ghép nối. Chọn “Thêm thiết bị” để đặt tên máy Windows.</p>'
+            f'<details class="revoked-group"{hidden}><summary>Đã thu hồi ({len(revoked)})</summary>'
             f'<div class="devices revoked-devices">{"".join(revoked)}</div></details>')
+
+
+def child_options(ident, name, reports, audit_enabled, csrf):
+    report = f'<a data-route="profile-report" href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
+    if reports:
+        report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
+    if audit_enabled:
+        report+=f'<a data-route="audit" href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
+    edit = rename_form(ident, csrf) if csrf else ""
+    info = ('<details class="device-id"><summary>Thông tin hồ sơ</summary>'
+            f'<p class="identifier">Mã hồ sơ <bdi>{ident}</bdi></p></details>')
+    detail = '<button class="secondary" type="button" data-open-child>Xem chi tiết</button>'
+    return more_options(name, edit + info + detail + report)
 
 
 def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
     ident = esc(child["child_id"])
     scope = child["child_id"] if reports else None
     devices = device_list(child, scope, policy_enabled, commands_enabled, csrf)
-    report = f'<a data-route="profile-report" href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
-    if reports:
-        report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
-    if audit_enabled:
-        report+=f'<a data-route="audit" href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
-    title = f'<h2>Hồ sơ {ident}</h2>'
-    if "alias" in child:
-        title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><details class="device-id"><summary>Mã hồ sơ</summary><p class="identifier">{ident}</p></details>'
-    edit = rename_form(ident, csrf) if csrf else ""
-    return (f'<section class="panel" data-dashboard-child="{ident}">'
-            f'<div class="workspace-row"><div>{title}</div><span class="status" data-selected hidden>Đang xem</span></div>'
-            f'{edit}<div class="toolbar"><button type="button" data-pair-child="{ident}" disabled>＋ Thêm thiết bị</button>'
-            f'<button class="secondary" type="button" data-open-child>Xem chi tiết</button>'
-            f'{report}</div>{devices}</section>')
+    name = esc(child.get("alias", "Hồ sơ " + child["child_id"]))
+    label = " data-profile-label" if "alias" in child else ""
+    options = child_options(ident, name, reports, audit_enabled, csrf)
+    return (f'<section class="panel" data-dashboard-child="{ident}" aria-labelledby="child-name-{ident}">'
+            '<div class="profile-heading"><span class="avatar" aria-hidden="true"></span>'
+            f'<div class="profile-title"><h2 id="child-name-{ident}"{label}>{name}</h2>'
+            '<small data-profile-summary></small><span class="status" data-selected hidden>Đang xem</span></div>'
+            f'<button type="button" class="secondary" data-pair-child="{ident}" disabled aria-label="Thêm thiết bị cho {name}">'
+            f'{icon("plus")}Thêm thiết bị</button>{options}'
+            f'<button type="button" class="secondary" data-profile-toggle aria-expanded="false" '
+            f'aria-controls="child-machines-{ident}" aria-label="Thiết bị của {name}">{icon("down")}</button></div>'
+            f'<div class="profile-machines" id="child-machines-{ident}" hidden>{devices}</div></section>')
 
 
 def profile_form(csrf):
@@ -136,7 +160,7 @@ def profile_form(csrf):
 def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=False,auth_enabled=False,
                    requests_enabled=False,audit_enabled=False,profiles_enabled=False):
     children = model["children"]
-    devices = [d for child in children for d in child["devices"]]
+    devices = [d for child in children for d in child["devices"] if d["presence"] != "revoked"]
     revoke_csrf = csrf if profiles_enabled else None
     notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
@@ -145,6 +169,7 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
         notifications=notifications, rail=rail("overview", policy=policy_enabled, requests=requests_enabled, reports=reports),
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
+        pending_count=sum(len(c.get("pending", ())) for c in children),
         children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled,revoke_csrf)
                          for c in children) or "<p>Chưa có hồ sơ trẻ.</p>")
 

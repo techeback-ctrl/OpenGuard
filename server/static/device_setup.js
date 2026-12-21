@@ -40,6 +40,7 @@ const panel = byId("pair-panel"), target = byId("pair-target"), result = byId("p
 const title = byId("device-heading"), form = byId("device-form"), input = byId("device-name");
 const save = byId("device-save"), cancel = byId("device-cancel"), done = byId("pair-done");
 const step = byId("pair-step"), submit = byId("pair-submit"), consent = byId("pair-consent");
+const expiry = byId("pair-expiry");
 const ready = () => !root.hidden && root.dataset.pairReady === "true";
 const refresh = () => root.dispatchEvent(new Event("dashboard-refresh"));
 let current, busy = false, timer;
@@ -56,9 +57,15 @@ function message(state, text = "") {
   result.textContent = text;
 }
 
+function stopExpiry() {
+  clearInterval(timer);
+  expiry.textContent = "";
+  expiry.hidden = true;
+}
+
 function clear() {
   current = null;
-  clearTimeout(timer);
+  stopExpiry();
   if (panel.open) panel.close();
   panel.hidden = form.hidden = step.hidden = cancel.hidden = done.hidden = true;
   consent.checked = false;
@@ -74,6 +81,8 @@ function pair(view) {
   byId("pair-name").textContent = view.name;
   consent.checked = false;
   submit.textContent = "Tạo mã ghép nối";
+  done.textContent = "Để sau";
+  done.hidden = false;
   message("idle");
   consent.focus();
 }
@@ -88,6 +97,7 @@ function open(button) {
     name: row?.querySelector("[data-device-name]").textContent, registration: row?.dataset.registration};
   describeProfile(card, target);
   panel.hidden = false;
+  done.textContent = "Đóng";
   panel.showModal();
   if (button.hasAttribute("data-cancel-device")) {
     title.textContent = "Hủy thêm thiết bị?";
@@ -99,7 +109,7 @@ function open(button) {
     pair(current);
   } else {
     title.textContent = current.device ? "Đổi tên “" + current.name + "”" : "Thêm thiết bị";
-    save.textContent = current.device ? "Lưu tên" : "Thêm thiết bị";
+    save.textContent = current.device ? "Lưu tên" : "Lưu và tiếp tục";
     form.hidden = false;
     input.value = current.device && !row.hasAttribute("data-unnamed") ? current.name : "";
     input.focus();
@@ -113,7 +123,7 @@ async function change(operation, path, data, success) {
   const attempt = current;
   busy = true;
   controls();
-  clearTimeout(timer);
+  stopExpiry();
   message("sending", operation === "pair" ? "Đang tạo mã…" : "Đang lưu…");
   try {
     const response = await post(root, path, data);
@@ -145,16 +155,36 @@ function nameDevice(event) {
   });
 }
 
+function showExpiry(deadline) {
+  function tick() {
+    const left = Math.ceil((deadline - performance.now()) / 1000);
+    if (left <= 0) {
+      stopExpiry();
+      message("expired", "Mã đã hết hạn. Xác nhận lại để tạo mã mới.");
+      consent.checked = false;
+      controls();
+      return;
+    }
+    expiry.textContent = "Còn " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  }
+  expiry.hidden = false;
+  timer = setInterval(tick, 1000);
+  tick();
+}
+
 function issue() {
   if (submit.disabled || !consent.checked || !current?.registration) return;
+  // Start before sending. Network latency must not extend the server's ten-minute window.
+  const deadline = performance.now() + 600000;
   const data = {child_id: current.child, registration_id: current.registration, consent_confirmation: true};
   change("pair", "/enroll/code", data, reply => {
     if (!/^[A-Z2-9]{8}$/.test(reply.pairing_code)) throw new Error("invalid");
     message("issued", "Mã: " + reply.pairing_code);
     consent.checked = false;
     submit.textContent = "Tạo mã mới";
+    done.textContent = "Đóng";
     done.hidden = false;
-    timer = setTimeout(clear, 600000);
+    showExpiry(deadline);
   });
 }
 
@@ -168,10 +198,11 @@ function reconcile() {
   if (Array.from(card.querySelectorAll("[data-registration]")).some(r => r.dataset.registration === registration)) return;
   const connected = Array.from(card.querySelectorAll("[data-device]")).some(r => r.dataset.device === registration);
   if (!connected) return clear();
-  clearTimeout(timer);
+  stopExpiry();
   title.textContent = "Đã ghép nối";
   message("idle");
   step.hidden = cancel.hidden = true;
+  done.textContent = "Đóng";
   done.hidden = false;
   target.textContent = current.name + " đã sẵn sàng trong danh sách thiết bị.";
   current = null;

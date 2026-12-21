@@ -84,14 +84,14 @@
 .account-menu summary{padding:2px 0}
 .account-menu .account-actions{position:absolute;top:calc(100% + 8px);right:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;z-index:5;width:218px;box-shadow:0 12px 28px #20343d15}
 .account-actions :is(form,button){width:100%}
-.workspace-row,.family-counts,.workspace-tabs,.policy-state{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.workspace-row,.workspace-tabs,.policy-state{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .workspace-row h2,.page-head .toolbar{margin:0}
 .page-head{margin-bottom:20px}
 .page-head p{margin:2px 0}
-.overview-layout,.settings-layout,.history-layout,#dashboard-children{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px;align-items:start}
-.settings-layout,#dashboard-children{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview-layout,.settings-layout,.history-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px;align-items:start}
+.settings-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
 .workspace-stack{display:grid;gap:18px;min-width:0}
-.parent-workspace .workspace-stack>.panel,.parent-workspace #dashboard-children .panel{margin:0}
+.parent-workspace .workspace-stack>.panel{margin:0}
 .workspace-list,#today-web{margin:12px 0;color:var(--muted)}
 .workspace-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
 .workspace-list>div:last-child{padding-bottom:5px}
@@ -108,31 +108,13 @@
 #today-policy h3{margin-top:0}
 #today-schedule{font-size:.9rem}
 #heartbeat-refresh{margin-top:16px;font-size:.78rem}
-.family-counts{justify-content:flex-start;margin-bottom:16px;color:var(--muted);gap:5px}
-.family-counts b{color:var(--ink);margin-right:12px}
-#dashboard-children .device{background:#f8faf9;padding:14px}
-#dashboard-children .toolbar{gap:14px;font-size:.87rem}
-#dashboard-children .devices{margin-bottom:0;grid-template-columns:1fr}
-#dashboard-children>.panel:only-child{grid-column:1/-1}
-#dashboard-children>.panel:only-child :is(.devices,.pending-devices){grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr))}
-#dashboard-children .revoked-group{margin:16px 0 0;color:var(--muted);border-color:var(--line)}
-#dashboard-children [data-device-actions] a{text-decoration:none}
-#dashboard-children [data-device-actions] a:hover{text-decoration:underline}
 .parent-workspace .status{color:var(--muted);background:#f0f3f4;font-size:.8rem;font-weight:650;border-radius:7px}
 .parent-workspace .status.online{background:var(--green-soft);color:var(--green)}
 .parent-workspace .status.waiting,.parent-workspace .request-card[data-status=pending] .status{background:var(--wait-soft);color:var(--wait)}
 .parent-workspace .status.revoked{background:#fff0ee;color:var(--red)}
 .parent-workspace .status[data-selected]{background:var(--blue-soft);color:var(--blue)}
-#dashboard-children details.rename{border:0;padding:0}
-.rename summary{color:var(--blue);font-size:.9rem}
-#dashboard-children .pending-devices:not(:empty){display:grid;gap:12px;margin:16px 0}
-#dashboard-children .pending-device{background:#fffcf5;border-color:#e8debd}
-#dashboard-children .pending-device .toolbar{margin-bottom:0}
-.devices:empty,.devices:not(:empty)+.empty-devices,.pending-devices:not(:empty)~.empty-devices{display:none}
 .device-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.device-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
-.device-top .status{white-space:nowrap}
-.device-heading strong,.pending-device strong,#selected-device{font-size:1.04rem;overflow-wrap:anywhere}
+.device-heading strong,#selected-device{font-size:1.04rem;overflow-wrap:anywhere}
 .device-id{margin:4px 0;font-size:.8rem;color:var(--muted);border:0;padding:0}
 .device-id summary{cursor:pointer;width:fit-content}
 .parent-workspace .device-heading button.secondary{padding:3px 5px;min-height:30px;font-size:.84rem;border:0;background:transparent}
@@ -251,7 +233,7 @@
 }
 @media(max-width:740px){
   .parent-workspace{--gutter:13px}
-  .overview-layout,.settings-layout,#dashboard-children,.history-layout{grid-template-columns:1fr;gap:14px}
+  .overview-layout,.settings-layout,.history-layout{grid-template-columns:1fr;gap:14px}
   .workspace-stack{gap:14px}
   .workspace-context{align-items:flex-end;gap:9px}
   .workspace-context .avatar{display:none}

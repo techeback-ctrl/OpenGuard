@@ -61,11 +61,13 @@ function updateDashboard(page) {
   const next = page.getElementById("dashboard");
   if (next?.dataset.csrf !== root.dataset.csrf) return denied();
   root.dataset.serverMs = next.dataset.serverMs;
-  for (const id of ["child-count", "device-count", "online-count"]) {
+  for (const id of ["child-count", "device-count", "online-count", "pending-count"]) {
     copyText(document.getElementById(id), page.getElementById(id));
   }
   mergeRows(children, page.getElementById("dashboard-children"), "data-dashboard-child", (current, incoming) => {
-    copyText(current.querySelector("h2"), incoming.querySelector("h2"));
+    const title = current.querySelector("h2"), replacement = incoming.querySelector("h2");
+    copyText(title, replacement);
+    title.toggleAttribute("data-profile-label", replacement.hasAttribute("data-profile-label"));
     mergeRows(current.querySelector(".pending-devices"), incoming.querySelector(".pending-devices"),
       "data-registration", (row, nextRow) => {
         copyText(row.querySelector("[data-device-name]"), nextRow.querySelector("[data-device-name]"));

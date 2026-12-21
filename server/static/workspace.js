@@ -1,4 +1,5 @@
 import {ranges} from "/ui/dashboard-assets/week.js";
+import {showProfiles} from "/ui/dashboard-assets/profiles.js";
 import {clearFamily, clockText, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
 
 const root = document.getElementById("dashboard");
@@ -74,10 +75,12 @@ function pageHeader(scope, area) {
   const date = new Date(Number(root.dataset.serverMs)).toLocaleDateString("vi-VN",
     {...vietnam, weekday: "long", day: "numeric", month: "numeric"});
   const titles = {profiles: "Hồ sơ trẻ", policy: "Chính sách", reports: "Báo cáo", overview: "Tổng quan gia đình"};
-  const subtitles = {profiles: "Quản lý hồ sơ và thiết bị của gia đình.", policy: "Chọn máy để xem và chỉnh sửa chính sách.",
+  const subtitles = {policy: "Chọn máy để xem và chỉnh sửa chính sách.",
     reports: "Xem báo cáo của trẻ hoặc từng máy."};
   byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
   byId("workspace-subtitle").textContent = subtitles[area] || date + " · giờ Việt Nam";
+  byId("workspace-subtitle").hidden = listing;
+  byId("profile-counts").hidden = !listing;
   byId("current-avatar").textContent = scope ? scope.name.split(/\s+/).slice(-2).map(s => s[0]).join("").toUpperCase() : "";
   root.querySelector(".workspace-context").hidden = !scope;
   byId("family-home").hidden = !!scope;
@@ -286,7 +289,7 @@ function show() {
   deviceDetails(device);
   if (!scope && area !== "profiles") drawFamily(profiles(), area, !!rail("requests"));
   drawBalances();
-  if (area === "profiles") return;
+  if (area === "profiles") return showProfiles(profiles());
   const signal = controller.signal;
   if (card || profiles().length) requests(card, device, signal);
   if (reports) activities(reports, signal);
