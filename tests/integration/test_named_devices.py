@@ -149,3 +149,34 @@ def test_registration_table_mismatch_is_not_silently_rebuilt(lab):
         restart(lab)
     with closing(connect(lab[0])) as db:
         assert "extra" in {r[1] for r in db.execute("PRAGMA table_info(device_registration)")}
+
+
+def test_named_device_keeps_direct_app_decision_and_scoped_history(lab, endpoint, owner):
+    from test_dashboard_policy import draft, path
+    from test_report_ui import CHILD_SESSION, child_session
+    from test_requests import payload
+
+    child, headers, parent = owner
+    slot = reserve(endpoint, child, headers)
+    code = issue_for(endpoint, child, headers, slot)[1]["pairing_code"]
+    device = enroll(endpoint, code)[1]
+    child_session(lab, device)
+    assert post(endpoint, path(device), draft(), headers)[0] == 201
+    app = payload(device, "mistaken_block", "app", "study.exe")
+    data = dict(app, app_sha256="c" * 64)
+    auth = {"Authorization": "Bearer " + device["access_token"]}
+    assert post(endpoint, "/device/requests", data, auth)[0] == 200
+    page = request(endpoint, "/ui/parent/requests", cookies=parent)[2]
+    assert NAME in page and "Cho phép ứng dụng" in page and "Giữ chặn" in page
+    assert "/choose-app" not in page and data["app_sha256"] not in page
+    form = {"csrf": headers["X-CSRF-Token"], "expected_version": "1", "decision": "grant",
+            "confirmation": "yes", "appeal": "app"}
+    route = "/ui/parent/requests/" + app["request_id"] + "/decision"
+    assert request(endpoint, route, method="POST", cookies=parent, form=form)[0] == 303
+    assert post(endpoint, RENAME, {"device_id": slot, "name": "Laptop học"}, headers)[0] == 200
+    for role, cookies in (("parent", parent), ("child", {"session": CHILD_SESSION})):
+        requests = request(endpoint, f"/ui/{role}/requests", cookies=cookies)[2]
+        assert "Laptop học" in requests and NAME not in requests and "Đã chấp thuận" in requests
+        scope = f"parent/{child}" if role == "parent" else "child"
+        assert "Laptop học" in request(endpoint, f"/ui/{scope}/audit/1", cookies=cookies)[2]
+        assert "Laptop học" not in request(endpoint, f"/{role}/requests", cookies=cookies)[2]
