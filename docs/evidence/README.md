@@ -519,3 +519,9 @@ RED: choose-app returned HTTP 404. GREEN: 2 HTTPS cases passed, including a devi
 2026-12-21T15:29:24.4382407+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base fc5233f062191c9634c93c13c4ca1ea9b05187c4
 RED 4 failures (missing actions and old labels). GREEN 49 passed. pytest tests/unit/test_web_popup.py tests/unit/test_web_signal.py tests/unit/test_application_popup.py --tb=line tests/unit/test_app_appeal.py. App name or explicitly entered registered domain uses the existing mistaken_block approval. No automatic URL collection. No local grant.
 Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.
+
+## T055/T063 FR-010 AC-010 Show last confirmed per-device balance to parents
+
+2026-12-21T15:32:37.5408075+07:00 · Windows 10.0.22631 · codex/windows-stable-quota · base 7d3ac28d8a876874e42b034638bb067db4feaf57
+RED missing remaining_sec. GREEN and regression 84 passed, 6 pytest cleanup warnings. pytest tests/integration/test_quota_live.py tests/integration/test_heartbeat.py tests/integration/test_dashboard_policy.py tests/unit/test_heartbeat_clock.py tests/unit/test_stable_quota.py. Local HTTPS, IPv4 loopback localhost. Optional snapshot in process only, no browser storage. No cross-worker replication. Dashboard refresh 15s, heartbeat 60s. Legacy 400 retry without balance. No native acceptance.
+Synthetic data only. Windows native acceptance and independent review pending. No CI or deploy.

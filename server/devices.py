@@ -1,5 +1,7 @@
 """Current device presence only; no heartbeat history or quota grants."""
 from contextlib import closing
+from collections import OrderedDict
+from shared.commands import local_day
 from datetime import date
 
 from server.db import connect
@@ -21,7 +23,10 @@ def presence(last_seen, now, status="active"):
 
 def valid_heartbeat(data):
     required = {"status", "policy_version", "quota_period", "quota_used_sec"}
-    if not isinstance(data, dict) or not required <= data.keys() <= required | {"device_id"}:
+    if not isinstance(data, dict) or not required <= data.keys() <= required | {"device_id", "remaining_sec"}:
+        return False
+    if "remaining_sec" in data and (type(data["remaining_sec"]) is not int
+                                    or not 0 <= data["remaining_sec"] <= 2**31-1):
         return False
     if "device_id" in data and (not isinstance(data["device_id"], str)
                                 or not 1 <= len(data["device_id"]) <= 128):
@@ -43,6 +48,25 @@ class Devices:
     def __init__(self, path, clock=now_us, *, fields=None, consent=None):
         self.path, self.clock, self.fields = path, clock, fields
         self.consent = consent
+        self.balances = OrderedDict()
+
+    def update_balance(self, device, child, latest, data, now):
+        self.balances.pop(device, None)
+        while self.balances and (len(self.balances) >= 10000 or
+                                 next(iter(self.balances.values()))[0] <= now-OFFLINE_US):
+            self.balances.popitem(last=False)
+        if (latest and data["policy_version"] == latest and data["quota_period"] == local_day(now)
+                and "remaining_sec" in data):
+            self.balances[device] = (now, child, latest, data["remaining_sec"])
+
+    def attach_balances(self, model):
+        now = model["server_time_utc"]
+        for child in model["children"]:
+            for device in child["devices"]:
+                value = self.balances.get(device["device_id"])
+                if (value and device["presence"] == "online" and local_day(value[0]) == local_day(now)
+                        and value[:3] == (device["last_seen"], child["child_id"], device["published_version"])):
+                    device["remaining_sec"] = value[3]
 
     def heartbeat(self, token, data):
         if not valid_heartbeat(data):
@@ -64,4 +88,5 @@ class Devices:
                 return 503, None
             db.execute("UPDATE device SET last_seen=? WHERE device_id=?", (now, device))
             db.commit()
+            self.update_balance(device, child, latest, data, now)
             return 200, {"server_time_utc": now, "latest_policy_version": latest, "pending_commands": pending}

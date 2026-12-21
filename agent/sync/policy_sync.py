@@ -36,6 +36,7 @@ class SyncCycle:
         if cached["version"] == reply["latest_policy_version"]:
             return reply
         check = {**request, "policy_version": cached["version"]}
+        check.pop("remaining_sec", None)
         confirmed = self.heartbeat.confirm_newer(token, check)
         if confirmed is not None and on_receipt is not None:
             on_receipt()
@@ -49,6 +50,8 @@ class SyncCycle:
             return None
         request = {**payload, "device_id": self.policy.cache.device,
                    "policy_version": current["version"] if current else 0}
+        if request.pop("balance_version", None) != request["policy_version"]:
+            request.pop("remaining_sec", None)
         reply = self.heartbeat.tick(token, request, reconnect=reconnect)
         if reply is None:
             if self.heartbeat.state != "online":

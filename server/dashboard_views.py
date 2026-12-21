@@ -1,6 +1,6 @@
 """Escaped HTML for actual authorized inventory."""
 from string import Template
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from uuid import uuid4
 
 from server.report_views import ROOT, esc, parent_report_base
@@ -10,7 +10,7 @@ PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đ�
 
 def last_seen(value):
     return "Chưa nhận được tín hiệu từ thiết bị" if value is None else "Tín hiệu gần nhất lúc " + datetime.fromtimestamp(
-        value/1_000_000,timezone.utc).strftime("%d/%m/%Y %H:%M:%S UTC")
+        value/1_000_000,timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M:%S UTC+7")
 
 
 def revocation_form(ident, csrf):
@@ -23,6 +23,16 @@ def revocation_form(ident, csrf):
             '<label><input type="checkbox" name="confirmation" value="revoke" required> '
             'Tôi đã kiểm tra đúng mã thiết bị.</label>'
             '<button type="submit">Xác nhận thu hồi</button></form></details>')
+
+
+def balance_text(device):
+    seconds = device.get("remaining_sec")
+    if device["presence"] == "revoked":
+        return "Đã thu hồi"
+    if seconds is None:
+        return "Ngoại tuyến" if device["presence"] == "offline" else "Chờ thiết bị xác nhận"
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours:02d}:{rest//60:02d}:{rest%60:02d} · theo tín hiệu gần nhất"
 
 
 def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=None):
@@ -42,7 +52,7 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
             f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span>'
             f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
             f'<p class="muted" data-device-seen>{esc(last_seen(device["last_seen"]))}</p>'
-            '<p class="muted">Tín hiệu kết nối không cho biết chính sách đã được áp dụng hay còn bao nhiêu thời gian.</p>'
+            f'<p>Còn lại hôm nay: <strong data-device-balance>{esc(balance_text(device))}</strong></p>'
             '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
 
 

@@ -92,7 +92,8 @@ def register_database(app,db_path,enrollment_key,consent_cipher,policy_keys,poli
     auth = DeviceAuth(db_path, consent=enrollment.has_consent)
     register_enrollment(app, enrollment, auth)
     fields = enrollment.fields if command_storage_key is not None else None
-    register_devices(app, Devices(db_path, fields=fields, consent=enrollment.has_consent))
+    app.state.devices = Devices(db_path, fields=fields, consent=enrollment.has_consent)
+    register_devices(app, app.state.devices)
     register_dashboard(app,enrollment,reports_enabled=event_storage_key is not None,
                        policy_enabled=policy_keys is not None,commands_enabled=command_storage_key is not None,
                        auth_enabled=parent_auth_key is not None)

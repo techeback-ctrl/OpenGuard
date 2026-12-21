@@ -72,7 +72,13 @@ class Heartbeat:
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", token):
             return self._fail("unauthorized")
         try:
-            value = self.transport.request("/heartbeat", token, payload)
+            try:
+                value = self.transport.request("/heartbeat", token, payload)
+            except RemoteRejected as error:
+                if error.status != 400 or "remaining_sec" not in payload:
+                    raise
+                legacy = {k: v for k, v in payload.items() if k != "remaining_sec"}
+                value = self.transport.request("/heartbeat", token, legacy)
             if not valid_reply(value):
                 raise InvalidResponse("invalid heartbeat response")
             if self.anchor and value["server_time_utc"] < self.anchor[0]:
