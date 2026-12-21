@@ -44,7 +44,8 @@ class ServiceRuntime:
             raise ValueError("matching quota command journal required")
         journal = quota.runtime.engine.journal if quota is not None else None
         self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
-        self.quota_pipe = None if quota is None else QuotaPipe(pipe+"-quota",user_sid,session,quota.observe)
+        self.quota_pipe = None if quota is None else QuotaPipe(
+            pipe+"-quota", user_sid, session, quota.observe, self._app_decision)
         if dns is not None:
             from agent.dns.service import DnsService
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
