@@ -46,6 +46,13 @@ def register_notices(app, service):
     async def dashboard_notices(request: Request):
         if not authorized(request):
             return reply(status=403)
+        counts = request.headers.getlist("x-wait-unread")
+        if counts:
+            count = counts[0]
+            if len(counts) != 1 or len(count) > 10 or not count.isascii() or not count.isdecimal():
+                return reply(status=400)
+            code, value = await notices.wait(session(request), int(count), request.is_disconnected)
+            return reply(value, code)
         code, value = await run_in_threadpool(notices.snapshot, session(request))
         return reply(value, code)
 

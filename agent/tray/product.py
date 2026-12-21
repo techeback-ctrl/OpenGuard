@@ -6,9 +6,9 @@ from agent.tray.application_picker import TrayApplicationPicker
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
 from agent.tray.game_guard import GameGuard
-from agent.tray.child_dashboard import require_standard_user
+from agent.tray.child_dashboard import dashboard_clients, require_standard_user
 from agent.tray.dashboard_process import DashboardProcess
-from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, service_pipe
+from agent.tray.scm_client import ScmSetupClient, ScmQuotaClient, running_pid, service_pipe
 from agent.tray.setup import SetupPanel, StartupNotice
 from agent.time.windows_session import WindowsSampler
 
@@ -72,6 +72,7 @@ class ProductWindow:
             sampler = VisibleSampler(session, self)
             guard = GameGuard(app_status=self.clients.quota.app_status)
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=guard,
+                                  appeal_client=getattr(self.clients, "appeal_client", None),
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:
@@ -235,7 +236,18 @@ def clients_for(service_name):
     setup=ScmSetupClient(service_name,pipe)
     quota=ScmQuotaClient(service_name,pipe,confirmed=setup.quota_pid)
     app_picker = TrayApplicationPicker(service_name, pipe, setup.quota_pid)
-    return SimpleNamespace(setup=setup, quota=quota, app_picker=app_picker)
+
+    def appeal_client():
+        pid = setup.quota_pid()
+        if not pid:
+            return None
+
+        def lookup(name):
+            return running_pid(name) if setup.quota_pid() == pid else None
+
+        return dashboard_clients(service_name, pid, lookup=lookup).requests
+
+    return SimpleNamespace(setup=setup, quota=quota, app_picker=app_picker, appeal_client=appeal_client)
 
 
 def main():

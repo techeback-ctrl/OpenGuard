@@ -6,6 +6,8 @@ Khi phụ huynh yêu cầu danh sách, Trạng thái đọc siêu dữ liệu l�
 
 Trạng thái đọc tệp chương trình cục bộ để tính mã băm của đúng mục phụ huynh chọn. Phản hồi xác minh chỉ chứa tên tệp và mã băm. Kho chính sách nhận hai giá trị này trong quy tắc ứng dụng khi phụ huynh xuất bản. [Kiểm thử](docs/evidence/application-picker/README.md).
 
+Khi có phiên quản lý hợp lệ, Trạng thái hỏi Core qua ống quota về tên tệp thực thi của cửa sổ đang dùng. Với ứng dụng ngoài danh sách cố định, chỉ tính SHA-256 khi có quy tắc chặn cùng tên. Core xác minh lại chính sách trước khi trả quyết định. Không gửi PID, đường dẫn, tiêu đề cửa sổ hoặc danh sách tiến trình lên Server. Nút báo chặn nhầm trong Trạng thái hiện tối đa 30 giây. Chỉ khi trẻ bấm gửi, yêu cầu ứng dụng mới dùng luồng có sẵn của Góc của em, với tên tệp chuẩn hóa và không kèm mã băm. Chuông web chỉ đọc tóm tắt trong phạm vi phụ huynh. Không thêm kho lưu, thời hạn lưu lịch sử hoặc loại ActivityEvent.
+
 ## Kiểm tra DNS của máy thử
 
 [Phép so sánh trong Lab](tools/windows_lab_dns.py) chỉ phục vụ nghiệm thu trên máy Windows đã được phép. Chỉ số giao diện, họ địa chỉ và danh sách máy chủ DNS đi qua đường ống cục bộ từ PowerShell đến tiến trình kiểm thử. Dữ liệu thô chỉ dùng trong RAM khi đọc, không ghi ra tệp hoặc chuyển tới Agent, Server hay bên ngoài. Mỗi lần thử dùng khóa ngẫu nhiên riêng để so sánh HMAC theo hai họ địa chỉ. Bỏ tham chiếu đến khóa và dấu so sánh khi kết thúc. Không cam kết xóa vật lý bộ nhớ hoặc nhật ký do hệ điều hành quản lý.

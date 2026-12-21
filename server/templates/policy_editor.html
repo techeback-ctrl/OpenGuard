@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách thiết bị | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css"><script type="module" src="/ui/dashboard-assets/policy_editor.js"></script></head>
-<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><span>Phụ huynh</span></header>
+<body><header><a class="brand" href="/ui/parent">OpenGuard Kids</a><div class="dashboard-header-actions"><span>Phụ huynh</span>$notifications</div></header>
 <main id="policy-editor" data-device="$device" data-csrf="$csrf">
 <nav><a href="/ui/parent">Quay về danh sách thiết bị</a></nav>
 <p class="eyebrow">CHÍNH SÁCH THIẾT BỊ</p><h1>Cấu hình quản lý</h1><p class="identifier">$device</p>
@@ -48,7 +48,8 @@
 <p>Để giữ các tab học tập và cứu trợ, tính năng này không tự đóng Edge, Chrome, Firefox, Brave, Opera, Vivaldi hay Cốc Cốc. Quy tắc lọc tên miền áp dụng riêng.</p></details>
 </div>
 <h3>Quy tắc do phụ huynh đặt</h3>
-<p>Với ứng dụng thuộc danh sách cố định ở trên, Chặn yêu cầu thu nhỏ cửa sổ mỗi khi trẻ sử dụng, kể cả khi còn thời gian. Ứng dụng vẫn có thể chạy nền. Cho phép gỡ chặn riêng, vẫn áp dụng hạn mức, lịch và khóa thiết bị. Ứng dụng ngoài danh sách chưa hỗ trợ thu nhỏ.</p>
+<p>Chặn áp dụng cả với ứng dụng được chọn từ menu Start ngoài danh sách cố định. Khi trẻ dùng hoặc mở lại ứng dụng, OpenGuard yêu cầu thu nhỏ cửa sổ. Ứng dụng có thể vẫn chạy nền. Cho phép gỡ chặn riêng và giữ nguyên hạn mức, lịch và khóa thiết bị.</p>
+<p class="muted">Trình duyệt được bảo vệ, công cụ quản trị và thành phần hệ thống được loại khỏi danh sách chọn. Nếu ứng dụng cập nhật và đổi mã SHA-256, hãy chọn lại ứng dụng.</p>
 <div id="apps"></div>
 <p>Chọn ứng dụng từ menu Start của tài khoản Windows được quản lý.</p>
 <div class="toolbar"><button type="button" id="load-apps">Lấy danh sách ứng dụng từ máy Windows</button></div>

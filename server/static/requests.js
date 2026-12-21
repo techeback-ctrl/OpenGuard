@@ -1,5 +1,6 @@
-"use strict";
+import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
 (() => {
+  pageNotices(document.querySelector(".dashboard-header-actions"));
   const root=document.getElementById("request-content");
   const notice=document.getElementById("request-notice");
   if(!root||!notice)return;

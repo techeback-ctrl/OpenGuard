@@ -38,6 +38,7 @@ class Requests:
     def __init__(self,events,enrollment,commands,editor,clock=now_us):
         self.events,self.enrollment,self.commands,self.editor=events,enrollment,commands,editor
         self.key,self.clock=request_key(events),clock
+        self.on_created = None
 
     def create(self,data,*,session=None,csrf=None,token=None,device_auth=False):
         if not valid_create(data,self.events.domains):
@@ -83,7 +84,10 @@ class Requests:
         record_transition(self.events,db,data["request_id"],child,data["device_id"],"unlock_request",now)
         row=row_for(db,data["request_id"])
         result=public_view(db,row,self.key,now)
+        owner = db.execute("SELECT parent_id FROM child WHERE id=?", (child,)).fetchone()
         db.commit()
+        if self.on_created and owner:
+            self.on_created(owner[0])
         return 200,result
 
     def list(self,role,credential,page=1):

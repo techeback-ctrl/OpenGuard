@@ -40,6 +40,8 @@ def parent_actions(row,csrf):
     ident=esc(row["request_id"])
     forms=[]
     for action,label in (("grant","Chấp thuận"),("deny","Từ chối")):
+        if row.get("subject_type") == "app":
+            label = "Cho phép ứng dụng" if action == "grant" else "Giữ chặn"
         version=row["current_version"] if action=="grant" and row["kind"]=="mistaken_block" else ""
         fields=hidden("csrf",csrf)+hidden("decision",action)+hidden("expected_version",version)
         text="Xác nhận quyết định này"
@@ -47,6 +49,10 @@ def parent_actions(row,csrf):
             text="Xác nhận cộng đúng 15 phút cho thiết bị này"
         if action=="grant" and row["kind"]=="mistaken_block":
             text=f"Xác nhận chỉ sửa quy tắc chặn tương ứng ở phiên bản {version}"
+            if row.get("subject_type") == "app":
+                text=f'Xuất bản phiên bản {version + 1} để cho phép {row["subject"]}. Giữ nguyên các quy tắc khác.'
+        elif action == "deny" and row.get("subject_type") == "app":
+            text="Từ chối yêu cầu và giữ nguyên chính sách hiện tại."
         forms.append(f'<form method="post" action="/ui/parent/requests/{ident}/decision" data-decision="{action}">'
                      f'{fields}<label><input type="checkbox" name="confirmation" value="yes" required> {esc(text)}</label>'
                      f'<button type="submit">{label}</button></form>')
@@ -63,7 +69,7 @@ def request_card(row,parent,csrf):
     created=date_time(row["requested_at"],timezone.utc)
     decided=date_time(row["decided_at"],timezone.utc) if row["decided_at"] is not None else "Chưa quyết định"
     buttons=parent_actions(row,csrf) if parent and row["status"]=="pending" else ""
-    return (f'<article class="panel request-card" data-request-id="{esc(row["request_id"])}" '
+    return (f'<article class="panel request-card" id="request-{esc(row["request_id"])}" data-request-id="{esc(row["request_id"])}" '
             f'data-status="{esc(row["status"])}" data-effect="{esc(effect["status"] if effect else "none")}">'
             f'<h2>{esc(title)}</h2><p class="status">{STATUS[row["status"]]}</p>'
             f'<p class="identifier">Hồ sơ {esc(row["child_id"])} · Thiết bị {esc(row["device_id"])}</p>'
@@ -89,7 +95,9 @@ def render(model,role,csrf,message=""):
                                     for kind in ("extra_time","mistaken_block"))
     rows="".join(request_card(row,parent,csrf) for row in model["requests"]) or "<p>Chưa có yêu cầu.</p>"
     warning=history_links(model,role)
+    notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if parent else ""
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
+        notifications=notices, parent_csrf=esc(csrf) if parent else "",
         title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,
         rows=rows,warning=warning,updated=esc(date_time(model["server_time_utc"],timezone.utc)),message=esc(message),
         route="/ui/"+role+"/requests")

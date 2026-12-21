@@ -37,11 +37,12 @@ def quota_text(view):
 
 
 class QuotaPanel:
-    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None):
+    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None,appeal_client=None):
         from tkinter import ttk
 
         self.parent,self.observe,self.sampler = parent,observe,sampler
         self.guard = guard
+        self.appeal_client, self.appeal = appeal_client, None
         self.frame = ttk.Frame(parent,padding=(16,12))
         self.frame.bind("<Destroy>",self.close,add="+")
         ttk.Label(self.frame,text="OpenGuard Kids · Đo thời gian").pack(anchor="w")
@@ -73,13 +74,28 @@ class QuotaPanel:
 
     def update_guard_notice(self):
         message = self.guard.update(self.view)
+        if self.appeal is not None:
+            self.appeal.tick(self.view["mode"] in ("allowed", "grace", "restricted"))
         if message:
             self.guard_notice_until = time.monotonic() + 3
-            self.guard_notice.configure(text=message)
+            name = getattr(self.guard, "appeal_name", None)
+            shown = name and self.offer_appeal(name)
+            self.guard_notice.configure(text="" if shown else message)
             if self.on_notice:
                 self.on_notice(message)
         elif self.view["mode"] in ("safe_stop", "exempt") or time.monotonic() >= getattr(self, "guard_notice_until", 0):
             self.guard_notice.configure(text="")
+
+    def offer_appeal(self, name):
+        if self.appeal is None and self.appeal_client:
+            from agent.tray.app_appeal import AppAppeal
+            client = self.appeal_client()
+            if client is not None:
+                self.appeal = AppAppeal(self.frame, client)
+        if self.appeal is not None and self.appeal.future is None:
+            self.appeal.show(name)
+            return True
+        return False
 
     def show(self,view):
         previous = getattr(self, "view", {})
@@ -145,6 +161,8 @@ class QuotaPanel:
         if dispose_polling(self,self.executor):
             if getattr(self, "guard", None) is not None:
                 self.guard.close()
+            if getattr(self, "appeal", None) is not None:
+                self.appeal.close()
             self.generation+=1
             self.inactive=True
             if self.block_notice is not None:
