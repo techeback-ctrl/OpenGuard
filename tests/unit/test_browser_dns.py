@@ -105,7 +105,9 @@ def test_event_record_filter_and_layout():
     trace.pending.event.assert_called_once()
 
 
-def test_shared_quota_notice_requires_matching_browser(monkeypatch):
+@pytest.mark.parametrize("host,base", [("private.example.org", "example.org"),
+                                       ("www.alibabacloud.com", "alibabacloud.com")])
+def test_shared_quota_notice_requires_matching_browser(monkeypatch, host, base):
     from threading import Event
     from agent.dns import observed, browser_dns
     from agent.dns.windows import WindowsDns
@@ -119,10 +121,10 @@ def test_shared_quota_notice_requires_matching_browser(monkeypatch):
     resolver = observed.ScopedResolver(dns, Event())
     pending = browser_dns.BrowserQueries(lambda: 100)
     resolver.shared = SimpleNamespace(pid=987, pending=pending)
-    reply = resolver.from_peer(DNSRecord.question("private.example.org").pack(), False,
+    reply = resolver.from_peer(DNSRecord.question(host).pack(), False,
                                ("127.0.0.1", 12345), ("127.0.0.1", 53))
     assert DNSRecord.parse(reply).header.rcode == RCODE.REFUSED
     assert "domains" not in web_notice(dns, lambda: STATE)
-    pending.event(packet(), 100)
-    publish.assert_called_once_with("example.org", True, STATE)
-    assert web_notice(dns, lambda: STATE)["domains"] == ["example.org"]
+    pending.event(packet(name=host), 100)
+    publish.assert_called_once_with(base, True, STATE)
+    assert web_notice(dns, lambda: STATE)["domains"] == [base]

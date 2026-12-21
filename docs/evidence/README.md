@@ -657,3 +657,15 @@ Windows 11 x64 synthetic Tk RED three footer actions instead of two. GREEN study
 feedback, header dismissal and regression 86 passed in 15.91s. No install or T086 acceptance.
 
     python -m pytest -q tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/unit/test_child_cards.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py
+
+### Late domain and persistent quota reminder · 2026-12-21 UTC+7
+
+T045/T050 FR/AC-023, T054/T062 FR/AC-003. Windows 11 x64 synthetic Tk, base 560dd04.
+RED three premature-close assertions and missing late domain read. GREEN 131 passed in 20.58s.
+Synthetic www.alibabacloud.com response matched to mocked browser PID and session, late UI
+update in the same window and explicit submission of alibabacloud.com. At 65 simulated seconds
+only the time request remained available. Temporary stale quota pauses actions. Scope loss closes.
+Earlier mixed run 113 passed and one Tcl initialization failure. Tk tests passed independently
+and together at the start of the final run. No live attribution or T086 acceptance.
+
+    python -m pytest -q tests/unit/test_child_cards.py tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_browser_dns.py tests/unit/test_web_signal.py tests/unit/test_dns_activity_scope.py

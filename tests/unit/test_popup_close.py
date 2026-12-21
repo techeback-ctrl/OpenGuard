@@ -34,6 +34,19 @@ def test_only_header_dismisses_after_study_request(monkeypatch):
         popup.feedback("Đã gửi cho bố mẹ.")
         assert not popup.footer.winfo_manager()
         dismiss.assert_not_called()
+        from agent.tray.web_popup import WEB_CARD
+        window = popup.window
+        popup.replace(WEB_CARD, extra, dismiss)
+        root.update()
+        assert popup.window is window and popup.window.winfo_ismapped()
+        assert popup.study is None and popup.footer.pack_slaves() == [popup.primary]
+        from dataclasses import replace
+        identified = replace(WEB_CARD, subtitle="alibabacloud.com", domains=("alibabacloud.com",))
+        popup.replace(identified, extra, dismiss, study=study)
+        root.update()
+        assert popup.window is window and popup.window.winfo_ismapped()
+        assert any(w.cget("text") == "alibabacloud.com" for w in popup.content.winfo_children())
+        assert len(popup.footer.pack_slaves()) == 2
         assert popup.dismiss_button.cget("text") == "×"
         popup.dismiss_button.invoke()
         dismiss.assert_called_once_with()

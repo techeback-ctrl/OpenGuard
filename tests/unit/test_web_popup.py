@@ -341,3 +341,65 @@ def test_wait_for_delayed_dns_before_display(monkeypatch):
         client.submit.assert_not_called()
     finally:
         ui.close()
+
+
+@pytest.mark.parametrize("named", [False, True])
+def test_quota_dialog_survives_timeout_without_reusing_domain(monkeypatch, named):
+    ui, dialog, client = popup(monkeypatch)
+    if named:
+        ui.read.return_value = dict(DENIED, domains=["example.org"])
+    try:
+        probe(ui)
+        ui.clock.return_value += 65
+        ui.update(MODEL, LIMIT)
+        dialog.return_value.close.assert_not_called()
+        if named:
+            dialog.return_value.replace.assert_called_once()
+            dialog.call_args.kwargs["study"]()
+        client.submit.assert_not_called()
+        ui.start()
+        ui.request.result(timeout=2)
+        assert client.submit.call_args.args[0]["kind"] == "extra_time"
+        ui.update(MODEL, OPEN)
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()
+
+
+def test_slow_observation_disables_actions_until_reconfirmed(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    ui.read.return_value = dict(DENIED, domains=["example.org"])
+    try:
+        probe(ui)
+        ui.update(MODEL, dict(mode="safe_stop", reason="stale"))
+        dialog.return_value.close.assert_not_called()
+        ui.start()
+        assert ui.request is None
+        ui.update(MODEL, LIMIT)
+        ui.start()
+        ui.request.result(timeout=2)
+        client.submit.assert_called_once()
+        ui.update(dict(MODEL, paired=False), LIMIT)
+        dialog.return_value.close.assert_called_once()
+    finally:
+        ui.close()
+
+
+def test_domain_arrives_after_generic_popup(monkeypatch):
+    ui, dialog, client = popup(monkeypatch)
+    try:
+        probe(ui)
+        ui.read.return_value = dict(DENIED, domains=["alibabacloud.com"])
+        ui.clock.return_value += .25
+        ui.update(MODEL, LIMIT)
+        assert ui.probe is not None
+        ui.probe.result(timeout=2)
+        ui.update(MODEL, LIMIT)
+        replace = dialog.return_value.replace
+        assert replace.call_args.args[0].subtitle == "alibabacloud.com"
+        replace.call_args.kwargs["study"]()
+        ui.request.result(timeout=2)
+        assert client.submit.call_args.args[0]["subject"] == "alibabacloud.com"
+        dialog.return_value.close.assert_not_called()
+    finally:
+        ui.close()

@@ -53,6 +53,13 @@ class PopupView:
             win.destroy()
             raise
 
+    def replace(self, card, action, dismiss, *, study=None):
+        self.shell.destroy()
+        self.study = study
+        self.layout(card, action, dismiss)
+        self.center()
+        self.dismiss_button.focus_set()
+
     def layout(self, card, action, dismiss):
         px, win = self.px, self.window
         shell = tk.Canvas(win, bg="#ff00fc", bd=0, highlightthickness=0)

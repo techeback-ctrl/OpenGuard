@@ -13,14 +13,18 @@ WEB_CARD = Card("clock", "Đã hết giờ sử dụng hôm nay",
                 "Chưa xác định được tên miền. Em có thể xin thêm giờ.", "Xin thêm giờ")
 
 
-def eligible(model, view):
+def ready(model):
     return (model.get("paired") is True and model.get("runtime") == "running"
             and model.get("state") in ("connected", "offline")
             and model.get("heartbeat") in ("online", "offline")
-            and model.get("dns_ready") is True and model.get("dns_routed") is True
-            and ((view.get("mode") in ("allowed", "grace") and view.get("restricted") is False)
-                 or (view.get("mode") == "restricted" and view.get("restricted") is True
-                     and view.get("reason") == "quota_exhausted" and view.get("grace_sec") == 0)))
+            and model.get("dns_ready") is True and model.get("dns_routed") is True)
+
+
+def eligible(model, view):
+    normal = view.get("mode") in ("allowed", "grace") and view.get("restricted") is False
+    exhausted = (view.get("mode") == "restricted" and view.get("restricted") is True
+                 and view.get("reason") == "quota_exhausted" and view.get("grace_sec") == 0)
+    return ready(model) and (normal or exhausted)
 
 
 class WebPopups:
@@ -39,6 +43,10 @@ class WebPopups:
         if self.closed:
             return
         scope = (model.get("device_id"), model.get("policy_version"), view.get("mode") == "restricted")
+        if (self.dialog and not app_open and ready(model) and self.scope == (*scope[:2], True)
+                and view.get("mode") == "safe_stop" and view.get("reason") in ("stale", "ipc_unavailable")):
+            self._pause()
+            return
         if app_open or not eligible(model, view) or (self.scope and self.scope != scope):
             self.scope = None
             if self.dialog or self.probe:
@@ -47,12 +55,7 @@ class WebPopups:
         self.scope = scope
         now = self.clock()
         if self.dialog:
-            if now >= self.expires:
-                self.dismiss()
-            elif self.request and self.request.done():
-                task, self.request = self.request, None
-                result = None if task.exception() else task.result()
-                self.dialog.feedback(RESULTS.get(result, RESULTS["uncertain"]))
+            self._refresh(now)
         elif self.probe:
             if self.probe.done():
                 self._present(now)
@@ -60,6 +63,51 @@ class WebPopups:
             self.cancel = Event()
             self.started, self.next_check = now, now + 1
             self.probe = self.pool.submit(self._check, scope[-1])
+
+    def _pause(self):
+        if self.paused:
+            return
+        self.paused = True
+        self.late_until = 0
+        self.probe = None
+        self.cancel.set()
+        self.dialog.replace(WEB_CARD, self.start, self.dismiss)
+        self.dialog.feedback("Đang kiểm tra lại thời gian sử dụng…")
+
+    def _refresh(self, now):
+        if self.notice and now >= self.expires:
+            self.dismiss()
+            return
+        if self.paused or (self.named and now >= self.expires):
+            # Keep the window, but discard the original site and its callbacks.
+            self.paused = self.named = False
+            if not self.submitted:
+                self.cancel = Event()
+            self.dialog.replace(WEB_CARD, self.start, self.dismiss)
+            if self.submitted:
+                self.dialog.feedback(self.message)
+        if not self.submitted and not self.named and now < self.late_until:
+            self._late_domain(now)
+        elif self.probe:
+            self.probe.cancel()
+            self.probe = None
+        if self.request and self.request.done():
+            task, self.request = self.request, None
+            result = None if task.exception() else task.result()
+            self.message = RESULTS.get(result, RESULTS["uncertain"])
+            self.dialog.feedback(self.message)
+
+    def _late_domain(self, now):
+        from agent.service.setup_ipc import valid_web_reply
+        if self.probe is None:
+            self.probe = self.pool.submit(self.read)
+        elif self.probe.done():
+            task, self.probe = self.probe, None
+            reply = None if task.exception() else task.result()
+            if valid_web_reply(reply) and reply.get("domains"):
+                self.named = True
+                card, study = self._study_card(tuple(reply["domains"]))
+                self.dialog.replace(card, self.start, self.dismiss, study=study)
 
     def _check(self, quota):
         from agent.service.setup_ipc import valid_web_reply
@@ -69,7 +117,9 @@ class WebPopups:
             # Give Windows DNS Client time to deliver the matching browser event.
             if self.cancel.wait(1.15):
                 return None
-            reply = self.read()
+            late = self.read()
+            if late is not None:
+                reply = late
         if quota and valid_web_reply(reply) and reply.get("quota") and reply.get("recent"):
             return window, None, tuple(reply.get("domains", ()))
         if not quota and valid_web_reply(reply) and "notice" in reply:
@@ -94,22 +144,31 @@ class WebPopups:
                         "Nếu em nghĩ trang web này bị chặn nhầm,\n"
                         "hãy gửi yêu cầu để bố mẹ xem xét nhé.", "Báo chặn nhầm", self.notice["subject"])
         sites = result[2]
-        study = None
-        if sites:
-            subject = sites[0] if len(sites) == 1 else "Chọn trong các trang vừa bị chặn"
-            card = Card("clock", WEB_CARD.title, "Em có thể xin thêm giờ hoặc xin dùng để học.",
-                        WEB_CARD.action, subject, sites)
-            def study(domain=None):
-                if domain is None and len(sites) == 1:
-                    domain = sites[0]
-                if domain in sites:
-                    self.start(domain)
+        self.named, self.paused = bool(sites), False
+        self.late_until = self.started + 3 if not sites and not self.notice else 0
+        card, study = self._study_card(sites) if sites else (card, None)
         self.dialog = PopupView(self.parent, card, self.start, self.dismiss, study=study)
 
+    def _study_card(self, sites):
+        subject = sites[0] if len(sites) == 1 else "Chọn trong các trang vừa bị chặn"
+        card = Card("clock", WEB_CARD.title, "Em có thể xin thêm giờ hoặc xin dùng để học.",
+                    WEB_CARD.action, subject, sites)
+        def study(domain=None):
+            if domain is None and len(sites) == 1:
+                domain = sites[0]
+            if domain in sites:
+                self.start(domain)
+        return card, study
+
     def start(self, domain=None):
-        if not self.dialog or self.submitted or self.clock() >= self.expires:
+        if not self.dialog or self.submitted or self.paused:
             return
-        cancel, expires, notice = self.cancel, self.expires, self.notice
+        if domain is not None and not self.named:
+            return
+        if (domain is not None or self.notice) and self.clock() >= self.expires:
+            return
+        cancel, notice = self.cancel, self.notice
+        expires = self.expires if domain is not None or notice else self.clock() + 30
 
         def current():
             return not cancel.is_set() and self.clock() < expires
@@ -132,7 +191,8 @@ class WebPopups:
             return request_time(client, authorized)
 
         self.submitted = True
-        self.dialog.feedback("Đang gửi yêu cầu…")
+        self.message = "Đang gửi yêu cầu…"
+        self.dialog.feedback(self.message)
         self.request = self.pool.submit(send)
 
     def dismiss(self):
