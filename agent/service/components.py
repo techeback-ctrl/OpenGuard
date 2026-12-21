@@ -77,4 +77,5 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
                              application_picker=isinstance(transport, LabServer))
     if isinstance(transport, LabServer):
         service.pipe.require_standard = service.quota_pipe.require_standard = True
+        service.app_policy_pipe.require_standard = True
     return service

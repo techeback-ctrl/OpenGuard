@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## T031/T037, T033–T035, T039–T041, T086 · Bộ đếm Windows
+
+[Kiểm tra bộ đếm và số dư sau khi mở khóa](windows-stable-quota.md) với SQLite, IPC Windows và Tk, dữ liệu tổng hợp. Kiểm thử máy đã ghép nối và đánh giá độc lập vẫn mở.
+
 ## T045/T050/T086 · Tuyến DNS theo vòng đời Core
 
 [Biên bản kiểm tra DNS Windows](windows-dns-continuity.md) ghi lại cách tách định tuyến khỏi ghép nối, phiên Windows và bộ đếm. Cần kiểm chứng NRPT trên bản cài mới.

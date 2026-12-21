@@ -4,6 +4,7 @@ from shared.commands import timestamp
 
 SECOND = 1_000_000
 MAX_AGE = 72*3600*SECOND
+SAMPLE_US = SECOND//5
 
 
 class TrustedClock:
@@ -36,16 +37,27 @@ class TrustedClock:
 
     def confirm(self,server,version,*,floor=-1,received_ns=None):
         """Keep the receipt's monotonic origin, even after policy verification."""
-        self.read()
+        current = self.read()
         now = self.last[0]
         received = now if received_ns is None else received_ns
         prior_server,prior_tick = self.anchor[:2] if self.anchor is not None else (-1,-1)
         elapsed = (now-received)//1000 if type(received) is int and 0<=received<=now else -1
         if (not timestamp(server) or type(version) is not int or version<1
                 or not 0<=elapsed<MAX_AGE or received<prior_tick
-                or server<prior_server or not timestamp(server+elapsed)
-                or server+elapsed<floor):
-            self.invalidate()
-            self.anomaly = True
-            raise ValueError("regressed or invalid authenticated time")
+                or server<prior_server or not timestamp(server+elapsed)):
+            self._reject()
+        # A heartbeat can arrive one sampler tick behind a concurrent debit.
+        # Discard that correction. The original anchor, expiry and signed scope
+        # remain unchanged, including across repeated late confirmations.
+        if (received_ns is not None and current and not self.anomaly
+                and version == current[1] and received > prior_tick and server > prior_server
+                and current[0] >= floor and 0 < current[0]-(server+elapsed) <= SAMPLE_US):
+            return
+        if server+elapsed < floor:
+            self._reject()
         self.anchor = server,received,version
+
+    def _reject(self):
+        self.invalidate()
+        self.anomaly = True
+        raise ValueError("regressed or invalid authenticated time")

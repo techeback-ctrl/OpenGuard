@@ -3,7 +3,7 @@ import threading
 import time
 
 from agent.sync.command_journal import CommandLease
-from agent.time.clock import MAX_AGE
+from agent.time.clock import MAX_AGE, SAMPLE_US, SECOND
 from agent.time.quota import safe_stop
 from agent.policy.app_rules import AppDecision
 from agent.policy.desktop_apps import parent_rule
@@ -13,7 +13,7 @@ from agent.time.windows_session import session_active
 from shared.commands import local_day
 
 LEASE_NS = 900_000_000
-TICK_SECONDS = 0.2
+TICK_SECONDS = SAMPLE_US / SECOND
 SAMPLE_FIELDS = {"visible","locked","foreground","idle_sec","sampled_ns"}
 
 
@@ -170,25 +170,23 @@ class NativeQuota:
         return self._checked_decision(target, decide)
 
     def _checked_decision(self, identity, decide):
-        with self.lock:
-            with self._observations:
-                generation,sample = self.generation,self._decision_sample()
-            result = decide(identity, sample)
-            # The SQLite read can outlive the visible session's observation.
-            with self._observations:
-                if result.mode!="exempt" and (generation!=self.generation or not self._decision_sample().managed):
-                    return AppDecision("safe_stop","scope_unavailable")
-            return result
+        with self._observations:
+            generation,sample = self.generation,self._decision_sample()
+        result = decide(identity, sample)
+        # The SQLite read can outlive the visible session's observation.
+        with self._observations:
+            if result.mode!="exempt" and (generation!=self.generation or not self._decision_sample().managed):
+                return AppDecision("safe_stop","scope_unavailable")
+        return result
 
     def domain_state(self):
-        with self.lock:
-            with self._observations:
-                generation,sample = self.generation,self._decision_sample()
-            policy,view = self.runtime.domain_snapshot(sample)
-            with self._observations:
-                if generation!=self.generation or not self._decision_sample().managed:
-                    return DomainState.verified(None,None)
-            return DomainState.verified(policy,view)
+        with self._observations:
+            generation,sample = self.generation,self._decision_sample()
+        policy,view = self.runtime.domain_snapshot(sample)
+        with self._observations:
+            if generation!=self.generation or not self._decision_sample().managed:
+                return DomainState.verified(None,None)
+        return DomainState.verified(policy,view)
 
     def _command_context(self):
         """Permit fresh IPC observations during read-only eligibility I/O."""

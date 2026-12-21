@@ -7,6 +7,9 @@ from agent.time.quota import safe_stop
 from agent.tray.lifecycle import dispose_polling
 from agent.tray.trial_windows import REASONS
 
+DISPLAY_SECONDS = 2
+TRANSIENT = {"observation_unavailable", "time_or_visibility_unavailable", "stale", "ipc_unavailable"}
+
 
 def countdown(value):
     if type(value) is not int:
@@ -106,22 +109,42 @@ class QuotaPanel:
             return True
         return False
 
+    def _display(self, view):
+        """Only keep printed digits. Never reuse a quota decision for the guard."""
+        now = time.monotonic()
+        last = getattr(self, "last_digits", None)
+        if (view["mode"] == "safe_stop" and view["reason"] in TRANSIENT
+                and not view.get("clock_anomaly") and last and 0 <= now-last[0] < DISPLAY_SECONDS):
+            return last[1], "Đang xác minh thời gian…", "Đang hiển thị số đo gần nhất."
+        self.last_digits = None
+        result = quota_text(view)
+        if view["mode"] in ("allowed", "restricted", "grace") and result[0] != "--:--":
+            self.last_digits = now, result[0]
+        if view["reason"] == "startup":
+            return "--:--", "Đang xác minh thời gian…", ""
+        return result
+
     def show(self,view):
-        previous = getattr(self, "view", {})
         self.view = view.copy()
         enabled = getattr(self, "guard", None) is not None
         if enabled:
             self.update_guard_notice()
-        timer,status,note = quota_text(view)
+        timer,status,note = self._display(view)
         if enabled and view["mode"] == "grace":
             note = "Hãy lưu bài. Hết ân hạn, OpenGuard sẽ thu nhỏ các ứng dụng ngoài danh sách cho phép."
-        self.timer.configure(text=timer)
+        if timer != getattr(self, "printed_timer", None):
+            self.timer.configure(text=timer)
+            self.printed_timer = timer
         color = {"restricted":"#a62417", "grace":"#8d4800"}.get(view["mode"], "#14334c")
         self.status.configure(text=status, foreground=color)
         self.warning.configure(text="" if view["mode"] == "restricted" else note)
+        if view["mode"] == "safe_stop" and self.last_digits:
+            return
+        previous, last_warning = getattr(self, "notice_state", (None, None))
         warning = view.get("warning_sec")
-        new_warning = warning is not None and warning != previous.get("warning_sec")
-        transition = view["mode"] in ("grace", "restricted") and view["mode"] != previous.get("mode")
+        self.notice_state = view["mode"], warning
+        new_warning = warning is not None and warning != last_warning
+        transition = view["mode"] in ("grace", "restricted") and view["mode"] != previous
         if (new_warning or transition) and self.on_notice:
             self.on_notice()
 

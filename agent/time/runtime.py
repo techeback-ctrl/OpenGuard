@@ -117,19 +117,40 @@ class QuotaRuntime:
 
     def verified_view(self,sample):
         """Keep the sampler lease, but read command effects committed since its tick."""
+        return self._read_policy(sample, require_lease=True)
+
+    def _read_clock(self):
         with self.lock:
-            deadline = (self.latest or {}).get("valid_until_us")
-            if type(deadline) is not int:
-                return None,safe_stop("untrusted_state")
-            policy,view = self.engine.policy_view(sample)
-            try:
-                stamp = self.engine.clock.read() if policy is not None else None
-            except (ValueError,OverflowError,OSError):
-                stamp = None
-            if (policy is None or stamp is None or stamp[0]>=deadline
-                    or self.latest_version!=stamp[1] or policy["version"]!=stamp[1]):
-                return None,safe_stop("untrusted_state")
-            return policy,view
+            return self.engine.clock.read()
+
+    def _read_policy(self, sample, *, require_lease):
+        """SQLite WAL readers must not own the sampler lock during policy or journal I/O."""
+        unavailable = None, safe_stop("untrusted_state")
+        with self.lock:
+            epoch, anchor = self.epoch, self.engine.clock.anchor
+            observed = self.latest
+            deadline = (observed or {}).get("valid_until_us")
+            if anchor is None or (require_lease and type(deadline) is not int):
+                return unavailable
+        for _ in range(2):
+            policy, view = self.engine.policy_view(sample, read_clock=self._read_clock)
+            with self.lock:
+                try:
+                    stamp = self.engine.clock.read() if policy is not None else None
+                except (ValueError, OverflowError, OSError):
+                    return unavailable
+                if (stamp is None or self.epoch != epoch or self.engine.clock.anchor != anchor
+                        or policy["version"] != stamp[1] or (require_lease and
+                        (stamp[0] >= deadline or self.latest_version != stamp[1]))):
+                    return unavailable
+                if self.latest is observed:
+                    return policy, view
+                # Re-read once if the sampler committed during this snapshot.
+                # Keep the initial deadline even when a newer tick is available.
+                observed = self.latest
+                if not observed or observed["mode"] == "safe_stop":
+                    return unavailable
+        return unavailable
 
     def application_decision(self,identity,sample):
         policy,view = self.verified_view(sample)
@@ -137,5 +158,4 @@ class QuotaRuntime:
                         authorized=policy is not None)
 
     def domain_snapshot(self,sample):
-        with self.lock:
-            return self.engine.policy_view(sample)
+        return self._read_policy(sample, require_lease=False)
