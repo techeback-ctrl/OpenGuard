@@ -183,7 +183,7 @@ def test_retry_can_match_after_previous_response_window(monkeypatch):
     now[0] += 2
     pending.expect("private.example.org", 1, ("sid", 1), retry, lambda: True)
     pending.event(packet(), 100.2)
-    old.assert_not_called()
+    old.assert_called_once()  # Original timestamp uniquely identifies the earlier request.
     retry.assert_not_called()
     pending.event(packet(), 102.1)
     retry.assert_called_once()
@@ -200,3 +200,37 @@ def test_overlapping_replies_remain_ambiguous(monkeypatch):
         pending.expect("private.example.org", 1, ("sid", 1), publish, lambda: True)
     pending.event(packet(), 100.51)
     publish.assert_not_called()
+
+
+def test_delayed_browser_evidence_outside_retry_overlap(monkeypatch):
+    from agent.dns import browser_dns
+    now = [100.]
+    pending = browser_dns.BrowserQueries(lambda: now[0])
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **kw: "msedge.exe")
+    first, second = Mock(), Mock()
+    for stamp, publish in ((100., first), (100.5, second)):
+        now[0] = stamp
+        pending.expect("private.example.org", 1, ("sid", 1), publish, lambda: True)
+    now[0] = 103.
+    for stamp in (100.1, 100.1, 100.6, 101.2, 101.2):
+        pending.event(packet(), stamp)
+    first.assert_called_once()
+    second.assert_called_once()
+
+
+def test_busy_domain_keeps_latest_unique_response_and_expires(monkeypatch):
+    from agent.dns import browser_dns
+    pending = browser_dns.BrowserQueries(lambda: now)
+    monkeypatch.setattr(browser_dns, "scoped_process", lambda *a, **kw: "msedge.exe")
+    publish = Mock()
+    for i in range(9):
+        now = 100. + i * .5
+        pending.expect("private.example.org", 1, ("sid", 1), publish, lambda: True)
+    now = 105.
+    pending.event(packet(), 100.6)
+    publish.assert_not_called()
+    pending.event(packet(), 104.8)
+    publish.assert_called_once()
+    now = 114.
+    pending.expire()
+    assert not pending.entries

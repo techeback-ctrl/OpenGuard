@@ -737,3 +737,24 @@ tests/integration/test_report_ui.py BLOCKED (9 fixture errors, openssl executabl
 Actual device incident, installed build, native acceptance and independent review remain unverified.
 
 2026-12-21 · [Chính sách chung và riêng theo hồ sơ trẻ](family-policy.md) · T054/T062, T059–T061, T067–T069. Kiểm thử cục bộ với dữ liệu giả lập.
+
+### 2026-12-21 19:41 UTC+7 · T050/T071/T078/T073/T080/T074/T081 · FR/AC-023, 026–028
+
+Windows synthetic lab, codex/child-dashboard after merge 045baa4 (main b6581c9 already included,
+family-policy 34f408f). Product blobs browser_dns.py 8b946536e065203e3a443ce85ef218e4dc63c01f
+and windows.py d20b2ddb2ac48eb303ac1e9db8c7184c20037133.
+RED delayed unique browser reply dropped on retry, configured host returned SERVFAIL via denied CNAME,
+ninth query lost on overflow. GREEN 37 passed in 3.40 s with unmodified pytest fixtures.
+
+    python -B -m pytest -q tests/unit/test_browser_dns.py tests/integration/test_windows_cloud_dns.py
+    python -B -m pytest -q tests/integration/test_activity_sources.py tests/integration/test_report_ui.py tests/integration/test_family_policy.py tests/unit/test_browser_dns.py tests/unit/test_dns_activity_scope.py tests/unit/test_web_popup.py tests/integration/test_windows_cloud_dns.py tests/unit/test_dashboard_tabs.py tests/unit/test_web_signal.py tests/unit/test_windows_resolution.py tests/unit/test_cloud_route.py tests/unit/test_report_inputs.py
+
+Expanded selection 159 passed in 24.99 s with unique temporary basetemp. On this host a temporary
+pytest launcher used cryptography for disposable localhost CA/server certificates in place of
+the absent OpenSSL CLI and resolved localhost to 127.0.0.1 for the IPv4 listener. TLS and pin
+verification remained enabled. The new HTTPS test also passed without address substitution.
+Two verified quota REFUSED queries, duplicate and ambiguous signals ignored, 2 pending after
+simulated lost ACK, 0 after retry, 2 blocks on both day/week pages and paired child report.
+The earlier disjoint-response test now expects the verified original and retry once each.
+Only the exact configured host benefits from the validated alias chain. Direct alias denial remains.
+No real browsing, installation, CI, deployment or independent/native acceptance. T086 stays open.

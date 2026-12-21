@@ -143,6 +143,9 @@ class WindowsProxy(DnsProxy):
         return resolve_windows(name, qtype, self._saved)
 
     def permits_alias(self, origin, alias, state):
+        # checked_answers confines this exception to the exact control query's chain.
+        if origin == self.control_host:
+            return True
         allowed = {"allow_chat", "allow_github", "allow_education", "allow_parent", "safety"}
         if self.decision(origin, state) in allowed and self.decision(alias, state) == "block_lock":
             # Only a validated CNAME chain in this response. No standalone CDN exemption.
