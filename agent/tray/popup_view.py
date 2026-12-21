@@ -48,7 +48,7 @@ class PopupView:
             self.center()
             win.deiconify()
             win.lift()
-            self.done.focus_set()
+            self.dismiss_button.focus_set()
         except Exception:
             win.destroy()
             raise
@@ -76,17 +76,16 @@ class PopupView:
         self.body = self.text(content, card.body, 17, pady=9)
         footer = tk.Frame(frame, bg=BG)
         footer.pack(pady=(px(13), px(20)))
-        self.actions(footer, card, action, dismiss)
+        self.actions(footer, card, action)
 
-    def actions(self, footer, card, action, dismiss):
+    def actions(self, footer, card, action):
         px = self.px
         self.footer = footer
         self.primary = button(footer, card.action, action, px, True, 142 if self.study else None)
         if self.study:
-            button(footer, "Xin dùng để học", lambda: self.confirm(card, action, dismiss), px, width=172)
-        self.done = button(footer, "Đã hiểu", dismiss, px, width=94 if self.study else None)
+            button(footer, "Xin dùng để học", lambda: self.confirm(card), px, width=172)
 
-    def confirm(self, card, action, dismiss):
+    def confirm(self, card):
         for widget in self.footer.winfo_children():
             widget.destroy()
         if len(card.domains) > 1:
@@ -104,7 +103,6 @@ class PopupView:
                                      "cho đến khi bố mẹ đổi quy tắc.")
             send = self.study
         self.primary = button(self.footer, "Gửi yêu cầu", send, self.px, True)
-        self.done = button(self.footer, "Đóng", dismiss, self.px)
         self.center()
 
     def text(self, parent, text, size, weight="normal", pady=0):
@@ -124,8 +122,9 @@ class PopupView:
         mark.create_line(*map(px, (8, 14, 13, 19, 21, 10)), fill="white", width=px(3))
         tk.Label(bar, text="OpenGuard Kids", font=("Segoe UI", -px(17), "bold"),
                  fg=INK, bg=BG).pack(side="left")
-        tk.Button(bar, text="×", command=dismiss, bd=0, bg=BG, fg="#444444", cursor="hand2",
-                  font=("Segoe UI", -px(23))).pack(side="right")
+        self.dismiss_button = tk.Button(bar, text="×", command=dismiss, bd=0, bg=BG, fg="#444444",
+                                        cursor="hand2", font=("Segoe UI", -px(23)))
+        self.dismiss_button.pack(side="right")
         tk.Frame(frame, height=1, bg="#e2e1df").pack(fill="x")
 
     def center(self):
@@ -140,9 +139,7 @@ class PopupView:
         win.geometry(f"{w}x{h}+{(win.winfo_screenwidth()-w)//2}+{max(0,(win.winfo_screenheight()-h)//2)}")
 
     def feedback(self, message, schedule=False):
-        for widget in self.footer.winfo_children():
-            if widget is not self.done:
-                widget.pack_forget()
+        self.footer.pack_forget()
         if schedule:
             for widget in self.content.winfo_children():
                 widget.destroy()
@@ -158,7 +155,7 @@ class PopupView:
         else:
             self.body.configure(text=message)
         self.center()
-        self.done.focus_set()
+        self.dismiss_button.focus_set()
 
     def close(self):
         if self.window.winfo_exists():

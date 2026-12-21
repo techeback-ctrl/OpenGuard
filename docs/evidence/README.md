@@ -649,3 +649,11 @@ Legacy web panel mounted only in test fixtures. No server change, live install o
     python -m pytest -q tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/integration/test_child_web_session.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_web_popup.py tests/unit/test_browser_dns.py
 
 T054/T062, T072–T074/T079–T081, T077/T084 · [Góc của em · Windows dashboard](child-dashboard-windows.md). T086 pending.
+
+### Popup dismissal · 2026-12-21 UTC+7
+
+T054/T062 FR/AC-003, baseline 594fcd4. Single header close button for shared application and web cards.
+Windows 11 x64 synthetic Tk RED three footer actions instead of two. GREEN study confirmation,
+feedback, header dismissal and regression 86 passed in 15.91s. No install or T086 acceptance.
+
+    python -m pytest -q tests/unit/test_popup_close.py tests/unit/test_application_popup.py tests/unit/test_app_notice_delivery.py tests/unit/test_web_popup.py tests/unit/test_child_cards.py tests/integration/test_web_popup_flow.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py
