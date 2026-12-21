@@ -70,6 +70,7 @@ class ProductRuntime:
         self.pipe,self.identity=pipe,identity
         self.signing_key = ProvisionedPolicyKey(self.credentials) if provision_policy_key else signing_key
         self.runtime=None
+        self.windows_dns = None
         self.phase="waiting"
         self.agent_ready=threading.Event()
         self.setup=SetupPipe(pipe+"-setup",*identity,self)
@@ -83,6 +84,45 @@ class ProductRuntime:
             check_core_bundle(self.transport)
         elif check_ca and isinstance(self.transport, PinnedHTTPS):
             validate_ca(self.transport.cafile)
+
+    def windows_dns_policy(self):
+        """Only an exclusive, verified session may apply the child's rules."""
+        from agent.dns.cloud_route import active_session
+        from agent.policy.domain_rules import DomainState
+
+        runtime = self.runtime
+        if runtime is None or not active_session(self.identity[1]):
+            return DomainState.verified(None, None)
+        policy = runtime.quota.domain_state()
+        if not active_session(self.identity[1]):
+            return DomainState.verified(None, None)
+        return policy
+
+    def start_windows_dns(self, stop):
+        if self.dns_upstream != ("windows", 53):
+            return None
+        from agent.dns.cloud_route import installed_route
+        from agent.dns.windows import WindowsDns
+
+        if not isinstance(self.transport, LabServer) or not self.transport.cloud:
+            raise ValueError("Windows DNS requires Cloud Core")
+        self.windows_dns = WindowsDns(self.windows_dns_policy, control_host=self.transport.host)
+        self.windows_dns.route = installed_route(self.root, self.pipe)
+        worker = threading.Thread(target=self.windows_dns.run, args=(stop, threading.Event()),
+                                  name="ogk-windows-dns")
+        worker.start()
+        return worker
+
+    def update_dns_status(self, model):
+        dns = self.windows_dns
+        if dns is None and self.runtime is not None:
+            dns = self.runtime.dns
+        if dns is None:
+            return
+        model["dns_ready"] = dns.endpoint is not None and getattr(dns, "healthy", True)
+        route = getattr(dns, "route", None)
+        if route is not None:
+            model["dns_routed"] = model["dns_ready"] and route.ready
 
     def status(self):
         model={**UNAVAILABLE,**self.credentials.status(),"runtime":self.phase}
@@ -100,14 +140,10 @@ class ProductRuntime:
                 heartbeat={"untrusted":"untrusted","reauthorize":"unauthorized"}.get(model["state"],"offline")
             view=quota.status()
             model.update(heartbeat=heartbeat,reason=view["reason"],
-                         policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None,
-                         dns_ready=runtime.dns is not None and runtime.dns.endpoint is not None
-                         and getattr(runtime.dns, "healthy", True) and view["mode"] != "safe_stop")
-            route = getattr(runtime.dns, "route", None)
-            if route is not None:
-                model["dns_routed"] = model["dns_ready"] and route.ready
+                         policy_version=quota.runtime.latest_version if heartbeat=="online" and view["mode"]!="safe_stop" else None)
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"
+        self.update_dns_status(model)
         return model
 
     def pair(self,code,consent):
@@ -126,7 +162,8 @@ class ProductRuntime:
     def _run_agent(self,stop):
         self.phase="starting"
         self.runtime=build_agent(self.root,self.credentials.scope(),self.transport,self.credentials,
-                                 self.pipe,self.identity,self.signing_key,self.domains,self.dns_upstream,
+                                 self.pipe,self.identity,self.signing_key,self.domains,
+                                 None if self.windows_dns is not None else self.dns_upstream,
                                  self._runtime_exists)
         self._runtime_exists = True
         self.phase="running"
@@ -145,10 +182,12 @@ class ProductRuntime:
                 stop.set()
 
         worker=threading.Thread(target=serve,name="ogk-setup-ipc")
+        dns_worker = None
         worker.start()
         try:
             if not pipe_ready.wait(5) or errors or stop.is_set():
                 raise RuntimeError("setup pipe unavailable")
+            dns_worker = self.start_windows_dns(stop)
             ready.set()
             while not stop.is_set() and self.credentials.scope() is None:
                 stop.wait(0.2)
@@ -163,5 +202,9 @@ class ProductRuntime:
                 self.phase="stopped"
             stop.set()
             worker.join(15)
+            if dns_worker is not None:
+                dns_worker.join(15)
+                if dns_worker.is_alive():
+                    raise RuntimeError("Windows DNS shutdown incomplete")
             if worker.is_alive() or errors:
                 raise RuntimeError("setup pipe shutdown incomplete")

@@ -84,6 +84,11 @@ class DnsProxy:
             name = normalize(str(query.q.qname))
         except (DNSError,ValueError,UnicodeError,IndexError):
             return malformed_reply(wire)
+        # A local health probe must never wait on policy storage or the cache lock.
+        if name=="1.0.0.127.in-addr.arpa" and query.q.qtype==QTYPE.PTR:
+            reply = query.reply(ra=1,aa=0)
+            reply.add_answer(RR(name,QTYPE.PTR,ttl=30,rdata=PTR("ogk-resolver.test")))
+            return reply.pack()
         with self.lock:
             reply = self._resolve(query,name,activity=activity,notice=notice)
             result = reply.pack()
@@ -94,11 +99,6 @@ class DnsProxy:
             return result
 
     def _resolve(self,query,name,*,activity=None,notice=None):
-        # Fixed loopback reverse label for native DNS diagnostic clients only.
-        if name=="1.0.0.127.in-addr.arpa" and query.q.qtype==QTYPE.PTR:
-            reply = query.reply(ra=1,aa=0)
-            reply.add_answer(RR(name,QTYPE.PTR,ttl=30,rdata=PTR("ogk-resolver.test")))
-            return reply
         state = self.state()
         self.cache.scope(state)
         reason = self.decision(name, state)

@@ -288,3 +288,33 @@ tray. It did not restart Explorer, test a live paired quota or establish accepta
 Rerun with test_resident_entry_in_real_explorer included returned 86 passed and
 3 warnings. The real Explorer entry was reachable before and after the X handler
 with the Tk window withdrawn. The test removed only its own temporary tray entry.
+
+## Windows 11 physical test · b8ca549 · 20 December 2026 UTC+7
+
+T007/T018 T035/T041 T045/T049/T050 T086. FR/AC-001, 008, 018, 021–023.
+Owner approved cleanup, installation, Windows DNS, synthetic profile and a test
+limited to the sample application and an isolated Edge player. Installer SHA-256
+8f3b644a867573049cd3b3fbe83ffa2da2effa3e945765c1a0d357cf5ed7ca6c.
+Old uninstall had stopped at 75%. Installer retry completed in 14 seconds.
+New Core started, nine installed UI package files matched the checkout.
+Dashboard paired a new profile. Publication first showed version 1, then both
+Dashboard and Core showed version 2. Weekday and weekend 180 seconds, default
+schedule and example.org allowed. SetupClient.status sampled about once per second.
+
+- 21:33:16 policy 2, DNS routed. Sample score changed from 0 to 1. Real Edge trial
+  played a video past 2m45s. The option to extend testing to personal windows was
+  unchecked during setup. No personal windows were selected as test targets.
+- 21:36:10 reserved_second, 21:36:11 quota_exhausted, 21:36:12
+  time_or_visibility_unavailable with no confirmed version and both DNS flags false.
+  21:37:12 quota_exhausted, version 2 and DNS restored. Both trial windows disappeared
+  without a manual close. Observed new launch attempts denied with the quota reason.
+  Continuous grace countdown and exact close at 60s NOT VERIFIED. DNS continuity FAIL.
+- New temporary Edge process and its regular tab returned ERR_NAME_NOT_RESOLVED for
+  the YouTube video and homepage. MIT, Stanford, HCMUS, ChatGPT public page and
+  example.org rendered. Direct loopback A queries via agent.dns.wire.exchange over
+  IPv4 and IPv6, UDP and TCP returned REFUSED for www.youtube.com and
+  video.googlevideo.com, NOERROR for all five allowed sites and Berkeley.
+- At 21:39:21 Core was online, quota exhausted, policy 2, four port 53 sockets and
+  effective root NRPT rule for both loopbacks. Last UI observation showed personal
+  window option checked, changed outside the test steps. No whole-desktop acceptance.
+  No user data, pairing codes or browser history included. Independent review pending.
