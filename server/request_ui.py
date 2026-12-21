@@ -14,7 +14,7 @@ FORM_HEADERS={**HEADERS,"Referrer-Policy":"same-origin"}
 
 
 def page(service,role,session,status=200,message="",position=1):
-    code,value=service.list(role,session,position)
+    code,value=service.list(role,session,position,html=True)
     if code!=200:
         return reply(status=code)
     return HTMLResponse(render(value,role,service.enrollment.csrf(session),message),

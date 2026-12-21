@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 
 from server.workspace import rail
 from server.device_api import bearer
+from server.device_names import fallback
 from server.enrollment_api import reply
 from server.policy_changes import changes, diff_table
 from server.report_ui import HEADERS,safe
@@ -37,8 +38,10 @@ def policy_reason(row):
             f' · {subject}</p><p class="identifier">Mã yêu cầu: {esc(row["approved_appeal"])}</p>')
 
 
-def card(row):
+def card(row, names):
     scope=row["target_scope"]
+    device = scope["device_id"]
+    label = names.get(device, fallback(device)) if device else "Tất cả"
     summary = ""
     if row["kind"] == "policy":
         old, new = row["old_values"], row["new_values"]
@@ -46,7 +49,7 @@ def card(row):
     return (f'<article class="panel"><h2>{LABELS[row["kind"]]}</h2>'
             f'{policy_reason(row)}'
             f'<p>Người thay đổi: {esc(row["actor"])} · {esc(date_time(row["timestamp"],timezone.utc))}</p>'
-            f'<p class="identifier">Hồ sơ {esc(scope["child_id"])} · Thiết bị {esc(scope["device_id"] or "Tất cả")}</p>'
+            f'<p class="identifier">Hồ sơ {esc(scope["child_id"])} · Thiết bị {esc(label)}</p>'
             f'<p>IP nguồn: {esc(row["source_ip"])}</p>{summary}<details><summary>Giá trị cũ</summary>'
             f'<pre>{values(row["old_values"])}</pre></details><details open><summary>Giá trị mới</summary>'
             f'<pre>{values(row["new_values"])}</pre></details></article>')
@@ -62,7 +65,7 @@ def page_html(model,role):
     child=esc(model["child_id"])
     route="/ui/parent/"+child+"/audit/" if role=="parent" else "/ui/child/audit/"
     home="/ui/parent/"+child+"/reports/day" if role=="parent" else "/ui/child/reports/day"
-    entries="".join(card(row) for row in model["entries"]) or "<p>Chưa có thay đổi trong thời hạn lưu.</p>"
+    entries="".join(card(row, model.get("device_names", {})) for row in model["entries"]) or "<p>Chưa có thay đổi trong thời hạn lưu.</p>"
     next_page=model["next_page"]
     next_link=f'<a href="{route}{next_page}">Xem mục cũ hơn</a>' if next_page else ""
     return Template((ROOT/"templates"/"audit.html").read_text(encoding="utf-8")).substitute(
@@ -118,13 +121,14 @@ def history_entry(row, receipt, *, selected):
 
 def policy_history_html(model, receipt):
     device = esc(model["device_id"])
+    name = model.get("device_names", {}).get(model["device_id"], fallback(model["device_id"]))
     editor = f"/ui/parent/devices/{device}/policy"
     route = editor + "/history/"
     parts = [history_entry(row, receipt, selected=index == 0) for index, row in enumerate(model["entries"])]
     pages = f'<a href="{route}{model["next_page"]}">Phiên bản cũ hơn</a>' if model["next_page"] else ""
     template = Template((ROOT / "templates" / "policy_history.html").read_text(encoding="utf-8"))
     return template.substitute(
-        rail=rail("policy", device=model["device_id"]), device=device, editor=editor, newest=route + "1", pages=pages,
+        rail=rail("policy", device=model["device_id"]), device=device, device_name=esc(name), editor=editor, newest=route + "1", pages=pages,
         choices="".join(choice for choice, _ in parts), expiry_ms=refresh_ms(model),
         entries="".join(entry for _, entry in parts)
         or '<p class="panel">Chưa có thay đổi chính sách trong thời hạn lưu 90 ngày.</p>',

@@ -11,6 +11,16 @@ PROTECTED = {6: 9, 7: 10, 8: 11}
 LEGACY_LEVEL = {version: level for level, version in PROTECTED.items()}
 AUDIT_INDEX = "CREATE INDEX audit_scope_time ON audit_entry(child_id,timestamp)"
 
+DEVICE_REGISTRATION = """CREATE TABLE IF NOT EXISTS device_registration (
+    registration_id TEXT PRIMARY KEY NOT NULL,
+    child_id TEXT NOT NULL REFERENCES child(id) ON DELETE CASCADE,
+    display_name BLOB NOT NULL CHECK(length(display_name)>=29),
+    code_digest BLOB UNIQUE REFERENCES enrollment(code_digest) ON DELETE SET NULL,
+    device_id TEXT UNIQUE,
+    FOREIGN KEY(device_id, child_id) REFERENCES device(device_id, child_id) ON DELETE CASCADE,
+    CHECK(device_id IS NULL OR (device_id=registration_id AND code_digest IS NULL))
+) STRICT"""
+
 CHILD = """CREATE TABLE secure_child (
     id TEXT PRIMARY KEY NOT NULL CHECK(length(id)>0),
     parent_id TEXT NOT NULL REFERENCES parent(id),
@@ -148,6 +158,8 @@ def migrate_private(db, chain, fields, backfill=None):
     try:
         db.execute("BEGIN IMMEDIATE")
         _upgrade(db, chain, fields)
+        db.execute(DEVICE_REGISTRATION)
+        _check_table(db, chain, "device_registration", DEVICE_REGISTRATION)
         for statement in PARENT_ONLY:
             db.execute(statement)
         if backfill is not None:

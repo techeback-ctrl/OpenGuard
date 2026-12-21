@@ -6,6 +6,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from server.workspace import rail
+from server.device_names import fallback
 from shared.reporting import from_us
 
 ROOT = Path(__file__).parent
@@ -64,12 +65,13 @@ def daily_chart(days):
     return "".join(blocks)
 
 
-def receipt_markup(deletion, zone,generation=0):
+def receipt_markup(deletion, zone,generation=0, names=None):
     if deletion is None:
         return '<p>Biên nhận cũ đã hết hạn hoặc không còn sẵn có.</p>' if generation else '<p>Chưa có yêu cầu xóa dữ liệu.</p>'
     confirmed = deletion["server_status"] == "confirmed"
     label = "Đã xác nhận toàn bộ thiết bị" if confirmed else "Máy chủ đã xóa · Còn chờ thiết bị xác nhận"
-    rows = "".join(f'<tr><td>{esc(d["device_id"])}</td>'
+    names = names or {}
+    rows = "".join(f'<tr><td>{esc(names.get(d["device_id"], fallback(d["device_id"])))}</td>'
                    f'<td>{esc("Đã thu hồi" if d["device_status"]=="revoked" else "Đã ghép nối")}</td>'
                    f'<td>{esc(date_time(d["ack_at"],zone) if d["ack_at"] is not None else "Chờ thiết bị xác nhận")}</td></tr>'
                    for d in deletion["devices"])
@@ -84,7 +86,7 @@ def controls(data, csrf, path, zone):
     child = esc(data["child_id"])
     return (f'<section class="panel danger"><h2>Xóa toàn bộ dữ liệu hoạt động của trẻ</h2>'
             f'<p>Không xóa tài khoản, chính sách hoặc hạn mức. Thiết bị ngoại tuyến cần xác nhận khi kết nối lại.</p>'
-            f'{receipt_markup(data["deletion"],zone,data["generation"])}'
+            f'{receipt_markup(data["deletion"],zone,data["generation"],data.get("browser_scope",{}).get("names"))}'
             f'<form id="delete-form" method="post" action="{esc(path)}/delete" data-api="/children/{child}/delete-data">'
             f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
             f'<input type="hidden" name="idempotency_key" value="{uuid4()}">'
@@ -120,8 +122,10 @@ def report_scope(data, parent):
         return base, title, alias + " · Tất cả thiết bị", device_scope_picker(data)
     total = parent_report_base(child) + "/" + data["period"]
     link = f'<a class="all-devices" href="{esc(total)}">Xem tất cả thiết bị</a>'
-    description = f'{alias} · <bdi>{esc(device)}</bdi>'
-    return base, title, description, device_scope_picker(data) + link
+    name = scope.get("names", {}).get(device, fallback(device))
+    description = f'{alias} · <bdi>{esc(name)}</bdi>'
+    identifier = f'<details class="device-id"><summary>Mã thiết bị</summary><p>{esc(device)}</p></details>'
+    return base, title, description, identifier + device_scope_picker(data) + link
 
 
 def device_scope_picker(data):
@@ -130,7 +134,8 @@ def device_scope_picker(data):
     if not devices:
         return ""
     total = parent_report_base(data["child_id"])
-    items = [(None, "Tất cả thiết bị")] + [(device, f"Windows · {device}") for device in devices]
+    names = scope.get("names", {})
+    items = [(None, "Tất cả thiết bị")] + [(d, names.get(d, fallback(d))) for d in devices]
     options = []
     for device, label in items:
         base = total if device is None else parent_report_base(data["child_id"], device)

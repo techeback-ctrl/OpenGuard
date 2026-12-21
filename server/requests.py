@@ -9,6 +9,7 @@ from server.device_auth import lookup_device,now_us
 from server.child_web_state import child_identity
 from server.request_effects import DecisionConflict,audit,grant
 from server.request_activity import record_transition
+from server.device_names import names_for_child, names_for_parent
 from server.request_views import (decision_value,matches_creation,public_view,recent,
                                   request_aad,request_key,row_for,seal_subject,subject_value)
 from shared.commands import valid_command_id
@@ -90,7 +91,7 @@ class Requests:
             self.on_created(owner[0])
         return 200,result
 
-    def list(self,role,credential,page=1):
+    def list(self,role,credential,page=1,*,html=False):
         if not valid_page(page):
             return 400,None
         try:
@@ -111,6 +112,9 @@ class Requests:
                 values,truncated=recent(db,self.key,role,identity,now,MAX_LIST,page)
                 devices=devices_for_child(db,identity,now) if role=="child" else []
                 model={"requests":values,"devices":devices,"truncated":truncated,"page":page,"server_time_utc":now}
+                if html and role in ("parent", "child"):
+                    names = names_for_parent if role == "parent" else names_for_child
+                    model["device_names"] = names(db, self.enrollment.fields, identity)
                 if role=="device":
                     model.update(device_id=row[0],child_id=row[1])
                 return 200,model

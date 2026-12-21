@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tổng quan gia đình | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
 <link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
-<script defer src="/ui/dashboard-assets/dashboard.js"></script>
+<script type="module" src="/ui/dashboard-assets/dashboard.js"></script>
 <script type="module" src="/ui/dashboard-assets/dashboard_live.js"></script>
 <script type="module" src="/ui/dashboard-assets/workspace.js"></script></head>
 <body class="parent-workspace family">
@@ -28,12 +28,28 @@ $rail
   $profile_form
   <a data-target="policy" class="workspace-button primary" hidden>Sửa chính sách</a>
 </div>
-<section id="pair-panel" class="panel" hidden><h2>Ghép nối thiết bị</h2>
-<p id="pair-target" role="status"></p>
-<p id="pair-help">Kiểm tra mã hồ sơ trước khi ghép máy. Chỉ tạo mã ghép nối khi người dùng đã được thông báo và đồng ý.</p>
-<label><input id="pair-consent" type="checkbox" aria-describedby="pair-target pair-help"> Tôi xác nhận đã có sự đồng ý.</label>
-<div class="toolbar"><button type="button" id="pair-submit" disabled>Tạo mã dùng một lần</button><button type="button" id="pair-close" class="secondary">Đóng</button></div>
-<p id="pair-result" data-state="idle" role="status" aria-live="polite"></p></section>
+<dialog id="pair-panel" class="profile-dialog" aria-labelledby="device-heading" hidden>
+  <div class="profile-dialog-heading">
+    <h2 id="device-heading">Thêm thiết bị</h2>
+    <button type="button" class="secondary" id="pair-close" aria-label="Đóng">×</button>
+  </div>
+  <p id="pair-target" class="muted"></p>
+  <form id="device-form" autocomplete="off">
+    <label for="device-name">Tên thiết bị</label>
+    <input id="device-name" required maxlength="40" placeholder="Ví dụ: Laptop phòng học" aria-describedby="device-help">
+    <p class="muted" id="device-help">Dùng tên dễ nhận biết, tối đa 40 ký tự. Mỗi máy trong hồ sơ cần một tên riêng.</p>
+    <button type="submit" id="device-save">Thêm thiết bị</button>
+  </form>
+  <div id="pair-step" hidden>
+    <div class="pair-summary"><span class="eyebrow">Thiết bị Windows</span><strong id="pair-name"></strong></div>
+    <p id="pair-help">Nhập mã trong OpenGuard trên đúng máy này. Mã dùng một lần trong 10 phút. Tạo mã mới sẽ hủy mã cũ của máy.</p>
+    <label id="pair-check"><input id="pair-consent" type="checkbox" aria-describedby="pair-name pair-target pair-help"> Tôi xác nhận đã thông báo và có sự đồng ý để ghép máy.</label>
+    <button type="button" id="pair-submit" disabled>Tạo mã ghép nối</button>
+  </div>
+  <p id="pair-result" data-state="idle" role="status" aria-live="polite"></p>
+  <button type="button" id="device-cancel" hidden>Xác nhận hủy</button>
+  <button type="button" id="pair-done" class="secondary" hidden>Đóng</button>
+</dialog>
 <div id="workspace-overview" hidden>
   <div class="overview-layout">
     <div class="workspace-stack">
@@ -50,7 +66,9 @@ $rail
     <div class="workspace-stack">
       <section class="panel" id="device-panel">
         <div class="workspace-row"><h2>Thiết bị đang xem</h2><span id="selected-presence"></span></div>
-        <strong id="selected-device"></strong><p class="muted" id="selected-seen"></p>
+        <div class="device-heading"><strong id="selected-device"></strong>
+          <button type="button" class="secondary" id="selected-rename" hidden>Đổi tên</button></div>
+        <p class="muted" id="selected-seen"></p>
         <div id="selected-quota" hidden>
           <b>Thời gian còn lại</b>
           <p id="selected-balance" class="muted" role="timer" aria-live="off"></p>

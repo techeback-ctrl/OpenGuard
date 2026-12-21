@@ -39,8 +39,9 @@ def test_background_heartbeat_updates_without_interrupting_pairing(dashboard, la
     browser.value("""
         window.liveDocument = true;
         document.querySelector('[data-pair-child]').click();
-        document.querySelector('#pair-consent').click();
     """)
+    browser.name_device()
+    browser.value("document.querySelector('#pair-consent').click()")
     with closing(connect(lab[0])) as db:
         db.execute("UPDATE device SET last_seen=? WHERE device_id=?", (lab[1].clock(), device["device_id"]))
     wait_until(lambda: browser.value("document.querySelector('#online-count')?.textContent === '1'"), timeout=23)

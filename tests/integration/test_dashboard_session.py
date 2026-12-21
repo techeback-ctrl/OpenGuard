@@ -50,8 +50,9 @@ def page(family, tmp_path, endpoint, binary):
         await_dashboard(browser)
         assert has_family(browser, ALIAS, family[0])
         browser.value("window.draft=document.querySelector('[name=alias]');draft.value=" + json.dumps(DRAFT))
-        browser.value("document.querySelector('[data-pair-child]').click();"
-                      "document.querySelector('#pair-consent').click()")
+        browser.value("document.querySelector('[data-pair-child]').click()")
+        browser.name_device()
+        browser.value("document.querySelector('#pair-consent').click()")
         yield browser
 
 

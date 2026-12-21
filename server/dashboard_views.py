@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from server.report_views import ROOT, esc, parent_report_base
 from server.workspace import rail
+from server.device_names import fallback
 
 PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đã thu hồi"}
 
@@ -22,7 +23,7 @@ def revocation_form(ident, csrf):
             '<p>Máy ngoại tuyến có thể dùng chính sách đã lưu tối đa 72 giờ từ lần xác nhận gần nhất. '
             'Thu hồi không xóa dữ liệu và không gỡ ứng dụng.</p>'
             '<label><input type="checkbox" name="confirmation" value="revoke" required> '
-            'Tôi đã kiểm tra đúng mã thiết bị.</label>'
+            'Tôi đã kiểm tra đúng thiết bị.</label>'
             '<button type="submit">Xác nhận thu hồi</button></form></details>')
 
 
@@ -45,6 +46,24 @@ def balance_row(device):
             '<small data-balance-note></small></p>')
 
 
+def device_title(device, ident):
+    name = esc(device.get("name") or fallback(device["device_id"]))
+    action = "Đặt tên" if device.get("unnamed") else "Đổi tên"
+    return (f'<div class="device-heading"><strong data-device-name>{name}</strong>'
+            f'<button type="button" class="secondary" data-rename-device disabled>{action}</button></div>'
+            f'<details class="device-id"><summary>Mã thiết bị</summary><p class="identifier">{ident}</p></details>')
+
+
+def pending_device(ident, name):
+    action = '<button type="button" data-resume-pair disabled>Tạo mã ghép nối</button>' if name else ""
+    return (f'<article class="device pending-device" data-registration="{esc(ident)}">'
+            f'<div class="workspace-row"><strong data-device-name>{esc(name or "Không đọc được tên")}</strong>'
+            '<span class="status waiting">Chờ ghép nối</span></div>'
+            f'<div class="toolbar">{action}'
+            '<button type="button" class="secondary" data-cancel-device disabled>Hủy thêm thiết bị</button>'
+            '</div></article>')
+
+
 def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=None):
     ident = esc(device["device_id"])
     report = ""
@@ -57,9 +76,10 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
     revoke = revocation_form(ident, csrf) if csrf and status != "revoked" else ""
     if status == "revoked":
         revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
-    return (f'<article class="device" data-device="{ident}"><div><strong>Thiết bị Windows</strong>'
-            f'<p class="identifier">{ident}</p></div>'
-            f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span>'
+    unnamed = " data-unnamed" if device.get("unnamed") else ""
+    return (f'<article class="device" data-device="{ident}"{unnamed}><div class="workspace-row device-top">'
+            f'<div data-device-title>{device_title(device, ident)}</div>'
+            f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span></div>'
             f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
             f'<p class="muted" data-device-seen>{esc(last_seen(device["last_seen"]))}</p>'
             f'{balance_row(device)}'
@@ -67,18 +87,30 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
 
 
 def rename_form(ident, csrf):
-    return (f'<details class="rename"><summary>Đổi tên</summary>'
+    return (f'<details class="rename"><summary>Đổi tên hồ sơ</summary>'
             f'<form method="post" action="/parent/children/{ident}/rename" autocomplete="off">'
             f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
             '<label>Biệt danh mới<input name="alias" required maxlength="40"></label>'
             '<button type="submit">Lưu tên</button></form></details>')
 
 
+def device_list(child, scope, policy_enabled, commands_enabled, csrf):
+    active, revoked = [], []
+    for device in child["devices"]:
+        group = revoked if device["presence"] == "revoked" else active
+        group.append(device_row(device, policy_enabled, commands_enabled, csrf, scope))
+    pending = "".join(pending_device(*row) for row in child.get("pending", []))
+    hidden = "" if revoked else " hidden"
+    return (f'<div class="pending-devices">{pending}</div><div class="devices active-devices">{"".join(active)}</div>'
+            '<p class="empty-devices muted">Chưa có thiết bị đang được quản lý.</p>'
+            f'<details class="revoked-group"{hidden}><summary>Thiết bị đã thu hồi ({len(revoked)})</summary>'
+            f'<div class="devices revoked-devices">{"".join(revoked)}</div></details>')
+
+
 def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
     ident = esc(child["child_id"])
     scope = child["child_id"] if reports else None
-    devices = "".join(device_row(d, policy_enabled, commands_enabled, csrf, scope) for d in child["devices"])
-    devices = devices or '<p>Chưa có thiết bị ghép nối.</p>'
+    devices = device_list(child, scope, policy_enabled, commands_enabled, csrf)
     report = f'<a data-route="profile-report" href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
     if reports:
         report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
@@ -86,14 +118,13 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
         report+=f'<a data-route="audit" href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
     title = f'<h2>Hồ sơ {ident}</h2>'
     if "alias" in child:
-        title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><p class="identifier">Mã hồ sơ {ident}</p>'
+        title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><details class="device-id"><summary>Mã hồ sơ</summary><p class="identifier">{ident}</p></details>'
     edit = rename_form(ident, csrf) if csrf else ""
     return (f'<section class="panel" data-dashboard-child="{ident}">'
             f'<div class="workspace-row"><div>{title}</div><span class="status" data-selected hidden>Đang xem</span></div>'
-            f'{edit}<div class="toolbar"><button class="secondary" type="button" data-open-child>Mở tổng quan</button>'
-            f'{report}'
-            f'<button type="button" data-pair-child="{ident}" disabled>Tạo mã ghép nối</button></div>'
-            f'<div class="devices">{devices}</div></section>')
+            f'{edit}<div class="toolbar"><button type="button" data-pair-child="{ident}" disabled>＋ Thêm thiết bị</button>'
+            f'<button class="secondary" type="button" data-open-child>Mở tổng quan</button>'
+            f'{report}</div>{devices}</section>')
 
 
 def profile_form(csrf):

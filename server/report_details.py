@@ -3,6 +3,7 @@ from contextlib import closing
 from zoneinfo import ZoneInfoNotFoundError
 
 from server.commands import parent_identity
+from server.device_names import names_for_parent
 from server.deletion import owns_child, receipt_view
 from server.deletion_refs import visible
 from server.child_web_state import child_identity
@@ -119,7 +120,8 @@ def parent_browser_scope(db, fields, parent, child, device):
         alias = fields.open_alias(child, parent, encrypted)
     except ValueError:
         alias = None
+    names = names_for_parent(db, fields, parent, child)
     if device is not None:
-        return {"alias": alias, "devices": [device]}
+        return {"alias": alias, "devices": [device], "names": names}
     rows = db.execute("SELECT device_id FROM device WHERE child_id=? ORDER BY device_id LIMIT 500", (child,))
-    return {"alias": alias, "devices": [device for device, in rows]}
+    return {"alias": alias, "devices": [device for device, in rows], "names": names}

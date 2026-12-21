@@ -13,6 +13,7 @@ from server.request_views import request_aad,request_key
 from shared.commands import valid_command_id
 from shared.audit import PAGE_SIZE,valid_entry,valid_page,MAX_PAGE
 from shared.events import RETENTION_US
+from server.device_names import names_for_child, names_for_parent
 from shared.policy import canonical,valid_id
 from shared.policy_crypto import open_json
 
@@ -58,7 +59,10 @@ class AuditHistory:
                 scope = authorize(db, role, credential, child, now, self.events)
                 if scope is None:
                     return (401 if role=="device" else 403),None
-                return self._page(db,*scope,page,now,role=="device",html=html and role in ("child","parent"))
+                code, model = self._page(db,*scope,page,now,role=="device",html=html and role in ("child","parent"))
+                if code == 200 and html and role in ("parent", "child"):
+                    model["device_names"] = names_for_child(db, self.private_fields, scope[0])
+                return code, model
         except (ValueError,TypeError,KeyError,sqlite3.Error,OverflowError):
             return 503,None
 
@@ -74,7 +78,10 @@ class AuditHistory:
                     WHERE d.device_id=? AND c.parent_id=?""", (device, parent)).fetchone()
                 if row is None:
                     return 403, None
-                return self._page(db, row[0], device, page, now, False, policy_only=True, html=True)
+                code, model = self._page(db, row[0], device, page, now, False, policy_only=True, html=True)
+                if code == 200:
+                    model["device_names"] = names_for_parent(db, self.private_fields, parent, row[0])
+                return code, model
         except (ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
             return 503, None
 

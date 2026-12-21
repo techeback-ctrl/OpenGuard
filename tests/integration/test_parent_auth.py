@@ -181,15 +181,15 @@ def test_durable_failure_counter_and_reset(lab,endpoint):
 
 
 def test_real_session_authorizes_owned_policy_command_and_report(lab,endpoint,tmp_path):
-    from test_enrollment import post,enroll
+    from test_enrollment import post,enroll,issue_named
     from test_commands import make_client,payload,status
     from test_dashboard_policy import draft,path
     session = login(endpoint).value
     cookies={"session":session}
     csrf=field(request(endpoint,"/ui/parent",cookies=cookies)[2],"csrf")
     headers={"Cookie":"session="+session,"X-CSRF-Token":csrf}
-    assert post(endpoint,"/enroll/code",{"child_id":"p2-child","consent_confirmation":True},headers)[0]==403
-    code,pair=post(endpoint,"/enroll/code",{"child_id":"login-child","consent_confirmation":True},headers)
+    assert issue_named(endpoint,"p2-child",headers)[0]==403
+    code,pair=issue_named(endpoint,"login-child",headers)
     assert code==200
     code,device=enroll(endpoint,pair["pairing_code"])
     assert code==200

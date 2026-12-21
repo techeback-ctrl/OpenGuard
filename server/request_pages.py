@@ -17,8 +17,9 @@ def hidden(name,value):
     return f'<input type="hidden" name="{esc(name)}" value="{esc(value)}">'
 
 
-def child_form(devices,csrf,kind):
-    options="".join(f'<option value="{esc(d)}">{esc(d)}</option>' for d in devices)
+def child_form(devices,csrf,kind,names=None):
+    names = names or {}
+    options="".join(f'<option value="{esc(d)}">{esc(names.get(d, d))}</option>' for d in devices)
     if not options:
         return '<p>Em chưa có thiết bị đang được quản lý.</p>'
     fields=hidden("csrf",csrf)+hidden("request_id",uuid4())+hidden("kind",kind)
@@ -68,7 +69,8 @@ def parent_actions(row,csrf):
     return link+'<div class="two request-actions">'+"".join(forms)+"</div>"
 
 
-def request_card(row,parent,csrf):
+def request_card(row,parent,csrf,names=None):
+    names = names or {}
     title="Xin thêm giờ" if row["kind"]=="extra_time" else "Báo chặn nhầm · "+row["subject"]
     effect=row["effect"]
     status=EFFECT.get(effect["status"],"Chưa xác minh") if effect else "Chưa có tác động"
@@ -82,7 +84,7 @@ def request_card(row,parent,csrf):
     return (f'<article class="panel request-card" id="request-{esc(row["request_id"])}" data-request-id="{esc(row["request_id"])}" '
             f'data-status="{esc(row["status"])}" data-effect="{esc(effect["status"] if effect else "none")}">'
             f'<h2>{esc(title)}</h2><p class="status">{STATUS[row["status"]]}</p>'
-            f'<p class="identifier">Hồ sơ {esc(row["child_id"])} · Thiết bị {esc(row["device_id"])}</p>'
+            f'<p class="identifier">Hồ sơ {esc(row["child_id"])} · Thiết bị {esc(names.get(row["device_id"], row["device_id"]))}</p>'
             f'<p>{esc(status)}</p><p class="muted">Gửi: {esc(created)} · Phản hồi: {esc(decided)}</p>{buttons}</article>')
 
 
@@ -101,9 +103,10 @@ def render(model,role,csrf,message=""):
     parent=role=="parent"
     home="/ui/parent" if parent else "/ui/child/reports/day"
     title="Yêu cầu của trẻ" if parent else "Yêu cầu của em"
-    forms="" if parent else "".join(child_form(model["devices"],csrf,kind)
+    names = model.get("device_names", {})
+    forms="" if parent else "".join(child_form(model["devices"],csrf,kind,names)
                                     for kind in ("extra_time","mistaken_block"))
-    rows="".join(request_card(row,parent,csrf) for row in model["requests"]) or "<p>Chưa có yêu cầu.</p>"
+    rows="".join(request_card(row,parent,csrf,names) for row in model["requests"]) or "<p>Chưa có yêu cầu.</p>"
     warning=history_links(model,role)
     notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if parent else ""
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(

@@ -62,6 +62,12 @@ class LabClient:
                     return json.loads(raw)
                 return raw.decode("utf-8")
 
+    def pair_code(self, child, headers, name="Máy phòng học"):
+        reserved = self.send("/parent/devices", headers=headers, expected=201,
+                             data={"child_id": child, "name": name})
+        data = {"child_id": child, "consent_confirmation": True, **reserved}
+        return self.send("/enroll/code", data=data, headers=headers)["pairing_code"]
+
     def resume(self, tokens):
         auth = {"Authorization": "Bearer " + tokens["access_token"]}
         with socket.create_connection(self.loopback, timeout=5) as sock:
@@ -95,9 +101,7 @@ def test_pinned_two_peer_login_pair_policy_resume_and_audit(tmp_path):
     with simulate_peer(config.loaded_app, root, PEERS[0]) as parent, \
             simulate_peer(config.loaded_app, root, PEERS[1]) as device:
         child, headers = onboard(parent)
-        request = {"child_id": child, "consent_confirmation": True}
-        issued = parent.send("/enroll/code", data=request, headers=headers)
-        data = {"pairing_code": issued["pairing_code"], "device_fingerprint": "b"*64}
+        data = {"pairing_code": parent.pair_code(child, headers), "device_fingerprint": "b"*64}
         tokens = device.send("/enroll", data=data)
         assert tokens["child_id"] == child
         device.send("/enroll", data=data, expected=403)
