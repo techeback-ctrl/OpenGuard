@@ -10,8 +10,8 @@
   let pending=null,busy=false,reading=false,generation=0,authorized=false;
   function display(model){
     if(model.device_id!==root.dataset.device||!Array.isArray(model.commands))throw new Error("scope");
-    list.replaceChildren();
-    if(!model.commands.length){list.textContent="Chưa có lệnh.";return;}
+    const incoming = document.createDocumentFragment();
+    if(!model.commands.length) incoming.append("Chưa có lệnh.");
     model.commands.forEach(value=>{
       const row=document.createElement("article");row.className="command-row";
       row.dataset.status=value.status;row.dataset.kind=value.kind;row.dataset.commandId=value.command_id;
@@ -25,8 +25,12 @@
       if(value.receipt){
         const receipt=document.createElement("p");receipt.textContent="Phản hồi từ ứng dụng · Khóa thủ công: "+(value.receipt.manual_locked?"Có":"Không")+" · Cộng "+value.receipt.added_sec+" giây.";row.append(receipt);
       }
-      list.append(row);
+      incoming.append(row);
     });
+    const nodes = Array.from(incoming.childNodes);
+    if (nodes.length !== list.childNodes.length || nodes.some((node,i) => !node.isEqualNode(list.childNodes[i]))) {
+      list.replaceChildren(incoming);
+    }
   }
   async function refresh(){
     if(reading||busy||document.hidden)return;

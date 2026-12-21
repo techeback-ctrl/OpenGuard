@@ -1,5 +1,40 @@
 # Parent Dashboard integration — implementation receipt
 
+<a id="family-overview-live"></a>
+
+## 21/12/2026 · Tổng quan gia đình và cập nhật tại chỗ
+
+P4/P5 · T054/T062, T061/T069, T073/T080, T075/T082, T077/T084 · FR/AC-003, 043, 027, 029, 034. Nhánh `codex/family-overview-live-updates` từ `f8bd1cbbfe31a5e4ba0526e552eb55697621b3d5`. [Mã và kiểm thử 2103288](https://github.com/techeback-ctrl/OpenGuard/commit/2103288bb365dce925cce93a63ff8a3385f3560f).
+
+- Tổng quan nhóm máy theo trẻ, hiển thị tên, kết nối, thời gian riêng từng máy và yêu cầu chờ duyệt. Máy chờ ghép có nhãn riêng. Máy đã thu hồi nằm trong phần quản lý. Khi mở trang, chưa chọn máy nào để xem chính sách hoặc gửi lệnh. Khi danh sách yêu cầu bị giới hạn, nhãn ghi rõ phạm vi 100 mục mới nhất.
+- Thay việc tải lại trang hoặc xóa khung khi chờ dữ liệu bằng cập nhật tại chỗ. Đối chiếu phiên, phạm vi và hạn hiển thị trước khi tiếp tục dùng dữ liệu. Giữ [quy tắc bảo vệ phiên khi trở lại thẻ quản lý](../../../specs/001-openguard-kids-mvp/contracts/interfaces.md#khi-quay-lại-thẻ-quản-lý-gia-đình) theo T013/T024, T011/T022 và T010/T021. Không thay đổi Agent, API nghiệp vụ hay lược đồ dữ liệu.
+
+### Kết quả cục bộ ngày 21/12/2026, giờ Việt Nam
+
+macOS 26.6 arm64, Python 3.15.2, Chrome 159.0.8154.108, SQLite và HTTPS loopback. Tài khoản và dữ liệu gia đình giả lập. [Kiểm thử Tổng quan](../../../tests/integration/test_family_overview.py) kiểm tra phạm vi trẻ và máy, chuyển tới chi tiết, thu hồi, phản hồi đến sau khi mất mạng và giữ thao tác qua lần đồng bộ.
+
+1. RED có 6 ca thất bại trên mã cũ trong 35,31 giây. Trang đầu thiếu nhóm gia đình. Yêu cầu, lịch sử và báo cáo chưa đồng thời nhận được bản cập nhật và giữ được thao tác trên trang.
+2. GREEN và hồi quy đạt **256 ca**, **1 ca bỏ qua**. Bỏ qua `test_oversized_history_through_windows_pipe` trong [kiểm thử phân trang](../../../tests/integration/test_audit_pagination.py) do cần môi trường Windows được phép. Kiểm tra cú pháp JavaScript và `git diff --check` đạt.
+3. Hai lượt kiểm tra bổ sung, tính riêng. Trong 34 giây trên Chrome, cả Tổng quan, Yêu cầu, Lịch sử chính sách, Báo cáo phụ huynh và Báo cáo trẻ đều nhận ít nhất hai lần đọc thành công. Mỗi trang giữ nguyên tài liệu và ô đang thao tác, chỉ có một lần điều hướng. Lựa chọn 30 phút, phiên bản chính sách và bộ lọc trang bị chặn được giữ. Bố cục với 3 trẻ, 5 máy và 2 yêu cầu không tràn ngang tại 320, 390, 768, 1.024 và 1.366 px.
+
+| Nhóm | Kết quả | SHA-256 của bản tóm tắt pytest |
+|---|---|---|
+| Tổng quan và trình duyệt | 56 đạt · 171,66 giây | `1b2b4534e2e0355259cadcd9ad8bf82c9f5bc12b10caeb31d442ec9413a7cbbc` |
+| API và quản lý thiết bị | 95 đạt · 40,57 giây | `2ad89cbfa28240c9a87c0b7ff3516552a1984aded409bae00da2c467ad731522` |
+| Báo cáo, yêu cầu và lịch sử | 105 đạt, 1 bỏ qua · 60,86 giây | `ecbefd6836afa9de3dc7a0fbf7d7b335fcb5000213345f044b2f7e82534e6ac7` |
+
+Có thể chạy lại các nhóm trên với Chrome trong PATH bằng zsh.
+
+```sh
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs \
+  tests/integration/test_{dashboard*,parent*,ownership,pairing*,named*,device_revocation,heartbeat,family_overview}.py \
+  tests/integration/test_{report*,device_report_tabs,request*,audit*,child_web*,app_appeal_flow,appeal_picker,cloud_edge}.py
+```
+
+Chưa chạy CI hay nghiệm thu Windows trong lượt này. Giữ nguyên các điều kiện nghiệm thu độc lập và các gate còn mở.
+
+## Biên bản trước đây
+
 Baseline 03d6cd0 (465 Linux / 269 Windows / 5 SCM PASS). Hosted network closure committed [1d7156c](https://github.com/techeback-ctrl/OpenGuard/commit/1d7156c16b237356686b8c97105309dc11915768); Windows client acceptance moved to [T086/T087](../final-product-acceptance.md), not waived.
 
 ## Bảng quản lý của phụ huynh

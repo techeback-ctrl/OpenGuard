@@ -3,7 +3,7 @@
 <title>Lịch sử chính sách | OpenGuard Kids</title>
 <link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
 <link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
-<script defer src="/ui/assets/audit.js"></script></head>
+<script type="module" src="/ui/assets/audit.js"></script></head>
 <body class="parent-workspace">$rail
 <header class="workspace-bar"><a href="/ui/parent#overview/$device">← Tổng quan thiết bị</a><span>Phụ huynh</span></header>
 <main>
@@ -13,7 +13,7 @@
     <span class="workspace-button" aria-current="page">Lịch sử</span>
   </nav>
   <h1>Lịch sử chính sách</h1>
-  <p><strong>$device_name</strong></p>
+  <p><strong id="history-device">$device_name</strong></p>
   <p id="audit-notice" class="muted" role="status">Các thay đổi của phụ huynh trong 90 ngày gần nhất.</p>
   <div id="audit-content" data-expiry-ms="$expiry_ms">
     <div class="history-layout">

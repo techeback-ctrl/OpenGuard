@@ -34,6 +34,8 @@ def test_add_then_pair_then_rename(lab, endpoint, tmp_path, binary):
         browser.mobile()
         submit_login(browser, f"https://localhost:{endpoint[0]}")
         await_dashboard(browser)
+        click(browser, "[data-work-link=profiles]")
+        browser.wait("document.querySelector('#profile-list').offsetHeight")
         assert "Thêm thiết bị" in browser.value("document.querySelector('[data-pair-child]').innerText")
         click(browser, "[data-pair-child]")
         assert browser.value("document.activeElement.id==='device-name' && !document.querySelector('#pair-submit').offsetWidth")
@@ -46,7 +48,7 @@ def test_add_then_pair_then_rename(lab, endpoint, tmp_path, binary):
         click(browser, "#pair-close")
         reload_page(browser)
         assert NAME in browser.value("document.querySelector('[data-registration]').innerText")
-        assert browser.value("document.querySelector('#device-select').disabled")
+        assert browser.value("!document.querySelector('#device-select').offsetHeight && !document.querySelector('[data-device]')")
         click(browser, "[data-resume-pair]")
         click(browser, "#pair-consent")
         click(browser, "#pair-submit")
@@ -75,6 +77,10 @@ def verify_paired(browser, device):
     save(browser, "Máy ở nhà")
     browser.wait("document.querySelector('[data-device-name]').textContent==='Máy ở nhà'")
     reload_page(browser)
+    click(browser, "[data-work-link=overview]")
+    browser.wait("document.querySelector('[data-family-open]')?.innerText.includes('Máy ở nhà')")
+    click(browser, "[data-family-open]")
+    browser.wait("document.querySelector('#device-select').offsetHeight")
     assert browser.value("document.querySelector('#device-select').value") == device
     assert browser.value("document.querySelector('#device-select').selectedOptions[0].text") == "Máy ở nhà"
     for width in (320, 390, 1366):

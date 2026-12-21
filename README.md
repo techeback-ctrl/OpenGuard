@@ -1,5 +1,11 @@
 # OpenGuard Kids
 
+### Tổng quan gia đình
+
+[Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị từng trẻ và các máy bên dưới. Chọn tên trẻ để xem báo cáo chung, chọn tên máy để xem thời gian, lịch và điều khiển máy đó. Máy ngoại tuyến hiển thị lần kết nối gần nhất nếu đã nhận tín hiệu. Số yêu cầu chờ duyệt khác với số thông báo chưa đọc trên chuông.
+
+Khi đang xem, trang cập nhật dữ liệu ở nền. Sau khi đổi thẻ hoặc mất mạng, trang quản lý gia đình xác minh lại phiên trước khi hiện hồ sơ. Dữ liệu đang nhập và mã ghép trên trang này sẽ bị xóa khi trang bị ẩn.
+
 ### Đặt tên và ghép thiết bị
 
 Vào [Hồ sơ trẻ](https://openguardkids.eback.vn/ui/parent#profiles), chọn **Thêm thiết bị** trong đúng hồ sơ, nhập tên dễ nhớ rồi lưu. Chọn **Tạo mã ghép nối** sau khi xác nhận đồng ý. Có thể tiếp tục sau tại mục **Chờ ghép nối**. Với máy đã ghép, chọn **Đặt tên** hoặc **Đổi tên** ngay trên Tổng quan. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).

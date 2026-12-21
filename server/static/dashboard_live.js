@@ -8,7 +8,6 @@ const online = () => root.dataset.pairReady === "true" && navigator.onLine && !d
 const denied = () => root.dispatchEvent(new Event("dashboard-denied"));
 const notices = requestNotices(root, online, denied);
 let controller, timer, deadline;
-let retrying = false;
 
 function copyText(current, incoming) {
   if (current.textContent !== incoming.textContent) current.textContent = incoming.textContent;
@@ -41,7 +40,17 @@ function updateDevice(current, incoming) {
   for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]"]) {
     copyText(current.querySelector(selector), incoming.querySelector(selector));
   }
-  current.querySelector("[data-quota]").replaceWith(incoming.querySelector("[data-quota]"));
+  current.querySelector("[data-device-seen]").dataset.lastSeen = incoming.querySelector("[data-device-seen]").dataset.lastSeen;
+  const clock = current.querySelector("[data-device-balance]"), source = incoming.querySelector("[data-device-balance]");
+  for (const name of ["seconds", "counting", "seenMs", "untilMs"]) {
+    if (source.dataset[name] === undefined) delete clock.dataset[name];
+    else if (clock.dataset[name] !== source.dataset[name]) clock.dataset[name] = source.dataset[name];
+  }
+  if (source.dataset.seconds === undefined) {
+    copyText(clock, source);
+    clock.removeAttribute("data-clock");
+    clock.nextElementSibling.textContent = "";
+  }
   if (presence.classList.contains("revoked") !== next.classList.contains("revoked")) {
     current.querySelector("[data-device-actions]").replaceWith(incoming.querySelector("[data-device-actions]"));
   }
@@ -71,16 +80,16 @@ function updateDashboard(page) {
   root.dispatchEvent(new Event("dashboard-updated"));
 }
 
-function resetCountdown() {
-  deadline = performance.now() + intervalMs;
-  countdown.textContent = "Cập nhật sau " + intervalMs / 1000 + " giây";
+function lastUpdate() {
+  const time = new Date(Number(root.dataset.serverMs)).toLocaleTimeString("vi-VN", {timeZone:"Asia/Ho_Chi_Minh"});
+  countdown.textContent = "Cập nhật lúc " + time + " · Tự đồng bộ mỗi 15 giây";
 }
 
 async function refresh() {
   if (controller || !online()) return;
   const attempt = new AbortController();
   controller = attempt;
-  countdown.textContent = "Đang cập nhật…";
+  const timeout = setTimeout(() => attempt.abort(), 12000);
   try {
     const response = await fetch("/ui/parent", {
       credentials: "same-origin", cache: "no-store", mode: "same-origin", redirect: "manual",
@@ -90,15 +99,15 @@ async function refresh() {
     if (!response.ok) throw new Error("dashboard unavailable");
     const page = new DOMParser().parseFromString(await response.text(), "text/html");
     if (online() && controller === attempt) {
-      retrying = false;
       updateDashboard(page);
+      if (online()) lastUpdate();
     }
   } catch {
     if (online() && controller === attempt) {
-      retrying = true;
       countdown.textContent = "Chưa cập nhật được. Đang chờ lần thử tiếp theo.";
     }
   } finally {
+    clearTimeout(timeout);
     if (controller === attempt) {
       controller = null;
       deadline = performance.now() + intervalMs;
@@ -109,15 +118,13 @@ async function refresh() {
 function tick() {
   if (!online()) return;
   root.dispatchEvent(new Event("dashboard-tick"));
-  if (controller) return;
-  const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-  if (seconds === 0) refresh();
-  else countdown.textContent = (retrying ? "Thử lại sau " : "Cập nhật sau ") + seconds + " giây";
+  if (!controller && performance.now() >= deadline) refresh();
 }
 
 function start() {
   if (timer) return;
-  resetCountdown();
+  lastUpdate();
+  deadline = performance.now() + intervalMs;
   timer = setInterval(tick, 1000);
   notices.start();
 }

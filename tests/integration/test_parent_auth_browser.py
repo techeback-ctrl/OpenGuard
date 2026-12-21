@@ -43,6 +43,8 @@ def login_browser(browser,origin):
 
 
 def pair_browser(browser,endpoint,origin):
+    browser.value("document.querySelector('[data-work-link=profiles]').click()")
+    browser.wait("document.querySelector('#profile-list').offsetHeight")
     browser.value("document.querySelector('[data-pair-child]').click()")
     assert browser.value("!document.querySelector('#pair-panel').hidden")
     assert browser.value("document.querySelector('#pair-submit').disabled")
