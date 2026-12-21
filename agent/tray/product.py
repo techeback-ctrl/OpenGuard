@@ -38,12 +38,14 @@ class ProductWindow:
         self.icon_notice=ttk.Label(window,wraplength=560)
         self.icon_notice.pack(fill="x",padx=12)
         self.retry_icon = ttk.Button(window, text="Kiểm tra lại biểu tượng", command=self.recheck_icon)
-        self.child_button=ttk.Button(window,text="Mở Góc của em",command=self.open_child,state="disabled")
+        self.actions = ttk.Frame(window)
+        self.actions.pack(side="bottom", anchor="e", padx=12, pady=8)
+        self.child_button=ttk.Button(self.actions,text="Mở Góc của em",command=self.open_child,state="disabled")
         # Show the dashboard action only for an authorized, paired device.
         self.dashboard_notice=ttk.Label(window,wraplength=400)
         self.dashboard_notice.pack(anchor="w",padx=12)
-        self.exit_button = ttk.Button(window, text="Thoát ứng dụng", command=self.close)
-        self.exit_button.pack(side="bottom", anchor="e", padx=12, pady=8)
+        self.exit_button = ttk.Button(self.actions, text="Thoát ứng dụng", command=self.close)
+        self.exit_button.pack(side="right")
         window.protocol("WM_DELETE_WINDOW",self.hide_to_tray)
         window.bind("<Destroy>",self.destroyed,add="+")
         self.tick()
@@ -62,7 +64,7 @@ class ProductWindow:
         self.dashboard.bind_device(model["device_id"] if allowed else None)
         self.child_button.state(("!disabled",) if allowed else ("disabled",))
         if allowed and not self.child_button.winfo_manager():
-            self.child_button.pack(pady=8, before=self.dashboard_notice)
+            self.child_button.pack(side="right", padx=(0, 8))
         elif not allowed:
             self.child_button.pack_forget()
         if running and self.quota is None:
@@ -185,7 +187,7 @@ class ProductWindow:
         elif not self.icon.ready:
             message = "Đang kiểm tra khay Windows. Bạn có thể thu nhỏ bằng nút – trên thanh tiêu đề."
         else:
-            message = "Nút X thu cửa sổ về khay trên thanh tác vụ. Chọn Thoát ứng dụng để kết thúc phiên quản lý."
+            message = ""
         self.icon_notice.configure(text=message)
         self.job=self.window.after(200,self.tick)
 
@@ -210,7 +212,7 @@ class ProductWindow:
             if self.info is not None and self.info.window.winfo_exists():
                 self.info.window.destroy()
             for widget in (self.startup,self.setup.frame,self.icon_notice,self.child_button,self.dashboard_notice,
-                           self.retry_icon,self.exit_button):
+                           self.retry_icon,self.exit_button,self.actions):
                 widget.destroy()
             if quota is not None:
                 quota.frame.destroy()

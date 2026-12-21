@@ -73,16 +73,9 @@ class QuotaPanel:
     def add_controls(self, ttk):
         from tkinter import BooleanVar
         self.trials = TrialWindows()
-        row = ttk.Frame(self.frame)
-        row.pack(anchor="w", pady=4)
-        for key, caption in (("app", "Mở ứng dụng thử"), ("video", "Mở YouTube thử")):
-            ttk.Button(row, text=caption, command=lambda k=key: self.launch(k)).pack(side="left", padx=3)
         self.result = ttk.Label(self.frame, wraplength=580, foreground="#893507")
         self.result.pack(anchor="w")
         self.enabled = BooleanVar(self.frame, value=False)
-        ttk.Checkbutton(self.frame, variable=self.enabled, command=self.reset_guard,
-                        text="Mở rộng sang ứng dụng được hỗ trợ và trình duyệt cá nhân trong phiên này").pack(anchor="w")
-        ttk.Label(self.frame, text="Tất cả các tab có thể đóng, kể cả trang học tập. Hãy lưu bài trước.").pack(anchor="w")
 
     def launch(self, kind):
         self.result.configure(text=self.trials.launch(kind, self.view))
@@ -112,7 +105,7 @@ class QuotaPanel:
         self.timer.configure(text=timer)
         color = {"restricted":"#a62417", "grace":"#8d4800"}.get(view["mode"], "#14334c")
         self.status.configure(text=status, foreground=color)
-        self.warning.configure(text=note)
+        self.warning.configure(text="" if view["mode"] == "restricted" else note)
         warning = view.get("warning_sec")
         new_warning = warning is not None and warning != previous.get("warning_sec")
         transition = view["mode"] in ("grace", "restricted") and view["mode"] != previous.get("mode")

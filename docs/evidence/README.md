@@ -409,3 +409,10 @@ All six review items approved at design/acceptance-criteria level only; no exclu
 - Q1-B06 Acceptance Criteria: 60-minute stopwatch comparison absolute error <=30 seconds including lock/idle; idle 10 minutes counts first five only if otherwise eligible; lock 10 minutes and sleep 30 minutes excluded; rollback three hours does not increase quota; restart preserves accrued usage; no duplicate process accounting on one device; 15-minute quota warns at 10/5/1, 3-minute quota at 1; grace 60 seconds. Existing FR-016/017/018, AC-016/017/018 and T033/T039, T034/T040, T035/T041 preserved; all tests NOT RUN. No new normative IDs.
 
 Q1-A instructor confirmation of lock-on-time interpretation still pending. Q1-C through Q1-H remain OPEN; Q1–Q5 OPEN; all R/S/QA/A blockers and Privacy/Safety/Architecture Quality Gates preserved. No physical/wire schema, Windows API, trusted-time protocol, quota algorithm or implementation selected. No code, CI/deploy, release, official Spec Kit execution or runtime PASS authorized.
+### 2026-12-21 09:22 UTC+7 · Status layout · T007 / FR-001 / AC-001
+Base 3e825ab9, codex/safe-lock-windows. Windows local synthetic UI mocks only.
+RED tests/unit/test_status_layout.py displayed restricted detail. GREEN after footer
+grouping and removal of trial controls, opt-in checkbox and redundant text.
+Python unittest loader for test_status_layout plus FunctionTestCase for all
+zero-argument tests in test_product_ui and test_game_guard passed 16/16.
+pytest unavailable (DNS), fixture tests and native UI NOT RUN. No gate change.
