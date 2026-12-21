@@ -1,4 +1,4 @@
-"""Keep Windows DNS bound only while the installed Core has a live managed session."""
+"""Route Windows DNS for the lifetime of the installed Core's working proxy."""
 import re
 import subprocess
 import threading
@@ -24,26 +24,32 @@ def active_session(expected):
 
 
 class RouteSignal:
-    def __init__(self, authorized):
-        self.authorized = authorized
-        self.previous = None
+    def __init__(self):
+        self.applied = False
+        self.flush_requested = threading.Event()
 
-    def next(self, snapshot, healthy):
-        if not healthy or snapshot.mode == "safe_stop" or self.authorized() is not True:
-            self.previous = None
+    def request_cache_flush(self):
+        self.flush_requested.set()
+
+    def instruction(self, healthy):
+        if not healthy:
+            self.applied = False
             return "release"
-        previous, self.previous = self.previous, snapshot
-        if previous is None:
+        if not self.applied:
+            self.applied = True
+            self.flush_requested.clear()
             return "apply"
-        return "hold" if previous == snapshot else "flush"
+        if self.flush_requested.is_set():
+            self.flush_requested.clear()
+            return "flush"
+        return "hold"
 
 
 class CloudRoute:
-    def __init__(self, exe, pipe, session, proxy):
+    def __init__(self, exe, pipe):
         self.exe = exe
         self.id = instance_id(pipe)
-        self.signal = RouteSignal(lambda: active_session(session))
-        self.proxy = proxy
+        self.signal = RouteSignal()
         self.child = None
         self.sent = 0
         self.retry = 0
@@ -52,7 +58,7 @@ class CloudRoute:
     @property
     def ready(self):
         stamp = self.verified_at
-        return (self.signal.previous is not None and stamp is not None
+        return (self.signal.applied and stamp is not None
                 and 0 <= time.monotonic() - stamp < 8)
 
     def _observe(self, child):
@@ -67,7 +73,7 @@ class CloudRoute:
         self.child = subprocess.Popen([str(self.exe), self.id], cwd=self.exe.parent,
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
-        self.signal.previous = None
+        self.signal.applied = False
         self.verified_at = None
         threading.Thread(target=self._observe, args=(self.child,), daemon=True).start()
 
@@ -84,7 +90,7 @@ class CloudRoute:
         try:
             if self.child is None:
                 self._launch()
-            instruction = self.signal.next(self.proxy.state(), healthy)
+            instruction = self.signal.instruction(healthy)
             if instruction == "hold" and now - self.sent < 1:
                 return
             self.child.stdin.write((instruction + "\n").encode("ascii"))
@@ -108,7 +114,7 @@ class CloudRoute:
                 raise RuntimeError("DNS restoration pending") from error
 
 
-def installed_route(state, pipe, session, proxy):
+def installed_route(state, pipe):
     from agent.service.core_host import protected_directory, protected_file
     from agent.storage.acl import current_sid, SYSTEM
 
@@ -122,4 +128,4 @@ def installed_route(state, pipe, session, proxy):
         return None
     stage = protected_directory(base / "Installer")
     exe = protected_file(stage / "DnsRoute.exe")
-    return CloudRoute(exe, pipe, session, proxy)
+    return CloudRoute(exe, pipe)

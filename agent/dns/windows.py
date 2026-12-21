@@ -151,6 +151,19 @@ class WindowsDns(DnsService):
         except (OSError, ValueError, EOFError):
             return False
 
+    def watch_policy_changes(self, stop):
+        """Refresh cached answers independently of the route watchdog."""
+        previous = None
+        while not stop.is_set():
+            current = self.proxy.state()
+            if current != previous:
+                with self.proxy.lock:
+                    self.proxy.cache.scope(current)
+                if self.route is not None:
+                    self.route.signal.request_cache_flush()
+                previous = current
+            stop.wait(0.25)
+
     def serve(self, stop, ready):
         def resolve(wire, tcp):
             return self._resolve(wire, tcp, stop)
@@ -170,7 +183,6 @@ class WindowsDns(DnsService):
                     self.healthy = self.probe()
                     check_at = time.monotonic() + 10
                     ready.set()
-                self.proxy.refresh()
                 if self.route is not None:
                     self.route.update(self.healthy and not stop.is_set())
                 stop.wait(0.25)
@@ -178,7 +190,13 @@ class WindowsDns(DnsService):
     def run(self, stop, ready):
         if sys.platform != "win32":
             raise OSError("Windows required")
-        with self.lock:
+        with self.lock, ExitStack() as stack:
+            finished = threading.Event()
+            watcher = threading.Thread(target=self.watch_policy_changes, args=(finished,),
+                                       name="ogk-dns-policy")
+            watcher.start()
+            stack.callback(watcher.join, 5)
+            stack.callback(finished.set)
             while not stop.is_set():
                 try:
                     self.serve(stop, ready)

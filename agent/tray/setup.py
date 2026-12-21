@@ -31,7 +31,10 @@ REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
 
 def status_text(model):
     if model["runtime"] == "waiting" and model["state"] == "unpaired":
-        return ("Dịch vụ đang chờ ghép nối.", "Trên trang Phụ huynh, chọn hồ sơ của trẻ rồi chọn Tạo mã ghép nối.",
+        status = "Dịch vụ đang chờ ghép nối."
+        if model.get("dns_routed"):
+            status += " DNS Windows qua OpenGuard, chưa áp dụng bộ lọc."
+        return (status, "Trên trang Phụ huynh, chọn hồ sơ của trẻ rồi chọn Tạo mã ghép nối.",
                 "Kiểm tra đúng hồ sơ trước khi kết nối.")
     heartbeat={"online":"Đã xác nhận kết nối","offline":"Chưa xác nhận kết nối",
                "untrusted":"Không xác minh được tín hiệu kết nối","unauthorized":"Máy chủ từ chối tín hiệu kết nối"}

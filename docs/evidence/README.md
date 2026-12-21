@@ -1,5 +1,9 @@
 # Evidence ledger — OpenGuard Kids
 
+## T045/T050/T086 · Tuyến DNS theo vòng đời Core
+
+[Biên bản kiểm tra DNS Windows](windows-dns-continuity.md) ghi lại cách tách định tuyến khỏi ghép nối, phiên Windows và bộ đếm. Cần kiểm chứng NRPT trên bản cài mới.
+
 ## T044/T049, T061/T069 và T086 · Chọn ứng dụng theo tên
 
 [Biên bản kiểm thử](application-picker/README.md) ghi nhận giao diện điện thoại, xác minh tệp mẫu qua Agent và cách giới hạn theo tài khoản Windows đã ghép. Nghiệm thu Windows Client còn mở.
