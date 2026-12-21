@@ -74,10 +74,11 @@ class QuotaPanel:
     def update_guard_notice(self):
         message = self.guard.update(self.view)
         if message:
+            self.guard_notice_until = time.monotonic() + 3
             self.guard_notice.configure(text=message)
             if self.on_notice:
-                self.on_notice()
-        elif self.view["mode"] != "restricted":
+                self.on_notice(message)
+        elif self.view["mode"] in ("safe_stop", "exempt") or time.monotonic() >= getattr(self, "guard_notice_until", 0):
             self.guard_notice.configure(text="")
 
     def show(self,view):

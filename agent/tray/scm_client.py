@@ -1,4 +1,6 @@
 """Read-only SCM identity discovery; never start, stop or configure a service."""
+from threading import Lock
+
 from agent.service.ipc import ReportPipeClient, UNAVAILABLE, service_pipe
 from agent.service.quota_ipc import QuotaPipeClient
 from agent.time.quota import safe_stop
@@ -55,6 +57,7 @@ class ScmQuotaClient(ScmReportClient):
     def __init__(self,name,pipe,*,lookup=running_pid,client=QuotaPipeClient,confirmed=None):
         super().__init__(name,pipe,lookup=lookup,client=client)
         self.confirmed = confirmed
+        self.quota_lock = Lock()
 
     def _current(self, pid):
         return (self.confirmed is None or self.confirmed() == pid) and self.lookup(self.name) == pid
@@ -71,6 +74,22 @@ class ScmQuotaClient(ScmReportClient):
             return {"notice":None}
 
     def observe(self,sample):
+        with self.quota_lock:
+            return self._observe(sample)
+
+    def app_status(self, app):
+        with self.quota_lock:
+            try:
+                pid = self.lookup(self.name)
+                if type(pid) is not int or pid <= 0 or not self._current(pid):
+                    return "safe_stop"
+                channel = self.client(self.pipe+"-quota", pid, before_send=lambda: self._current(pid))
+                decision = channel.app_status(app)
+                return decision if self._current(pid) else "safe_stop"
+            except (OSError, ValueError):
+                return "safe_stop"
+
+    def _observe(self,sample):
         try:
             pid = self.lookup(self.name)
             if type(pid) is not int or pid<=0 or (self.confirmed is not None and self.confirmed() != pid):

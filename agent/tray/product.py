@@ -70,7 +70,8 @@ class ProductWindow:
         if running and self.quota is None:
             session = WindowsSampler(self.window.winfo_id(), tray=self.icon, taskbar=True)
             sampler = VisibleSampler(session, self)
-            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=GameGuard(),
+            guard = GameGuard(app_status=self.clients.quota.app_status)
+            self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=guard,
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:
@@ -79,8 +80,11 @@ class ProductWindow:
                 self.quota.frame.destroy()
                 self.quota=None
 
-    def show_block_notice(self):
+    def show_block_notice(self, app_message=None):
         if self.closed:
+            return
+        if app_message:
+            self.icon.notify(app_message)
             return
         panel = getattr(self, "quota", None)
         view = getattr(panel, "view", None)

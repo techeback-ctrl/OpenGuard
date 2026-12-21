@@ -2,26 +2,52 @@
 from agent.service.block_notices import valid_notice
 from agent.service.ipc import ReportPipe,ReportPipeClient
 from agent.time.quota import safe_stop
+from agent.policy.app_rules import AppDecision, AppIdentity
+from agent.policy.desktop_apps import ordinary
 
 
-def quota_request(request,actual,expected,observe):
+def app_status(request, decide):
+    if set(request) == {"operation", "name", "sha256"} and decide is not None:
+        try:
+            app = AppIdentity(request["name"], request["sha256"], "ordinary")
+            if ordinary(app.name):
+                result = decide(app)
+                if result == AppDecision("block", "app_rule"):
+                    return {"app_status": "block"}
+                if result.mode == "allow":
+                    return {"app_status": "allow"}
+        except (ValueError, OSError):
+            pass
+    return {"app_status": "safe_stop"}
+
+
+def quota_request(request,actual,expected,observe,decide=None):
     if actual!=expected or not isinstance(request,dict):
         return safe_stop("ipc_unavailable")
+    if request.get("operation") == "app_status":
+        return app_status(request, decide)
     if set(request)!={"operation","sample"} or request["operation"]!="quota_observe":
         return safe_stop("ipc_unavailable")
     return observe(request["sample"])
 
 
 class QuotaPipe(ReportPipe):
-    def __init__(self,name,user_sid,session,observe):
+    def __init__(self,name,user_sid,session,observe,decide=None):
         super().__init__(name,user_sid,session,lambda _:None)
         self.observe = observe
+        self.decide = decide
 
     def dispatch(self,request,actual):
-        return quota_request(request,actual,self.expected,self.observe)
+        return quota_request(request,actual,self.expected,self.observe,self.decide)
 
 
 class QuotaPipeClient(ReportPipeClient):
+    def app_status(self, app):
+        reply = self.exchange(dict(operation="app_status", name=app.name, sha256=app.sha256))
+        if isinstance(reply, dict) and set(reply) == {"app_status"} and reply["app_status"] in ("block", "allow"):
+            return reply["app_status"]
+        return "safe_stop"
+
     def read_notice(self):
         value=self.exchange({"operation":"block_notice"})
         if isinstance(value,dict) and set(value)=={"notice"} and valid_notice(value["notice"]):

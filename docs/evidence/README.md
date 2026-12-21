@@ -432,3 +432,9 @@ safe_lock_domains (test_ prefix, .py suffix). Edge headless at 390 and 1080 px
 passed collapsed and expanded safety sources, four app groups, 336 slots,
 width and mock publish payload checks. No real policy or native restrictions
 activated. Native end-to-end acceptance and independent review remain open.
+
+### 2026-12-21 · T044/T049 · FR/AC-021, 022 · Windows foreground policy
+Base 98f6905e31c63e96c467f9457ff1228a0c6df375 on codex/safe-lock-windows.
+Read-only app_status on the authenticated quota pipe takes name and SHA-256 for a reviewed foreground application. Core returns block, allow or safe_stop. No PID, path, title, command, new event or persisted history. Status requests SC_MINIMIZE only for reviewed targets. An IPC failure never means allow. The fixed restricted-mode behavior remains independent.
+RED 4 errors for missing policy interfaces. GREEN and regression via Python unittest, tests.unit.test_parent_windows and tests.unit.test_status_layout, plus unittest.FunctionTestCase for zero-argument tests in test_product_ui and test_game_guard. 27/27 synthetic PASS including mocked PostMessage, restored foreground, re-open, allow, grace, focus loss, service replacement and malformed replies. AST 500/40 and git diff --check PASS.
+Windows native, real policy delivery, termination, background control, full pytest and independent acceptance NOT RUN. S04/QA07 and NT6 gates remain open. No process termination, deployment or native activation. No successful enforcement ACK inferred.
