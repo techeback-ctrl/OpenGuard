@@ -1,5 +1,21 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · P4 · Khôi phục Dashboard và thời gian còn lại theo thiết bị
+
+T055/T063, T061/T069, T054/T062 · FR/AC-010, 043, 003. Mốc `6ea1c5cb4e806ba6cb99dfddd95e7e87e439ef91` trên nhánh `codex/restore-dashboard-balance`. Kiểm tra lúc 15:52 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2 và 3.11.16, SQLite, HTTPS/WSS loopback, Chrome headless với hồ sơ tạm và dữ liệu giả lập.
+
+- RED. Ba ca trả HTTP 500 khi mở `/ui/parent` với phiên hợp lệ. Merge giữ `dashboard.html` của `c32658b` (blob `d17b709d`) có `$rail` và `dashboard_views.py` của `c2bfbd0` (blob `51eae751`) thiếu biến này. `Template.substitute` phát sinh `KeyError: 'rail'`. Sau khi khôi phục phần dựng HTML, trang trả 200 nhưng Chrome vẫn hiện thông báo chưa có số liệu khi máy đã gửi 179 giây.
+- GREEN. [Kiểm thử Dashboard](../../tests/integration/test_parent_workspace.py) kiểm tra thanh điều hướng, đích liên kết, chọn hai máy cùng hồ sơ với 179 và 0 giây, giữ lựa chọn khi làm mới, bỏ số cũ khi heartbeat thiếu số dư và ẩn khi chưa ghép máy. Khôi phục chức năng đổi tên và menu tài khoản. Nút cộng nhanh 15 phút vẫn hoạt động riêng với luồng duyệt yêu cầu xin thêm giờ. Không đổi giao thức, cách tính giờ hay dữ liệu lưu.
+- Bốn nhóm tách biệt bên dưới đạt 76, 79, 264 và 37 ca. Tổng 456 đạt, 1 bỏ qua tại `test_audit_pagination.py:147` vì cần Named Pipe trong lab Windows. Lượt đầu có 19 lỗi nhập mô-đun `_tkinter` trên Python 3.15.2. Hai tệp kiểm thử thông báo chạy lại trọn vẹn trong môi trường riêng dùng Python 3.11.16 có Tk. Chưa kiểm thử Windows thật hoặc đánh giá độc lập. Giữ nguyên các gate.
+- Git blob đã kiểm thử của `server/dashboard_views.py`, `server/static/workspace.js`, `server/templates/dashboard.html` và tệp kiểm thử lần lượt là `4e29d4d7`, `ac996895`, `0a09add3`, `e2e0ff7a`.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{parent_workspace,quota_live,dashboard,dashboard_live,pairing_labels,pairing_identity,dashboard_browser,dashboard_session,dashboard_editor,dashboard_policy}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{application_picker,requests_browser,requests_auth_browser,audit_browser,audit_pagination,nt3_history,dashboard_reports,device_report_tabs,report_ui,parent_auth,parent_auth_browser,ownership,reports,report_browser,report_parity}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{appeal_picker,app_appeal_flow,requests,cloud_edge,audit,request_activity,request_recovery,dashboard_commands,policy_push,nt6_catalog,device_revocation,reconnect_policy,enrollment}.py tests/contract/test_policy_integrity.py tests/integration/test_{heartbeat,request_minutes,commands}.py tests/unit/test_{heartbeat_clock,stable_quota,nt3_functional,request_ipc,request_retry,web_signal,app_appeal}.py
+python3.11 -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/unit/test_{web_popup,application_popup}.py
+```
+
 ## 2026-12-21 · P4/P5 · Khôi phục Yêu cầu và Lịch sử chính sách sau merge
 
 T054/T062, T061/T069, T077/T084 · FR/AC-003, 043, 034. Mốc `4bcf3a469b4054ad193a71cb2ae9e982ebce8d42` trên nhánh `codex/restore-parent-requests-history`. Đối chiếu hai cha `91887ec` và `fc5233f`. Dữ liệu giả lập trên macOS 26.6 arm64 (25G72), Python 3.15.2, SQLite, HTTPS/WSS loopback và Chrome headless với hồ sơ tạm riêng. Kiểm tra lúc 15:10 UTC+7.

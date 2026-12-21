@@ -4,6 +4,7 @@ from datetime import datetime,timezone,timedelta
 from uuid import uuid4
 
 from server.report_views import ROOT, esc, parent_report_base
+from server.workspace import rail
 
 PRESENCE = {"online":"Trực tuyến","offline":"Ngoại tuyến","revoked":"Đã thu hồi"}
 
@@ -40,10 +41,10 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
     report = ""
     if report_child is not None:
         path = parent_report_base(report_child, device["device_id"])
-        report = f'<p><a href="{esc(path)}/day">Báo cáo máy này</a></p>'
+        report = f'<p><a data-route="reports" href="{esc(path)}/day">Báo cáo máy này</a></p>'
     status = device["presence"]
-    policy = f'<p><a href="/ui/parent/devices/{ident}/policy">Chỉnh sửa chính sách</a></p>' if policy_enabled and status!="revoked" else ""
-    remote = f'<p><a href="/ui/parent/devices/{ident}/commands">Điều khiển từ xa</a></p>' if commands_enabled and status!="revoked" else ""
+    policy = f'<p><a data-route="policy" href="/ui/parent/devices/{ident}/policy">Chỉnh sửa chính sách</a></p>' if policy_enabled and status!="revoked" else ""
+    remote = f'<p><a data-route="commands" href="/ui/parent/devices/{ident}/commands">Điều khiển từ xa</a></p>' if commands_enabled and status!="revoked" else ""
     revoke = revocation_form(ident, csrf) if csrf and status != "revoked" else ""
     if status == "revoked":
         revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
@@ -56,20 +57,32 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
             '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
 
 
+def rename_form(ident, csrf):
+    return (f'<details class="rename"><summary>Đổi tên</summary>'
+            f'<form method="post" action="/parent/children/{ident}/rename" autocomplete="off">'
+            f'<input type="hidden" name="csrf" value="{esc(csrf)}">'
+            '<label>Biệt danh mới<input name="alias" required maxlength="40"></label>'
+            '<button type="submit">Lưu tên</button></form></details>')
+
+
 def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False,csrf=""):
     ident = esc(child["child_id"])
     scope = child["child_id"] if reports else None
     devices = "".join(device_row(d, policy_enabled, commands_enabled, csrf, scope) for d in child["devices"])
     devices = devices or '<p>Chưa có thiết bị ghép nối.</p>'
-    report = f'<a href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
+    report = f'<a data-route="profile-report" href="/ui/parent/{ident}/reports/day">Báo cáo ngày / tuần</a>' if reports else ""
     if reports:
         report+=f'<a href="/ui/parent/{ident}/child-sessions">Phiên web của trẻ</a>'
     if audit_enabled:
-        report+=f'<a href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
+        report+=f'<a data-route="audit" href="/ui/parent/{ident}/audit/1">Lịch sử thay đổi</a>'
     title = f'<h2>Hồ sơ {ident}</h2>'
     if "alias" in child:
         title = f'<h2 data-profile-label>{esc(child["alias"])}</h2><p class="identifier">Mã hồ sơ {ident}</p>'
-    return (f'<section class="panel" data-dashboard-child="{ident}">{title}<div class="toolbar">{report}'
+    edit = rename_form(ident, csrf) if csrf else ""
+    return (f'<section class="panel" data-dashboard-child="{ident}">'
+            f'<div class="workspace-row"><div>{title}</div><span class="status" data-selected hidden>Đang xem</span></div>'
+            f'{edit}<div class="toolbar"><button class="secondary" type="button" data-open-child>Mở tổng quan</button>'
+            f'{report}'
             f'<button type="button" data-pair-child="{ident}" disabled>Tạo mã ghép nối</button></div>'
             f'<div class="devices">{devices}</div></section>')
 
@@ -87,7 +100,7 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         profile_form=profile_form(csrf) if profiles_enabled else "",
-        notifications=notifications,
+        notifications=notifications, rail=rail("overview", policy=policy_enabled, requests=requests_enabled, reports=reports),
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
         children="".join(child_card(c,reports,policy_enabled,commands_enabled,audit_enabled,revoke_csrf)
@@ -96,8 +109,8 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
 
 def account_actions(csrf):
     token = esc(csrf)
-    return ('<div class="account-actions"><form method="post" action="/auth/logout">'
+    return ('<details class="account-menu"><summary>Tài khoản</summary><div class="account-actions"><form method="post" action="/auth/logout">'
             f'<input type="hidden" name="csrf" value="{token}"><button>Đăng xuất</button></form>'
             '<form method="post" action="/auth/logout-all">'
             f'<input type="hidden" name="csrf" value="{token}">'
-            '<button>Đăng xuất tất cả phiên</button></form></div>')
+            '<button>Đăng xuất tất cả phiên</button></form></div></details>')

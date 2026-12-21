@@ -85,7 +85,10 @@ function deviceDetails(device) {
   byId("selected-presence").textContent = state?.textContent || "";
   byId("selected-device").textContent = device ? "Windows · " + device.dataset.device : "Chưa có thiết bị ghép nối";
   byId("selected-seen").textContent = device?.querySelector("[data-device-seen]").textContent || "";
-  byId("selected-quota").hidden = !device || state.classList.contains("revoked");
+  const balance = device?.querySelector("[data-device-balance]");
+  const showBalance = balance && state && !state.classList.contains("revoked");
+  byId("selected-balance").textContent = showBalance ? balance.textContent : "";
+  byId("selected-quota").hidden = !showBalance;
   const version = device?.querySelector("[data-device-version]").textContent;
   byId("published-policy").textContent = Number(version) ? "Đã xuất bản v" + version : "Chưa xuất bản chính sách";
 }
@@ -103,7 +106,7 @@ function requestRow(item) {
   const row = document.createElement("div"), detail = document.createElement("div");
   const title = document.createElement("strong"), time = document.createElement("small");
   const link = document.createElement("a");
-  title.textContent = item.kind === "extra_time" ? "Xin thêm 15 phút" : "Báo chặn nhầm · " + item.subject;
+  title.textContent = item.kind === "extra_time" ? "Xin thêm giờ" : "Báo chặn nhầm · " + item.subject;
   time.textContent = stamp.format(item.requested_at / 1000) + " · Windows · " + item.device_id.slice(0, 8);
   link.href = "/ui/parent/requests#request-" + encodeURIComponent(item.request_id);
   link.className = "workspace-button" + (item.status === "pending" ? " primary" : "");

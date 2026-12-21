@@ -4,15 +4,17 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from report_browser import Browser
+from report_browser import Browser, wait_until
 from server.db import connect
+from shared.commands import local_day
 from shared.reporting import aggregate, from_us
 from test_dashboard_browser import visit
 from test_dashboard_policy import draft, path, publish, view
 from test_dashboard_session import binary
-from test_enrollment import SESSION, endpoint, lab as base_lab, post
+from test_enrollment import SESSION, endpoint, issue, lab as base_lab, post
+from test_heartbeat import heartbeat, payload as heartbeat_packet
 from test_offline_sync import batch, event, wire
-from test_report_ui import CHILD_SESSION
+from test_report_ui import CHILD_SESSION, read_page
 from test_requests import create, device, lab, payload
 
 
@@ -79,9 +81,50 @@ def workspace(lab, endpoint, device, tmp_path, binary):
         yield browser
 
 
+def test_dashboard_keeps_navigation_and_device_balance(lab, endpoint, device):
+    packet = heartbeat_packet(device, policy_version=1, quota_period=local_day(lab[1].clock()), remaining_sec=179)
+    assert heartbeat(endpoint, device, packet)[0] == 200
+    code, _, page = read_page(endpoint, "/ui/parent")
+    assert code == 200
+    assert 'data-work-link="overview" aria-current="page"' in page
+    assert 'data-device-balance>00:02:59' in page
+    assert all(f'data-route="{name}"' in page for name in ("policy", "commands", "reports", "profile-report", "audit"))
+    assert "data-selected" in page and "data-open-child" in page
+
+
+def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_path, binary):
+    code, pairing = issue(lab, endpoint)
+    assert code == 200
+    code, other = post(endpoint, "/enroll", {"pairing_code": pairing["pairing_code"], "device_fingerprint": "b"*64})
+    assert code == 200 and other["child_id"] == device["child_id"]
+    assert publish(lab, endpoint, other, draft())[0] == 201
+    today = local_day(lab[1].clock())
+    for target, seconds in ((device, 179), (other, 0)):
+        packet = heartbeat_packet(target, policy_version=1, quota_period=today, remaining_sec=seconds)
+        assert heartbeat(endpoint, target, packet)[0] == 200
+    with Browser(binary, tmp_path / "device-balance", tmp_path / "certs" / "server.pem") as browser:
+        browser.mobile()
+        visit(browser, f"https://localhost:{endpoint[0]}/ui/parent", "document.querySelector('[data-device]')")
+        browser.wait("document.querySelector('#device-select').length === 2")
+        balance = "document.querySelector('#selected-quota').innerText"
+        for target, expected in ((device, "00:02:59"), (other, "00:00:00")):
+            browser.value(f"document.querySelector('#device-select').value='{target['device_id']}';"
+                          "document.querySelector('#device-select').dispatchEvent(new Event('change'))")
+            assert expected in browser.value(balance)
+            assert target["device_id"] in browser.value("document.querySelector('[data-target=history]').href")
+        legacy = heartbeat_packet(other, policy_version=1, quota_period=today)
+        assert heartbeat(endpoint, other, legacy)[0] == 200
+        wait_until(lambda: "Chờ thiết bị xác nhận" in browser.value(balance), timeout=23)
+        assert "00:00:00" not in browser.value(balance)
+        assert browser.value("document.querySelector('#device-select').value") == other["device_id"]
+        assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
+
+
 def test_overview_scope_and_dns_filters(workspace):
     browser = workspace
-    browser.wait("document.querySelector('#queue-items').innerText.includes('Xin thêm 15 phút')")
+    browser.wait("document.querySelector('#queue-items').innerText.includes('Xin thêm giờ')")
+    assert "15 phút" not in browser.value("document.querySelector('#queue-items').innerText")
+    assert "15 phút" in browser.value("document.querySelector('[data-target=bonus]').innerText")
     assert browser.value("document.querySelector('#today-apps').innerText.includes('paint.exe')")
     assert browser.value("document.querySelectorAll('#today-web [data-web-row]').length") == 2
     assert browser.value("document.documentElement.scrollWidth <= innerWidth + 1")
@@ -91,7 +134,8 @@ def test_overview_scope_and_dns_filters(workspace):
         if selected:
             browser.wait("document.querySelector('#workspace-title').innerText.includes('sibling')")
             assert browser.value("!document.querySelector('#today-web [data-web-row]')")
-            assert browser.value("!document.querySelector('#queue-items').innerText.includes('15 phút')")
+            assert browser.value("!document.querySelector('#queue-items').innerText.includes('Xin thêm giờ')")
+            assert browser.value("document.querySelector('#selected-quota').hidden")
             assert browser.value("document.querySelector('[data-target=policy]').hidden")
     browser.wait("document.querySelector('#today-web [data-web-row]')")
     browser.value("document.querySelector('[data-target=web]').click()")
