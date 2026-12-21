@@ -131,8 +131,7 @@ def test_committed_pair_requires_parent_reconciliation_before_a_new_code(lan, mo
     old, = lan.parent.send("/parent/dashboard")["children"][0]["devices"]
     form = {"csrf": lan.headers["X-CSRF-Token"], "confirmation": "revoke"}
     lan.parent.send("/parent/devices/" + old["device_id"] + "/revoke", form=form, expected=303)
-    data = {"child_id": lan.child, "consent_confirmation": True}
-    code = lan.parent.send("/enroll/code", data=data, headers=lan.headers)["pairing_code"]
+    code = lan.parent.pair_code(lan.child, lan.headers, "Máy mới")
     assert not retry.pair(code, False)["paired"] and len(lan.visits) == 1
     state = retry.pair(code, True)
     assert state["paired"] and state["device_id"] != old["device_id"]

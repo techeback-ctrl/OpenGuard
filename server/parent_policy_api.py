@@ -11,6 +11,7 @@ from server.report_views import ROOT,esc
 
 from server.device_api import read_object
 from server.enrollment_api import reply
+from server.device_names import page_names, fallback
 from server.report_ui import safe,HEADERS
 from server.workspace import rail
 from shared.nt6 import REVIEWED_HOSTS
@@ -78,7 +79,8 @@ def register_editor_pages(app, editor):
             notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8")
         history = (f'<a class="workspace-button" href="/ui/parent/devices/{esc(device_id)}/policy/history/1">Lịch sử</a>'
                    if getattr(app.state, "audit_enabled", False) else "")
-        rendered = html.substitute(device=esc(device_id), csrf=esc(editor.enrollment.csrf(session)),
+        name = page_names(editor.enrollment, session).get(device_id, fallback(device_id))
+        rendered = html.substitute(device=esc(device_id), device_name=esc(name), csrf=esc(editor.enrollment.csrf(session)),
                                    nt6_items=built_in_nt6_items(), notifications=notices, history=history,
                                    rail=rail("policy", device=device_id, requests=bool(notices),
                                              reports=hasattr(app.state, "child_web")))

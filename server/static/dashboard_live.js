@@ -34,6 +34,10 @@ function mergeRows(current, incoming, attribute, update) {
 function updateDevice(current, incoming) {
   const presence = current.querySelector("[data-device-presence]");
   const next = incoming.querySelector("[data-device-presence]");
+  current.toggleAttribute("data-unnamed", incoming.hasAttribute("data-unnamed"));
+  for (const selector of ["[data-device-name]", "[data-rename-device]"]) {
+    copyText(current.querySelector(selector), incoming.querySelector(selector));
+  }
   for (const selector of ["[data-device-presence]", "[data-device-version]", "[data-device-seen]"]) {
     copyText(current.querySelector(selector), incoming.querySelector(selector));
   }
@@ -53,7 +57,16 @@ function updateDashboard(page) {
   }
   mergeRows(children, page.getElementById("dashboard-children"), "data-dashboard-child", (current, incoming) => {
     copyText(current.querySelector("h2"), incoming.querySelector("h2"));
-    mergeRows(current.querySelector(".devices"), incoming.querySelector(".devices"), "data-device", updateDevice);
+    mergeRows(current.querySelector(".pending-devices"), incoming.querySelector(".pending-devices"),
+      "data-registration", (row, nextRow) => {
+        copyText(row.querySelector("[data-device-name]"), nextRow.querySelector("[data-device-name]"));
+      });
+    for (const selector of [".active-devices", ".revoked-devices"]) {
+      mergeRows(current.querySelector(selector), incoming.querySelector(selector), "data-device", updateDevice);
+    }
+    const group = current.querySelector(".revoked-group");
+    group.hidden = incoming.querySelector(".revoked-group").hidden;
+    copyText(group.querySelector("summary"), incoming.querySelector(".revoked-group summary"));
   });
   root.dispatchEvent(new Event("dashboard-updated"));
 }
@@ -118,5 +131,10 @@ function stop() {
 }
 
 root.addEventListener("dashboard-ready", start);
+root.addEventListener("dashboard-refresh", () => {
+  controller?.abort();
+  controller = null;
+  refresh();
+});
 root.addEventListener("dashboard-suspended", stop);
 if (online()) start();

@@ -48,6 +48,7 @@ def select(browser, ident):
     button = f'[data-pair-child="{ident}"]'
     browser.value("document.querySelector(" + json.dumps(button) + ").click()")
     assert browser.value("!document.querySelector('#pair-panel').hidden")
+    browser.name_device()
     assert browser.value("!document.querySelector('#pair-consent').checked")
     assert browser.value("document.querySelector('#pair-submit').disabled")
     return browser.value("document.querySelector('#pair-target').innerText")

@@ -6,6 +6,7 @@ from contextlib import closing
 
 from server.crypto import PrivateFields
 from server.db import connect
+from server.device_names import clear_code
 from server.device_auth import ACCESS_SECONDS, ACCESS_US, REFRESH_US, digest, now_us
 from shared.pairing import ALPHABET, CODE_LENGTH, valid_pairing_code
 
@@ -33,7 +34,7 @@ class Enrollment:
     def csrf(self, session):
         return self.keyed(b"csrf", session).hex()
 
-    def issue(self, session, csrf, child, consent):
+    def issue(self, session, csrf, child, consent, registration=None):
         if consent is not True or not isinstance(session, str) or not session or len(session) > 256:
             return None
         if not isinstance(csrf, str) or not csrf.isascii() or not hmac.compare_digest(self.csrf(session), csrf):
@@ -47,6 +48,8 @@ class Enrollment:
                                (digest(session), now, child)).fetchone()
             if owner is None:
                 return None
+            if registration is not None:
+                clear_code(db, owner[0], child, registration)
             code = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
             hashed = self.keyed(b"pairing", code)
             receipt = self.cipher.seal({"actor": owner[0], "target": child,
@@ -55,6 +58,9 @@ class Enrollment:
                        (hashed, owner[0], now + CODE_US))
             db.execute("INSERT INTO enrollment_binding VALUES (?,?,?,NULL)",
                        (hashed, child, receipt))
+            if registration is not None:
+                db.execute("UPDATE device_registration SET code_digest=? WHERE registration_id=?",
+                           (hashed, registration))
             db.commit()
             return {"pairing_code": code, "expires_at": now + CODE_US}
 
@@ -83,10 +89,16 @@ class Enrollment:
         child, receipt, parent, expiry = row
         if not self._valid_consent(receipt, hashed, parent, child, now, expiry):
             return None
-        device = str(uuid.uuid4())
+        reserved = db.execute("""SELECT registration_id FROM device_registration
+            WHERE code_digest=? AND child_id=? AND device_id IS NULL""", (hashed, child)).fetchone()
+        # Previously issued, unexpired codes predate named devices.
+        device = reserved[0] if reserved else str(uuid.uuid4())
         access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         fp = self.keyed(b"fingerprint", fingerprint)
         db.execute("INSERT INTO device VALUES (?,?,?,'active',NULL,0)", (device, child, fp))
+        if reserved:
+            db.execute("UPDATE device_registration SET device_id=?,code_digest=NULL WHERE code_digest=?",
+                       (device, hashed))
         db.execute("INSERT INTO device_credential VALUES (?,?,?,NULL)",
                    (device, digest(refresh), now + REFRESH_US))
         db.execute("INSERT INTO device_access VALUES (?,?,?)",

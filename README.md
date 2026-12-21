@@ -1,5 +1,9 @@
 # OpenGuard Kids
 
+### Đặt tên và ghép thiết bị
+
+Vào [Hồ sơ trẻ](https://openguardkids.eback.vn/ui/parent#profiles), chọn **Thêm thiết bị** trong đúng hồ sơ, nhập tên dễ nhớ rồi lưu. Chọn **Tạo mã ghép nối** sau khi xác nhận đồng ý. Có thể tiếp tục sau tại mục **Chờ ghép nối**. Với máy đã ghép, chọn **Đặt tên** hoặc **Đổi tên** ngay trên Tổng quan. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).
+
 ### Cửa sổ Trạng thái trên Windows
 
 Nút **X** thu cửa sổ về khay như trước. Mở lại bằng biểu tượng OpenGuard cạnh đồng hồ hoặc trong menu **^**. Nút **–** thu nhỏ xuống thanh tác vụ. Chọn **Thoát ứng dụng** để đóng giao diện và kết thúc phiên quản lý.

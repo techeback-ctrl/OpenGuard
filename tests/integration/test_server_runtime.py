@@ -20,7 +20,7 @@ from shared.policy import verify_policy
 from test_agent_credentials import MemoryVault, wire
 from test_commands import make_client
 from test_dashboard_policy import draft, path
-from test_enrollment import post
+from test_enrollment import post, issue_named
 from test_ownership import inventory, submit
 from test_offline_sync import event, batch
 from test_parent_auth import LOGIN, PASSWORD, field, login, request
@@ -166,7 +166,7 @@ def onboard(endpoint):
 
 
 def paired(endpoint, root, headers, child):
-    status, value = post(endpoint, "/enroll/code", {"child_id": child, "consent_confirmation": True}, headers)
+    status, value = issue_named(endpoint, child, headers)
     assert status == 200
     vault = MemoryVault()
     vault.fingerprint = secrets.token_hex(32)

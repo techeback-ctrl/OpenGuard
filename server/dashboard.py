@@ -4,11 +4,11 @@ from contextlib import closing
 from server.commands import parent_identity
 from server.db import connect
 from server.device_auth import now_us
+from server.device_names import MAX_DEVICES, directory
 from server.devices import presence
 from shared.policy import valid_id
 
 MAX_CHILDREN = 100
-MAX_DEVICES = 500
 
 
 class Dashboard:
@@ -19,7 +19,7 @@ class Dashboard:
         with closing(connect(self.enrollment.path)) as db:
             return parent_identity(db, session, self.clock()) is not None
 
-    def snapshot(self,session,*,labels=False):
+    def snapshot(self,session,*,labels=False,device_names=False):
         with closing(connect(self.enrollment.path)) as db:
             db.execute("BEGIN")
             now = self.clock()
@@ -39,7 +39,18 @@ class Dashboard:
             code, model = self._view(children,devices,now)
             if code == 200 and labels:
                 self._labels(db, parent, model)
+            if code == 200 and device_names:
+                self._devices(db, parent, model)
             return code, model
+
+    def _devices(self, db, parent, model):
+        names, pending, unnamed = directory(db, self.enrollment.fields, parent)
+        for child in model["children"]:
+            child["pending"] = pending.get(child["child_id"], [])
+            for row in child["devices"]:
+                device = row["device_id"]
+                row["name"] = names[device]
+                row["unnamed"] = device in unnamed
 
     def _labels(self, db, parent, model):
         owned = dict(db.execute("SELECT id,display_alias FROM child WHERE parent_id=?", (parent,)))

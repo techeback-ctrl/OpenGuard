@@ -71,6 +71,17 @@ class Browser:
             raise ValueError("explicit loopback browser proxy port required")
         self.proxy_port = proxy_port
 
+    def name_device(self):
+        from uuid import uuid4
+
+        assert self.value("document.activeElement.id==='device-name'")
+        assert self.value("document.querySelector('#pair-step').hidden")
+        name = "Máy thử " + uuid4().hex[:6]
+        self.value("document.querySelector('#device-name').value=" + json.dumps(name))
+        self.value("document.querySelector('#device-save').click()")
+        self.wait("!document.querySelector('#pair-step').hidden && document.activeElement.id==='pair-consent'")
+        assert self.value("document.querySelector('#pair-name').textContent") == name
+
     def __enter__(self):
         # Lab runner is non-root, network namespace only loopback, disposable
         # profile, no real data. Explicit SPKI exception only for fixture cert.

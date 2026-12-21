@@ -47,6 +47,7 @@ def pair_browser(browser,endpoint,origin):
     assert browser.value("!document.querySelector('#pair-panel').hidden")
     assert browser.value("document.querySelector('#pair-submit').disabled")
     browser.value("document.querySelector('#pair-submit').click()")
+    browser.name_device()
     browser.value("document.querySelector('#pair-consent').click()")
     assert browser.value("!document.querySelector('#pair-submit').disabled")
     browser.value("document.querySelector('#pair-submit').click();document.querySelector('#pair-submit').click()")

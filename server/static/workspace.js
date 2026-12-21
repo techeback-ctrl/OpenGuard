@@ -8,6 +8,7 @@ const profiles = () => all(root, "[data-dashboard-child]");
 const rail = key => root.querySelector('[data-work-link="' + key + '"]');
 const route = (area, key) => area?.querySelector('[data-route="' + key + '"]')?.pathname;
 const label = card => card.querySelector("h2").textContent;
+const deviceName = row => row.querySelector("[data-device-name]").textContent;
 const ready = () => root.dataset.pairReady === "true" && !root.hidden;
 const vietnam = {timeZone: "Asia/Ho_Chi_Minh"};
 const stamp = new Intl.DateTimeFormat("vi-VN", {...vietnam, dateStyle: "short", timeStyle: "short"});
@@ -41,8 +42,8 @@ function selection() {
   const card = cards.find(node => node.dataset.dashboardChild === profilePicker.value);
   for (const item of cards) item.querySelector("[data-selected]").hidden = item !== card;
   const devices = card ? all(card, "[data-device]") : [];
-  const active = devices.find(row => !row.querySelector(".revoked"));
-  const items = devices.map(row => ["Windows · " + row.dataset.device, row.dataset.device]);
+  const active = devices.find(row => row.querySelector(".online")) || devices.find(row => !row.querySelector(".revoked"));
+  const items = devices.map(row => [deviceName(row) + (row.querySelector(".revoked") ? " · Đã thu hồi" : ""), row.dataset.device]);
   options(devicePicker, items, requested || devicePicker.value || active?.dataset.device, "Chưa ghép nối");
   const device = devices.find(row => row.dataset.device === devicePicker.value);
   return {card, device, name: card ? label(card) : "", count: cards.length};
@@ -86,7 +87,10 @@ function deviceDetails(device) {
   const state = device?.querySelector("[data-device-presence]");
   byId("selected-presence").className = state?.className || "";
   byId("selected-presence").textContent = state?.textContent || "";
-  byId("selected-device").textContent = device ? "Windows · " + device.dataset.device : "Chưa có thiết bị ghép nối";
+  byId("selected-device").textContent = device ? deviceName(device) : "Chưa có thiết bị ghép nối";
+  const rename = byId("selected-rename");
+  rename.hidden = !device;
+  rename.textContent = device?.querySelector("[data-rename-device]").textContent || "";
   byId("selected-seen").textContent = device?.querySelector("[data-device-seen]").textContent || "";
   const balance = device?.querySelector("[data-device-balance]");
   selectedBalance = state && !state.classList.contains("revoked") ? balance : null;
@@ -147,7 +151,8 @@ function requestRow(item) {
   const title = document.createElement("strong"), time = document.createElement("small");
   const link = document.createElement("a");
   title.textContent = item.kind === "extra_time" ? "Xin thêm giờ" : "Báo chặn nhầm · " + item.subject;
-  time.textContent = stamp.format(item.requested_at / 1000) + " · Windows · " + item.device_id.slice(0, 8);
+  const machine = all(root, "[data-device]").find(row => row.dataset.device === item.device_id);
+  time.textContent = stamp.format(item.requested_at / 1000) + (machine ? " · " + deviceName(machine) : "");
   link.href = "/ui/parent/requests#request-" + encodeURIComponent(item.request_id);
   link.className = "workspace-button" + (item.status === "pending" ? " primary" : "");
   link.textContent = {granted: "Đã chấp thuận", pending: "Phản hồi", denied: "Đã từ chối"}[item.status];
@@ -272,6 +277,10 @@ function openOverview() {
 
 profilePicker.addEventListener("change", () => {devicePicker.value = ""; openOverview();});
 devicePicker.addEventListener("change", openOverview);
+byId("selected-rename").addEventListener("click", () => {
+  const row = all(root, "[data-device]").find(node => node.dataset.device === devicePicker.value);
+  row?.querySelector("[data-rename-device]").click();
+});
 root.addEventListener("click", event => {
   const button = event.target.closest("[data-open-child]");
   if (!button) return;

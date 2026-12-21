@@ -4,6 +4,8 @@
 
 > T010/T021, T014/T025, T086 · 21/12/2026. [Tên miền chính cho bộ cài và Dashboard](../../docs/evidence/README.md#cloud-primary-domain). Đã thử hai địa chỉ bằng HTTPS/WSS cục bộ. Chưa nghiệm thu bộ cài Windows mới.
 
+> T010/T021, T061/T069, T073/T080, T076/T083 · 21/12/2026. [Đặt tên máy trước khi cấp mã, hiển thị đúng máy và lưu nhãn mã hóa](../../docs/evidence/README.md#named-devices). Phạm vi Server và web. Giữ nguyên các điều kiện nghiệm thu Windows và đánh giá độc lập.
+
 > T055/T063, T061/T069 · 21/12/2026. [Ước tính thời gian còn lại trên Dashboard và đối chiếu với Agent](../../docs/evidence/README.md#dashboard-countdown). Giữ nguyên nhịp heartbeat và điều kiện nghiệm thu.
 
 > T071/T078, T073/T080, T086 · 21/12/2026. [Nối nguồn hoạt động Windows với báo cáo](../../docs/evidence/windows-report-events.md). Đã kiểm thử dữ liệu lab. Giữ trạng thái nghiệm thu, phụ thuộc và yêu cầu đánh giá độc lập.

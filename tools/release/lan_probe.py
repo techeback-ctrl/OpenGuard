@@ -129,7 +129,9 @@ def onboard(parent):
     parent.send("/parent/children", expected=303, form={"csrf": csrf,
                 "creation_id": field(page, "creation_id"), "alias": "Synthetic LAN", "age_band": "6-11"})
     child, = parent.send("/parent/dashboard")["children"]
-    code = parent.send("/enroll/code", data={"child_id": child["child_id"],
+    pending = parent.send("/parent/devices", data={"child_id": child["child_id"], "name": "Máy LAN"},
+                          csrf=csrf, expected=201)
+    code = parent.send("/enroll/code", data={"child_id": child["child_id"], **pending,
                        "consent_confirmation": True}, csrf=csrf)["pairing_code"]
     return child["child_id"], csrf, code
 

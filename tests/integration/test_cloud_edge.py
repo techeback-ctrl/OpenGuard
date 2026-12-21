@@ -84,8 +84,7 @@ def test_cloud_pinning_before_credentials(cloud):
 def test_cloud_consent_policy_and_commands(cloud, tmp_path, monkeypatch):
     monkeypatch.setattr(ServiceRuntime, "run", lambda *_: "composed")
     child, cloud.headers = flow.onboard(cloud.parent)
-    code = cloud.parent.send("/enroll/code", headers=cloud.headers,
-                             data={"child_id":child, "consent_confirmation":True})["pairing_code"]
+    code = cloud.parent.pair_code(child, cloud.headers)
     core = ProductRuntime.for_lan_lab(tmp_path/"client", cloud=True, host=flow.AUTHORITY, port=443,
         cafile=cloud.root/"ca.pem", pin=certificate_pin(cloud.root).hex(), domains=("school.test","game.test"),
         identity=("synthetic-sid",1), service_name="OpenGuardKidsLab", synthetic=True, initialize=True,

@@ -90,8 +90,7 @@ def lan(tmp_path, synthetic_agent_storage, monkeypatch, request):
     with simulate_peer(app, root, PEERS[0]) as parent, simulate_peer(seen, root, PEERS[1]) as peer:
         loopback_only(monkeypatch, peer.loopback)
         child, headers = onboard(parent)
-        data = {"child_id": child, "consent_confirmation": True}
-        code = parent.send("/enroll/code", data=data, headers=headers)["pairing_code"]
+        code = parent.pair_code(child, headers)
         yield SimpleNamespace(parent=parent, headers=headers, child=child, code=code, calls=[],
                               visits=visits, keys={}, root=root, state=tmp_path/"client",
                               db=db, server_root=bytes.fromhex(keys["OGK_POLICY_SIGNING_KEY"]))
@@ -430,8 +429,7 @@ def test_key_route_only_returns_authenticated_scope_and_rejects_revoked_device(l
     assert first.pair(lan.code, True)["paired"]
     own = first.credentials.scope()
     token = first.credentials()
-    other_code = lan.parent.send("/enroll/code", data={"child_id": lan.child, "consent_confirmation": True},
-                                 headers=lan.headers)["pairing_code"]
+    other_code = lan.parent.pair_code(lan.child, lan.headers, "Máy thứ hai")
     second = first.transport.enrollment("/enroll", {"pairing_code": other_code, "device_fingerprint": "a"*64})
     value = first.transport.request("/device/policy-key", token)
     another = first.transport.request("/device/policy-key", second["access_token"])

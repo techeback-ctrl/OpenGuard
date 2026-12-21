@@ -248,6 +248,10 @@ Flow: A enrollment/heartbeat → S; P/C current status. Retention/deletion: Revo
 | `SERVER.Device.status` | `status` | current device state | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
 | `SERVER.Device.last_seen` | `last_seen` | latest connection only | ACL | S,P,C | Entity lifecycle above; Q4 | K |
 | `SERVER.Device.policy_version` | `policy_version` | current applied revision | ACL | S,P,C,A own | Entity lifecycle above; Q4 | K |
+| `SERVER.Device.registration_id` | `registration_id` | bind a named pending device to an enrollment, becomes its device ID on success | UUID, scoped ownership | S,P own before pairing | Pending until cancelled or paired, then device lifecycle | K |
+| `SERVER.Device.display_name` | `display_name` | current parent-supplied label, never inferred from the PC | AES-GCM, separated key and parent/child/registration AAD | S,P own and C within paired request and audit views | Replaced on rename, removed on pending cancellation or end of device lifecycle | K |
+
+The label is a nickname of up to 40 characters. Use synthetic labels in the Lab. No Windows hostname, new hardware information, name history, name in URLs, application logs, device credentials, raw audit records, ActivityEvent or device API. The browser receives scoped labels in no-store HTML. The server uses the authenticated child scope when rendering child request and audit pages. Pending labels are visible only to their owning parent.
 
 ### Enrollment — 2.3
 Flow: P creates code; A submits; S verifies. Retention/deletion: Code validity 10 min; cleanup/consent TTL Q4.
@@ -404,6 +408,7 @@ Only the Server opens these databases. S denotes its authorized components, P th
 | 2 | `deletion_ack` | DeletionReceipt | `child_id TEXT → scope`, `generation INTEGER`, `device_id TEXT → agent_ack`, `ack_at INTEGER → agent_ack` | Freeze the target set and timestamp durable per-device erasure | S, P status, A own ACK | Same lifetime as corresponding receipt |
 | 3 | `device_access` | DeviceCredential | `digest BLOB → metadata`, `device_id TEXT`, `expiry INTEGER → metadata` | Verify current access token by digest and deadline independently of refresh | S | Valid 15 minutes. Replaced on rotation. Expired-row cleanup open |
 | 4 | `enrollment_binding` | Enrollment | `code_digest BLOB`, `child_id TEXT → metadata`, `pending_consent BLOB → consent_receipt`, `device_id TEXT → metadata` | Bind the code to the selected child. On consumption move encrypted consent to enrollment and bind the new device | S | Pending for the 10-minute validity window, then unusable. Consumed binding removed with its consent after management ends + 90 days. Unconsumed cleanup open |
+| 6 | `device_registration` | Device | `registration_id TEXT`, `child_id TEXT`, `display_name BLOB`, `code_digest BLOB → metadata`, `device_id TEXT` | Additive startup table for all protected configurations from enrollment level 6. Encrypted nickname, pending enrollment digest reference or paired device reference | S, scoped P and paired C as above | Reissue invalidates prior code. Cancellation drops the pending row and code. On pairing, clear the digest reference and retain the label with the device |
 | 5 | `command_offer` | RemoteCommand | `command_id TEXT`, `offered_at INTEGER → metadata` | First dispatch time bounds permissible ACKs and distinguishes uncertain delivery | S | Purged with command 90 days from issued_at, irrespective of offered_at |
 | 6 | `event_batch_detail` | EventBatchReceipt | `device_id TEXT`, `idempotency_key_digest BLOB`, `payload_digest BLOB → metadata`, `accepted_count INTEGER → metadata`, `expires_at INTEGER → metadata` | HMAC and count detect conflicting retries without retaining another payload. Deadline bounds retry evidence | S | Earliest event ts plus 90 days or earlier scoped deletion |
 | 6 | `event_key_receipt` | EventBatchReceipt | `device_id TEXT`, `event_key_digest BLOB → metadata`, `payload_digest BLOB → metadata`, `expires_at INTEGER → metadata` | Keyed event and payload digests detect retries across batches. Deadline bounds deduplication | S | Event ts plus 90 days or earlier scoped deletion |
@@ -411,6 +416,7 @@ Only the Server opens these databases. S denotes its authorized components, P th
 | 8 | `deletion_receipt_ref` | DeletionReceipt | `receipt_digest BLOB → metadata`, `actor BLOB → metadata`, `child_id TEXT → scope`, `generation INTEGER` | Keyed lookup and a receipt-specific HMAC verify the issuer after audit expires | S | Cascades with the deletion receipt |
 | 8 | `child_web_ticket` | Session | `ticket_digest BLOB → metadata`, `device_id TEXT → metadata`, `child_id TEXT → identity`, `parent_id TEXT → identity`, `expires_at INTEGER → metadata` | One-time ticket digest, issuer scope and expiry for device-to-browser handoff | S | Valid for 120 seconds, removed on use, replacement, parent revocation or expiry cleanup |
 | 8 | `child_web_binding` | Session | `session_digest BLOB → session_id_digest`, `device_id TEXT → metadata`, `child_id TEXT → identity`, `parent_id TEXT → identity` | Recheck owner and live device on child session access | S | Cascades with the child session |
+| 8 | `policy_delivery` | PolicyVersion | `device_id TEXT → scope`, `version INTEGER`, `published_us INTEGER → metadata`, `result TEXT → metadata`, `received_us INTEGER → metadata` | Current policy delivery receipt in the full Lab configuration, also used when policy delivery is enabled separately | S, scoped P sees delivery state | Clear on revision change or revocation. Purge publication and receipt timestamps separately within 90 days |
 
 **Field protection, FR-030 and FR-040.** The [Lab migration](server/private_schema.py) retains the original issuer even when the child's owner has changed. [Server keys](server/crypto.py) derive from the externally supplied enrollment secret with separate HMAC-SHA256 labels for the two AES-256-GCM fields and the receipt proof. Each encryption uses a fresh 96-bit random nonce. Age is bound to the child. Issuer is bound to audit ID, child, device (including null) and UTC timestamp. The issuer proof binds receipt digest, child, generation and original issuer. No plaintext issuer index or duplicate history is created. Parent and child scope IDs remain visible for authorized joins. Protect the whole database and keep the original secret across restarts. The [migration receipt](docs/evidence/private-fields/README.md) details residual risks. Conditional age necessity, operator key lifecycle, SQLAlchemy mapping, full sink coverage, cleanup, native storage and independent review remain open.
 
@@ -782,12 +788,17 @@ Parent/child-view → Server; CSRF; revoke session then clear UI/cookie; cleanup
 | `API.POST_auth_logout.response.status` | response | `status` | revocation result | K |
 | `API.POST_auth_logout.response.expired_cookie` | response | `expired cookie` | clear session | K |
 
+#### POST /parent/devices, /parent/devices/rename, /parent/devices/cancel
+
+Owning parent session over HTTPS with CSRF. Creation sends `child_id` and `name` and returns only `registration_id`. Rename sends `device_id` and `name`. Cancellation sends only `registration_id`. No code or credential is created by these operations. Names follow the Device inventory above.
+
 #### POST /enroll/code
 Authorized parent → Server; code 8 characters/10 min; consent retention Q4.
 
 | Inventory ID | Direction | Field/candidate | Purpose | DM classification |
 |---|---|---|---|---|
 | `API.POST_enroll_code.request.child_id` | request | `child_id` | selected owned child | K |
+| `API.POST_enroll_code.request.registration_id` | request | `registration_id` | pending device of that child | K |
 | `API.POST_enroll_code.request.consent_confirmation` | request | `consent_confirmation` | record consent | K |
 | `API.POST_enroll_code.request.notice_version_if_needed` | request | `notice_version (if needed)` | consent context | C |
 | `API.POST_enroll_code.request.CSRF_token` | request | `CSRF token` | protect write | K |

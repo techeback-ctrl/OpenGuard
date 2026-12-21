@@ -8,7 +8,7 @@
 <header class="workspace-bar"><a href="/ui/parent#overview/$device">← Tổng quan thiết bị</a>
 <div class="dashboard-header-actions"><span>Phụ huynh</span>$notifications</div></header>
 <main id="policy-editor" data-device="$device" data-csrf="$csrf">
-<h1>Chính sách thiết bị</h1><p class="identifier">Windows · $device</p>
+<h1>Chính sách thiết bị</h1><p><strong>$device_name</strong></p>
 <div class="panel policy-state">
   <div><span class="muted">Bản mới nhất trên máy chủ</span>
   <p id="policy-status" role="status" aria-live="polite">Đang tải chính sách hiện hành…</p></div>
@@ -92,7 +92,7 @@
 </section>
 </fieldset></form>
 <dialog class="profile-dialog" id="policy-review" aria-labelledby="review-title">
-  <h2 id="review-title">Xem thay đổi</h2><p class="identifier">Windows · $device</p>
+  <h2 id="review-title">Xem thay đổi</h2><p><strong>$device_name</strong></p>
   <table class="policy-diff"><thead><tr><th>Nội dung</th><th id="diff-old">Trước</th><th id="diff-new">Sau</th></tr></thead>
   <tbody id="draft-diff"></tbody></table>
   <form id="confirm-form"><label><input type="checkbox" id="confirm-policy" required> Tôi xác nhận xuất bản chính sách này cho thiết bị đã chọn.</label>

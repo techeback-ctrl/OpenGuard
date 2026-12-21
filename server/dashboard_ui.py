@@ -10,9 +10,7 @@ from server.report_ui import HEADERS,safe
 from server.report_views import ROOT
 
 
-def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False,auth_enabled=False):
-    dashboard = Dashboard(enrollment)
-
+def register_dashboard_session(app, enrollment, dashboard):
     @app.head("/ui/parent")
     async def current(request: Request):
         session = request.cookies.get("session")
@@ -21,6 +19,11 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
                    and valid_session_csrf(enrollment, session, tokens[0])
                    and dashboard.active_parent(session))
         return Response(status_code=204 if allowed else 403, headers=HEADERS)
+
+
+def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=False,commands_enabled=False,auth_enabled=False):
+    dashboard = Dashboard(enrollment)
+    register_dashboard_session(app, enrollment, dashboard)
 
     @app.get("/parent/dashboard")
     async def model(request: Request):
@@ -38,7 +41,7 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
         if tokens and (len(tokens) != 1 or not valid_session_csrf(enrollment, session, tokens[0])):
             return reply(status=403)
         profiles = getattr(app.state, "profiles_enabled", False)
-        code,value = dashboard.snapshot(session, labels=profiles)
+        code,value = dashboard.snapshot(session, labels=profiles, device_names=True)
         if code!=200:
             if code==403 and auth_enabled:
                 return RedirectResponse("/ui/login",status_code=303,headers=HEADERS)
@@ -57,7 +60,8 @@ def register_dashboard(app,enrollment,*,reports_enabled=False,policy_enabled=Fal
 def register_dashboard_assets(app):
     @app.get("/ui/dashboard-assets/{name}")
     async def asset(request: Request,name: str):
-        media = {"dashboard.css":"text/css","dashboard.js":"application/javascript",
+        media = {"device_setup.js":"application/javascript",
+                 "dashboard.css":"text/css","dashboard.js":"application/javascript",
                  "policy_editor.js":"application/javascript","policy_apps.js":"application/javascript",
                  "policy_delivery.js":"application/javascript",
                  "workspace.css":"text/css","workspace.js":"application/javascript",

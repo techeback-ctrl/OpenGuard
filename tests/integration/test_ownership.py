@@ -15,7 +15,7 @@ from server.db import connect
 from server.enrollment import Enrollment
 from shared.audit import valid_entry
 from test_dashboard_policy import draft, path
-from test_enrollment import endpoint, enroll, post
+from test_enrollment import endpoint, enroll, post, issue_named
 from test_offline_sync import wire
 from test_parent_auth import AUTH_KEY, LOGIN, PASSWORD, field, login, request
 from tools import provision_parent as cli
@@ -77,7 +77,7 @@ def test_first_owned_profile_pair_and_audit(lab, endpoint, tmp_path):
     assert child["devices"] == [] and ident != form["creation_id"]
     assert ALIAS in request(endpoint, "/ui/parent", cookies=cookies)[2]
     headers = {"Cookie": "session="+cookies["session"], "X-CSRF-Token": form["csrf"]}
-    status, pair = post(endpoint, "/enroll/code", {"child_id": ident, "consent_confirmation": True}, headers)
+    status, pair = issue_named(endpoint, ident, headers)
     assert status == 200
     code, device = enroll(endpoint, pair["pairing_code"])
     assert code == 200 and device["child_id"] == ident
@@ -151,7 +151,7 @@ def test_multiple_children_repeat_conflict_and_isolation(lab, endpoint):
     ident = child["child_id"]
     assert request(endpoint, f"/parent/{ident}/audit/1", cookies=other)[0] == 403
     headers = {"Cookie": "session="+other["session"], "X-CSRF-Token": own["csrf"]}
-    assert post(endpoint, "/enroll/code", {"child_id": ident, "consent_confirmation": True}, headers)[0] == 403
+    assert issue_named(endpoint, ident, headers)[0] == 403
     assert submit(endpoint, other, form)[0] == 403
     assert submit(endpoint, other, {**own, "creation_id": form["creation_id"]})[0] == 303
     assert inventory(endpoint, other)[0]["child_id"] != ident
@@ -238,6 +238,7 @@ def verify_selection(browser):
         label = browser.value(button + ".closest('section').querySelector('h2').textContent")
         text = browser.value("document.querySelector('#pair-panel').textContent")
         assert ident in text and label in text
+        browser.name_device()
         assert browser.value("!document.querySelector('#pair-consent').checked")
         browser.value("document.querySelector('#pair-consent').click()")
     return ident

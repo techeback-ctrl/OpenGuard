@@ -86,8 +86,17 @@ def post(endpoint, route, payload, headers=None):
 def issue(lab, endpoint, child="p1-child", consent=True, session=SESSION, csrf=None):
     headers = {"Cookie": "session=" + session,
                "X-CSRF-Token": lab[1].csrf(session) if csrf is None else csrf}
-    return post(endpoint, "/enroll/code",
-                {"child_id": child, "consent_confirmation": consent}, headers)
+    return issue_named(endpoint, child, headers, consent)
+
+
+def issue_named(endpoint, child, headers, consent=True):
+    from uuid import uuid4
+    data = {"child_id": child, "name": "Máy " + uuid4().hex[:10]}
+    status, pending = post(endpoint, "/parent/devices", data, headers)
+    if status != 201:
+        assert status == 403
+    return post(endpoint, "/enroll/code", {"child_id": child, "consent_confirmation": consent,
+                 "registration_id": pending.get("registration_id", "unowned")}, headers)
 
 
 def enroll(endpoint, code):

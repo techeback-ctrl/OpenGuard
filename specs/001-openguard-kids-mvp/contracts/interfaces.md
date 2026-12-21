@@ -244,7 +244,10 @@ Earlier dated review/approval snapshots and verbatim decisions are historical. P
 |---|---|---|---|
 | POST /auth/login | parent | login -> server session | 401/429, khóa tạm, cookie flags |
 | POST /auth/logout | parent/child-view | CSRF -> revoke session | phiên cũ không dùng lại |
-| POST /enroll/code | parent | selected child -> short-lived code + consent context | invalid scope denied |
+| POST /parent/devices | parent | child_id, name → registration_id | pending only, no credentials |
+| POST /parent/devices/rename | parent | device_id, name → empty object | owned paired device only |
+| POST /parent/devices/cancel | parent | registration_id → empty object | owned pending device only, invalidates its code |
+| POST /enroll/code | parent | selected child, registration_id, consent_confirmation → short-lived code | owned pending registration for this child only |
 | POST /enroll | lab device | code + device fingerprint -> device_id and tokens | expired/used denied |
 | POST /auth/device/refresh | device | refresh credential -> new access + rotated refresh | revoked/wrong device/old rotated token denied; lost-response recovery Q4 |
 | POST /heartbeat | device | state, used quota, policy_version -> latest version, waiting command summaries | auth, scope; offline pending |
@@ -337,12 +340,19 @@ Parent/child-view → Server; CSRF; revoke session then clear UI/cookie; cleanup
 | response | `status` | revocation result |
 | response | `expired cookie` | clear session |
 
+#### Thêm thiết bị trước khi tạo mã · T010/T021, T061/T069 · 21/12/2026
+
+Phụ huynh dùng HTTPS, cookie phiên và một `X-CSRF-Token`. Các thao tác ở trên nhận JSON. Tên có 1–40 ký tự sau khi chuẩn hóa NFC và khoảng trắng, có ít nhất một chữ hoặc số. Không trùng tên trong cùng hồ sơ khi so sánh không phân biệt hoa thường. Thêm trả 201, đổi tên hoặc hủy trả 200. Máy chờ ghép không có quyền nhận chính sách, nhận lệnh hay gửi dữ liệu.
+
+Chỉ tạo mã khi xác nhận đồng ý. Tạo lại vô hiệu hóa mã trước của đúng máy. Ghép thành công gắn UUID đã đặt trước cho máy trong cùng giao dịch tiêu thụ mã. Hủy hoặc cấp lại sau khi ghép bị từ chối. Mã cũ chưa hết hạn lúc nâng cấp vẫn dùng được một lần. Giữ nguyên giao thức Agent và định danh máy đã ghép. Tên chỉ hiển thị trong HTML theo quyền, xem [kiểm thử](../../../docs/evidence/README.md#named-devices).
+
 #### POST /enroll/code
 Authorized parent → Server; code 8 characters/10 min; consent retention Q4.
 
 | Direction | Field/candidate | Purpose |
 |---|---|---|
 | request | `child_id` | selected owned child |
+| request | `registration_id` | pending device reserved under that child |
 | request | `consent_confirmation` | record consent |
 | request | `notice_version (if needed)` | consent context |
 | request | `CSRF token` | protect write |

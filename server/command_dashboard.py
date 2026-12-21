@@ -5,6 +5,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from server.enrollment_api import reply
+from server.device_names import page_names, fallback
 from server.report_ui import HEADERS,safe
 from server.workspace import rail
 from server.report_views import ROOT,esc
@@ -29,5 +30,6 @@ def register_command_dashboard(app,commands):
         template = Template((ROOT/"templates"/"command_dashboard.html").read_text(encoding="utf-8"))
         nav = rail("overview", device=device_id, requests=getattr(app.state, "child_requests_enabled", False),
                    policy=hasattr(app.state, "policy_delivery"), reports=hasattr(app.state, "child_web"))
-        return HTMLResponse(template.substitute(device=esc(device_id), rail=nav,
+        name = page_names(commands.enrollment, session).get(device_id, fallback(device_id))
+        return HTMLResponse(template.substitute(device=esc(device_id), device_name=esc(name), rail=nav,
                             csrf=esc(commands.enrollment.csrf(session))),headers=HEADERS)

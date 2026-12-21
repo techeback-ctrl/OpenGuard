@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Thêm và đặt tên thiết bị trước khi ghép
+
+Chủ dự án yêu cầu phụ huynh thêm thiết bị theo hồ sơ và đặt tên trước khi tạo mã, dùng tên trên giao diện về sau, đồng thời cho phép merge vào main và triển khai lên openguardkids.eback.vn. Tên là nhãn do phụ huynh đặt. Hệ thống vẫn dùng UUID cho phân quyền, chính sách, hạn mức, hoạt động và lệnh. Một đăng ký đang chờ chưa có quyền thiết bị. Giữ yêu cầu đồng ý, thời hạn mã và giao thức Windows. [Phạm vi và kiểm thử](evidence/README.md#named-devices).
+
 ### 21/12/2026 · Ổn định đồng hồ Windows và kiểm tra thời gian khóa máy
 
 Chủ dự án yêu cầu tránh nhấp nháy khi chờ xác minh, giữ đúng số dư khi khóa Windows và không cấp thêm thời gian. Giao diện chỉ giữ số đo cuối trong tối đa 2 giây cho gián đoạn ngắn. Kênh lấy mẫu tách khỏi tra cứu ứng dụng và lịch, giữ nguyên xác thực và phạm vi phiên. Nếu phản hồi đã xác thực cùng phiên bản chính sách chậm tối đa một nhịp đo so với dự tính, Core có thể bỏ qua hiệu chỉnh lùi và giữ nguyên mốc hợp lệ cùng hạn cũ. Giữ quy tắc Q1-B và Q5, gồm dừng ngay khi khóa hoặc ngủ, dừng từ giây 300 khi máy đang mở nhưng không có thao tác. [Bằng chứng và giới hạn](evidence/windows-stable-quota.md).
