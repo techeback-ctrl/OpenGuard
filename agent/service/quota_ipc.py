@@ -37,17 +37,35 @@ def quota_request(request,actual,expected,observe,decide=None):
     return observe(request["sample"])
 
 
+def valid_schedule(bits):
+    return isinstance(bits, str) and len(bits) == 336 and not set(bits) - {"0", "1"}
+
+
 class QuotaPipe(ReportPipe):
-    def __init__(self,name,user_sid,session,observe,decide=None):
+    def __init__(self,name,user_sid,session,observe,decide=None,*,schedule=None):
         super().__init__(name,user_sid,session,lambda _:None)
         self.observe = observe
         self.decide = decide
+        self.schedule = schedule
 
     def dispatch(self,request,actual):
+        if actual == self.expected and request == {"operation": "child_schedule"} and self.schedule:
+            try:
+                bits = self.schedule()
+            except Exception:
+                # Reading the optional calendar must not stop the quota pipe worker.
+                return {"schedule": None}
+            return {"schedule": bits if valid_schedule(bits) else None}
         return quota_request(request,actual,self.expected,self.observe,self.decide)
 
 
 class QuotaPipeClient(ReportPipeClient):
+    def read_schedule(self):
+        value = self.exchange({"operation": "child_schedule"})
+        if isinstance(value, dict) and set(value) == {"schedule"} and valid_schedule(value["schedule"]):
+            return value["schedule"]
+        return None
+
     def app_status(self, app):
         probe = isinstance(app, str)
         fields = dict(name=app) if probe else dict(name=app.name, sha256=app.sha256)

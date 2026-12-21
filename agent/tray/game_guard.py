@@ -155,6 +155,15 @@ class GameGuard:
         self.appeal_name = name
         return f"{name} đã bị bố mẹ chặn. Em có thể báo chặn nhầm trong cửa sổ Trạng thái."
 
+    def popup_event(self, view):
+        """Only called for a newly emitted foreground notice, never a quota tick alone."""
+        if self.appeal_name and self.appeal_name == self.last_name:
+            return "app_rule", self.appeal_name
+        if (isinstance(self.last_name, tuple) and view.get("mode") == "restricted"
+                and view.get("reason") in ("schedule", "quota_exhausted")):
+            return view["reason"], self.last_name[1]
+        return None
+
     def update(self, view):
         self.appeal_name = None
         due = self.grace.enter(view)

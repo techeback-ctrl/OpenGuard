@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "OpenGuard Kids · Giờ sử dụng",
+  "description": "Hiển thị trang hết giờ khi OpenGuard Kids xác nhận giới hạn và cho phép em xin thêm 15 phút.",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6tzCfSLVBccdToNscdxEZsfACtKvv/aSoAJ8t+FCQYbogzmUMYFj/CWiyOkqpS871I2KNc4dBImRlM7O7AWzQ3d5gw++SFvQkF+MT6X/A8jBJ6j0KBSt6rtuj5jfcSoEStBHd0J7+n1x7iWBGJ0/aF2DxPxN4asen+sAtjRvnODvZxUiDkUWPr+GYDrzVACq8zzz/U6a5YtvPqQOBX/WSkNKKO5aNEjJ3SfrcmDHi8POjjkT5xZk1nIhkZVTCnXAyDQmBjY4xuqn/q1ddWTd13YmOsSzMB7RbHqK+1/J4E6EjSzLPC3eX2bDy5PRD8NzGWu+KLWOE21e5Ztf0bfwEQIDAQAB",
+  "permissions": ["nativeMessaging", "webNavigation"],
+  "background": { "service_worker": "worker.js" },
+  "incognito": "not_allowed",
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'"
+  }
+}

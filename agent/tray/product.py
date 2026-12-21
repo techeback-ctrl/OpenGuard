@@ -3,6 +3,7 @@ import argparse
 from types import SimpleNamespace
 
 from agent.tray.application_picker import TrayApplicationPicker
+from agent.tray.app_popup import ApplicationPopups
 from agent.tray.notification import NotificationIcon,VisibleSampler
 from agent.tray.quota import QuotaPanel
 from agent.tray.policy_notice import PolicyNotice
@@ -74,8 +75,10 @@ class ProductWindow:
             session = WindowsSampler(self.window.winfo_id(), tray=self.icon, taskbar=True)
             sampler = VisibleSampler(session, self)
             guard = GameGuard(app_status=self.clients.quota.app_status)
+            requests = getattr(self.clients, "appeal_client", None)
+            popups = ApplicationPopups(self.window, requests, lambda: self.clients.quota.read_schedule())
             self.quota=QuotaPanel(self.window,self.clients.quota.observe,sampler,guard=guard,
-                                  appeal_client=getattr(self.clients, "appeal_client", None),
+                                  appeal_client=requests, popups=popups,
                                   read_notice=self.clients.quota.read_notice,on_notice=self.show_block_notice)
             self.quota.frame.pack(fill="x")
         if not running:

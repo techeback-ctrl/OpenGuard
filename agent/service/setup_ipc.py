@@ -34,6 +34,15 @@ def setup_dispatch(message,actual,expected,provider):
         return UNAVAILABLE.copy()
     if message=={"operation":"setup_status"}:
         value=provider.status()
+    elif message == {"operation": "web_notice"}:
+        try:
+            notice = provider.web_notice()
+        except Exception:
+            return UNAVAILABLE.copy()
+        if (isinstance(notice, dict) and set(notice) == {"quota", "recent"}
+                and all(type(flag) is bool for flag in notice.values())):
+            return notice
+        return UNAVAILABLE.copy()
     elif set(message)=={"operation","code","consent"} and message["operation"]=="pair":
         if message["consent"] is not True or not valid_pairing_code(message["code"]):
             return UNAVAILABLE.copy()

@@ -42,7 +42,8 @@ class ServiceRuntime:
         journal = quota.runtime.engine.journal if quota is not None else None
         self.sync = AgentSyncRuntime(sync,retention_interval,journal=journal)
         self.quota_pipe = None if quota is None else QuotaPipe(
-            pipe+"-quota", user_sid, session, quota.observe, self._parent_app_decision)
+            pipe+"-quota", user_sid, session, quota.observe, self._parent_app_decision,
+            schedule=self._child_schedule)
         if dns is not None:
             from agent.dns.service import DnsService
             if not isinstance(dns,DnsService) or quota is None or dns.proxy.state!=quota.domain_state:
@@ -74,6 +75,15 @@ class ServiceRuntime:
     def _application_scope(self):
         if self.running.is_set() and self._stop is not None and not self._stop.is_set():
             return self.quota.visible_session_generation()
+        return None
+
+    def _child_schedule(self):
+        scope = self._application_scope()
+        if scope is None or not hasattr(self.quota, "activity_policy"):
+            return None
+        policy = self.quota.activity_policy()
+        if policy and self._application_scope() == scope and self.quota.status()["mode"] == "restricted":
+            return policy["schedule"]
         return None
 
     def _app_decision(self, identity):

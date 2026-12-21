@@ -89,6 +89,15 @@ class ScmQuotaClient(ScmReportClient):
             except (OSError, ValueError):
                 return "safe_stop"
 
+    def read_schedule(self):
+        with self.quota_lock:
+            pid = self.lookup(self.name)
+            if type(pid) is not int or pid <= 0 or not self._current(pid):
+                return None
+            channel = self.client(self.pipe+"-quota", pid, before_send=lambda: self._current(pid))
+            bits = channel.read_schedule()
+            return bits if self._current(pid) else None
+
     def _observe(self,sample):
         try:
             pid = self.lookup(self.name)

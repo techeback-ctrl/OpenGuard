@@ -11,6 +11,7 @@ from dnslib import DNSRecord, QTYPE, RCODE
 from agent.dns.listener import _listeners
 from agent.dns.proxy import DnsProxy
 from agent.dns.service import DnsService
+from agent.dns.web_signal import WebSignal
 from agent.dns.wire import _exchange, clean_query, exchange
 from agent.policy.domain_rules import lock_exception
 from shared.domain_categories import classify, DEFAULT_BLOCK, matches
@@ -73,7 +74,32 @@ class WindowsProxy(DnsProxy):
         self.state = state
         self.control_host = cloud_host(control_host) if control_host else None
         self._saved = None
+        self.web_signal = WebSignal()
         self._initialize(None)
+
+    def _web_notice(self, state=None):
+        try:
+            if state is None:
+                self.web_signal.clear()
+            else:
+                self.web_signal.record(state)
+        except Exception:
+            # Notification is optional and cannot change the DNS reply.
+            pass
+
+    def _refused(self, query, reason, state):
+        reply = super()._refused(query, reason, state)
+        if reason != "block_lock" or state.lock_reason != "quota_exhausted":
+            self._web_notice()
+        elif query.q.qtype in (QTYPE.A, QTYPE.AAAA):
+            self._web_notice(state)
+        return reply
+
+    def _answer(self, query, name, state):
+        reply = super()._answer(query, name, state)
+        if reply.header.rcode != RCODE.NOERROR:
+            self._web_notice()
+        return reply
 
     def pin_resolver(self):
         with self.lock:

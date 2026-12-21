@@ -1,6 +1,7 @@
 """Visible quota and foreground application notices for the current session."""
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 
 from agent.time.quota import safe_stop
 from agent.tray.lifecycle import dispose_polling
@@ -37,11 +38,13 @@ def quota_text(view):
 
 
 class QuotaPanel:
-    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None,appeal_client=None):
+    def __init__(self,parent,observe,sampler,*,read_notice=None,on_notice=None,guard=None,
+                 appeal_client=None, popups=None):
         from tkinter import ttk
 
         self.parent,self.observe,self.sampler = parent,observe,sampler
         self.guard = guard
+        self.popups = popups
         self.appeal_client, self.appeal = appeal_client, None
         self.frame = ttk.Frame(parent,padding=(16,12))
         self.frame.bind("<Destroy>",self.close,add="+")
@@ -74,6 +77,12 @@ class QuotaPanel:
 
     def update_guard_notice(self):
         message = self.guard.update(self.view)
+        if getattr(self, "popups", None) is not None:
+            try:
+                self.popups.update(self.view, self.guard.popup_event(self.view) if message else None)
+            except Exception:
+                # An optional presentation failure must not interrupt sampling or tray notices.
+                pass
         if self.appeal is not None:
             self.appeal.tick(self.view["mode"] in ("allowed", "grace", "restricted"))
         if message:
@@ -163,6 +172,10 @@ class QuotaPanel:
                 self.guard.close()
             if getattr(self, "appeal", None) is not None:
                 self.appeal.close()
+            if getattr(self, "popups", None) is not None:
+                # Tk may already have destroyed the child window during shutdown.
+                with suppress(Exception):
+                    self.popups.close()
             self.generation+=1
             self.inactive=True
             if self.block_notice is not None:

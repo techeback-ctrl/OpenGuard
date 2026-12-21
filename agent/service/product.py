@@ -113,6 +113,13 @@ class ProductRuntime:
         worker.start()
         return worker
 
+    def web_notice(self):
+        from agent.dns.web_signal import web_notice
+
+        if self.phase != "running" or not self.agent_ready.is_set():
+            return {"quota": False, "recent": False}
+        return web_notice(self.windows_dns, self.windows_dns_policy)
+
     def update_dns_status(self, model):
         dns = self.windows_dns
         if dns is None and self.runtime is not None:
