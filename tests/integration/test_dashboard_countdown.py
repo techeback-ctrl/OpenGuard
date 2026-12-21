@@ -25,6 +25,7 @@ def opened(binary, tmp_path, endpoint):
         browser.mobile()
         visit(browser, f"https://localhost:{endpoint[0]}/ui/parent",
               "document.querySelector('#dashboard')")
+        browser.expand_family_devices()
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("!document.querySelector('#selected-quota').hidden")
         yield browser
@@ -87,6 +88,7 @@ def test_reload_keeps_elapsed_time_and_timers_catch_up(lab, endpoint, device, bi
         before_reload = seconds_left(browser)
         visit(browser, f"https://localhost:{endpoint[0]}/ui/parent",
               "document.querySelector('#dashboard')")
+        browser.expand_family_devices()
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("!document.querySelector('#selected-quota').hidden")
         assert seconds_left(browser) <= before_reload

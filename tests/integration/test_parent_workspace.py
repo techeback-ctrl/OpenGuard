@@ -96,6 +96,7 @@ def workspace(lab, endpoint, device, tmp_path, binary):
     with Browser(binary, tmp_path / "workspace", tmp_path / "certs" / "server.pem") as browser:
         browser.call("Emulation.setDeviceMetricsOverride", width=1366, height=920, deviceScaleFactor=1, mobile=False)
         visit(browser, origin + "/ui/parent", "document.querySelector('#dashboard')")
+        browser.expand_family_devices()
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("document.querySelector('#today-web [data-web-row]')")
         yield browser
@@ -125,6 +126,7 @@ def test_selected_balance_follows_device_and_refresh(lab, endpoint, device, tmp_
     with Browser(binary, tmp_path / "device-balance", tmp_path / "certs" / "server.pem") as browser:
         browser.mobile()
         visit(browser, f"https://localhost:{endpoint[0]}/ui/parent", "document.querySelector('[data-device]')")
+        browser.expand_family_devices()
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("document.querySelector('#device-select').length === 2")
         balance = "document.querySelector('#selected-quota').innerText"

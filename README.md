@@ -2,7 +2,9 @@
 
 ### Tổng quan gia đình
 
-[Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị từng trẻ và các máy bên dưới. Chọn tên trẻ để xem báo cáo chung, chọn tên máy để xem thời gian, lịch và điều khiển máy đó. Máy ngoại tuyến hiển thị lần kết nối gần nhất nếu đã nhận tín hiệu. Số yêu cầu chờ duyệt khác với số thông báo chưa đọc trên chuông.
+[Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị số máy trực tuyến và ngoại tuyến của cả gia đình và từng trẻ. Chỉ tính các máy đã ghép và chưa thu hồi. Máy chờ ghép nối có nhãn riêng. Số yêu cầu chờ duyệt khác với số thông báo chưa đọc trên chuông.
+
+Danh sách máy mặc định thu gọn. Nhấn mũi tên bên phải tên trẻ để mở hoặc thu gọn từng nhóm. Mỗi máy hiển thị thời gian còn lại theo giờ, phút và giây khi có tín hiệu hợp lệ. Đồng hồ dừng khi máy báo tạm dừng tính giờ. Máy ngoại tuyến hiện lần kết nối gần nhất nếu có. Chọn tên trẻ để xem báo cáo chung hoặc chọn tên máy để xem lịch và điều khiển máy đó. Các nhóm đang mở vẫn giữ nguyên khi đồng bộ nền.
 
 Khi đang xem, trang cập nhật dữ liệu ở nền. Sau khi đổi thẻ hoặc mất mạng, trang quản lý gia đình xác minh lại phiên trước khi hiện hồ sơ. Dữ liệu đang nhập và mã ghép trên trang này sẽ bị xóa khi trang bị ẩn.
 

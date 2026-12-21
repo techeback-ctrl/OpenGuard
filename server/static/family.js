@@ -44,12 +44,9 @@ export function remaining(source, now) {
   return {age, running, value: Math.max(0, Number(seconds) - (running ? age : 0))};
 }
 
-function compact(seconds) {
-  if (seconds === 0) return "Hết giờ";
-  if (seconds < 60) return "Còn dưới 1 phút";
-  const mins = Math.floor(seconds / 60), hours = Math.floor(mins / 60);
-  if (!hours) return "Còn " + mins + " phút";
-  return "Còn " + hours + " giờ" + (mins % 60 ? " " + mins % 60 + " phút" : "");
+export function clockText(seconds) {
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(value => String(value).padStart(2, "0")).join(":");
 }
 
 function lastSeen(ms, now) {
@@ -60,30 +57,63 @@ function lastSeen(ms, now) {
 
 export function drawFamilyTimes(now) {
   for (const [output, source] of sources) {
+    if (source.list.hidden) continue;
     const balance = source.online ? remaining(source.clock, now) : null;
     output.classList.toggle("low", !!balance && balance.value <= 600);
     output.classList.toggle("quiet", !balance);
-    text(output, balance ? compact(balance.value) :
-      source.online ? "Chờ xác nhận" : lastSeen(source.seen, now));
+    const fallback = source.online ? "Chờ xác nhận" : lastSeen(source.seen, now);
+    text(output.firstElementChild, balance ? "Còn " + clockText(balance.value) : fallback);
+    const note = !balance ? "" : !balance.value ? "Hết giờ" : balance.running ? "" : "Tạm dừng";
+    text(output.lastElementChild, note);
   }
 }
 
-function machine(row, {id, source, waiting, area}) {
+function machine(row, {id, source, waiting, area, online = false, list}) {
   const status = row.querySelector(".machine-status"), link = row.querySelector("[data-family-open]");
   const output = row.querySelector(".machine-time");
   text(link.querySelector("bdi"), source.querySelector("[data-device-name]").textContent);
-  const state = source.querySelector("[data-device-presence]");
-  const online = !!state?.classList.contains("online");
-  text(status, waiting ? "Chờ ghép nối" : state.textContent);
+  text(status, waiting ? "Chờ ghép nối" : source.querySelector("[data-device-presence]").textContent);
   status.classList.toggle("online", online);
   status.classList.toggle("waiting", !!waiting);
   const target = area === "overview" ? null : source.querySelector('[data-route="' + area + '"]');
   const detail = "#overview/" + encodeURIComponent(id);
   copyLink(link, waiting ? "#profiles" : target?.pathname || detail);
-  if (waiting) return text(output, "Ghép nối");
-  sources.set(output, {online, clock: source.querySelector("[data-device-balance]"),
+  if (waiting) return text(output.firstElementChild, "Ghép nối");
+  sources.set(output, {online, list, clock: source.querySelector("[data-device-balance]"),
     seen: Number(source.querySelector("[data-device-seen]").dataset.lastSeen)});
 }
+
+function disclosure(group, name, area, total, online, waiting) {
+  const toggle = group.querySelector("[data-family-toggle]");
+  const machines = group.querySelector(".family-machines");
+  const stats = group.querySelector(".family-stats");
+  const empty = total + waiting === 0;
+  group.querySelector(".family-empty-row").hidden = !empty;
+  toggle.hidden = stats.hidden = empty || area !== "overview";
+  // Keep expansion on the existing child row only. New rows start collapsed.
+  if (empty) toggle.setAttribute("aria-expanded", "false");
+  machines.hidden = !toggle.hidden && toggle.getAttribute("aria-expanded") !== "true";
+  if (toggle.hidden) return;
+  machines.id = "family-machines-" + encodeURIComponent(group.dataset.familyChild);
+  toggle.setAttribute("aria-controls", machines.id);
+  toggle.setAttribute("aria-label", "Danh sách thiết bị của " + name);
+  const connected = stats.querySelector(".online"), offline = stats.querySelector(".offline");
+  const pendingPair = stats.querySelector(".waiting");
+  connected.hidden = offline.hidden = !total;
+  text(connected, online + " trực tuyến");
+  text(offline, total - online + " ngoại tuyến");
+  pendingPair.hidden = !waiting;
+  text(pendingPair, waiting + " chờ ghép nối");
+}
+
+groups.addEventListener("click", event => {
+  const toggle = event.target.closest("[data-family-toggle]");
+  if (!toggle || toggle.hidden) return;
+  const machines = byId(toggle.getAttribute("aria-controls"));
+  machines.hidden = !machines.hidden;
+  toggle.setAttribute("aria-expanded", String(!machines.hidden));
+  if (!machines.hidden) byId("dashboard").dispatchEvent(new Event("dashboard-tick"));
+});
 
 function child(group, {card, area}) {
   const name = card.querySelector("h2").textContent;
@@ -95,13 +125,14 @@ function child(group, {card, area}) {
   copyLink(report, fullReport);
   report.hidden = !fullReport || area === "policy";
   report.setAttribute("aria-label", "Báo cáo của " + name);
+  const list = group.querySelector(".family-machines");
   const active = Array.from(card.querySelectorAll(".active-devices [data-device]"),
-    source => ({id: source.dataset.device, source, area}));
+    source => ({id: source.dataset.device, source, area, list, online: !!source.querySelector("[data-device-presence].online")}));
   const waiting = Array.from(card.querySelectorAll("[data-registration]"),
     source => ({id: "pending:" + source.dataset.registration, source, area, waiting: true}));
   text(group.querySelector("small"), active.length + " thiết bị");
-  group.querySelector(".family-empty-row").hidden = active.length + waiting.length > 0;
-  reconcile(group.querySelector(".family-machines"), [...active, ...waiting], "familyDevice", "family-row", machine);
+  disclosure(group, name, area, active.length, active.filter(item => item.online).length, waiting.length);
+  reconcile(list, [...active, ...waiting], "familyDevice", "family-row", machine);
 }
 
 export function drawFamily(cards, area, requestsEnabled) {
@@ -110,7 +141,9 @@ export function drawFamily(cards, area, requestsEnabled) {
   reconcile(groups, items, "familyChild", "family-group", child);
   text(byId("family-count"), String(cards.length));
   const online = Array.from(sources.values()).filter(source => source.online).length;
-  text(byId("family-online"), online + "/" + sources.size);
+  text(byId("family-total"), String(sources.size));
+  text(byId("family-online"), String(online));
+  text(byId("family-offline"), String(sources.size - online));
   byId("family-empty").hidden = !!cards.length;
   byId("family-note").hidden = !sources.size;
   pending.hidden = !requestsEnabled || !cards.length;

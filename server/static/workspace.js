@@ -1,5 +1,5 @@
 import {ranges} from "/ui/dashboard-assets/week.js";
-import {clearFamily, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
+import {clearFamily, clockText, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
 
 const root = document.getElementById("dashboard");
 const byId = id => document.getElementById(id);
@@ -107,11 +107,6 @@ function deviceDetails(device) {
   }
   const version = device?.querySelector("[data-device-version]").textContent;
   byId("published-policy").textContent = Number(version) ? "Đã xuất bản v" + version : "Chưa xuất bản chính sách";
-}
-
-function clockText(seconds) {
-  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-    .map(value => String(value).padStart(2, "0")).join(":");
 }
 
 function drawBalance(source, target, now) {

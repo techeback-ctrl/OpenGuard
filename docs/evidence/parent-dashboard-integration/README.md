@@ -1,5 +1,38 @@
 # Parent Dashboard integration — implementation receipt
 
+<a id="compact-family"></a>
+
+## 21/12/2026 · Danh sách máy thu gọn và thời gian còn lại
+
+P4 · T055/T063, T061/T069 · FR/AC-010, 043. Nhánh `codex/compact-family-overview` từ `ac99bd19a57e25d062411178f51fe3138bba9a03`. [Mã và kiểm thử 8653e5a](https://github.com/techeback-ctrl/OpenGuard/commit/8653e5a48380d2a452a0329418891e3d60277d35).
+
+- Tổng quan mặc định thu gọn theo trẻ. Mỗi nhóm mở và đóng độc lập. Chỉ tính máy đã ghép và chưa thu hồi trong hai số trực tuyến và ngoại tuyến. Máy đang chờ ghép có nhãn riêng. Liên kết báo cáo và thao tác mở chi tiết vẫn giữ phạm vi theo hồ sơ và máy.
+- Đồng hồ của từng máy dùng cùng mẫu tín hiệu và cách định dạng với chi tiết. Khi mở lại một nhóm, web đọc lại số giây còn lại tại thời điểm đó. Tạm dừng khi Agent báo không tính giờ, dừng ước tính khi tín hiệu hết hạn. Không thay đổi Agent, DB, API, quyền hay thời hạn phiên. Trạng thái mở nhóm chỉ tồn tại trong giao diện hiện tại.
+- Lab cục bộ ngày 21/12/2026, 18 giờ 07–18 giờ 17 UTC+7. macOS 26.6 arm64, Python 3.15.2, Chrome 159.0.8154.108, HTTPS loopback và SQLite với dữ liệu tổng hợp.
+
+### Kiểm thử và hồi quy
+
+1. RED ghi nhận hai lỗi ở trạng thái mở sẵn và số ngoại tuyến còn thiếu. Khi bổ sung đồng hồ, hai ca khác cho thấy chỉ có thời gian làm tròn đến phút. Đã chỉnh dữ liệu kiểm thử thu hồi vì máy chủ rút gọn không có endpoint này. Kiểm thử bàn phím gửi đầy đủ phím Enter. [Các ca tương tác, trạng thái và thời gian](../../../tests/integration/test_family_overview.py).
+2. Hồi quy nhóm web có **51 đạt, 1 bỏ qua** trong 158,56 giây. Nhóm API, ghép nối, báo cáo và yêu cầu có **141 đạt** trong 72,96 giây. Ca bỏ qua thuộc [phòng lab Windows tương tác](../../../tests/integration/test_windows_report_flow.py). Không chạy CI.
+3. Kiểm tra với 3 trẻ, 5 máy và 2 yêu cầu ở cả hai trạng thái, bề rộng 320, 390, 560, 740, 768, 920, 1.024 và 1.366 px. Phép đo liên kết cuộn từng mục vào vùng nhìn. Lượt bổ sung với 3 máy chờ ghép phát hiện tên dài bị ép hẹp ở 768 và 920 px. Sau khi dành đủ chỗ cho tên, hai lượt kiểm tra bố cục đạt. [Ca tên dài](../../../tests/integration/test_named_device_browser.py) chạy với hồ sơ đã đăng nhập vì bộ dữ liệu yêu cầu đơn giản chỉ hiển thị ID. Nhóm tập trung cuối đạt **19/19** trong 39,38 giây, gồm 18 ca đã chạy và một ca mới. Tổng cộng **193 ca riêng biệt đạt, 1 bỏ qua**. Kiểm tra cú pháp JS, giới hạn 500/40 và `git diff --check` đạt.
+4. Hai lần đồng bộ không tua nhanh trong 31 giây. Một lần điều hướng, giữ đúng nhóm mở và vị trí bàn phím. Số máy trực tuyến thay đổi từ 1 lên 2 rồi về 1. Khi Agent giả lập báo khóa, đồng hồ giữ 00:07:52. Các lượt kiểm tra bổ sung dùng script tạm, tính riêng với pytest trong kho.
+
+| Bản tóm tắt pytest | SHA-256 |
+|---|---|
+| Web | `16c6a2c769101de14d83a6ded9c27aabf15f44e96c2e6090ed494d6e47101e9e` |
+| API và tích hợp | `3a352cdce796b70383972330d554d99efebe8a6613aa04f7f8cada0252e230e4` |
+| Kiểm tra tập trung cuối | `a8abc3a5bb9e57d19d357cc7d4592f0d00ccf43f608b2e13abf962e2796cfab5` |
+
+Chạy lại trên zsh với Chrome trong PATH.
+
+```sh
+python -B -m pytest -p no:cacheprovider -q --tb=short -rs \
+  tests/integration/test_{dashboard_countdown,dashboard_live,dashboard_session,dashboard_browser,named_device_browser,pairing_labels,parent_auth_browser,parent_workspace,family_overview,windows_report_flow}.py \
+  tests/integration/test_{dashboard,dashboard_commands,dashboard_editor,dashboard_policy,dashboard_reports,heartbeat,ownership,parent_auth,pairing_identity,named_devices,device_revocation,device_report_tabs,requests,requests_browser,requests_auth_browser,appeal_picker,app_appeal_flow}.py
+```
+
+Phạm vi được duyệt dừng ở main. Chưa triển khai Railway. Giữ nguyên các điều kiện nghiệm thu Windows và đánh giá độc lập.
+
 <a id="family-overview-live"></a>
 
 ## 21/12/2026 · Tổng quan gia đình và cập nhật tại chỗ

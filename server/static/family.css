@@ -1,11 +1,15 @@
 /* Family overview. Device operations live on the explicit detail screen. */
 .family #family-home{font-size:.93rem;color:var(--muted);font-weight:600}
 .family #family-home[href]{color:var(--blue)}
-.family-summary,.family-heading,.machine-name,.machine-status{display:flex;align-items:center}
+.family-summary,.family-title,.family-stats,.machine-name,.machine-status{display:flex;align-items:center}
 .family-summary>span{display:inline-flex;align-items:center;gap:5px}
 .family-summary svg{width:18px;height:18px;margin-right:2px}
-.family-summary{gap:10px 24px;margin-bottom:17px;font-size:.92rem;flex-wrap:wrap;color:var(--muted)}
-.family-summary b{color:var(--ink);font-size:1.06rem}
+.family-summary{gap:10px 22px;margin-bottom:17px;font-size:.92rem;flex-wrap:wrap;color:var(--muted)}
+.family-summary b{color:var(--ink);font-size:1.06rem;font-variant-numeric:tabular-nums}
+.family-presence{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)}
+.family-presence.online,.family-presence.online b{color:var(--green)}
+.family-presence.waiting{color:var(--wait)}
+.family-stats{gap:6px 20px;flex-wrap:wrap;margin-right:clamp(8px,2.4vw,32px);font-size:.87rem;font-variant-numeric:tabular-nums}
 #family-overview a{text-decoration:none}
 #family-overview a[href]:hover{text-decoration:underline;text-underline-offset:4px}
 #family-pending,[data-family-request]{
@@ -14,9 +18,13 @@
 }
 #family-pending::after{content:" →"}
 #family-pending:not(.waiting){color:var(--blue);background:var(--blue-soft)}
-#family-groups{display:grid;gap:14px}
+#family-groups{display:grid;gap:10px}
 #family-groups>.family-group{margin:0;padding:0 clamp(13px,1.7vw,23px)}
-.family-heading{gap:12px;padding:12px 0}
+.family-heading{
+  position:relative;display:grid;align-items:center;grid-template-columns:auto minmax(210px,1fr) auto auto auto;
+  gap:12px;padding:10px 0;
+}
+.family-title{gap:12px}
 .family-heading .avatar{border-radius:50%;background:var(--blue-soft);color:var(--blue)}
 .family-group:nth-child(3n+2) .avatar{background:var(--green-soft);color:var(--green)}
 .family-group:nth-child(3n) .avatar{background:#f5eaf6;color:#7f4388}
@@ -25,6 +33,17 @@
 .family-heading small{white-space:nowrap}
 .family-report{font-size:.87rem;margin-left:auto;white-space:nowrap}
 .family-heading a,.family-empty-row{display:block;padding:9px 0}
+.family-heading a[href]{position:relative;z-index:1}
+.family-heading a:not([href]){cursor:inherit}
+#family-groups [data-family-toggle]{
+  min-height:44px;width:44px;padding:0;background:transparent;border:0;color:var(--muted);box-shadow:none;
+}
+/* The whole heading toggles the list except for the report links. */
+[data-family-toggle]::after{content:"";position:absolute;inset:0;cursor:pointer}
+[data-family-toggle] svg{width:20px;height:20px}
+[data-family-toggle][aria-expanded=true] svg{transform:rotate(180deg)}
+#family-groups [data-family-toggle]:is(:hover,:focus-visible){background:var(--blue-soft);color:var(--blue)}
+.family-group:has([data-family-toggle][aria-expanded=true]){border-color:#afc6dd}
 .family-row,.family-empty-row{border-top:1px solid var(--line)}
 .family-empty-row{padding-block:16px;font-size:.9rem}
 .family-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:14px}
@@ -38,14 +57,17 @@
 #family-overview [data-family-open]:hover{background:#f8faf9;text-decoration:none}
 #family-overview [data-family-open]:hover .machine-name{color:var(--blue)}
 .machine-status{gap:6px;color:var(--muted);font-size:.85rem;font-weight:520}
-.machine-status::before{content:"";background:currentColor;flex:none;width:8px;height:8px;border-radius:50%;opacity:.65}
+.machine-status::before,.family-presence::before{content:"";background:currentColor;flex:none;width:8px;height:8px;border-radius:50%;opacity:.65}
 .machine-status.online{color:var(--green)}
-.machine-status.online::before{opacity:1}
+.machine-status.online::before,.family-presence.online::before{opacity:1}
 .machine-status.waiting,.machine-time.low{color:var(--wait)}
 .machine-time{text-align:right;text-wrap:balance;color:var(--ink);font-variant-numeric:tabular-nums}
+.machine-time small:not(:empty){display:block;font-weight:500;font-size:.78rem}
+.machine-time:not(.quiet) span{white-space:nowrap}
 .machine-time.quiet{color:var(--muted);font-size:.83rem;font-weight:450}
 .family-row [data-family-request]{font-size:.83rem;padding:7px 10px;color:var(--wait)}
 .family #family-note{margin-top:15px}
+#family-overview:not(:has(.family-machines:not([hidden]):not(:empty))) #family-note{display:none}
 .family #heartbeat-refresh{font-variant-numeric:tabular-nums}
 @media(max-width:1000px){
   .family-row{grid-template-columns:minmax(0,1fr) 138px;gap:10px}
@@ -56,7 +78,10 @@
   .family .workspace-bar #family-home{display:none}
 }
 @media(max-width:740px){
-  .family-heading{gap:9px;padding-block:8px}
+  .family-heading{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 9px;padding-block:7px}
+  .family-stats{grid-row:2;grid-column:2/-1;margin:0 0 5px;gap:5px 13px;font-size:.8rem}
+  .family-presence{gap:5px}
+  .family-presence::before{width:7px;height:7px}
   .family-heading small{display:none}
   .family-heading .avatar{width:31px;height:31px;font-size:.76rem}
   .family-heading h2{font-size:1rem}
@@ -75,7 +100,8 @@
   #family-pending{width:100%;text-align:left}
   #family-pending::after{float:right}
   .machine-time{max-width:122px}
-  .family-summary{margin-bottom:13px}
+  .family-summary{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:13px}
+  #family-pending{grid-column:1/-1;margin-top:4px}
   .family-heading h2 a,.family-report{min-height:44px;display:flex;align-items:center;gap:4px}
 }
 @media(pointer:coarse){
@@ -83,5 +109,6 @@
 }
 @media(max-width:360px){
   .machine-time{max-width:99px;text-wrap:balance}
-  .family-summary{gap:9px}
+  .family-heading{column-gap:6px}
+  .family-stats{grid-column:1/-1}
 }

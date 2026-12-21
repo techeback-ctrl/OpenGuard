@@ -146,6 +146,7 @@ def check_browser(endpoint, device, tmp_path, report):
     with Browser(find_browser(), tmp_path/"chrome", tmp_path/"certs"/"server.pem") as browser:
         browser.mobile()
         visit(browser, origin + "/ui/parent", "document.querySelector('#dashboard')")
+        browser.expand_family_devices()
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("document.querySelector('#today-apps strong') && document.querySelector('#today-web bdi')")
         assert report["top_apps"][0]["subject"] in browser.value("document.querySelector('#today-apps').innerText")
