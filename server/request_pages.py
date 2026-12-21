@@ -114,7 +114,7 @@ def render(model,role,csrf,message=""):
     warning=history_links(model,role)
     notices = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if parent else ""
     return Template((ROOT/"templates"/"requests.html").read_text(encoding="utf-8")).substitute(
-        workspace_class="parent-workspace" if parent else "", rail=rail("requests") if parent else "",
+        workspace_class="parent-workspace" if parent else "", rail=rail(None) if parent else "",
         workspace_css='<link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">' if parent else "",
         notifications=notices, parent_csrf=esc(csrf) if parent else "", session_check=esc(csrf),
         title=title,home=home,role="Phụ huynh" if parent else "Góc của em",forms=forms,

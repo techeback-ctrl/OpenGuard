@@ -2,7 +2,9 @@
 
 ### Tổng quan gia đình
 
-[Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị số máy trực tuyến và ngoại tuyến của cả gia đình và từng trẻ. Chỉ tính các máy đã ghép và chưa thu hồi. Máy chờ ghép nối có nhãn riêng. Số yêu cầu chờ duyệt khác với số thông báo chưa đọc trên chuông.
+[Tổng quan](https://openguardkids.eback.vn/ui/parent#overview) hiển thị số máy trực tuyến và ngoại tuyến của cả gia đình và từng trẻ. Chỉ tính các máy đã ghép và chưa thu hồi. Máy chờ ghép nối có nhãn riêng.
+
+Để phản hồi yêu cầu của trẻ, chọn **yêu cầu chờ duyệt** trên Tổng quan hoặc mở chuông thông báo. Số trên chuông chỉ tính các thông báo chưa đọc. Mở thông báo vẫn giữ yêu cầu ở trạng thái chờ cho đến khi phụ huynh phản hồi.
 
 Danh sách máy mặc định thu gọn. Nhấn mũi tên bên phải tên trẻ để mở hoặc thu gọn từng nhóm. Mỗi máy hiển thị thời gian còn lại theo giờ, phút và giây khi có tín hiệu hợp lệ. Đồng hồ dừng khi máy báo tạm dừng tính giờ. Máy ngoại tuyến hiện lần kết nối gần nhất nếu có. Chọn tên trẻ để xem báo cáo chung hoặc chọn tên máy để xem lịch và điều khiển máy đó. Các nhóm đang mở vẫn giữ nguyên khi đồng bộ nền.
 
@@ -10,7 +12,9 @@ Khi đang xem, trang cập nhật dữ liệu ở nền. Sau khi đổi thẻ ho
 
 ### Đặt tên và ghép thiết bị
 
-Vào [Hồ sơ trẻ](https://openguardkids.eback.vn/ui/parent#profiles), chọn **Thêm thiết bị** trong đúng hồ sơ, nhập tên dễ nhớ rồi lưu. Chọn **Tạo mã ghép nối** sau khi xác nhận đồng ý. Có thể tiếp tục sau tại mục **Chờ ghép nối**. Với máy đã ghép, chọn **Đặt tên** hoặc **Đổi tên** ngay trên Tổng quan. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).
+Trong **Hồ sơ trẻ**, mỗi trẻ có một danh sách máy riêng. Nhấn tên trẻ để mở hoặc thu gọn danh sách. Trang ưu tiên mở hồ sơ có máy chờ ghép nối. Chọn tên máy đã ghép để xem chi tiết. Mở **⋯** bên cạnh tên trẻ hoặc tên máy để đổi tên, xem thông tin hoặc thực hiện các thao tác khác.
+
+Chọn **Thêm thiết bị** ở đúng hồ sơ, đặt tên máy rồi chọn **Lưu và tiếp tục**. Kiểm tra tên máy và mã hồ sơ, xác nhận đồng ý rồi chọn **Tạo mã ghép nối**. Mã dùng một lần, có hiệu lực 10 phút. Nếu chưa có máy bên cạnh, chọn **Để sau**. Khi sẵn sàng, chọn **Tạo mã** ở dòng máy đang chờ. Xem [hướng dẫn ghép máy Windows](docs/release/railway-installer.md#ghép-thiết-bị).
 
 ### Cửa sổ Trạng thái trên Windows
 

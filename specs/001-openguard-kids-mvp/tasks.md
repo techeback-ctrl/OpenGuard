@@ -1,5 +1,9 @@
 # Tasks: OpenGuard Kids MVP
 
+> T054/T062, T061/T069 · 21/12/2026. [Điều hướng bốn mục và truy cập yêu cầu từ Tổng quan hoặc chuông](../../docs/evidence/parent-dashboard-integration/README.md#parent-navigation). Giữ trạng thái nghiệm thu.
+
+> T010/T021, T011/T022, T013/T024, T061/T069 · 21/12/2026. [Hồ sơ trẻ và quản lý thiết bị theo trẻ](../../docs/evidence/parent-dashboard-integration/README.md#child-profile-list). Đã kiểm thử trên web cục bộ. Giữ nguyên trạng thái các task và điều kiện nghiệm thu.
+
 **21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](../../docs/evidence/app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
 
 > T010/T021, T014/T025, T086 · 21/12/2026. [Tên miền chính cho bộ cài và Dashboard](../../docs/evidence/README.md#cloud-primary-domain). Đã thử hai địa chỉ bằng HTTPS/WSS cục bộ. Chưa nghiệm thu bộ cài Windows mới.

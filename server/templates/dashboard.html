@@ -3,9 +3,10 @@
 <title>Tổng quan gia đình | OpenGuard Kids</title><link rel="stylesheet" href="/ui/dashboard-assets/dashboard.css">
 <link rel="stylesheet" href="/ui/dashboard-assets/workspace.css">
 <link rel="stylesheet" href="/ui/dashboard-assets/family.css">
-<script type="module" src="/ui/dashboard-assets/dashboard.js"></script>
+<link rel="stylesheet" href="/ui/dashboard-assets/profiles.css">
+<script type="module" src="/ui/dashboard-assets/workspace.js"></script>
 <script type="module" src="/ui/dashboard-assets/dashboard_live.js"></script>
-<script type="module" src="/ui/dashboard-assets/workspace.js"></script></head>
+<script type="module" src="/ui/dashboard-assets/dashboard.js"></script></head>
 <body class="parent-workspace family">
 <div class="workspace-bell">$notifications</div>
 <div id="dashboard-paused" class="panel" role="status" hidden>
@@ -13,7 +14,8 @@
   <a href="/ui/parent">Tải lại trang quản lý</a>
 </div>
 <p id="pair-readiness" class="panel" role="status">Đang kiểm tra phiên phụ huynh. Nếu trang chưa hiện, hãy kiểm tra kết nối, bật JavaScript và <a href="/ui/parent">tải lại trang</a>.</p>
-<div id="dashboard" data-csrf="$csrf" data-pair-ready="false" data-server-ms="$server_ms" hidden>
+<div id="dashboard" data-csrf="$csrf" data-pair-ready="false" data-server-ms="$server_ms"
+     data-requests-enabled="$requests_enabled" hidden>
 $rail
 <header class="workspace-bar">
   <a id="family-home" href="#overview">Gia đình của tôi</a>
@@ -26,7 +28,14 @@ $rail
 </header>
 <main>
 <div class="workspace-row page-head">
-  <div><h1 id="workspace-title">Hồ sơ trẻ</h1><p class="muted" id="workspace-subtitle"></p></div>
+  <div><h1 id="workspace-title">Hồ sơ trẻ</h1><p class="muted" id="workspace-subtitle"></p>
+    <div class="muted" id="profile-counts" hidden>
+      <span><b id="child-count">$child_count</b> hồ sơ</span>
+      <span><b id="device-count">$device_count</b> thiết bị đã ghép</span>
+      <span class="profile-pending" hidden><b id="pending-count">$pending_count</b> chờ ghép nối</span>
+      <span><span>Trực tuyến</span> <b id="online-count">$online_count</b></span>
+    </div>
+  </div>
   $profile_form
   <a data-target="policy" class="workspace-button primary" hidden>Sửa chính sách</a>
 </div>
@@ -100,6 +109,7 @@ $rail
     <button type="button" id="pair-submit" disabled>Tạo mã ghép nối</button>
   </div>
   <p id="pair-result" data-state="idle" role="status" aria-live="polite"></p>
+  <p id="pair-expiry" role="timer" aria-live="off" hidden></p>
   <button type="button" id="device-cancel" hidden>Xác nhận hủy</button>
   <button type="button" id="pair-done" class="secondary" hidden>Đóng</button>
 </dialog>
@@ -148,9 +158,6 @@ $rail
   </div>
 </div>
 <section id="profile-list" aria-label="Thiết bị của gia đình" hidden>
-  <div class="family-counts"><span>Hồ sơ trẻ</span><b id="child-count">$child_count</b>
-    <span>Thiết bị</span><b id="device-count">$device_count</b>
-    <span>Trực tuyến</span><b id="online-count">$online_count</b></div>
   <div id="dashboard-children">$children</div>
 </section>
 <p id="heartbeat-refresh" class="muted">Đang chờ cập nhật…</p>

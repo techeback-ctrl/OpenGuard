@@ -29,6 +29,46 @@ def add_sibling(lab):
                    ("sibling", "p1", bytes(29), lab[1].fields.seal_band("sibling", "lab"), "Asia/Ho_Chi_Minh"))
 
 
+def test_four_parent_links_keep_requests_on_overview_and_bell(page, lab, endpoint, device):
+    browser, origin = page
+    item = payload(device)
+    assert create(lab, endpoint, item)[0] == 200
+    visit(browser, origin+"/ui/parent", "document.querySelector('#dashboard')")
+    browser.wait("document.querySelector('#unread-requests').textContent==='1'")
+    keys = "Array.from(document.querySelectorAll('.workspace-rail nav a'),a=>a.dataset.workLink)"
+    assert browser.value(keys) == ["overview", "profiles", "policy", "reports"]
+    assert browser.value("!document.querySelector('#queue-badge')")
+    assert browser.value("""(() => {
+        const nav = document.querySelector('.workspace-rail nav');
+        return Math.abs(nav.lastElementChild.getBoundingClientRect().right-nav.getBoundingClientRect().right)<1;
+    })()""")
+    browser.wait("document.querySelector('#family-pending').innerText.includes('1 yêu cầu')")
+    browser.value("document.querySelector('#family-pending').click()")
+    browser.wait("document.querySelector('#request-content .request-card[data-status=pending]')")
+    assert browser.value(keys) == ["overview", "profiles", "policy", "reports"]
+    assert browser.value("!document.querySelector('.workspace-rail nav [aria-current]')")
+    browser.call("Emulation.setDeviceMetricsOverride", width=1366, height=850, deviceScaleFactor=1, mobile=False)
+    visit(browser, origin+"/ui/parent#profiles", "document.querySelector('#profile-list')?.offsetHeight")
+    assert browser.value(keys) == ["overview", "profiles", "policy", "reports"]
+    browser.value("document.querySelector('#request-notifications summary').click()")
+    browser.wait("document.querySelector('#notification-list a')")
+    browser.value("document.querySelector('#notification-list a').click()")
+    browser.wait("document.querySelector('#request-content .request-card:target [data-decision=grant]')")
+    assert browser.value("location.hash") == "#request-" + item["request_id"]
+
+
+def test_disabled_requests_have_no_links_or_fetches_on_overview_and_device(page, lab, device, monkeypatch):
+    browser, origin = page
+    monkeypatch.setattr(lab[2].state, "child_requests_enabled", False)
+    visit(browser, origin+"/ui/parent", "document.querySelector('#dashboard')")
+    assert browser.value("!document.querySelector('#request-notifications') && document.querySelector('#family-pending').hidden")
+    browser.expand_family_devices()
+    browser.value("document.querySelector('[data-family-open]').click()")
+    browser.wait("document.querySelector('#device-panel').offsetHeight && document.querySelector('#today-schedule').textContent.includes('Lịch v')")
+    assert browser.value("document.querySelector('#queue-panel').hidden")
+    assert browser.value("!performance.getEntriesByType('resource').some(r=>r.name.includes('/parent/requests'))")
+
+
 def test_compact_overview_counts_and_independent_disclosure(page, lab, endpoint, device):
     browser, origin = page
     add_sibling(lab)

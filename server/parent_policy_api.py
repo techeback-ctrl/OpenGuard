@@ -82,6 +82,5 @@ def register_editor_pages(app, editor):
         name = page_names(editor.enrollment, session).get(device_id, fallback(device_id))
         rendered = html.substitute(device=esc(device_id), device_name=esc(name), csrf=esc(editor.enrollment.csrf(session)),
                                    nt6_items=built_in_nt6_items(), notifications=notices, history=history,
-                                   rail=rail("policy", device=device_id, requests=bool(notices),
-                                             reports=hasattr(app.state, "child_web")))
+                                   rail=rail("policy", device=device_id, reports=hasattr(app.state, "child_web")))
         return HTMLResponse(rendered, headers=HEADERS)
