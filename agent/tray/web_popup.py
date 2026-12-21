@@ -18,8 +18,9 @@ def eligible(model, view):
             and model.get("state") in ("connected", "offline")
             and model.get("heartbeat") in ("online", "offline")
             and model.get("dns_ready") is True and model.get("dns_routed") is True
-            and view.get("mode") == "restricted" and view.get("restricted") is True
-            and view.get("reason") == "quota_exhausted" and view.get("grace_sec") == 0)
+            and ((view.get("mode") in ("allowed", "grace") and view.get("restricted") is False)
+                 or (view.get("mode") == "restricted" and view.get("restricted") is True
+                     and view.get("reason") == "quota_exhausted" and view.get("grace_sec") == 0)))
 
 
 class WebPopups:
@@ -37,7 +38,7 @@ class WebPopups:
     def update(self, model, view, *, app_open=False):
         if self.closed:
             return
-        scope = (model.get("device_id"), model.get("policy_version"))
+        scope = (model.get("device_id"), model.get("policy_version"), view.get("mode") == "restricted")
         if app_open or not eligible(model, view) or (self.scope and self.scope != scope):
             self.scope = None
             if self.dialog or self.probe:
@@ -57,31 +58,41 @@ class WebPopups:
                 self._present(now)
         elif now >= self.next_check:
             self.started, self.next_check = now, now + 1
-            self.probe = self.pool.submit(self._check)
+            self.probe = self.pool.submit(self._check, scope[-1])
 
-    def _check(self):
+    def _check(self, quota):
+        from agent.service.setup_ipc import valid_web_reply
         window = self.foreground()
-        if window and self.read() == {"quota": True, "recent": True}:
-            return window
+        reply = self.read() if window else None
+        if quota and reply == {"quota": True, "recent": True}:
+            return window, None
+        if not quota and valid_web_reply(reply) and "notice" in reply:
+            return window, reply["notice"]
         return None
 
     def _present(self, now):
         task, self.probe = self.probe, None
         if task.exception() or not 0 <= now - self.started < 2:
             return
-        window = task.result()
-        if not window or window != self.current():
+        result = task.result()
+        if not result or result[0] != self.current():
             return
         from agent.tray.popup_view import PopupView
 
         self.cancel, self.submitted = Event(), False
         self.expires = now + 30
-        self.dialog = PopupView(self.parent, WEB_CARD, self.start, self.dismiss)
+        self.notice = result[1]
+        card = WEB_CARD
+        if self.notice:
+            card = Card("shield", "Trang web này đã bị chặn",
+                        "Nếu em nghĩ trang web này bị chặn nhầm,\n"
+                        "hãy gửi yêu cầu để bố mẹ xem xét nhé.", "Báo chặn nhầm", self.notice["subject"])
+        self.dialog = PopupView(self.parent, card, self.start, self.dismiss)
 
     def start(self):
         if not self.dialog or self.submitted or self.clock() >= self.expires:
             return
-        cancel, expires = self.cancel, self.expires
+        cancel, expires, notice = self.cancel, self.expires, self.notice
 
         def current():
             return not cancel.is_set() and self.clock() < expires
@@ -90,6 +101,10 @@ class WebPopups:
             client = self.client() if self.client and current() else None
             if client is None:
                 return "offline"
+
+            if notice:
+                from agent.tray.app_appeal import submit_report
+                return submit_report(client, "domain", notice["subject"], current)
 
             def authorized():
                 return current() and (self.read(wait=True) or {}).get("quota") is True and current()
@@ -101,6 +116,7 @@ class WebPopups:
         self.request = self.pool.submit(send)
 
     def dismiss(self):
+        self.notice = None
         self.cancel.set()
         for task in (self.probe, self.request):
             if task:

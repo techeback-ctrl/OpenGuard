@@ -10,7 +10,13 @@ from shared.requests import APP_CTA
 def submit_appeal(client, name, current=lambda: True):
     if not selectable(name) or not current():
         return "rejected"
-    data = new_request("app", name)
+    return submit_report(client, "app", name, current)
+
+
+def submit_report(client, kind, name, current):
+    if kind not in ("app", "domain") or not current():
+        return "rejected"
+    data = new_request(kind, name)
     if data is None:
         return "rejected"
     view = client.list()
@@ -19,7 +25,7 @@ def submit_appeal(client, name, current=lambda: True):
     if view.get("retry"):
         return "busy"
     for row in view["requests"]:
-        if (row.get("status") == "pending" and row.get("subject_type") == "app"
+        if (row.get("status") == "pending" and row.get("subject_type") == kind
                 and row.get("subject") == data["subject"]):
             return "pending"
     if not current():

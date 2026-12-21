@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 from dnslib import DNSRecord, RCODE
 
+from agent.dns.web_signal import web_notice
 from agent.dns.windows import WindowsProxy
 from agent.policy.domain_rules import DomainState
 from agent.service.setup_ipc import setup_dispatch
@@ -80,3 +81,21 @@ def test_setup_web_notice_needs_matching_identity_exact_operation_and_active_rou
     runtime.windows_dns.route.ready = True
     state = DomainState(4, "grace", ())
     assert check() == {"quota": False, "recent": False}
+
+
+def test_web_policy_appeal_exposes_only_recent_registered_domain():
+    state = DomainState(4, "allowed", (("example.org", True, "block"),))
+    proxy = WindowsProxy(lambda: state)
+    proxy.web_signal.clock = lambda: 5
+    dns = SimpleNamespace(healthy=True, endpoint=True, route=SimpleNamespace(ready=True), proxy=proxy)
+    assert ask(proxy, "private.example.org") == RCODE.REFUSED
+    expected = {"notice": dict(kind="domain", subject="example.org", reason="block_parent")}
+    assert web_notice(dns, lambda: state) == expected
+    assert "private" not in repr(vars(proxy.web_signal))
+    provider = Mock()
+    provider.web_notice.return_value = expected
+    assert setup_dispatch({"operation":"web_notice"}, ("sid",2), ("sid",2), provider) == expected
+    assert "notice" not in setup_dispatch({"operation":"web_notice"}, ("sid",1), ("sid",2), provider)
+    assert "notice" not in web_notice(dns, lambda: DomainState(5, "allowed", ()))
+    proxy.web_signal.clock = lambda: 9
+    assert "notice" not in web_notice(dns, lambda: state)

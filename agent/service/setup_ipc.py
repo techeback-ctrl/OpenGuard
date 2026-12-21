@@ -29,6 +29,19 @@ def valid_status(value):
             and isinstance(value["reason"],str) and len(value["reason"])<=64)
 
 
+def valid_web_reply(value):
+    if not isinstance(value, dict):
+        return False
+    if set(value) == {"quota", "recent"}:
+        return all(type(flag) is bool for flag in value.values())
+    from shared.request_domains import registrable_domain
+    item = value.get("notice")
+    return (set(value) == {"notice"} and isinstance(item, dict)
+            and set(item) == {"kind", "subject", "reason"} and item["kind"] == "domain"
+            and item["reason"] in ("block_parent", "block_category")
+            and isinstance(item["subject"], str) and registrable_domain(item["subject"]) == item["subject"])
+
+
 def setup_dispatch(message,actual,expected,provider):
     if actual!=expected or not isinstance(message,dict):
         return UNAVAILABLE.copy()
@@ -39,8 +52,7 @@ def setup_dispatch(message,actual,expected,provider):
             notice = provider.web_notice()
         except Exception:
             return UNAVAILABLE.copy()
-        if (isinstance(notice, dict) and set(notice) == {"quota", "recent"}
-                and all(type(flag) is bool for flag in notice.values())):
+        if valid_web_reply(notice):
             return notice
         return UNAVAILABLE.copy()
     elif set(message)=={"operation","code","consent"} and message["operation"]=="pair":
