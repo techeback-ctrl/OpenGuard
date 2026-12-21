@@ -6,11 +6,11 @@ def test_only_restricted_visible_game_is_minimized():
     effects = []
     game = SimpleNamespace(name="RobloxPlayerBeta.exe", sha256="a" * 64)
     def check(mode, app=game, live=lambda: True):
-        return enforce({"mode":mode, "restricted":mode == "restricted"}, app, live,
-                       lambda: effects.append(True))
+        return enforce({"mode":mode, "reason":"quota_exhausted", "restricted":mode == "restricted"}, app, live,
+                       lambda: effects.append(True), lambda _: "quota_exhausted")
     for mode in ("allowed", "grace", "safe_stop"):
         assert not check(mode)
-    for name in ("explorer.exe", "msedge.exe", "cmd.exe", "unknown.exe"):
+    for name in ("explorer.exe", "msedge.exe", "cmd.exe", "ApplicationFrameHost.exe"):
         assert not check("restricted", SimpleNamespace(name=name, sha256="a" * 64))
     assert not check("restricted", live=lambda:False)
     assert not effects
@@ -73,10 +73,11 @@ def test_quota_explains_why_and_how_to_request_more():
 
 
 def test_only_verified_ordinary_app_is_eligible():
-    from agent.tray.game_guard import ordinary
-    for name in ("explorer.exe", "cmd.exe", "msedge.exe", "unknown.exe", "Codex.exe", "ChatGPT.exe"):
+    from agent.policy.desktop_apps import selectable as ordinary
+    for name in ("explorer.exe", "cmd.exe", "msedge.exe", "Narrator.exe", "lsass.exe", "OpenGuardKids.exe"):
         assert not ordinary(name)
     assert ordinary("Notepad.exe") and ordinary("Spotify.exe")
+    assert ordinary("unknown.exe") and ordinary("New Portable App.exe")
 
 
 def test_observed_grace_requires_uninterrupted_start():

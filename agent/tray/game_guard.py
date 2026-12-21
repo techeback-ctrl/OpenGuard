@@ -1,54 +1,61 @@
-"""Foreground restriction for reviewed desktop apps in the managed session."""
-import os
+"""Application window restrictions in the managed session."""
 from pathlib import Path
 import time
 
 from agent.policy.app_rules import AppIdentity
-from agent.policy.desktop_apps import ORDINARY, ordinary, selectable
+from agent.policy.desktop_apps import selectable
+from agent.tray import app_windows
 from agent.service.ipc import caller
 from agent.time.windows_session import default_input_desktop, foreground_in_scope, session_active
-from agent.tray.start_menu_apps import MAX_EXE_BYTES, executable_identity, local_file, same_file_version
+from agent.tray.app_files import MAX_EXE_BYTES, executable_identity, local_file, same_file_version
+from agent.tray.browser_handler import default_handler
 from shared.policy import valid_hash
 
 UNVERIFIED = "Chưa xác minh được quy tắc ứng dụng. OpenGuard đang thử lại."
 
 
-def enforce(view, app, live, minimize, app_status=None):
+def decision_for(view, app, live, app_status):
     if (getattr(app, "role", "ordinary") != "ordinary" or not selectable(app.name)
-            or not valid_hash(app.sha256) or not live()):
+            or not valid_hash(app.sha256) or not live() or not app_status):
         return False
     limited = view.get("mode") == "restricted" and view.get("restricted") is True
     normal = view.get("mode") in ("allowed", "grace") and view.get("restricted") is False
-    if not (limited and ordinary(app.name)):
-        if not (normal or limited) or not app_status:
-            return False
-        decision = app_status(app)
-        if decision != "block":
-            return False if decision == "allow" else None
-    if not live():
+    if not (normal or limited):
         return False
+    decision = app_status(app)
+    if decision == "allow":
+        return False
+    if decision == "block" or (limited and decision in ("quota_exhausted", "schedule", "manual")
+                               and decision == view.get("reason")):
+        return decision if live() else False
+    return None
+
+
+def enforce(view, app, live, minimize, app_status=None):
+    decision = decision_for(view, app, live, app_status)
+    if not decision:
+        return decision
     minimize()
-    return True
+    return notice_target(app, decision)
 
 
 class ForegroundIdentity:
-    """Reuse only the last verified file for a short interval, never a policy decision."""
+    """Keep bounded hash progress between ticks. Never cache a policy decision."""
     def __init__(self):
-        self.last = None
+        self.entries = {}
+        self.cursor = None
 
     def read(self, proc, path, current):
-        before = local_file(path, MAX_EXE_BYTES)
-        if self.last:
-            previous, version, found, expires = self.last
-            if (proc == previous and time.monotonic() < expires and found["name"] == path.name
-                    and same_file_version(version, before) and current()):
-                return found
-        self.last = None
-        found = executable_identity(path, current)
-        if found and same_file_version(before, local_file(path, MAX_EXE_BYTES)):
-            self.last = proc, before, found, time.monotonic() + 3
-            return found
-        return None
+        now = time.monotonic()
+        self.entries = {key: item for key, item in self.entries.items() if item[0] > now}
+        key = proc, path
+        expires, progress = self.entries.pop(key, (now + 3, {}))
+        result = executable_identity(path, current, progress=progress)
+        if len(self.entries) >= 16:
+            self.entries.pop(next(iter(self.entries)))
+        if progress:
+            self.entries[key] = (expires, progress)
+        return result
 
 
 def request_minimize(hwnd):
@@ -58,64 +65,81 @@ def request_minimize(hwnd):
     win32gui.PostMessage(hwnd, win32con.WM_SYSCOMMAND, win32con.SC_MINIMIZE, 0)
 
 
-def candidate_path(proc, path, app_status):
+def candidate_path(proc, path, view, app_status):
     if proc.name().casefold() != path.name.casefold() or not selectable(path.name):
         return False
-    if ordinary(path.name):
-        return True
-    import win32api
-
-    if not app_status or path.is_relative_to(Path(win32api.GetWindowsDirectory())):
+    if not app_status or not app_windows.ordinary_path(path, app_windows.windows_folder()):
         return False
-    return app_status(path.name) == "candidate"
+    if default_handler(path):
+        return False
+    return view.get("mode") == "restricted" or app_status(path.name) == "candidate"
 
 
-def notice_target(app, view, app_status, live):
-    # A time limit alone must never create a mistaken-app appeal.
-    if view.get("mode") == "restricted" and ordinary(app.name):
-        if not app_status or not live() or app_status(app) != "block":
-            return ("limit", app.name)
-    return app.name
+def notice_target(app, decision):
+    return app.name if decision == "block" else ("limit", app.name)
+
+
+def inspect_window(hwnd, active, expected, view, live, app_status, cache):
+    import win32gui
+
+    binding = app_windows.resolve(hwnd, expected)
+    if not binding:
+        return False
+    host, pid, proc = binding
+    path = Path(proc.exe())
+    if not candidate_path(proc, path, view, app_status) or not live():
+        return False
+
+    def current():
+        return (live() and proc.is_running() and win32gui.GetForegroundWindow() == active
+                and app_windows.window_pid(hwnd) == host and (active == hwnd or app_windows.visible(hwnd)))
+
+    version = local_file(path, MAX_EXE_BYTES)
+
+    def eligible():
+        return (session_active(expected[1]) and default_input_desktop() and foreground_in_scope(expected)
+                and app_windows.still_bound(hwnd, host, pid, expected) and Path(proc.exe()) == path
+                and same_file_version(version, local_file(path, MAX_EXE_BYTES)) and current())
+
+    found = cache.read(proc, path, current)
+    if not found:
+        return False
+    app = AppIdentity(**found, role="ordinary")
+    return enforce(view, app, eligible, lambda: request_minimize(hwnd), app_status)
 
 
 def foreground_game(view, live, app_status=None, cache=None):
     import psutil
     import pywintypes
     import win32gui
-    import win32process
-    from agent.tray.browser_windows import same_user
 
+    errors = (pywintypes.error, OSError, ValueError, psutil.Error)
+    cache = cache or ForegroundIdentity()
     try:
         expected = caller()
-        hwnd = win32gui.GetForegroundWindow()
-        if not hwnd or not live() or not foreground_in_scope(expected):
+        active = win32gui.GetForegroundWindow()
+        if not active or not live() or not foreground_in_scope(expected):
             return False
-        pid = win32process.GetWindowThreadProcessId(hwnd)[1]
-        proc = psutil.Process(pid)
-        if pid == os.getpid() or not same_user(pid, expected):
-            return False
-        path = Path(proc.exe())
-        if not candidate_path(proc, path, app_status) or not live():
-            return False
-
-        def current():
-            return (live() and proc.is_running() and win32gui.GetForegroundWindow() == hwnd
-                    and win32process.GetWindowThreadProcessId(hwnd)[1] == pid)
-
-        version = local_file(path, MAX_EXE_BYTES)
-
-        def eligible():
-            return (session_active(expected[1]) and default_input_desktop() and foreground_in_scope(expected)
-                    and same_user(pid, expected) and Path(proc.exe()) == path
-                    and same_file_version(version, local_file(path, MAX_EXE_BYTES)) and current())
-
-        found = (cache or ForegroundIdentity()).read(proc, path, current)
-        if not found:
-            return False
-        app = AppIdentity(**found, role="ordinary")
-        result = enforce(view, app, eligible, lambda: request_minimize(hwnd), app_status)
-        return notice_target(app, view, app_status, live) if result else result
-    except (pywintypes.error, OSError, ValueError, psutil.Error):
+        # Recheck the focused window first on every tick, including a restore.
+        try:
+            result = inspect_window(active, active, expected, view, live, app_status, cache)
+        except errors:
+            result = False
+        if result or view.get("mode") != "restricted" or not live():
+            return result
+        # Limit work per tick. Rotate through windows already visible behind it.
+        for hwnd in app_windows.behind(active, live, cache.cursor)[:4]:
+            if not live():
+                break
+            cache.cursor = hwnd
+            try:
+                notice = inspect_window(hwnd, active, expected, view, live, app_status, cache)
+                if notice:
+                    return notice
+            except errors:
+                continue
+        return result
+    except errors:
         return False
 
 
@@ -145,7 +169,7 @@ class GameGuard:
         self.appeal_name = self.last_name = None
 
     def _notice(self, name, now):
-        if name is False or (name == self.last_name and now - self.last_notice < 3):
+        if name is False or (name is None and self.last_name is None and now - self.last_notice < 3):
             return
         self.last_name, self.last_notice = name, now
         if name is None:
@@ -156,7 +180,7 @@ class GameGuard:
         return f"{name} đã bị bố mẹ chặn. Em có thể báo chặn nhầm trong cửa sổ Trạng thái."
 
     def popup_event(self, view):
-        """Only called for a newly emitted foreground notice, never a quota tick alone."""
+        """A window restriction creates a popup. A quota tick alone does not."""
         if self.appeal_name and self.appeal_name == self.last_name:
             return "app_rule", self.appeal_name
         if (isinstance(self.last_name, tuple) and view.get("mode") == "restricted"
@@ -169,14 +193,15 @@ class GameGuard:
         due = self.grace.enter(view)
         mode = view.get("mode")
         now = time.monotonic()
-        if mode != self.mode or now >= self.expiry:
+        state = mode, view.get("reason")
+        if state != self.mode or now >= self.expiry:
             self.epoch += 1
-            self.mode = mode
+            self.mode = state
             self.last_name, self.last_notice = None, -10
             self.future = None
             self.cache = ForegroundIdentity()
-        fixed = mode == "restricted" and view.get("restricted") is True
-        if not fixed and not (mode in ("allowed", "grace") and self.app_status and view.get("restricted") is False):
+        limited = mode == "restricted" and view.get("restricted") is True
+        if not limited and not (mode in ("allowed", "grace") and self.app_status and view.get("restricted") is False):
             self.epoch += 1
             self.future = None
             self.expiry = 0

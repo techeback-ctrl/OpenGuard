@@ -1,22 +1,5 @@
-"""Reviewed ordinary desktop targets shared by Status and Core."""
-import re
-
-from agent.policy.app_rules import AppDecision, match
-
-GAMES = frozenset({"robloxplayerbeta.exe", "valorant-win64-shipping.exe",
-                   "fortniteclient-win64-shipping.exe", "cs2.exe", "dota2.exe", "minecraft.windows.exe"})
-ORDINARY = GAMES | frozenset({
-    "notepad.exe", "mspaint.exe", "calculatorapp.exe", "calculator.exe", "snippingtool.exe",
-    "spotify.exe", "vlc.exe", "wmplayer.exe", "music.ui.exe", "video.ui.exe", "microsoft.media.player.exe",
-    "steam.exe", "steamwebhelper.exe", "epicgameslauncher.exe", "riotclientux.exe", "battle.net.exe",
-    "minecraftlauncher.exe", "leagueclientux.exe", "genshinimpact.exe",
-    "robloxstudiobeta.exe", "terraria.exe", "discord.exe",
-    "tiktok.exe", "netflix.exe", "mpc-hc64.exe", "mpv.exe", "potplayermini64.exe",
-})
-
-
-def ordinary(name):
-    return name.casefold() in ORDINARY
+"""Safety exclusions and verified policy decisions shared by Status and Core."""
+from agent.policy.app_rules import AppDecision, NAME, evaluate, match
 
 
 # Never offer browser, service, administration or accessibility hosts as game targets.
@@ -30,17 +13,22 @@ PROTECTED = frozenset("""
     msedge.exe msedgewebview2.exe chrome.exe firefox.exe brave.exe opera.exe vivaldi.exe
     coccoc.exe browser.exe iexplore.exe chromium.exe waterfox.exe librewolf.exe arc.exe
     python.exe pythonw.exe py.exe pythonservice.exe mstsc.exe quickassist.exe
+    shellhost.exe shellexperiencehost.exe startmenuexperiencehost.exe searchhost.exe
+    searchapp.exe runtimebroker.exe lockapp.exe credentialuibroker.exe useroobebroker.exe
+    securityhealthhost.exe windowssecurity.exe windowsdefender.exe smartscreen.exe
+    taskhostw.exe openwith.exe systemsettingsadminflows.exe ctfmon.exe
+    voiceaccess.exe narratorquickstart.exe msra.exe msedge_proxy.exe
+    phoneexperiencehost.exe yourphone.exe microsoft.quickassist.exe
 """.lower().split())
-SELECTABLE = re.compile(r"[a-z0-9][a-z0-9_.-]{0,95}\.exe", re.ASCII | re.IGNORECASE)
 
 
 def selectable(name):
-    return (isinstance(name, str) and SELECTABLE.fullmatch(name) is not None
+    return (isinstance(name, str) and name.isprintable() and NAME.fullmatch(name) is not None
             and name.lower() not in PROTECTED and not name.lower().startswith(("openguard", "ogk")))
 
 
 def parent_rule(target, policy, view):
-    """A name can authorize hashing only. Only an exact verified rule can restrict a window."""
+    """Name probes authorize hashing only. Full identities distinguish quota from explicit blocks."""
     name = target if isinstance(target, str) else target.name
     if not policy or view.get("mode") not in ("allowed", "grace", "restricted") or not selectable(name):
         return AppDecision("safe_stop", "scope_unavailable")
@@ -55,6 +43,6 @@ def parent_rule(target, policy, view):
     action = match(target, rules)
     if action == "block" and any(rule["sha256"] == target.sha256 for rule in named):
         return AppDecision("block", "app_rule")
-    if action in ("allow", "unlisted"):
-        return AppDecision("allow", "app_allowed")
-    return AppDecision("safe_stop", "identity_unverified")
+    if action == "block" and view.get("mode") != "restricted":
+        return AppDecision("safe_stop", "identity_unverified")
+    return evaluate(target, rules, view, authorized=True)

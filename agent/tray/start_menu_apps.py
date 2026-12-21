@@ -1,21 +1,18 @@
 """Read ordinary desktop shortcuts from the Standard User's Start menu."""
-import hashlib
 import ntpath
 import os
-import stat
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent.policy.app_rules import NAME
 from agent.policy.desktop_apps import selectable
-from agent.sync.lab_config import checked_stat, existing_directory, local_path
+from agent.tray.app_windows import ordinary_path
+from agent.sync.lab_config import existing_directory, local_path
+from agent.tray.app_files import MAX_ENTRIES, MAX_EXE_BYTES, executable_identity, local_file
 from shared.app_picker import MAX_CHOICES, valid_label
 
-MAX_ENTRIES = 1600
 MAX_DEPTH = 6
 MAX_SHORTCUT_BYTES = 512 * 1024
-MAX_EXE_BYTES = 512 * 1024 * 1024
 SLGP_RAWPATH = 0x4
 CSIDL_FLAG_DONT_VERIFY = 0x4000
 
@@ -25,16 +22,6 @@ class StartMenuApp:
     label: str
     shortcut: Path
     target: Path
-
-
-def local_file(path, limit):
-    path = local_path(path)
-    if not all(existing_directory(parent) for parent in reversed(path.parents)):
-        raise ValueError("local application directory required")
-    info = checked_stat(path)
-    if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
-        raise ValueError("unsupported application file")
-    return info
 
 
 def shortcuts(root, current):
@@ -71,7 +58,7 @@ def shortcut_target(shortcut, windows, read_target):
         if not value:
             return None
         target = local_path(ntpath.expandvars(value))
-        if not selectable(target.name) or target.is_relative_to(windows):
+        if not selectable(target.name) or not ordinary_path(target, windows):
             return None
         local_file(target, MAX_EXE_BYTES)
     except (OSError, ValueError):
@@ -93,37 +80,6 @@ def menu_choices(roots, windows, read_target, current):
             key = label.casefold()
             labels[key] = None if key in labels else StartMenuApp(label, shortcut, target)
     return [labels[key] for key in sorted(labels) if labels[key] is not None][:MAX_CHOICES]
-
-
-def same_file_version(before, after):
-    return (os.path.samestat(before, after) and before.st_size == after.st_size
-            and before.st_mtime_ns == after.st_mtime_ns)
-
-
-def executable_identity(path, current):
-    if not current() or not NAME.fullmatch(path.name):
-        return None
-    try:
-        before = local_file(path, MAX_EXE_BYTES)
-        with path.open("rb") as stream:
-            if not same_file_version(before, os.fstat(stream.fileno())) or stream.read(2) != b"MZ":
-                return None
-            digest, size = hashlib.sha256(b"MZ"), 2
-            while current():
-                chunk = stream.read(1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > before.st_size:
-                    return None
-                digest.update(chunk)
-            if size != before.st_size or not same_file_version(before, os.fstat(stream.fileno())):
-                return None
-        if current() and same_file_version(before, local_file(path, MAX_EXE_BYTES)):
-            return {"name": path.name, "sha256": digest.hexdigest()}
-    except (OSError, ValueError):
-        pass
-    return None
 
 
 @contextmanager
@@ -166,15 +122,20 @@ def program_folders():
 class WindowsStartMenu:
     def scan(self, current):
         import win32api
+        from agent.tray.store_apps import merge_choices
 
         with shell_apartment():
-            return menu_choices(program_folders(), Path(win32api.GetWindowsDirectory()), read_shortcut_target, current)
+            entries = menu_choices(program_folders(), Path(win32api.GetWindowsDirectory()), read_shortcut_target, current)
+            return merge_choices(entries, current)
 
     def identify(self, entry, current):
         import win32api
+        from agent.tray.store_apps import StoreApp, identify_package
 
         if not current():
             return None
+        if isinstance(entry, StoreApp):
+            return identify_package(entry, current)
         with shell_apartment():
             target = shortcut_target(entry.shortcut, Path(win32api.GetWindowsDirectory()), read_shortcut_target)
         return executable_identity(target, current) if target == entry.target else None

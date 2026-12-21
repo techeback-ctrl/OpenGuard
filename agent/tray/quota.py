@@ -114,7 +114,7 @@ class QuotaPanel:
             self.update_guard_notice()
         timer,status,note = quota_text(view)
         if enabled and view["mode"] == "grace":
-            note = "Hãy lưu bài. Hết ân hạn, OpenGuard sẽ thu nhỏ ứng dụng trong danh sách quản lý."
+            note = "Hãy lưu bài. Hết ân hạn, OpenGuard sẽ thu nhỏ các ứng dụng ngoài danh sách cho phép."
         self.timer.configure(text=timer)
         color = {"restricted":"#a62417", "grace":"#8d4800"}.get(view["mode"], "#14334c")
         self.status.configure(text=status, foreground=color)

@@ -124,6 +124,8 @@ class WindowsProxy(DnsProxy):
         decision = lock_exception(name, state)
         if not decision and chat_host(name):
             return "allow_chat"
+        if not decision and matches(name, "github.com"):
+            return "allow_github"
         if state.mode == "restricted":
             return decision or "block_lock"
         if decision:
@@ -134,7 +136,7 @@ class WindowsProxy(DnsProxy):
         return resolve_windows(name, qtype, self._saved)
 
     def permits_alias(self, origin, alias, state):
-        allowed = {"allow_chat", "allow_education", "allow_parent", "safety"}
+        allowed = {"allow_chat", "allow_github", "allow_education", "allow_parent", "safety"}
         if self.decision(origin, state) in allowed and self.decision(alias, state) == "block_lock":
             # Only a validated CNAME chain in this response. No standalone CDN exemption.
             return True

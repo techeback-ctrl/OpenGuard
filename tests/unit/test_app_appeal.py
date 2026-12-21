@@ -68,16 +68,15 @@ class SelectedWindows(TestCase):
             app = AppIdentity(name, APP.sha256, "ordinary")
             self.assertFalse(enforce(VIEW, app, lambda: True, self.fail, lambda _: "block"))
 
-    def test_fixed_limit_only_offers_appeal_for_a_separate_parent_rule(self):
+    def test_limit_only_offers_appeal_for_a_separate_parent_rule(self):
         from agent.tray.game_guard import notice_target
         guard = GameGuard()
         self.addCleanup(guard.close)
         app = AppIdentity("Spotify.exe", APP.sha256, "ordinary")
-        limited = {"mode": "restricted"}
-        target = notice_target(app, limited, lambda _: "allow", lambda: True)
+        target = notice_target(app, "quota_exhausted")
         self.assertIn("giới hạn", guard._notice(target, 1))
         self.assertIsNone(guard.appeal_name)
-        target = notice_target(app, limited, lambda _: "block", lambda: True)
+        target = notice_target(app, "block")
         self.assertIn("bố mẹ", guard._notice(target, 2))
         self.assertEqual(guard.appeal_name, app.name)
 

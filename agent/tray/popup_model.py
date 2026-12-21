@@ -17,7 +17,9 @@ class Card:
 def app_card(reason, name):
     if not selectable(name):
         return None
-    app = "Roblox" if name.casefold() == "robloxplayerbeta.exe" else name[:-4]
+    app = {"robloxplayerbeta.exe": "Roblox",
+           "solitairecasualgamesstub.exe": "Solitaire & Casual Games",
+           "simplesolitaire.uwp.exe": "Simple Solitaire"}.get(name.casefold(), name[:-4])
     if len(app) > 35:
         app = app[:32] + "…"
     if reason == "quota_exhausted":

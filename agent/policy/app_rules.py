@@ -5,7 +5,8 @@ import re
 from shared.policy import valid_hash, valid_rules, valid_app
 from shared.safety import ROLES, exempt_role, eligible_role
 
-NAME = re.compile(r"[A-Za-z0-9_.-]{1,124}\.exe",re.IGNORECASE)
+NAME = re.compile(r'[^<>:"/\\|?*\x00-\x1f]{1,124}\.exe', re.IGNORECASE)
+LIMIT_REASONS = ("manual", "schedule", "quota_exhausted")
 
 
 @dataclass(frozen=True)
@@ -15,7 +16,7 @@ class AppIdentity:
     role: str = "unknown"
 
     def __post_init__(self):
-        if (not isinstance(self.name,str) or not NAME.fullmatch(self.name)
+        if (not isinstance(self.name,str) or not self.name.isprintable() or not NAME.fullmatch(self.name)
                 or not valid_hash(self.sha256) or self.role not in ROLES):
             raise ValueError("explicit scoped executable identity required")
 
@@ -54,8 +55,12 @@ def evaluate(identity,rules,view,*,authorized):
         return AppDecision("safe_stop","policy_conflict")
     if view.get("mode")=="restricted":
         reason = view.get("reason")
-        if reason not in ("manual","schedule","quota_exhausted"):
+        if reason not in LIMIT_REASONS:
             return AppDecision("safe_stop","invalid_quota_reason")
+        if reason == "quota_exhausted" and result == "allow" and any(
+                rule["name"].casefold() == identity.name.casefold() and rule["sha256"] == identity.sha256
+                for rule in rules):
+            return AppDecision("allow", "app_allowed")
         return AppDecision("block",reason)
     if result=="block":
         return AppDecision("block","app_rule")

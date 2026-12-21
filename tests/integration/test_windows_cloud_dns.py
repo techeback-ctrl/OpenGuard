@@ -108,13 +108,16 @@ def test_chat_requests_during_quota_lock(monkeypatch):
     def ask(name):
         return DNSRecord.parse(proxy.handle(DNSRecord.question(name).pack())).header.rcode
 
-    for name in ("chatgpt.com", "ws.chatgpt.com", "auth.openai.com", "cdn.oaistatic.com",
+    for name in ("github.com", "api.github.com", "chatgpt.com", "ws.chatgpt.com", "auth.openai.com", "cdn.oaistatic.com",
                  "files.oaiusercontent.com", "challenges.cloudflare.com", "api.openai.com"):
         assert ask(name) == RCODE.NOERROR
-    for name in ("youtube.com", "chatgpt.com.example.net", "fakeopenai.com", alias, "other.cloudflare.com"):
+    for name in ("notgithub.com", "github.com.example.net", "github.io", "youtube.com",
+                 "chatgpt.com.example.net", "fakeopenai.com", alias, "other.cloudflare.com"):
         assert ask(name) == RCODE.REFUSED
     state = DomainState(3, "restricted", (("openai.com", True, "block"),))
     assert ask("api.openai.com") == RCODE.REFUSED
+    state = DomainState(4, "restricted", (("github.com", True, "block"),), "quota_exhausted")
+    assert ask("github.com") == ask("api.github.com") == RCODE.REFUSED
 
 
 def test_exception_cname_chain_scoped_to_original_question(monkeypatch):

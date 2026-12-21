@@ -25,10 +25,19 @@ def view(mode="allowed",reason="quota_available"):
     return {"mode":mode,"reason":reason}
 
 
-@pytest.mark.parametrize("reason",["manual","schedule","quota_exhausted"])
-def test_quota_restriction_precedes_allow(reason):
+@pytest.mark.parametrize("reason",["manual","schedule"])
+def test_manual_and_schedule_restrictions_precede_allow(reason):
     assert evaluate(APP,[ALLOW],view("restricted",reason),authorized=True).reason==reason
     assert evaluate(APP,[ALLOW],view("restricted",reason),authorized=True).mode=="block"
+
+
+def test_quota_exception_requires_current_name_and_hash():
+    limited = view("restricted", "quota_exhausted")
+    for app in (APP, replace(APP, name="LAB-GAME.EXE")):
+        assert evaluate(app, [ALLOW], limited, authorized=True).mode == "allow"
+    for app in (replace(APP, name="different.exe"), replace(APP, sha256="b"*64)):
+        assert evaluate(app, [ALLOW], limited, authorized=True).reason == "quota_exhausted"
+    assert evaluate(APP, [], limited, authorized=True).reason == "quota_exhausted"
 
 
 @pytest.mark.parametrize("role",sorted(SAFE_ROLES))

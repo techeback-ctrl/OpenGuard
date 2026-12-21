@@ -3,7 +3,7 @@ from pathlib import Path
 
 from agent.service.ipc import caller, identity
 from agent.time.windows_session import default_input_desktop, session_active
-from agent.tray.start_menu_apps import executable_identity
+from agent.tray.app_files import executable_identity
 
 CHROMIUM = {"msedge.exe", "chrome.exe", "brave.exe", "opera.exe", "vivaldi.exe",
             "coccoc.exe"}
