@@ -5,7 +5,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Windows.Forms;
 
-internal static class CoreActions {
+internal static partial class CoreActions {
     const string PrivateAcl = "O:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)";
     static string Root { get { return Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), CloudPackage.Product); } }
@@ -13,7 +13,7 @@ internal static class CoreActions {
     static string Runner { get { return Path.Combine(Stage, "core.pyz"); } }
 
     internal static bool Allowed(string action) {
-        return action == "install" || action == "start" || action == "stop" || action == "remove";
+        return action == "install" || action == "update" || action == "start" || action == "stop" || action == "remove";
     }
 
     internal static void Request(string action, WindowsUser user, string name, Action<string> report) {
@@ -88,15 +88,21 @@ internal static class CoreActions {
     }
 
     static void Prepare() {
-        string delivery = Path.Combine(Root, "Delivery");
         string config = Path.Combine(Root, "Config");
         string certs = Path.Combine(config, "public");
-        foreach (var folder in new [] {Root, Stage, delivery, config, certs}) NewPrivate(folder);
+        foreach (var folder in new [] {Root, config, certs}) NewPrivate(folder);
+        WriteProtected(certs, "ca.pem", "ca.pem");
+        WriteProtected(certs, "server.pem", "server.pem");
+        PreparePayload();
+    }
+
+    static void PreparePayload() {
+        string delivery = Path.Combine(Root, "Delivery");
+        NewPrivate(Stage);
+        NewPrivate(delivery);
         WriteProtected(delivery, "runtime.zip", RuntimePack.Name);
         WriteProtected(delivery, "pair.zip", "OpenGuard-Kids-Core-UI-Lab.zip");
         WriteProtected(delivery, "SHA256SUMS", "SHA256SUMS");
-        WriteProtected(certs, "ca.pem", "ca.pem");
-        WriteProtected(certs, "server.pem", "server.pem");
         WriteProtected(Stage, "core.pyz", "core.pyz");
         WriteProtected(Stage, "DnsRoute.exe", "DnsRoute.exe");
         RuntimePack.Prepare(Path.Combine(Stage, "python"));
@@ -116,7 +122,7 @@ internal static class CoreActions {
 
     static string Prompt(string action, WindowsUser user) {
         // SetupWindow requires installation consent or removal confirmation before UAC.
-        if (action == "install" || action == "remove") return null;
+        if (action == "install" || action == "update" || action == "remove") return null;
         string verb = action == "start" ? "Khởi động dịch vụ OpenGuard Kids" :
                       "Dừng dịch vụ OpenGuard Kids";
         return verb + " cho phiên Windows của " + user.Account + "?\n\n" +
@@ -124,6 +130,17 @@ internal static class CoreActions {
             "Chỉ xác nhận nếu bạn có quyền quản lý máy tính này.\n\n" +
             "Dịch vụ chạy với quyền LocalSystem. DNS Windows qua OpenGuard khi quản lý, tự gỡ quy tắc khi dừng. " +
             "Ghép nối cần mã một lần và xác nhận riêng. Gỡ cài đặt sẽ xóa dữ liệu cục bộ.";
+    }
+
+    static void Install(WindowsUser user, string name, string id) {
+        if (Directory.Exists(Root) || File.Exists(Root))
+            throw new SetupIssue("Đã có thư mục dịch vụ. Hãy dùng tài khoản đã cài để cập nhật hoặc gỡ OpenGuard Kids.");
+        AdminProgress.Send(id, "extract");
+        Prepare();
+        AdminProgress.Send(id, "environment");
+        Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
+        AdminProgress.Send(id, "register");
+        Invoke("register", user, name, "Chưa xác nhận đăng ký Core. Giữ nguyên thư mục để kiểm tra.");
     }
 
     internal static int Run(string[] args) {
@@ -148,17 +165,10 @@ internal static class CoreActions {
         AdminProgress.Send(args[4], "verify");
         CloudPackage.Check();
 
-        if (action == "install" || action == "start") CloudPackage.CheckServer();
+        if (action == "install" || action == "update" || action == "start") CloudPackage.CheckServer();
+        if (action == "update") return Update(user, name, args[4]);
         if (action == "install") {
-            if (Directory.Exists(Root) || File.Exists(Root))
-                throw new SetupIssue("Đã có thư mục dịch vụ. Nếu đã cài, mở Cài đặt nâng cao và chọn Khởi động dịch vụ. " +
-                    "Nếu lần cài trước bị gián đoạn, cần kiểm tra thư mục được bảo vệ.");
-            AdminProgress.Send(args[4], "extract");
-            Prepare();
-            AdminProgress.Send(args[4], "environment");
-            Invoke("prepare", user, name, "Chưa tạo được môi trường Core ngoại tuyến. Chưa đăng ký dịch vụ.");
-            AdminProgress.Send(args[4], "register");
-            Invoke("register", user, name, "Chưa xác nhận đăng ký Core. Giữ nguyên thư mục để kiểm tra.");
+            Install(user, name, args[4]);
             action = "start";
         }
         AdminProgress.Send(args[4], action);

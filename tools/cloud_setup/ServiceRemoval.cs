@@ -38,9 +38,10 @@ internal static class ServiceRemoval {
         return handle;
     }
 
-    static void Unregister(IntPtr manager, string name, string root) {
-        var handle = Open(manager, name, 0x10000 | 0x20 | 4);
-        if (handle == IntPtr.Zero) return;
+    static void Stop(IntPtr manager, string name, string root, bool remove) {
+        var handle = Open(manager, name, (remove ? 0x10000 : 0) | 0x20 | 4);
+        if (handle == IntPtr.Zero && remove) return;
+        if (handle == IntPtr.Zero) throw new IOException();
         try {
             if (!Owned(name, root)) throw new SetupIssue("Đường dẫn dịch vụ không thuộc bản cài OpenGuard Kids này.");
             using (var service = new ServiceController(name)) {
@@ -52,7 +53,7 @@ internal static class ServiceRemoval {
                 }
                 service.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(45));
             }
-            if (!DeleteService(handle)) throw new Win32Exception(Marshal.GetLastWin32Error());
+            if (remove && !DeleteService(handle)) throw new Win32Exception(Marshal.GetLastWin32Error());
         } finally { CloseServiceHandle(handle); }
     }
 
@@ -92,8 +93,22 @@ internal static class ServiceRemoval {
             return live;
         }
         if (configured != null) return configured;
-        if (!Directory.Exists(root) && CloudPackage.ValidName(marker)) return marker;
+        // An interrupted install may only have Installer/Delivery. Never infer
+        // ownership of an unidentifiable credential vault from a UI marker.
+        if (!Directory.Exists(Path.Combine(root, "Core")) && CloudPackage.ValidName(marker)) return marker;
         throw new SetupIssue("Thư mục Core không có cấu hình và Windows không còn đăng ký dịch vụ tương ứng.");
+    }
+
+    internal static void StopForUpdate(string name, string root) {
+        IntPtr manager = OpenSCManager(null, null, 1);
+        if (manager == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+        try { Stop(manager, name, root, false); }
+        finally { CloseServiceHandle(manager); }
+    }
+
+    internal static void RestoreDns(string name) {
+        var id = Guid.ParseExact(name.Substring(CloudPackage.ServicePrefix.Length), "N");
+        using (var dns = new DnsCommands(id)) dns.Restore();
     }
 
     internal static void Remove(string name, string root, string sid) {
@@ -105,15 +120,12 @@ internal static class ServiceRemoval {
         IntPtr manager = OpenSCManager(null, null, 1);
         if (manager == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
         try {
-            Unregister(manager, name, root);
+            Stop(manager, name, root, true);
             WaitAbsent(manager, name);
         } finally { CloseServiceHandle(manager); }
         if (Installed(root).Length != 0)
             throw new SetupIssue("Thư mục Core vẫn được một dịch vụ sử dụng. Chưa xóa tệp.");
-        if (files && File.Exists(Path.Combine(root, "Installer", "DnsRoute.exe"))) {
-            var id = Guid.ParseExact(name.Substring(CloudPackage.ServicePrefix.Length), "N");
-            using (var dns = new DnsCommands(id)) dns.Restore();
-        }
+        if (files) RestoreDns(name);
         if (files) RemovalFiles.Core(root);
     }
 }

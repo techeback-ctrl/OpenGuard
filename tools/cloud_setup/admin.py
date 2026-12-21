@@ -91,6 +91,37 @@ def register(base, build, value):
         base/"Core", base/"Delivery", build.RECEIPT_SHA, build.REVISION, config))
 
 
+def replace_program(base, root, build):
+    from agent.service import core_host
+    from tools import core_stage, integrated_core
+
+    runtime, pair, checksum = integrated_core.verified_inputs(
+        base/"Delivery", build.RECEIPT_SHA, build.REVISION)
+    if checksum != build.PAIR_SHA:
+        raise ValueError("wrong Core delivery")
+    # Stage in an empty protected directory. The live vault and first-start
+    # marker stay in place under their original SYSTEM-only ACLs.
+    fresh = integrated_core.new_private_directory(base/"Installer"/"Fresh")
+    integrated_core.extract_runtime(runtime, fresh)
+    core_stage.stage(fresh, pair, checksum, build.REVISION)
+    for part in ("python", core_host.STAGE_RECEIPT):
+        (fresh/part).rename(root/part)
+    fresh.rmdir()
+    stage = core_host.verify_stage(root)
+    if stage["revision"] != build.REVISION or stage["delivery_sha256"] != checksum:
+        raise ValueError("wrong Core build")
+
+
+def refresh(base, build, value):
+    from agent.service import core_host, core_installer
+
+    core_installer.require_admin()
+    root, actual = core_host.configuration(base/"Core"/"core.json")
+    require_binding(actual, value["service_name"], value["sid"], value["session"],
+                    HOST, build.PIN, "start")
+    with_admin_owner(lambda: replace_program(base, root, build))
+
+
 def lifecycle(base, build, value, action):
     from agent.service import core_host, core_installer
     import win32service
@@ -151,6 +182,8 @@ def main():
         bootstrap(base, build)
     elif action == "register":
         register(base, build, value)
+    elif action == "refresh":
+        refresh(base, build, value)
     else:
         lifecycle(base, build, value, action)
     return 0

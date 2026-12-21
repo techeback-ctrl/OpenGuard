@@ -61,14 +61,28 @@ internal static class RemovalFiles {
         Directory.Delete(folder, false);
     }
 
-    static void Folder(string root, string part) {
+    internal static void Folder(string root, string part) {
         string path = Path.Combine(root, part);
         if (Directory.Exists(path)) Empty(path);
         else if (File.Exists(path)) throw new IOException();
     }
 
+    static void Temporary(string root, string wheelPrefix) {
+        Folder(root, "Update.previous");
+        Folder(root, "Update.done");
+        foreach (string path in Directory.GetDirectories(root, "OGK-runtime-stage-*")) {
+            if (Regex.IsMatch(Path.GetFileName(path), @"\AOGK-runtime-stage-[a-fA-F0-9]{32}\z"))
+                Empty(path);
+        }
+        foreach (string path in Directory.GetDirectories(root, wheelPrefix + "*")) {
+            if (Regex.IsMatch(Path.GetFileName(path), @"\A" + Regex.Escape(wheelPrefix) + @"[a-z0-9_]{8}\z"))
+                Empty(path);
+        }
+    }
+
     internal static void User(string root) {
         CloudPackage.LocalFolder(root);
+        Temporary(root, ".ogk-wheels-");
         Folder(root, "View");
         Folder(root, "python");
         File.Delete(Path.Combine(root, "ui.pyz"));
@@ -99,6 +113,7 @@ internal static class RemovalFiles {
 
     internal static void Core(string root) {
         CloudPackage.LocalFolder(root);
+        Temporary(root, "wheels-");
         foreach (var part in new[]{"Installer","Delivery","Core","Config"}) {
             try { Folder(root, part); }
             catch (UnauthorizedAccessException) {

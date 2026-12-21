@@ -47,7 +47,7 @@ def bridges(raw, expected, revision, pin, receipt):
     user = core_delivery.members(files[core_delivery.UI])
     user.pop("ogk_setup_ui.py")
     user["__main__.py"] = safe_source(ROOT, SOURCES/"user.py")[1]
-    user["ui_build.py"] = constants(PAYLOAD_SHA=digest(user["payload.zip"]))
+    user["ui_build.py"] = constants(PAYLOAD_SHA=digest(user["payload.zip"]), REVISION=revision)
     return archive(admin), archive(user)
 
 

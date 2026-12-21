@@ -31,7 +31,29 @@ internal sealed class UserActions {
         }
         return true;
     }
-    internal bool Installed { get { return MenuLink.Saved(root); } }
+    internal static bool DifferentBuild(string folder) {
+        if (Directory.Exists(Path.Combine(folder, "Update.previous"))) return true;
+        string path = Path.Combine(folder, "ui.pyz");
+        if (!File.Exists(path)) return false;
+        try { CloudPackage.CheckFile(path, "ui.pyz"); }
+        catch (InvalidDataException) { return true; }
+        catch (IOException) { return true; }
+        catch (UnauthorizedAccessException) { return true; }
+        return false;
+    }
+
+    internal bool NeedsUpdate { get { return Exists && DifferentBuild(root); } }
+    internal bool Installed {
+        get {
+            if (!Directory.Exists(view)) return false;
+            if (MenuLink.Saved(root)) return true;
+            string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            try { return ServiceRemoval.Owned(Name(), Path.Combine(programs, CloudPackage.Product)); }
+            catch (IOException) { return false; }
+            catch (SetupIssue) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+    }
 
     string Name() {
         CloudPackage.LocalFolder(root);
@@ -67,7 +89,30 @@ internal sealed class UserActions {
         CloudPackage.Python(Path.Combine(runtime, "python.exe"), root, bridge, action + " " + name, message);
     }
 
+    void RequireClosed() {
+        string receipt = Path.Combine(view, ".ogk-ui-lab.json");
+        if (!File.Exists(receipt)) return;
+        CloudPackage.LocalFolder(view);
+        try {
+            using (File.Open(receipt, FileMode.Open, FileAccess.Read, FileShare.None)) { }
+        } catch (IOException) {
+            throw new SetupIssue("Chọn Thoát ứng dụng trong Trạng thái, đóng Góc của em rồi thử lại.");
+        }
+    }
+
+    string Update() {
+        string name = Name();
+        RequireClosed();
+        UpdateFiles.Replace(root, false, () => {
+            if (Prepare() != name) throw new IOException();
+            progress("uac");
+            CoreActions.Request("update", user, name, progress);
+        }, () => {});
+        return name;
+    }
+
     void Remove(string name) {
+        RequireClosed();
         progress("uac");
         CoreActions.Request("remove", user, name, progress);
         progress("cleanup");
@@ -89,14 +134,14 @@ internal sealed class UserActions {
         }
         progress("package");
         CloudPackage.Check();
-        if (action == "install" || action == "start" || action == "server") {
+        if (action == "install" || action == "update" || action == "start" || action == "server") {
             progress("server");
             CloudPackage.CheckServer();
             if (action == "server") return "Máy chủ phản hồi bình thường. Chứng chỉ khớp bản cài.";
         }
-        progress(action == "install" ? "files" : "check");
-        string name = action == "install" ? Prepare() : Name();
-        if (action != "open") {
+        progress(action == "install" || action == "update" ? "files" : "check");
+        string name = action == "update" ? Update() : action == "install" ? Prepare() : Name();
+        if (action != "open" && action != "update") {
             progress("uac");
             CoreActions.Request(action, user, name, progress);
             if (action == "stop") return "Đã dừng dịch vụ. Chỉ khởi động lại khi được phép.";
@@ -104,6 +149,6 @@ internal sealed class UserActions {
         progress("open");
         View("open", name, "Chưa mở được ứng dụng. Đóng cửa sổ cũ rồi chọn Mở ứng dụng.");
         if (action != "open") MenuLink.Create(root, name);
-        return "Đã mở OpenGuard Kids.";
+        return action == "update" ? "Đã cập nhật OpenGuard Kids." : "Đã mở OpenGuard Kids.";
     }
 }

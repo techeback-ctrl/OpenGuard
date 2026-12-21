@@ -27,7 +27,7 @@ internal static class CloudSetupChecks {
         Require(!(bool)Call("WindowsUser", "StandardToken", 1, true, false, true));
         Require(!(bool)Call("WindowsUser", "StandardToken", 1, false, true, true));
         Require(!(bool)Call("WindowsUser", "StandardToken", 1, false, false, false));
-        foreach (string name in new[]{"install","start","stop","remove"})
+        foreach (string name in new[]{"install","update","start","stop","remove"})
             Require((bool)Call("CoreActions", "Allowed", name));
         foreach (string name in new[]{"register","cmd","--start","delete","stop /f",""})
             Require(!(bool)Call("CoreActions", "Allowed", name));
@@ -49,6 +49,7 @@ internal static class CloudSetupChecks {
         object user = Activator.CreateInstance(package.GetType("WindowsUser"), Instance, null, new object[0], null);
         Require(Call("CoreActions", "Prompt", "remove", user) == null);
         Require(Call("CoreActions", "Prompt", "install", user) == null);
+        Require(Call("CoreActions", "Prompt", "update", user) == null);
         foreach (string action in new[]{"start","stop"})
             Require(!String.IsNullOrEmpty((string)Call("CoreActions", "Prompt", action, user)));
         var type = package.GetType("SetupProgress");
@@ -59,6 +60,51 @@ internal static class CloudSetupChecks {
         steps = (string[])type.GetField("plan", Instance).GetValue(progress);
         Require(String.Join(" ", steps) == "package server files view uac verify extract environment register start open");
         Console.WriteLine("Removal uses identity and UAC without version checks.");
+    }
+
+    static void UpdateChecks(bool core) {
+        string folder = Path.Combine(Path.GetTempPath(), "OGK-update-" + Guid.NewGuid().ToString("N"));
+        string target = core ? Path.Combine(folder, "Core") : folder;
+        string state = core ? Path.Combine(target, "state", "paired") : Path.Combine(target, "service.txt");
+        string file = Path.Combine(target, core ? "core-stage.json" : "ui.pyz");
+        string[] dirs = core ? new[]{"Installer","Delivery",@"Core\python"} : new[]{"View","python"};
+        Directory.CreateDirectory(Path.GetDirectoryName(state));
+        File.WriteAllText(state, "keep");
+        Action<string> write = version => {
+            foreach (string path in dirs) Directory.CreateDirectory(Path.Combine(folder, path));
+            File.WriteAllText(file, version);
+        };
+        write("old");
+        if (!core) Require((bool)Call("UserActions","DifferentBuild",folder));
+        Action failed = () => { write("bad"); throw new IOException(); };
+        bool rolledBack = false;
+        try { Call("UpdateFiles", "Replace", folder, core, failed, (Action)(() => {})); }
+        catch (TargetInvocationException ex) { rolledBack = ex.InnerException is IOException; }
+        Require(rolledBack && File.ReadAllText(file) == "old" && File.ReadAllText(state) == "keep");
+        Call("UpdateFiles", "Replace", folder, core, (Action)(() => write("new")), (Action)(() => {}));
+        Require(File.ReadAllText(file) == "new" && File.ReadAllText(state) == "keep");
+        Require(!Directory.Exists(Path.Combine(folder,"Update.previous")));
+        Directory.CreateDirectory(Path.Combine(folder,"Update.done"));
+        Directory.CreateDirectory(Path.Combine(folder,"Update.previous"));
+        Call("RemovalFiles", core ? "Core" : "User", folder);
+        Require(!Directory.Exists(folder));
+        Console.WriteLine("Upgrade, rollback and cleanup OK, Core = " + core);
+    }
+
+    static void ShortcutChecks() {
+        string folder = Path.Combine(Path.GetTempPath(), "OGK-link-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        string link = Path.Combine(folder, "OpenGuard Kids.lnk");
+        string service = "OpenGuardKidsLab-" + new string('a', 32);
+        string other = Path.Combine(folder, "other.lnk");
+        Call("MenuLink", "Write", folder, service, link);
+        Call("MenuLink", "Write", Path.Combine(folder,"other"), service, other);
+        Call("MenuLink", "CleanLink", folder, link);
+        Call("MenuLink", "CleanLink", folder, other);
+        Require(!File.Exists(link) && File.Exists(other));
+        File.Delete(other);
+        Directory.Delete(folder, false);
+        Console.WriteLine("Start menu cleanup without a saved shortcut OK");
     }
 
     static void RemovalChecks() {
@@ -72,6 +118,8 @@ internal static class CloudSetupChecks {
         string temp = Path.Combine(Path.GetTempPath(), "OGK-remove-" + Guid.NewGuid().ToString("N"));
         string name = "OpenGuardKidsLab-" + new string('a', 32);
         Directory.CreateDirectory(Path.Combine(temp, "View"));
+        Directory.CreateDirectory(Path.Combine(temp, "OGK-runtime-stage-" + Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(Path.Combine(temp, ".ogk-wheels-abc1234_"));
         Directory.CreateDirectory(Path.Combine(temp, "python"));
         File.WriteAllText(Path.Combine(temp, "View", "old.exe"), "legacy");
         File.WriteAllText(Path.Combine(temp, "ui.pyz"), "broken");
@@ -81,7 +129,12 @@ internal static class CloudSetupChecks {
         Call("RemovalFiles", "User", temp);
         Require(Directory.GetFileSystemEntries(temp).Single() == other);
         File.Delete(other);
-        foreach (string dir in new[]{"Core", "Installer", "Delivery", "Config"})
+        CoreRemovalChecks(temp, name);
+    }
+
+    static void CoreRemovalChecks(string temp, string name) {
+        Require((string)Call("ServiceRemoval", "SelectTarget", temp, name, "sid", new string[0]) == name);
+        foreach (string dir in new[]{"Core", "Installer", "Delivery", "Config", "wheels-abc1234_"})
             Directory.CreateDirectory(Path.Combine(temp, dir));
         string sid = "S-1-5-21-1-2-3-1001";
         string stale = "OpenGuardKidsLab-" + new string('b', 32);
@@ -156,7 +209,7 @@ internal static class CloudSetupChecks {
     }
 
     static void Extract(string folder) {
-        string[] names = {"ca.pem","server.pem","core.pyz","ui.pyz","pair.zip","runtime.zip","SHA256SUMS"};
+        string[] names = {"ca.pem","server.pem","core.pyz","ui.pyz","pair.zip","runtime.zip","SHA256SUMS","DnsRoute.exe"};
         var resources = package.GetManifestResourceNames();
         Require(resources.Length == names.Length && names.All(name => resources.Contains("OGK." + name)));
         if (Directory.Exists(folder)) throw new IOException("Use a new extraction directory.");
@@ -165,7 +218,7 @@ internal static class CloudSetupChecks {
             using (var input = package.GetManifestResourceStream("OGK." + name))
             using (var output = new FileStream(Path.Combine(folder,name),FileMode.CreateNew))
                 input.CopyTo(output);
-        Console.WriteLine("Seven allowlisted resources extracted.");
+        Console.WriteLine("Eight allowlisted resources extracted.");
     }
 
     [STAThread]
@@ -178,6 +231,9 @@ internal static class CloudSetupChecks {
             Call("CloudPackage", "Check");
             GuardChecks();
             ConfirmationChecks();
+            UpdateChecks(true);
+            UpdateChecks(false);
+            ShortcutChecks();
             RemovalChecks();
             PythonGuard();
             if (args.Length == 3) Extract(args[2]);

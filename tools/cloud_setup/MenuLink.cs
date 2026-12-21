@@ -23,6 +23,38 @@ internal static class MenuLink {
         shortcut.GetType().InvokeMember(key, BindingFlags.SetProperty, null, shortcut, new object[]{value});
     }
 
+    static string Get(object shortcut, string key) {
+        return shortcut.GetType().InvokeMember(key, BindingFlags.GetProperty, null, shortcut, null) as string;
+    }
+
+    static object Shortcut(string path) {
+        object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+        return shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
+            null, shell, new object[]{path});
+    }
+
+    static string Arguments(string folder) {
+        return "-I -B \"" + Path.Combine(folder, "ui.pyz") + "\" open ";
+    }
+
+    static void Write(string folder, string name, string path) {
+        object link = Shortcut(path);
+        Set(link, "TargetPath", Path.Combine(folder, "python", "pythonw.exe"));
+        Set(link, "Arguments", Arguments(folder) + name);
+        Set(link, "Description", "Mở Trạng thái OpenGuard Kids");
+        Set(link, "WorkingDirectory", folder);
+        link.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
+    }
+
+    static bool Owned(string folder, string path) {
+        object link = Shortcut(path);
+        string target = Get(link, "TargetPath"), args = Get(link, "Arguments");
+        string prefix = Arguments(folder);
+        return String.Equals(target, Path.Combine(folder, "python", "pythonw.exe"), StringComparison.OrdinalIgnoreCase)
+            && args != null && args.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            && CloudPackage.ValidName(args.Substring(prefix.Length));
+    }
+
     static string Digest(string path) {
         var info = new FileInfo(path);
         if (!info.Exists || info.Length > 65536 || (info.Attributes & FileAttributes.ReparsePoint) != 0)
@@ -34,26 +66,25 @@ internal static class MenuLink {
         try {
             string saved = Path.Combine(folder, LinkName(folder));
             string menu = Target(saved);
-            if (File.Exists(saved) || File.Exists(menu)) return Digest(saved) == Digest(menu);
-            object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
-            object link = shell.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
-                null, shell, new object[]{saved});
-            Set(link, "TargetPath", Path.Combine(folder, "python", "pythonw.exe"));
-            Set(link, "Arguments", "-I -B \"" + Path.Combine(folder, "ui.pyz") + "\" open " + name);
-            Set(link, "Description", "Mở Trạng thái OpenGuard Kids");
-            Set(link, "WorkingDirectory", folder);
-            link.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
+            if (File.Exists(menu)) return Owned(folder, menu);
+            if (!File.Exists(saved)) Write(folder, name, saved);
+            if (!Owned(folder, saved)) return false;
             File.Copy(saved, menu, false);
             return Digest(saved) == Digest(menu);
         } catch (Exception) { return false; }
     }
 
+    static void CleanLink(string folder, string path) {
+        if (!File.Exists(path)) return;
+        string hash = Digest(path);
+        if (Owned(folder, path) && Digest(path) == hash) File.Delete(path);
+    }
+
     internal static void Remove(string folder) {
-        string saved = Path.Combine(folder, LinkName(folder));
-        if (!File.Exists(saved)) return;
-        string menu = Target(saved);
-        string expected = Digest(saved);
-        if (File.Exists(menu) && expected == Digest(menu)) File.Delete(menu);
-        File.Delete(saved);
+        foreach (string file in new[]{LegacyName, "OpenGuard Kids.lnk"}) {
+            string saved = Path.Combine(folder, file);
+            CleanLink(folder, Target(saved));
+            File.Delete(saved);
+        }
     }
 }

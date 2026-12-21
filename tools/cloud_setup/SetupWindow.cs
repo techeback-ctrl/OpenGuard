@@ -15,7 +15,7 @@ internal sealed class SetupWindow : Form {
     readonly Color ink = Color.FromArgb(24, 43, 68);
     readonly Color blue = Color.FromArgb(23, 89, 183);
     readonly UserActions setup;
-    Button install, open, start, stop, remove, more, back;
+    Button install, open, start, stop, remove, more, back, uninstall;
     TableLayoutPanel intro, details;
     Label advancedInfo;
     TableLayoutPanel steps;
@@ -184,6 +184,10 @@ internal sealed class SetupWindow : Form {
         more.FlatAppearance.BorderSize = 0;
         more.ForeColor = blue;
         more.BackColor = BackColor;
+        uninstall = Add(links, "Gỡ cài đặt", "remove", false);
+        uninstall.FlatAppearance.BorderSize = 0;
+        uninstall.ForeColor = remove.ForeColor;
+        uninstall.BackColor = BackColor;
         back = Add(links, "Quay lại", "back", false);
         actions.AutoSize = true;
         actions.WrapContents = false;
@@ -224,17 +228,21 @@ internal sealed class SetupWindow : Form {
     }
 
     void RefreshButtons() {
-        bool exists = setup.Exists, installed = exists && setup.Installed;
-        steps.Visible = !advanced && !installed;
-        heading.Text = advanced ? (exists ? "Quản lý dịch vụ" : "Kiểm tra kết nối") : installed ? "OpenGuard Kids trên máy này" :
+        bool exists = setup.Exists, update = exists && setup.NeedsUpdate;
+        bool installed = exists && !update && setup.Installed;
+        steps.Visible = !advanced && !installed && !update;
+        heading.Text = advanced ? (exists ? "Quản lý dịch vụ" : "Kiểm tra kết nối") :
+            update ? "Cập nhật OpenGuard Kids" : installed ? "OpenGuard Kids trên máy này" :
             exists ? "Tiếp tục thiết lập máy tính" : "Thiết lập máy tính của trẻ";
         intro.Visible = !advanced;
         details.Visible = back.Visible = advanced;
         more.Visible = install.Visible = !advanced;
+        uninstall.Visible = exists && !advanced;
         consent.Visible = advanced ? exists : !installed;
         consent.Text = "Tôi đã thông báo cho người dùng, có quyền và đồng ý " +
-            (advanced ? "khởi động dịch vụ." : "cài đặt và khởi động dịch vụ.");
-        hint.Text = installed ?
+            (advanced ? "khởi động dịch vụ." : update ? "cập nhật và khởi động dịch vụ." : "cài đặt và khởi động dịch vụ.");
+        hint.Text = update ?
+            "Chọn Thoát ứng dụng trong Trạng thái và đóng Góc của em. Bản cập nhật giữ nguyên ghép nối, chính sách và dữ liệu trên máy." : installed ?
             "Mở ứng dụng để xem trạng thái kết nối hoặc nhập mã ghép nối nếu thiết bị chưa được liên kết." :
             "Windows sẽ yêu cầu quản trị viên xác nhận. Sau khi cài đặt, ứng dụng sẽ mở để bạn nhập mã ghép nối do phụ huynh tạo.";
         advancedInfo.Text = exists ?
@@ -242,7 +250,7 @@ internal sealed class SetupWindow : Form {
             "Kiểm tra kết nối với máy chủ trước khi cài đặt. Các tùy chọn quản lý dịch vụ sẽ xuất hiện sau khi cài.";
         open.Visible = start.Visible = stop.Visible = remove.Visible = exists;
         start.Enabled = exists && consent.Checked;
-        install.Text = installed ? "Mở ứng dụng" : exists ? "Tiếp tục cài đặt" : "Cài đặt ngay";
+        install.Text = update ? "Cập nhật" : installed ? "Mở ứng dụng" : exists ? "Tiếp tục cài đặt" : "Cài đặt ngay";
         install.Enabled = installed || consent.Checked;
         install.BackColor = install.Enabled ? blue : Color.FromArgb(219, 227, 238);
         install.FlatAppearance.BorderColor = install.BackColor;
@@ -264,7 +272,8 @@ internal sealed class SetupWindow : Form {
         status.Text = "";
         status.Visible = false;
         activity.Visible = true;
-        heading.Text = currentAction == "install" ? "Đang cài đặt OpenGuard Kids" : "Tiến độ thực hiện";
+        heading.Text = currentAction == "update" ? "Đang cập nhật OpenGuard Kids" :
+            currentAction == "install" ? "Đang cài đặt OpenGuard Kids" : "Tiến độ thực hiện";
         Advance(plan.Key);
         clock.Start();
     }
@@ -299,8 +308,8 @@ internal sealed class SetupWindow : Form {
         if (worker.IsBusy || finishing) return;
         if (action == "cancel") { Close(); return; }
         if (action == "more" || action == "back") { Navigate(action == "more"); return; }
-        if (action == "primary") action = setup.Exists && setup.Installed ? "open" : "install";
-        if ((action == "install" || action == "start") && !consent.Checked) return;
+        if (action == "primary") action = setup.NeedsUpdate ? "update" : setup.Exists && setup.Installed ? "open" : "install";
+        if ((action == "install" || action == "update" || action == "start") && !consent.Checked) return;
         if (action == "remove" && MessageBox.Show(
             "Đóng Trạng thái và Góc của em trước khi gỡ. Gỡ dịch vụ, giao diện và xóa vĩnh viễn dữ liệu cục bộ của bản cài này, kể cả dữ liệu chưa đồng bộ? " +
             "Cài lại cần ghép nối mới. Lịch sử và thiết bị trên máy chủ vẫn được giữ.",
@@ -315,10 +324,11 @@ internal sealed class SetupWindow : Form {
         clock.Stop();
         elapsed.Stop();
         if (e.Error == null) plan.Succeeded();
-        if (e.Error == null && (currentAction == "install" || currentAction == "open" || currentAction == "start")) {
+        if (e.Error == null && (currentAction == "install" || currentAction == "update" || currentAction == "open" || currentAction == "start")) {
             finishing = true;
             Advance("");
-            heading.Text = currentAction == "install" ? "Đã cài đặt OpenGuard Kids" : "Đã mở OpenGuard Kids";
+            heading.Text = currentAction == "update" ? "Đã cập nhật OpenGuard Kids" :
+                currentAction == "install" ? "Đã cài đặt OpenGuard Kids" : "Đã mở OpenGuard Kids";
             clock.Interval = 1500;
             clock.Start();
             return;
@@ -355,7 +365,11 @@ internal sealed class SetupWindow : Form {
             WindowsUser.RequireClient();
             var user = new WindowsUser();
             user.RequireStandard();
-            Application.Run(new SetupWindow(user));
+            bool created;
+            using (var guard = new System.Threading.Mutex(false, @"Local\OpenGuardKids.CloudSetup", out created)) {
+                if (!created) throw new SetupIssue("Bộ cài đang mở trong phiên Windows này.");
+                Application.Run(new SetupWindow(user));
+            }
             return 0;
         } catch (Exception e) {
             if (args.Length == 0 || (args[0] == "--core" && WindowsUser.Elevated()))

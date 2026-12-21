@@ -38,6 +38,7 @@ internal sealed class SetupProgress {
         string sequence;
         switch (action) {
             case "install": sequence = "package server files view uac verify extract environment register start open"; break;
+            case "update": sequence = "package server files view uac verify stop extract environment start open"; break;
             case "start": sequence = "package server check uac confirm verify start open"; break;
             case "stop": sequence = "package check uac confirm verify stop"; break;
             case "remove": sequence = "target uac remove cleanup"; break;
@@ -77,7 +78,7 @@ internal sealed class SetupProgress {
 // One-way, fixed stage notifications only. No paths, commands or success result
 // are exchanged. The elevated child's exit code remains authoritative.
 internal sealed class AdminProgress : IDisposable {
-    static readonly string[] Keys = { "confirm", "verify", "extract", "environment", "register", "start", "stop", "remove" };
+    static readonly string[] Keys = { "confirm", "verify", "stop", "extract", "environment", "register", "start", "remove" };
     readonly EventWaitHandle[] signals = new EventWaitHandle[Keys.Length];
     internal readonly string Id = Guid.NewGuid().ToString("N");
 

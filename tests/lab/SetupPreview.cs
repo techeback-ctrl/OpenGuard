@@ -18,7 +18,10 @@ class CloudPackage {
     public static void CheckServer() {}
 }
 class CoreActions { public static int Run(string[] args) { throw new Exception(); } }
-class SetupIssue : Exception {}
+class SetupIssue : Exception {
+    public SetupIssue() {}
+    public SetupIssue(string message) : base(message) {}
+}
 class UserActions {
     internal static int state;
     readonly Action<string> report;
@@ -27,6 +30,7 @@ class UserActions {
     public UserActions(WindowsUser user, Action<string> progress) { report = progress; }
     public bool Exists { get { return state > 0; } }
     public bool Installed { get { return state == 2; } }
+    public bool NeedsUpdate { get { return state == 3; } }
     public string Run(string action) {
         foreach (string key in "package server files view uac".Split(' ')) report(key);
         if (decline) throw new SetupIssue();
@@ -48,7 +52,7 @@ class SetupPreview {
             !copy.Contains("người lớn") && !copy.Contains("giả lập") &&
             copy.Contains("Sau khi ghép nối") && copy.Contains("tên ứng dụng") &&
             copy.Contains("thời lượng sử dụng") && copy.Contains("tên miền") &&
-            copy.Contains("đồng ý") && copy.Contains("tường lửa");
+            copy.Contains("đồng ý") && copy.Contains("DNS");
     }
     static Button Find(Form w, string label) {
         return Walk(w).OfType<Button>().SingleOrDefault(b => b.Visible && b.Text == label);
@@ -62,10 +66,10 @@ class SetupPreview {
     }
 
     static int Check(SetupWindow w, int i, string folder) {
-        string primary = i == 2 ? "Mở ứng dụng" : i == 1 ? "Tiếp tục cài đặt" : "Cài đặt ngay";
+        string primary = i == 3 ? "Cập nhật" : i == 2 ? "Mở ứng dụng" : i == 1 ? "Tiếp tục cài đặt" : "Cài đặt ngay";
         var next = Find(w, primary);
         var more = Find(w, "Cài đặt nâng cao");
-        if (next == null || more == null || Find(w, "Gỡ cài đặt") != null) return 1;
+        if (next == null || more == null || (Find(w, "Gỡ cài đặt") != null) != (i != 0)) return 1;
         var controls = Walk(w).Where(c => c.Visible).ToList();
         if (controls.OfType<ProgressBar>().Any() || Find(w, "Hủy") == null) return 2;
         if (i != 2) {
@@ -115,11 +119,11 @@ class SetupPreview {
             Capture(w, folder + "/progress.png");
             string copy = Copy(w);
             UserActions.resume.Set();
-            if (!bar.Visible || bar.Style == ProgressBarStyle.Marquee || bar.Value != 66 ||
-                !copy.Contains("66%") || !copy.Contains("00:01") || !copy.Contains("môi trường")) return 10;
+            if (!bar.Visible || bar.Style == ProgressBarStyle.Marquee || bar.Value != 63 ||
+                !copy.Contains("63%") || !copy.Contains("00:01") || !copy.Contains("môi trường")) return 10;
             Pump(350);
             if (error) {
-                if (Copy(w).Contains("100%") || !Copy(w).Contains("66%") || !w.Visible) return 11;
+                if (Copy(w).Contains("100%") || !Copy(w).Contains("63%") || !w.Visible) return 11;
             } else if (!Copy(w).Contains("100%") || bar.Value != 100) return 12;
             Console.WriteLine("Progress OK, error = " + error);
             return 0;
@@ -138,7 +142,7 @@ class SetupPreview {
             Find(w, "Cài đặt ngay").PerformClick();
             Pump(400);
             UserActions.decline = false;
-            return Copy(w).Contains("33%") && !consent.Checked && !Find(w,"Cài đặt ngay").Enabled ? 0 : 13;
+            return Copy(w).Contains("36%") && !consent.Checked && !Find(w,"Cài đặt ngay").Enabled ? 0 : 13;
         }
     }
 
@@ -151,7 +155,7 @@ class SetupPreview {
             int rc = TestProgress(args[0], error);
             if (rc != 0) { Console.WriteLine("FAIL " + rc); return rc; }
         }
-        for (int i = 0; i <= 2; i++) {
+        for (int i = 0; i <= 3; i++) {
             UserActions.state = i;
             using (var w = new SetupWindow(new WindowsUser())) {
                 w.StartPosition = FormStartPosition.Manual;
