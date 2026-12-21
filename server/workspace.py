@@ -21,14 +21,14 @@ def icon(name):
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{ICONS[name]}"/></svg>')
 
 
-def rail(active, *, device=None, report=None, policy=True, reports=True):
+def rail(active, *, device=None, policy=True, reports=True):
     home = "/ui/parent"
     suffix = "/" + escape(device, quote=True) if device else ""
     editor = f"{home}/devices{suffix}/policy" if device else home + "#profiles"
     links = (("overview", "Tổng quan", home + "#overview"),
              ("profiles", "Hồ sơ trẻ", home + "#profiles"),
              ("policy", "Chính sách", editor if policy else None),
-             ("reports", "Báo cáo", (report or home + "#reports" + suffix) if reports else None))
+             ("reports", "Báo cáo", home + "#reports" if reports else None))
     items = []
     for key, label, path in links:
         if path:

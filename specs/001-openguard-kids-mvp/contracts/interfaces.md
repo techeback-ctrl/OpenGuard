@@ -136,6 +136,12 @@ NT1, I-01, F5, T007/T018 và T009/T020, FR/AC-001 và 008. Mỗi lần mở Stat
 
 Giữ thông báo khi chưa có IPC, khi ẩn mẫu ghép nối, khi mở lại Góc của em và khi mất biểu tượng. Chỉ báo dịch vụ đã khởi động khi phản hồi hợp lệ cho biết máy đã ghép và Core đang chạy. Kiểm tra hiển thị trước và sau mỗi lần lấy mẫu theo trạng thái cửa sổ bên dưới. Giữ điều kiện về phiên, chính sách và ACL. Kích thước cửa sổ chưa chứng minh người dùng đã đọc thông báo.
 
+## Biểu đồ gia đình trên Dashboard
+
+T061/T069, T073/T080 · FR/AC-027, 043 · Q5-G/H. Web dùng `GET /parent/reports/{period}` cho cả gia đình, thêm `/{child_id}` khi chọn trẻ và `/{child_id}/{device_id}` khi chọn máy. Chỉ dùng HTTPS, không có chuỗi truy vấn, một phiên phụ huynh hợp lệ và một `X-CSRF-Token` khớp phiên Dashboard. Lỗi trả thông báo chung, không kèm số liệu từng phần. Kiểm tra quyền và lấy số liệu trong cùng giao dịch đọc.
+
+Kỳ `day` tính từ đầu ngày và `week` tính từ thứ Hai tới lúc lập báo cáo theo múi giờ hồ sơ (giờ Việt Nam). Tổng hợp các sự kiện hợp lệ qua bộ tính dùng chung trước khi xếp hạng 10 ứng dụng và tên miền. Mỗi trẻ có mốc xóa riêng. Phản hồi có các tổng, bảng xếp hạng, `days`, `period`, `timezone`, `server_time_utc` và `usage` gồm mã trẻ, mã thiết bị và mảng số giây theo thứ tự ngày cho máy có sự kiện trong kỳ. Tên hiển thị lấy từ danh sách máy của Dashboard. Không gửi sự kiện gốc, biên nhận xóa hoặc dữ liệu thiết bị khác khi lọc riêng một máy. Không ghi bộ nhớ đệm. Giữ phản hồi Agent và Child Dashboard hiện hành.
+
 ## Báo cáo riêng từng thiết bị trên Dashboard
 
 Q5-G/H, T072/T079, T073/T080, T074/T081 và T011/T022, FR/AC-005, 027, 028 và 041. Khi bật báo cáo, phụ huynh mở trang chỉ đọc `GET /ui/parent/{child_id}/devices/{device_id}/reports/{period}` từ thẻ máy. Giữ nguyên thiết bị khi chuyển `day` hoặc `week`, giữ nguyên kỳ khi trở về tất cả thiết bị của hồ sơ. Nêu rõ phạm vi bên cạnh số liệu. Tổng nhiều máy cộng thời gian ghi nhận ở mỗi máy, kể cả khi sử dụng đồng thời.

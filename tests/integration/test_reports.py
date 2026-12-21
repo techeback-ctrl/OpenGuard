@@ -19,7 +19,8 @@ def follow(browser, path):
     browser.wait("location.pathname==="+json.dumps(path)+" && document.readyState==='complete' "
                  "&& document.querySelector('#app-duration')")
     assert browser.value("document.documentElement.scrollWidth<=innerWidth+1")
-    assert browser.value("document.querySelector('a[aria-current=page]').pathname===location.pathname")
+    assert browser.value("document.querySelector('.intro a[aria-current=page]').pathname===location.pathname")
+    assert browser.value("document.querySelector('[data-work-link=reports]').getAttribute('href')==='/ui/parent#reports'")
 
 
 def verify_selected(browser, device):

@@ -122,7 +122,7 @@ function child(group, {card, area}) {
   text(link, name);
   text(group.querySelector(".avatar"), name.trim().split(/\s+/).slice(-2).map(w=>w[0]).join("").toUpperCase());
   copyLink(link, fullReport);
-  copyLink(report, fullReport);
+  copyLink(report, fullReport && "#reports/" + encodeURIComponent(card.dataset.dashboardChild));
   report.hidden = !fullReport || area === "policy";
   report.setAttribute("aria-label", "Báo cáo của " + name);
   const list = group.querySelector(".family-machines");

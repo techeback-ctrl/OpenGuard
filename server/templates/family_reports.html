@@ -1,0 +1,77 @@
+<section id="family-reports" aria-labelledby="workspace-title" hidden>
+  <div id="report-controls" hidden>
+    <label>Trẻ<select id="report-child"></select></label>
+    <label>Thiết bị<select id="report-device"></select></label>
+  </div>
+  <p id="report-status" class="muted" role="status"></p>
+  <div id="report-data" hidden>
+    <section class="panel report-stats" aria-label="Thống kê trong kỳ">
+      <div>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Dùng ứng dụng</span>
+        <strong data-stat="app_duration_sec"></strong>
+      </div>
+      <div>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18"/></svg>DNS được phép</span>
+        <strong data-stat="domain_query_count"></strong>
+      </div>
+      <div>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M9 9l6 6m0-6-6 6"/></svg>Chặn tên miền</span>
+        <strong data-stat="blocked_domain_count"></strong>
+      </div>
+      <div>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>Chặn ứng dụng</span>
+        <strong data-stat="blocked_app_count"></strong>
+      </div>
+    </section>
+    <div class="panel report-trend">
+      <section id="report-chart" aria-label="Biểu đồ sử dụng"></section>
+      <section id="report-breakdown">
+        <div class="workspace-row">
+          <h2 id="report-group-title"></h2>
+          <button type="button" class="secondary report-link" data-whole-week hidden>Cả tuần</button>
+        </div>
+        <p class="muted" id="report-focus" aria-live="polite"></p>
+        <div id="report-people"></div>
+      </section>
+    </div>
+    <div class="report-rankings">
+      <section class="panel" id="rank-app">
+        <div class="workspace-row">
+          <h2>Ứng dụng</h2>
+          <div class="report-tabs" role="group" aria-label="Lọc ứng dụng">
+            <button class="secondary" type="button" data-rank="app-allowed" aria-pressed="true">Đã dùng</button>
+            <button class="secondary" type="button" data-rank="app-blocked" aria-pressed="false">Bị chặn</button>
+          </div>
+        </div>
+        <ol aria-live="polite"></ol>
+        <button type="button" class="secondary report-link" data-more="app" hidden></button>
+      </section>
+      <section class="panel" id="rank-web">
+        <div class="workspace-row">
+          <h2>Tên miền</h2>
+          <div class="report-tabs" role="group" aria-label="Lọc tên miền">
+            <button class="secondary" type="button" data-rank="web-allowed" aria-pressed="false">Được phép</button>
+            <button class="secondary" type="button" data-rank="web-blocked" aria-pressed="true">Bị chặn</button>
+          </div>
+        </div>
+        <ol aria-live="polite"></ol>
+        <button type="button" class="secondary report-link" data-more="web" hidden></button>
+      </section>
+    </div>
+    <div id="report-links" hidden>
+      <a id="report-details">Báo cáo chi tiết</a>
+      <a id="report-requests" href="/ui/parent/requests">Yêu cầu gia đình</a>
+      <a id="report-history">Lịch sử thay đổi</a>
+      <a id="report-privacy">Quyền riêng tư</a>
+    </div>
+    <div class="report-notes">
+      <details>
+        <summary>Cách tính thời gian và truy vấn DNS</summary>
+        <p>Thời gian sử dụng được cộng trên từng thiết bị. Hai máy dùng cùng lúc 30 phút được tính tổng cộng 1 giờ. Từ 1 giờ trở lên, thời lượng hiển thị được làm tròn đến phút.</p>
+        <p>Ứng dụng có thể tự gửi truy vấn DNS khi chạy nền. Số truy vấn không cho biết số lượt mở trang hay thời gian xem.</p>
+        <p>Biểu đồ và thống kê chỉ tính dữ liệu đã đồng bộ. Bảng xếp hạng hiển thị tối đa 10 mục mỗi nhóm.</p>
+      </details>
+      <span id="report-stamp"></span>
+    </div>
+  </div>
+</section>

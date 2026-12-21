@@ -37,17 +37,27 @@ def web_rows(domains, blocked, seen):
             for name in sorted(names, key=lambda name: (-(domains.get(name, 0) + blocked.get(name, 0)), name))]
 
 
-def aggregate(records, days, zone, *, include_web=False):
+def record_usage(usage, days, event, day):
+    key = (event["child_id"], event["device_id"])
+    if key not in usage:
+        usage[key] = dict.fromkeys(days, 0)
+    if event["type"] == "app_stop":
+        usage[key][day] += event["duration_sec"]
+
+
+def aggregate(records, days, zone, *, include_web=False, include_usage=False):
     daily = {day: {"date": day, "app_duration_sec": 0, "domain_query_count": 0,
                    "blocked_count": 0} for day in days}
     apps, domains, blocked_apps, blocked_domains = [defaultdict(int) for _ in range(4)]
-    seen = {}
+    seen, usage = {}, {}
     count = 0
     for event in records:
         count += 1
         day = from_us(event["ts"], zone).date().isoformat()
         group = daily[day]
         kind, subject = event["type"], event["subject"]
+        if include_usage:
+            record_usage(usage, days, event, day)
         if include_web and kind in ("domain_query", "blocked_domain"):
             seen[subject] = max(seen.get(subject, 0), event["ts"])
         if kind == "app_stop":
@@ -68,4 +78,7 @@ def aggregate(records, days, zone, *, include_web=False):
             "blocked_domains": top(blocked_domains, "blocked_count")}
     if include_web:
         report["web_rows"] = web_rows(domains, blocked_domains, seen)
+    if include_usage:
+        report["usage"] = [{"child_id": child, "device_id": device, "seconds": list(values.values())}
+                           for (child, device), values in usage.items()]
     return report

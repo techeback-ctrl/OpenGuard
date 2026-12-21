@@ -165,6 +165,7 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     notifications = (ROOT/"templates"/"dashboard_notices.html").read_text(encoding="utf-8") if requests_enabled else ""
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         server_ms=model["server_time_utc"] // 1000,
+        trends=(ROOT/"templates"/"family_reports.html").read_text(encoding="utf-8") if reports else "",
         profile_form=profile_form(csrf) if profiles_enabled else "",
         notifications=notifications, requests_enabled="true" if requests_enabled else "false",
         rail=rail("overview", policy=policy_enabled, reports=reports),

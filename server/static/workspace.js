@@ -1,5 +1,6 @@
 import {ranges} from "/ui/dashboard-assets/week.js";
 import {showProfiles} from "/ui/dashboard-assets/profiles.js";
+import {clearTrends, showTrends} from "/ui/dashboard-assets/family_reports.js";
 import {clearFamily, clockText, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
 
 const root = document.getElementById("dashboard");
@@ -65,21 +66,21 @@ function links(card, device) {
     else link.removeAttribute("href");
   }
   if (rail("policy")) rail("policy").href = policy || "#policy";
-  if (rail("reports")) rail("reports").href = reports || "#reports";
+  if (rail("reports")) rail("reports").href = "#reports";
   byId("today-policy").hidden = !policy;
   for (const panel of all(root, "[data-report-box]")) panel.hidden = !reports;
   return {policy, reports};
 }
 
 function pageHeader(scope, area) {
-  const listing = area === "profiles";
+  const listing = area === "profiles", reporting = area === "reports";
   const date = new Date(Number(root.dataset.serverMs)).toLocaleDateString("vi-VN",
     {...vietnam, weekday: "long", day: "numeric", month: "numeric"});
   const titles = {profiles: "Hồ sơ trẻ", policy: "Chính sách", reports: "Báo cáo", overview: "Tổng quan gia đình"};
-  const subtitles = {policy: "Chọn máy để xem và chỉnh sửa chính sách.",
-    reports: "Xem báo cáo của trẻ hoặc từng máy."};
-  byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
-  byId("workspace-subtitle").textContent = subtitles[area] || date + " · giờ Việt Nam";
+  if (!reporting) {
+    byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
+    byId("workspace-subtitle").textContent = area === "policy" ? "Chọn máy để xem và chỉnh sửa chính sách." : date + " · giờ Việt Nam";
+  }
   byId("workspace-subtitle").hidden = listing;
   byId("profile-counts").hidden = !listing;
   byId("current-avatar").textContent = scope ? scope.name.split(/\s+/).slice(-2).map(s => s[0]).join("").toUpperCase() : "";
@@ -87,8 +88,10 @@ function pageHeader(scope, area) {
   byId("family-home").hidden = !!scope;
   byId("profile-list").hidden = !listing;
   byId("workspace-overview").hidden = !scope;
-  byId("family-overview").hidden = listing || !!scope;
-  if (byId("add-profile")) byId("add-profile").hidden = !listing && (!!scope || profiles().length > 0);
+  byId("family-overview").hidden = listing || reporting || !!scope;
+  byId("report-period").hidden = !reporting;
+  if (byId("family-reports")) byId("family-reports").hidden = !reporting;
+  if (byId("add-profile")) byId("add-profile").hidden = reporting || (!listing && (!!scope || profiles().length > 0));
   for (const item of all(root, "[data-work-link]")) item.removeAttribute("aria-current");
   rail(area)?.setAttribute("aria-current", "page");
 }
@@ -278,6 +281,7 @@ function show() {
   const {area, scope} = resolveView();
   const {card, device} = scope || {};
   const {policy, reports} = links(card, device);
+  if (area !== "reports") clearTrends();
   pageHeader(scope, area);
   const key = [area, card?.dataset.dashboardChild, device?.dataset.device, policy, reports].join("|");
   if (key !== current) {
@@ -288,6 +292,7 @@ function show() {
     current = key;
   }
   deviceDetails(device);
+  if (area === "reports") return showTrends(profiles(), read, controller.signal);
   if (!scope && area !== "profiles") drawFamily(profiles(), area, requestsEnabled);
   drawBalances();
   if (area === "profiles") return showProfiles(profiles());
@@ -324,10 +329,12 @@ window.addEventListener("hashchange", () => {
 root.addEventListener("dashboard-suspended", () => {
   controller?.abort();
   selectedBalance = null;
+  clearTrends();
   clearFamily();
   clearTimeout(expiry);
 });
 root.addEventListener("dashboard-ready", show);
+root.addEventListener("report-period-change", show);
 root.addEventListener("dashboard-tick", drawBalances);
 root.addEventListener("dashboard-updated", () => {
   // A refresh of the same heartbeat must never rewind the countdown.

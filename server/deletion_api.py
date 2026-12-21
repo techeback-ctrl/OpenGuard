@@ -5,7 +5,7 @@ from starlette.concurrency import run_in_threadpool
 from server.device_api import bearer, read_object
 from server.enrollment_api import reply
 from server.report_details import ReportDetails
-from server.report_api import register_report_details
+from server.report_api import register_parent_trends, register_report_details
 from server.report_ui import register_report_ui
 
 
@@ -45,6 +45,7 @@ def register_deletions(app, deletions, reports):
     register_reports(app, reports)
     details = ReportDetails(reports.events)
     register_report_details(app, details)
+    register_parent_trends(app, reports.events, deletions.enrollment)
     register_report_ui(app, details, deletions)
 
 

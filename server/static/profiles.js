@@ -34,7 +34,7 @@ function updateMachine(row, now) {
   text(row.querySelector("[data-short-seen]"), seen ? "Lần cuối " + date + time.format(seen) : "Chưa có tín hiệu");
 }
 
-function distinguish(card, cards) {
+export function distinguish(card, cards) {
   const same = cards.filter(other => nameOf(other) === nameOf(card) && other !== card);
   if (!same.length) return "";
   const id = card.dataset.dashboardChild;

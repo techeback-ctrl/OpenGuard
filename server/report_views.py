@@ -179,7 +179,7 @@ def report_page(data, *, parent, csrf=None, requests_enabled=False, audit_enable
     total = data["device_id"] is None
     path = base + "/" + data["period"]
     remaining = data["remaining_seconds"]
-    values = {"rail": rail("reports", device=data["device_id"], report=path, policy=audit_enabled) if parent else "",
+    values = {"rail": rail("reports", device=data["device_id"], policy=audit_enabled) if parent else "",
               "workspace_class": "parent-workspace report-page" if parent else "",
               "request_link": related_links(data, parent, requests_enabled, audit_enabled),
               "home": "/ui/parent" if parent else esc(path), "role": "Phụ huynh" if parent else "Góc của em",

@@ -45,8 +45,6 @@ import {polling, readHtml, updateAudit, updateReport, updateRequests} from "/ui/
       else link.removeAttribute("aria-current");
     }
     panel.setAttribute("aria-label", tabs.get(tab).textContent);
-    const reportLink = document.querySelector('[data-work-link="reports"]');
-    if (reportLink) reportLink.href = location.pathname;
     const allDevices = scope.querySelector(".all-devices");
     if (allDevices) allDevices.setAttribute("href", allDevices.pathname.replace(/\/(day|week)$/, "/" + period()));
     const labels = {requests: "Yêu cầu trên các thiết bị phụ huynh quản lý", audit: "Lịch sử của hồ sơ"};
