@@ -21,6 +21,7 @@ include = ["agent", "agent.*", "server", "server.*", "shared", "shared.*", "fixt
 namespaces = false
 
 [tool.setuptools.package-data]
+"agent.tray" = ["art/clock.png", "art/calendar.png", "art/shield.png"]
 server = ["templates/*.html", "static/*.css", "static/*.js"]
 fixtures = ["domain_categories.csv"]
 

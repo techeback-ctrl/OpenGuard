@@ -51,7 +51,8 @@ def check_removal(info):
 def valid_member(name):
     if not isinstance(name, str):
         return False
-    if name in (LOCK, CATALOG, GUIDE):
+    if name in (LOCK, CATALOG, GUIDE, "agent/tray/art/clock.png", "agent/tray/art/calendar.png",
+                "agent/tray/art/shield.png"):
         return True
     if not (re.fullmatch(r"(?:agent|shared)/(?:\w+/)*\w+\.py", name, re.ASCII)
             or re.fullmatch(r"wheels/[A-Za-z0-9_.+-]+\.whl", name)):

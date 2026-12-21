@@ -11,6 +11,9 @@ from pathlib import Path
 LAB_LOCK = "requirements/agent-lab-windows-amd64-cp313.lock"
 FIXED = (
     LAB_LOCK,
+    "agent/tray/art/clock.png",
+    "agent/tray/art/calendar.png",
+    "agent/tray/art/shield.png",
     "fixtures/domain_categories.csv",
     "docs/windows-agent-handover.md",
     "docs/evidence/t002-network-transport/agent/runtime/requirements.lock",
