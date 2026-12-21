@@ -31,6 +31,9 @@ REASONS={"manual":"Phụ huynh đã đặt khóa thủ công.",
 
 
 def status_text(model):
+    if model.get("reason") == "waiting_for_repair" and model["state"] == "unpaired":
+        return ("Kết nối cũ không còn hiệu lực.", "Hãy tạo mã mới trên trang Phụ huynh.",
+                "Dữ liệu của lần ghép trước sẽ không chuyển sang thiết bị mới.")
     if model["runtime"] == "waiting" and model["state"] == "unpaired":
         status = "Dịch vụ đang chờ ghép nối."
         if model.get("dns_routed"):
@@ -94,6 +97,8 @@ class StartupNotice:
 def wizard_title(model):
     if not valid_status(model) or model["runtime"] == "unavailable":
         return "Chưa nhận được trạng thái dịch vụ"
+    if model["runtime"] == "waiting" and model["reason"] == "waiting_for_repair":
+        return "Ghép nối lại thiết bị"
     if model["state"] == "reauthorize":
         return "Cần xác thực lại thiết bị"
     if model["paired"] and model["runtime"] == "running" and model["state"] in ("connected", "offline"):

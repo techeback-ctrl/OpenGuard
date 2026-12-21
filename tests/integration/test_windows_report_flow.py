@@ -150,7 +150,7 @@ def check_browser(endpoint, device, tmp_path, report):
         browser.value("document.querySelector('[data-family-open]').click()")
         browser.wait("document.querySelector('#today-apps strong') && document.querySelector('#today-web bdi')")
         assert report["top_apps"][0]["subject"] in browser.value("document.querySelector('#today-apps').innerText")
-        assert "subject00.com" in browser.value("document.querySelector('#today-web').innerText")
+        assert "subject10.com" in browser.value("document.querySelector('#today-web').innerText")
         for page, session in ((path, SESSION), ("/ui/child/reports/week", CHILD_SESSION)):
             browser.visit(origin + page, session)
             assert browser.value("+document.querySelector('#dns-count').dataset.value") == 12

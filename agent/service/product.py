@@ -71,6 +71,8 @@ class ProductRuntime:
         self.root=private_directory(state, create=first_use)
         vault=CredentialVault(self.root/"credentials",transport,initialize=first_use,
                               runtime_exists=self._runtime_exists)
+        self._runtime_exists = vault.runtime_exists
+        self.repairing = False
         self.credentials=Credentials(self.transport,vault,before_pair=self._check_configuration)
         self.pipe,self.identity=pipe,identity
         self.signing_key = ProvisionedPolicyKey(self.credentials) if provision_policy_key else signing_key
@@ -186,6 +188,8 @@ class ProductRuntime:
                          policy_version=quota.applied_version() if heartbeat=="online" and view["mode"]!="safe_stop" else None)
         else:
             model["reason"]="waiting_for_pairing" if self.phase=="waiting" else "runtime_unavailable"
+        if self.phase == "waiting" and getattr(self, "repairing", False) and not model["paired"]:
+            model["reason"] = "waiting_for_repair"
         self.update_dns_status(model)
         return model
 
@@ -212,6 +216,53 @@ class ProductRuntime:
         self.phase="running"
         return self.runtime.run(stop,self.agent_ready)
 
+    def _session(self, stop):
+        # A revoked session must end without stopping the SCM service or the setup pipe.
+        local = threading.Event()
+        rejected = threading.Event()
+
+        def watch():
+            while not local.wait(.1):
+                if stop.is_set():
+                    local.set()
+                elif self.agent_ready.is_set() and self.credentials.state == "reauthorize":
+                    rejected.set()
+                    local.set()
+
+        watcher = threading.Thread(target=watch, name="ogk-session-stop")
+        watcher.start()
+        try:
+            result = self._run_agent(local)
+        finally:
+            local.set()
+            watcher.join()
+        if stop.is_set() or not rejected.is_set():
+            return result
+        self.agent_ready.clear()
+        self.runtime = None
+        if self.windows_dns is not None:
+            with self.windows_dns.proxy.lock:
+                self.windows_dns.proxy.cache.clear()
+                self.windows_dns.proxy.web_signal.clear()
+        self.credentials = self.credentials.pairing_after_rejection()
+        self.signing_key = ProvisionedPolicyKey(self.credentials)
+        self._runtime_exists = False
+        self.repairing = True
+        self.phase = "waiting"
+        return "wait_for_pairing"
+
+    def _sessions(self, stop):
+        while not stop.is_set():
+            if self.credentials.scope() is None:
+                stop.wait(.2)
+                continue
+            if not isinstance(self.signing_key, ProvisionedPolicyKey):
+                return self._run_agent(stop)
+            result = self._session(stop)
+            if result != "wait_for_pairing":
+                return result
+        return "stopped"
+
     def run(self,stop,ready):
         pipe_ready=threading.Event()
         errors=[]
@@ -232,11 +283,7 @@ class ProductRuntime:
                 raise RuntimeError("setup pipe unavailable")
             dns_worker = self.start_windows_dns(stop)
             ready.set()
-            while not stop.is_set() and self.credentials.scope() is None:
-                stop.wait(0.2)
-            if not stop.is_set():
-                return self._run_agent(stop)
-            return "stopped"
+            return self._sessions(stop)
         except Exception:
             self.phase="failed"
             raise

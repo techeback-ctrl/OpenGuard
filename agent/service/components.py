@@ -54,11 +54,12 @@ def build_agent(state,scope,transport,credentials,pipe,identity,signing_key,doma
             or scope is None or scope != credentials.scope()):
         raise ValueError("paired runtime binding required")
     signing_key = scoped_key(transport, credentials, scope, signing_key)
-    initialize = not (state/"runtime").exists()
+    directory = state / getattr(credentials.vault, "runtime_name", "runtime")
+    initialize = not directory.exists()
     if require_existing and initialize:
         raise ValueError("existing runtime missing")
     credentials.vault.authorize_runtime(credentials.record, initialize=initialize)
-    root=private_directory(state/"runtime", create=initialize)
+    root=private_directory(directory, create=initialize)
     path=root/"outbox.db"
     if not initialize:
         if not path.is_file():

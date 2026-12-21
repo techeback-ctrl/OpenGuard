@@ -1,5 +1,6 @@
 """Core-owned Windows credential vault: DPAPI key, private ACL, encrypted SQLite."""
 import secrets
+import re
 from contextlib import closing
 
 from agent.storage.acl import current_sid,private_directory,verify_private
@@ -16,12 +17,15 @@ PREFIX=b"OGK-CREDENTIAL-VAULT-V1\0"
 def checked_binding(value):
     required = {"fingerprint", "record"}
     if (not isinstance(value, dict) or not required <= value.keys()
-            or not value.keys() <= required | {"binding_status", "policy_key"}
+            or not value.keys() <= required | {"binding_status", "policy_key", "runtime_slot"}
             or not valid_hash(value["fingerprint"])):
         raise ValueError("invalid credential state")
     record = value["record"]
     if record is not None and not valid_record(record):
         raise ValueError("invalid credential state")
+    if "runtime_slot" in value and (not record or not isinstance(value["runtime_slot"], str)
+            or not re.fullmatch("[a-f0-9]{24}", value["runtime_slot"])):
+        raise ValueError("invalid runtime directory")
     if "policy_key" in value and "binding_status" not in value:
         raise ValueError("invalid protected policy key binding")
     # An old paired vault cannot prove it has never used its runtime.
@@ -56,6 +60,12 @@ class CredentialVault:
                 empty = {"fingerprint": secrets.token_hex(32), "record": None, "binding_status": "unpaired"}
                 db.execute("INSERT INTO credential_state VALUES (1,?)", (seal_json(empty,self.key,self.aad),))
             state=self._state(db)
+            self.runtime_name = "runtime"
+            if "runtime_slot" in state:
+                from agent.sync.lab_config import existing_directory
+                self.runtime_name = "runtime-" + state["runtime_slot"]
+                runtime_exists = existing_directory(self.root.parent / self.runtime_name)
+            self.runtime_exists = runtime_exists
             if runtime_exists is not None and runtime_exists != (state["binding_status"] == "claimed"):
                 raise ValueError("inconsistent runtime storage")
             self.fingerprint=state["fingerprint"]
@@ -158,3 +168,18 @@ class CredentialVault:
                 raise ValueError("credential binding changed")
             current["record"]=value
             self._commit(db, current)
+
+    def replace_revoked(self, previous, value):
+        """Switch the sealed binding atomically. Never reopen a previous outbox."""
+        from agent.sync.lab_config import existing_directory
+        if not valid_record(previous) or not valid_record(value) or previous["device_id"] == value["device_id"]:
+            raise ValueError("new device required")
+        slot = secrets.token_hex(12)
+        name = "runtime-" + slot
+        with closing(self._connect()) as db:
+            self._writer(db, previous)
+            if existing_directory(self.root.parent / name):
+                raise ValueError("runtime directory already exists")
+            self._commit(db, {"fingerprint": self.fingerprint, "record": value,
+                              "binding_status": "pending", "runtime_slot": slot})
+        self.runtime_name, self.runtime_exists = name, False

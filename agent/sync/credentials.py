@@ -70,6 +70,7 @@ class Credentials:
         self.transport,self.vault,self.clock=transport,vault,clock
         self._before_pair=before_pair
         self.lock=RLock()
+        self._retired = None
         self.record=vault.read()
         if self.record is not None and not valid_record(self.record):
             raise ValueError("invalid protected credential record")
@@ -77,6 +78,18 @@ class Credentials:
         self._interrupted = self._on_loss = None
         self.due,self.retry,self.last_tick=0,0,None
         self.state="unpaired" if self.record is None else "paired"
+
+    def pairing_after_rejection(self):
+        """Called only after the old runtime has fully stopped."""
+        with self.lock:
+            if self.state != "reauthorize" or self.token or not self.record:
+                raise ValueError("rejected binding required")
+            waiting = Credentials(self.transport, self.vault, self.clock, before_pair=self._before_pair)
+            if waiting.record != self.record:
+                raise ValueError("credential writer conflict")
+            waiting._retired, waiting.record = self.record, None
+            waiting.state = "unpaired"
+            return waiting
 
     def status(self):
         with self.lock:
@@ -138,7 +151,11 @@ class Credentials:
             return self._fail("untrusted",started)
         try:
             record=reply_record(value,old)
-            self.vault.save(old,record)
+            if self._retired is not None:
+                self.vault.replace_revoked(self._retired, record)
+                self._retired = None
+            else:
+                self.vault.save(old,record)
             self.record=record
             self.token=value["access_token"]
             self._interrupted = None

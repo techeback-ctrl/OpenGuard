@@ -1482,3 +1482,7 @@ While scoped collection is eligible, a live DNS Client 3011 filter on Dnscache m
 ### Chính sách chung và riêng · 2026-12-21
 
 Server lưu policy_layer trong SQLite theo parent_id và phạm vi gia đình hoặc child_id. Mỗi phạm vi chỉ giữ phiên bản cấu hình hiện tại. Nội dung chính sách chung hoặc phần khác biệt của trẻ được mã hóa AES-256-GCM bằng khóa lưu chính sách, ràng buộc phiên bản, chủ sở hữu và phạm vi qua AAD. Xóa hồ sơ sẽ xóa thiết lập riêng tương ứng, xóa tài khoản sẽ xóa các thiết lập thuộc tài khoản qua khóa ngoại. Không thay đổi dữ liệu ActivityEvent, lịch sử sử dụng, thời hạn lưu hay phạm vi báo cáo. Agent chỉ nhận chính sách đã tổng hợp và ký cho thiết bị của mình.
+
+### Ghép lại sau thu hồi trên Windows
+
+Khi máy chủ từ chối xác thực và người dùng đồng ý ghép mới, Core lưu định danh thư mục ngẫu nhiên trong kho xác thực mã hóa cục bộ. Thiết bị mới dùng khóa chính sách và kho hoạt động riêng. Core không chuyển hàng đợi hay lịch sử cũ sang hồ sơ mới. Vùng cũ vẫn được bảo vệ và chịu thời hạn lưu hiện hành. Việc dọn vùng đã tách còn cần xác minh.

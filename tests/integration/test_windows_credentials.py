@@ -63,3 +63,30 @@ def test_device_policy_key_is_protected_and_survives_native_refresh(lab, endpoin
                 assert key not in raw and key.hex().encode() not in raw
         with pytest.raises(ValueError, match="replacement"):
             reopened.save_policy_key(manager.record, b"z"*32)
+
+
+def test_new_binding_isolated_before_first_runtime(lab, endpoint, tmp_path):
+    import uuid
+
+    root = tmp_path/"protected-repair"
+    transport = wire(endpoint, tmp_path)
+    with own_created_objects():
+        vault = CredentialVault(root, transport, initialize=True)
+        manager = Credentials(transport, vault)
+        _, code = issue(lab, endpoint)
+        assert manager.pair(code["pairing_code"], True)["paired"]
+        old = vault.read()
+        with pytest.raises(ValueError, match="rejected binding"):
+            manager.pairing_after_rejection()
+        vault.save_policy_key(old, b"x"*32)
+        vault.authorize_runtime(old, initialize=True)
+        with pytest.raises(ValueError, match="new device"):
+            vault.replace_revoked(old, old)
+        new = dict(old, device_id=str(uuid.uuid4()))
+        vault.replace_revoked(old, new)
+        with pytest.raises(ValueError):
+            vault.replace_revoked(old, new)
+        reopened = CredentialVault(root, transport, runtime_exists=True)
+        assert reopened.read() == new and not reopened.runtime_exists
+        assert reopened.runtime_name == vault.runtime_name != "runtime"
+        assert reopened.policy_key(new) is None

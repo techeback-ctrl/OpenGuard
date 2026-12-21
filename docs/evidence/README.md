@@ -815,3 +815,10 @@ SHA256 bc0dbc5f3a7ca7af0025475ff6ff9bc705c721b932c3dd9d8f4cb8ae5ba89c3b,
 updated the lab, Service and Tray restarted. Owner confirmed device revoked or
 removed. Reauthorization required before actual Edge attribution can be assessed.
 Synthetic passes do not establish native attribution, T086 or independent acceptance.
+
+## Ghép lại sau khi máy chủ từ chối phiên · 2026-12-21
+
+T010/T021, T015/T026 · FR/AC-009, 039 · Windows, nền d33cad7. Owner duyệt ghép mới, tách dữ liệu cũ.
+RED test_repair_binding chờ quá hạn khi thu hồi. GREEN chạy pytest -q với OGK_WINDOWS_LAB=1 trên tests/integration/test_windows_credentials.py tests/integration/test_repair_binding.py tests/integration/test_product_lan.py tests/integration/test_agent_credentials.py tests/unit/test_setup_ipc.py tests/unit/test_setup_wizard.py tests/unit/test_domain_update.py. 57 passed, 82.14s.
+TLS loopback, vòng đời worker và pipe mô phỏng, mã sai và thiếu đồng ý không thay kho, thiết bị mới có hàng đợi riêng, mở lại đúng phiên. DPAPI và ACL thật với dữ liệu thử. Tk SetupPanel thử trạng thái chờ, giữ mã qua refresh và khóa nút trước đồng ý. Cập nhật kỳ vọng trang chủ trong test_windows_report_flow theo 5 miền mới nhất, chưa chạy lại bài foreground.
+Chưa nghiệm thu SCM trực tiếp, dọn dữ liệu đã tách hoặc review độc lập. Không triển khai Server.
