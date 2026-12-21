@@ -1,5 +1,7 @@
 # Evidence ledger — OpenGuard Kids
 
+**21/12/2026 · T010/T021, T014/T025, T086 · FR/AC-009, 038.** [Cập nhật tên miền](domain-update.md).
+
 **21/12/2026 · T054/T062 · FR-003/AC-003.** [Duyệt ứng dụng trực tiếp từ yêu cầu của trẻ](app-appeal-direct.md). Giữ nguyên trạng thái nghiệm thu.
 
 ## 2026-12-21 · P3/P4 · Thông báo khi chặn ứng dụng Windows

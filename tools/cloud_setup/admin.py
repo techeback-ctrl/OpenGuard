@@ -22,9 +22,14 @@ def configuration(sid, session, service, host, pin):
 
 
 def require_binding(config, service, sid, session, host, pin, action):
+    from agent.service.domain_update import PUBLIC, RAILWAY
+
+    stored = config["host"], config["pin"]
+    target = host, pin
+    migrating = stored == RAILWAY and target == PUBLIC
     if (action not in ("start", "stop", "remove") or config["service_name"] != service
             or config["identity"][0] != sid or config["cloud"] is not True
-            or config["host"] != host or config["port"] != 443 or config["pin"] != pin
+            or config["port"] != 443 or (stored != target and not migrating)
             or (action == "start" and config["identity"][1] != session)):
         raise ValueError("Core binding changed")
 
