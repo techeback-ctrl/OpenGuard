@@ -1,5 +1,26 @@
 # Parent Dashboard integration — implementation receipt
 
+<a id="parent-navigation"></a>
+
+## 21/12/2026 · Menu phụ huynh bốn mục
+
+P4 · T054/T062 (FR/AC-003), T061/T069 (FR/AC-043). Nhánh `codex/child-profile-list` sau `6afb39772e06719a1c227e363f19511bdb3bc213`. [Mã và kiểm thử f85c6e7](https://github.com/techeback-ctrl/OpenGuard/commit/f85c6e7dee36e53aa0d774ce02a48044a1ebc0d1).
+
+- Bỏ mục Yêu cầu và số chưa đọc bên cạnh khỏi menu chung. Trên điện thoại, các mục còn lại chia đều một hàng. Trang yêu cầu vẫn mở được từ Tổng quan, chi tiết máy, chuông và báo cáo. Số yêu cầu chờ duyệt độc lập với số thông báo chưa đọc.
+- Web lấy trạng thái bật tính năng từ máy chủ qua `data-requests-enabled`. Trước đó, việc tải yêu cầu phụ thuộc vào liên kết trong menu. Khi máy chủ tắt tính năng, Tổng quan và chi tiết máy vẫn ẩn phần yêu cầu và không gọi API tương ứng. Không thay đổi xử lý yêu cầu, xác thực hay quyền.
+- Chạy từ 18 giờ 49 đến 18 giờ 54 UTC+7 trong cùng môi trường HTTPS cục bộ với [đợt kiểm tra Hồ sơ trẻ](#child-profile-list), dùng dữ liệu tổng hợp. [Kiểm tra giao diện và điều hướng](../../../tests/integration/test_family_overview.py) cùng [kiểm tra trang phụ huynh và trẻ](../../../tests/integration/test_appeal_picker.py) phát hiện hai trang còn mục thứ năm. Ca đối chứng ban đầu chờ bảng web khi dữ liệu trống, đã sửa để chờ lịch của thiết bị. RED có 2 lỗi đúng phạm vi và 1 ca đối chứng đạt. GREEN đạt 3/3 trong 3,33 giây.
+- Chạy lại lệnh ở biên bản Hồ sơ trẻ sau khi thêm 2 ca. API và tích hợp kể cả ghép nối đạt 181 ca trong 84,89 giây. Nhóm web đạt 62 ca trong 171,32 giây, bỏ qua 1 ca cần phòng lab Windows tương tác. Tổng cộng **243 đạt, 1 bỏ qua**. Cú pháp JavaScript, giới hạn 500/40 và `git diff --check` đạt.
+- Hai phép kiểm tra bổ sung bằng script tạm đều đạt. Kiểm tra bố cục ở 8 độ rộng từ 320 đến 1.366 px trong 5,23 giây. Kiểm tra HTTP 200, bốn mục điều hướng, mục đang chọn và loại bỏ số đếm cũ trong 0,82 giây trên 7 trang gồm Dashboard, yêu cầu, chính sách, lịch sử chính sách, điều khiển, báo cáo trẻ và báo cáo thiết bị.
+
+| Tóm tắt pytest | SHA-256 |
+|---|---|
+| API và tích hợp | `757a4e30db7cab850ca838f4a7312fe0448836f3b97c6860f6375f41fd8fbfc5` |
+| Web | `f2635797319cc0e133425d66653492c3459aa3c01879cf9569d4f56bcb36a391` |
+| Bố cục | `bdbf5559238fb03688581eb47693d12c5e76839ad429565d191362fc23286a01` |
+| Điều hướng 7 trang | `f110ea65f6d33cdc6322b155f056abd01a7abd63e18b0f61e05569402024ad9d` |
+
+Phạm vi chỉ gồm merge vào `main`. Không chạy CI hoặc triển khai Railway. Giữ nguyên các điều kiện nghiệm thu Windows và đánh giá độc lập.
+
 <a id="child-profile-list"></a>
 
 ## 21/12/2026 · Quản lý máy theo từng hồ sơ trẻ
