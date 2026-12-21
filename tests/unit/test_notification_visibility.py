@@ -322,7 +322,8 @@ def test_status_explains_window_fallback_after_tray_loss(desktop):
     status.dashboard.reap.return_value = None
     status.icon = ui.NotificationIcon()
     status.tick()
-    assert "thanh tác vụ" in status.icon_notice.configure.call_args.kwargs["text"]
+    assert status.icon.ready
+    assert status.icon_notice.configure.call_args.kwargs["text"] == ""
     desktop.result = -1
     status.tick()
     assert "thu nhỏ" in status.icon_notice.configure.call_args.kwargs["text"]

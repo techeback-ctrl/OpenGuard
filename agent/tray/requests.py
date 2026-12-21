@@ -14,6 +14,15 @@ EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã x
 HINT = "Chỉ nhập tên miền đăng ký (vd. example.com.vn), không nhập URL hoặc nội dung riêng tư."
 REFRESH_MS=15000
 
+RESULTS = {
+    "accepted": "Đã gửi cho bố mẹ. Em có thể xem phản hồi trong Góc của em.",
+    "pending": "Bố mẹ đã nhận được yêu cầu này.",
+    "busy": "Có yêu cầu chưa xác nhận. Em hãy kiểm tra trong Góc của em.",
+    "offline": "Chưa kết nối được. Em có thể gửi lại trong Góc của em.",
+    "uncertain": "Chưa xác nhận được. Em hãy kiểm tra trong Góc của em.",
+    "rejected": "Chưa gửi được yêu cầu. Em hãy kiểm tra trong Góc của em.",
+}
+
 
 def title(row):
     return "Xin thêm 15 phút" if row["kind"] == "extra_time" else "Báo chặn nhầm: " + row["subject"]
