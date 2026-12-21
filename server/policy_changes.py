@@ -17,6 +17,21 @@ def schedule_ranges(bits):
                      for run in re.finditer("1+", bits)) or "Giới hạn cả ngày"
 
 
+def inheritance_changes(inherit, base, current):
+    """A change of source must be reviewable even if the effective value is identical."""
+    labels = {"weekday_sec": "Hạn mức ngày thường", "weekend_sec": "Hạn mức cuối tuần"}
+    names = {r["sha256"]: r["name"] for policy in (current, base) for r in policy["app_rules"]}
+    items = [labels[k] for k in inherit.get("quota", [])]
+    slots = set(inherit.get("slots", []))
+    for i, day in enumerate(DAYS):
+        bits = "".join("1" if str(i*48 + slot) in slots else "0" for slot in range(48))
+        if "1" in bits:
+            items.append(day + " · " + schedule_ranges(bits))
+    items.extend("Tên miền · " + key for key in inherit.get("domain_rules", []))
+    items.extend("Ứng dụng · " + names.get(key, "Quy tắc đã bỏ") for key in inherit.get("app_rules", []))
+    return [(label, "Thiết lập riêng", "Theo gia đình") for label in items]
+
+
 def rule_values(rules, kind):
     groups = defaultdict(list)
     for rule in rules:

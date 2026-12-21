@@ -1,5 +1,13 @@
 # OpenGuard Kids
 
+### Chỉnh chính sách chung và riêng
+
+Trong [Chính sách](https://openguardkids.eback.vn/ui/parent/policies/family), chọn **Chính sách chung** để sửa cho gia đình, hoặc chọn hồ sơ ở **Chính sách riêng theo trẻ**. Kiểm tra nhãn **Đang chỉnh** trước khi sửa. Chọn máy trong **Đồng bộ thiết bị** chỉ để xem tình trạng áp dụng và lấy ứng dụng từ máy đó.
+
+**Theo gia đình** nghĩa là mục sẽ cập nhật khi chính sách chung thay đổi. **Thiết lập riêng** nghĩa là mục đang có quy tắc của trẻ. Nhấn **Khôi phục** cạnh hạn mức, ứng dụng hoặc tên miền để dùng lại quy tắc chung cho riêng mục này. Trong **Lịch tuần**, chọn ngày và khoảng giờ rồi nhấn **Khôi phục khung giờ** hoặc **Khôi phục cả ngày**. Mỗi ô tương ứng 30 phút.
+
+Thay đổi chỉ áp dụng sau khi chọn **Xem thay đổi**, kiểm tra hồ sơ và xác nhận **Xuất bản chính sách**. Nếu chưa có chính sách chung, hãy xuất bản chính sách chung trước khi dùng chức năng khôi phục.
+
 ### Báo cáo gia đình
 
 Mở [Báo cáo](https://openguardkids.eback.vn/ui/parent#reports) để xem thời gian dùng ứng dụng, số truy vấn DNS được phép, số lần chặn tên miền và số lần chặn ứng dụng của cả gia đình. Chế độ **Tuần này** bắt đầu từ thứ Hai theo giờ Việt Nam. Chọn một cột để xem thời gian của từng trẻ trong ngày đó. Bốn số tổng và bảng xếp hạng vẫn tính cho cả kỳ.

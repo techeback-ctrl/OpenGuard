@@ -1,5 +1,9 @@
 # OpenGuard Kids — Decision & approval log
 
+### 21/12/2026 · Từng mục ở hồ sơ trẻ có thể dùng lại chính sách gia đình
+
+Chủ dự án yêu cầu tách rõ hai khu vực trên trang Chính sách, ghi nguồn và cho phép khôi phục từng mục. Phụ huynh xem lại phạm vi và xác nhận trước khi xuất bản. Chấp thuận đưa bản thay đổi vào `main` và triển khai lên `openguardkids.eback.vn`. Giữ bước kiểm tra phiên bản và cơ chế phân phối chính sách đến từng máy.
+
 ### 21/12/2026 · Xu hướng sử dụng theo ngày và báo cáo riêng của trẻ
 
 Chủ dự án chọn phương án 1. Báo cáo mặc định tổng hợp cả gia đình, có biểu đồ thời gian theo ngày và thống kê ứng dụng, DNS, lượt chặn. Chọn trẻ để mở báo cáo riêng, sau đó có thể lọc từng thiết bị. Giữ bốn mục trên menu chính và cách cộng thời gian theo máy của Q5.
