@@ -41,6 +41,8 @@ def dashboard(lab, endpoint, tmp_path, binary):
         browser.mobile()
         submit_login(browser, f"https://localhost:{endpoint[0]}")
         await_dashboard(browser)
+        browser.value("document.querySelector('[data-work-link=profiles]').click()")
+        browser.wait("document.querySelector('#profile-list').offsetHeight")
         yield browser, cookies, first, second
 
 

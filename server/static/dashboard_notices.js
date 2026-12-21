@@ -84,7 +84,10 @@ class RequestNotices {
     this.setCount(data.unread_count);
     if (!this.bell.open) return;
     const scroll = this.list.scrollTop;
-    this.list.replaceChildren(...data.items.map(item => itemRow(item, this.root)));
+    const items = data.items.map(item => itemRow(item, this.root));
+    if (items.length !== this.list.children.length || items.some((item,i) => !item.isEqualNode(this.list.children[i]))) {
+      this.list.replaceChildren(...items);
+    }
     this.list.scrollTop = scroll;
     this.message(data.items.length ? "" : "Chưa có yêu cầu của trẻ.");
   }

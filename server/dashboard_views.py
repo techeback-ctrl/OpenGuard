@@ -77,11 +77,12 @@ def device_row(device,policy_enabled,commands_enabled,csrf=None,report_child=Non
     if status == "revoked":
         revoke = '<p class="muted">Máy chủ đã thu hồi quyền. Trạng thái này chưa xác nhận máy đã dừng hoặc xóa dữ liệu.</p>'
     unnamed = " data-unnamed" if device.get("unnamed") else ""
+    seen = "" if device["last_seen"] is None else device["last_seen"] // 1000
     return (f'<article class="device" data-device="{ident}"{unnamed}><div class="workspace-row device-top">'
             f'<div data-device-title>{device_title(device, ident)}</div>'
             f'<span class="status {esc(status)}" data-device-presence>{PRESENCE[status]}</span></div>'
             f'<p>Chính sách đã xuất bản: <b data-device-version>{device["published_version"]}</b></p>'
-            f'<p class="muted" data-device-seen>{esc(last_seen(device["last_seen"]))}</p>'
+            f'<p class="muted" data-device-seen data-last-seen="{seen}">{esc(last_seen(device["last_seen"]))}</p>'
             f'{balance_row(device)}'
             '<div data-device-actions>'+report+policy+remote+revoke+'</div></article>')
 
@@ -123,7 +124,7 @@ def child_card(child,reports,policy_enabled,commands_enabled,audit_enabled=False
     return (f'<section class="panel" data-dashboard-child="{ident}">'
             f'<div class="workspace-row"><div>{title}</div><span class="status" data-selected hidden>Đang xem</span></div>'
             f'{edit}<div class="toolbar"><button type="button" data-pair-child="{ident}" disabled>＋ Thêm thiết bị</button>'
-            f'<button class="secondary" type="button" data-open-child>Mở tổng quan</button>'
+            f'<button class="secondary" type="button" data-open-child>Xem chi tiết</button>'
             f'{report}</div>{devices}</section>')
 
 

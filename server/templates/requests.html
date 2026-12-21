@@ -7,7 +7,7 @@ $workspace_css
 <main><nav><a href="$home">Quay về trang chính</a></nav><p class="eyebrow">YÊU CẦU &amp; PHẢN HỒI</p><h1>$title</h1>
 <p>Chỉ gửi tên ứng dụng hoặc tên miền đăng ký, không gửi đường dẫn, nội dung riêng tư hay tệp đính kèm.</p>
 <div data-report-view>
-<p id="request-notice" role="status">$message</p><p class="muted">Dữ liệu máy chủ tại $updated · <a href="$route">Cập nhật phản hồi</a></p>
-<div id="request-content">$forms
+<p id="request-notice" role="status">$message</p><p class="muted">Dữ liệu máy chủ tại <span id="request-updated">$updated</span> · <a id="request-refresh" href="$route">Cập nhật phản hồi</a></p>
+<div id="request-content" data-session-check="$session_check"><div id="request-forms">$forms</div>
 <section><h2>Danh sách yêu cầu và phản hồi</h2><p>Quyết định của phụ huynh không đồng nghĩa hệ điều hành đã áp dụng. Hạn mức, lịch sử dụng và các ngoại lệ an toàn vẫn có hiệu lực.</p>
-$rows$warning</section></div></div></main><footer>OpenGuard Kids · Không lưu bản sao yêu cầu trong trình duyệt.</footer></body></html>
+<div id="request-rows">$rows</div><div id="request-pages">$warning</div></section></div></div></main><footer>OpenGuard Kids · Không lưu bản sao yêu cầu trong trình duyệt.</footer></body></html>

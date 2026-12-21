@@ -49,6 +49,8 @@ def page(family, tmp_path, endpoint, binary):
         submit_login(browser, f"https://localhost:{endpoint[0]}")
         await_dashboard(browser)
         assert has_family(browser, ALIAS, family[0])
+        browser.value("document.querySelector('[data-work-link=profiles]').click()")
+        browser.wait("document.querySelector('#profile-list').offsetHeight")
         browser.value("window.draft=document.querySelector('[name=alias]');draft.value=" + json.dumps(DRAFT))
         browser.value("document.querySelector('[data-pair-child]').click()")
         browser.name_device()

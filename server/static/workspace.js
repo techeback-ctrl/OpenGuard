@@ -1,4 +1,5 @@
 import {ranges} from "/ui/dashboard-assets/week.js";
+import {clearFamily, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
 
 const root = document.getElementById("dashboard");
 const byId = id => document.getElementById(id);
@@ -27,25 +28,24 @@ function options(select, choices, value, fallback) {
   select.value = choices.some(([, id]) => id === value) ? value : items[0][1];
 }
 
-function selection() {
+function selection(requested, child) {
   const cards = profiles();
-  const requested = location.hash.split("/")[1];
   const match = cards.find(card => all(card, "[data-device]").some(row => row.dataset.device === requested));
+  if ((requested && !match) || (child && !cards.some(card => card.dataset.dashboardChild === child))) return null;
   const names = cards.map(label);
   const rows = cards.map((card, i) => {
     const id = card.dataset.dashboardChild, name = names[i];
     return [names.indexOf(name) === names.lastIndexOf(name) ? name : name + " · " + id, id];
   });
-  const firstPaired = cards.find(card => card.querySelector("[data-device] [data-device-presence]:not(.revoked)"));
-  options(profilePicker, rows, match?.dataset.dashboardChild || profilePicker.value ||
-    firstPaired?.dataset.dashboardChild, "Chưa có hồ sơ");
+  options(profilePicker, rows, match?.dataset.dashboardChild || child, "Chưa có hồ sơ");
   const card = cards.find(node => node.dataset.dashboardChild === profilePicker.value);
   for (const item of cards) item.querySelector("[data-selected]").hidden = item !== card;
   const devices = card ? all(card, "[data-device]") : [];
   const active = devices.find(row => row.querySelector(".online")) || devices.find(row => !row.querySelector(".revoked"));
   const items = devices.map(row => [deviceName(row) + (row.querySelector(".revoked") ? " · Đã thu hồi" : ""), row.dataset.device]);
-  options(devicePicker, items, requested || devicePicker.value || active?.dataset.device, "Chưa ghép nối");
+  options(devicePicker, items, requested || active?.dataset.device, "Chưa ghép nối");
   const device = devices.find(row => row.dataset.device === devicePicker.value);
+  if (child && device) history.replaceState(null, "", "#overview/" + device.dataset.device);
   return {card, device, name: card ? label(card) : "", count: cards.length};
 }
 
@@ -62,25 +62,31 @@ function links(card, device) {
     if (dest) link.href = dest;
     else link.removeAttribute("href");
   }
-  if (rail("policy")) rail("policy").href = policy || "#profiles";
-  if (rail("reports")) rail("reports").href = reports || "#profiles";
+  if (rail("policy")) rail("policy").href = policy || "#policy";
+  if (rail("reports")) rail("reports").href = reports || "#reports";
   byId("today-policy").hidden = !policy;
   for (const panel of all(root, "[data-report-box]")) panel.hidden = !reports;
   return {policy, reports};
 }
 
-function pageHeader(scope, listing) {
-  const {name, count} = scope;
-  const date = new Date().toLocaleDateString("vi-VN", {...vietnam, weekday: "long", day: "numeric", month: "numeric"});
-  byId("workspace-title").textContent = listing ? "Hồ sơ trẻ" : "Hôm nay của " + name;
-  byId("workspace-subtitle").textContent = listing ? "Quản lý hồ sơ và thiết bị của gia đình." : date + " · giờ Việt Nam";
-  byId("current-avatar").textContent = count ? name.split(/\s+/).slice(-2).map(s => s[0]).join("").toUpperCase() : "PH";
+function pageHeader(scope, area) {
+  const listing = area === "profiles";
+  const date = new Date(Number(root.dataset.serverMs)).toLocaleDateString("vi-VN",
+    {...vietnam, weekday: "long", day: "numeric", month: "numeric"});
+  const titles = {profiles: "Hồ sơ trẻ", policy: "Chính sách", reports: "Báo cáo", overview: "Tổng quan gia đình"};
+  const subtitles = {profiles: "Quản lý hồ sơ và thiết bị của gia đình.", policy: "Chọn máy để xem và chỉnh sửa chính sách.",
+    reports: "Xem báo cáo của trẻ hoặc từng máy."};
+  byId("workspace-title").textContent = scope ? "Hôm nay của " + scope.name : titles[area];
+  byId("workspace-subtitle").textContent = subtitles[area] || date + " · giờ Việt Nam";
+  byId("current-avatar").textContent = scope ? scope.name.split(/\s+/).slice(-2).map(s => s[0]).join("").toUpperCase() : "";
+  root.querySelector(".workspace-context").hidden = !scope;
+  byId("family-home").hidden = !!scope;
   byId("profile-list").hidden = !listing;
-  byId("workspace-overview").hidden = listing;
-  if (byId("add-profile")) byId("add-profile").hidden = !listing;
-  if (listing) root.querySelector('[data-target="policy"]').hidden = true;
-  for (const item of [rail("profiles"), rail("overview")]) item.removeAttribute("aria-current");
-  rail(listing ? "profiles" : "overview").setAttribute("aria-current", "page");
+  byId("workspace-overview").hidden = !scope;
+  byId("family-overview").hidden = listing || !!scope;
+  if (byId("add-profile")) byId("add-profile").hidden = !listing && (!!scope || profiles().length > 0);
+  for (const item of all(root, "[data-work-link]")) item.removeAttribute("aria-current");
+  rail(area)?.setAttribute("aria-current", "page");
 }
 
 function deviceDetails(device) {
@@ -109,20 +115,18 @@ function clockText(seconds) {
 }
 
 function drawBalance(source, target, now) {
-  const {seconds, counting, seenMs, untilMs} = source.dataset;
-  const valid = seconds !== undefined && now < Number(untilMs);
+  const balance = remaining(source, now);
+  const {seconds} = source.dataset;
   let text = source.textContent, note = "";
-  if (valid) {
-    const age = Math.max(0, Math.floor((now - Number(seenMs)) / 1000));
-    const running = counting === "1";
-    const remaining = Math.max(0, Number(seconds) - (running ? age : 0));
-    text = clockText(remaining);
+  if (balance) {
+    const {age, running, value} = balance;
+    text = clockText(value);
     const state = running ? (Number(seconds) > 0 ? "Ước tính · " : "") : "Tạm dừng · ";
     note = state + (age ? "Đồng bộ " + age + " giây trước" : "Đồng bộ vừa xong");
   } else if (seconds !== undefined) {
     text = "Chờ thiết bị xác nhận";
   }
-  target.toggleAttribute("data-clock", valid);
+  target.toggleAttribute("data-clock", !!balance);
   if (target.textContent !== text) target.textContent = text;
   target.nextElementSibling.textContent = note;
 }
@@ -130,7 +134,9 @@ function drawBalance(source, target, now) {
 function drawBalances() {
   if (!ready()) return;
   const now = serverOffset + performance.now();
-  if (!byId("profile-list").hidden) {
+  if (!byId("family-overview").hidden) {
+    drawFamilyTimes(now);
+  } else if (!byId("profile-list").hidden) {
     for (const row of all(root, "[data-device-balance][data-seconds]")) drawBalance(row, row, now);
   } else if (selectedBalance) {
     drawBalance(selectedBalance, byId("selected-balance"), now);
@@ -140,6 +146,7 @@ function drawBalances() {
 async function read(path, signal, html = false) {
   const response = await fetch(path, {signal, credentials: "same-origin", mode: "same-origin",
     cache: "no-store", redirect: "error", headers: {"X-CSRF-Token": root.dataset.csrf}});
+  if ([401, 403].includes(response.status) && !signal.aborted) root.dispatchEvent(new Event("dashboard-denied"));
   if (!response.ok) throw new Error("unavailable");
   const data = html ? new DOMParser().parseFromString(await response.text(), "text/html") : await response.json();
   if (signal.aborted || !ready()) throw new Error("retired");
@@ -161,23 +168,28 @@ function requestRow(item) {
   return row;
 }
 
-async function requests(card, signal) {
+async function requests(card, device, signal) {
   const list = byId("queue-items"), count = byId("queue-count");
   byId("queue-panel").hidden = !rail("requests");
   if (!rail("requests")) return;
   try {
     const data = await read("/parent/requests", signal);
     if (signal.aborted) return;
-    const items = data.requests.filter(item => item.child_id === card.dataset.dashboardChild);
+    if (!card) return showPending(data);
+    const items = data.requests.filter(item => item.child_id === card.dataset.dashboardChild &&
+      (!device || item.device_id === device.dataset.device));
     const pending = items.filter(item => item.status === "pending");
     const recent = [...pending, ...items.filter(item => item.status !== "pending")].slice(0, 5);
     count.textContent = pending.length + (data.truncated ? "+ đang chờ" : " đang chờ");
     count.classList.toggle("waiting", !!pending.length);
-    list.replaceChildren(...recent.map(requestRow));
-    if (!recent.length) list.textContent = "Chưa có yêu cầu gần đây của hồ sơ này.";
-    if (data.truncated) list.append("Đang xét 100 yêu cầu mới nhất của gia đình.");
+    const next = list.cloneNode(false);
+    next.append(...recent.map(requestRow));
+    if (!recent.length) next.textContent = "Chưa có yêu cầu gần đây.";
+    if (data.truncated) next.append("Đang xét 100 yêu cầu mới nhất của gia đình.");
+    if (!list.isEqualNode(next)) list.replaceChildren(...next.childNodes);
   } catch {
     if (!signal.aborted) {
+      if (!card) return showPending(null);
       count.textContent = "";
       list.textContent = "Chưa tải được yêu cầu. Mở danh sách để kiểm tra.";
     }
@@ -199,15 +211,23 @@ async function activities(path, signal) {
     if (!table || remaining === "0") throw new Error("unavailable");
     const apps = all(page, "[data-top-apps] tr").filter(row => row.querySelector("td")).slice(0, 4);
     for (const row of all(table, "tbody tr").slice(5)) row.remove();
-    clearReports("Chưa có dữ liệu hôm nay.");
-    if (table.querySelector("tbody tr")) byId("today-web").replaceChildren(table);
-    if (apps.length) byId("today-apps").replaceChildren(...apps.map(row => {
+    clearTimeout(expiry);
+    const web = byId("today-web"), list = byId("today-apps");
+    if (!table.querySelector("tbody tr")) web.textContent = "Chưa có dữ liệu hôm nay.";
+    else if (!table.isEqualNode(web.firstElementChild)) web.replaceChildren(table);
+    const rows = apps.map(row => {
       const line = document.createElement("div"), value = document.createElement("strong");
       value.textContent = row.cells[1].textContent;
       line.append(row.cells[0].textContent, value);
       return line;
-    }));
-    expiry = setTimeout(() => clearReports("Đang cập nhật dữ liệu…"), Math.min(15000, Number(remaining || 15) * 1000));
+    });
+    if (!rows.length) list.textContent = "Chưa có dữ liệu hôm nay.";
+    else if (list.children.length !== rows.length || rows.some((r,i) => !r.isEqualNode(list.children[i]))) {
+      list.replaceChildren(...rows);
+    }
+    if (remaining && Number(remaining) * 1000 <= 2 ** 31 - 1) {
+      expiry = setTimeout(() => clearReports("Đang xác minh dữ liệu…"), Number(remaining) * 1000);
+    }
   } catch {
     if (!signal.aborted) clearReports("Chưa tải được báo cáo.");
   }
@@ -241,42 +261,52 @@ async function policyDetails(path, signal) {
   }
 }
 
+function resolveView() {
+  const [target, id] = location.hash.slice(1).split("/");
+  if (id && ["overview", "child"].includes(target)) {
+    const scope = target === "child" ? selection(null, id) : selection(id);
+    if (scope) return {area:"overview", scope};
+  }
+  const area = ["profiles", "reports", "policy"].includes(target) && rail(target) ? target : "overview";
+  for (const item of all(root, "[data-selected]")) item.hidden = true;
+  return {area, scope:null};
+}
+
 function show() {
   if (!ready()) return;
   controller?.abort();
   controller = new AbortController();
-  const scope = selection(), {card, device} = scope;
+  const {area, scope} = resolveView();
+  const {card, device} = scope || {};
   const {policy, reports} = links(card, device);
-  const target = location.hash.split("/")[0];
-  const listing = !card || target === "#profiles" || (!target && !root.querySelector("[data-device]"));
-  if (target === "#policy" && policy) return location.replace(policy);
-  if (target === "#reports" && reports) return location.replace(reports);
-  pageHeader(scope, listing);
-  const key = [profilePicker.value, devicePicker.value, listing, policy, reports].join("|");
+  pageHeader(scope, area);
+  const key = [area, card?.dataset.dashboardChild, device?.dataset.device, policy, reports].join("|");
   if (key !== current) {
+    clearFamily();
     byId("queue-items").textContent = "Đang tải yêu cầu…";
     for (const id of ["queue-count", "confirmed-policy", "today-schedule"]) byId(id).textContent = "";
     clearReports("Đang tải báo cáo…");
     current = key;
   }
-  if (!listing) deviceDetails(device);
+  deviceDetails(device);
+  if (!scope && area !== "profiles") drawFamily(profiles(), area, !!rail("requests"));
   drawBalances();
-  if (listing) return;
+  if (area === "profiles") return;
   const signal = controller.signal;
-  requests(card, signal);
+  if (card || profiles().length) requests(card, device, signal);
   if (reports) activities(reports, signal);
   if (policy) policyDetails(policy, signal);
 }
 
-function openOverview() {
+function openDetail(hash) {
   byId("pair-close").click();
-  history.replaceState(null, "", "#overview");
+  history.pushState(null, "", hash);
   show();
   window.scrollTo(0, 0);
 }
 
-profilePicker.addEventListener("change", () => {devicePicker.value = ""; openOverview();});
-devicePicker.addEventListener("change", openOverview);
+profilePicker.addEventListener("change", () => openDetail("#child/" + profilePicker.value));
+devicePicker.addEventListener("change", () => openDetail("#overview/" + devicePicker.value));
 byId("selected-rename").addEventListener("click", () => {
   const row = all(root, "[data-device]").find(node => node.dataset.device === devicePicker.value);
   row?.querySelector("[data-rename-device]").click();
@@ -284,9 +314,7 @@ byId("selected-rename").addEventListener("click", () => {
 root.addEventListener("click", event => {
   const button = event.target.closest("[data-open-child]");
   if (!button) return;
-  profilePicker.value = button.closest("[data-dashboard-child]").dataset.dashboardChild;
-  devicePicker.value = "";
-  openOverview();
+  openDetail("#child/" + button.closest("[data-dashboard-child]").dataset.dashboardChild);
 });
 window.addEventListener("hashchange", () => {
   if (!ready()) return;
@@ -297,6 +325,7 @@ window.addEventListener("hashchange", () => {
 root.addEventListener("dashboard-suspended", () => {
   controller?.abort();
   selectedBalance = null;
+  clearFamily();
   clearTimeout(expiry);
 });
 root.addEventListener("dashboard-ready", show);

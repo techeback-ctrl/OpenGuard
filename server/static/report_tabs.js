@@ -1,4 +1,4 @@
-"use strict";
+import {polling, readHtml, updateAudit, updateReport, updateRequests} from "/ui/assets/live_views.js";
 {
   const nav = document.querySelector("[data-report-tabs]");
   const panel = document.querySelector("[data-report-view]");
@@ -9,9 +9,11 @@
   const tabs = new Map(Array.from(nav.querySelectorAll("[data-report-tab]"),
     link => [link.dataset.reportTab, link]));
   const fetchOptions = {mode: "same-origin", credentials: "same-origin", cache: "no-store"};
-  const refreshMs = 15000;
-  let controller, refreshTimer, loadedAt;
-  let dirty = false;
+  let controller, loadedAt;
+  const poll = polling(() => load(true), text => {
+    panel.replaceChildren();
+    message(text);
+  }, () => !!controller);
   let submitting = false;
   let deletionFeedback = "";
 
@@ -59,13 +61,12 @@
   function stopLoading() {
     if (controller) controller.abort();
     controller = null;
-    clearTimeout(refreshTimer);
+    poll.cancel();
   }
 
   function clear(text) {
     stopLoading();
     panel.replaceChildren();
-    dirty = false;
     message(text);
   }
 
@@ -74,19 +75,10 @@
     return output && output.dataset.seconds !== "" ? Number(output.dataset.seconds) : null;
   }
 
-  function refresh() {
-    if (selection().tab === "requests" && (dirty || panel.contains(document.activeElement))) {
-      refreshTimer = setTimeout(refresh, refreshMs);
-    } else {
-      load();
-    }
-  }
-
   function lifetime(root) {
     const expires = root.querySelector("#audit-content")?.dataset.expiryMs;
     const seconds = countdownSeconds(root);
-    return Math.min(refreshMs, expires === undefined ? refreshMs : Number(expires),
-      seconds === null ? refreshMs : seconds * 1000);
+    return expires === undefined ? (seconds === null ? Infinity : seconds * 1000) : Number(expires);
   }
 
   function updateCountdown() {
@@ -101,50 +93,58 @@
   }
 
   async function readView(response) {
-    if (!response.headers.get("Content-Type")?.startsWith("text/html")) throw new Error("report view");
-    const html = new DOMParser().parseFromString(await response.text(), "text/html");
+    const html = await readHtml(response);
     const content = html.querySelector("[data-report-view]");
     if (!content) throw new Error("missing report view");
     return content;
   }
 
-  function show(content) {
+  function show(content, background = false) {
     const delay = lifetime(content);
     if (delay <= 0) {
       clear("Đang xác minh dữ liệu hiện hành…");
-      refreshTimer = setTimeout(refresh, 1000);
+      poll.retry(1000);
       return;
     }
     const context = content.ownerDocument.querySelector("[data-report-scope]");
-    if (context && !scope.contains(document.activeElement)) scope.replaceChildren(...context.children);
-    panel.replaceChildren(...content.children);
+    if (context && !scope.contains(document.activeElement) && !scope.isEqualNode(context)) {
+      scope.replaceChildren(...context.children);
+    }
+    if (!background || !panel.firstElementChild) panel.replaceChildren(...content.children);
+    else if (selection().tab === "requests") updateRequests(panel, content);
+    else if (selection().tab === "audit") updateAudit(panel, content);
+    else updateReport(panel, content);
     panel.dispatchEvent(new Event("report-loaded"));
-    dirty = false;
     loadedAt = performance.now();
     message("");
-    refreshTimer = setTimeout(refresh, delay);
+    poll.schedule(lifetime(panel));
   }
 
-  async function load() {
+  async function load(background = false) {
     if (submitting || document.hidden) return;
     deletionFeedback = "";
     const {tab, page} = selection();
-    markActive(tab);
-    clear(navigator.onLine ? "Đang tải nội dung…" : "Mất kết nối. Nội dung sẽ tải lại khi có mạng.");
+    if (!background || !navigator.onLine) {
+      markActive(tab);
+      clear(navigator.onLine ? "Đang tải nội dung…" : "Mất kết nối. Nội dung sẽ tải lại khi có mạng.");
+    }
     if (!navigator.onLine) return;
     const attempt = new AbortController();
     controller = attempt;
+    const timeout = setTimeout(() => attempt.abort(), 10000);
     try {
-      const response = await fetch(pagePath(tab, page), {...fetchOptions, signal: attempt.signal});
+      const response = await fetch(pagePath(tab, page), {...fetchOptions, redirect:"error", signal: attempt.signal});
       if (!response.ok) throw new Error("report unavailable");
       const content = await readView(response);
-      if (controller === attempt) show(content);
+      if (controller === attempt) show(content, background);
     } catch {
       if (controller === attempt) {
         scope.replaceChildren();
-        message("Chưa tải được nội dung. Chọn lại tab để thử lại.");
+        clear("Chưa tải được nội dung. Chọn lại tab để thử lại.");
+        poll.retry();
       }
     } finally {
+      clearTimeout(timeout);
       if (controller === attempt) controller = null;
     }
   }
@@ -269,9 +269,7 @@
   nav.addEventListener("click", navigate);
   panel.addEventListener("click", navigate);
   panel.addEventListener("submit", submit);
-  panel.addEventListener("change", () => { dirty = true; });
-  panel.addEventListener("input", () => { dirty = true; });
-  window.addEventListener("popstate", load);
+  window.addEventListener("popstate", () => load());
   window.addEventListener("offline", () => suspend("Mất kết nối. Nội dung sẽ tải lại khi có mạng."));
   window.addEventListener("online", resume);
   window.addEventListener("pagehide", () => suspend("Báo cáo đã đóng."));
@@ -283,5 +281,5 @@
   window.setInterval(updateCountdown, 1000);
   loadedAt = performance.now();
   if (selection().tab !== period()) load();
-  else refreshTimer = setTimeout(refresh, lifetime(panel));
+  else poll.schedule(lifetime(panel));
 }

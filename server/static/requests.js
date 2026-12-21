@@ -1,27 +1,43 @@
 import {pageNotices} from "/ui/dashboard-assets/dashboard_notices.js";
-(() => {
-  pageNotices(document.querySelector(".dashboard-header-actions"));
-  const root=document.getElementById("request-content");
-  const notice=document.getElementById("request-notice");
-  if(!root||!notice)return;
-  let submitting=false, dirty=false;
-  root.addEventListener("input",()=>{dirty=true;});
-  root.addEventListener("change",()=>{dirty=true;});
-  const refresh=()=>{if(!submitting && !dirty && !document.hidden && !root.contains(document.activeElement))location.reload();};
-  // Never interrupt a child typing or a parent confirming a decision.
-  window.setInterval(refresh,15000);
-  function suspend(message){
-    root.hidden=true;root.replaceChildren();notice.textContent=message;
+import {updateRequests, watchPage} from "/ui/assets/live_views.js";
+
+const header = document.querySelector(".dashboard-header-actions");
+const root = document.getElementById("request-content");
+const notice = document.getElementById("request-notice");
+const route = document.getElementById("request-refresh").pathname;
+let submitting = false;
+
+pageNotices(header);
+
+function apply(page) {
+  const next = page.getElementById("request-content");
+  if (!next || next.dataset.sessionCheck !== root.dataset.sessionCheck) {
+    throw new Error("request session changed");
   }
-  root.querySelectorAll("form").forEach(form=>form.addEventListener("submit",event=>{
-    if(submitting){event.preventDefault();return;}
-    submitting=true;
-    // Native form submission preserves the server-generated request ID.
-    root.querySelectorAll("button").forEach(button=>button.disabled=true);
-    notice.textContent="Đang gửi. Không tạo yêu cầu mới trước khi xác minh kết quả.";
-  }));
-  window.addEventListener("offline",()=>suspend("Mất kết nối. Hãy tải lại khi có mạng; không tự gửi lại."));
-  window.addEventListener("online",()=>location.reload());
-  window.addEventListener("pagehide",()=>suspend("Trang yêu cầu đã đóng."));
-  window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
-})();
+  if (root.hidden) {
+    root.replaceChildren(...next.children);
+    root.hidden = false;
+    notice.textContent = "";
+    document.getElementById("request-updated").textContent = page.getElementById("request-updated").textContent;
+  } else {
+    updateRequests(document, page);
+  }
+}
+
+function clear(message) {
+  root.hidden = true;
+  root.replaceChildren();
+  notice.textContent = message;
+}
+
+// A native POST may have returned an error document. Poll only a GET listing.
+const path = location.pathname.startsWith(route + "/page/") ? location.pathname : route;
+window.addEventListener("pageshow", event => { if (event.persisted) submitting = false; });
+const stop = watchPage({path, apply, clear, busy: () => submitting});
+root.addEventListener("submit", event => {
+  if (submitting) return event.preventDefault();
+  submitting = true;
+  stop();
+  root.querySelectorAll("button").forEach(button => button.disabled = true);
+  notice.textContent = "Đang gửi. Không tạo yêu cầu mới trước khi xác minh kết quả.";
+});

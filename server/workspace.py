@@ -20,7 +20,7 @@ def rail(active, *, device=None, report=None, policy=True, requests=True, report
     home = "/ui/parent"
     suffix = "/" + escape(device, quote=True) if device else ""
     editor = f"{home}/devices{suffix}/policy" if device else home + "#profiles"
-    links = (("overview", "Tổng quan", home + "#overview" + suffix),
+    links = (("overview", "Tổng quan", home + "#overview"),
              ("profiles", "Hồ sơ trẻ", home + "#profiles"),
              ("policy", "Chính sách", editor if policy else None),
              ("requests", "Yêu cầu", home + "/requests" if requests else None),
