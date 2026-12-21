@@ -63,10 +63,13 @@ class DashboardWindow:
         from agent.tray.reports import ReportPanel
         from agent.tray.requests import RequestPanel
 
+        from agent.tray.child_cards import theme
+        theme(window)
         self.window, self.closed, self.job = window, False, None
         self.panels = []
         window.title("OpenGuard Kids - Góc của em")
-        window.geometry("660x620")
+        window.geometry("740x690")
+        window.minsize(610, 540)
         window.protocol("WM_DELETE_WINDOW", self.close)
         window.bind("<Destroy>", self.destroyed, add="+")
         tabs = ttk.Notebook(window)

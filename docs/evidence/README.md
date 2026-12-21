@@ -647,3 +647,5 @@ RED test_dashboard_only_shows_windows_tabs found a fourth tab. GREEN 120 passed 
 Legacy web panel mounted only in test fixtures. No server change, live install or native acceptance.
 
     python -m pytest -q tests/unit/test_dashboard_queue.py tests/unit/test_dashboard_lifecycle.py tests/unit/test_dashboard_process.py tests/integration/test_child_web_session.py tests/unit/test_cloud_setup.py tests/unit/test_cloud_update.py tests/unit/test_web_popup.py tests/unit/test_browser_dns.py
+
+T054/T062, T072–T074/T079–T081, T077/T084 · [Góc của em · Windows dashboard](child-dashboard-windows.md). T086 pending.

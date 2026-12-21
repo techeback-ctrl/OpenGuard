@@ -1,5 +1,6 @@
 """Fresh read-only audit tab, async IPC and deterministic UI disposal."""
 import json
+from agent.tray import child_cards
 from datetime import timezone
 
 from agent.tray.lifecycle import dispose_polling, panel_executor
@@ -30,16 +31,20 @@ def audit_text(view, page=1):
            "Lệnh đã tạo hoặc chính sách đã xuất bản có thể chưa được áp dụng.",
            "Máy chủ: "+from_us(model["server_time_utc"],timezone.utc).isoformat()]
     for row in model["entries"]:
-        scope=row["target_scope"]
-        lines.extend(("",LABELS[row["kind"]],
-                      "Người thay đổi: "+row["actor"]+" · "+from_us(row["timestamp"],timezone.utc).isoformat(),
-                      "Hồ sơ: "+scope["child_id"]+" · Thiết bị: "+(scope["device_id"] or "Tất cả"),
-                      "IP nguồn: "+row["source_ip"],"Trước: "+json.dumps(row["old_values"],ensure_ascii=False,indent=2),
-                      "Sau: "+json.dumps(row["new_values"],ensure_ascii=False,indent=2)))
+        lines.extend(("", LABELS[row["kind"]], detail_text(row)))
     if not model["entries"]:
         lines.append("Chưa có thay đổi trong thời hạn lưu." if page == 1
                      else "Không tìm thấy thay đổi cũ hơn trong thời hạn lưu.")
     return "\n".join(lines)
+
+
+def detail_text(row):
+    scope = row["target_scope"]
+    return "\n".join(("Người thay đổi: " + row["actor"] + " · " + from_us(row["timestamp"], timezone.utc).isoformat(),
+                      "Hồ sơ: " + scope["child_id"] + " · Thiết bị: " + (scope["device_id"] or "Tất cả"),
+                      "IP nguồn: " + row["source_ip"],
+                      "Trước: " + json.dumps(row["old_values"], ensure_ascii=False, indent=2),
+                      "Sau: " + json.dumps(row["new_values"], ensure_ascii=False, indent=2)))
 
 
 def navigation(view, page):
@@ -64,6 +69,7 @@ class AuditPanel:
         self.executor=panel_executor(self,executor)
         self.closed,self.job,self.future=False,None,None
         self.page,self.next_page=1,None
+        self.expanded, self.model, self.offset = set(), None, 0
         self.frame=ttk.Frame(parent,padding=12)
         ttk.Label(self.frame,text="Lịch sử thay đổi",font=("Segoe UI",14,"bold")).pack(anchor="w")
         bar=ttk.Frame(self.frame)
@@ -79,10 +85,19 @@ class AuditPanel:
         scroll.pack(side="right",fill="y")
         self.text.configure(yscrollcommand=scroll.set)
         self.text.pack(fill="both",expand=True)
+        child_cards.decorate(self.text)
         self.frame.bind("<Destroy>",self.destroyed,add="+")
         self.refresh(1)
 
+    def toggle(self, key):
+        if self.closed or self.model is None:
+            return
+        self.offset = self.text.yview()[0]
+        self.expanded.symmetric_difference_update({key})
+        child_cards.timeline(self, self.model, LABELS, detail_text)
+
     def show(self,text):
+        self.model = None
         self.text.configure(state="normal")
         self.text.delete("1.0","end")
         self.text.insert("1.0",text)
@@ -95,6 +110,11 @@ class AuditPanel:
     def refresh(self,page=None):
         if self.closed or self.future is not None:
             return
+        if page is not None:
+            self.expanded.clear()
+            self.offset = 0
+        elif self.model:
+            self.offset = self.text.yview()[0]
         self.page=self.page if page is None else page
         self.next_page=None
         if self.job is not None:
@@ -115,7 +135,7 @@ class AuditPanel:
         try:
             view=self.future.result()
             self.next_page=navigation(view,self.page)
-            text=audit_text(view,self.page)
+            text = audit_text(view, self.page) if view["status"] != "online" else None
             if view["status"]=="online":
                 model=view["audit"]
                 if model["entries"]:
@@ -125,11 +145,21 @@ class AuditPanel:
             self.next_page=None
             text=UNVERIFIED
         self.future,self.job=None,None
-        self.show(text)
+        if text is None:
+            self.model = model
+            try:
+                child_cards.timeline(self, model, LABELS, detail_text)
+            except Exception:
+                self.show(UNVERIFIED)
+        else:
+            self.expanded.clear()
+            self.show(text)
         self.next.configure(state="normal" if self.next_page else "disabled")
         self.job=self.parent.after(delay,self.refresh)
 
     def dispose(self):
+        self.model = None
+        self.expanded.clear()
         dispose_polling(self,self.executor)
 
     def destroyed(self,event):

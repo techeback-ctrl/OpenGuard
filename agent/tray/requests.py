@@ -1,11 +1,12 @@
 """Visible child request panel; only explicit structured submissions."""
 import uuid
+from agent.tray import child_cards
 from datetime import timezone
 
 from agent.tray.lifecycle import dispose_polling, panel_executor
 from shared.reporting import from_us
 from shared.request_domains import normalize_input
-from shared.requests import APP_CTA, DOMAIN_CTA, EXTRA_CTA, MAX_PAGE, UNVERIFIED_GRANT, valid_subject
+from shared.requests import MAX_PAGE, UNVERIFIED_GRANT, valid_subject
 
 STATUS={"pending":"Đang chờ phụ huynh","granted":"Đã chấp thuận","denied":"Đã từ chối"}
 EFFECT={"queued":"Chờ thiết bị xác nhận","applied":"Ứng dụng đã xác nhận",
@@ -66,10 +67,11 @@ class RequestPanel:
         self.parent,self.client=parent,client
         self.worker=panel_executor(self,executor)
         self.future,self.job,self.pending,self.closed=None,None,None,False
-        self.saved = self.can_send = False
+        self.saved = self.can_send = self.reconnecting = False
         self.page,self.next_page=1,None
+        self.seen, self.offset, self.choice = {}, 0, None
         self.frame=ttk.Frame(parent,padding=12)
-        ttk.Label(self.frame,text="Yêu cầu và phản hồi",font=("Segoe UI",14,"bold")).pack(anchor="w")
+        ttk.Label(self.frame,text="Em muốn xin gì?",font=("Segoe UI",14,"bold")).pack(anchor="w")
         self._actions()
         self.block_notice=None
         if callable(getattr(client,"read_notice",None)):
@@ -87,27 +89,51 @@ class RequestPanel:
         from tkinter import ttk
 
         self.kind=tk.StringVar(master=self.parent,value="domain")
-        self.extra=ttk.Button(self.frame,text=EXTRA_CTA,command=lambda:self.submit("extra_time"))
-        self.extra.pack(fill="x",pady=(8,2))
-        ttk.Label(self.frame,text="Bố mẹ có thể chọn cộng 15 phút, 30 phút hoặc 60 phút.").pack(anchor="w")
-        ttk.Label(self.frame,text="Tên miền hoặc tên ứng dụng .exe").pack(anchor="w",pady=(8,0))
-        self.subject=ttk.Entry(self.frame)
-        self.subject.pack(fill="x")
-        self.domain=ttk.Button(self.frame,text=DOMAIN_CTA,command=lambda:self.submit("domain"))
-        self.domain.pack(fill="x",pady=4)
-        self.app=ttk.Button(self.frame,text=APP_CTA,command=lambda:self.submit("app"))
-        self.app.pack(anchor="w")
-        self.retry=ttk.Button(self.frame,text="Thử lại cùng yêu cầu",command=self.submit,state="disabled")
-        self.retry.pack(anchor="w",pady=4)
-        self.notice=ttk.Label(self.frame,text=HINT,wraplength=380)
-        self.notice.pack(anchor="w")
+        bar = ttk.Frame(self.frame)
+        bar.pack(fill="x", pady=(8, 4))
+        self.extra = ttk.Button(bar, text="Xin thêm giờ", style="Main.TButton", command=lambda: self.choose("extra_time"))
+        self.app = ttk.Button(bar, text="Xin mở ứng dụng", command=lambda: self.choose("app"))
+        self.domain = ttk.Button(bar, text="Xin mở trang web", command=lambda: self.choose("domain"))
+        for item in (self.extra, self.app, self.domain):
+            item.pack(side="left", fill="x", expand=True, padx=2)
+        self.form = ttk.Frame(self.frame)
+        self.subject = ttk.Entry(self.form)
+        self.send = ttk.Button(self.form, text="Gửi yêu cầu", command=lambda: self.submit(self.choice))
+        self.send.pack(side="right")
+        ttk.Button(self.form, text="Hủy", command=self.cancel_form).pack(side="right", padx=4)
+        self.retry = ttk.Button(self.frame, text="Thử lại cùng yêu cầu", command=self.submit, state="disabled")
+        self.notice = ttk.Label(self.frame, text="", wraplength=530)
+        self.notice.pack(fill="x", pady=4)
+
+    def cancel_form(self):
+        self.form.pack_forget()
+        self.choice = None
+        self.subject.delete(0, "end")
+        self.notice.configure(text="")
+
+    def choose(self, kind):
+        if self.closed or not self.can_send or self.pending or self.future is not None:
+            return
+        if self.choice != kind:
+            self.subject.delete(0, "end")
+        self.choice = kind
+        self.form.pack(before=self.notice, fill="x", pady=4)
+        if kind == "extra_time":
+            self.subject.pack_forget()
+            hint = "Bố mẹ có thể chọn cộng 15, 30 hoặc 60 phút."
+        else:
+            self.subject.pack(side="left", fill="x", expand=True)
+            self.subject.focus_set()
+            hint = HINT if kind == "domain" else "Nhập tên ứng dụng bị chặn, ví dụ paint.exe."
+        self.notice.configure(text=hint)
 
     def use_block_domain(self,subject):
         if self.closed or not self.can_send or self.pending or self.future is not None:
             return
+        self.choose("domain")
         self.subject.delete(0,"end")
         self.subject.insert(0,subject)
-        self.notice.configure(text="Kiểm tra tên miền rồi bấm "+DOMAIN_CTA+".")
+        self.notice.configure(text="Kiểm tra tên miền rồi bấm Gửi yêu cầu.")
 
     def _history(self):
         import tkinter as tk
@@ -130,6 +156,7 @@ class RequestPanel:
         scroll.pack(side="right",fill="y")
         self.text.configure(yscrollcommand=scroll.set)
         self.text.pack(fill="both",expand=True)
+        child_cards.decorate(self.text)
 
     def _show(self,text):
         self.text.configure(state="normal")
@@ -139,7 +166,11 @@ class RequestPanel:
 
     def _controls(self,busy=False):
         enabled=self.can_send and not busy and not self.pending
-        for button in (self.extra,self.domain,self.app):
+        if self.pending:
+            self.retry.pack(before=self.notice, anchor="w")
+        else:
+            self.retry.pack_forget()
+        for button in (self.extra,self.domain,self.app,self.send):
             button.configure(state="normal" if enabled else "disabled")
         self.subject.configure(state="normal" if enabled else "disabled")
         self.retry.configure(state="normal" if self.can_send and self.pending and not busy else "disabled")
@@ -164,6 +195,12 @@ class RequestPanel:
     def refresh(self,page=None):
         if self.closed or self.future is not None:
             return
+        if page is not None:
+            self.offset = 0
+        elif self.can_send:
+            position = self.text.yview()
+            if isinstance(position, tuple):
+                self.offset = position[0]
         self.page=self.page if page is None else page
         if self.page<1:
             self.page=1
@@ -183,7 +220,7 @@ class RequestPanel:
                 return
             self.pending=new_request(kind,self.subject.get())
             if self.pending is None:
-                self.notice.configure(text=HINT)
+                self.notice.configure(text=HINT if kind=="domain" else "Kiểm tra tên ứng dụng có đuôi .exe.")
                 return
             payload=self.pending
         self._start(self.client.submit,payload)
@@ -201,6 +238,7 @@ class RequestPanel:
         online=view["status"]=="online"
         if not online:
             self.pending,self.saved=None,False
+            self.reconnecting = True
             self.notice.configure(text="Chưa thể đối chiếu yêu cầu. Bấm Cập nhật khi có kết nối.")
         else:
             previous=self.pending
@@ -214,8 +252,11 @@ class RequestPanel:
             elif previous and "retry" in view:
                 self.notice.configure(text="Không còn bản chờ trên máy. Hãy kiểm tra danh sách.")
             elif not self.can_send:
-                self.notice.configure(text=HINT)
+                self.notice.configure(text=HINT if self.reconnecting else "Chọn một mục rồi kiểm tra trước khi gửi cho bố mẹ.")
+                self.reconnecting = False
         if self.saved or not online:
+            self.form.pack_forget()
+            self.choice = None
             self.subject.configure(state="normal")
             self.subject.delete(0,"end")
             original=self.pending or {}
@@ -226,7 +267,11 @@ class RequestPanel:
         self.next_page=self.page+1 if online and view.get("truncated") and self.page<MAX_PAGE else None
         self.position.configure(text=f"Trang {self.page}")
         self._controls()
-        self._show(request_text(view))
+        if online:
+            child_cards.responses(self, view, EFFECT, title)
+        else:
+            self.seen.clear()
+            self._show(request_text(view))
 
     def _poll(self,write):
         if self.closed or self.future is None:
@@ -242,6 +287,8 @@ class RequestPanel:
         if write:
             self.subject.configure(state="normal")
             self.subject.delete(0,"end")
+            self.form.pack_forget()
+            self.choice = None
             self._result(value["status"])
             self.refresh(1)
         else:

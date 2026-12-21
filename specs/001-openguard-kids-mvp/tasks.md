@@ -607,3 +607,5 @@ Q1-D–H Owner approved without amendments; Q1-A–H design complete, acceptance
 
 
 T045/T050, T054/T062, T071/T078, T073/T080 — [Browser DNS synthetic evidence](../../docs/evidence/browser-dns.md). Native acceptance pending.
+
+T054/T062, T072–T074/T079–T081, T077/T084 · [Góc của em · Windows dashboard](../../docs/evidence/child-dashboard-windows.md). T086 pending.
