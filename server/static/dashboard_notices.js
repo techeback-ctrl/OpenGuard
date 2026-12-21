@@ -70,12 +70,6 @@ class RequestNotices {
     this.count = count;
     this.badge.textContent = count ? String(count) : "";
     this.badge.hidden = count === 0;
-    const badge = document.getElementById("queue-badge");
-    if (badge) {
-      badge.hidden = !count;
-      badge.textContent = count ? String(count) : "";
-      badge.setAttribute("aria-label", count + " chưa đọc");
-    }
     this.trigger.setAttribute("aria-label",
       count ? "Thông báo, " + count + " yêu cầu chưa đọc" : "Thông báo yêu cầu của trẻ");
   }

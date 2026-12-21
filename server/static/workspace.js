@@ -3,6 +3,7 @@ import {showProfiles} from "/ui/dashboard-assets/profiles.js";
 import {clearFamily, clockText, drawFamily, drawFamilyTimes, remaining, showPending} from "/ui/dashboard-assets/family.js";
 
 const root = document.getElementById("dashboard");
+const requestsEnabled = root.dataset.requestsEnabled === "true";
 const byId = id => document.getElementById(id);
 const profilePicker = byId("child-select"), devicePicker = byId("device-select");
 const all = (node, selector) => Array.from(node.querySelectorAll(selector));
@@ -168,8 +169,8 @@ function requestRow(item) {
 
 async function requests(card, device, signal) {
   const list = byId("queue-items"), count = byId("queue-count");
-  byId("queue-panel").hidden = !rail("requests");
-  if (!rail("requests")) return;
+  byId("queue-panel").hidden = !requestsEnabled;
+  if (!requestsEnabled) return;
   try {
     const data = await read("/parent/requests", signal);
     if (signal.aborted) return;
@@ -287,7 +288,7 @@ function show() {
     current = key;
   }
   deviceDetails(device);
-  if (!scope && area !== "profiles") drawFamily(profiles(), area, !!rail("requests"));
+  if (!scope && area !== "profiles") drawFamily(profiles(), area, requestsEnabled);
   drawBalances();
   if (area === "profiles") return showProfiles(profiles());
   const signal = controller.signal;

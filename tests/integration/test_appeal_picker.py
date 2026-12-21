@@ -25,7 +25,9 @@ def test_picker_and_parent_navigation_stay_out_of_child_requests(lab, endpoint, 
     assert create(lab, endpoint, data)[0] == 200
     code, _, parent = read_page(endpoint, "/ui/parent/requests", SESSION)
     assert code == 200
-    assert 'data-work-link="requests" aria-current="page"' in parent
+    assert 'data-work-link="requests"' not in parent and 'id="queue-badge"' not in parent
+    assert all(f'data-work-link="{key}"' in parent for key in ("overview", "profiles", "policy", "reports"))
+    assert 'id="request-notifications"' in parent and 'id="request-content"' in parent
     assert '/ui/dashboard-assets/workspace.css' in parent
     assert "/choose-app" not in parent and "SHA-256" not in parent
     assert 'data-decision="grant"' not in parent and 'data-decision="deny"' in parent

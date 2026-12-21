@@ -166,7 +166,8 @@ def dashboard_page(model,csrf,reports,policy_enabled=False,commands_enabled=Fals
     return Template((ROOT/"templates"/"dashboard.html").read_text(encoding="utf-8")).substitute(
         server_ms=model["server_time_utc"] // 1000,
         profile_form=profile_form(csrf) if profiles_enabled else "",
-        notifications=notifications, rail=rail("overview", policy=policy_enabled, requests=requests_enabled, reports=reports),
+        notifications=notifications, requests_enabled="true" if requests_enabled else "false",
+        rail=rail("overview", policy=policy_enabled, reports=reports),
         csrf=esc(csrf),account_actions=account_actions(csrf) if auth_enabled else "",child_count=len(children),device_count=len(devices),
         online_count=sum(d["presence"]=="online" for d in devices),
         pending_count=sum(len(c.get("pending", ())) for c in children),

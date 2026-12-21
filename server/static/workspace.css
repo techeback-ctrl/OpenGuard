@@ -62,7 +62,6 @@
 }
 .workspace-rail nav a:hover{background:#eff3f4}
 .workspace-rail nav [aria-current=page]{background:var(--blue-soft);color:var(--blue)}
-#queue-badge{margin-left:auto;background:var(--blue-soft);color:var(--blue);padding:2px 6px;font-size:12px;border-radius:6px}
 .workspace-role{margin-top:auto;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:18px 7px 0;color:var(--muted);font-size:.87rem}
 .workspace-role .avatar{background:var(--blue-soft);color:var(--blue)}
 .workspace-bar,.parent-workspace .topbar {
@@ -218,9 +217,8 @@
   .parent-workspace{padding-left:0}
   .workspace-rail{position:static;width:100%;border:0;border-bottom:1px solid var(--line);gap:0;padding:8px 10px}
   .workspace-rail .workspace-brand{padding:4px 6px 10px;font-size:16px}
-  .workspace-rail nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  .workspace-rail nav{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
   .workspace-rail nav a{position:relative;flex-direction:column;font-size:12px;gap:4px;padding:7px 0;text-align:center}
-  #queue-badge{position:absolute;right:6px;top:0;padding:0 3px;font-size:10px;background:#fff}
   .workspace-role{display:none}
   .workspace-bell{top:9px}
   .workspace-bar,.family .workspace-bar,.parent-workspace .topbar{min-height:56px;padding:10px var(--gutter)}
