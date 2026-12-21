@@ -1,5 +1,18 @@
 # Evidence ledger — OpenGuard Kids
 
+## 2026-12-21 · P4 · Tên miền phụ trên Railway
+
+T014/T025, T061/T069 · FR/AC-038, 043. Mốc `b96288ac9115ae0207b39d5a7aaac2f6fa8c50ec`, nhánh `codex/openguard-public-domain`. Kiểm tra lúc 16:02 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2, dữ liệu giả, HTTPS/WSS loopback và Chrome headless. [Cấu hình hai tên miền](../../ops/railway/README.md).
+
+- RED. Ba ca mới thất bại. Tên phụ bị lớp kiểm tra proxy từ chối với HTTP 403 và đường dẫn gốc của tên chính trả 404.
+- GREEN. [Kiểm thử lớp proxy](../../tests/unit/test_cloud_readiness.py) kiểm tra tên miền được khai báo, từ chối Host lặp, cổng sai, tên gần giống và Origin chéo giữa hai tên miền cho HTTP và WebSocket. [Kiểm thử HTTPS](../../tests/integration/test_cloud_edge.py) chạy trang gốc, đăng nhập và mở Dashboard qua từng tên miền. Không thay cấu hình ghép máy hoặc pin của Agent.
+- Hai nhóm lần lượt đạt 54 và 43 ca, không bỏ qua. Git blob của `server/cloud.py`, kiểm thử unit và tích hợp tương ứng là `877064bb`, `f178d392`, `17860236`. Chưa nghiệm thu Windows thật hoặc đánh giá độc lập.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/unit/test_cloud_readiness.py tests/integration/test_cloud_edge.py tests/unit/test_cloud_{route,setup,update}.py tests/integration/test_server_{lan_flow,runtime}.py
+python -B -m pytest -q -p no:cacheprovider --tb=short -rs tests/integration/test_{parent_auth,parent_auth_browser,parent_workspace,dashboard_session,dashboard_browser,dashboard,ownership}.py
+```
+
 ## 2026-12-21 · P4 · Khôi phục Dashboard và thời gian còn lại theo thiết bị
 
 T055/T063, T061/T069, T054/T062 · FR/AC-010, 043, 003. Mốc `6ea1c5cb4e806ba6cb99dfddd95e7e87e439ef91` trên nhánh `codex/restore-dashboard-balance`. Kiểm tra lúc 15:52 UTC+7 trên macOS 26.6 arm64 (25G72), Python 3.15.2 và 3.11.16, SQLite, HTTPS/WSS loopback, Chrome headless với hồ sơ tạm và dữ liệu giả lập.

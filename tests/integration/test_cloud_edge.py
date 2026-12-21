@@ -23,12 +23,16 @@ from tls_fixture import tls_endpoint
 from tools.lab_tls import certificate_pin, generate
 
 HOST = "demo.up.railway.app"
+ALIAS = "family.example.org"
 
 
 @pytest.fixture
-def cloud(tmp_path, monkeypatch, synthetic_agent_storage):
+def cloud(tmp_path, monkeypatch, synthetic_agent_storage, request):
+    target = getattr(request, "param", HOST)
     env = dict(secrets_env(), PORT="8080", OGK_CLOUD_HOST=HOST, OGK_EDGE_CIDRS="127.0.0.1/32",
                RAILWAY_VOLUME_MOUNT_PATH=str(tmp_path))
+    if target != HOST:
+        env["OGK_CLOUD_ALIAS"] = target
     monkeypatch.setattr(Path, "is_mount", lambda p: p == tmp_path)
     configuration(env, initialize=True)
     provision_parent(tmp_path/"ogk"/"family.db", bytes.fromhex(env["OGK_PARENT_AUTH_KEY"]), LOGIN, PASSWORD)
@@ -40,18 +44,31 @@ def cloud(tmp_path, monkeypatch, synthetic_agent_storage):
             headers = scope["headers"] + [(b"x-real-ip", b"192.0.2.5"), (b"x-forwarded-proto", b"https")]
             scope = dict(scope, scheme=scope["scheme"][:-1], headers=headers)
         await app(scope, receive, send)
-    root = generate(tmp_path/"tls", cloud_dns=HOST)
+    root = generate(tmp_path/"tls", cloud_dns=target)
     with tls_endpoint(proxy, root) as endpoint:
-        monkeypatch.setattr(flow, "AUTHORITY", HOST)
-        monkeypatch.setattr(flow, "HOST", HOST)
+        monkeypatch.setattr(flow, "AUTHORITY", target)
+        monkeypatch.setattr(flow, "HOST", target)
         original = socket.getaddrinfo
         def resolve(host, port, *args, **kwargs):
-            if host == HOST and int(port) == 443:
+            if host == target and int(port) == 443:
                 host, port = "127.0.0.1", endpoint[0]
             assert host in ("localhost", "127.0.0.1", "::1")
             return original(host, port, *args, **kwargs)
         monkeypatch.setattr(socket, "getaddrinfo", resolve)
         yield SimpleNamespace(parent=flow.LabClient(endpoint[0], root), root=root, visits=visits)
+
+
+@pytest.mark.parametrize("cloud", [HOST, ALIAS], indirect=True)
+def test_cloud_home_and_parent_login(cloud):
+    parent = cloud.parent
+    parent.send("/", expected=303)
+    parent.send("/?next=https://unrelated.example.org", expected=403)
+    parent.send("/ui/parent", expected=303)
+    assert parent.send("/health") == {"status": "ok"}
+    parent.send("/ui/login", headers={"Origin": "https://unrelated.example.org"}, expected=403)
+    child, headers = flow.onboard(parent)
+    assert child and headers["Origin"] == "https://" + flow.AUTHORITY
+    assert "workspace-rail" in parent.send("/ui/parent")
 
 
 def test_cloud_pinning_before_credentials(cloud):

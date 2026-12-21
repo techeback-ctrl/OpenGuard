@@ -47,6 +47,31 @@ def test_trusted_edge_only():
             Edge.parse(dict(ENV, OGK_EDGE_CIDRS=item))
 
 
+def test_cloud_alias_keeps_host_and_origin_paired():
+    from server.cloud import Edge
+    alias = "family.example.org"
+    edge = Edge.parse(dict(ENV, OGK_CLOUD_ALIAS=alias))
+    scope = edge_scope()
+    base = [(k, v) for k, v in scope["headers"] if k not in (b"host", b"origin")]
+    for host, other in ((HOST, alias), (alias, HOST)):
+        headers = base + [(b"host", (host + ":443").encode())]
+        matching = headers + [(b"origin", ("https://" + host).encode())]
+        cross = headers + [(b"origin", ("https://" + other).encode())]
+        for protocol, scheme in (("http", "http"), ("websocket", "ws")):
+            request = dict(scope, type=protocol, scheme=scheme)
+            normalized = edge.normalize(dict(request, headers=matching))
+            assert normalized["server"] == (host, 443)
+            assert dict(normalized["headers"])[b"host"] == host.encode()
+            assert edge.normalize(dict(request, headers=cross)) is None
+            assert edge.normalize(dict(request, headers=headers + [(b"host", other.encode())])) is None
+    assert Edge.parse(ENV).normalize(dict(scope, headers=base + [(b"host", alias.encode())])) is None
+    for bad in ("other.example.org", alias + ".evil.org", alias + ":8080", alias + "."):
+        assert edge.normalize(dict(scope, headers=base + [(b"host", bad.encode())])) is None
+    for bad in ("", "*.example.org", "https://" + alias, alias + ",other.example.org"):
+        with pytest.raises(ValueError):
+            Edge.parse(dict(ENV, OGK_CLOUD_ALIAS=bad))
+
+
 def test_cloud_volume_reopen_and_refusal(tmp_path, monkeypatch):
     from server.cloud import configuration
     from server.runtime import NAMES

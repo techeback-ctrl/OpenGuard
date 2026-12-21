@@ -10,8 +10,11 @@ import sqlite3
 from zoneinfo import ZoneInfo
 
 import uvicorn
+from fastapi import Request
+from fastapi.responses import RedirectResponse, Response
 
 from server.lab_endpoint import native_report_form
+from server.report_ui import HEADERS, safe
 from server.runtime import check_database, database_app, read_keys
 from shared.lab_address import cloud_host
 
@@ -24,14 +27,23 @@ def values(headers, name):
 class Edge:
     host: str
     networks: tuple
+    alias: str | None = None
 
     @classmethod
     def parse(cls, env):
         host = cloud_host(env.get("OGK_CLOUD_HOST"))
+        alias = cloud_host(env["OGK_CLOUD_ALIAS"]) if "OGK_CLOUD_ALIAS" in env else None
         networks = tuple(ip_network(s) for s in env.get("OGK_EDGE_CIDRS", "").split(","))
         if any(n.prefixlen == 0 or n.is_multicast or n.is_unspecified for n in networks):
             raise ValueError("explicit proxy networks required")
-        return cls(host, networks)
+        return cls(host, networks, alias)
+
+    def request_host(self, headers):
+        hosts = values(headers, b"host")
+        for host in (self.host, self.alias):
+            if host and hosts in ([host.encode("ascii")], [(host + ":443").encode("ascii")]):
+                return host
+        return None
 
     def normalize(self, scope):
         if (scope.get("type"), scope.get("scheme")) not in (("http", "http"), ("websocket", "ws")):
@@ -47,17 +59,17 @@ class Edge:
                 return None
         except (ValueError, UnicodeError):
             return None
-        name = self.host.encode("ascii")
-        if (values(headers, b"x-forwarded-proto") != [b"https"]
-                or values(headers, b"host") not in ([name], [name+b":443"])):
+        host = self.request_host(headers)
+        if host is None or values(headers, b"x-forwarded-proto") != [b"https"]:
             return None
+        name = host.encode("ascii")
         origins = values(headers, b"origin")
         if origins and origins != [b"https://" + name]:
             if origins != [b"null"] or not native_report_form(scope):
                 return None
         clean = [(k,v) for k,v in headers if k.lower() not in
                  (b"host", b"x-real-ip", b"forwarded") and not k.lower().startswith(b"x-forwarded-")]
-        return dict(scope, headers=[(b"host", name), *clean], server=(self.host,443),
+        return dict(scope, headers=[(b"host", name), *clean], server=(host,443),
                     scheme=scope["scheme"]+"s", client=(str(remote),0))
 
     def protect(self, app):
@@ -90,6 +102,12 @@ def volume_db(env, initialize):
     return db
 
 
+async def cloud_home(request: Request):
+    if not safe(request):
+        return Response(status_code=403, headers=HEADERS)
+    return RedirectResponse("/ui/parent", status_code=303, headers=HEADERS)
+
+
 def configuration(env, *, initialize=False):
     edge = Edge.parse(env)
     port = env.get("PORT", "")
@@ -98,6 +116,7 @@ def configuration(env, *, initialize=False):
     keys = read_keys(env)
     ZoneInfo("Asia/Ho_Chi_Minh")
     app = database_app(volume_db(env, initialize), keys, True)
+    app.add_api_route("/", cloud_home, methods=["GET", "HEAD"], include_in_schema=False)
     config = uvicorn.Config(edge.protect(app), host="0.0.0.0", port=int(port), workers=1,
                             lifespan="on", proxy_headers=False, server_header=False,
                             access_log=False, log_config=None, ws_max_size=16384,
