@@ -19,7 +19,7 @@ Các tên trường dưới đây là đề xuất logic trừ schema ActivityEv
 |---|---|---|
 | Parent | id, login identifier, password hash, role, lock-until | unique login, no raw passwords |
 | Child | id, parent_id, display alias, age band, timezone | thuộc parent; chỉ dùng danh tính giả trong lab |
-| Device | device_id, child_id, fingerprint digest, status, last_seen, policy_version | child 1:n; revoked devices rejected |
+| Device | device_id, child_id, fingerprint digest, status, last_seen, policy_version, registration_id, display_name | child 1:n. Trước ghép, chỉ có bản đăng ký thuộc hồ sơ với tên mã hóa và liên kết mã ghép nếu đã cấp. Khi ghép, UUID đăng ký trở thành device_id. Máy cũ có thể đặt tên mà giữ nguyên UUID. Máy đã thu hồi vẫn bị từ chối. |
 | Enrollment | pairing code digest, parent_id, expires_at, consumed_at, consent receipt | 8 ký tự, 10 phút, single-use đề xuất |
 | Session | session_id digest, parent/child-view identity, expires_at, revoked_at | 12h session, server-side revocation |
 | DeviceCredential | device_id, refresh digest, expiry, revoked_at | access 15 phút; refresh rotation, server digest, agent DPAPI; không lưu token thô trên server |

@@ -30,9 +30,12 @@ Nếu hủy UAC, bộ cài khôi phục tệp giao diện cũ. Nếu thay Core t
 ## Ghép thiết bị
 
 1. Trên điện thoại hoặc trình duyệt khác, phụ huynh đăng nhập website. Chọn **Thêm hồ sơ trẻ**, nhập biệt danh mẫu và **Tạo hồ sơ** nếu chưa có hồ sơ.
-2. Dưới đúng hồ sơ, chọn **Tạo mã ghép nối**, xác nhận sự đồng ý rồi chọn **Tạo mã dùng một lần**.
-3. Trên máy thử, nhập mã 8 ký tự trong 10 phút, đánh dấu đồng ý và bấm **Ghép nối**. Không gửi mã qua chat hoặc chụp mã vào báo cáo.
-4. Chọn **Cập nhật trạng thái** trên website. Kiểm tra đúng thiết bị và heartbeat. Chỉ xem chính sách là có hiệu lực sau khi kiểm tra xác nhận của Agent và tác động thực tế theo [C01–C14](../final/README.md). Chưa nghiệm thu chặn ứng dụng hay mạng toàn máy.
+2. Mở **Hồ sơ trẻ**. Dưới đúng hồ sơ, chọn **Thêm thiết bị**, nhập tên dễ phân biệt như “Laptop phòng học”, rồi chọn **Thêm thiết bị** để lưu. Máy hiện ở trạng thái **Chờ ghép nối**. Bạn có thể đóng cửa sổ và tiếp tục từ thẻ máy này sau.
+3. Kiểm tra tên máy và hồ sơ, xác nhận đồng ý rồi chọn **Tạo mã ghép nối**. Tạo mã mới hoặc hủy thêm thiết bị sẽ vô hiệu hóa mã cũ của riêng máy đó.
+4. Trên đúng máy thử, nhập mã 8 ký tự trong 10 phút, đánh dấu đồng ý và bấm **Ghép nối**. Ai có mã hợp lệ đều có thể dùng mã trước, nên chỉ nhập trên máy đã chọn. Không gửi mã qua chat hoặc chụp mã vào báo cáo.
+5. Trang tự cập nhật sau tối đa một nhịp làm mới 15 giây khi đang mở và có mạng. Kiểm tra đúng tên thiết bị và tín hiệu gần nhất. Chỉ xem chính sách là có hiệu lực sau khi kiểm tra xác nhận của Agent và tác động thực tế theo [C01–C14](../final/README.md). Chưa nghiệm thu chặn ứng dụng hay mạng toàn máy.
+
+Máy cũ chưa có tên sẽ hiện như **Máy Windows 01**. Chọn **Mã thiết bị** để đối chiếu khi cần rồi dùng **Đặt tên** hoặc **Đổi tên**. Không cần cài lại hay ghép lại. Việc đổi tên giữ nguyên lịch sử, hạn mức và chính sách của máy.
 
 ## Mở lại, dừng và gỡ
 

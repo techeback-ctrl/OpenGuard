@@ -2,6 +2,8 @@
 
 **21/12/2026 · T010/T021, T014/T025, T086.** FR/AC-009, 038 · [Tên miền chính, ghép nối và kiểm tra chứng chỉ](../../docs/evidence/README.md#cloud-primary-domain). Giữ ràng buộc tên miền và pin của máy đã ghép.
 
+**21/12/2026 · T010/T021, T061/T069, T073/T080, T076/T083.** FR/AC-009, 043, 027, 030 · [Ghép đúng máy đã đặt tên, dùng tên trong các trang theo quyền và đối chiếu lược đồ](../../docs/evidence/README.md#named-devices). Giữ nguyên UUID và dữ liệu hoạt động của máy đã ghép.
+
 **21/12/2026 · T055/T063, T061/T069.** FR/AC-010, 043 · [Đồng hồ theo thiết bị](../../docs/evidence/README.md#dashboard-countdown). Kiểm thử Chrome qua HTTPS cục bộ với heartbeat giả lập. Chưa nghiệm thu Windows thật.
 
 **21/12/2026 · T071/T078, T073/T080, T086.** FR/AC-002, 026, 027 · [Nguồn ứng dụng, DNS, đồng bộ và hai bảng Top 10](../../docs/evidence/windows-report-events.md). Chỉ xác minh trong lab với phiên giả lập và tiến trình Windows thật.
